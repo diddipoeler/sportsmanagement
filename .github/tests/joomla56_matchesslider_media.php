@@ -75,6 +75,7 @@ namespace Joomla\CMS\Uri {
 
 namespace {
     \defined('_JEXEC') || define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Service/SportsManagementMediaResolver.php';
 
     require_once dirname(__DIR__, 2)
         . '/modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php';
