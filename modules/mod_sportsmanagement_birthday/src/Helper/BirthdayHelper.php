@@ -76,6 +76,7 @@ final class BirthdayHelper
             return $this->emptyData($params);
         }
 
+        $pictureServer = (string) Uri::root();
         try {
             $db = $this->database($databaseSelector, $fallbackDatabase);
             $pictureServer = $this->pictureServer($componentParams, $db !== $fallbackDatabase);
