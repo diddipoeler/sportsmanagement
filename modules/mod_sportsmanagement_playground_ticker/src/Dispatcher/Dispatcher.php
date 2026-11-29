@@ -55,7 +55,7 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
             $helper = $this->getHelperFactory()->getHelper('PlaygroundTickerHelper');
             $database = $this->joomlaDatabase();
             $playgrounds = $helper->getData($data['params'], $app, $database);
-            $data['module']->picture_server = $helper->getPictureServer($data['params'], $app);
+            $data['module']->picture_server = $helper->getResolvedPictureServer();
             $data['playgrounds'] = is_array($playgrounds) ? $playgrounds : [];
         } catch (\Throwable $e) {
             \Joomla\CMS\Log\Log::add(__METHOD__ . ' failed (' . get_class($e) . ').', \Joomla\CMS\Log\Log::ERROR, 'com_sportsmanagement');
