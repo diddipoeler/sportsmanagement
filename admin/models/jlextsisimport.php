@@ -15,13 +15,14 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Utilities\ArrayHelper;
 use Joomla\Filesystem\File;
 
-$option = Factory::getApplication()->getInput()->getCmd('option');
+$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 
 $maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
 
@@ -94,10 +95,10 @@ class sportsmanagementModeljlextsisimport extends BaseDatabaseModel
 	function getData()
 	{
 		// Global $app, $option;
-		$option   = Factory::getApplication()->getInput()->getCmd('option');
-		$app      = Factory::getApplication();
-		$document = Factory::getApplication()->getDocument();
-		$post     = Factory::getApplication()->getInput()->get('post');
+		$option   = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
+		$app      = SportsManagementAdministratorApplicationResolver::resolve();
+		$document = SportsManagementAdministratorApplicationResolver::resolve()->getDocument();
+		$post     = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->get('post');
 
 		$country                       = '';
 		$exportpositioneventtype       = array();
@@ -160,7 +161,7 @@ class sportsmanagementModeljlextsisimport extends BaseDatabaseModel
 		$liganummer = $post ['liganummer'];
 		$teamart    = substr($liganummer, 17, 4);
 
-		$db = sportsmanagementHelper::getDBConnection();
+		$db = LegacyModelDatabaseHelper::resolve();
 
 		// Create a new query object.
 		$query = $db->createQuery();
@@ -781,8 +782,8 @@ class sportsmanagementModeljlextsisimport extends BaseDatabaseModel
 	 */
 	function getSpielplan($linkresults, $liganummer, $sis_art)
 	{
-		$option = Factory::getApplication()->getInput()->getCmd('option');
-		$app    = Factory::getApplication();
+		$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
+		$app    = SportsManagementAdministratorApplicationResolver::resolve();
 		/**
 		 *
 		 * XML File
