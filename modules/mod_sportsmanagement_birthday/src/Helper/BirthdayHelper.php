@@ -78,6 +78,7 @@ final class BirthdayHelper
 
         try {
             $db = $this->database($databaseSelector, $fallbackDatabase);
+            $pictureServer = $this->pictureServer($componentParams, $db !== $fallbackDatabase);
             $teamIds = $this->resolveTeamIds($db, $params, $projectIds);
 
             if ($favoriteTeams && !$teamIds) {
@@ -205,7 +206,7 @@ final class BirthdayHelper
             $nameFormat = filter_var($rawNameFormat, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
             $row->display_name = $this->displayName($row, $nameFormat === false ? 0 : $nameFormat);
             $row->person_link = $this->personLink($row, $databaseSelector);
-            $row->picture_url = $this->pictureUrl($row, self::enabledOption($params->get('show_picture', 1)));
+            $row->picture_url = $this->pictureUrl($row, self::enabledOption($params->get('show_picture', 1)), $pictureServer, $db !== $fallbackDatabase);
             $row->flag_html = self::enabledOption($params->get('show_player_flag', 0)) ? $this->flagHtml($row, $componentParams) : '';
             $row->birthday_text = $this->birthdayText($row, $birthday, $birth, $params);
             $people[$key] = (array) $row;
@@ -227,7 +228,7 @@ final class BirthdayHelper
         return [
             'persons' => $people,
             'mode' => is_string($configuredMode) ? strtoupper($configuredMode) : 'L',
-            'pictureServer' => Uri::root(),
+            'pictureServer' => $pictureServer,
         ];
     }
 
@@ -629,16 +630,70 @@ final class BirthdayHelper
     }
 
     /**
+     * Select the image base for the actual birthday data source.
+     * Local fallback data retains the Joomla root. Remote data requires
+     * an HTTP(S) server without credentials, control bytes or URL suffixes.
+     * @param Registry $params Component configuration.
+     * @param bool $external Whether the resolved driver is external.
+     * @return string Valid media base or an empty string.
+     */
+    private function pictureServer(Registry $params, bool $external): string
+    {
+        if (!$external) {
+            return (string) Uri::root();
+        }
+
+        $raw = $params->get('cfg_which_database_server', '');
+        if (!is_string($raw) || strlen($raw) > 2048) {
+            return '';
+        }
+
+        $server = trim($raw);
+        $parts = parse_url($server);
+        if (preg_match('/[\x00-\x20\x7F]/', $server)
+            || str_contains($server, '\\')
+            || filter_var($server, FILTER_VALIDATE_URL) === false
+            || !is_array($parts)
+            || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
+            || isset($parts['query']) || isset($parts['fragment'])) {
+            return '';
+        }
+
+        return rtrim($server, '/') . '/';
+    }
+
+    /**
      * Resolve a person's portrait for safe frontend presentation.
      * Respects the display preference and restricts local file references
      * to the Joomla installation root before generating a browser URL.
      * @param object $row Person row containing an optional image path.
      * @param bool $show Whether the module should show portraits.
+     * @param string|null $pictureServer Validated media base.
+     * @param bool $external Whether portraits originate from external storage.
      * @return string Safe picture URL, or an empty string.
      */
-    private function pictureUrl(object $row, bool $show): string
+    private function pictureUrl(object $row, bool $show, ?string $pictureServer = null, bool $external = false): string
     {
         if (!$show) {
+            return '';
+        }
+
+        if ($external) {
+            if ($pictureServer === null || $pictureServer === '') {
+                return '';
+            }
+
+            foreach ([self::textValue($row->picture ?? null), self::textValue($row->default_picture ?? null)] as $candidate) {
+                $path = $this->localImagePath($candidate);
+                if ($path !== '' && !str_ends_with($path, '/')
+                    && preg_match('~(?:^|/)\.(?:/|$)~', $path) !== 1
+                    && preg_match('//u', $path) === 1) {
+                    return rtrim($pictureServer, '/') . '/'
+                        . implode('/', array_map('rawurlencode', explode('/', $path)));
+                }
+            }
+
             return '';
         }
 
