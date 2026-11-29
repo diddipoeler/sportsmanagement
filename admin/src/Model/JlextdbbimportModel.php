@@ -31,19 +31,15 @@ if (!class_exists('sportsmanagementModeljlextdbbimport', false)) {
 /**
  * Native MVCFactory entry point for the DBB importer.
  *
- * The legacy engine has a parameterless constructor, while Joomla 5/6 passes
- * the model configuration and MVC factory. Accept the native signature here
- * and keep the old initialization behind this explicit compatibility boundary.
+ * Forward the native Joomla constructor configuration to the legacy engine.
  */
 final class JlextdbbimportModel extends \sportsmanagementModeljlextdbbimport
 {
     /**
      * Adapt the Joomla 5/6 MVC factory to the legacy DBB import engine.
      *
-     * Accept the current Joomla model configuration and optional MVC factory
-     * without passing unsupported arguments into the historical parameterless
-     * importer constructor. The legacy importer remains responsible for
-     * establishing its own compatibility state until its full migration.
+     * Forward Joomla model configuration and the optional MVC factory to
+     * the modernised legacy importer constructor, preserving MVC setup.
      *
      * @param array $config Joomla MVC model configuration supplied by the factory.
      * @param MVCFactoryInterface|null $factory Optional native Joomla MVC factory.
@@ -51,6 +47,6 @@ final class JlextdbbimportModel extends \sportsmanagementModeljlextdbbimport
      */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
-        parent::__construct();
+        parent::__construct($config, $factory);
     }
 }
