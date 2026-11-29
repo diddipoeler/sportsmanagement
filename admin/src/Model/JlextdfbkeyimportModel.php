@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SqlImportHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\ImportRuntimeLimits;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 
@@ -21,22 +22,19 @@ final class JlextdfbkeyimportModel extends SportsManagementListModel
     public array $savedfb = [];
 
     /**
-     * Initialise the historical DFB key import adapter.
+     * Initialise the DFB key importer with native MVC services.
+     * Increase finite execution limits to 480 seconds where permitted;
+     * preserve unlimited execution time and leave the memory limit unchanged.
      *
-     * @param array $config config value.
-     * @param ?MVCFactoryInterface $factory factory value.
+     * @param array $config Joomla model configuration.
+     * @param MVCFactoryInterface|null $factory Optional MVC factory.
      * @return void
      */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         parent::__construct($config, $factory);
 
-        $maxImportTime = 480;
-        $currentLimit = (int) ini_get('max_execution_time');
-
-        if ($currentLimit > 0 && $currentLimit < $maxImportTime) {
-            @set_time_limit($maxImportTime);
-        }
+        ImportRuntimeLimits::apply(480, null);
     }
 
     /**
