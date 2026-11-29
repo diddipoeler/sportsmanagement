@@ -25,6 +25,8 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
+use Joomla\Database\DatabaseInterface;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 
 /**
  * Native Joomla 5/6 facade for the XML import workflow.
@@ -35,6 +37,19 @@ use Joomla\Database\ParameterType;
  */
 final class JlxmlimportModel extends BaseDatabaseModel
 {
+    /**
+     * Bind the XML import engine to the authorised administrator database.
+     * Validates the request or saved selection before resolving the connection.
+     * Import services subsequently receive this exact driver via getDatabase().
+     * @param DatabaseInterface $db Default Joomla database connection.
+     * @return void
+     * @throws \InvalidArgumentException If the database selector is malformed.
+     */
+    public function setDatabase(DatabaseInterface $db): void
+    {
+        parent::setDatabase(LegacyModelDatabaseHelper::resolve($db));
+    }
+
     private const RECORD_COLLECTIONS = [
         'LeagueDivision' => 'division',
         'Club' => 'club',
