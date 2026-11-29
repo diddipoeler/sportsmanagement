@@ -15,6 +15,7 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\ImportRuntimeLimits;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -44,50 +45,8 @@ if (!class_exists(SportsManagementAdministratorApplicationResolver::class)) {
 $adminApplication = SportsManagementAdministratorApplicationResolver::resolve();
 $option        = $adminApplication->getInput()->getCmd('option');
 $maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
-
-if (empty($maxImportTime))
-{
-	$maxImportTime = 480;
-}
-
-
-if ((int) ini_get('max_execution_time') > 0 && (int) ini_get('max_execution_time') < $maxImportTime)
-{
-	@set_time_limit($maxImportTime);
-}
-
 $maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
-
-if (empty($maxImportMemory))
-{
-	$maxImportMemory = '350M';
-}
-
-
-// Compare memory limits in bytes: integer casts discard PHP K/M/G suffixes.
-$memoryLimitToBytes = static function ($limit): ?float {
-    $limit = trim((string) $limit);
-
-    if ($limit === '-1') {
-        return null; // Unlimited memory.
-    }
-
-    if (!preg_match('/^([0-9]+(?:\.[0-9]+)?)\s*([KMG]?)$/i', $limit, $matches)) {
-        return null;
-    }
-
-    $units = ['' => 1, 'K' => 1024, 'M' => 1048576, 'G' => 1073741824];
-
-    return (float) $matches[1] * $units[strtoupper($matches[2])];
-};
-
-$currentMemoryLimit = $memoryLimitToBytes(ini_get('memory_limit'));
-$requestedMemoryLimit = $memoryLimitToBytes($maxImportMemory);
-
-if ($currentMemoryLimit !== null && $requestedMemoryLimit !== null && $currentMemoryLimit < $requestedMemoryLimit)
-{
-    @ini_set('memory_limit', $maxImportMemory);
-}
+ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '350M');
 
 $xmlParserFile = __DIR__ . '/../helpers/SofeeXmlParser.php';
 
