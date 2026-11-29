@@ -11,6 +11,9 @@ on:
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php'
       - '.github/tests/joomla56_randomplayer_media_database.php'
       - '.github/tests/joomla56_module_database_choice_01.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
+      - '.github/tests/joomla56_birthday_teamplayers_media.php'
       - 'modules/mod_sportsmanagement_matches/connectors/native/QueryTrait.php'
       - 'modules/mod_sportsmanagement_matches/connectors/native/LinkTrait.php'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
@@ -30,6 +33,9 @@ on:
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php'
       - '.github/tests/joomla56_randomplayer_media_database.php'
       - '.github/tests/joomla56_module_database_choice_01.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
+      - '.github/tests/joomla56_birthday_teamplayers_media.php'
       - 'modules/mod_sportsmanagement_matches/connectors/native/QueryTrait.php'
       - 'modules/mod_sportsmanagement_matches/connectors/native/LinkTrait.php'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
@@ -60,7 +66,7 @@ jobs:
       - name: PHP syntax and metadata
         run: |
           set -euo pipefail
-          for file in modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php .github/tests/joomla56_module_database_choice_01.php .github/tests/joomla56_randomplayer_media_database.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php .github/tests/joomla56_playground_ticker_images.php .github/tests/joomla56_liveticker_database_selector.php modules/mod_sportsmanagement_matches/connectors/native/QueryTrait.php modules/mod_sportsmanagement_matches/connectors/native/LinkTrait.php modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php .github/tests/joomla56_matches_database_selector.php; do
+          for file in modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php .github/tests/joomla56_module_database_choice_01.php .github/tests/joomla56_randomplayer_media_database.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php .github/tests/joomla56_playground_ticker_images.php .github/tests/joomla56_liveticker_database_selector.php modules/mod_sportsmanagement_matches/connectors/native/QueryTrait.php modules/mod_sportsmanagement_matches/connectors/native/LinkTrait.php modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php .github/tests/joomla56_matches_database_selector.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php .github/tests/joomla56_birthday_teamplayers_media.php; do
             php -l "$file"
             for tag in @version @author @copyright @license; do
               grep -Fq "$tag" "$file"
@@ -74,3 +80,4 @@ jobs:
           php .github/tests/joomla56_playground_ticker_images.php
           php .github/tests/joomla56_liveticker_database_selector.php
           php .github/tests/joomla56_matches_database_selector.php
+          php .github/tests/joomla56_birthday_teamplayers_media.php
