@@ -38,14 +38,14 @@ final class JlextlmoimportsModel extends \sportsmanagementModeljlextlmoimports i
     use MailerFactoryAwareTrait;
 
     /**
-     * Initialise the legacy LMO importer through Joomla MVC compatibility.
+     * Initialise the legacy LMO importer with the supplied Joomla MVC configuration and factory, preserving native model setup.
      * @param array $config Joomla model configuration.
      * @param MVCFactoryInterface|null $factory Optional Joomla MVC factory.
      * @return void
      */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
-        parent::__construct();
+        parent::__construct($config, $factory);
     }
 
     /**
