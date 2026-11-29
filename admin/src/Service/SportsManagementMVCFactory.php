@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementAdminModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\ImagehandlerModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementListModel as AdministratorListModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementModel as SiteModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementListModel as SiteListModel;
@@ -505,9 +506,9 @@ final class SportsManagementMVCFactory extends MVCFactory
     /**
      * Restore the component database after Joomla's MVC factory injects its driver.
      *
-     * Native JSM base models already resolve their database in setDatabase().
+     * Native JSM base models and the image handler already resolve their database in setDatabase().
      * Legacy administrator and frontend models instead retain the exact connection selected
-     * during construction, including the driver used by their query builders.
+     * during construction, including the driver used by their query builders and the ProfiLeague importer.
      * Other models receive the resolver appropriate to their MVC client.
      *
      * @param mixed $model Model returned by Joomla's factory, if any.
@@ -519,6 +520,7 @@ final class SportsManagementMVCFactory extends MVCFactory
         if (!$model instanceof DatabaseAwareInterface
             || $model instanceof SportsManagementAdminModel
             || $model instanceof AdministratorListModel
+            || $model instanceof ImagehandlerModel
             || $model instanceof SiteModel
             || $model instanceof SiteListModel) {
             return;
@@ -527,7 +529,8 @@ final class SportsManagementMVCFactory extends MVCFactory
         if (in_array($prefix, ['Administrator', 'Site'], true)
             && ($model instanceof \JSMModelAdmin
                 || $model instanceof \JSMModelList
-                || $model instanceof \JSMModelLegacy)
+                || $model instanceof \JSMModelLegacy
+                || ($prefix === 'Administrator' && $model instanceof \sportsmanagementModeljlextprofleagimport))
             && ($model->jsmdb ?? null) instanceof DatabaseInterface) {
             $model->setDatabase($model->jsmdb);
             return;
