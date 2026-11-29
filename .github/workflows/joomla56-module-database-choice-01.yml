@@ -11,6 +11,10 @@ on:
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php'
       - '.github/tests/joomla56_randomplayer_media_database.php'
       - '.github/tests/joomla56_module_database_choice_01.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php'
+      - 'modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php'
+      - '.github/tests/joomla56_playground_ticker_images.php'
+      - '.github/tests/joomla56_liveticker_database_selector.php'
       - '.github/workflows/joomla56-module-database-choice-01.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -22,6 +26,10 @@ on:
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php'
       - '.github/tests/joomla56_randomplayer_media_database.php'
       - '.github/tests/joomla56_module_database_choice_01.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php'
+      - 'modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php'
+      - '.github/tests/joomla56_playground_ticker_images.php'
+      - '.github/tests/joomla56_liveticker_database_selector.php'
       - '.github/workflows/joomla56-module-database-choice-01.yml'
   workflow_dispatch:
 
@@ -31,15 +39,20 @@ permissions:
 jobs:
   database-modes:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php }}
           coverage: none
       - name: PHP syntax and metadata
         run: |
-          for file in modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php .github/tests/joomla56_module_database_choice_01.php .github/tests/joomla56_randomplayer_media_database.php; do
+          set -euo pipefail
+          for file in modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php .github/tests/joomla56_module_database_choice_01.php .github/tests/joomla56_randomplayer_media_database.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php .github/tests/joomla56_playground_ticker_images.php .github/tests/joomla56_liveticker_database_selector.php; do
             php -l "$file"
             for tag in @version @author @copyright @license; do
               grep -Fq "$tag" "$file"
@@ -50,3 +63,5 @@ jobs:
         run: |
           php .github/tests/joomla56_module_database_choice_01.php
           php .github/tests/joomla56_randomplayer_media_database.php
+          php .github/tests/joomla56_playground_ticker_images.php
+          php .github/tests/joomla56_liveticker_database_selector.php
