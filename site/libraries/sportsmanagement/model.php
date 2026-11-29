@@ -119,12 +119,14 @@ class JSMModelList extends ListModel
     }
 
     /**
-     * Select the primary or external SportsManagement database according to the integer request selector and delegate connection resolution to the shared database resolver.
+     * Select the primary or external SportsManagement database according to a strictly validated raw request selector and delegate connection resolution to the shared database resolver.
      * @return DatabaseInterface Selected database connection.
      */
     private function resolveDatabase(): DatabaseInterface
     {
-        $selector = $this->jsmjinput->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        $raw = $this->jsmjinput->get('cfg_which_database', 0, 'raw');
+        $selector = $raw === 1 || (is_string($raw) && strlen($raw) <= 64
+            && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
 
         return SportsManagementDatabaseResolver::resolve(self::joomlaDatabase(), $selector);
     }
@@ -173,12 +175,14 @@ class JSMModelLegacy extends BaseDatabaseModel
     }
 
     /**
-     * Resolve the selected SportsManagement database using the legacy request selector and the shared database resolver.
+     * Resolve the selected SportsManagement database using the raw legacy request selector and the shared database resolver. Malformed values do not force external storage.
      * @return DatabaseInterface Selected database connection.
      */
     private function resolveDatabase(): DatabaseInterface
     {
-        $selector = $this->jsmjinput->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        $raw = $this->jsmjinput->get('cfg_which_database', 0, 'raw');
+        $selector = $raw === 1 || (is_string($raw) && strlen($raw) <= 64
+            && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
 
         return SportsManagementDatabaseResolver::resolve(self::joomlaDatabase(), $selector);
     }
