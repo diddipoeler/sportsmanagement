@@ -76,12 +76,22 @@ namespace {
 
     final class FakeSiteApp implements \Joomla\CMS\Application\CMSApplicationInterface
     {
+        public mixed $rawSelector = 0;
+
+        /** Supply unfiltered request values for database selector regression tests. */
         public function getInput(): object
         {
-            return new class {
-                public function getInt(string $key, int $default = 0): int
+            return new class($this->rawSelector) {
+                /** Store the unfiltered database request value. */
+                public function __construct(private mixed $raw) {}
+
+                /** Reject lossy filtering and return the original request value. */
+                public function get(string $key, mixed $default = null, string $filter = ''): mixed
                 {
-                    return $default;
+                    if ($key !== 'cfg_which_database' || $filter !== 'raw') {
+                        throw new \RuntimeException('Expected raw database selector input.');
+                    }
+                    return $this->raw;
                 }
             };
         }
@@ -177,6 +187,21 @@ namespace {
         if ($helper->getData($badParams, $app, $fallbackDb) !== []) {
             throw new \RuntimeException('Malformed playground database selector was accepted.');
         }
+    }
+
+    // Without a module override, malformed raw request values must not reach SQL.
+    foreach (['1junk', '1.0', true, ['1'], str_repeat('0', 64) . '1'] as $invalid) {
+        $app->rawSelector = $invalid;
+        $fallbackParams = new \Joomla\Registry\Registry(['p' => 0]);
+        if ($helper->getData($fallbackParams, $app, $fallbackDb) !== []
+            || $helper->getPictureServer($fallbackParams, $app) !== '') {
+            throw new \RuntimeException('Malformed request database selector was accepted.');
+        }
+    }
+    $app->rawSelector = '0001';
+    if ($dbSelector->invoke($helper, new \Joomla\Registry\Registry(), $app) !== 1
+        || $dbSelector->invoke($helper, new \Joomla\Registry\Registry(['cfg_which_database' => 0]), $app) !== 0) {
+        throw new \RuntimeException('Request fallback or module override precedence changed.');
     }
 
     echo "Playground ticker picture server and image URL contracts OK\n";
