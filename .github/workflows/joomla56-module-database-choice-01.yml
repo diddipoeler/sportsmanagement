@@ -18,6 +18,7 @@ on:
       - 'modules/mod_sportsmanagement_matches/connectors/native/LinkTrait.php'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
       - '.github/tests/joomla56_matches_database_selector.php'
+      - '.github/tests/joomla56_matchesslider_media.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php'
       - 'modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php'
       - '.github/tests/joomla56_playground_ticker_images.php'
@@ -40,6 +41,7 @@ on:
       - 'modules/mod_sportsmanagement_matches/connectors/native/LinkTrait.php'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
       - '.github/tests/joomla56_matches_database_selector.php'
+      - '.github/tests/joomla56_matchesslider_media.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php'
       - 'modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php'
       - '.github/tests/joomla56_playground_ticker_images.php'
@@ -80,4 +82,5 @@ jobs:
           php .github/tests/joomla56_playground_ticker_images.php
           php .github/tests/joomla56_liveticker_database_selector.php
           php .github/tests/joomla56_matches_database_selector.php
+          php .github/tests/joomla56_matchesslider_media.php
           php .github/tests/joomla56_birthday_teamplayers_media.php
