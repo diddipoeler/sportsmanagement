@@ -61,6 +61,7 @@ namespace Joomla\CMS\Component {
 
 namespace {
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Service/SportsManagementMediaResolver.php';
     define('JPATH_ROOT', '/nonexistent-joomla-site');
 
     require dirname(__DIR__, 2)
