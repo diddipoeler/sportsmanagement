@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\ImportRuntimeLimits;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 
@@ -34,12 +35,7 @@ final class JlexthandballnetModel extends SportsManagementListModel
     {
         parent::__construct($config, $factory);
 
-        $maxImportTime = 480;
-        $currentLimit = (int) ini_get('max_execution_time');
-
-        if ($currentLimit > 0 && $currentLimit < $maxImportTime) {
-            @set_time_limit($maxImportTime);
-        }
+        ImportRuntimeLimits::apply(480, null);
     }
 
     /**
