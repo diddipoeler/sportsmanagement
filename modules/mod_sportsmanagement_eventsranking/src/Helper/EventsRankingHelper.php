@@ -263,6 +263,8 @@ final class EventsRankingHelper
      * @param string $counterDirection Counter sort direction.
      * @param int $directionPointPosition Dart point/counter column selector.
      * @param Registry $params Module display settings.
+     * @param string|null $pictureServer Validated media base for ranking images.
+     * @param bool $external Whether the ranking uses an external database.
      * @return array<int,object> Ordered and enriched ranking rows.
      */
     private function getRanking(
