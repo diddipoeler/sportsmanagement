@@ -14,6 +14,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementAdminModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ImagehandlerModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportsModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementListModel as AdministratorListModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementModel as SiteModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementListModel as SiteListModel;
@@ -506,7 +508,7 @@ final class SportsManagementMVCFactory extends MVCFactory
     /**
      * Restore the component database after Joomla's MVC factory injects its driver.
      *
-     * Native JSM base models and the image handler already resolve their database in setDatabase().
+     * Native JSM base models, the image handler and XML import models already resolve their database in setDatabase().
      * Legacy administrator and frontend models instead retain the exact connection selected
      * during construction, including the driver used by their query builders and the ProfiLeague and DBB importers.
      * Other models receive the resolver appropriate to their MVC client.
@@ -521,6 +523,8 @@ final class SportsManagementMVCFactory extends MVCFactory
             || $model instanceof SportsManagementAdminModel
             || $model instanceof AdministratorListModel
             || $model instanceof ImagehandlerModel
+            || $model instanceof JlxmlimportModel
+            || $model instanceof JlxmlimportsModel
             || $model instanceof SiteModel
             || $model instanceof SiteListModel) {
             return;
