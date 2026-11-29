@@ -60,6 +60,8 @@ final class RandomPlayerHelper
                 $fallbackDatabase,
                 $databaseSelector
             );
+            $external = $db !== $fallbackDatabase;
+            $pictureServer = $this->pictureServer($external);
             $projectTeams = $this->getEligibleProjectTeams($db, $projectIds, $teamIds, $seasonId);
 
             if (!$projectTeams) {
@@ -101,9 +103,9 @@ final class RandomPlayerHelper
             // LEFT JOINs and older databases may omit optional images. A null
             // team-player picture falls back to the person's own portrait rather
             // than triggering undefined-property notices under PHP 8.
-            $row->picture_url = $this->picture(self::textValue($row->teamplayer_picture ?? null) ?: self::textValue($row->person_picture ?? null));
-            $row->team_picture_url = $this->mediaUrl(self::textValue($row->team_picture ?? null));
-            $row->flag_url = $this->mediaUrl(self::textValue($row->country_picture ?? null));
+            $row->picture_url = $this->picture(self::textValue($row->teamplayer_picture ?? null) ?: self::textValue($row->person_picture ?? null), $pictureServer, $external);
+            $row->team_picture_url = $this->mediaUrl(self::textValue($row->team_picture ?? null), $pictureServer);
+            $row->flag_url = $this->mediaUrl(self::textValue($row->country_picture ?? null), $pictureServer);
 
             $base = [
                 'cfg_which_database' => $databaseSelector,
@@ -352,19 +354,54 @@ final class RandomPlayerHelper
     }
 
     /**
+     * Determine the image base from the effective database connection.
+     * Local fallback data uses the Joomla root. External data requires
+     * an HTTP(S) server without credentials, control bytes or URL suffixes.
+     * @param bool $external Whether the resolved driver differs from the fallback.
+     * @return string Valid media base or an empty string for invalid configuration.
+     */
+    private function pictureServer(bool $external): string
+    {
+        if (!$external) {
+            return (string) Uri::root();
+        }
+
+        $raw = ComponentHelper::getParams('com_sportsmanagement')->get('cfg_which_database_server', '');
+        if (!is_string($raw) || strlen($raw) > 2048) {
+            return '';
+        }
+
+        $server = trim($raw);
+        $parts = parse_url($server);
+        if (preg_match('/[\x00-\x20\x7F]/', $server)
+            || str_contains($server, '\\')
+            || filter_var($server, FILTER_VALIDATE_URL) === false
+            || !is_array($parts)
+            || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
+            || isset($parts['query']) || isset($parts['fragment'])) {
+            return '';
+        }
+
+        return rtrim($server, '/') . '/';
+    }
+
+    /**
      * Select a safe player image or configured fallback.
      *
      * Checks that the player image resolves to a valid media URL and, for local paths, exists inside the Joomla site root after resolving symbolic links; rejects malformed placeholder settings.
      *
      * @param string $path Player or roster picture path.
+     * @param string|null $pictureServer Validated media base for the selected database.
+     * @param bool $external Whether the portrait comes from external storage.
      * @return string Valid player image URL or safe placeholder.
      */
-    private function picture(string $path): string
+    private function picture(string $path, ?string $pictureServer = null, bool $external = false): string
     {
-        $url = $this->mediaUrl($path);
+        $url = $this->mediaUrl($path, $pictureServer);
 
         if ($url !== '') {
-            if (preg_match('#^https?://#i', trim($path))) {
+            if ($external || preg_match('#^https?://#i', trim($path))) {
                 return $url;
             }
 
@@ -389,9 +426,10 @@ final class RandomPlayerHelper
      * Accepts credential-free HTTP(S) URLs or local media paths without traversal, encoded escapes or query components. Encodes each local path segment under Joomla's installation root. Rejects root-only and directory-style local paths because they cannot identify an image.
      *
      * @param string $path Relative image path or absolute HTTP(S) URL.
+     * @param string|null $pictureServer Validated media base, or null for local Joomla.
      * @return string Safe media URL or an empty string.
      */
-    private function mediaUrl(string $path): string
+    private function mediaUrl(string $path, ?string $pictureServer = null): string
     {
         if (preg_match('/[\x00-\x1F\x7F]/', $path)) {
             return '';
@@ -430,7 +468,9 @@ final class RandomPlayerHelper
 
         $encoded = implode('/', array_map('rawurlencode', explode('/', $relativePath)));
 
-        return rtrim((string) Uri::root(), '/') . '/' . $encoded;
+        $base = $pictureServer ?? (string) Uri::root();
+
+        return $base === '' ? '' : rtrim($base, '/') . '/' . $encoded;
     }
 
     /**
