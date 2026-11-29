@@ -10,6 +10,10 @@
 
 declare(strict_types=1);
 
+namespace Joomla\Database {
+    interface DatabaseInterface {}
+}
+
 namespace Joomla\Registry {
     final class Registry
     {
@@ -78,6 +82,9 @@ namespace {
     $helper = new \Diddipoeler\Module\SportsManagementMatchesSlider\Site\Helper\MatchesSliderHelper();
     $server = new \ReflectionMethod($helper, 'pictureServer');
     $media = new \ReflectionMethod($helper, 'mediaUrl');
+    $effectiveServer = new \ReflectionMethod($helper, 'pictureServerForConnection');
+    $localDb = new class implements \Joomla\Database\DatabaseInterface {};
+    $externalDb = new class implements \Joomla\Database\DatabaseInterface {};
 
     $base = 'https://site.example.test/subdir/';
     foreach ([
@@ -99,7 +106,9 @@ namespace {
         ]);
         $actual = $server->invoke($helper, 1);
 
-        if ($actual !== $expected) {
+        if ($actual !== $expected
+            || $effectiveServer->invoke($helper, $externalDb, $localDb) !== $expected
+            || $effectiveServer->invoke($helper, $localDb, $localDb) !== $base) {
             throw new \RuntimeException(
                 'Unexpected remote slider image server for ' . json_encode($configured)
             );
