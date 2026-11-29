@@ -15,7 +15,7 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\Filesystem\File;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
@@ -23,7 +23,7 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Log\Log;
 use Joomla\Utilities\ArrayHelper;
 
-$option        = Factory::getApplication()->getInput()->getCmd('option');
+$option        = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 $maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
 
 if (empty($maxImportTime))
@@ -97,15 +97,16 @@ class sportsmanagementModeljlextlmoimports extends BaseDatabaseModel
 	var $debug_info = false;
 
 	/**
-	 * sportsmanagementModeljlextlmoimports::__construct()
-	 *
+	 * Initialise the LMO importer with native MVC configuration and administrator debug settings.
+	 * @param array $config Joomla model configuration.
+	 * @param MVCFactoryInterface|null $factory Optional MVC factory.
 	 * @return void
 	 */
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
 		parent::__construct($config, $factory);
 
-		$option = Factory::getApplication()->getInput()->getCmd('option');
+		$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 		$this->debug_info = (bool) ComponentHelper::getParams($option)->get('show_debug_info', 0);
 	}
 
@@ -116,9 +117,9 @@ class sportsmanagementModeljlextlmoimports extends BaseDatabaseModel
 	 */
 	function checkStartExtension()
 	{
-		$option        = Factory::getApplication()->getInput()->getCmd('option');
-		$app           = Factory::getApplication();
-		$user          = Factory::getApplication()->getIdentity();
+		$option        = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
+		$app           = SportsManagementAdministratorApplicationResolver::resolve();
+		$user          = SportsManagementAdministratorApplicationResolver::resolve()->getIdentity();
 		$fileextension = JPATH_SITE . DIRECTORY_SEPARATOR . 'tmp' . DIRECTORY_SEPARATOR . 'lmoimport-2-0.txt';
 		$xmlfile       = '';
 
@@ -190,7 +191,7 @@ class sportsmanagementModeljlextlmoimports extends BaseDatabaseModel
 	protected function loadFormData()
 	{
 		// Check the session for previously entered form data.
-		$data = Factory::getApplication()->getUserState('com_sportsmanagement.edit.' . $this->name . '.data', array());
+		$data = SportsManagementAdministratorApplicationResolver::resolve()->getUserState('com_sportsmanagement.edit.' . $this->name . '.data', array());
 
 		if (empty($data))
 		{
@@ -209,20 +210,20 @@ class sportsmanagementModeljlextlmoimports extends BaseDatabaseModel
 	{
 
 		global $app, $option;
-		$app      =& Factory::getApplication();
-		$document =& Factory::getApplication()->getDocument();
+		$app      = SportsManagementAdministratorApplicationResolver::resolve();
+		$document = SportsManagementAdministratorApplicationResolver::resolve()->getDocument();
 
-		$lang  = Factory::getLanguage();
+		$lang  = SportsManagementAdministratorApplicationResolver::resolve()->getLanguage();
 		$teile = explode("-", $lang->getTag());
 
-		$post     = Factory::getApplication()->getInput()->post->getArray(array());
+		$post     = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->post->getArray(array());
 		$country  = $post['country'];
 		$agegroup = $post['agegroup'];
 		$template = $post['copyTemplate'];
 
 		$app->enqueueMessage(Text::_('land ' . $country . ''), '');
 
-		$option  = Factory::getApplication()->getInput()->getCmd('option');
+		$option  = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 		$project = $app->getUserState($option . 'project', 0);
 
 		$tempprovorschlag = '';
