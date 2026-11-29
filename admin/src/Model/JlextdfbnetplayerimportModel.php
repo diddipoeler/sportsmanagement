@@ -34,10 +34,8 @@ final class JlextdfbnetplayerimportModel extends \sportsmanagementModeljlextdfbn
     /**
      * Adapt the Joomla 5/6 MVC factory to the legacy DFB.net player import engine.
      *
-     * Accept the current Joomla model configuration and optional MVC factory
-     * without passing unsupported arguments into the historical parameterless
-     * importer constructor. The legacy importer remains responsible for
-     * establishing its own compatibility state until its full migration.
+     * Forward Joomla model configuration and the optional MVC factory to
+     * the modernised legacy importer constructor, preserving MVC setup.
      *
      * @param array $config Joomla MVC model configuration supplied by the factory.
      * @param MVCFactoryInterface|null $factory Optional native Joomla MVC factory.
@@ -45,6 +43,6 @@ final class JlextdfbnetplayerimportModel extends \sportsmanagementModeljlextdfbn
      */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
-        parent::__construct();
+        parent::__construct($config, $factory);
     }
 }
