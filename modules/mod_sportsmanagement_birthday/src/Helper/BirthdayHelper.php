@@ -14,6 +14,7 @@ namespace Diddipoeler\Module\SportsManagementBirthday\Site\Helper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonNameFormatter;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementMediaResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -640,28 +641,9 @@ final class BirthdayHelper
      */
     private function pictureServer(Registry $params, bool $external): string
     {
-        if (!$external) {
-            return (string) Uri::root();
-        }
-
-        $raw = $params->get('cfg_which_database_server', '');
-        if (!is_string($raw) || strlen($raw) > 2048) {
-            return '';
-        }
-
-        $server = trim($raw);
-        $parts = parse_url($server);
-        if (preg_match('/[\x00-\x20\x7F]/', $server)
-            || str_contains($server, '\\')
-            || filter_var($server, FILTER_VALIDATE_URL) === false
-            || !is_array($parts)
-            || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
-            || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
-            || isset($parts['query']) || isset($parts['fragment'])) {
-            return '';
-        }
-
-        return rtrim($server, '/') . '/';
+        return $external
+            ? SportsManagementMediaResolver::externalBase($params->get('cfg_which_database_server', ''))
+            : (string) Uri::root();
     }
 
     /**
