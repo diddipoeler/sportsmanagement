@@ -65,7 +65,8 @@ namespace {
     $site = 'Diddipoeler\\Component\\SportsManagement\\Site\\Model\\';
     $admin = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Table\\';
 
-    spl_autoload_register(static function (string $class) use ($root, $site, $admin): void {
+    // Load only real component models and tables; Joomla itself is simulated.
+    spl_autoload_register(/** Resolve component classes from the repository tree. */ static function (string $class) use ($root, $site, $admin): void {
         foreach ([$site => '/site/src/Model/', $admin => '/admin/src/Table/'] as $prefix => $dir) {
             if (str_starts_with($class, $prefix)) {
                 $file = $root . $dir . substr($class, strlen($prefix)) . '.php';
@@ -91,7 +92,9 @@ namespace {
     ] as [$modelName, $type, $tableName, $storage]) {
         $model = (new \ReflectionClass($site . $modelName))->newInstanceWithoutConstructor();
 
-        // Bypass application-dependent model setup; exercise the real getTable().
+        // Inject an already resolved connection directly into Joomla's base.
+        // ResultsModel::setDatabase() would resolve it again through the site
+        // application; this test deliberately isolates the table boundary.
         $setter = new \ReflectionMethod(\Joomla\CMS\MVC\Model\BaseDatabaseModel::class, 'setDatabase');
         $setter->invoke($model, $modelName === 'EditmatchModel' ? $primary : $selected);
         if ($modelName === 'EditmatchModel') {
@@ -108,6 +111,14 @@ namespace {
         if ($model->getTable('other', 'ExternalTable', ['custom' => 1]) !== ['other', 'ExternalTable', ['custom' => 1]]) {
             throw new \RuntimeException('Fallback changed: ' . $modelName);
         }
+    }
+
+    // Negative control: without the resolved flag, the administrator table
+    // must use its resolver. This proves the fixture detects redundant resolution.
+    $unresolved = new \Diddipoeler\Component\SportsManagement\Administrator\Table\MatchTable($selected);
+    if ($unresolved->database !== SportsManagementDatabaseResolver::$replacement
+        || SportsManagementDatabaseResolver::$calls !== 1) {
+        throw new \RuntimeException('Table resolver negative control failed.');
     }
 
     echo "Frontend editor table database identity: OK\n";
