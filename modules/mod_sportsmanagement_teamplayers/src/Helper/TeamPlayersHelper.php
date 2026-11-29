@@ -55,6 +55,7 @@ final class TeamPlayersHelper
         }
 
         $componentParams = ComponentHelper::getParams('com_sportsmanagement');
+        $pictureServer = $this->pictureServer($componentParams, $db !== $fallbackDatabase);
         $rosterRows = $this->roster($db, $project);
         $players = [];
         $roster = [];
@@ -80,8 +81,8 @@ final class TeamPlayersHelper
             $row->minutes_played = $showMinutes
                 ? (int) ($minutesByPlayer[(int) $row->playerid] ?? 0)
                 : 0;
-            $picture = $row->picture !== '' ? $row->picture : $row->ppic;
-            $row->image_url = $this->imageUrl($picture);
+            $picture = self::textValue($row->picture ?? null) ?: self::textValue($row->ppic ?? null);
+            $row->image_url = $this->imageUrl($picture, $pictureServer);
 
             $positionId = (int) ($row->position_id ?? 0);
             $roster[$positionId][] = $row;
@@ -596,7 +597,7 @@ final class TeamPlayersHelper
             'UTF-8'
         );
 
-        if ((int) $componentParams->get('cfg_flags_css', 0) === 1) {
+        if (self::enabledOption($componentParams->get('cfg_flags_css', 0))) {
             $cssCode = match ($alpha3) {
                 'WAL' => 'gb-wls',
                 'SCO' => 'gb-sct',
@@ -623,15 +624,51 @@ final class TeamPlayersHelper
     }
 
     /**
+     * Select a portrait server using the effective database connection.
+     * Local fallback data uses the local Joomla root even when external storage
+     * was requested. External data requires a valid HTTP(S) base without
+     * credentials, control characters, query strings or fragments.
+     * @param Registry $params Component configuration.
+     * @param bool $external Whether the resolved driver differs from Joomla's fallback.
+     * @return string Media base or an empty string for invalid external configuration.
+     */
+    private function pictureServer(Registry $params, bool $external): string
+    {
+        if (!$external) {
+            return (string) Uri::root();
+        }
+
+        $raw = $params->get('cfg_which_database_server', '');
+        if (!is_string($raw) || strlen($raw) > 2048) {
+            return '';
+        }
+
+        $server = trim($raw);
+        $parts = parse_url($server);
+        if (preg_match('/[\x00-\x20\x7F]/', $server)
+            || str_contains($server, '\\')
+            || filter_var($server, FILTER_VALIDATE_URL) === false
+            || !is_array($parts)
+            || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
+            || isset($parts['query']) || isset($parts['fragment'])) {
+            return '';
+        }
+
+        return rtrim($server, '/') . '/';
+    }
+
+    /**
      * Normalise a player or country image into a safe site URL.
      *
      * Allows credential-free HTTPS/HTTP absolute URLs and encodes relative Joomla image paths; rejects traversal, encoded paths, non-HTTP schemes and control characters.
      *
      * Rejects raw control bytes, invalid UTF-8 and directory-only local paths.
      * @param string $path Raw configured image path or URL.
+     * @param string|null $pictureServer Validated media base; null uses the local Joomla root.
      * @return string Valid media URL or an empty string.
      */
-    private function imageUrl(string $path): string
+    private function imageUrl(string $path, ?string $pictureServer = null): string
     {
         if (preg_match('/[\x00-\x1F\x7F]/', $path) === 1 || preg_match('//u', $path) !== 1) {
             return '';
@@ -675,7 +712,9 @@ final class TeamPlayersHelper
 
         $encodedPath = implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
 
-        return rtrim((string) Uri::root(), '/') . '/' . $encodedPath;
+        $base = $pictureServer ?? (string) Uri::root();
+
+        return $base === '' ? '' : rtrim($base, '/') . '/' . $encodedPath;
     }
 
     /**
