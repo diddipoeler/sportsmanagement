@@ -10,6 +10,9 @@ on:
       - 'admin/src/Service/SportsManagementMVCFactory.php'
       - 'admin/src/Helper/LegacyModelDatabaseHelper.php'
       - 'admin/src/Model/SportsManagement*Model.php'
+      - 'admin/src/Model/JlxmlimportModel.php'
+      - 'admin/src/Model/JlxmlimportsModel.php'
+      - 'admin/src/Model/ImagehandlerModel.php'
       - 'site/src/Model/SportsManagement*Model.php'
       - 'site/src/Service/SportsManagementDatabaseResolver.php'
       - '.github/tests/joomla56_mvc_factory_database.php'
@@ -28,6 +31,9 @@ on:
       - 'admin/src/Service/SportsManagementMVCFactory.php'
       - 'admin/src/Helper/LegacyModelDatabaseHelper.php'
       - 'admin/src/Model/SportsManagement*Model.php'
+      - 'admin/src/Model/JlxmlimportModel.php'
+      - 'admin/src/Model/JlxmlimportsModel.php'
+      - 'admin/src/Model/ImagehandlerModel.php'
       - 'site/src/Model/SportsManagement*Model.php'
       - 'site/src/Service/SportsManagementDatabaseResolver.php'
       - '.github/tests/joomla56_mvc_factory_database.php'
@@ -62,6 +68,9 @@ jobs:
           php -l .github/tests/joomla56_site_legacy_model_runtime.php
           php -l .github/tests/joomla56_legacy_table_resolution.php
           php -l admin/src/Service/SportsManagementMVCFactory.php
+          php -l admin/src/Model/JlxmlimportModel.php
+          php -l admin/src/Model/JlxmlimportsModel.php
+          php -l admin/src/Model/ImagehandlerModel.php
           php -l .github/tests/joomla56_mvc_factory_database.php
           php -l .github/tests/joomla56_site_editor_table_database.php
           for model in Editmatch Editprojectteam Editclub Editteam Editperson Results; do
