@@ -20,6 +20,8 @@ use Joomla\Registry\Registry;
 
 final class PlaygroundTickerHelper
 {
+    private ?string $resolvedPictureServer = null;
+
     /**
      * Select distinct playground records for the frontend ticker.
      *
@@ -41,6 +43,7 @@ final class PlaygroundTickerHelper
         CMSApplicationInterface $app,
         DatabaseInterface $fallbackDatabase
     ): array {
+        $this->resolvedPictureServer = '';
         $configuredProject = $params->get('p', 0);
         $projectId = self::projectId($configuredProject);
 
@@ -68,6 +71,7 @@ final class PlaygroundTickerHelper
                 $fallbackDatabase,
                 $whichDatabase
             );
+        $this->resolvedPictureServer = $this->pictureServerForMode($db !== $fallbackDatabase ? 1 : 0);
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('pg.id', 'id_playground'),
@@ -137,6 +141,7 @@ final class PlaygroundTickerHelper
 
         return array_values(array_map(static fn (int $key): object => $playgrounds[$key], $keys));
         } catch (\Throwable $error) {
+            $this->resolvedPictureServer = '';
             // Never expose SQL statements, remote hostnames or credentials.
             Log::add(
                 __METHOD__ . ': playground lookup failed (' . get_class($error) . ').',
@@ -238,8 +243,8 @@ final class PlaygroundTickerHelper
      * Resolve a safe base URL for images of playgrounds.
      *
      * Returns the configured external HTTP(S) server only when external data
-     * is selected and the URL has no credentials, query or fragment. Falls
-     * back to the local Joomla root for missing or invalid configuration.
+     * is selected and the URL has no credentials, query or fragment. Returns an empty base for invalid external configuration.
+     * For the actual data lookup use getResolvedPictureServer() instead.
      *
      * @param Registry $params Module settings controlling database selection.
      * @param CMSApplicationInterface $app Active Joomla application.
@@ -253,34 +258,51 @@ final class PlaygroundTickerHelper
             return '';
         }
 
-        $componentParams = ComponentHelper::getParams('com_sportsmanagement');
+        return $this->pictureServerForMode($selector);
+    }
 
-        // Use the same validated selector as getData(): a component-wide
-        // setting must not change this module's image host independently.
-        if ($selector === 1) {
-            $configuredServer = $componentParams->get('cfg_which_database_server', '');
-            $server = is_string($configuredServer) ? trim($configuredServer) : '';
+    /**
+     * Return the media base recorded during the most recent data lookup.
+     * No additional database resolution is performed, so the dispatcher
+     * cannot accidentally associate grounds with a different image host.
+     * @return string Effective image base or an empty string after failure.
+     */
+    public function getResolvedPictureServer(): string
+    {
+        return $this->resolvedPictureServer ?? '';
+    }
 
-            if ($server !== ''
-                && !preg_match('/[\\x00-\\x20\\x7F]/', $server)
-                && !str_contains($server, '\\\\')
-                && filter_var($server, FILTER_VALIDATE_URL) !== false
-            ) {
-                $parts = parse_url($server);
-                if (is_array($parts)
-                    && in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
-                    && !empty($parts['host'])
-                    && !isset($parts['user'])
-                    && !isset($parts['pass'])
-                    && !isset($parts['query'])
-                    && !isset($parts['fragment'])
-                ) {
-                    return rtrim($server, '/') . '/';
-                }
-            }
+    /**
+     * Validate the image base for the selected or effective connection mode.
+     * Relative images from external storage require a valid configured HTTP(S)
+     * server; local data uses the Joomla installation root.
+     * @param int $mode Effective local (0) or external (1) mode.
+     * @return string Valid media base or an empty invalid external base.
+     */
+    private function pictureServerForMode(int $mode): string
+    {
+        if ($mode === 0) {
+            return (string) Uri::root();
         }
 
-        return Uri::root();
+        $raw = ComponentHelper::getParams('com_sportsmanagement')->get('cfg_which_database_server', '');
+        if (!is_string($raw) || strlen($raw) > 2048) {
+            return '';
+        }
+
+        $server = trim($raw);
+        $parts = parse_url($server);
+        if (preg_match('/[\x00-\x20\x7F]/', $server)
+            || str_contains($server, '\\')
+            || filter_var($server, FILTER_VALIDATE_URL) === false
+            || !is_array($parts)
+            || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
+            || isset($parts['query']) || isset($parts['fragment'])) {
+            return '';
+        }
+
+        return rtrim($server, '/') . '/';
     }
 
     /**
