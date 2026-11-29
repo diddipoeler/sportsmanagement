@@ -11,6 +11,7 @@ namespace Diddipoeler\Module\SportsManagementMatches\Site\Helper;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementMediaResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Factory;
@@ -116,6 +117,7 @@ final class MatchesHelper
         try {
             $joomlaDatabase = self::joomlaDatabase($joomlaDatabase);
             $db = $this->database($params, $joomlaDatabase);
+            $pictureServer = SportsManagementMediaResolver::forConnection($db, $joomlaDatabase);
             $matches = $this->loadMatches($db, $params, $projects);
             $showReferees = self::boundedMatchesOption($params->get('show_referee', 1), 1, 1) === 1;
             $refereesByMatch = $showReferees
@@ -156,8 +158,8 @@ final class MatchesHelper
                     'heading' => $this->heading($match, $params),
                     'date' => HTMLHelper::_('date', $match->match_date, $dateFormat, null),
                     'time' => HTMLHelper::_('date', $match->match_date, $timeFormat, null),
-                    'home' => $this->team($match, true, $params),
-                    'away' => $this->team($match, false, $params),
+                    'home' => $this->team($match, true, $params, $pictureServer),
+                    'away' => $this->team($match, false, $params, $pictureServer),
                     'cancel' => (bool) $match->cancel,
                     'notice' => $showNotice && is_string($match->match_result_detail ?? null)
                         ? $match->match_result_detail : '',
