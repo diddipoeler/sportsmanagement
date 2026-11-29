@@ -39,6 +39,9 @@ namespace Joomla\CMS\MVC\Factory {
         }
     }
 }
+namespace Joomla\CMS\MVC\Model {
+    class BaseDatabaseModel extends \Fixture\Model {}
+}
 namespace Fixture {
     use Joomla\Database\DatabaseInterface;
     class Driver implements DatabaseInterface {}
@@ -104,6 +107,10 @@ namespace {
     use Joomla\CMS\MVC\Factory\MVCFactory;
     use Joomla\Database\DatabaseInterface;
 
+    class sportsmanagementModeljlextprofleagimport extends \Fixture\Model {
+        public DatabaseInterface $jsmdb;
+    }
+
     class JSMModelAdmin extends \Fixture\Model { public DatabaseInterface $jsmdb; }
     class JSMModelList extends \Fixture\Model { public DatabaseInterface $jsmdb; }
     class JSMModelLegacy extends \Fixture\Model { public DatabaseInterface $jsmdb; }
@@ -117,6 +124,7 @@ namespace {
 
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/SportsManagementMVCFactory.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/ImagehandlerModel.php';
     $primary = new \Fixture\Driver();
     $legacy = new \Fixture\Driver();
     AdminResolver::$selected = new \Fixture\Driver();
@@ -159,6 +167,29 @@ namespace {
         }
     }
     verify(AdminResolver::$calls === 0 && SiteResolver::$calls === 0, 'Unnecessary resolver invocation');
+
+    $import = new sportsmanagementModeljlextprofleagimport();
+    $import->jsmdb = $legacy;
+    MVCFactory::$next = $import;
+    $factory->createModel('jlextprofleagimport', 'admin');
+    verify($import->database === $legacy && $import->calls === 2, 'ProfiLeague query driver was replaced');
+    verify(AdminResolver::$calls === 0, 'ProfiLeague database resolved again');
+
+    $image = (new \ReflectionClass(\Diddipoeler\Component\SportsManagement\Administrator\Model\ImagehandlerModel::class))->newInstanceWithoutConstructor();
+    MVCFactory::$next = $image;
+    $factory->createModel('imagehandler', 'admin');
+    verify($image->database === AdminResolver::$selected && $image->calls === 1, 'Imagehandler database binding changed');
+    verify(AdminResolver::$calls === 1, 'Imagehandler resolved its database twice');
+    AdminResolver::$invalid = true;
+    try {
+        $factory->createModel('imagehandler', 'admin');
+        throw new \RuntimeException('Imagehandler accepted an invalid database selector');
+    } catch (\InvalidArgumentException $expected) {
+        verify($expected->getCode() === 400, 'Incorrect Imagehandler selector status');
+        verify($image->calls === 1, 'Invalid selector changed Imagehandler database');
+    }
+    AdminResolver::$invalid = false;
+    AdminResolver::$calls = 0;
 
     // A legacy admin-style site model may not have initialised jsmdb yet.
     MVCFactory::$next = $model = new JSMModelAdmin();
