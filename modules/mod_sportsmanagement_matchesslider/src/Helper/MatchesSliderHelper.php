@@ -15,6 +15,7 @@ use Joomla\CMS\Factory;
 
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementMediaResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Uri\Uri;
@@ -437,33 +438,9 @@ final class MatchesSliderHelper
      */
     private function pictureServer(int $databaseMode): string
     {
-        $componentParams = ComponentHelper::getParams('com_sportsmanagement');
-        $configuredServer = $componentParams->get('cfg_which_database_server', '');
-        $server = $databaseMode > 0
-            ? (is_string($configuredServer) && strlen($configuredServer) <= 2048 ? trim($configuredServer) : '')
-            : (string) Uri::root();
-
-        // External image bases must not expose credentials or place images
-        // behind a query string, fragment or a different URL scheme.
-        $parts = parse_url($server);
-        if (!preg_match('~^https?://~i', $server)
-            || preg_match('/[\x00-\x20\x7F]/', $server)
-            || str_contains($server, '\\')
-            || filter_var($server, FILTER_VALIDATE_URL) === false
-            || !is_array($parts)
-            || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
-            || empty($parts['host'])
-            || isset($parts['user'])
-            || isset($parts['pass'])
-            || isset($parts['query'])
-            || isset($parts['fragment'])
-        ) {
-            // A broken external image host must not silently become local;
-            // the corresponding images may not exist on this Joomla site.
-            return $databaseMode > 0 ? '' : rtrim((string) Uri::root(), '/') . '/';
-        }
-
-        return rtrim($server, '/') . '/';
+        return $databaseMode > 0
+            ? SportsManagementMediaResolver::externalBase(ComponentHelper::getParams('com_sportsmanagement')->get('cfg_which_database_server', ''))
+            : rtrim((string) Uri::root(), '/') . '/';
     }
 
     /**
