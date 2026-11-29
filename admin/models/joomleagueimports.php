@@ -11,6 +11,7 @@
  */
 \defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\ImportRuntimeLimits;
 use Joomla\CMS\Factory;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Component\ComponentHelper;
@@ -22,19 +23,7 @@ use Joomla\Database\DatabaseInterface;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\DatabasetoolModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamplayersModel;
 
-$maxImportTime = 1920;
-
-if ((int) ini_get('max_execution_time') > 0 && (int) ini_get('max_execution_time') < $maxImportTime)
-{
-	@set_time_limit($maxImportTime);
-}
-
-$maxImportMemory = '512M';
-
-if ((int) ini_get('memory_limit') < (int) $maxImportMemory)
-{
-	@ini_set('memory_limit', $maxImportMemory);
-}
+ImportRuntimeLimits::apply(1920, '512M');
 
 /**
  * sportsmanagementModeljoomleagueimports
