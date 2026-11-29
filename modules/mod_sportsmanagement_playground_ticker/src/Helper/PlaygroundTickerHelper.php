@@ -10,6 +10,7 @@ namespace Diddipoeler\Module\SportsManagementPlaygroundTicker\Site\Helper;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementMediaResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Log\Log;
@@ -281,28 +282,9 @@ final class PlaygroundTickerHelper
      */
     private function pictureServerForMode(int $mode): string
     {
-        if ($mode === 0) {
-            return (string) Uri::root();
-        }
-
-        $raw = ComponentHelper::getParams('com_sportsmanagement')->get('cfg_which_database_server', '');
-        if (!is_string($raw) || strlen($raw) > 2048) {
-            return '';
-        }
-
-        $server = trim($raw);
-        $parts = parse_url($server);
-        if (preg_match('/[\x00-\x20\x7F]/', $server)
-            || str_contains($server, '\\')
-            || filter_var($server, FILTER_VALIDATE_URL) === false
-            || !is_array($parts)
-            || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
-            || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
-            || isset($parts['query']) || isset($parts['fragment'])) {
-            return '';
-        }
-
-        return rtrim($server, '/') . '/';
+        return $mode === 0
+            ? (string) Uri::root()
+            : SportsManagementMediaResolver::externalBase(ComponentHelper::getParams('com_sportsmanagement')->get('cfg_which_database_server', ''));
     }
 
     /**
