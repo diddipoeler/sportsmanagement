@@ -506,7 +506,7 @@ final class SportsManagementMVCFactory extends MVCFactory
      * Restore the component database after Joomla's MVC factory injects its driver.
      *
      * Native JSM base models already resolve their database in setDatabase().
-     * Legacy administrator models instead retain the exact connection selected
+     * Legacy administrator and frontend models instead retain the exact connection selected
      * during construction, including the driver used by their query builders.
      * Other models receive the resolver appropriate to their MVC client.
      *
@@ -524,16 +524,16 @@ final class SportsManagementMVCFactory extends MVCFactory
             return;
         }
 
-        if ($prefix === 'Administrator') {
-            if ($model instanceof \JSMModelAdmin
+        if (in_array($prefix, ['Administrator', 'Site'], true)
+            && ($model instanceof \JSMModelAdmin
                 || $model instanceof \JSMModelList
-                || $model instanceof \JSMModelLegacy) {
-                if ($model->jsmdb instanceof DatabaseInterface) {
-                    $model->setDatabase($model->jsmdb);
-                    return;
-                }
-            }
+                || $model instanceof \JSMModelLegacy)
+            && ($model->jsmdb ?? null) instanceof DatabaseInterface) {
+            $model->setDatabase($model->jsmdb);
+            return;
+        }
 
+        if ($prefix === 'Administrator') {
             // Do not swallow malformed administrator selectors.
             $model->setDatabase(LegacyModelDatabaseHelper::resolve(self::joomlaDatabase()));
             return;
