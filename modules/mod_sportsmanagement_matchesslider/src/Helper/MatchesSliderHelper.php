@@ -275,7 +275,7 @@ final class MatchesSliderHelper
         $db->setQuery($query, 0, self::MAX_MATCH_ROWS);
         $rows = $db->loadObjectList() ?: [];
         // The resolver may fall back locally or enable external storage globally.
-        $pictureServer = $this->pictureServer($db !== $joomlaDatabase ? 1 : 0);
+        $pictureServer = $this->pictureServerForConnection($db, $joomlaDatabase);
 
         if (!is_array($rows)) {
             return [];
@@ -411,6 +411,19 @@ final class MatchesSliderHelper
         }
 
         return SiteRouteHelper::view($view, $query);
+    }
+
+    /**
+     * Resolve the image server from the actual connection used for fixture data.
+     * The requested database mode may differ from the effective connection
+     * when component-wide external storage is enabled or a connection falls back.
+     * @param DatabaseInterface $database Effective fixture database connection.
+     * @param DatabaseInterface $joomlaDatabase Original Joomla connection.
+     * @return string Validated image base for the effective connection.
+     */
+    private function pictureServerForConnection(DatabaseInterface $database, DatabaseInterface $joomlaDatabase): string
+    {
+        return $this->pictureServer($database !== $joomlaDatabase ? 1 : 0);
     }
 
     /**
