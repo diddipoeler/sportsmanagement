@@ -111,6 +111,10 @@ namespace {
         public DatabaseInterface $jsmdb;
     }
 
+    class sportsmanagementModeljlextdbbimport extends \Fixture\Model {
+        public DatabaseInterface $jsmdb;
+    }
+
     class JSMModelAdmin extends \Fixture\Model { public DatabaseInterface $jsmdb; }
     class JSMModelList extends \Fixture\Model { public DatabaseInterface $jsmdb; }
     class JSMModelLegacy extends \Fixture\Model { public DatabaseInterface $jsmdb; }
@@ -168,12 +172,17 @@ namespace {
     }
     verify(AdminResolver::$calls === 0 && SiteResolver::$calls === 0, 'Unnecessary resolver invocation');
 
-    $import = new sportsmanagementModeljlextprofleagimport();
-    $import->jsmdb = $legacy;
-    MVCFactory::$next = $import;
-    $factory->createModel('jlextprofleagimport', 'admin');
-    verify($import->database === $legacy && $import->calls === 2, 'ProfiLeague query driver was replaced');
-    verify(AdminResolver::$calls === 0, 'ProfiLeague database resolved again');
+    foreach ([
+        'jlextprofleagimport' => sportsmanagementModeljlextprofleagimport::class,
+        'jlextdbbimport' => sportsmanagementModeljlextdbbimport::class,
+    ] as $name => $class) {
+        $import = new $class();
+        $import->jsmdb = $legacy;
+        MVCFactory::$next = $import;
+        verify($factory->createModel($name, 'admin') === $import, 'Importer model identity changed: ' . $name);
+        verify($import->database === $legacy && $import->calls === 2, 'Import query driver was replaced: ' . $name);
+        verify(AdminResolver::$calls === 0, 'Importer database resolved again: ' . $name);
+    }
 
     $image = (new \ReflectionClass(\Diddipoeler\Component\SportsManagement\Administrator\Model\ImagehandlerModel::class))->newInstanceWithoutConstructor();
     MVCFactory::$next = $image;
