@@ -35,6 +35,8 @@ namespace {
         [-1, null], [2, null], ['2', null], ['-1', null], ['1junk', null],
         ['1.0', null], [' 1', null], [true, null], [['1'], null],
         ['99999999999999999999999999', null],
+        [str_repeat('0', 63) . '1', 1], [str_repeat('0', 64) . '1', null],
+        [str_repeat('0', 65), null],
     ] as [$raw, $expected]) {
         if ($selector->invoke(null, $raw) !== $expected) {
             throw new \RuntimeException('Invalid Liveticker DB selection was accepted.');
@@ -48,7 +50,7 @@ namespace {
 
     // No database service is installed in this test process. Reaching the
     // resolver or container with malformed config would trigger an error.
-    foreach (['1junk', '2', -1, true, ['1'], '999999999999999999'] as $invalid) {
+    foreach (['1junk', '2', -1, true, ['1'], '999999999999999999', str_repeat('0', 64) . '1'] as $invalid) {
         $data = $helper->getData(new \Joomla\Registry\Registry([
             'cfg_which_database' => $invalid,
         ]), $module, $app);
