@@ -14,6 +14,7 @@ namespace Diddipoeler\Module\SportsManagementRanking\Site\Helper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\RankingEngine;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementMediaResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Session\Session;
@@ -88,7 +89,9 @@ final class RankingHelper
             return [];
         }
 
-        $engine = new RankingEngine($this->database($cfg));
+        $fallback = self::joomlaDatabase();
+        $db = SportsManagementDatabaseResolver::resolve($fallback, $cfg);
+        $engine = new RankingEngine($db);
         $rankingResult = $engine->calculate($projectId, $divisionId);
 
         if (!is_array($rankingResult)) {
@@ -125,7 +128,8 @@ final class RankingHelper
             $columnNames = [];
         }
 
-        $flagMap = $this->countryFlags($params, $list, $app);
+        $pictureServer = SportsManagementMediaResolver::forConnection($db, $fallback);
+        $flagMap = $this->countryFlags($params, $list, $app, $db, $pictureServer);
         $rawNameType = $params->get('nametype', 'short_name');
         $nameType = is_string($rawNameType) ? $rawNameType : 'short_name';
 
@@ -141,7 +145,7 @@ final class RankingHelper
             $row->display_team_name = is_string($preferredName) && $preferredName !== ''
                 ? $preferredName
                 : (is_string($fallbackName) ? $fallbackName : '');
-            $row->logo_url = $this->logoUrl($row->team, $logoType, $flagMap);
+            $row->logo_url = $this->logoUrl($row->team, $logoType, $flagMap, $pictureServer);
             $row->team_url = $this->teamUrl($params, $project, $row->team);
             $row->column_values = [];
 
@@ -297,9 +301,11 @@ final class RankingHelper
      * @param Registry $params Module presentation settings.
      * @param array $rows Ranking rows containing teams.
      * @param CMSApplicationInterface $app Active Joomla application.
+     * @param DatabaseInterface|null $db Existing ranking connection, when supplied.
+     * @param string|null $pictureServer Validated media base for the ranking connection.
      * @return array Country-code-to-flag mapping.
      */
-    private function countryFlags(Registry $params, array $rows, CMSApplicationInterface $app): array
+    private function countryFlags(Registry $params, array $rows, CMSApplicationInterface $app, ?DatabaseInterface $db = null, ?string $pictureServer = null): array
     {
         $countries = [];
 
@@ -325,7 +331,7 @@ final class RankingHelper
             return [];
         }
 
-        $db = $this->database($selector);
+        $db ??= $this->database($selector);
         $query = $db->createQuery()
             ->select([$db->quoteName('alpha3'), $db->quoteName('picture')])
             ->from($db->quoteName('#__sportsmanagement_countries'))
@@ -345,7 +351,7 @@ final class RankingHelper
                 continue;
             }
 
-            $map[strtoupper($code)] = $this->mediaUrl(is_string($picture) ? $picture : '');
+            $map[strtoupper($code)] = $this->mediaUrl(is_string($picture) ? $picture : '', $pictureServer);
         }
 
         return $map;
@@ -386,9 +392,10 @@ final class RankingHelper
      * @param object $team Team row with logo paths.
      * @param int $type Requested marker type.
      * @param array $flags Resolved country flag URLs.
+     * @param string|null $pictureServer Validated media base.
      * @return string Safe image URL, or an empty string.
      */
-    private function logoUrl(object $team, int $type, array $flags): string
+    private function logoUrl(object $team, int $type, array $flags, ?string $pictureServer = null): string
     {
         if ($type === 2) {
             $country = $team->country ?? null;
@@ -405,7 +412,7 @@ final class RankingHelper
             default => '',
         };
 
-        return $this->mediaUrl(is_string($path) ? $path : '');
+        return $this->mediaUrl(is_string($path) ? $path : '', $pictureServer);
     }
 
     /**
@@ -533,9 +540,10 @@ final class RankingHelper
      * root. Invalid paths return an empty string instead of unsafe markup.
      *
      * @param string $path Remote image URL or Joomla-relative media path.
+     * @param string|null $pictureServer Validated media base; null uses Joomla root.
      * @return string Sanitised image URL, or an empty string when invalid.
      */
-    private function mediaUrl(string $path): string
+    private function mediaUrl(string $path, ?string $pictureServer = null): string
     {
         $path = trim($path);
 
@@ -575,7 +583,9 @@ final class RankingHelper
         $relative = ltrim($path, '/');
         $encoded = implode('/', array_map('rawurlencode', explode('/', $relative)));
 
-        return rtrim((string) Uri::root(), '/') . '/' . $encoded;
+        $base = $pictureServer ?? (string) Uri::root();
+
+        return $base === '' ? '' : rtrim($base, '/') . '/' . $encoded;
     }
 
     /**
