@@ -140,9 +140,10 @@ trait NativeFormatTrait
      * @param object $match Match row containing both teams.
      * @param bool $home True for the first team, false for the second.
      * @param Registry $params Team name, image and link settings.
+     * @param string|null $pictureServer Validated media base for team and club pictures.
      * @return array{name:string,logo:?array{src:string,alt:string,width:int,height:int},links:array<int,array{label:string,url:string,external:bool}>} Prepared team display data.
      */
-    private function team(object $match, bool $home, Registry $params): array
+    private function team(object $match, bool $home, Registry $params, ?string $pictureServer = null): array
     {
         $n = $home ? '1' : '2';
         $rawTeamNames = $params->get('team_names', 'short_name');
@@ -172,7 +173,7 @@ trait NativeFormatTrait
                 $rawPicture = $match->{'club' . $n . '_big'} ?? '';
                 $src = is_string($rawPicture) ? $rawPicture : '';
             }
-            $src = $this->imageSource($src);
+            $src = $this->imageSource($src, $pictureType === 'country' ? null : $pictureServer);
 
             if ($src !== '') {
                 $logo = [
@@ -191,9 +192,10 @@ trait NativeFormatTrait
      * Allow HTTP(S) images without embedded credentials, reject traversal,
      * protocol-relative and unsupported schemes, and encode local path parts.
      * @param string $source Database image URL or Joomla-relative path.
+     * @param string|null $pictureServer Validated media base; null uses Joomla root.
      * @return string Safe URL, or empty text for an invalid image.
      */
-    private function imageSource(string $source): string
+    private function imageSource(string $source, ?string $pictureServer = null): string
     {
         $source = trim($source);
 
@@ -233,7 +235,10 @@ trait NativeFormatTrait
         $relative = ltrim($source, '/');
         $encoded = implode('/', array_map('rawurlencode', explode('/', $relative)));
 
-        return rtrim((string) Uri::root(), '/') . '/' . $encoded;
+        $base = $pictureServer ?? (string) Uri::root();
+
+        return $base === '' || $relative === '' || str_ends_with($relative, '/')
+            ? '' : rtrim($base, '/') . '/' . $encoded;
     }
 
     /**
