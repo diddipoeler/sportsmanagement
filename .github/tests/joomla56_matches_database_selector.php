@@ -73,10 +73,19 @@ namespace {
 
     require_once dirname(__DIR__, 2)
         . '/modules/mod_sportsmanagement_matches/connectors/native/QueryTrait.php';
+    require_once dirname(__DIR__, 2)
+        . '/modules/mod_sportsmanagement_matches/connectors/native/LinkTrait.php';
 
     final class MatchesSelectorHarness
     {
         use \Diddipoeler\Module\SportsManagementMatches\Site\Helper\NativeQueryTrait;
+        use \Diddipoeler\Module\SportsManagementMatches\Site\Helper\NativeLinkTrait;
+
+        /** Return the validated route selector for comparison with query selection. */
+        public function routeSelector(\Joomla\Registry\Registry $params): int
+        {
+            return $this->validatedMatchesDatabase($params);
+        }
 
         /**
          * Exercise the private database selection boundary.
@@ -120,22 +129,22 @@ namespace {
     $db = new class implements \Joomla\Database\DatabaseInterface {};
     $resolver = \Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver::class;
 
-    foreach ([0, 1, '0001', ' 0 ', PHP_INT_MAX] as $value) {
+    foreach ([0, 1, '0001', '0000', str_repeat('0', 63) . '1'] as $value) {
         $returned = $harness->selectDatabase(
             new \Joomla\Registry\Registry(['cfg_which_database' => $value]),
             $db
         );
 
-        if ($returned !== $db) {
+        if ($returned !== $db || $harness->routeSelector(new \Joomla\Registry\Registry(['cfg_which_database' => $value])) !== end($resolver::$selectors)) {
             throw new \RuntimeException('Valid Matches selector changed the injected connection.');
         }
     }
 
-    if ($resolver::$selectors !== [0, 1, 1, 0, PHP_INT_MAX]) {
+    if ($resolver::$selectors !== [0, 1, 1, 0, 1]) {
         throw new \RuntimeException('Valid Matches database selectors were not normalized.');
     }
 
-    foreach ([true, false, ['1'], new \stdClass(), -1, '1junk', '1.5', '1e2', '', PHP_INT_MAX . '0'] as $invalid) {
+    foreach ([true, false, ['1'], new \stdClass(), -1, '1junk', '1.5', '1e2', '', PHP_INT_MAX . '0', 2, '2', ' 0 ', PHP_INT_MAX, str_repeat('0', 64) . '1'] as $invalid) {
         try {
             $harness->selectDatabase(
                 new \Joomla\Registry\Registry(['cfg_which_database' => $invalid]),
@@ -143,7 +152,13 @@ namespace {
             );
         } catch (\InvalidArgumentException $exception) {
             if ($exception->getCode() === 400) {
-                continue;
+                try {
+                    $harness->routeSelector(new \Joomla\Registry\Registry(['cfg_which_database' => $invalid]));
+                } catch (\InvalidArgumentException $routeError) {
+                    if ($routeError->getCode() === 400) {
+                        continue;
+                    }
+                }
             }
         }
 
