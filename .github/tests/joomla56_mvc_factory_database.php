@@ -105,8 +105,8 @@ namespace {
     use Joomla\Database\DatabaseInterface;
 
     class JSMModelAdmin extends \Fixture\Model { public DatabaseInterface $jsmdb; }
-    class JSMModelList extends JSMModelAdmin {}
-    class JSMModelLegacy extends JSMModelAdmin {}
+    class JSMModelList extends \Fixture\Model { public DatabaseInterface $jsmdb; }
+    class JSMModelLegacy extends \Fixture\Model { public DatabaseInterface $jsmdb; }
 
     /** Fail the test with a descriptive message when an invariant is violated. */
     function verify(bool $condition, string $message): void {
@@ -149,16 +149,19 @@ namespace {
         }
     }
 
-    foreach ([JSMModelAdmin::class, JSMModelList::class, JSMModelLegacy::class] as $class) {
-        $model = new $class();
-        $model->jsmdb = $legacy;
-        MVCFactory::$next = $model;
-        $factory->createModel('test', 'admin');
-        verify($model->database === $legacy && $model->calls === 2, 'Legacy database identity lost');
+    foreach (['admin', 'site'] as $client) {
+        foreach ([JSMModelAdmin::class, JSMModelList::class, JSMModelLegacy::class] as $class) {
+            $model = new $class();
+            $model->jsmdb = $legacy;
+            MVCFactory::$next = $model;
+            $factory->createModel('test', $client);
+            verify($model->database === $legacy && $model->calls === 2, 'Legacy database identity lost: ' . $client . '/' . $class);
+        }
     }
     verify(AdminResolver::$calls === 0 && SiteResolver::$calls === 0, 'Unnecessary resolver invocation');
 
-    MVCFactory::$next = $model = new \Fixture\Model();
+    // A legacy admin-style site model may not have initialised jsmdb yet.
+    MVCFactory::$next = $model = new JSMModelAdmin();
     $factory->createModel('test', 'admin');
     verify($model->database === AdminResolver::$selected && MVCFactory::$prefix === 'Administrator', 'Incorrect administrator resolver');
     $factory->createModel('test', 'site');
