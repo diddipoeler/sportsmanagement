@@ -15,6 +15,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementMediaResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
@@ -75,7 +76,9 @@ final class ClubBirthdayHelper
                 $seasonSelection,
                 $database,
                 $timezone,
-                self::sortOrder($params->get('sort_order', -1))
+                self::sortOrder($params->get('sort_order', -1)),
+                SportsManagementMediaResolver::forConnection($database, $fallbackDatabase),
+                $database !== $fallbackDatabase
             );
 
             foreach ($clubs as $club) {
@@ -208,6 +211,8 @@ final class ClubBirthdayHelper
      * @param DatabaseInterface $db Selected SportsManagement database.
      * @param DateTimeZone $timezone Joomla site timezone.
      * @param int $sortOrder Configured anniversary ordering.
+     * @param string|null $pictureServer Validated media base for club pictures.
+     * @param bool $external Whether the resolved database is external.
      * @return array<int,object> Club records with computed anniversary data.
      */
     private function getClubs(
@@ -216,7 +221,9 @@ final class ClubBirthdayHelper
         mixed $seasonIds,
         DatabaseInterface $db,
         DateTimeZone $timezone,
-        int $sortOrder
+        int $sortOrder,
+        ?string $pictureServer = null,
+        bool $external = false
     ): array {
         $seasonIds = self::normaliseIds($seasonIds);
         $query = $db->createQuery()
@@ -328,7 +335,7 @@ final class ClubBirthdayHelper
             $row->age = (int) $birthday->format('Y') - (int) $birth->format('Y');
             $row->age_year = (int) $today->format('Y') - (int) $row->founded_year;
             $row->club_link = self::clubLink((int) $row->project_id, $id);
-            $row->picture_url = self::pictureUrl((string) $row->picture, $componentParams);
+            $row->picture_url = self::pictureUrl(is_string($row->picture ?? null) ? $row->picture : '', $componentParams, $pictureServer, $external);
             $row->flag_html = self::flagHtml($row, $componentParams);
             $clubs[$id] = $row;
         }
@@ -396,16 +403,30 @@ final class ClubBirthdayHelper
 
     /**
      * Resolve the club picture or configured fallback logo safely.
-     * Accepts only local media paths beneath the Joomla installation
-     * and returns an empty URL when neither candidate is valid.
+     * Validates external relative logos against the resolved media base.
+     * Local logos and configured placeholders must exist beneath Joomla's root.
      * Nested malformed placeholders are ignored without PHP 8 casting
      * warnings before checking the local filesystem.
      * @param string $picture Club's configured logo or picture path.
      * @param Registry $params Module placeholder and presentation settings.
+     * @param string|null $pictureServer Validated media base for club logos.
+     * @param bool $external Whether the logo comes from external storage.
      * @return string Safe browser image URL or an empty string.
      */
-    private static function pictureUrl(string $picture, Registry $params): string
+    private static function pictureUrl(string $picture, Registry $params, ?string $pictureServer = null, bool $external = false): string
     {
+        if ($external) {
+            $path = self::localImagePath($picture);
+            if ($pictureServer !== null && $pictureServer !== '' && $path !== ''
+                && !str_ends_with($path, '/') && strpbrk($path, '%:') === false) {
+                return rtrim($pictureServer, '/') . '/'
+                    . implode('/', array_map('rawurlencode', explode('/', $path)));
+            }
+
+            // Only the configured local placeholder is eligible after a remote failure.
+            $picture = '';
+        }
+
         $root = realpath(JPATH_ROOT);
 
         if ($root === false) {
