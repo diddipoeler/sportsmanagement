@@ -15,7 +15,6 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -304,16 +303,15 @@ class sportsmanagementModeljlextprofleagimport extends BaseDatabaseModel
 	 */
 	function _loadData()
 	{
-		global $app, $option;
-		$this->_data = $app->getUserState($option . 'project', 0);
+		$this->_data = $this->jsmapp->getUserState($this->jsmoption . 'project', 0);
 
 		return $this->_data;
 	}
 
 	/**
-	 * sportsmanagementModeljlextprofleagimport::_initData()
-	 *
-	 * @return
+	 * Retrieve the selected import project from the active administrator session.
+	 * Uses the model-owned application and component option rather than global variables.
+	 * @return mixed Stored project selection, or zero when absent.
 	 */
 	function _initData()
 	{
@@ -353,7 +351,7 @@ class sportsmanagementModeljlextprofleagimport extends BaseDatabaseModel
 		$app      = $this->jsmapp;
 		$document = $app->getDocument();
 
-		$lang  = Factory::getLanguage();
+		$lang  = $app->getLanguage();
 		$teile = explode("-", $lang->getTag());
 
 		$post    = $this->jsmjinput->post->getArray(array());
