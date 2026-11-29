@@ -11,7 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\DatabaseInterface;
 
@@ -21,16 +21,17 @@ final class JlxmlimportsModel extends BaseDatabaseModel
     /**
      * Configure the XML import model's SportsManagement database service.
      *
-     * Use the component's database resolver to select the supported Joomla
-     * connection and pass it to the core BaseDatabaseModel setter.
+     * Validate the request or saved administrator database selection before
+     * resolving the authorised connection and binding it to BaseDatabaseModel.
      * This keeps the XML import entry point independent of removed Joomla
      * global database factories.
      *
      * @param DatabaseInterface $db Joomla's default database connection.
      * @return void The database service on the model is replaced.
+     * @throws \InvalidArgumentException If the database selector is malformed.
      */
     public function setDatabase(DatabaseInterface $db): void
     {
-        parent::setDatabase((new SportsManagementDatabaseResolver())->resolve(null, $db));
+        parent::setDatabase(LegacyModelDatabaseHelper::resolve($db));
     }
 }
