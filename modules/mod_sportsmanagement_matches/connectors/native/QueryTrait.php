@@ -369,7 +369,7 @@ trait NativeQueryTrait
      * Select the SportsManagement database used for match data.
      * Resolve the configured database using the injected Joomla connection
      * as a fallback for ordinary site installs. Reject malformed selectors
-     * before the resolver sees them, preventing boolean/array coercion into
+     * using the same zero/one validation as navigation links, preventing coercion into
      * an unintended external-database request.
      * @param Registry $params Module database selector configuration.
      * @param DatabaseInterface $fallbackDatabase Default Joomla connection.
@@ -378,27 +378,9 @@ trait NativeQueryTrait
      */
     private function database(Registry $params, DatabaseInterface $fallbackDatabase): DatabaseInterface
     {
-        $rawSelector = $params->get('cfg_which_database', 0);
-
-        if (!is_int($rawSelector) && !is_string($rawSelector)) {
-            throw new \InvalidArgumentException('Invalid SportsManagement Matches database selector.', 400);
-        }
-
-        $selector = trim((string) $rawSelector);
-
-        if (preg_match('/^[0-9]+$/D', $selector) !== 1) {
-            throw new \InvalidArgumentException('Invalid SportsManagement Matches database selector.', 400);
-        }
-
-        $digits = ltrim($selector, '0');
-        $digits = $digits === '' ? '0' : $digits;
-        $max = (string) PHP_INT_MAX;
-
-        if (strlen($digits) > strlen($max)
-            || (strlen($digits) === strlen($max) && strcmp($digits, $max) > 0)) {
-            throw new \InvalidArgumentException('Invalid SportsManagement Matches database selector.', 400);
-        }
-
-        return SportsManagementDatabaseResolver::resolve($fallbackDatabase, (int) $digits);
+        return SportsManagementDatabaseResolver::resolve(
+            $fallbackDatabase,
+            $this->validatedMatchesDatabase($params)
+        );
     }
 }
