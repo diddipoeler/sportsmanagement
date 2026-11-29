@@ -79,7 +79,7 @@ final class MatchesSliderHelper
         $input = $app->getInput();
         $databaseValue = $input->get('cfg_which_database', null, 'raw');
         $seasonValue = $input->get('s', null, 'raw');
-        $databaseMode = self::nonNegativeOption(
+        $databaseMode = self::databaseSelector(
             $databaseValue ?? $params->get('cfg_which_database', 0)
         );
         $seasonId = self::nonNegativeOption($seasonValue ?? $params->get('s', 0));
@@ -551,6 +551,27 @@ final class MatchesSliderHelper
         }
 
         return array_values($ids);
+    }
+
+    /**
+     * Validate the slider database choice independently of season and project IDs.
+     * Accepts only modes zero and one or their bounded zero-padded strings.
+     * Rejects malformed input before database resolution and media URL selection.
+     * @param mixed $value Raw request or module database setting.
+     * @return int|null Valid database mode or null for invalid input.
+     */
+    private static function databaseSelector(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value === 0 || $value === 1 ? $value : null;
+        }
+
+        if (!is_string($value) || strlen($value) > 64
+            || preg_match('/^0*([01])$/D', $value, $matches) !== 1) {
+            return null;
+        }
+
+        return (int) $matches[1];
     }
 
     /**
