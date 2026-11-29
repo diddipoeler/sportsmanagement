@@ -274,7 +274,8 @@ final class MatchesSliderHelper
         // each module render to a reasonable number of current rows.
         $db->setQuery($query, 0, self::MAX_MATCH_ROWS);
         $rows = $db->loadObjectList() ?: [];
-        $pictureServer = $this->pictureServer($databaseMode);
+        // The resolver may fall back locally or enable external storage globally.
+        $pictureServer = $this->pictureServer($db !== $joomlaDatabase ? 1 : 0);
 
         if (!is_array($rows)) {
             return [];
@@ -418,7 +419,7 @@ final class MatchesSliderHelper
      * the URL for unsafe credentials and invalid components, and falls
      * back to Joomla's site root for local images. An invalid external
      * image server returns an empty base to avoid misleading image URLs.
-     * @param int $databaseMode Primary or external database selection.
+     * @param int $databaseMode Effective primary (0) or external (1) connection mode.
      * @return string Sanitised image base URL or an empty invalid external base.
      */
     private function pictureServer(int $databaseMode): string
