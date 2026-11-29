@@ -5,7 +5,7 @@
  * @version    5.6.0
  * @author     diddipoeler
  * @copyright  Copyright (C) diddipoeler
-  * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
 /**
@@ -28,6 +28,18 @@ use Joomla\Database\DatabaseInterface;
 
 trait JSMJoomlaServices
 {
+    /** @var SiteApplication|null Active frontend application. */
+    public $jsmapp = null;
+
+    /** @var mixed Legacy Joomla request input. */
+    public $jsmjinput = null;
+
+    /** @var string|null Requested component option. */
+    public $jsmoption = null;
+
+    /** @var string|null Requested frontend view. */
+    public $jsmview = null;
+
     /**
      * Resolve the Joomla frontend application service from the dependency injection container for the legacy model bases.
      * @return SiteApplication Joomla site application.
@@ -96,6 +108,21 @@ class JSMModelList extends ListModel
 {
     use JSMJoomlaServices;
 
+    /** @var DatabaseInterface|null Resolved SportsManagement connection. */
+    public $jsmdb = null;
+
+    /** @var mixed Main query builder retained for legacy consumers. */
+    public $jsmquery = null;
+
+    /** @var mixed First reusable subquery builder. */
+    public $jsmsubquery1 = null;
+
+    /** @var mixed Second reusable subquery builder. */
+    public $jsmsubquery2 = null;
+
+    /** @var mixed Third reusable subquery builder. */
+    public $jsmsubquery3 = null;
+
     /**
      * Initialise the legacy list model, capture the request context, resolve and bind the selected SportsManagement database and allocate its reusable query builders.
      * @param array $config Joomla model configuration.
@@ -142,6 +169,12 @@ class JSMModelList extends ListModel
 class JSMModelLegacy extends BaseDatabaseModel
 {
     use JSMJoomlaServices;
+
+    /** @var DatabaseInterface|null Resolved SportsManagement connection. */
+    public $jsmdb = null;
+
+    /** @var mixed Reusable query builder for legacy database consumers. */
+    public $jsmquery = null;
 
     /**
      * Initialise the legacy database model with the frontend request context and selected database, allocate a query builder and register the message-queue and database loggers.
