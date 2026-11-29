@@ -22,6 +22,7 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Filesystem\File;
 use Joomla\CMS\Log\Log;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Joomla\Utilities\ArrayHelper;
 
 if (!class_exists(SportsManagementAdministratorApplicationResolver::class)) {
@@ -111,6 +112,24 @@ require_once $xmlParserFile;
  */
 class sportsmanagementModeljlextprofleagimport extends BaseDatabaseModel
 {
+    /** Resolved import database connection. */
+    public $jsmdb;
+
+    /** Query builder associated with the import database. */
+    public $jsmquery;
+
+    /** Active administrator application. */
+    public $jsmapp;
+
+    /** Request input for the import operation. */
+    public $jsmjinput;
+
+    /** Requested component option. */
+    public $jsmoption;
+
+    /** Legacy parsed import data. */
+    public $_data;
+
 	var $_datas = array();
 
 	var $_league_id = 0;
@@ -124,15 +143,17 @@ class sportsmanagementModeljlextprofleagimport extends BaseDatabaseModel
 	var $debug_info = false;
 
 	/**
-	 * sportsmanagementModeljlextprofleagimport::__construct()
-	 *
+	 * Initialise the import model with the selected authorised database and administrator request context.
+	 * @param array $config Joomla model configuration.
+	 * @param MVCFactoryInterface|null $factory Optional MVC factory.
 	 * @return void
 	 */
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
 		parent::__construct($config, $factory);
 
-		$this->jsmdb = sportsmanagementHelper::getDBConnection();
+		$this->jsmdb = LegacyModelDatabaseHelper::resolve();
+		$this->setDatabase($this->jsmdb);
 		$this->jsmquery = $this->jsmdb->createQuery();
 		$this->jsmapp = SportsManagementAdministratorApplicationResolver::resolve();
 		$this->jsmjinput = $this->jsmapp->getInput();
