@@ -75,6 +75,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
 }
 namespace {
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Service/SportsManagementMediaResolver.php';
     $root = dirname(__DIR__, 2);
     require_once $root . '/site/src/Model/EditmatchModel.php';
     require_once $root . '/admin/src/Model/TeamplayerModel.php';
