@@ -106,12 +106,12 @@ namespace {
 
     $servers = [
         ['https://cdn.example.test/media/', 'https://cdn.example.test/media/'],
-        ['javascript:alert(1)', 'https://site.example.test/'],
-        ['https://user:secret@cdn.example.test/media/', 'https://site.example.test/'],
-        ['https://cdn.example.test/media/?token=secret', 'https://site.example.test/'],
-        ['https://cdn.example.test/media/#fragment', 'https://site.example.test/'],
-        ['https://cdn.example.test/media/' . "\n" . 'invalid', 'https://site.example.test/'],
-        ['file:///etc/passwd', 'https://site.example.test/'],
+        ['javascript:alert(1)', ''],
+        ['https://user:secret@cdn.example.test/media/', ''],
+        ['https://cdn.example.test/media/?token=secret', ''],
+        ['https://cdn.example.test/media/#fragment', ''],
+        ['https://cdn.example.test/media/' . "\n" . 'invalid', ''],
+        ['file:///etc/passwd', ''],
     ];
 
     foreach ($servers as [$configured, $expected]) {
@@ -202,6 +202,10 @@ namespace {
     if ($dbSelector->invoke($helper, new \Joomla\Registry\Registry(), $app) !== 1
         || $dbSelector->invoke($helper, new \Joomla\Registry\Registry(['cfg_which_database' => 0]), $app) !== 0) {
         throw new \RuntimeException('Request fallback or module override precedence changed.');
+    }
+
+    if ($helper->getResolvedPictureServer() !== '') {
+        throw new \RuntimeException('Invalid lookup retained a previous media server.');
     }
 
     echo "Playground ticker picture server and image URL contracts OK\n";
