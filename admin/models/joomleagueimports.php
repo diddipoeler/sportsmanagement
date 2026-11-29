@@ -12,6 +12,7 @@
 \defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
@@ -23,7 +24,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamplayersModel;
 
 $maxImportTime = 1920;
 
-if ((int) ini_get('max_execution_time') < $maxImportTime)
+if ((int) ini_get('max_execution_time') > 0 && (int) ini_get('max_execution_time') < $maxImportTime)
 {
 	@set_time_limit($maxImportTime);
 }
@@ -49,6 +50,11 @@ class sportsmanagementModeljoomleagueimports extends ListModel
     protected $jsmapp;
     protected $jsmjinput;
     private ?DatabaseInterface $sportsDatabase = null;
+    /**
+     * Return the cached local Joomla database used as the migration destination.
+     * Keeps the destination separate from the configured JoomLeague source driver.
+     * @return DatabaseInterface Local destination database connection.
+     */
     private function sportsDatabase(): DatabaseInterface
     {
         return $this->sportsDatabase ??= Factory::getContainer()->get(DatabaseInterface::class);
@@ -56,6 +62,9 @@ class sportsmanagementModeljoomleagueimports extends ListModel
 
     /**
      * Create the configured JoomLeague source database using Joomla 5/6 drivers.
+     * Normalises historical driver aliases before requesting a separate connection.
+     * @param array $option Source database connection options.
+     * @return DatabaseInterface JoomLeague source connection.
      */
     private static function createJoomLeagueDatabase(array $option): DatabaseInterface
     {
@@ -86,15 +95,15 @@ class sportsmanagementModeljoomleagueimports extends ListModel
 
 
 	/**
-	 * sportsmanagementModeljoomleagueimports::__construct()
-	 * 
-	 * @param mixed $config
+	 * Initialise the migration model and capture the active administrator request context.
+	 * @param array $config Joomla MVC configuration.
+	 * @param MVCFactoryInterface|null $factory Optional native MVC factory.
 	 * @return void
 	 */
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
 		parent::__construct($config, $factory);
-		$this->jsmapp = Factory::getApplication();
+		$this->jsmapp = SportsManagementAdministratorApplicationResolver::resolve();
 		$this->jsmjinput = $this->jsmapp->getInput();
         
         
@@ -109,7 +118,7 @@ class sportsmanagementModeljoomleagueimports extends ListModel
 	function joomleaguesetagegroup()
 	{
 //		// Reference global application object
-//		$app = Factory::getApplication();
+//		$app = $this->jsmapp;
 //
 //		// JInput object
 //		$jinput = $app->input;
