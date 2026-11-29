@@ -129,6 +129,8 @@ namespace {
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/SportsManagementMVCFactory.php';
     require dirname(__DIR__, 2) . '/admin/src/Model/ImagehandlerModel.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/JlxmlimportModel.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/JlxmlimportsModel.php';
     $primary = new \Fixture\Driver();
     $legacy = new \Fixture\Driver();
     AdminResolver::$selected = new \Fixture\Driver();
@@ -198,6 +200,29 @@ namespace {
         verify($image->calls === 1, 'Invalid selector changed Imagehandler database');
     }
     AdminResolver::$invalid = false;
+    AdminResolver::$calls = 0;
+
+    foreach ([
+        'jlxmlimport' => \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel::class,
+        'jlxmlimports' => \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportsModel::class,
+    ] as $name => $class) {
+        $xml = new $class();
+        MVCFactory::$next = $xml;
+        $before = AdminResolver::$calls;
+        verify($factory->createModel($name, 'admin') === $xml, 'XML model identity changed: ' . $name);
+        verify($xml->database === AdminResolver::$selected && $xml->calls === 1, 'XML model database binding changed: ' . $name);
+        verify(AdminResolver::$calls === $before + 1, 'XML model resolved its database twice: ' . $name);
+
+        AdminResolver::$invalid = true;
+        try {
+            $factory->createModel($name, 'admin');
+            throw new \RuntimeException('XML model accepted an invalid database selector: ' . $name);
+        } catch (\InvalidArgumentException $expected) {
+            verify($expected->getCode() === 400, 'Incorrect XML selector status: ' . $name);
+            verify($xml->calls === 1 && $xml->database === AdminResolver::$selected, 'Invalid selector changed XML database: ' . $name);
+        }
+        AdminResolver::$invalid = false;
+    }
     AdminResolver::$calls = 0;
 
     // A legacy admin-style site model may not have initialised jsmdb yet.
