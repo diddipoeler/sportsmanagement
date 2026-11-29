@@ -15,12 +15,13 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 
-$option = Factory::getApplication()->getInput()->getCmd('option');
+$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 
 $maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
 
@@ -70,6 +71,33 @@ use Joomla\Filesystem\File;
  */
 class sportsmanagementModeljlextdbbimport extends BaseDatabaseModel
 {
+    /** Import status messages. */
+    public $_success_text;
+
+    /** Country selected for the imported league. */
+    public $_league_new_country;
+
+    /** Import file name. */
+    public $fileName;
+
+    /** Parsed import lines. */
+    public $lines;
+
+    /** Selected database. */
+    public $jsmdb;
+
+    /** Reusable query builder. */
+    public $jsmquery;
+
+    /** Administrator application. */
+    public $jsmapp;
+
+    /** Request input. */
+    public $jsmjinput;
+
+    /** Component option. */
+    public $jsmoption;
+
 	var $_datas = array();
 
 	var $_league_id = 0;
@@ -85,19 +113,21 @@ class sportsmanagementModeljlextdbbimport extends BaseDatabaseModel
 	var $_project_id = 0;
 
 	/**
-	 * sportsmanagementModeljlextdbbimport::__construct()
-	 *
+	 * Initialise the importer with Joomla MVC configuration and administrator context.
+	 * @param array $config Model configuration.
+	 * @param MVCFactoryInterface|null $factory Optional MVC factory.
 	 * @return void
 	 */
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
 		parent::__construct($config, $factory);
 
-		$option = Factory::getApplication()->getInput()->getCmd('option');
+		$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 		$this->debug_info = (bool) ComponentHelper::getParams($option)->get('show_debug_info', 0);
-		$this->jsmdb = sportsmanagementHelper::getDBConnection();
+		$this->jsmdb = LegacyModelDatabaseHelper::resolve();
+		$this->setDatabase($this->jsmdb);
 		$this->jsmquery = $this->jsmdb->createQuery();
-		$this->jsmapp = Factory::getApplication();
+		$this->jsmapp = SportsManagementAdministratorApplicationResolver::resolve();
 		$this->jsmjinput = $this->jsmapp->getInput();
 		$this->jsmoption = $this->jsmjinput->getCmd('option');
 	}
@@ -222,14 +252,14 @@ class sportsmanagementModeljlextdbbimport extends BaseDatabaseModel
 	 */
 	function getUpdateData()
 	{
-		$app      = Factory::getApplication();
-		$document = Factory::getApplication()->getDocument();
+		$app      = SportsManagementAdministratorApplicationResolver::resolve();
+		$document = SportsManagementAdministratorApplicationResolver::resolve()->getDocument();
 
-		$lang                = Factory::getLanguage();
+		$lang                = SportsManagementAdministratorApplicationResolver::resolve()->getLanguage();
 		$this->_success_text = '';
 		$my_text             = '';
 		$country             = "DEU"; // Gibt es nur in D, also ist die eingestellte Joomla Sprache nicht relevant
-		$option              = Factory::getApplication()->getInput()->getCmd('option');
+		$option              = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 		$project             = $app->getUserState($option . 'project', 0);
 
 		if (!$project)
@@ -343,9 +373,9 @@ class sportsmanagementModeljlextdbbimport extends BaseDatabaseModel
 	 */
 	function getData()
 	{
-		$option   = Factory::getApplication()->getInput()->getCmd('option');
-		$app      = Factory::getApplication();
-		$document = Factory::getApplication()->getDocument();
+		$option   = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
+		$app      = SportsManagementAdministratorApplicationResolver::resolve();
+		$document = SportsManagementAdministratorApplicationResolver::resolve()->getDocument();
 
 		$country   = "DEU"; // Gibt es nur in D, also ist die eingestellte Joomla Sprache nicht relevant
 		$project   = $app->getUserState($option . 'project', 0);
@@ -353,7 +383,7 @@ class sportsmanagementModeljlextdbbimport extends BaseDatabaseModel
 		$app->enqueueMessage(Text::_('Welches Land? ' . $country), '');
 		$app->enqueueMessage(Text::_('Welche Art von Datei? ' . $whichfile), '');
 
-		$post = Factory::getApplication()->getInput()->post->getArray(array());
+		$post = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->post->getArray(array());
 
 		$this->_league_new_country = $country;
 
@@ -2001,8 +2031,8 @@ class sportsmanagementModeljlextdbbimport extends BaseDatabaseModel
 	function getProjectUpdateData($csvdata, $project)
 	{
 		// Global $app, $option;
-		$app         = Factory::getApplication();
-		$document    = Factory::getApplication()->getDocument();
+		$app         = SportsManagementAdministratorApplicationResolver::resolve();
+		$document    = SportsManagementAdministratorApplicationResolver::resolve()->getDocument();
 		$exportmatch = array();
 
 		foreach ($csvdata as $row)
