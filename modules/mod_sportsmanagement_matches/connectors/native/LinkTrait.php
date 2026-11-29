@@ -248,34 +248,28 @@ trait NativeLinkTrait
     /**
      * Read the database selector used for match navigation links.
      *
+     * Accepts only modes zero and one (including bounded zero-padded strings).
      * Rejects malformed module values instead of generating routes that
      * silently point to a different SportsManagement database.
      *
      * @param Registry $params Configured match module database.
-     * @return int Validated nonnegative database selector.
+     * @return int Validated database selector, zero or one.
      * @throws \InvalidArgumentException When the selector is malformed.
      */
     private function validatedMatchesDatabase(Registry $params): int
     {
         $raw = $params->get('cfg_which_database', 0);
 
-        if (!is_int($raw) && (!is_string($raw) || strlen($raw) > 256
-            || preg_match('/^[0-9]+$/D', $raw) !== 1)) {
-            throw new \InvalidArgumentException('Invalid SportsManagement Matches database selector.', 400);
+        if (is_int($raw) && ($raw === 0 || $raw === 1)) {
+            return $raw;
         }
 
-        if (is_string($raw)) {
-            $digits = ltrim($raw, '0');
-            $raw = $digits === '' ? '0' : $digits;
+        if (is_string($raw) && strlen($raw) <= 64
+            && preg_match('/^0*([01])$/D', $raw, $matches) === 1) {
+            return (int) $matches[1];
         }
 
-        $selector = filter_var($raw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
-
-        if ($selector === false) {
-            throw new \InvalidArgumentException('Invalid SportsManagement Matches database selector.', 400);
-        }
-
-        return $selector;
+        throw new \InvalidArgumentException('Invalid SportsManagement Matches database selector.', 400);
     }
 
     /**
