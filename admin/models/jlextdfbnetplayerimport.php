@@ -11,7 +11,7 @@
  */
 \defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -19,7 +19,7 @@ use Joomla\Utilities\ArrayHelper;
 use Joomla\Filesystem\File;
 use Joomla\CMS\Filter\OutputFilter;
 
-$option = Factory::getApplication()->getInput()->getCmd('option');
+$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 
 $maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
 if (empty($maxImportTime))
@@ -101,6 +101,18 @@ $class_file = __DIR__ . '/../helpers/Event.php';
  */
 class sportsmanagementModeljlextdfbnetplayerimport extends BaseDatabaseModel
 {
+    /** Import status messages. */
+    public $_success_text;
+
+    /** Country selected for the imported league. */
+    public $_league_new_country;
+
+    /** Import file name. */
+    public $fileName;
+
+    /** Parsed import lines. */
+    public $lines;
+
 
 	var $_datas = array();
 	var $_league_id = 0;
@@ -111,15 +123,16 @@ class sportsmanagementModeljlextdfbnetplayerimport extends BaseDatabaseModel
 	var $_project_id = 0;
 
 	/**
-	 * sportsmanagementModeljlextdfbnetplayerimport::__construct()
-	 *
+	 * Initialise the importer with Joomla MVC configuration and administrator context.
+	 * @param array $config Model configuration.
+	 * @param MVCFactoryInterface|null $factory Optional MVC factory.
 	 * @return void
 	 */
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
 		parent::__construct($config, $factory);
 
-		$option = Factory::getApplication()->getInput()->getCmd('option');
+		$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 		$this->debug_info = (bool) ComponentHelper::getParams($option)->get('show_debug_info', 0);
 	}
 
@@ -238,13 +251,13 @@ class sportsmanagementModeljlextdfbnetplayerimport extends BaseDatabaseModel
 	 */
 	function getUpdateData()
 	{
-		$option   = Factory::getApplication()->getInput()->getCmd('option');
-		$app      = Factory::getApplication();
-		$document = Factory::getApplication()->getDocument();
-		$lang                = Factory::getLanguage();
+		$option   = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
+		$app      = SportsManagementAdministratorApplicationResolver::resolve();
+		$document = SportsManagementAdministratorApplicationResolver::resolve()->getDocument();
+		$lang                = SportsManagementAdministratorApplicationResolver::resolve()->getLanguage();
 		$this->_success_text = '';
 		$my_text             = '';
-$post = Factory::getApplication()->getInput()->post->getArray(array());
+$post = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->post->getArray(array());
 		$country = $post['filter_nation'];
 		//$country = "DEU"; // DFBNet gibt es nur in D, also ist die eingestellte Joomla Sprache nicht relevant
 
@@ -373,10 +386,10 @@ and ma.projectteam2_id = '$row->projectteam2_id'
 	 */
 	function getData()
 	{
-		$option   = Factory::getApplication()->getInput()->getCmd('option');
-		$app      = Factory::getApplication();
-		$document = Factory::getApplication()->getDocument();
-		$post = Factory::getApplication()->getInput()->post->getArray(array());
+		$option   = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
+		$app      = SportsManagementAdministratorApplicationResolver::resolve();
+		$document = SportsManagementAdministratorApplicationResolver::resolve()->getDocument();
+		$post = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->post->getArray(array());
 
 		//$country = "DEU"; // DFBNet gibt es nur in D, also ist die eingestellte Joomla Sprache nicht relevant
 		$project = $app->getUserState("$option.pid", '0');
@@ -2522,8 +2535,8 @@ $projectname = $events[$a]->description;
 	function getProjectUpdateData($csvdata, $project)
 	{
 		//global $app, $option;
-		$app         = Factory::getApplication();
-		$document    = Factory::getApplication()->getDocument();
+		$app         = SportsManagementAdministratorApplicationResolver::resolve();
+		$document    = SportsManagementAdministratorApplicationResolver::resolve()->getDocument();
 		$exportmatch = array();
 
 
