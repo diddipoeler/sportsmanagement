@@ -19,17 +19,26 @@ use RuntimeException;
  */
 final class XmlProjectContinuationService
 {
+    /**
+     * Retain the same authorised target driver for all dependent project writers.
+     * @param DatabaseInterface $database Shared import database connection.
+     */
     public function __construct(private readonly DatabaseInterface $database)
     {
     }
 
     /**
-     * @param array<string, mixed> $post
-     * @param array<string, mixed> $parsedData
-     * @param array<string, array<int, int>> $maps
-     * @param array<string, string> $messages
-     *
-     * @return array<string, mixed>
+     * Import dependent project records in numbered stage order using existing ID mappings.
+     * Finalise project references and normalise historical image paths after the requested stages.
+     * @param array<string, mixed> $post Prepared import form mappings.
+     * @param array<string, mixed> $parsedData Parsed source collections.
+     * @param array<string, array<int, int>> $maps Existing source-to-target ID mappings.
+     * @param array<string, string> $messages Previously accumulated import messages.
+     * @param string $targetStep Last requested stage.
+     * @param int $projectId Prepared destination project ID.
+     * @param int $seasonId Destination season ID.
+     * @param string $importVersion Source format version.
+     * @return array<string, mixed> Combined stage messages.
      */
     public function import(
         array $post,
@@ -151,8 +160,11 @@ final class XmlProjectContinuationService
     }
 
     /**
-     * @param array<string, mixed> $parsedData
-     * @param array<int, int> $teamMap
+     * Translate source favourite team IDs to destination IDs and persist the unique list.
+     * @param int $projectId Destination project ID.
+     * @param array<string, mixed> $parsedData Parsed source project data.
+     * @param array<int, int> $teamMap Source-to-target team IDs.
+     * @return void
      */
     private function updateFavoriteTeams(int $projectId, array $parsedData, array $teamMap): void
     {
@@ -222,14 +234,20 @@ final class XmlProjectContinuationService
                 )
                 ->where($quotedField . ' LIKE ' . $this->database->quote('%com_joomleague%'));
             $this->database->setQuery($query);
-            $this->database->execute();
+            if (!$this->database->execute()) {
+                throw new RuntimeException('Unable to normalise imported picture paths.', 500);
+            }
         }
     }
 
     /**
-     * @param array<string, mixed> $post
-     * @param array<string, mixed> $parsedData
-     * @return array<int, int>
+     * Build a source-to-destination ID map from prepared form selections.
+     * Ignore malformed records and missing or non-positive identifiers.
+     * @param array<string, mixed> $post Prepared form data.
+     * @param array<string, mixed> $parsedData Parsed XML collections.
+     * @param string $collection Source collection name.
+     * @param string $prefix Form field prefix for destination IDs.
+     * @return array<int, int> Source IDs mapped to destination IDs.
      */
     private function preparedOldIdMap(
         array $post,
