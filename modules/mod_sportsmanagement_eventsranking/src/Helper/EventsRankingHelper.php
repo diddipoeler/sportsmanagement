@@ -13,6 +13,7 @@ namespace Diddipoeler\Module\SportsManagementEventsRanking\Site\Helper;
 
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementMediaResolver;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Log\Log;
@@ -66,12 +67,14 @@ final class EventsRankingHelper
 
         try {
             $db = $this->database($params, $fallbackDatabase);
+            $external = $db !== $fallbackDatabase;
+            $pictureServer = SportsManagementMediaResolver::forConnection($db, $fallbackDatabase);
             $project = $this->getProject($db, $projectIds[0]);
             $eventTypes = $this->getEventTypes($db, $projectIds, $eventIds);
             $rankings = [];
 
             foreach ($eventTypes as $eventType) {
-                $eventType->icon_url = $this->mediaUrl((string) ($eventType->icon ?? ''));
+                $eventType->icon_url = $this->mediaUrl(is_string($eventType->icon ?? null) ? $eventType->icon : '', $pictureServer);
                 $dart = $project && (string) $project->sport_type_name === 'COM_SPORTSMANAGEMENT_ST_DART';
                 $rankings[(int) $eventType->id] = $this->getRanking(
                     $db,
@@ -85,7 +88,9 @@ final class EventsRankingHelper
                     $primaryDirection,
                     $this->direction((string) ($eventType->directionscounter ?? 'DESC')),
                     max(1, min(2, (int) ($eventType->directionspointpos ?? 1))),
-                    $params
+                    $params,
+                    $pictureServer,
+                    $external
                 );
             }
 
@@ -272,7 +277,9 @@ final class EventsRankingHelper
         string $primaryDirection,
         string $counterDirection,
         int $directionPointPosition,
-        Registry $params
+        Registry $params,
+        ?string $pictureServer = null,
+        bool $external = false
     ): array {
         if (!$projectIds || $eventTypeId <= 0) {
             return [];
@@ -376,9 +383,9 @@ final class EventsRankingHelper
             $previousRank = $row->rank;
             $row->display_name = $this->formatName((string) $row->fname, (string) $row->nname, (string) $row->lname, $nameFormat);
             $row->team_display_name = (string) ($row->{$teamNameType} ?: $row->team_name);
-            $row->picture_url = $this->picture((string) ($row->teamplayerpic ?: $row->picture));
-            $row->team_logo_url = $this->mediaUrl((string) $row->logo_big);
-            $row->country_logo_url = $this->mediaUrl((string) $row->country_picture);
+            $row->picture_url = $this->picture((is_string($row->teamplayerpic ?? null) ? $row->teamplayerpic : '') ?: (is_string($row->picture ?? null) ? $row->picture : ''), $pictureServer, $external);
+            $row->team_logo_url = $this->mediaUrl(is_string($row->logo_big ?? null) ? $row->logo_big : '', $pictureServer);
+            $row->country_logo_url = $this->mediaUrl(is_string($row->country_picture ?? null) ? $row->country_picture : '', $pictureServer);
             $projectSlug = $row->project_id . ':' . $row->project_alias;
             $base = ['cfg_which_database' => $cfg, 's' => (int) $row->season_id, 'p' => $projectSlug];
             $row->player_url = $this->route('player', $base + ['tid' => $row->team_slug, 'pid' => $row->person_slug]);
@@ -427,14 +434,16 @@ final class EventsRankingHelper
      * Validates the media location, checks local paths against the Joomla document root and preserves eligible remote HTTP image URLs.
      *
      * @param string $path Original image path or URL.
+     * @param string|null $pictureServer Validated media base.
+     * @param bool $external Whether the portrait originates from external storage.
      * @return string Valid image URL or an empty string.
      */
-    private function picture(string $path): string
+    private function picture(string $path, ?string $pictureServer = null, bool $external = false): string
     {
-        $url = $this->mediaUrl($path);
+        $url = $this->mediaUrl($path, $pictureServer);
 
         if ($url !== '') {
-            if (preg_match('~^https?://~i', trim($path))) {
+            if ($external || preg_match('~^https?://~i', trim($path))) {
                 return $url;
             }
 
@@ -455,7 +464,9 @@ final class EventsRankingHelper
             }
         }
 
-        return $this->mediaUrl((string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_player', ''));
+        $placeholder = ComponentHelper::getParams('com_sportsmanagement')->get('ph_player', '');
+
+        return $this->mediaUrl(is_string($placeholder) ? $placeholder : '');
     }
 
     /**
@@ -463,9 +474,10 @@ final class EventsRankingHelper
      * Rejects malformed or unsafe URLs and converts permitted relative media paths through Joomla's configured root.
      *
      * @param string $path Original icon, country flag or club logo path.
+     * @param string|null $pictureServer Validated media base; null uses Joomla root.
      * @return string Safe media URL or an empty string.
      */
-    private function mediaUrl(string $path): string
+    private function mediaUrl(string $path, ?string $pictureServer = null): string
     {
         $path = trim($path);
 
@@ -493,9 +505,11 @@ final class EventsRankingHelper
 
         $local = $this->localMediaPath($path);
 
-        return $local === ''
+        $base = $pictureServer ?? (string) Uri::root();
+
+        return $local === '' || $base === ''
             ? ''
-            : rtrim((string) Uri::root(), '/') . '/' . $local;
+            : rtrim($base, '/') . '/' . implode('/', array_map('rawurlencode', explode('/', $local)));
     }
 
     /**
@@ -519,7 +533,14 @@ final class EventsRankingHelper
             return '';
         }
 
-        return ltrim($path, '/');
+        $relative = ltrim($path, '/');
+        if ($relative === '' || str_ends_with($relative, '/')
+            || strpbrk($relative, '%?#:') !== false
+            || preg_match('~(?:^|/)\.(?:/|$)~', $relative)) {
+            return '';
+        }
+
+        return $relative;
     }
 
     /**
