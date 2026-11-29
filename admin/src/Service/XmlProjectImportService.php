@@ -17,14 +17,27 @@ use RuntimeException;
 /** Coordinates the native project XML import steps in dependency order. */
 final class XmlProjectImportService
 {
+    /**
+     * Retain the authorised target driver for every project import stage.
+     * @param DatabaseInterface $database Shared target database connection.
+     */
     public function __construct(private readonly DatabaseInterface $database)
     {
     }
 
     /**
-     * @param array<string,mixed> $post
-     * @param array<string,mixed> $parsedData
-     * @return array<string,mixed>
+     * Execute the project import graph up to the requested numbered stage.
+     * Prepare reference records first, then templates, project structure and
+     * dependent records, sharing the target driver and generated ID mappings.
+     * Failures propagate to the caller; this method does not currently provide
+     * an encompassing transaction or guarantee rollback of completed writes.
+     * @param array<string,mixed> $post Validated import form data and mappings.
+     * @param array<string,mixed> $parsedData Parsed XML collections.
+     * @param string $targetStep Last requested import stage.
+     * @param int $importProjectId Original project identifier.
+     * @param string $importVersion Source format version.
+     * @return array<string,mixed> Messages accumulated by completed stages.
+     * @throws RuntimeException If a required project or write operation fails.
      */
     public function import(
         array $post,
@@ -93,8 +106,10 @@ final class XmlProjectImportService
     }
 
     /**
-     * @param list<string> $messages
-     * @return array<string,string>
+     * Convert ordered reference preparation messages into named import results.
+     * Preserve additional messages using numbered fallback labels.
+     * @param list<string> $messages Messages returned by reference preparation.
+     * @return array<string,string> Import result labels and message text.
      */
     private function referenceMessages(array $messages): array
     {
