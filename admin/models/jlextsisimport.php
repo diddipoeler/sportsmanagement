@@ -15,6 +15,7 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\ImportRuntimeLimits;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Component\ComponentHelper;
@@ -25,32 +26,8 @@ use Joomla\Filesystem\File;
 $option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 
 $maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
-
-if (empty($maxImportTime))
-{
-	$maxImportTime = 480;
-}
-
-
-if ((int) ini_get('max_execution_time') < $maxImportTime)
-{
-	@set_time_limit($maxImportTime);
-}
-
 $maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
-
-if (empty($maxImportMemory))
-{
-	$maxImportMemory = '150M';
-}
-
-
-if ((int) ini_get('memory_limit') < (int) $maxImportMemory)
-{
-	@ini_set('memory_limit', $maxImportMemory);
-}
-
-
+ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
 
 require_once __DIR__ . '/../helpers/csvhelper.php';
 require_once __DIR__ . '/../helpers/ical.php';
