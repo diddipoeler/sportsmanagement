@@ -28,6 +28,7 @@ namespace Joomla\CMS\Uri {
 namespace {
     use Joomla\Registry\Registry;
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Service/SportsManagementMediaResolver.php';
     $root = dirname(__DIR__, 2);
     require $root . '/modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php';
     require $root . '/modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php';
