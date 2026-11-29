@@ -15,6 +15,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use DirectoryIterator;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -72,36 +73,16 @@ final class ImagehandlerModel extends BaseDatabaseModel
     /**
      * Bind the image model to the active SportsManagement database.
      *
-     * Reuses the legacy external database resolver when it returns an
-     * implementation of Joomla DatabaseInterface; otherwise keeps the
-     * explicitly injected Joomla connection as a safe fallback.
+     * Delegates to the authorised administrator database resolver, retaining
+     * its selector validation and connection fallback policy. Invalid choices
+     * propagate rather than allowing image updates on an unintended database.
      *
      * @param DatabaseInterface $db Joomla database service.
      * @return void
      */
     public function setDatabase(DatabaseInterface $db): void
     {
-        if (!class_exists('sportsmanagementHelper', false)) {
-            $helperFile = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
-
-            if (is_file($helperFile)) {
-                require_once $helperFile;
-            }
-        }
-
-        try {
-            if (class_exists('sportsmanagementHelper', false)) {
-                $sportsManagementDb = \sportsmanagementHelper::getDBConnection();
-
-                if ($sportsManagementDb instanceof DatabaseInterface) {
-                    parent::setDatabase($sportsManagementDb);
-                    return;
-                }
-            }
-        } catch (Throwable) {
-        }
-
-        parent::setDatabase($db);
+        parent::setDatabase(LegacyModelDatabaseHelper::resolve($db));
     }
 
     /**
