@@ -508,7 +508,7 @@ final class SportsManagementMVCFactory extends MVCFactory
      *
      * Native JSM base models and the image handler already resolve their database in setDatabase().
      * Legacy administrator and frontend models instead retain the exact connection selected
-     * during construction, including the driver used by their query builders and the ProfiLeague importer.
+     * during construction, including the driver used by their query builders and the ProfiLeague and DBB importers.
      * Other models receive the resolver appropriate to their MVC client.
      *
      * @param mixed $model Model returned by Joomla's factory, if any.
@@ -530,7 +530,9 @@ final class SportsManagementMVCFactory extends MVCFactory
             && ($model instanceof \JSMModelAdmin
                 || $model instanceof \JSMModelList
                 || $model instanceof \JSMModelLegacy
-                || ($prefix === 'Administrator' && $model instanceof \sportsmanagementModeljlextprofleagimport))
+                || ($prefix === 'Administrator'
+                    && ($model instanceof \sportsmanagementModeljlextprofleagimport
+                        || $model instanceof \sportsmanagementModeljlextdbbimport)))
             && ($model->jsmdb ?? null) instanceof DatabaseInterface) {
             $model->setDatabase($model->jsmdb);
             return;
