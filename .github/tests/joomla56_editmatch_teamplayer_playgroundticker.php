@@ -204,7 +204,7 @@ namespace {
     };
     $app = new class implements \Joomla\CMS\Application\CMSApplicationInterface {
         public function getInput(): object {
-            return new class { public function getInt(string $name, int $default = 0): int {
+            return new class { public function get(string $name, mixed $default = 0, string $filter = 'raw'): mixed {
                 return $default;
             }};
         }
