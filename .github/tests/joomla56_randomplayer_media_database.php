@@ -28,6 +28,7 @@ namespace Joomla\CMS\Component {
     final class ComponentHelper
     {
         public static mixed $placeholder = '';
+        public static mixed $server = '';
 
         /**
          * Provide placeholder component parameters for the media fallback test.
@@ -47,7 +48,11 @@ namespace Joomla\CMS\Component {
                  */
                 public function get(string $key, mixed $default = null): mixed
                 {
-                    return ComponentHelper::$placeholder;
+                    return match ($key) {
+                        'ph_player' => ComponentHelper::$placeholder,
+                        'cfg_which_database_server' => ComponentHelper::$server,
+                        default => $default,
+                    };
                 }
             };
         }
@@ -132,6 +137,39 @@ namespace {
     \Joomla\CMS\Component\ComponentHelper::$placeholder = ['invalid'];
     if ($picture->invoke($helper, '') !== '') {
         throw new \RuntimeException('Random Player invalid image placeholder was accepted.');
+    }
+
+    $server = new \ReflectionMethod($class, 'pictureServer');
+    $local = 'https://sports.example.test/subdir/';
+    $remote = 'https://cdn.example.test/media/';
+    foreach ([
+        ['https://cdn.example.test/media', $remote],
+        ['http://cdn.example.test/media/', 'http://cdn.example.test/media/'],
+        ['https://user:secret@cdn.example.test/media', ''],
+        ['https://cdn.example.test/media?token=1', ''],
+        ['https://cdn.example.test/media#fragment', ''],
+        ["https://cdn.example.test/\nmedia", ''],
+        ['https://cdn.example.test/media\\unsafe', ''],
+        ['//cdn.example.test/media', ''],
+        ['javascript:alert(1)', ''],
+        [['invalid'], ''],
+        ['', ''],
+    ] as [$configured, $expected]) {
+        \Joomla\CMS\Component\ComponentHelper::$server = $configured;
+        if ($server->invoke($helper, true) !== $expected
+            || $server->invoke($helper, false) !== $local) {
+            throw new \RuntimeException('Random Player media base validation failed.');
+        }
+    }
+
+    \Joomla\CMS\Component\ComponentHelper::$placeholder = 'images/placeholder.png';
+    if ($picture->invoke($helper, 'images/player one.png', $remote, true) !== $remote . 'images/player%20one.png'
+        || $picture->invoke($helper, 'images/player.png', $local, false) !== $local . 'images/placeholder.png'
+        || $picture->invoke($helper, 'images/player.png', '', true) !== $local . 'images/placeholder.png'
+        || $media->invoke($helper, 'images/team.png', $remote) !== $remote . 'images/team.png'
+        || $media->invoke($helper, 'images/flag.png', '') !== ''
+        || $media->invoke($helper, '../private.png', $remote) !== '') {
+        throw new \RuntimeException('Random Player effective media base or placeholder regression.');
     }
 
     echo "Random Player selector and media regression checks passed.\n";
