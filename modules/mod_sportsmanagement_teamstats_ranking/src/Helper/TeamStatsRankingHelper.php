@@ -12,6 +12,7 @@ namespace Diddipoeler\Module\SportsManagementTeamStatsRanking\Site\Helper;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementMediaResolver;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -52,15 +53,16 @@ final class TeamStatsRankingHelper
                 return $this->emptyData();
             }
 
+            $pictureServer = SportsManagementMediaResolver::forConnection($db, $fallbackDatabase);
             $rawIcon = $stat->icon ?? '';
-            $stat->icon_url = self::mediaUrl(is_string($rawIcon) ? $rawIcon : '');
+            $stat->icon_url = self::mediaUrl(is_string($rawIcon) ? $rawIcon : '', $pictureServer);
             $statParams = $this->statParams($stat);
             $rawOrder = $params->get('ranking_order', $statParams->get('ranking_order', 'DESC'));
             $order = is_string($rawOrder) ? strtoupper($rawOrder) : 'DESC';
             $order = $order === 'ASC' ? 'ASC' : 'DESC';
             $limit = self::numericSetting($params->get('limit', 5), 5, 100);
             $ranking = $this->calculateRanking($db, $projectId, $stat, $statParams, $order, $limit);
-            $teams = $this->loadTeams($db, array_column($ranking, 'team_id'));
+            $teams = $this->loadTeams($db, array_column($ranking, 'team_id'), $pictureServer);
 
             return [
                 'project' => $project,
@@ -818,9 +820,10 @@ final class TeamStatsRankingHelper
      * Fetches team and club details only for validated IDs and prepares their route slugs and image URLs.
      * @param DatabaseInterface $db Selected SportsManagement database.
      * @param array<int, int> $teamIds Requested ranked team IDs.
+     * @param string|null $pictureServer Validated media base for team logos.
      * @return array<int, object> Team records keyed by database ID.
      */
-    private function loadTeams(DatabaseInterface $db, array $teamIds): array
+    private function loadTeams(DatabaseInterface $db, array $teamIds, ?string $pictureServer = null): array
     {
         $teamIds = $this->ids($teamIds);
         if ($teamIds === []) {
@@ -858,7 +861,7 @@ final class TeamStatsRankingHelper
             $team->club_slug = $clubId > 0
                 ? $clubId . ':' . (string) ($team->club_alias ?? '')
                 : '';
-            $team->logo_url = self::mediaUrl((string) ($team->logo_big ?? ''));
+            $team->logo_url = self::mediaUrl(is_string($team->logo_big ?? null) ? $team->logo_big : '', $pictureServer);
         }
 
         return $teams;
@@ -1056,9 +1059,10 @@ final class TeamStatsRankingHelper
      *
      * Allows absolute HTTP(S) URLs without credentials; rejects unsafe relative paths and encodes local media segments beneath the Joomla installation root.
      * @param string $path Configured remote or local media path.
+     * @param string|null $pictureServer Validated media base; null uses Joomla root.
      * @return string Encoded media URL or empty string for invalid values.
      */
-    public static function mediaUrl(string $path): string
+    public static function mediaUrl(string $path, ?string $pictureServer = null): string
     {
         $path = trim($path);
 
@@ -1098,7 +1102,9 @@ final class TeamStatsRankingHelper
         $relative = ltrim($path, '/');
         $encoded = implode('/', array_map('rawurlencode', explode('/', $relative)));
 
-        return rtrim((string) Uri::root(), '/') . '/' . $encoded;
+        $base = $pictureServer ?? (string) Uri::root();
+
+        return $base === '' ? '' : rtrim($base, '/') . '/' . $encoded;
     }
 
     /**
