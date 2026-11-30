@@ -129,7 +129,7 @@ final class XmlProjectStructureImportService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
             $name = trim((string) ($source->name ?? ''));
             $row = $this->filterSourceFields($source, '#__sportsmanagement_division');
             $row->project_id = $projectId;
@@ -145,11 +145,17 @@ final class XmlProjectStructureImportService
                 throw new RuntimeException('Unable to store imported division: ' . $name, 500);
             }
 
-            $databaseId = (int) $this->database->insertid();
+            $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
+
+            if ($databaseId <= 0) {
+
+                throw new RuntimeException('Imported project record has no database ID.', 500);
+
+            }
 
             if ($oldId > 0) {
                 $map[$oldId] = $databaseId;
-                $parents[$oldId] = max(0, (int) ($source->parent_id ?? 0));
+                $parents[$oldId] = XmlImportIdentifier::positiveId($source->parent_id ?? null);
             }
 
             $message .= $this->createdMessage('division', $name);
@@ -190,9 +196,9 @@ final class XmlProjectStructureImportService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
-            $oldPositionId = (int) ($source->position_id ?? 0);
-            $positionId = (int) ($positionMap[$oldPositionId] ?? 0);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldPositionId = XmlImportIdentifier::positiveId($source->position_id ?? null);
+            $positionId = XmlImportIdentifier::positiveId($positionMap[$oldPositionId] ?? null);
 
             if ($positionId <= 0) {
                 $message .= $this->skippedMessage('project-position', $oldId);
@@ -211,7 +217,13 @@ final class XmlProjectStructureImportService
                     throw new RuntimeException('Unable to store imported project position.', 500);
                 }
 
-                $databaseId = (int) $this->database->insertid();
+                $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
+
+                if ($databaseId <= 0) {
+
+                    throw new RuntimeException('Imported project record has no database ID.', 500);
+
+                }
                 $message .= $this->createdMessage('project-position', (string) $positionId);
             } else {
                 $message .= $this->existingMessage('project-position', (string) $positionId);
@@ -247,9 +259,9 @@ final class XmlProjectStructureImportService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
-            $personId = (int) ($personMap[(int) ($source->person_id ?? 0)] ?? 0);
-            $projectPositionId = (int) ($projectPositionMap[(int) ($source->project_position_id ?? 0)] ?? 0);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $personId = XmlImportIdentifier::positiveId($personMap[XmlImportIdentifier::positiveId($source->person_id ?? null)] ?? null);
+            $projectPositionId = XmlImportIdentifier::positiveId($projectPositionMap[XmlImportIdentifier::positiveId($source->project_position_id ?? null)] ?? null);
 
             if ($personId <= 0 || $projectPositionId <= 0) {
                 $message .= $this->skippedMessage('project-referee', $oldId);
@@ -266,7 +278,13 @@ final class XmlProjectStructureImportService
                 throw new RuntimeException('Unable to store imported project referee.', 500);
             }
 
-            $databaseId = (int) $this->database->insertid();
+            $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
+
+            if ($databaseId <= 0) {
+
+                throw new RuntimeException('Imported project record has no database ID.', 500);
+
+            }
 
             if ($oldId > 0) {
                 $map[$oldId] = $databaseId;
@@ -308,9 +326,9 @@ final class XmlProjectStructureImportService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
-            $oldTeamId = (int) ($source->team_id ?? 0);
-            $teamId = (int) ($teamMap[$oldTeamId] ?? 0);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldTeamId = XmlImportIdentifier::positiveId($source->team_id ?? null);
+            $teamId = XmlImportIdentifier::positiveId($teamMap[$oldTeamId] ?? null);
 
             if ($teamId <= 0 || $seasonId <= 0) {
                 $message .= $this->skippedMessage('project-team', $oldId);
@@ -335,14 +353,20 @@ final class XmlProjectStructureImportService
             $row->project_id = $projectId;
             $row->team_id = $seasonTeamId;
             $row->admin = $adminId;
-            $row->division_id = (int) ($divisionMap[(int) ($source->division_id ?? 0)] ?? 0);
-            $row->standard_playground = (int) ($playgroundMap[(int) ($source->standard_playground ?? 0)] ?? 0);
+            $row->division_id = XmlImportIdentifier::positiveId($divisionMap[XmlImportIdentifier::positiveId($source->division_id ?? null)] ?? null);
+            $row->standard_playground = XmlImportIdentifier::positiveId($playgroundMap[XmlImportIdentifier::positiveId($source->standard_playground ?? null)] ?? null);
 
             if (!$this->database->insertObject('#__sportsmanagement_project_team', $row)) {
                 throw new RuntimeException('Unable to store imported project team.', 500);
             }
 
-            $databaseId = (int) $this->database->insertid();
+            $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
+
+            if ($databaseId <= 0) {
+
+                throw new RuntimeException('Imported project record has no database ID.', 500);
+
+            }
             $mapKey = strtoupper($importVersion) === 'NEW' ? $oldId : $oldTeamId;
 
             if ($mapKey > 0) {
@@ -373,7 +397,7 @@ final class XmlProjectStructureImportService
             ->bind(':teamId', $teamId, ParameterType::INTEGER)
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
-        $existing = (int) ($this->database->loadResult() ?? 0);
+        $existing = XmlImportIdentifier::positiveId($this->database->loadResult());
 
         if ($existing > 0) {
             return $existing;
@@ -389,7 +413,13 @@ final class XmlProjectStructureImportService
             throw new RuntimeException('Unable to store imported season/team relation.', 500);
         }
 
-        return (int) $this->database->insertid();
+        $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
+
+        if ($databaseId <= 0) {
+            throw new RuntimeException('Imported season team has no database ID.', 500);
+        }
+
+        return $databaseId;
     }
 
     /**
@@ -409,7 +439,7 @@ final class XmlProjectStructureImportService
             ->bind(':positionId', $positionId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
 
-        return (int) ($this->database->loadResult() ?? 0);
+        return XmlImportIdentifier::positiveId($this->database->loadResult());
     }
 
     /**
@@ -433,8 +463,8 @@ final class XmlProjectStructureImportService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
-            $databaseId = max(0, (int) ($post[$fieldPrefix . $key] ?? 0));
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $databaseId = XmlImportIdentifier::positiveId($post[$fieldPrefix . $key] ?? null);
 
             if ($oldId > 0 && $databaseId > 0) {
                 $map[$oldId] = $databaseId;
