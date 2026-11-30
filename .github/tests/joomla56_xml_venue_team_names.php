@@ -415,5 +415,49 @@ namespace {
         verifyVenueName($map === [] && $db->lookups === [], 'Malformed playground selection fell back to name lookup');
     }
 
+    $eventData = ['event' => [(object) ['name' => 'Tor']]];
+    $statisticData = ['statistic' => [(object) ['name' => 'Pässe', 'class' => 'fixture']]];
+    foreach (['7bad', [], true, -7, str_repeat('9', 40)] as $invalid) {
+        foreach ([[XmlEventImportService::class, $eventData], [XmlPositionImportService::class, $positions]] as [$serviceClass, $records]) {
+            $db = new VenueDatabase();
+            try {
+                (new $serviceClass($db))->import(['sportstype' => $invalid, 'sportstypeNew' => 'Football'], $records);
+                throw new LogicException('Expected malformed sport type failure');
+            } catch (RuntimeException $exception) {
+                verifyVenueName($exception->getCode() === 400 && $db->writes === [] && $db->lookups === [], 'Malformed sport type reached database');
+            }
+        }
+
+        $db = new VenueDatabase();
+        (new XmlEventImportService($db))->import($sport + ['eventID_0' => 1, 'dbEventID_0' => $invalid], $eventData);
+        verifyVenueName(count($db->writes) === 1 && count($db->lookups) === 1, 'Malformed event ID reached event lookup or insert');
+
+        $db = new VenueDatabase();
+        (new XmlStatisticImportService($db))->import(['statisticID_0' => 1, 'dbStatisticID_0' => $invalid], $statisticData);
+        verifyVenueName($db->writes === [] && $db->lookups === [], 'Malformed statistic ID reached database');
+
+        $db = new VenueDatabase();
+        (new XmlPositionImportService($db))->import($positionPost + ['dbPositionID_0' => $invalid], $positions);
+        verifyVenueName(count($db->writes) === 2, 'Malformed child position ID reached insert');
+    }
+
+    $db = new VenueDatabase();
+    $db->objects = [(object) ['id' => '0042', 'name' => 'Pässe', 'class' => 'fixture']];
+    (new XmlStatisticImportService($db))->import(['dbStatisticID_0' => '0042'], $statisticData);
+    verifyVenueName($db->writes === [] && $db->lookups === [[':id' => 42]], 'Selected statistic ID was not normalised');
+
+    $db = new VenueDatabase();
+    $db->objects = [(object) ['id' => '0042', 'name' => 'Football'], (object) ['id' => '0043', 'name' => 'Tor']];
+    (new XmlEventImportService($db))->import(['sportstype' => '0042', 'dbEventID_0' => '0043'], $eventData);
+    verifyVenueName($db->writes === [] && $db->lookups === [[':id' => 42], [':id' => 43]], 'Selected sport or event ID was not normalised');
+
+    foreach ([null, 0, '42bad', true, 43, '0042'] as $found) {
+        $db = new VenueDatabase();
+        $db->results = [$found];
+        $map = $method->invoke(new XmlTeamImportService($db), ['dbPlaygroundID_0' => '0042'], $venueGraph);
+        verifyVenueName($map === ($found === '0042' ? [4 => 42] : []), 'Unverified playground ID entered mapping');
+        verifyVenueName($db->lookups === [[':id' => 42]] && $db->writes === [], 'Playground existence lookup used wrong scope');
+    }
+
     echo "XML import name and reference regression: OK\n";
 }
