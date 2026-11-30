@@ -175,11 +175,22 @@ namespace {
     verifyExport(str_contains(implode(' ', $model->query->projection), 'pt.division_id') && str_contains(implode(' ', $model->query->projection), 'pt.standard_playground'), 'Project team export omitted division or venue');
     verifyExport($teams[0]['team_id'] === 22 && $teams[0]['season_team_id'] === 33, 'Project team identifiers were conflated');
 
-    $model = new ExportCoreFixture();
-    exportSeed($model, '_projectteam', [['id' => '0011']]);
-    $model->jsmdb->rows = [['id' => 12, 'projectteam_id' => 11]];
-    $staff = exportCall($model, '_getTeamStaffData');
-    verifyExport($staff[0]['object'] === 'TeamStaff' && $model->query->lists === ['projectteam_id' => [[11], 'integer']], 'Staff export used incorrect projectteam column');
+    foreach ([1 => 'TeamPlayer', 2 => 'TeamStaff'] as $role => $label) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        exportSeed($model, '_project', [['season_id' => '005']]);
+        exportSeed($model, '_projectteam', [['id' => '0011']]);
+        exportSeed($model, '_projectposition', [['id' => 17]]);
+        $model->jsmdb->rows = [
+            ['id' => '0012', 'projectteam_id' => '0011', 'person_id' => '0042', 'project_position_id' => 17],
+            ['id' => 13, 'projectteam_id' => 11, 'person_id' => 43, 'project_position_id' => 99],
+        ];
+        $members = exportCall($model, $role === 1 ? '_getTeamPlayerData' : '_getTeamStaffData');
+        verifyExport($members[0]['object'] === $label && $members[0]['id'] === 12 && $members[0]['person_id'] === 42 && $members[0]['projectteam_id'] === 11, 'Seasonal member identifiers were not preserved');
+        verifyExport($model->query->lists === ['pt.id' => [[11], 'integer']], 'Seasonal member project teams not bound');
+        verifyExport($model->query->bindings === [':memberProject' => [7, 'integer'], ':memberSeason' => [5, 'integer'], ':memberRole' => [$role, 'integer']], 'Seasonal member scope incorrect');
+        verifyExport($members[0]['project_position_id'] === 17 && $members[1]['project_position_id'] === 0, 'Foreign project position escaped export scope');
+    }
 
     $model = new ExportCoreFixture();
     exportSeed($model, '_person', [['id' => 42]]);
