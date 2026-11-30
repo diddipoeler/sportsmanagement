@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use Joomla\Database\DatabaseInterface;
+use Joomla\CMS\Log\Log;
 use RuntimeException;
 
 /** Coordinates the native project XML import steps in dependency order. */
@@ -29,8 +30,10 @@ final class XmlProjectImportService
      * Execute the project import graph up to the requested numbered stage.
      * Prepare reference records first, then templates, project structure and
      * dependent records, sharing the target driver and generated ID mappings.
-     * Failures propagate to the caller; this method does not currently provide
-     * an encompassing transaction or guarantee rollback of completed writes.
+     * Enable a transaction only when all known project tables use InnoDB.
+     * Preserve the historical nontransactional path for older schemas or
+     * unavailable metadata, logging that rollback protection is unavailable.
+     * A failed transaction start never triggers an unprotected retry.
      * @param array<string,mixed> $post Validated import form data and mappings.
      * @param array<string,mixed> $parsedData Parsed XML collections.
      * @param string $targetStep Last requested import stage.
@@ -40,6 +43,57 @@ final class XmlProjectImportService
      * @throws RuntimeException If a required project or write operation fails.
      */
     public function import(
+        array $post,
+        array $parsedData,
+        string $targetStep,
+        int $importProjectId,
+        string $importVersion
+    ): array {
+        $transactional = false;
+
+        try {
+            $transactional = (new DatabaseEngineMigrationService($this->database))
+                ->xmlProjectTransactionBlockers() === [];
+        } catch (\Throwable) {
+            // Metadata access may be restricted on older or external databases.
+        }
+
+        if (!$transactional) {
+            $this->logTransactionWarning('XML project import has no verified transaction protection.');
+            return $this->importStages($post, $parsedData, $targetStep, $importProjectId, $importVersion);
+        }
+
+        // Joomla's transaction methods signal driver errors by throwing.
+        $this->database->transactionStart();
+
+        try {
+            $messages = $this->importStages($post, $parsedData, $targetStep, $importProjectId, $importVersion);
+            $this->database->transactionCommit();
+
+            return $messages;
+        } catch (\Throwable $exception) {
+            try {
+                $this->database->transactionRollback();
+            } catch (\Throwable) {
+                $this->logTransactionWarning('XML project import rollback failed; database state requires inspection.');
+                throw new RuntimeException('XML project import failed and rollback could not be verified.', 500, $exception);
+            }
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * Execute the existing project import stages on the injected connection.
+     * The caller owns the transaction boundary; no stage opens a new connection.
+     * @param array<string,mixed> $post Prepared import form data.
+     * @param array<string,mixed> $parsedData Parsed source collections.
+     * @param string $targetStep Last requested import stage.
+     * @param int $importProjectId Original project identifier.
+     * @param string $importVersion Source format version.
+     * @return array<string,mixed> Accumulated import messages.
+     */
+    private function importStages(
         array $post,
         array $parsedData,
         string $targetStep,
@@ -103,6 +157,21 @@ final class XmlProjectImportService
         }
 
         return $messages;
+    }
+
+    /**
+     * Record a transaction warning without exposing SQL or connection details.
+     * A logging failure must not mask the original import outcome.
+     * @param string $message Fixed diagnostic message.
+     * @return void
+     */
+    private function logTransactionWarning(string $message): void
+    {
+        try {
+            Log::add($message, Log::WARNING, 'jsmerror');
+        } catch (\Throwable) {
+            // Preserve compatibility when the logger is unavailable.
+        }
     }
 
     /**
