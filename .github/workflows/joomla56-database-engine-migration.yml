@@ -1,0 +1,43 @@
+name: Joomla 5/6 database engine migration
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'admin/sql/install.mysql.utf8.sql'
+      - 'admin/sql/migrate-innodb.mysql.sql'
+      - 'admin/src/Service/DatabaseEngineMigrationService.php'
+      - '.github/tests/joomla56_database_engine_migration.php'
+      - '.github/workflows/joomla56-database-engine-migration.yml'
+  pull_request:
+    paths:
+      - 'admin/sql/install.mysql.utf8.sql'
+      - 'admin/sql/migrate-innodb.mysql.sql'
+      - 'admin/src/Service/DatabaseEngineMigrationService.php'
+      - '.github/tests/joomla56_database_engine_migration.php'
+      - '.github/workflows/joomla56-database-engine-migration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Syntax checks
+        run: |
+          php -l admin/src/Service/DatabaseEngineMigrationService.php
+          php -l .github/tests/joomla56_database_engine_migration.php
+      - name: Engine migration regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_database_engine_migration.php
+      - name: Documentation checks
+        run: |
+          php .github/scripts/check-php-headers.php admin/src/Service/DatabaseEngineMigrationService.php .github/tests/joomla56_database_engine_migration.php
+          php .github/scripts/check-php-function-docs.php admin/src/Service/DatabaseEngineMigrationService.php .github/tests/joomla56_database_engine_migration.php
