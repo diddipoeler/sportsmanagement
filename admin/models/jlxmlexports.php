@@ -483,11 +483,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->where('id = ' . $this->_project_id);
 
 		$this->jsmdb->setQuery($this->query);
-		$this->jsmdb->execute();
+		$result = $this->jsmdb->loadAssocList();
 
-		if ($this->jsmdb->getNumRows() > 0)
+		if (!empty($result))
 		{
-			$result              = $this->jsmdb->loadAssocList();
 			$result[0]['object'] = 'SportsManagement';
 			$this->_project      = $result;
 
@@ -576,11 +575,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->join('INNER', '#__sportsmanagement_round as r ON r.id = m.round_id');
 		$this->query->where('r.project_id = ' . $this->_project_id);
 		$this->jsmdb->setQuery($this->query);
-		$this->jsmdb->execute();
+		$result = $this->jsmdb->loadAssocList();
 
-		if ($this->jsmdb->getNumRows() > 0)
+		if (!empty($result))
 		{
-			$result              = $this->jsmdb->loadAssocList();
 			$result[0]['object'] = 'Match';
 			$this->_match        = $result;
 
@@ -633,11 +631,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->from('#__sportsmanagement_sports_type');
 		$this->query->where('id = ' . $this->_project[0]['sports_type_id']);
 		$this->jsmdb->setQuery($this->query);
-		$this->jsmdb->execute();
+		$result = $this->jsmdb->loadAssocList();
 
-		if ($this->jsmdb->getNumRows() > 0)
+		if (!empty($result))
 		{
-			$result              = $this->jsmdb->loadAssocList();
 			$result[0]['object'] = 'SportsType';
 
 			return $result;
@@ -657,11 +654,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->from('#__sportsmanagement_league');
 		$this->query->where('id = ' . $this->_project[0]['league_id']);
 		$this->jsmdb->setQuery($this->query);
-		$this->jsmdb->execute();
+		$result = $this->jsmdb->loadAssocList();
 
-		if ($this->jsmdb->getNumRows() > 0)
+		if (!empty($result))
 		{
-			$result              = $this->jsmdb->loadAssocList();
 			$result[0]['object'] = 'League';
 
 			return $result;
@@ -681,11 +677,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->from('#__sportsmanagement_season');
 		$this->query->where('id = ' . $this->_project[0]['season_id']);
 		$this->jsmdb->setQuery($this->query);
-		$this->jsmdb->execute();
+		$result = $this->jsmdb->loadAssocList();
 
-		if ($this->jsmdb->getNumRows() > 0)
+		if (!empty($result))
 		{
-			$result              = $this->jsmdb->loadAssocList();
 			$result[0]['object'] = 'Season';
 
 			return $result;
@@ -715,11 +710,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->from('#__sportsmanagement_template_config');
 		$this->query->where('project_id = ' . $master_template_id);
 		$this->jsmdb->setQuery($this->query);
-		$this->jsmdb->execute();
+		$result = $this->jsmdb->loadAssocList();
 
-		if ($this->jsmdb->getNumRows() > 0)
+		if (!empty($result))
 		{
-			$result              = $this->jsmdb->loadAssocList();
 			$result[0]['object'] = 'Template';
 
 			return $result;
@@ -739,11 +733,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->from('#__sportsmanagement_division');
 		$this->query->where('project_id = ' . $this->_project_id);
 		$this->jsmdb->setQuery($this->query);
-		$this->jsmdb->execute();
+		$result = $this->jsmdb->loadAssocList();
 
-		if ($this->jsmdb->getNumRows() > 0)
+		if (!empty($result))
 		{
-			$result              = $this->jsmdb->loadAssocList();
 			$result[0]['object'] = 'LeagueDivision';
 
 			return $result;
@@ -788,11 +781,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->join('INNER', '#__sportsmanagement_season_team_id AS st on st.id = pt.team_id');
 		$this->query->where('pt.project_id = ' . $this->_project_id);
 		$this->jsmdb->setQuery($this->query);
-		$this->jsmdb->execute();
+		$result = $this->jsmdb->loadAssocList();
 
-		if ($this->jsmdb->getNumRows() > 0)
+		if (!empty($result))
 		{
-			$result              = $this->jsmdb->loadAssocList();
 			$result[0]['object'] = 'ProjectTeam';
 			$this->_projectteam  =& $result;
 
@@ -813,11 +805,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->from('#__sportsmanagement_project_referee');
 		$this->query->where('project_id = ' . $this->_project_id);
 		$this->jsmdb->setQuery($this->query);
-		$this->jsmdb->execute();
+		$result = $this->jsmdb->loadAssocList();
 
-		if ($this->jsmdb->getNumRows() > 0)
+		if (!empty($result))
 		{
-			$result                = $this->jsmdb->loadAssocList();
 			$result[0]['object']   = 'ProjectReferee';
 			$this->_projectreferee =& $result;
 
@@ -838,11 +829,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->from('#__sportsmanagement_project_position');
 		$this->query->where('project_id = ' . $this->_project_id);
 		$this->jsmdb->setQuery($this->query);
-		$this->jsmdb->execute();
+		$result = $this->jsmdb->loadAssocList();
 
-		if ($this->jsmdb->getNumRows() > 0)
+		if (!empty($result))
 		{
-			$result                 = $this->jsmdb->loadAssocList();
 			$result[0]['object']    = 'ProjectPosition';
 			$this->_projectposition =& $result;
 
@@ -872,11 +862,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('pt.project_id = ' . $this->_project_id);
 			$this->query->order('name');
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'JL_Team';
 				$this->_team         =& $result;
 
@@ -913,11 +902,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('id IN (' . $ids . ')');
 			$this->query->order('name');
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'Club';
 				$this->_club         = $result;
 
@@ -942,11 +930,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->from('#__sportsmanagement_round');
 		$this->query->where('project_id = ' . $this->_project_id);
 		$this->jsmdb->setQuery($this->query);
-		$this->jsmdb->execute();
+		$result = $this->jsmdb->loadAssocList();
 
-		if ($this->jsmdb->getNumRows() > 0)
+		if (!empty($result))
 		{
-			$result              = $this->jsmdb->loadAssocList();
 			$result[0]['object'] = 'Round';
 
 			return $result;
@@ -991,11 +978,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->from('#__sportsmanagement_playground');
 			$this->query->where('id IN (' . $ids . ')');
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'Playground';
 				$this->_playground   = $result;
 
@@ -1025,11 +1011,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('projectteam_id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'TeamPlayer';
 				$this->_teamplayer   = $result;
 
@@ -1061,11 +1046,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			try
 			{
 				$this->jsmdb->setQuery($this->query);
-				$this->jsmdb->execute();
+				$result = $this->jsmdb->loadAssocList();
 
-				if ($this->jsmdb->getNumRows() > 0)
+				if (!empty($result))
 				{
-					$result              = $this->jsmdb->loadAssocList();
 					$result[0]['object'] = 'TeamStaff';
 					$this->_teamstaff    = $result;
 
@@ -1103,11 +1087,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			try
 			{
 				$this->jsmdb->setQuery($this->query);
-				$this->jsmdb->execute();
+				$result = $this->jsmdb->loadAssocList();
 
-				if ($this->jsmdb->getNumRows() > 0)
+				if (!empty($result))
 				{
-					$result                  = $this->jsmdb->loadAssocList();
 					$result[0]['object']     = 'TeamTraining';
 					$this->_teamtrainingdata = $result;
 
@@ -1143,11 +1126,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'Position';
 				$this->_position     = $result;
 
@@ -1177,11 +1159,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result                = $this->jsmdb->loadAssocList();
 				$result[0]['object']   = 'ParentPosition';
 				$this->_parentposition = $result;
 
@@ -1232,11 +1213,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'Person';
 				$this->_person       = $result;
 
@@ -1266,11 +1246,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('match_id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'MatchEvent';
 				$this->_matchevent   = $result;
 
@@ -1300,11 +1279,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'EventType';
 				$this->_eventtype    = $result;
 
@@ -1337,11 +1315,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('position_id IN (' . $position_ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'PositionEventType';
 
 				return $result;
@@ -1370,11 +1347,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('match_id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result                = $this->jsmdb->loadAssocList();
 				$result[0]['object']   = 'MatchStatistic';
 				$this->_matchstatistic = $result;
 
@@ -1404,11 +1380,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('match_id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result                     = $this->jsmdb->loadAssocList();
 				$result[0]['object']        = 'MatchStaffStatistic';
 				$this->_matchstaffstatistic = $result;
 
@@ -1438,11 +1413,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('position_id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result                   = $this->jsmdb->loadAssocList();
 				$result[0]['object']      = 'PositionStatistic';
 				$this->_positionstatistic = $result;
 
@@ -1493,11 +1467,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'Statistic';
 				$this->_person       = $result;
 
@@ -1579,11 +1552,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('match_id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'MatchPlayer';
 				$this->_matchplayer  = $result;
 
@@ -1613,11 +1585,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('match_id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'MatchStaff';
 				$this->_matchstaff   = $result;
 
@@ -1647,11 +1618,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->where('match_id IN (' . $ids . ')');
 
 			$this->jsmdb->setQuery($this->query);
-			$this->jsmdb->execute();
+			$result = $this->jsmdb->loadAssocList();
 
-			if ($this->jsmdb->getNumRows() > 0)
+			if (!empty($result))
 			{
-				$result              = $this->jsmdb->loadAssocList();
 				$result[0]['object'] = 'MatchReferee';
 				$this->_matchreferee = $result;
 
