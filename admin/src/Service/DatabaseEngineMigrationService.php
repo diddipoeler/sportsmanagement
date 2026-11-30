@@ -177,6 +177,7 @@ final class DatabaseEngineMigrationService
      * Inspect storage engines for the known component tables in the current schema.
      * Return logical table names with normalised engine names or null for missing
      * tables. Ignore views and unrelated tables, even if they share the prefix.
+     * Reject malformed metadata rows and duplicate known table names.
      * This method performs no writes.
      * @return array<string, string|null> Storage engine by logical table name.
      * @throws RuntimeException If metadata cannot be read or the prefix is invalid.
@@ -210,12 +211,29 @@ final class DatabaseEngineMigrationService
             throw new RuntimeException('Unable to inspect SportsManagement table engines.');
         }
 
+        $seen = [];
+
         foreach ($rows as $row) {
-            $name = $row['TABLE_NAME'] ?? null;
+            if (!is_array($row) || !isset($row['TABLE_NAME']) || !is_string($row['TABLE_NAME'])) {
+                throw new RuntimeException('Invalid SportsManagement table engine metadata.');
+            }
+
+            $name = $row['TABLE_NAME'];
+
+            if (!isset($physical[$name])) {
+                continue;
+            }
+
+            // A duplicate known table makes the metadata snapshot ambiguous.
+            if (isset($seen[$name])) {
+                throw new RuntimeException('Duplicate SportsManagement table engine metadata.');
+            }
+
+            $seen[$name] = true;
             $engine = $row['ENGINE'] ?? null;
 
-            if (is_string($name) && isset($physical[$name]) && is_string($engine) && $engine !== '') {
-                $tables[$physical[$name]] = strtoupper($engine);
+            if (is_string($engine) && trim($engine) !== '') {
+                $tables[$physical[$name]] = strtoupper(trim($engine));
             }
         }
 
