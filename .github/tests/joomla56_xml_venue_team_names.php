@@ -1,6 +1,6 @@
 <?php
 /**
- * Regression coverage for UTF-8 names in club, team and project venue imports.
+ * Regression coverage for UTF-8 names in club, team, venue and person imports.
  *
  * @version    5.6.0
  * @author     SportsManagement contributors
@@ -44,8 +44,12 @@ namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlTeamImportService;
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectVenueTeamImportService;
 
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlPersonImportService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectPersonImportService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlPlaygroundImportService;
+
     define('_JEXEC', 1);
-    foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService'] as $service) {
+    foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService', 'XmlPersonImportService', 'XmlProjectPersonImportService', 'XmlPlaygroundImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
 
@@ -82,7 +86,7 @@ namespace {
         /** Expose the schema fields relevant to these isolated import tests. */
         public function getTableColumns(string $table): array
         {
-            return array_fill_keys(['id', 'name', 'short_name', 'middle_name', 'alias', 'country', 'info', 'club_id', 'sports_type_id', 'agegroup_id', 'standard_playground', 'admin', 'picture'], 'varchar');
+            return array_fill_keys(['id', 'name', 'short_name', 'middle_name', 'alias', 'country', 'info', 'club_id', 'sports_type_id', 'agegroup_id', 'standard_playground', 'admin', 'picture', 'lastname', 'firstname', 'nickname', 'birthday', 'knvbnr', 'published', 'position_id'], 'varchar');
         }
         /** Capture a copy of the exact destination record without executing SQL. */
         public function insertObject(string $table, object $row): bool
@@ -147,5 +151,52 @@ namespace {
         verifyVenueName($db->writes === [] && $db->lookups === [], 'Malformed project venue name reached database');
     }
 
-    echo "XML venue and team name regression: OK\n";
+    $person = ['person' => [(object) [
+        'lastname' => str_repeat('ä', 24),
+        'firstname' => str_repeat('界', 16),
+        'nickname' => str_repeat('é', 24),
+        'birthday' => '2000-01-01',
+    ]]];
+    foreach ([false, true] as $project) {
+        $db = new VenueDatabase();
+        if ($project) {
+            $result = (new XmlProjectPersonImportService($db))->prepare(['personID_0' => 1], $person);
+            verifyVenueName($result['dbPersonID_0'] === 1 && !isset($result['personID_0']), 'Project person mapping failed');
+        } else {
+            (new XmlPersonImportService($db))->import(['personID_0' => 1], $person);
+        }
+        verifyVenueName(count($db->writes) === 1 && $db->writes[0][0] === '#__sportsmanagement_person', 'Expected one person insert');
+        $row = $db->writes[0][1];
+        verifyVenueName($row->lastname === str_repeat('ä', 22) && $row->firstname === str_repeat('界', 15) && $row->nickname === str_repeat('é', 22), 'Person name byte limits changed');
+        foreach (['lastname', 'firstname', 'nickname', 'birthday'] as $field) {
+            verifyVenueName($db->lookups[0][':' . $field] === $row->$field, 'Person identity lookup differs from insert');
+        }
+    }
+
+    $db = new VenueDatabase();
+    (new XmlPlaygroundImportService($db))->import(['playgroundID_0' => 1], $venue);
+    verifyVenueName(count($db->writes) === 1, 'Expected one standalone venue insert');
+    $row = $db->writes[0][1];
+    verifyVenueName($row->name === str_repeat('界', 24) && $row->short_name === str_repeat('界', 4) && $row->alias === $row->name, 'Standalone venue name boundaries changed');
+    verifyVenueName($db->lookups[0][':name'] === $row->name, 'Standalone venue lookup differs from insert');
+
+    foreach ([[], "Invalid\xC3"] as $invalid) {
+        foreach (['personLastname_0', 'personFirstname_0', 'personNickname_0'] as $field) {
+            $db = new VenueDatabase();
+            $post = ['personID_0' => 1, $field => $invalid];
+            (new XmlPersonImportService($db))->import($post, $person);
+            try {
+                (new XmlProjectPersonImportService($db))->prepare($post, $person);
+                throw new LogicException('Expected invalid project person name failure');
+            } catch (RuntimeException $exception) {
+                verifyVenueName($exception->getCode() === 400, 'Wrong person validation status');
+            }
+            verifyVenueName($db->writes === [] && $db->lookups === [], 'Malformed person name reached database');
+        }
+        $db = new VenueDatabase();
+        (new XmlPlaygroundImportService($db))->import(['playgroundID_0' => 1, 'playgroundName_0' => $invalid], $venue);
+        verifyVenueName($db->writes === [] && $db->lookups === [], 'Malformed standalone venue name reached database');
+    }
+
+    echo "XML venue, team and person name regression: OK\n";
 }
