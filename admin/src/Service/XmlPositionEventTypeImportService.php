@@ -60,8 +60,8 @@ final class XmlPositionEventTypeImportService
                 continue;
             }
 
-            $oldEventId = self::positiveId($relation->eventtype_id ?? null);
-            $oldPositionId = self::positiveId($relation->position_id ?? null);
+            $oldEventId = XmlImportIdentifier::positiveId($relation->eventtype_id ?? null);
+            $oldPositionId = XmlImportIdentifier::positiveId($relation->position_id ?? null);
             $eventId = $eventMap[$oldEventId] ?? 0;
             $positionId = $positionMap[$oldPositionId] ?? 0;
 
@@ -114,8 +114,8 @@ final class XmlPositionEventTypeImportService
                 continue;
             }
 
-            $oldId = self::positiveId($source->id ?? null);
-            $databaseId = self::positiveId($post[$fieldPrefix . $key] ?? null);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $databaseId = XmlImportIdentifier::positiveId($post[$fieldPrefix . $key] ?? null);
 
             if ($oldId > 0 && $databaseId > 0) {
                 $map[$oldId] = $databaseId;
@@ -125,38 +125,6 @@ final class XmlPositionEventTypeImportService
         return $map;
     }
 
-    /**
-     * Parse a positive local or XML record ID without partial PHP casts.
-     *
-     * Accepts positive integers and decimal strings with leading zeroes.
-     * Rejects negative numbers, floats, booleans, arrays, suffixes and
-     * overflows so that invalid administrator form values cannot create
-     * unintended position/event-type relationships.
-     *
-     * @param mixed $value Source XML ID or selected local database ID.
-     * @return int Positive integer ID, or zero for invalid values.
-     */
-    private static function positiveId(mixed $value): int
-    {
-        if (is_int($value)) {
-            return $value > 0 ? $value : 0;
-        }
-
-        if (!is_string($value) || $value === '' || strlen($value) > 128
-            || preg_match('/^[0-9]+$/D', $value) !== 1) {
-            return 0;
-        }
-
-        $digits = ltrim($value, '0');
-
-        if ($digits === '') {
-            return 0;
-        }
-
-        $id = filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return $id === false ? 0 : $id;
-    }
 
     /**
      * Check whether a position-to-event-type relationship already exists.
