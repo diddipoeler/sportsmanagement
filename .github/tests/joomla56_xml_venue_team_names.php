@@ -84,6 +84,8 @@ namespace {
         public ?int $missingIdAt = null;
         public mixed $generatedId = null;
         public array $results = [];
+        public array $objects = [];
+        public array $updates = [];
         /** Construct an isolated query fixture. */
         public function createQuery(): VenueQuery { return new VenueQuery(); }
         /** Return identifiers without SQL execution. */
@@ -93,8 +95,14 @@ namespace {
         {
             $this->lookups[] = $query->values;
         }
-        /** Simulate a missing duplicate so the real service inserts a row. */
-        public function loadObject(): ?object { return null; }
+        /** Return scripted existing records, defaulting to a missing duplicate. */
+        public function loadObject(): ?object { return array_shift($this->objects); }
+        /** Capture a prepared playground relationship update. */
+        public function updateObject(string $table, object $row, string $key): bool
+        {
+            $this->updates[] = [$table, clone $row, $key];
+            return true;
+        }
         /** Expose the schema fields relevant to these isolated import tests. */
         public function getTableColumns(string $table): array
         {
@@ -317,6 +325,43 @@ namespace {
             if ($existingCount === '0') {
                 verifyVenueName($db->writes[1][0] === '#__sportsmanagement_season_person_id' && $db->writes[1][1]->person_id === 42 && $db->writes[1][1]->season_id === 5, 'Seasonal assignment used wrong identifiers');
             }
+        }
+    }
+
+    $venueGraph = [
+        'playground' => [(object) ['id' => '004', 'name' => 'Stadion', 'club_id' => '007']],
+        'club' => [(object) ['id' => '007', 'name' => 'Verein', 'standard_playground' => '004']],
+        'team' => [(object) ['id' => '009', 'name' => 'Mannschaft', 'club_id' => '007', 'standard_playground' => '004', 'info' => '']],
+    ];
+    $selection = ['playgroundID_0' => 4, 'clubID_0' => 7, 'teamID_0' => 9, 'sportstype' => '003', 'agegroup_id' => '005', 'admin' => '0062'];
+    $db = new VenueDatabase();
+    $db->objects = [null, null, (object) ['id' => 1, 'club_id' => 0], null];
+    $result = (new XmlProjectVenueTeamImportService($db))->prepare($selection, $venueGraph, '12');
+    verifyVenueName(count($db->writes) === 3 && $result['dbPlaygroundID_0'] === 1 && $result['dbClubID_0'] === 2 && $result['dbTeamID_0'] === 3, 'Project venue graph identifiers were not propagated');
+    verifyVenueName($db->writes[1][1]->standard_playground === 1 && $db->writes[1][1]->admin === 62, 'Club venue or administrator mapping failed');
+    verifyVenueName(count($db->updates) === 1 && $db->updates[0][1]->id === 1 && $db->updates[0][1]->club_id === 2, 'Playground club relationship was not restored');
+    verifyVenueName($db->writes[2][1]->club_id === 2 && $db->writes[2][1]->standard_playground === 1 && $db->writes[2][1]->sports_type_id === 3 && $db->writes[2][1]->agegroup_id === 5, 'Team reference mapping failed');
+
+    foreach (['dbPlaygroundID_0', 'dbClubID_0', 'dbTeamID_0', 'admin', 'sportstype', 'agegroup_id'] as $field) {
+        foreach (['7bad', [], true, -7, str_repeat('9', 40)] as $invalid) {
+            $db = new VenueDatabase();
+            try {
+                (new XmlProjectVenueTeamImportService($db))->prepare(array_replace($selection, [$field => $invalid]), $venueGraph, '12');
+                throw new LogicException('Expected invalid venue graph selection failure');
+            } catch (RuntimeException $exception) {
+                verifyVenueName($exception->getCode() === 400 && $db->writes === [] && $db->lookups === [] && $db->updates === [], 'Malformed venue graph selection reached database: ' . $field);
+            }
+        }
+    }
+
+    foreach ([0, '42bad', [], true] as $invalid) {
+        $db = new VenueDatabase();
+        $db->generatedId = $invalid;
+        try {
+            (new XmlProjectVenueTeamImportService($db))->prepare($selection, $venueGraph, '12');
+            throw new LogicException('Expected invalid generated venue ID failure');
+        } catch (RuntimeException $exception) {
+            verifyVenueName($exception->getCode() === 500 && count($db->writes) === 1 && $db->updates === [], 'Invalid generated venue ID reached downstream mappings');
         }
     }
 
