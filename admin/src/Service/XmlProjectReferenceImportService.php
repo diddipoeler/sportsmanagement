@@ -131,14 +131,17 @@ final class XmlProjectReferenceImportService
     }
 
     /**
-     * Mirror the legacy project-name/object checks before any native insert.
+     * Validate the project object and normalise the name exactly as the core writer does.
+     * Reject empty or non-scalar names before any reference records are inserted.
      *
-     * @param array<string, mixed> $post
-     * @param array<string, mixed> $parsedData
+     * @param array<string, mixed> $post Submitted import selections.
+     * @param array<string, mixed> $parsedData Parsed XML collections.
+     * @return void
+     * @throws RuntimeException If the name or project object is invalid or the name exists.
      */
     private function validateProject(array $post, array $parsedData): void
     {
-        if (!array_key_exists('name', $post)) {
+        if (!isset($post['name']) || !is_scalar($post['name'])) {
             throw new RuntimeException('Missing projectname', 400);
         }
 
@@ -146,7 +149,11 @@ final class XmlProjectReferenceImportService
             throw new RuntimeException('Project object is missing inside import file.', 400);
         }
 
-        $projectName = substr(stripslashes((string) $post['name']), 0, 100);
+        $projectName = substr(trim(stripslashes((string) $post['name'])), 0, 99);
+
+        if ($projectName === '') {
+            throw new RuntimeException('Missing projectname', 400);
+        }
         $query = $this->database->createQuery()
             ->select($this->database->quoteName('id'))
             ->from($this->database->quoteName('#__sportsmanagement_project'))
