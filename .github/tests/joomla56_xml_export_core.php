@@ -199,5 +199,50 @@ namespace {
     exportCall($model, '_getStatistic');
     verifyExport((new ReflectionProperty(\sportsmanagementModelJLXMLExports::class, '_person'))->getValue($model) === [['id' => 42]], 'Statistic export overwrote person records');
 
+    $cases = [
+        ['_getMatchPlayerData', 'MatchPlayer', ['teamplayer_id' => '0012', 'in_for' => 13], 'in_for'],
+        ['_getMatchStaffData', 'MatchStaff', ['team_staff_id' => 14], 'team_staff_id'],
+        ['_getMatchRefereeData', 'MatchReferee', ['project_referee_id' => 15], 'project_referee_id'],
+        ['_getMatchEvent', 'MatchEvent', ['teamplayer_id' => 12, 'teamplayer_id2' => 0, 'projectteam_id' => 11], 'teamplayer_id2'],
+        ['_getMatchStatistic', 'MatchStatistic', ['teamplayer_id' => 12, 'projectteam_id' => 11, 'statistic_id' => 8], 'teamplayer_id'],
+        ['_getMatchStaffStatistic', 'MatchStaffStatistic', ['team_staff_id' => 14, 'projectteam_id' => 11, 'statistic_id' => 8], 'team_staff_id'],
+    ];
+    foreach ($cases as [$method, $label, $fields, $badField]) {
+        foreach ([false, true] as $invalid) {
+            $model = new ExportCoreFixture();
+            exportSeed($model, '_match', [['id' => 81]]);
+            exportSeed($model, '_teamplayer', [['id' => 12], ['id' => 13]]);
+            exportSeed($model, '_teamstaff', [['id' => 14]]);
+            exportSeed($model, '_projectreferee', [['id' => 15]]);
+            exportSeed($model, '_projectteam', [['id' => 11]]);
+            $row = ['id' => 99, 'match_id' => 81] + $fields;
+            if ($invalid) {
+                $row[$badField] = 999;
+            }
+            $model->jsmdb->rows = [$row];
+            try {
+                $result = exportCall($model, $method);
+                verifyExport(!$invalid && $result[0]['object'] === $label, 'Invalid relation accepted: ' . $label);
+                verifyExport($model->query->lists === ['match_id' => [[81], 'integer']], 'Match relation scope not bound');
+            } catch (\RuntimeException $error) {
+                verifyExport($invalid && $error->getCode() === 500 && str_contains($error->getMessage(), $label . '.' . $badField), 'Unexpected match reference failure');
+            }
+        }
+    }
+
+    foreach ([['_getEventType', '_matchevent', 'event_type_id'], ['_getStatistic', '_matchstatistic', 'statistic_id'], ['_getStatistic', '_matchstaffstatistic', 'statistic_id'], ['_getStatistic', '_positionstatistic', 'statistic_id']] as [$method, $property, $field]) {
+        foreach ([['0042', [['id' => 42]], true], [42, [], false], [42, [['id' => 43]], false], ['42bad', [], false], [0, [], false]] as [$id, $rows, $valid]) {
+            $model = new ExportCoreFixture();
+            exportSeed($model, $property, [[$field => $id]]);
+            $model->jsmdb->rows = $rows;
+            try {
+                $result = exportCall($model, $method);
+                verifyExport($valid && $result[0]['id'] === 42, 'Missing definition accepted');
+            } catch (\RuntimeException $error) {
+                verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), $field), 'Unexpected definition reference failure');
+            }
+        }
+    }
+
     echo "XML export core regression: OK\n";
 }
