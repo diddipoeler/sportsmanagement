@@ -13,6 +13,12 @@ namespace Joomla\Database {
     interface DatabaseInterface {}
     final class ParameterType { public const INTEGER = 'integer'; }
 }
+namespace Joomla\CMS\Filter {
+    final class OutputFilter {
+        /** Preserve the supplied name for isolated import alias checks. */
+        public static function stringURLSafe(string $value): string { return $value; }
+    }
+}
 namespace {
     use Joomla\Database\DatabaseInterface;
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectMatchImportService;
@@ -21,9 +27,13 @@ namespace {
 
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportIdentifier;
 
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectStructureImportService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectScheduleImportService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectPositionStatisticImportService;
+
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
-    foreach (['XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService'] as $service) {
+    foreach (['XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
 
@@ -47,13 +57,15 @@ namespace {
 
     final class RelationDatabase implements DatabaseInterface {
         public array $writes = [];
+        public array $updates = [];
+        public array $insertIds = [];
         public array $results = [];
         public array $queries = [];
         public mixed $nextId = '00101';
         /** Expose a minimal schema including a field that may contain nested XML. */
         public function getTableColumns(string $table): array
         {
-            return ['id' => 'int', 'note' => 'text'];
+            return ['id' => 'int', 'note' => 'text', 'name' => 'varchar', 'parent_id' => 'int'];
         }
         /** Record the destination row without touching a real database. */
         public function insertObject(string $table, object $row): bool
@@ -62,7 +74,13 @@ namespace {
             return true;
         }
         /** Simulate a driver returning an inserted ID as a string or invalid value. */
-        public function insertid(): mixed { return $this->nextId; }
+        public function insertid(): mixed { return $this->insertIds === [] ? $this->nextId : array_shift($this->insertIds); }
+        /** Capture a hierarchy update without executing SQL. */
+        public function updateObject(string $table, object $row, string $key): bool
+        {
+            $this->updates[] = [$table, clone $row, $key];
+            return true;
+        }
         /** Construct an isolated query object. */
         public function createQuery(): RelationQuery { return new RelationQuery(); }
         /** Return the identifier and optional alias without SQL quoting. */
@@ -159,5 +177,58 @@ namespace {
     (new XmlProjectMatchStatisticImportService($db))->import($statistics, 5, [7 => 101], $teams, [3 => 303], [8 => 208], '32');
     verifyRelation($db->writes === [] && count($db->queries) === 1, 'Invalid SQL result reached statistic insert');
 
-    echo "XML match relation regression: OK\n";
+    $structure = ['division' => [
+        (object) ['id' => '007', 'name' => 'Nord', 'parent_id' => 0],
+        (object) ['id' => '008', 'name' => 'Nord A', 'parent_id' => '007'],
+    ]];
+    $db = new RelationDatabase();
+    $db->insertIds = ['00101', '00102'];
+    $result = (new XmlProjectStructureImportService($db))->import([], $structure, 10, 5, 1, '1', '16');
+    verifyRelation($result['maps']['_convertDivisionID'] === [7 => 101, 8 => 102], 'Division mapping failed');
+    verifyRelation(count($db->updates) === 1 && $db->updates[0][1]->id === 102 && $db->updates[0][1]->parent_id === 101, 'Division parent mapping failed');
+    $db = new RelationDatabase();
+    $db->insertIds = [101, '102bad'];
+    try {
+        (new XmlProjectStructureImportService($db))->import([], $structure, 10, 5, 1, '1', '16');
+        throw new LogicException('Expected invalid division insert ID failure');
+    } catch (RuntimeException $exception) {
+        verifyRelation($exception->getCode() === 500 && $db->updates === [], 'Invalid division ID did not abort before hierarchy updates');
+    }
+
+    $schedule = [
+        'teamtraining' => [(object) ['id' => 1, 'project_team_id' => '009', 'dayofweek' => 2]],
+        'round' => [(object) ['id' => '007', 'name' => 'Spieltag 1', 'matchcode' => 3]],
+    ];
+    $db = new RelationDatabase();
+    $db->results = ['00301', null];
+    $result = (new XmlProjectScheduleImportService($db))->import($schedule, 10, [9 => 209], '24');
+    verifyRelation(count($db->writes) === 2 && $db->writes[0][1]->team_id === 301 && $db->writes[0][1]->project_team_id === 209, 'Training team mapping failed');
+    verifyRelation($result['maps']['_convertRoundID'] === [7 => 101] && $db->writes[1][1]->roundcode === 3, 'Round mapping failed');
+    $db = new RelationDatabase();
+    $db->results = ['301bad'];
+    (new XmlProjectScheduleImportService($db))->import($schedule, 10, [9 => 209], '23');
+    verifyRelation($db->writes === [] && count($db->queries) === 1, 'Malformed training team result reached insert');
+    $db = new RelationDatabase();
+    $db->nextId = 0;
+    try {
+        (new XmlProjectScheduleImportService($db))->import(['round' => $schedule['round']], 10, [], '24');
+        throw new LogicException('Expected missing round ID failure');
+    } catch (RuntimeException $exception) {
+        verifyRelation($exception->getCode() === 500, 'Wrong round insert ID error status');
+    }
+
+    $links = ['positionstatistic' => [(object) ['id' => 1, 'position_id' => '002', 'statistic_id' => '003']]];
+    $db = new RelationDatabase();
+    (new XmlProjectPositionStatisticImportService($db))->import($links, [2 => 202], [3 => 303]);
+    verifyRelation(count($db->writes) === 1 && $db->writes[0][1]->position_id === 202 && $db->writes[0][1]->statistic_id === 303, 'Position statistic mapping failed');
+    verifyRelation($db->queries[0] === [':positionId' => 202, ':statisticId' => 303], 'Position statistic lookup differs from insert');
+    $db = new RelationDatabase();
+    $db->results = ['00401'];
+    (new XmlProjectPositionStatisticImportService($db))->import($links, [2 => 202], [3 => 303]);
+    verifyRelation($db->writes === [] && count($db->queries) === 1, 'Existing position statistic relation duplicated');
+    $db = new RelationDatabase();
+    (new XmlProjectPositionStatisticImportService($db))->import($links, [2 => '202bad'], [3 => 303]);
+    verifyRelation($db->writes === [] && $db->queries === [], 'Malformed position mapping reached database');
+
+    echo "XML project relation regression: OK\n";
 }
