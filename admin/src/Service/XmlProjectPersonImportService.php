@@ -44,7 +44,12 @@ final class XmlProjectPersonImportService
      */
     public function prepare(array $post, array $parsedData): array
     {
-        $seasonId = max(0, (int) ($post['season'] ?? ($post['filter_season'] ?? 0)));
+        $rawSeason = $post['season'] ?? ($post['filter_season'] ?? 0);
+        $seasonId = XmlImportIdentifier::positiveId($rawSeason);
+
+        if ($seasonId <= 0 && !XmlImportIdentifier::isAbsentId($rawSeason)) {
+            throw new RuntimeException('Invalid season for project person import.', 400);
+        }
         $positionIdMap = $this->buildPositionIdMap($post, $parsedData);
 
         foreach (array_values((array) ($parsedData['person'] ?? [])) as $key => $source) {
@@ -52,11 +57,15 @@ final class XmlProjectPersonImportService
                 continue;
             }
 
-            $ageGroupId = max(
-                0,
-                (int) ($post['personAgeGroup_' . $key] ?? ($source->agegroup_id ?? 0))
-            );
-            $databaseId = max(0, (int) ($post['dbPersonID_' . $key] ?? 0));
+            $rawAgeGroup = $post['personAgeGroup_' . $key] ?? ($source->agegroup_id ?? 0);
+            $rawDatabaseId = $post['dbPersonID_' . $key] ?? 0;
+            $ageGroupId = XmlImportIdentifier::positiveId($rawAgeGroup);
+            $databaseId = XmlImportIdentifier::positiveId($rawDatabaseId);
+
+            if (($ageGroupId <= 0 && !XmlImportIdentifier::isAbsentId($rawAgeGroup))
+                || ($databaseId <= 0 && !XmlImportIdentifier::isAbsentId($rawDatabaseId))) {
+                throw new RuntimeException('Invalid person selection or age group for project XML import.', 400);
+            }
 
             if ($databaseId > 0) {
                 if ($this->findById($databaseId) === null) {
@@ -102,7 +111,11 @@ final class XmlProjectPersonImportService
             $existing = $this->findByIdentity($lastname, $firstname, $nickname, $birthday);
 
             if ($existing !== null) {
-                $databaseId = (int) $existing->id;
+                $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
+
+                if ($databaseId <= 0) {
+                    throw new RuntimeException('Existing person has no valid database ID.', 500);
+                }
                 $this->updateExistingPerson($databaseId, $source, $ageGroupId);
                 $this->ensureSeasonPerson($databaseId, $seasonId);
             } else {
@@ -121,9 +134,9 @@ final class XmlProjectPersonImportService
                 $row->published = 1;
                 $row->alias = OutputFilter::stringURLSafe(trim($firstname . ' ' . $lastname));
 
-                $oldPositionId = (int) ($source->position_id ?? 0);
+                $oldPositionId = XmlImportIdentifier::positiveId($source->position_id ?? null);
                 $row->position_id = $oldPositionId > 0
-                    ? (int) ($positionIdMap[$oldPositionId] ?? 0)
+                    ? XmlImportIdentifier::positiveId($positionIdMap[$oldPositionId] ?? null)
                     : 0;
 
                 if ((!isset($row->location) || trim((string) $row->location) === '')
@@ -171,7 +184,11 @@ final class XmlProjectPersonImportService
                     );
                 }
 
-                $databaseId = (int) $this->database->insertid();
+                $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
+
+                if ($databaseId <= 0) {
+                    throw new RuntimeException('Imported person has no database ID.', 500);
+                }
                 $this->ensureSeasonPerson($databaseId, $seasonId);
             }
 
@@ -201,8 +218,8 @@ final class XmlProjectPersonImportService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
-            $databaseId = max(0, (int) ($post['dbParentPositionID_' . $key] ?? 0));
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $databaseId = XmlImportIdentifier::positiveId($post['dbParentPositionID_' . $key] ?? null);
 
             if ($oldId > 0 && $databaseId > 0) {
                 $map[$oldId] = $databaseId;
@@ -214,8 +231,8 @@ final class XmlProjectPersonImportService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
-            $databaseId = max(0, (int) ($post['dbPositionID_' . $key] ?? 0));
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $databaseId = XmlImportIdentifier::positiveId($post['dbPositionID_' . $key] ?? null);
 
             if ($oldId > 0 && $databaseId > 0) {
                 $map[$oldId] = $databaseId;
@@ -283,7 +300,7 @@ final class XmlProjectPersonImportService
             ->bind(':personType', $personType, ParameterType::INTEGER);
         $this->database->setQuery($query);
 
-        if ((int) $this->database->loadResult() > 0) {
+        if (XmlImportIdentifier::positiveId($this->database->loadResult()) > 0) {
             return;
         }
 
