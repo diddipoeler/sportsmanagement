@@ -60,7 +60,12 @@ final class XmlProjectTemplateImportService
             throw new RuntimeException('Missing project for template XML import.', 400);
         }
 
-        $copyTemplateId = max(0, (int) ($post['copyTemplate'] ?? 0));
+        $rawCopyTemplateId = $post['copyTemplate'] ?? null;
+        $copyTemplateId = XmlImportIdentifier::positiveId($rawCopyTemplateId);
+
+        if ($copyTemplateId <= 0 && !XmlImportIdentifier::isAbsentId($rawCopyTemplateId)) {
+            throw new RuntimeException('Invalid master template selection.', 400);
+        }
         $message = '';
 
         if ($copyTemplateId > 0) {
@@ -133,9 +138,16 @@ final class XmlProjectTemplateImportService
             throw new RuntimeException('Selected master template project was not found.', 404);
         }
 
-        $masterProjectId = max(0, (int) ($project->master_template ?? 0));
+        $rawMasterId = $project->master_template ?? null;
+        $masterProjectId = XmlImportIdentifier::positiveId($rawMasterId);
+        $resolvedId = XmlImportIdentifier::positiveId($project->id ?? null);
 
-        return $masterProjectId > 0 ? $masterProjectId : (int) $project->id;
+        if ($resolvedId !== $selectedProjectId
+            || ($masterProjectId <= 0 && !XmlImportIdentifier::isAbsentId($rawMasterId))) {
+            throw new RuntimeException('Invalid master template project database reference.', 500);
+        }
+
+        return $masterProjectId > 0 ? $masterProjectId : $resolvedId;
     }
 
     /**
@@ -174,7 +186,7 @@ final class XmlProjectTemplateImportService
             ->bind(':template', $template, ParameterType::STRING);
         $this->database->setQuery($query, 0, 1);
 
-        return (int) ($this->database->loadResult() ?? 0);
+        return XmlImportIdentifier::positiveId($this->database->loadResult());
     }
 
     /**
@@ -277,7 +289,7 @@ final class XmlProjectTemplateImportService
     }
 
     /**
-     * Copy schema-supported template fields excluding source identifiers and audit metadata, convert scalar values to strings and reset checkout state when supported.
+     * Copy schema-supported template fields excluding source identifiers and audit metadata, convert scalar values to strings, discard nested values and reset checkout state when supported.
      * @param object $source Imported template record.
      * @return object Filtered insert record.
      */
@@ -289,13 +301,14 @@ final class XmlProjectTemplateImportService
         foreach ($source as $field => $value) {
             $field = (string) $field;
 
-            if (in_array($field, self::SOURCE_METADATA_FIELDS, true)
+            if ((!is_scalar($value) && $value !== null)
+                || in_array($field, self::SOURCE_METADATA_FIELDS, true)
                 || !array_key_exists($field, $columns)
             ) {
                 continue;
             }
 
-            $row->{$field} = is_scalar($value) ? (string) $value : $value;
+            $row->{$field} = $value === null ? null : (string) $value;
         }
 
         if (array_key_exists('checked_out', $columns)) {
