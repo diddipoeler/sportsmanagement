@@ -15,9 +15,9 @@ use Joomla\CMS\Language\Text;
 $tools = [
     [
         'task' => 'databasetool.inspectengines',
-        'label' => 'InnoDB / MyISAM',
-        'description' => 'Speicherengines der ausgewählten JSM-Datenbank prüfen / Inspect storage engines (read-only).',
-        'title' => 'InnoDB / MyISAM',
+        'label' => 'COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_ENGINES',
+        'description' => 'COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_ENGINES_DESCR',
+        'title' => 'COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_ENGINES',
         'danger' => false,
     ],
     [
