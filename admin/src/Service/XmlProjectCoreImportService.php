@@ -42,11 +42,7 @@ final class XmlProjectCoreImportService
             throw new RuntimeException('Project object is missing inside import file.', 400);
         }
 
-        $name = substr(trim(stripslashes((string) ($post['name'] ?? ''))), 0, 99);
-
-        if ($name === '') {
-            throw new RuntimeException('Missing projectname', 400);
-        }
+        $name = self::normaliseProjectName($post['name'] ?? null);
 
         $this->assertProjectNameAvailable($name);
 
@@ -60,7 +56,7 @@ final class XmlProjectCoreImportService
 
         $row = $this->filterSourceFields($source, '#__sportsmanagement_project');
         $row->name = $name;
-        $row->alias = substr(OutputFilter::stringURLSafe($name), 0, 99);
+        $row->alias = mb_strcut(OutputFilter::stringURLSafe($name), 0, 99, 'UTF-8');
         $row->league_id = $leagueId;
         $row->import_project_id = max(0, $importProjectId);
         $row->season_id = $seasonId;
@@ -103,6 +99,29 @@ final class XmlProjectCoreImportService
         }
 
         return $projectId;
+    }
+
+    /**
+     * Normalise a submitted project name for duplicate checks and persistence.
+     * Preserve the historical 99-byte limit without splitting UTF-8 characters.
+     * Reject malformed input before any database operation.
+     * @param mixed $value Submitted project name.
+     * @return string Non-empty, valid UTF-8 project name.
+     * @throws RuntimeException If the name is missing or invalid.
+     */
+    public static function normaliseProjectName(mixed $value): string
+    {
+        if (!is_scalar($value)) {
+            throw new RuntimeException('Missing projectname', 400);
+        }
+
+        $name = trim(stripslashes((string) $value));
+
+        if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
+            throw new RuntimeException('Missing or invalid projectname', 400);
+        }
+
+        return mb_strcut($name, 0, 99, 'UTF-8');
     }
 
     /**
