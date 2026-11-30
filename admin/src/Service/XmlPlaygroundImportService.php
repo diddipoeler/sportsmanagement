@@ -51,7 +51,12 @@ final class XmlPlaygroundImportService
                 continue;
             }
 
-            $databaseId = (int) ($post['dbPlaygroundID_' . $key] ?? 0);
+            $rawDatabaseId = $post['dbPlaygroundID_' . $key] ?? null;
+            $databaseId = XmlImportIdentifier::positiveId($rawDatabaseId);
+
+            if ($databaseId <= 0 && !XmlImportIdentifier::isAbsentId($rawDatabaseId)) {
+                continue;
+            }
 
             if ($databaseId > 0) {
                 $existing = $this->findById($databaseId);
