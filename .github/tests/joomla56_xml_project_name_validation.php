@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Joomla\Database {
     interface DatabaseInterface {}
-    final class ParameterType { public const STRING = 'string'; }
+    final class ParameterType { public const STRING = 'string'; public const INTEGER = 'integer'; }
 }
 namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectReferenceImportService;
@@ -25,6 +25,7 @@ namespace {
     final class NameQuery
     {
         public string $name = '';
+        public array $bindings = [];
         /** Accept the project ID projection. */
         public function select(string|array $field): self { return $this; }
         /** Accept the project table. */
@@ -32,8 +33,12 @@ namespace {
         /** Accept the bound project name predicate. */
         public function where(string $condition): self { return $this; }
         /** Capture the normalised project name for duplicate lookup. */
-        public function bind(string $key, string $value, string $type): self
+        public function bind(string $key, string|int $value, string $type): self
         {
+            $this->bindings[$key] = $value;
+            if (in_array($key, [':class', ':id'], true)) {
+                return $this;
+            }
             if (!in_array($key, [':projectName', ':name'], true) || $type !== 'string') {
                 throw new LogicException('Unexpected project name binding');
             }
@@ -49,6 +54,7 @@ namespace {
         public ?int $existing = null;
         public string $name = '';
         public array $referenceNames = [];
+        public array $objects = [];
         /** Count queries to prove invalid input is rejected before database access. */
         public function createQuery(): NameQuery { ++$this->reads; return new NameQuery(); }
         /** Return the identifier unchanged for this isolated fixture. */
@@ -61,7 +67,7 @@ namespace {
         public function loadObject(): object
         {
             $this->referenceNames[] = $this->name;
-            return (object) ['id' => count($this->referenceNames), 'name' => $this->name];
+            return $this->objects === [] ? (object) ['id' => count($this->referenceNames), 'name' => $this->name] : array_shift($this->objects);
         }
         /** Fail immediately if validation unexpectedly permits a reference write. */
         public function insertObject(string $table, object $row): bool
@@ -146,6 +152,43 @@ namespace {
             $invalidPost[$field] = $invalid;
             expectNameFailure($db, $invalidPost, $data, 400);
             verifyName($db->writes === 0, 'Invalid reference name triggered a write');
+        }
+    }
+
+    foreach (['sportstype', 'league', 'season', 'agegroup_id', 'admin', 'editor', 'copyTemplate', 'dbEventID_0', 'dbStatisticID_0'] as $field) {
+        foreach (['7bad', [], true, -7, str_repeat('9', 40)] as $invalid) {
+            $db = new NameDatabase();
+            expectNameFailure($db, ['name' => 'Project', $field => $invalid], $data, 400);
+            verifyName($db->reads === 0 && $db->writes === 0, 'Invalid reference selection reached database: ' . $field);
+        }
+    }
+
+    foreach ([['promoteEventIds', 'event', 'eventID_0', 'dbEventID_0'], ['promoteStatisticIds', 'statistic', 'statisticID_0', 'dbStatisticID_0']] as [$methodName, $collection, $createField, $idField]) {
+        $method = new ReflectionMethod(XmlProjectReferenceImportService::class, $methodName);
+        $records = [$collection => [(object) ['name' => 'Test', 'class' => 'fixture']]];
+        $db = new NameDatabase();
+        $db->objects = [(object) ['id' => '0042', 'name' => 'Test']];
+        $result = $method->invoke(new XmlProjectReferenceImportService($db), [$createField => 1], $records);
+        verifyName($result[$idField] === 42 && !isset($result[$createField]), 'Prepared reference mapping failed');
+
+        foreach ([0, '42bad', [], true] as $invalid) {
+            $db = new NameDatabase();
+            $db->objects = [(object) ['id' => $invalid, 'name' => 'Test']];
+            try {
+                $method->invoke(new XmlProjectReferenceImportService($db), [$createField => 1], $records);
+                throw new LogicException('Expected invalid prepared reference ID failure');
+            } catch (RuntimeException $exception) {
+                verifyName($exception->getCode() === 500 && $db->writes === 0, 'Invalid prepared reference accepted');
+            }
+        }
+
+        $db = new NameDatabase();
+        $db->objects = [(object) ['id' => 43, 'name' => 'Test']];
+        try {
+            $method->invoke(new XmlProjectReferenceImportService($db), [$idField => '0042'], $records);
+            throw new LogicException('Expected mismatched selected reference failure');
+        } catch (RuntimeException $exception) {
+            verifyName($exception->getCode() === 500 && $db->writes === 0, 'Mismatched selected reference accepted');
         }
     }
 
