@@ -345,9 +345,10 @@ final class XmlProjectReferenceImportService
                 continue;
             }
 
-            $name = trim((string) ($post['eventName_' . $key] ?? ($source->name ?? '')));
+            $rawName = $post['eventName_' . $key] ?? ($source->name ?? '');
+            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
 
-            if ($name === '') {
+            if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
                 throw new RuntimeException('Missing event name for project XML import.', 400);
             }
 
@@ -390,10 +391,11 @@ final class XmlProjectReferenceImportService
                 continue;
             }
 
-            $name = trim((string) ($post['statisticName_' . $key] ?? ($source->name ?? '')));
+            $rawName = $post['statisticName_' . $key] ?? ($source->name ?? '');
+            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
             $class = trim((string) ($source->class ?? ''));
 
-            if ($name === '') {
+            if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
                 throw new RuntimeException('Missing statistic name for project XML import.', 400);
             }
 
