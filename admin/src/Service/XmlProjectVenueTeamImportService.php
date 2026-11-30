@@ -54,6 +54,18 @@ final class XmlProjectVenueTeamImportService
      */
     public function prepare(array $post, array $parsedData, string $step): array
     {
+        // Validate submitted selections before any stage can write master data.
+        foreach ($post as $field => $value) {
+            if (!is_string($field) || (!in_array($field, ['admin', 'sportstype', 'agegroup_id'], true)
+                && preg_match('/^db(?:Playground|Club|Team)ID_[0-9]+$/D', $field) !== 1)) {
+                continue;
+            }
+
+            if (XmlImportIdentifier::positiveId($value) <= 0 && !XmlImportIdentifier::isAbsentId($value)) {
+                throw new RuntimeException('Invalid project venue/team reference: ' . $field, 400);
+            }
+        }
+
         if (version_compare($step, '9', 'ge')) {
             $post = $this->preparePlaygrounds($post, $parsedData);
         }
@@ -88,7 +100,7 @@ final class XmlProjectVenueTeamImportService
                 continue;
             }
 
-            $databaseId = max(0, (int) ($post['dbPlaygroundID_' . $key] ?? 0));
+            $databaseId = XmlImportIdentifier::positiveId($post['dbPlaygroundID_' . $key] ?? null);
 
             if ($databaseId > 0) {
                 $this->requireById('#__sportsmanagement_playground', $databaseId, 'playground');
@@ -110,7 +122,7 @@ final class XmlProjectVenueTeamImportService
             $existing = $this->findPlaygroundByName($name);
 
             if ($existing !== null) {
-                $databaseId = (int) $existing->id;
+                $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
             } else {
                 $row = $this->filterSourceFields($source, '#__sportsmanagement_playground');
                 $row->name = $name;
@@ -145,7 +157,7 @@ final class XmlProjectVenueTeamImportService
                     throw new RuntimeException('Unable to store project playground: ' . $name, 500);
                 }
 
-                $databaseId = (int) $this->database->insertid();
+                $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
             }
 
             if ($databaseId <= 0) {
@@ -175,8 +187,8 @@ final class XmlProjectVenueTeamImportService
                 continue;
             }
 
-            $oldClubId = (int) ($team->club_id ?? 0);
-            $databaseId = max(0, (int) ($post['dbClubID_' . $key] ?? 0));
+            $oldClubId = XmlImportIdentifier::positiveId($team->club_id ?? null);
+            $databaseId = XmlImportIdentifier::positiveId($post['dbClubID_' . $key] ?? null);
 
             if ($databaseId > 0) {
                 $this->requireById('#__sportsmanagement_club', $databaseId, 'club');
@@ -211,7 +223,7 @@ final class XmlProjectVenueTeamImportService
                 $existing = $this->findClubByNameAndCountry($name, $country);
 
                 if ($existing !== null) {
-                    $databaseId = (int) $existing->id;
+                    $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
                 } else {
                     $row = $sourceClub !== null
                         ? $this->filterSourceFields($sourceClub, '#__sportsmanagement_club')
@@ -219,11 +231,11 @@ final class XmlProjectVenueTeamImportService
                     $row->name = $name;
                     $row->country = $country;
                     $row->alias = OutputFilter::stringURLSafe($name);
-                    $row->admin = (int) ($post['admin'] ?? 62);
+                    $row->admin = XmlImportIdentifier::positiveId($post['admin'] ?? null) ?: 62;
 
-                    $oldPlaygroundId = (int) ($sourceClub->standard_playground ?? 0);
+                    $oldPlaygroundId = XmlImportIdentifier::positiveId($sourceClub->standard_playground ?? null);
                     $row->standard_playground = $oldPlaygroundId > 0
-                        ? (int) ($playgroundIdMap[$oldPlaygroundId] ?? 0)
+                        ? XmlImportIdentifier::positiveId($playgroundIdMap[$oldPlaygroundId] ?? null)
                         : 0;
 
                     $geo = $this->geocoder->geocode($row);
@@ -248,7 +260,7 @@ final class XmlProjectVenueTeamImportService
                         throw new RuntimeException('Unable to store project club: ' . $name, 500);
                     }
 
-                    $databaseId = (int) $this->database->insertid();
+                    $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
                 }
             }
 
@@ -287,18 +299,18 @@ final class XmlProjectVenueTeamImportService
                 continue;
             }
 
-            $oldPlaygroundId = (int) ($source->id ?? 0);
+            $oldPlaygroundId = XmlImportIdentifier::positiveId($source->id ?? null);
 
             if ($oldPlaygroundId <= 0 || !isset($playgroundIdMap[$oldPlaygroundId])) {
                 continue;
             }
 
-            $databasePlaygroundId = (int) $playgroundIdMap[$oldPlaygroundId];
-            $oldClubId = (int) ($source->club_id ?? 0);
-            $databaseClubId = $oldClubId > 0 ? (int) ($clubIdMap[$oldClubId] ?? 0) : 0;
+            $databasePlaygroundId = XmlImportIdentifier::positiveId($playgroundIdMap[$oldPlaygroundId]);
+            $oldClubId = XmlImportIdentifier::positiveId($source->club_id ?? null);
+            $databaseClubId = $oldClubId > 0 ? XmlImportIdentifier::positiveId($clubIdMap[$oldClubId] ?? null) : 0;
             $playground = $this->requirePlaygroundById($databasePlaygroundId);
 
-            if ((int) ($playground->club_id ?? 0) === $databaseClubId) {
+            if (XmlImportIdentifier::positiveId($playground->club_id ?? null) === $databaseClubId) {
                 continue;
             }
 
@@ -332,7 +344,7 @@ final class XmlProjectVenueTeamImportService
                 continue;
             }
 
-            $databaseId = max(0, (int) ($post['dbTeamID_' . $key] ?? 0));
+            $databaseId = XmlImportIdentifier::positiveId($post['dbTeamID_' . $key] ?? null);
 
             if ($databaseId > 0) {
                 $this->requireById('#__sportsmanagement_team', $databaseId, 'team');
@@ -358,13 +370,13 @@ final class XmlProjectVenueTeamImportService
             $existing = $this->findTeamByIdentity($name, $middleName, $info);
 
             if ($existing !== null) {
-                $databaseId = (int) $existing->id;
+                $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
             } else {
-                $oldClubId = (int) ($source->club_id ?? 0);
-                $databaseClubId = max(0, (int) ($post['dbClubID_' . $key] ?? 0));
+                $oldClubId = XmlImportIdentifier::positiveId($source->club_id ?? null);
+                $databaseClubId = XmlImportIdentifier::positiveId($post['dbClubID_' . $key] ?? null);
 
                 if ($databaseClubId <= 0 && $oldClubId > 0) {
-                    $databaseClubId = (int) ($clubIdMap[$oldClubId] ?? 0);
+                    $databaseClubId = XmlImportIdentifier::positiveId($clubIdMap[$oldClubId] ?? null);
                 }
 
                 $row = $this->filterSourceFields($source, '#__sportsmanagement_team');
@@ -373,13 +385,13 @@ final class XmlProjectVenueTeamImportService
                 $row->middle_name = $middleName;
                 $row->info = $info;
                 $row->club_id = $databaseClubId;
-                $row->sports_type_id = max(0, (int) ($post['sportstype'] ?? 0));
-                $row->agegroup_id = max(0, (int) ($post['agegroup_id'] ?? 0));
+                $row->sports_type_id = XmlImportIdentifier::positiveId($post['sportstype'] ?? null);
+                $row->agegroup_id = XmlImportIdentifier::positiveId($post['agegroup_id'] ?? null);
                 $row->alias = OutputFilter::stringURLSafe($name);
 
-                $oldPlaygroundId = (int) ($source->standard_playground ?? 0);
+                $oldPlaygroundId = XmlImportIdentifier::positiveId($source->standard_playground ?? null);
                 $row->standard_playground = $oldPlaygroundId > 0
-                    ? (int) ($playgroundIdMap[$oldPlaygroundId] ?? 0)
+                    ? XmlImportIdentifier::positiveId($playgroundIdMap[$oldPlaygroundId] ?? null)
                     : 0;
 
                 $row = $this->filterTableFields($row, '#__sportsmanagement_team');
@@ -388,7 +400,7 @@ final class XmlProjectVenueTeamImportService
                     throw new RuntimeException('Unable to store project team: ' . $name, 500);
                 }
 
-                $databaseId = (int) $this->database->insertid();
+                $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
             }
 
             if ($databaseId <= 0) {
@@ -420,8 +432,8 @@ final class XmlProjectVenueTeamImportService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
-            $databaseId = max(0, (int) ($post['dbPlaygroundID_' . $key] ?? 0));
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $databaseId = XmlImportIdentifier::positiveId($post['dbPlaygroundID_' . $key] ?? null);
 
             if ($oldId > 0 && $databaseId > 0) {
                 $map[$oldId] = $databaseId;
@@ -446,8 +458,8 @@ final class XmlProjectVenueTeamImportService
                 continue;
             }
 
-            $oldClubId = (int) ($team->club_id ?? 0);
-            $databaseId = max(0, (int) ($post['dbClubID_' . $key] ?? 0));
+            $oldClubId = XmlImportIdentifier::positiveId($team->club_id ?? null);
+            $databaseId = XmlImportIdentifier::positiveId($post['dbClubID_' . $key] ?? null);
 
             if ($oldClubId > 0 && $databaseId > 0) {
                 // Legacy conversion arrays are assigned in iteration order, so
@@ -472,7 +484,7 @@ final class XmlProjectVenueTeamImportService
         }
 
         foreach ((array) ($parsedData['club'] ?? []) as $club) {
-            if (is_object($club) && (int) ($club->id ?? 0) === $oldClubId) {
+            if (is_object($club) && XmlImportIdentifier::positiveId($club->id ?? null) === $oldClubId) {
                 return $club;
             }
         }
@@ -605,7 +617,7 @@ final class XmlProjectVenueTeamImportService
     }
 
     /**
-     * Copy XML source properties that exist in the target schema, excluding the foreign primary key. Convert scalar source values to strings before preparing the insert record.
+     * Copy XML source properties that exist in the target schema, excluding the foreign primary key. Convert scalar source values to strings, preserve null and discard nested values before preparing the insert record.
      * @param object $source XML record.
      * @param string $table Target table name.
      * @return object Filtered insert record.
@@ -618,7 +630,7 @@ final class XmlProjectVenueTeamImportService
         foreach ($source as $field => $value) {
             $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns)) {
+            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 
