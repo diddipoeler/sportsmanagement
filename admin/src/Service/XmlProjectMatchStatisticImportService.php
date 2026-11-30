@@ -123,9 +123,9 @@ final class XmlProjectMatchStatisticImportService
             $oldMemberId = self::positiveId($source->{$memberField} ?? null);
             $memberSource = $memberSources[$oldMemberId] ?? null;
 
-            $matchId = self::positiveId($1[$2] ?? null);
-            $projectTeamId = self::positiveId($1[$2] ?? null);
-            $statisticId = self::positiveId($1[$2] ?? null);
+            $matchId = self::positiveId($matchMap[$oldMatchId] ?? null);
+            $projectTeamId = self::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
+            $statisticId = self::positiveId($statisticMap[$oldStatisticId] ?? null);
             $finalMemberId = is_object($memberSource)
                 ? $this->resolveFinalMemberId(
                     $memberSource,
@@ -196,8 +196,8 @@ final class XmlProjectMatchStatisticImportService
     ): int {
         $oldProjectTeamId = self::positiveId($source->projectteam_id ?? null);
         $oldPersonId = self::positiveId($source->person_id ?? null);
-        $projectTeamId = self::positiveId($1[$2] ?? null);
-        $personId = self::positiveId($1[$2] ?? null);
+        $projectTeamId = self::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
+        $personId = self::positiveId($personMap[$oldPersonId] ?? null);
 
         if ($seasonId <= 0 || $projectTeamId <= 0 || $personId <= 0) {
             return 0;
