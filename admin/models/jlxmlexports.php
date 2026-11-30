@@ -23,6 +23,8 @@ use Joomla\Utilities\ArrayHelper;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Filesystem\File;
 use Joomla\CMS\Log\Log;
+use Joomla\Database\ParameterType;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportIdentifier;
 
 /**
  * sportsmanagementModelJLXMLExports
@@ -453,22 +455,32 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 */
 	private function _getIdFromData($id, $array)
 	{
-		if (is_array($array) && count($array) > 0)
-		{
-			$ids = array();
+		$values = [];
 
-			foreach ($array as $key => $value)
+		foreach ((array) $array as $row)
+		{
+			if (!is_array($row) || !isset($row[$id]))
 			{
-				if (array_key_exists($id, $value) && $value[$id] != '')
-				{
-					$ids[] = $value[$id];
-				}
+				continue;
 			}
 
-			return $ids;
+			if ($id === 'name')
+			{
+				if (is_string($row[$id]) && $row[$id] !== '')
+				{
+					$values[] = $row[$id];
+				}
+				continue;
+			}
+
+			$value = XmlImportIdentifier::positiveId($row[$id]);
+			if ($value > 0)
+			{
+				$values[] = $value;
+			}
 		}
 
-		return false;
+		return array_values(array_unique($values));
 	}
 
 	/**
@@ -480,7 +492,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_project');
-		$this->query->where('id = ' . $this->_project_id);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
+		 $this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
 
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
@@ -573,7 +586,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->select('m.*');
 		$this->query->from('#__sportsmanagement_match as m');
 		$this->query->join('INNER', '#__sportsmanagement_round as r ON r.id = m.round_id');
-		$this->query->where('r.project_id = ' . $this->_project_id);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
+		 $this->query->where($this->jsmdb->quoteName('r.project_id') . ' = :r_project_id')->bind(':r_project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -629,7 +643,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_sports_type');
-		$this->query->where('id = ' . $this->_project[0]['sports_type_id']);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project[0]['sports_type_id']);
+		 $this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -652,7 +667,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_league');
-		$this->query->where('id = ' . $this->_project[0]['league_id']);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project[0]['league_id']);
+		 $this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -675,7 +691,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_season');
-		$this->query->where('id = ' . $this->_project[0]['season_id']);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project[0]['season_id']);
+		 $this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -708,7 +725,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_template_config');
-		$this->query->where('project_id = ' . $master_template_id);
+		$referenceId = XmlImportIdentifier::positiveId($master_template_id);
+		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -731,7 +749,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_division');
-		$this->query->where('project_id = ' . $this->_project_id);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
+		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -779,7 +798,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		);
 		$this->query->from('#__sportsmanagement_project_team as pt');
 		$this->query->join('INNER', '#__sportsmanagement_season_team_id AS st on st.id = pt.team_id');
-		$this->query->where('pt.project_id = ' . $this->_project_id);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
+		 $this->query->where($this->jsmdb->quoteName('pt.project_id') . ' = :pt_project_id')->bind(':pt_project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -803,7 +823,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_project_referee');
-		$this->query->where('project_id = ' . $this->_project_id);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
+		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -827,7 +848,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_project_position');
-		$this->query->where('project_id = ' . $this->_project_id);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
+		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -853,13 +875,14 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($team_ids) && count($team_ids) > 0)
 		{
-			$ids = implode(",", array_unique($team_ids));
+			$ids = array_values(array_unique($team_ids));
 			$this->query->select('t.*');
 			$this->query->from('#__sportsmanagement_team as t');
 			$this->query->join('LEFT', '#__sportsmanagement_season_team_id AS st on st.team_id = t.id');
 			$this->query->join('LEFT', '#__sportsmanagement_project_team AS pt ON pt.team_id = st.id');
-			$this->query->where('st.id IN (' . $ids . ')');
-			$this->query->where('pt.project_id = ' . $this->_project_id);
+			$this->query->whereIn($this->jsmdb->quoteName('st.id'), $ids, ParameterType::INTEGER);
+			$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
+		 $this->query->where($this->jsmdb->quoteName('pt.project_id') . ' = :pt_project_id')->bind(':pt_project_id', $referenceId, ParameterType::INTEGER);
 			$this->query->order('name');
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -896,10 +919,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($cIDs) && count($cIDs) > 0)
 		{
-			$ids = implode(",", array_unique($cIDs));
+			$ids = array_values(array_unique($cIDs));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_club');
-			$this->query->where('id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 			$this->query->order('name');
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -928,7 +951,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_round');
-		$this->query->where('project_id = ' . $this->_project_id);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
+		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -973,10 +997,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($pgIDs) && count($pgIDs) > 0)
 		{
-			$ids = implode(",", array_unique($pgIDs));
+			$ids = array_values(array_unique($pgIDs));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_playground');
-			$this->query->where('id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
 
@@ -1005,10 +1029,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($teamplayer_ids) && count($teamplayer_ids) > 0)
 		{
-			$ids = implode(",", array_unique($teamplayer_ids));
+			$ids = array_values(array_unique($teamplayer_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_team_player');
-			$this->query->where('projectteam_id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('projectteam_id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1038,10 +1062,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($teamstaff_ids) && count($teamstaff_ids) > 0)
 		{
-			$ids = implode(",", array_unique($teamstaff_ids));
+			$ids = array_values(array_unique($teamstaff_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_team_staff');
-			$this->query->where('project_team_id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('project_team_id'), $ids, ParameterType::INTEGER);
 
 			try
 			{
@@ -1079,10 +1103,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($teamtraining_ids) && count($teamtraining_ids) > 0)
 		{
-			$ids = implode(',', array_unique($teamtraining_ids));
+			$ids = array_values(array_unique($teamtraining_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_team_trainingdata');
-			$this->query->where('project_team_id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('project_team_id'), $ids, ParameterType::INTEGER);
 
 			try
 			{
@@ -1120,10 +1144,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($position_ids) && count($position_ids) > 0)
 		{
-			$ids = implode(",", array_unique($position_ids));
+			$ids = array_values(array_unique($position_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_position');
-			$this->query->where('id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1153,10 +1177,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($position_ids) && count($position_ids) > 0)
 		{
-			$ids = implode(",", array_unique($position_ids));
+			$ids = array_values(array_unique($position_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_position');
-			$this->query->where('id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1207,10 +1231,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($pgIDs) && count($pgIDs) > 0)
 		{
-			$ids = implode(",", array_unique($pgIDs));
+			$ids = array_values(array_unique($pgIDs));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_person');
-			$this->query->where('id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1240,10 +1264,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
-			$ids = implode(",", array_unique($match_ids));
+			$ids = array_values(array_unique($match_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_match_event');
-			$this->query->where('match_id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1273,10 +1297,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($eventtype_ids) && count($eventtype_ids) > 0)
 		{
-			$ids = implode(",", array_unique($eventtype_ids));
+			$ids = array_values(array_unique($eventtype_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_eventtype');
-			$this->query->where('id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1305,14 +1329,14 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$eventtype_ids = $this->_getIdFromData('id', $this->_eventtype);
 		$position_ids  = $this->_getIdFromData('id', $this->_position);
 
-		if (is_array($eventtype_ids) && count($eventtype_ids) > 0)
+		if (!empty($eventtype_ids) && !empty($position_ids))
 		{
-			$event_ids    = implode(",", array_unique($eventtype_ids));
-			$position_ids = implode(",", array_unique($position_ids));
+			$event_ids = array_values(array_unique($eventtype_ids));
+			$position_ids = array_values(array_unique($position_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_position_eventtype');
-			$this->query->where('eventtype_id IN (' . $event_ids . ')');
-			$this->query->where('position_id IN (' . $position_ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('eventtype_id'), $event_ids, ParameterType::INTEGER);
+			$this->query->whereIn($this->jsmdb->quoteName('position_id'), $position_ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1341,10 +1365,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
-			$ids = implode(",", array_unique($match_ids));
+			$ids = array_values(array_unique($match_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_match_statistic');
-			$this->query->where('match_id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1374,10 +1398,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
-			$ids = implode(",", array_unique($match_ids));
+			$ids = array_values(array_unique($match_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_match_staff_statistic');
-			$this->query->where('match_id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1407,10 +1431,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($position_ids) && count($position_ids) > 0)
 		{
-			$ids = implode(",", array_unique($position_ids));
+			$ids = array_values(array_unique($position_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_position_statistic');
-			$this->query->where('position_id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('position_id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1461,10 +1485,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($sIDs) && count($sIDs) > 0)
 		{
-			$ids = implode(",", array_unique($sIDs));
+			$ids = array_values(array_unique($sIDs));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_statistic');
-			$this->query->where('id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1546,10 +1570,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
-			$ids = implode(",", array_unique($match_ids));
+			$ids = array_values(array_unique($match_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_match_player');
-			$this->query->where('match_id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1579,10 +1603,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
-			$ids = implode(",", array_unique($match_ids));
+			$ids = array_values(array_unique($match_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_match_staff');
-			$this->query->where('match_id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
@@ -1612,10 +1636,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
-			$ids = implode(",", array_unique($match_ids));
+			$ids = array_values(array_unique($match_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_match_referee');
-			$this->query->where('match_id IN (' . $ids . ')');
+			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList();
