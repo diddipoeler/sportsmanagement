@@ -1334,7 +1334,9 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
+			$result = $this->jsmdb->loadAssocList() ?: [];
+
+			$this->validateExportReference($this->_matchevent, 'event_type_id', $result, false, 'MatchEvent');
 
 			if (!empty($result))
 			{
@@ -1346,6 +1348,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			return false;
 		}
+
+		$this->validateExportReference($this->_matchevent, 'event_type_id', [], false, 'MatchEvent');
 
 		return false;
 	}
@@ -1526,7 +1530,11 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
+			$result = $this->jsmdb->loadAssocList() ?: [];
+
+			$this->validateExportReference($this->_matchstatistic, 'statistic_id', $result, false, 'MatchStatistic');
+			$this->validateExportReference($this->_matchstaffstatistic, 'statistic_id', $result, false, 'MatchStaffStatistic');
+			$this->validateExportReference($this->_positionstatistic, 'statistic_id', $result, false, 'PositionStatistic');
 
 			if (!empty($result))
 			{
@@ -1538,6 +1546,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			return false;
 		}
+
+		$this->validateExportReference($this->_matchstatistic, 'statistic_id', [], false, 'MatchStatistic');
+		$this->validateExportReference($this->_matchstaffstatistic, 'statistic_id', [], false, 'MatchStaffStatistic');
+		$this->validateExportReference($this->_positionstatistic, 'statistic_id', [], false, 'PositionStatistic');
 
 		return false;
 	}
