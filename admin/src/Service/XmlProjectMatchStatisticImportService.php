@@ -116,16 +116,16 @@ final class XmlProjectMatchStatisticImportService
                 continue;
             }
 
-            $oldId = self::positiveId($source->id ?? null);
-            $oldMatchId = self::positiveId($source->match_id ?? null);
-            $oldProjectTeamId = self::positiveId($source->projectteam_id ?? null);
-            $oldStatisticId = self::positiveId($source->statistic_id ?? null);
-            $oldMemberId = self::positiveId($source->{$memberField} ?? null);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldMatchId = XmlImportIdentifier::positiveId($source->match_id ?? null);
+            $oldProjectTeamId = XmlImportIdentifier::positiveId($source->projectteam_id ?? null);
+            $oldStatisticId = XmlImportIdentifier::positiveId($source->statistic_id ?? null);
+            $oldMemberId = XmlImportIdentifier::positiveId($source->{$memberField} ?? null);
             $memberSource = $memberSources[$oldMemberId] ?? null;
 
-            $matchId = self::positiveId($matchMap[$oldMatchId] ?? null);
-            $projectTeamId = self::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
-            $statisticId = self::positiveId($statisticMap[$oldStatisticId] ?? null);
+            $matchId = XmlImportIdentifier::positiveId($matchMap[$oldMatchId] ?? null);
+            $projectTeamId = XmlImportIdentifier::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
+            $statisticId = XmlImportIdentifier::positiveId($statisticMap[$oldStatisticId] ?? null);
             $finalMemberId = is_object($memberSource)
                 ? $this->resolveFinalMemberId(
                     $memberSource,
@@ -173,7 +173,7 @@ final class XmlProjectMatchStatisticImportService
                 continue;
             }
 
-            $oldId = self::positiveId($source->id ?? null);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
 
             if ($oldId > 0) {
                 $result[$oldId] = $source;
@@ -194,10 +194,10 @@ final class XmlProjectMatchStatisticImportService
         array $projectTeamMap,
         array $personMap
     ): int {
-        $oldProjectTeamId = self::positiveId($source->projectteam_id ?? null);
-        $oldPersonId = self::positiveId($source->person_id ?? null);
-        $projectTeamId = self::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
-        $personId = self::positiveId($personMap[$oldPersonId] ?? null);
+        $oldProjectTeamId = XmlImportIdentifier::positiveId($source->projectteam_id ?? null);
+        $oldPersonId = XmlImportIdentifier::positiveId($source->person_id ?? null);
+        $projectTeamId = XmlImportIdentifier::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
+        $personId = XmlImportIdentifier::positiveId($personMap[$oldPersonId] ?? null);
 
         if ($seasonId <= 0 || $projectTeamId <= 0 || $personId <= 0) {
             return 0;
@@ -216,7 +216,7 @@ final class XmlProjectMatchStatisticImportService
             ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER)
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
-        $teamId = self::positiveId($this->database->loadResult());
+        $teamId = XmlImportIdentifier::positiveId($this->database->loadResult());
 
         if ($teamId <= 0) {
             return 0;
@@ -234,29 +234,9 @@ final class XmlProjectMatchStatisticImportService
             ->bind(':teamId', $teamId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
 
-        return self::positiveId($this->database->loadResult());
+        return XmlImportIdentifier::positiveId($this->database->loadResult());
     }
 
-    /**
-     * Parse positive integer identifiers without implicit PHP type coercion.
-     * Accept zero-padded decimal strings and reject malformed or overflowing values.
-     * @param mixed $value Source or resolved database identifier.
-     * @return int Positive identifier, or zero when absent or invalid.
-     */
-    private static function positiveId(mixed $value): int
-    {
-        if (is_int($value)) {
-            return max(0, $value);
-        }
-
-        if (!is_string($value) || strlen($value) > 128 || preg_match('/^[0-9]+$/D', $value) !== 1) {
-            return 0;
-        }
-
-        $id = filter_var(ltrim($value, '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return $id === false ? 0 : $id;
-    }
 
     /**
      * Report a successfully stored statistic and its final seasonal member ID.
