@@ -179,5 +179,23 @@ namespace {
     verifyTransaction(captureFailure($driver) === $driver->failures['templates'], 'Logging masked legacy error');
     verifyTransaction($driver->events === ['inspect', 'references', 'templates'], 'Legacy failure retried or rolled back');
 
+    // PHP engine errors must receive the same rollback protection as exceptions.
+    Log::$fail = false;
+    Log::$events = [];
+    $driver = new Driver();
+    $driver->failures['continuation'] = new \TypeError('Simulated PHP type failure');
+    verifyTransaction(captureFailure($driver) === $driver->failures['continuation'], 'PHP error lost');
+    verifyTransaction($driver->events === ['inspect', 'start', ...$stages, 'rollback'], 'PHP error did not trigger rollback');
+
+    // Even an unavailable logger must preserve the rollback failure diagnostic.
+    $driver = new Driver();
+    $driver->failures['structure'] = new \RuntimeException('Import failed');
+    $driver->failures['rollback'] = new \RuntimeException('Rollback failed');
+    Log::$fail = true;
+    $exception = captureFailure($driver);
+    verifyTransaction($exception->getCode() === 500 && $exception->getPrevious() === $driver->failures['structure'], 'Logger masked rollback failure');
+    verifyTransaction($driver->events === ['inspect', 'start', 'references', 'templates', 'structure', 'rollback'], 'Rollback failure caused unexpected operations');
+    Log::$fail = false;
+
     echo "XML project transaction regression: OK\n";
 }
