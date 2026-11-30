@@ -1,0 +1,151 @@
+<?php
+/**
+ * Regression coverage for UTF-8 names in club, team and project venue imports.
+ *
+ * @version    5.6.0
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) 2026 SportsManagement contributors
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+declare(strict_types=1);
+
+namespace Joomla\Database {
+    interface DatabaseInterface {}
+    final class ParameterType {
+        public const STRING = 'string';
+        public const INTEGER = 'integer';
+    }
+}
+namespace Joomla\CMS\Component {
+    final class ComponentHelper {
+        /** Supply isolated component parameters without bootstrapping Joomla. */
+        public static function getParams(string $component): self { return new self(); }
+        /** Return the requested default parameter value. */
+        public function get(string $key, mixed $default): mixed { return $default; }
+    }
+}
+namespace Joomla\CMS\Filter {
+    final class OutputFilter {
+        /** Retain the input to expose multibyte alias truncation in the writer. */
+        public static function stringURLSafe(string $value): string { return $value; }
+    }
+}
+namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
+    final class PlaygroundGeocoder {
+        /** Accept the injected fixture database without establishing connections. */
+        public function __construct(\Joomla\Database\DatabaseInterface $database) {}
+        /** Disable external geocoding during the regression test. */
+        public function geocode(object $row): ?array { return null; }
+    }
+}
+namespace {
+    use Joomla\Database\DatabaseInterface;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlClubImportService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlTeamImportService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectVenueTeamImportService;
+
+    define('_JEXEC', 1);
+    foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService'] as $service) {
+        require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
+    }
+
+    final class VenueQuery {
+        public array $values = [];
+        /** Accept the requested fields. */
+        public function select(string|array $fields): self { return $this; }
+        /** Accept the destination table. */
+        public function from(string $table): self { return $this; }
+        /** Accept the lookup condition. */
+        public function where(string $condition): self { return $this; }
+        /** Capture bound values for inspection of duplicate lookups. */
+        public function bind(string $key, mixed $value, string $type): self
+        {
+            $this->values[$key] = $value;
+            return $this;
+        }
+    }
+
+    final class VenueDatabase implements DatabaseInterface {
+        public array $lookups = [];
+        public array $writes = [];
+        /** Construct an isolated query fixture. */
+        public function createQuery(): VenueQuery { return new VenueQuery(); }
+        /** Return identifiers without SQL execution. */
+        public function quoteName(string $name): string { return $name; }
+        /** Record the actual bound values for each lookup. */
+        public function setQuery(VenueQuery $query, int $offset = 0, int $limit = 0): void
+        {
+            $this->lookups[] = $query->values;
+        }
+        /** Simulate a missing duplicate so the real service inserts a row. */
+        public function loadObject(): ?object { return null; }
+        /** Expose the schema fields relevant to these isolated import tests. */
+        public function getTableColumns(string $table): array
+        {
+            return array_fill_keys(['id', 'name', 'short_name', 'middle_name', 'alias', 'country', 'info', 'club_id', 'sports_type_id', 'agegroup_id', 'standard_playground', 'admin', 'picture'], 'varchar');
+        }
+        /** Capture a copy of the exact destination record without executing SQL. */
+        public function insertObject(string $table, object $row): bool
+        {
+            $this->writes[] = [$table, clone $row];
+            return true;
+        }
+        /** Supply a deterministic positive identifier after insertion. */
+        public function insertid(): int { return count($this->writes); }
+    }
+
+    /** Assert a regression invariant and report the failing condition. */
+    function verifyVenueName(bool $condition, string $message): void
+    {
+        if (!$condition) {
+            throw new RuntimeException($message);
+        }
+    }
+
+    $name = str_repeat('界', 40);
+    $club = ['club' => [(object) ['name' => $name, 'country' => 'DEU']]];
+    $team = ['team' => [(object) ['name' => $name]]];
+    $venue = ['playground' => [(object) ['name' => $name]]];
+
+    $db = new VenueDatabase();
+    (new XmlClubImportService($db))->import([], $club);
+    verifyVenueName(count($db->writes) === 1, 'Expected one club insert');
+    verifyVenueName($db->writes[0][1]->name === str_repeat('界', 33), 'Club name split at 100-byte boundary');
+    verifyVenueName($db->lookups[0][':name'] === $db->writes[0][1]->name, 'Club lookup and write differ');
+
+    $db = new VenueDatabase();
+    (new XmlTeamImportService($db))->import(['teamID_0' => 1], $team);
+    verifyVenueName(count($db->writes) === 1, 'Expected one team insert');
+    $row = $db->writes[0][1];
+    verifyVenueName($row->name === str_repeat('界', 25) && $row->short_name === str_repeat('界', 4) && $row->middle_name === str_repeat('界', 8), 'Standalone team name boundaries changed');
+    verifyVenueName($db->lookups[0][':name'] === $row->name && $db->lookups[0][':middleName'] === $row->middle_name, 'Team lookup and write differ');
+
+    $db = new VenueDatabase();
+    $post = (new XmlProjectVenueTeamImportService($db))->prepare(['playgroundID_0' => 1], $venue, '9');
+    verifyVenueName(count($db->writes) === 1 && $post['dbPlaygroundID_0'] === 1, 'Project venue mapping failed');
+    $row = $db->writes[0][1];
+    verifyVenueName($row->name === str_repeat('界', 24) && $row->alias === $row->name && $row->short_name === str_repeat('界', 4), 'Project venue name boundaries changed');
+
+    $db = new VenueDatabase();
+    $post = (new XmlProjectVenueTeamImportService($db))->prepare(['teamID_0' => 1], $team, '12');
+    verifyVenueName(count($db->writes) === 1 && $post['dbTeamID_0'] === 1, 'Project team mapping failed');
+    $row = $db->writes[0][1];
+    verifyVenueName($row->name === str_repeat('界', 25) && $row->short_name === str_repeat('界', 4) && $row->middle_name === str_repeat('界', 8), 'Project team name boundaries changed');
+
+    foreach ([[], "Invalid\xC3"] as $invalid) {
+        $db = new VenueDatabase();
+        (new XmlClubImportService($db))->import(['clubName_0' => $invalid], $club);
+        (new XmlTeamImportService($db))->import(['teamID_0' => 1, 'teamName_0' => $invalid], $team);
+        verifyVenueName($db->writes === [] && $db->lookups === [], 'Malformed standalone name reached database');
+
+        try {
+            (new XmlProjectVenueTeamImportService($db))->prepare(['playgroundID_0' => 1, 'playgroundName_0' => $invalid], $venue, '9');
+            throw new LogicException('Expected project venue validation failure');
+        } catch (RuntimeException $exception) {
+            verifyVenueName($exception->getCode() === 400, 'Wrong project validation status');
+        }
+        verifyVenueName($db->writes === [] && $db->lookups === [], 'Malformed project venue name reached database');
+    }
+
+    echo "XML venue and team name regression: OK\n";
+}
