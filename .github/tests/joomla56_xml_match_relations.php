@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Joomla\Database {
     interface DatabaseInterface {}
-    final class ParameterType { public const INTEGER = 'integer'; }
+    final class ParameterType { public const INTEGER = 'integer'; public const STRING = 'string'; }
 }
 namespace Joomla\CMS\Filter {
     final class OutputFilter {
@@ -31,24 +31,28 @@ namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectScheduleImportService;
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectPositionStatisticImportService;
 
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectTournamentImportService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectTemplateImportService;
+
     define('_JEXEC', 1);
+    define('JPATH_COMPONENT_SITE', __DIR__ . '/nonexistent-template-fixture');
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
-    foreach (['XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService'] as $service) {
+    foreach (['XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService', 'XmlProjectTournamentImportService', 'XmlProjectTemplateImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
 
     final class RelationQuery {
         public array $values = [];
         /** Accept the projection for a simulated seasonal member query. */
-        public function select(string $field): self { return $this; }
+        public function select(string|array $field): self { return $this; }
         /** Accept the destination table. */
         public function from(string $table): self { return $this; }
         /** Accept the join without executing SQL. */
         public function join(string $type, string $condition): self { return $this; }
         /** Accept a bound lookup condition. */
         public function where(string $condition): self { return $this; }
-        /** Capture integer lookup parameters for verification. */
-        public function bind(string $key, int $value, string $type): self
+        /** Capture integer and string lookup parameters for verification. */
+        public function bind(string $key, int|string $value, string $type): self
         {
             $this->values[$key] = $value;
             return $this;
@@ -60,6 +64,7 @@ namespace {
         public array $updates = [];
         public array $insertIds = [];
         public array $results = [];
+        public array $objects = [];
         public array $queries = [];
         public mixed $nextId = '00101';
         /** Expose a minimal schema including a field that may contain nested XML. */
@@ -95,6 +100,8 @@ namespace {
         }
         /** Return the next scripted SQL result. */
         public function loadResult(): mixed { return array_shift($this->results); }
+        /** Return the next scripted project lookup record. */
+        public function loadObject(): ?object { return array_shift($this->objects); }
     }
 
     /** Assert a mapping invariant with a descriptive failure. */
@@ -229,6 +236,68 @@ namespace {
     $db = new RelationDatabase();
     (new XmlProjectPositionStatisticImportService($db))->import($links, [2 => '202bad'], [3 => 303]);
     verifyRelation($db->writes === [] && $db->queries === [], 'Malformed position mapping reached database');
+
+    $tournament = [
+        'treeto' => [(object) ['id' => '007', 'division_id' => '004', 'name' => 'Pokal']],
+        'treetonode' => [(object) ['id' => '008', 'treeto_id' => '007', 'team_id' => '009']],
+        'treetomatch' => [(object) ['id' => '010', 'node_id' => '008', 'match_id' => '011']],
+    ];
+    $db = new RelationDatabase();
+    $db->insertIds = ['00101', '00102', '00103'];
+    $result = (new XmlProjectTournamentImportService($db))->import($tournament, 10, [4 => 204], [9 => 209], [11 => 211], '35');
+    verifyRelation($result['maps'] === ['_convertTreetoID' => [7 => 101], '_convertTreetonodeID' => [8 => 102], '_convertTreetomatchID' => [10 => 103]], 'Tournament hierarchy maps changed');
+    verifyRelation($db->writes[0][1]->division_id === 204 && $db->writes[1][1]->treeto_id === 101 && $db->writes[1][1]->team_id === 209 && $db->writes[2][1]->node_id === 102 && $db->writes[2][1]->match_id === 211, 'Tournament relation mapping failed');
+
+    foreach ([0, '102bad', true, []] as $invalid) {
+        $db = new RelationDatabase();
+        $db->insertIds = [101, $invalid];
+        try {
+            (new XmlProjectTournamentImportService($db))->import($tournament, 10, [4 => 204], [9 => 209], [11 => 211], '35');
+            throw new LogicException('Expected invalid tournament node ID failure');
+        } catch (RuntimeException $exception) {
+            verifyRelation($exception->getCode() === 500 && count($db->writes) === 2, 'Tournament import continued after invalid node ID');
+        }
+    }
+
+    $db = new RelationDatabase();
+    $db->insertIds = [101, 102];
+    (new XmlProjectTournamentImportService($db))->import($tournament, 10, [4 => '204bad'], [9 => '209bad'], [11 => '211bad'], '35');
+    verifyRelation(count($db->writes) === 2 && $db->writes[0][1]->division_id === 0 && $db->writes[1][1]->team_id === 0, 'Optional tournament or required match mapping changed');
+
+    foreach (['0', '0042'] as $master) {
+        $db = new RelationDatabase();
+        $db->objects = [(object) ['id' => '007', 'master_template' => $master]];
+        (new XmlProjectTemplateImportService($db))->import(['copyTemplate' => '007'], [], 10);
+        verifyRelation(count($db->updates) === 1 && $db->updates[0][1]->id === 10 && $db->updates[0][1]->master_template === ($master === '0' ? 7 : 42), 'Master template resolution failed');
+        verifyRelation($db->queries[0][':projectId'] === 7 && $db->writes === [], 'Master selection performed unexpected insert');
+    }
+
+    foreach (['7bad', [], true, -7, str_repeat('9', 40)] as $invalid) {
+        $db = new RelationDatabase();
+        try {
+            (new XmlProjectTemplateImportService($db))->import(['copyTemplate' => $invalid], [], 10);
+            throw new LogicException('Expected invalid master template selection failure');
+        } catch (RuntimeException $exception) {
+            verifyRelation($exception->getCode() === 400 && $db->queries === [] && $db->updates === [], 'Invalid master selection reached database');
+        }
+    }
+
+    foreach ([(object) ['id' => '7bad', 'master_template' => 0], (object) ['id' => 8, 'master_template' => 0], (object) ['id' => 7, 'master_template' => '42bad']] as $invalid) {
+        $db = new RelationDatabase();
+        $db->objects = [$invalid];
+        try {
+            (new XmlProjectTemplateImportService($db))->import(['copyTemplate' => 7], [], 10);
+            throw new LogicException('Expected invalid master database reference failure');
+        } catch (RuntimeException $exception) {
+            verifyRelation($exception->getCode() === 500 && $db->updates === [], 'Invalid master database reference was stored');
+        }
+    }
+
+    $db = new RelationDatabase();
+    $templates = ['template' => [(object) ['template' => 'results', 'title' => 'Ergebnisse', 'params' => '{"show":1}', 'note' => ['nested']]]];
+    (new XmlProjectTemplateImportService($db))->import(['copyTemplate' => '000'], $templates, 10);
+    verifyRelation(count($db->writes) === 1 && $db->updates[0][1]->master_template === 0 && !isset($db->writes[0][1]->note), 'Local template import or nested field filtering failed');
+    verifyRelation(json_decode($db->writes[0][1]->params, true) === ['show' => 1], 'JSON template configuration changed');
 
     echo "XML project relation regression: OK\n";
 }
