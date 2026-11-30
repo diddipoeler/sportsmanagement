@@ -149,11 +149,8 @@ final class XmlProjectReferenceImportService
             throw new RuntimeException('Project object is missing inside import file.', 400);
         }
 
-        $projectName = substr(trim(stripslashes((string) $post['name'])), 0, 99);
+        $projectName = XmlProjectCoreImportService::normaliseProjectName($post['name']);
 
-        if ($projectName === '') {
-            throw new RuntimeException('Missing projectname', 400);
-        }
         $query = $this->database->createQuery()
             ->select($this->database->quoteName('id'))
             ->from($this->database->quoteName('#__sportsmanagement_project'))
