@@ -37,6 +37,7 @@ final class XmlProjectPersonImportService
 
     /**
      * Prepare imported person records for the selected season. Validate explicit existing-person selections, match new candidates by identity, resolve position mappings and ensure seasonal person assignments. Return the updated import form selections.
+     * Validate name encodings before identity lookup and preserve complete UTF-8 characters within the historical 45-byte limits.
      * @param array<string,mixed> $post Current import selections.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @return array<string,mixed> Updated person selections.
@@ -72,21 +73,22 @@ final class XmlProjectPersonImportService
                 continue;
             }
 
-            $lastname = substr(
-                trim((string) ($post['personLastname_' . $key] ?? ($source->lastname ?? ''))),
-                0,
-                45
-            );
-            $firstname = substr(
-                trim((string) ($post['personFirstname_' . $key] ?? ($source->firstname ?? ''))),
-                0,
-                45
-            );
-            $nickname = substr(
-                trim((string) ($post['personNickname_' . $key] ?? ($source->nickname ?? ''))),
-                0,
-                45
-            );
+            $rawNames = [
+                $post['personLastname_' . $key] ?? ($source->lastname ?? ''),
+                $post['personFirstname_' . $key] ?? ($source->firstname ?? ''),
+                $post['personNickname_' . $key] ?? ($source->nickname ?? ''),
+            ];
+            $names = [];
+
+            foreach ($rawNames as $rawName) {
+                if (!is_scalar($rawName) || !mb_check_encoding((string) $rawName, 'UTF-8')) {
+                    throw new RuntimeException('Invalid person name for project XML import.', 400);
+                }
+
+                $names[] = mb_strcut(trim((string) $rawName), 0, 45, 'UTF-8');
+            }
+
+            [$lastname, $firstname, $nickname] = $names;
             $birthday = substr(
                 trim((string) ($post['personBirthday_' . $key] ?? ($source->birthday ?? ''))),
                 0,
