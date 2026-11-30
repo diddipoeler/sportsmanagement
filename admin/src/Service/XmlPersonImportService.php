@@ -42,6 +42,7 @@ final class XmlPersonImportService
      * malformed age-group or explicit local person IDs.
      * Reuses or creates person records, applies name and age-group overrides, avoids duplicate identities, normalises country/location data and ensures optional season-person relations.
      *
+     * Validate name encodings before identity lookup and preserve complete UTF-8 characters within the historical 45-byte limits.
      * @param array<string,mixed> $post Administrator form selections, overrides and season.
      * @param array<string,mixed> $parsedData Parsed XML person records.
      * @return array<string,string> Escaped HTML import status messages.
@@ -95,21 +96,22 @@ final class XmlPersonImportService
                 continue;
             }
 
-            $lastname = substr(
-                trim((string) ($post['personLastname_' . $key] ?? ($source->lastname ?? ''))),
-                0,
-                45
-            );
-            $firstname = substr(
-                trim((string) ($post['personFirstname_' . $key] ?? ($source->firstname ?? ''))),
-                0,
-                45
-            );
-            $nickname = substr(
-                trim((string) ($post['personNickname_' . $key] ?? ($source->nickname ?? ''))),
-                0,
-                45
-            );
+            $rawNames = [
+                $post['personLastname_' . $key] ?? ($source->lastname ?? ''),
+                $post['personFirstname_' . $key] ?? ($source->firstname ?? ''),
+                $post['personNickname_' . $key] ?? ($source->nickname ?? ''),
+            ];
+            $names = [];
+
+            foreach ($rawNames as $rawName) {
+                if (!is_scalar($rawName) || !mb_check_encoding((string) $rawName, 'UTF-8')) {
+                    continue 2;
+                }
+
+                $names[] = mb_strcut(trim((string) $rawName), 0, 45, 'UTF-8');
+            }
+
+            [$lastname, $firstname, $nickname] = $names;
             $birthday = substr(
                 trim((string) ($post['personBirthday_' . $key] ?? ($source->birthday ?? ''))),
                 0,
