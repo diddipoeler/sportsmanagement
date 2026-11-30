@@ -9,6 +9,7 @@ on:
       - '.github/tests/joomla56_xml_project_transactions.php'
       - '.github/tests/joomla56_xml_project_name_validation.php'
       - '.github/tests/joomla56_xml_venue_team_names.php'
+      - '.github/tests/joomla56_xml_match_relations.php'
       - 'admin/src/Service/XmlClubImportService.php'
       - 'admin/src/Service/XmlTeamImportService.php'
       - 'admin/src/Service/XmlPersonImportService.php'
@@ -26,6 +27,7 @@ on:
       - '.github/tests/joomla56_xml_project_transactions.php'
       - '.github/tests/joomla56_xml_project_name_validation.php'
       - '.github/tests/joomla56_xml_venue_team_names.php'
+      - '.github/tests/joomla56_xml_match_relations.php'
       - 'admin/src/Service/XmlClubImportService.php'
       - 'admin/src/Service/XmlTeamImportService.php'
       - 'admin/src/Service/XmlPersonImportService.php'
@@ -63,6 +65,7 @@ jobs:
           php -l .github/tests/joomla56_xml_project_transactions.php
           php -l .github/tests/joomla56_xml_project_name_validation.php
           php -l .github/tests/joomla56_xml_venue_team_names.php
+          php -l .github/tests/joomla56_xml_match_relations.php
           php -l admin/src/Service/XmlClubImportService.php
           php -l admin/src/Service/XmlTeamImportService.php
           php -l admin/src/Service/XmlPersonImportService.php
@@ -81,7 +84,9 @@ jobs:
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_name_validation.php
       - name: Import name and reference regression
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_venue_team_names.php
+      - name: Match relation regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_xml_match_relations.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_picture_paths.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_project_transactions.php admin/src/Service/XmlProjectReferenceImportService.php .github/tests/joomla56_xml_project_name_validation.php .github/tests/joomla56_xml_venue_team_names.php admin/src/Service/XmlClubImportService.php admin/src/Service/XmlTeamImportService.php admin/src/Service/XmlProjectVenueTeamImportService.php admin/src/Service/XmlPersonImportService.php admin/src/Service/XmlProjectPersonImportService.php admin/src/Service/XmlPlaygroundImportService.php admin/src/Service/XmlPositionImportService.php admin/src/Service/XmlEventImportService.php admin/src/Service/XmlStatisticImportService.php
-          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_picture_paths.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_project_transactions.php admin/src/Service/XmlProjectReferenceImportService.php .github/tests/joomla56_xml_project_name_validation.php .github/tests/joomla56_xml_venue_team_names.php admin/src/Service/XmlClubImportService.php admin/src/Service/XmlTeamImportService.php admin/src/Service/XmlProjectVenueTeamImportService.php admin/src/Service/XmlPersonImportService.php admin/src/Service/XmlProjectPersonImportService.php admin/src/Service/XmlPlaygroundImportService.php admin/src/Service/XmlPositionImportService.php admin/src/Service/XmlEventImportService.php admin/src/Service/XmlStatisticImportService.php
+          php .github/scripts/check-php-headers.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_picture_paths.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_project_transactions.php admin/src/Service/XmlProjectReferenceImportService.php .github/tests/joomla56_xml_project_name_validation.php .github/tests/joomla56_xml_venue_team_names.php admin/src/Service/XmlClubImportService.php admin/src/Service/XmlTeamImportService.php admin/src/Service/XmlProjectVenueTeamImportService.php admin/src/Service/XmlPersonImportService.php admin/src/Service/XmlProjectPersonImportService.php admin/src/Service/XmlPlaygroundImportService.php admin/src/Service/XmlPositionImportService.php admin/src/Service/XmlEventImportService.php admin/src/Service/XmlStatisticImportService.php .github/tests/joomla56_xml_match_relations.php admin/src/Service/XmlProjectMatchImportService.php admin/src/Service/XmlProjectMatchDetailImportService.php admin/src/Service/XmlProjectMatchStatisticImportService.php
+          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_picture_paths.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_project_transactions.php admin/src/Service/XmlProjectReferenceImportService.php .github/tests/joomla56_xml_project_name_validation.php .github/tests/joomla56_xml_venue_team_names.php admin/src/Service/XmlClubImportService.php admin/src/Service/XmlTeamImportService.php admin/src/Service/XmlProjectVenueTeamImportService.php admin/src/Service/XmlPersonImportService.php admin/src/Service/XmlProjectPersonImportService.php admin/src/Service/XmlPlaygroundImportService.php admin/src/Service/XmlPositionImportService.php admin/src/Service/XmlEventImportService.php admin/src/Service/XmlStatisticImportService.php .github/tests/joomla56_xml_match_relations.php admin/src/Service/XmlProjectMatchImportService.php admin/src/Service/XmlProjectMatchDetailImportService.php admin/src/Service/XmlProjectMatchStatisticImportService.php
