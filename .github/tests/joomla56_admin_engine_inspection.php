@@ -28,6 +28,21 @@ namespace Joomla\CMS\MVC\Controller {
         }
     }
 }
+namespace Joomla\CMS\Log {
+    class Log {
+        public const INFO = 1;
+        public const ERROR = 2;
+        public static array $events = [];
+        public static bool $fail = false;
+        /** Record safe diagnostic events or simulate unavailable logging. */
+        public static function add($message, $priority, $category): void {
+            if (self::$fail) {
+                throw new \RuntimeException('Logger unavailable');
+            }
+            self::$events[] = [$message, $priority, $category];
+        }
+    }
+}
 namespace Joomla\CMS\Language {
     class Text {
         /** Return the requested language key. */
@@ -81,9 +96,19 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     class DatabaseEngineMigrationService {
         public static array $calls = [];
         public static array $engines = [];
+        public static array $migrations = [];
+        public static array $converted = ['club', 'team'];
         public static bool $fail = false;
         /** Retain the exact connection chosen by the controller. */
         public function __construct(private \Joomla\Database\DatabaseInterface $database) {}
+        /** Record the selected migration driver and simulate conversion failure. */
+        public function migrate(): array {
+            self::$migrations[] = $this->database;
+            if (self::$fail) {
+                throw new \RuntimeException('Private driver details');
+            }
+            return self::$converted;
+        }
         /** Record read-only inspection or simulate a driver failure. */
         public function inspect(): array {
             self::$calls[] = $this->database;
@@ -124,6 +149,28 @@ namespace {
     $controller->app = new class {
         public bool $allowed = true;
         public bool $guest = false;
+        public bool $offline = true;
+        public string $method = 'POST';
+        public mixed $confirmation = 'INNODB';
+        /** Return the maintenance mode setting. */
+        public function get($key, $default): bool { return $this->offline; }
+        /** Provide simulated HTTP method and raw POST data. */
+        public function getInput(): object {
+            return new class($this->method, $this->confirmation) {
+                public object $post;
+                /** Preserve the raw confirmation without coercion. */
+                public function __construct(private string $method, mixed $confirmation) {
+                    $this->post = new class($confirmation) {
+                        /** Store the supplied raw input. */
+                        public function __construct(private mixed $confirmation) {}
+                        /** Return the raw POST confirmation. */
+                        public function get($key, $default, $filter): mixed { return $this->confirmation; }
+                    };
+                }
+                /** Return the simulated HTTP request method. */
+                public function getMethod(): string { return $this->method; }
+            };
+        }
         /** Simulate guest and administrator identities. */
         public function getIdentity(): ?object {
             return $this->guest ? null : $this;
@@ -181,5 +228,57 @@ namespace {
     Inspector::$fail = true;
     $controller->inspectengines();
     verifyInspection($controller->redirect[1] === 'JERROR_AN_ERROR_HAS_OCCURRED' && $controller->redirect[2] === 'error', 'Driver details leaked');
-    echo "Administrator engine inspection regression: OK\n";
+    Inspector::$fail = false;
+    Resolver::$mode = 0;
+    ComponentHelper::$configured = 0;
+    $before = Resolver::$calls;
+
+    foreach (['token', 'guest', 'permission'] as $failure) {
+        $controller->token = $failure !== 'token';
+        $controller->app->guest = $failure === 'guest';
+        $controller->app->allowed = $failure !== 'permission';
+        try {
+            $controller->migrateengines();
+            throw new LogicException('Unauthorised migration accepted');
+        } catch (RuntimeException $exception) {
+            verifyInspection($exception->getCode() === 403, 'Wrong migration access status');
+        }
+    }
+    $controller->token = true;
+    $controller->app->guest = false;
+    $controller->app->allowed = true;
+    foreach ([['GET', 'INNODB', true], ['POST', '', true], ['POST', 'innodb', true], ['POST', ['INNODB'], true], ['POST', 'INNODB', false]] as [$method, $confirmation, $offline]) {
+        $controller->app->method = $method;
+        $controller->app->confirmation = $confirmation;
+        $controller->app->offline = $offline;
+        $controller->migrateengines();
+        verifyInspection($controller->redirect[1] === 'COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_MIGRATE_CONFIRM', 'Invalid confirmation accepted');
+    }
+    $controller->app->method = 'POST';
+    $controller->app->confirmation = 'INNODB';
+    $controller->app->offline = true;
+    foreach ([[1, 0], [0, true], [0, '1'], [0, []]] as [$mode, $configured]) {
+        Resolver::$mode = $mode;
+        ComponentHelper::$configured = $configured;
+        $controller->migrateengines();
+        verifyInspection($controller->redirect[1] === 'COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_MIGRATE_LOCAL_ONLY', 'External or malformed selection accepted');
+    }
+    verifyInspection(Inspector::$migrations === [] && Resolver::$calls === $before, 'Rejected action accessed migration driver');
+    Resolver::$mode = 0;
+    ComponentHelper::$configured = 0;
+    $controller->migrateengines();
+    verifyInspection(Inspector::$migrations === [$primary], 'Migration did not use primary driver');
+    verifyInspection(Resolver::$calls === $before, 'Migration used fallback resolver');
+    verifyInspection($controller->redirect[1] === 'COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_MIGRATE_RESULT|2', 'Wrong migration result');
+    verifyInspection(count(\Joomla\CMS\Log\Log::$events) === 2, 'Missing migration start or result log');
+    Inspector::$fail = true;
+    $controller->migrateengines();
+    verifyInspection($controller->redirect[1] === 'COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_MIGRATE_FAILED', 'Failure not reported');
+    verifyInspection(count(\Joomla\CMS\Log\Log::$events) === 4, 'Missing failure log');
+    verifyInspection(!str_contains(json_encode(\Joomla\CMS\Log\Log::$events), 'Private driver details'), 'Driver details leaked in log');
+    Inspector::$fail = false;
+    \Joomla\CMS\Log\Log::$fail = true;
+    $controller->migrateengines();
+    verifyInspection($controller->redirect[1] === 'COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_MIGRATE_RESULT|2', 'Logger failure hid migration result');
+    echo "Administrator engine inspection and migration regression: OK\n";
 }
