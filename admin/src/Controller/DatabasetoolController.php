@@ -14,6 +14,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\DatabaseEngineMigrationService;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
+use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\MVC\Controller\BaseController;
 
 /** Native administrator controller for destructive database-tool actions. */
@@ -23,7 +26,8 @@ final class DatabasetoolController extends BaseController
      * Inspect the selected database's JSM storage engines without modifying tables.
      * Require administrator rights and a valid form token before resolving the
      * selected connection. Report only aggregate counts, never database credentials
-     * or raw driver exception messages.
+     * or raw driver exception messages. Reject an external selection that
+     * resolves to the local fallback rather than reporting the wrong schema.
      * @return void
      */
     public function inspectengines(): void
@@ -31,7 +35,25 @@ final class DatabasetoolController extends BaseController
         $this->authoriseAction();
 
         try {
-            $engines = (new DatabaseEngineMigrationService(LegacyModelDatabaseHelper::resolve()))->inspect();
+            $selector = LegacyModelDatabaseHelper::selector();
+            $primary = Factory::getContainer()->get(DatabaseInterface::class);
+            $configured = ComponentHelper::getParams('com_sportsmanagement')->get('cfg_which_database', 0);
+            $externalExpected = $selector === 1 || in_array($configured, [true, 1, '1', 'true'], true);
+            $database = LegacyModelDatabaseHelper::resolve($primary);
+
+            if ($externalExpected && $database === $primary) {
+                $this->setRedirect(
+                    'index.php?option=com_sportsmanagement&view=databasetools',
+                    Text::_('COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_ENGINES_UNAVAILABLE'),
+                    'warning'
+                );
+                return;
+            }
+
+            $source = Text::_($database === $primary
+                ? 'COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_ENGINES_LOCAL'
+                : 'COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_ENGINES_EXTERNAL');
+            $engines = (new DatabaseEngineMigrationService($database))->inspect();
             $counts = ['INNODB' => 0, 'MYISAM' => 0, 'other' => 0, 'missing' => 0];
 
             foreach ($engines as $engine) {
@@ -41,7 +63,7 @@ final class DatabasetoolController extends BaseController
 
             $this->setRedirect(
                 'index.php?option=com_sportsmanagement&view=databasetools',
-                sprintf('JSM: InnoDB: %d; MyISAM: %d; andere/other: %d; fehlend/missing: %d.',
+                Text::sprintf('COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_ENGINES_RESULT', $source,
                     $counts['INNODB'], $counts['MYISAM'], $counts['other'], $counts['missing']),
                 $counts['MYISAM'] + $counts['other'] + $counts['missing'] > 0 ? 'warning' : 'message'
             );
