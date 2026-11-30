@@ -49,6 +49,7 @@ namespace {
         public array $engines = [];
         public array $writes = [];
         public bool $metadataFailure = false;
+        public array $extraMetadataRows = [];
         public bool $noChange = false;
         public ?string $failTable = null;
         private EngineQuery|string $query;
@@ -86,7 +87,7 @@ namespace {
             foreach ($this->engines as $name => $engine) {
                 $rows[] = ['TABLE_NAME' => $name, 'ENGINE' => $engine];
             }
-            return $rows;
+            return array_merge($rows, $this->extraMetadataRows);
         }
 
         /** Simulate a scoped ALTER and optional write or verification failure. */
@@ -198,5 +199,15 @@ namespace {
     verifyEngine($db->writes === [], 'Transaction readiness check performed writes');
     $db->metadataFailure = true;
     expectEngineFailure([$service, 'xmlProjectTransactionBlockers'], 'Unable to inspect SportsManagement table engines.');
+    $db->metadataFailure = false;
+    $db->extraMetadataRows = [['TABLE_NAME' => 'ext_sportsmanagement_match', 'ENGINE' => 'InnoDB']];
+    expectEngineFailure([$service, 'xmlProjectTransactionBlockers'], 'Duplicate SportsManagement table engine metadata.');
+    expectEngineFailure([$service, 'migrate'], 'Duplicate SportsManagement table engine metadata.');
+    $db->extraMetadataRows = [['ENGINE' => 'InnoDB']];
+    expectEngineFailure([$service, 'inspect'], 'Invalid SportsManagement table engine metadata.');
+    $db->extraMetadataRows = [];
+    $db->engines['ext_sportsmanagement_match'] = '   ';
+    verifyEngine($service->xmlProjectTransactionBlockers()['match'] === null, 'Blank engine metadata must block transactions');
+    verifyEngine($db->writes === [], 'Ambiguous metadata triggered a database write');
     echo "Database engine migration and XML transaction readiness regression: OK\n";
 }
