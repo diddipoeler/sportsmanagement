@@ -278,38 +278,14 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		}
 		else
 		{
-			//  das ist neu
-			$filename = $this->_getIdFromData('name', $this->_project);
-
-			if (empty($filename))
+			// Reset the shared query before checking the requested project.
+			$this->query->clear();
+			if (!$this->_getProjectData())
 			{
-				if (empty($this->_project_id) || $this->_project_id == 0)
-				{
-					Log::add(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_EXPORT_MODEL_SELECT_PROJECT'));
-				}
-				else
-				{
-					/**
-					 *
-					 * get the project datas
-					 */
-					$this->_getProjectData();
-					$filename    = $this->_getIdFromData('name', $this->_project);
-					$filename[0] = $filename[0] . "-" . $table;
-				}
+				throw new \RuntimeException('Export project was not found.', 404);
 			}
 
-			$l98filename = OutputFilter::stringURLSafe($filename[0]) . "-" . date("ymd-His");
-			$file        = JPATH_SITE . DIRECTORY_SEPARATOR . 'tmp' . DIRECTORY_SEPARATOR . $this->user->username . DIRECTORY_SEPARATOR . OutputFilter::stringURLSafe($filename[0]) . '.jlg';
-			$userpath    = JPATH_SITE . DIRECTORY_SEPARATOR . 'tmp' . DIRECTORY_SEPARATOR . $this->user->username;
-
-			if (Folder::exists($userpath))
-			{
-			}
-			else
-			{
-				Folder::create($userpath);
-			}
+			$this->query->clear();
 
 			$output = '<?xml version="1.0" encoding="utf-8"?>' . "\n";
 
@@ -454,15 +430,11 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			// Close the project
 			$output .= '</project>';
 
-			// Mal als test
-			$xmlfile = $xmlfile . $output;
-
 			// Download the generated xml
 			$this->downloadXml($output, "");
 
 			// Close the application
-			$app = Factory::getApplication();
-			$app->close();
+			$this->app->close();
 		}
 	}
 
@@ -526,7 +498,7 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	}
 
 	/**
-	 * Add data to the xml
+	 * Serialize exported records with escaped attributes, validated field names and safe CDATA sections.
 	 *
 	 * @param   array  $data  data what we want to add in the xml
 	 *
@@ -537,34 +509,38 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 */
 	private function _addToXml($data)
 	{
-		if (is_array($data) && count($data) > 0)
+		if (!is_array($data) || $data === [])
 		{
-			$object = $data[0]['object'];
-			$output = '';
-
-			foreach ($data as $name => $value)
-			{
-				$output .= "<record object=\"" . $this->stripInvalidXml($object) . "\">\n";
-
-				foreach ($value as $key => $data)
-				{
-					if (!is_null($data) && !(substr($key, 0, 1) == "_") && $key != "object")
-					{
-						$output .= "  <$key><![CDATA[" . $this->stripInvalidXml(trim($data)) . "]]></$key>\n";
-					}
-				}
-
-				$output .= "</record>\n";
-			}
-
-			return $output;
+			return '';
 		}
 
-		return false;
+		$object = htmlspecialchars($this->stripInvalidXml($data[0]['object'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8');
+		$output = '';
+
+		foreach ($data as $row)
+		{
+			$output .= "<record object=\"" . $object . "\">\n";
+
+			foreach ($row as $key => $value)
+			{
+				if ($value === null || !is_scalar($value) || $key === 'object'
+					|| preg_match('/^[A-Za-z][A-Za-z0-9_.-]*$/D', (string) $key) !== 1)
+				{
+					continue;
+				}
+
+				$text = str_replace(']]>', ']]]]><![CDATA[>', $this->stripInvalidXml(trim((string) $value)));
+				$output .= "  <$key><![CDATA[" . $text . "]]></$key>\n";
+			}
+
+			$output .= "</record>\n";
+		}
+
+		return $output;
 	}
 
 	/**
-	 * Removes invalid XML
+	 * Preserve valid UTF-8 XML 1.0 characters and replace forbidden code points.
 	 *
 	 * @access public
 	 *
@@ -574,37 +550,18 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 */
 	private function stripInvalidXml($value)
 	{
-		$ret = '';
-		$current;
-
-		if (is_null($value))
+		if (!is_scalar($value))
 		{
-			return $ret;
+			return '';
 		}
 
-		$length = strlen($value);
-
-		for ($i = 0; $i < $length; $i++)
+		$value = (string) $value;
+		if (!mb_check_encoding($value, 'UTF-8'))
 		{
-			$current = ord($value[$i]);
-
-			if (($current == 0x9)
-				|| ($current == 0xA)
-				|| ($current == 0xD)
-				|| (($current >= 0x20) && ($current <= 0xD7FF))
-				|| (($current >= 0xE000) && ($current <= 0xFFFD))
-				|| (($current >= 0x10000) && ($current <= 0x10FFFF))
-			)
-			{
-				$ret .= chr($current);
-			}
-			else
-			{
-				$ret .= ' ';
-			}
+			$value = mb_scrub($value, 'UTF-8');
 		}
 
-		return $ret;
+		return preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', ' ', $value) ?? '';
 	}
 
 	/**
@@ -614,7 +571,7 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 */
 	private function _getMatchData()
 	{
-		$this->query->select('*');
+		$this->query->select('m.*');
 		$this->query->from('#__sportsmanagement_match as m');
 		$this->query->join('INNER', '#__sportsmanagement_round as r ON r.id = m.round_id');
 		$this->query->where('r.project_id = ' . $this->_project_id);
@@ -645,9 +602,9 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->query->from('#__extensions');
 		$this->query->where('name LIKE ' . $this->jsmdb->Quote('' . 'com_sportsmanagement' . ''));
 		$this->jsmdb->setQuery($this->query);
-		$manifest_cache = json_decode($this->jsmdb->loadResult(), true);
+		$manifest_cache = json_decode((string) $this->jsmdb->loadResult(), true);
 
-		if ($manifest_cache['version'])
+		if (!empty($manifest_cache['version']))
 		{
 			$result[0]['version']       = $manifest_cache['version'];
 			$result[0]['exportversion'] = $manifest_cache['version'];
@@ -655,7 +612,7 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$result[0]['exportDate']    = date('Y-m-d');
 			$result[0]['exportTime']    = date('H:i:s');
 
-			$result[0]['exportSystem'] = Factory::getConfig()->get('sitename');
+			$result[0]['exportSystem'] = $this->app->get('sitename', '');
 
 			$result[0]['object'] = 'SportsManagementVersion';
 
