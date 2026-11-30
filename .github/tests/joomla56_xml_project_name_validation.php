@@ -18,6 +18,7 @@ namespace {
     use Joomla\Database\DatabaseInterface;
 
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectCoreImportService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectReferenceImportService.php';
 
     final class NameQuery
@@ -103,6 +104,20 @@ namespace {
     $result = (new XmlProjectReferenceImportService($db))->prepare(['name' => '  League  '], $data, '0');
     verifyName($db->name === 'League' && $db->reads === 1 && $db->writes === 0, 'Valid name lookup changed');
     verifyName($result['projectId'] === null && $result['messages'] === [], 'Stage zero unexpectedly imported records');
+
+    $db = new NameDatabase();
+    $db->existing = 42;
+    expectNameFailure($db, ['name' => str_repeat('ä', 50)], $data, 409);
+    verifyName($db->name === str_repeat('ä', 49), 'UTF-8 character split at byte limit');
+    verifyName(mb_check_encoding($db->name, 'UTF-8') && $db->writes === 0, 'Invalid UTF-8 lookup or unexpected write');
+
+    $db = new NameDatabase();
+    expectNameFailure($db, ['name' => "Invalid\xC3"], $data, 400);
+    verifyName($db->reads === 0 && $db->writes === 0, 'Malformed UTF-8 reached database');
+
+    $db = new NameDatabase();
+    (new XmlProjectReferenceImportService($db))->prepare(['name' => '  Fußball 東京  '], $data, '0');
+    verifyName($db->name === 'Fußball 東京', 'International project name changed');
 
     echo "XML project name validation regression: OK\n";
 }
