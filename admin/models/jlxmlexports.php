@@ -823,15 +823,35 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 */
 	private function _getProjectRefereeData()
 	{
-		$this->query->select('*');
-		$this->query->from('#__sportsmanagement_project_referee');
+		$this->query->select('pr.*');
+		$this->query->select('sp.person_id AS export_person_id');
+		$this->query->from('#__sportsmanagement_project_referee AS pr');
+		$this->query->join('LEFT', '#__sportsmanagement_season_person_id AS sp ON sp.id = pr.person_id AND sp.season_id = :refereeSeason');
+		$seasonId = XmlImportIdentifier::positiveId($this->_project[0]['season_id'] ?? null);
+		if ($seasonId <= 0)
+		{
+			throw new \RuntimeException('Export project has no valid season.', 500);
+		}
+		$this->query->bind(':refereeSeason', $seasonId, ParameterType::INTEGER);
 		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
-		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
+		 $this->query->where($this->jsmdb->quoteName('pr.project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
 		if (!empty($result))
 		{
+			foreach ($result as &$row)
+			{
+				$personId = XmlImportIdentifier::positiveId($row['export_person_id'] ?? null);
+				if ($personId <= 0)
+				{
+					throw new \RuntimeException('Invalid seasonal referee reference.', 500);
+				}
+				$row['person_id'] = $personId;
+				unset($row['export_person_id']);
+			}
+			unset($row);
+
 			$result[0]['object']   = 'ProjectReferee';
 			$this->_projectreferee =& $result;
 
