@@ -365,5 +365,55 @@ namespace {
         }
     }
 
+    $standaloneCases = [
+        [XmlClubImportService::class, $club, [], ['dbClubID_0', 'admin']],
+        [XmlTeamImportService::class, $team, ['teamID_0' => 1], ['dbTeamID_0', 'dbClubID_0', 'admin', 'sportstype', 'agegroup_id']],
+        [XmlPlaygroundImportService::class, $venue, ['playgroundID_0' => 1], ['dbPlaygroundID_0']],
+    ];
+    foreach ($standaloneCases as [$serviceClass, $records, $form, $fields]) {
+        foreach ($fields as $field) {
+            foreach (['7bad', [], true, -7, str_repeat('9', 40)] as $invalid) {
+                $db = new VenueDatabase();
+                (new $serviceClass($db))->import(array_replace($form, [$field => $invalid]), $records);
+                verifyVenueName($db->writes === [] && $db->lookups === [], 'Malformed standalone selection reached database: ' . $field);
+            }
+        }
+    }
+
+    $db = new VenueDatabase();
+    $db->objects = [(object) ['id' => 42, 'name' => 'Verein']];
+    (new XmlClubImportService($db))->import(['dbClubID_0' => '0042'], $club);
+    verifyVenueName($db->writes === [] && $db->lookups === [[':id' => 42]], 'Selected club identifier was not normalised');
+
+    $db = new VenueDatabase();
+    $db->objects = [(object) ['id' => 42, 'name' => 'Stadion']];
+    (new XmlPlaygroundImportService($db))->import(['dbPlaygroundID_0' => '0042'], $venue);
+    verifyVenueName($db->writes === [] && $db->lookups === [[':id' => 42]], 'Selected playground identifier was not normalised');
+
+    $standaloneGraph = $venueGraph;
+    unset($standaloneGraph['playground']);
+    $db = new VenueDatabase();
+    $db->generatedId = '0042';
+    (new XmlTeamImportService($db))->import($selection, $standaloneGraph);
+    verifyVenueName(count($db->writes) === 2 && $db->writes[0][0] === '#__sportsmanagement_club' && $db->writes[1][0] === '#__sportsmanagement_team', 'Expected standalone club and team inserts');
+    verifyVenueName($db->writes[1][1]->club_id === 42 && $db->writes[1][1]->sports_type_id === 3 && $db->writes[1][1]->agegroup_id === 5, 'Standalone team references were not normalised');
+    foreach ([0, '42bad', [], true] as $invalid) {
+        $db = new VenueDatabase();
+        $db->generatedId = $invalid;
+        try {
+            (new XmlTeamImportService($db))->import($selection, $standaloneGraph);
+            throw new LogicException('Expected invalid generated club ID failure');
+        } catch (RuntimeException $exception) {
+            verifyVenueName($exception->getCode() === 500 && count($db->writes) === 1 && $db->writes[0][0] === '#__sportsmanagement_club', 'Invalid generated club ID reached team insert');
+        }
+    }
+
+    $method = new ReflectionMethod(XmlTeamImportService::class, 'buildPlaygroundIdMap');
+    foreach (['4bad', [], true, -4] as $invalid) {
+        $db = new VenueDatabase();
+        $map = $method->invoke(new XmlTeamImportService($db), ['dbPlaygroundID_0' => $invalid, 'playgroundID_0' => 4], $venueGraph);
+        verifyVenueName($map === [] && $db->lookups === [], 'Malformed playground selection fell back to name lookup');
+    }
+
     echo "XML import name and reference regression: OK\n";
 }
