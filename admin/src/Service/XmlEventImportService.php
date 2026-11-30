@@ -42,7 +42,7 @@ final class XmlEventImportService
     public function import(array $post, array $parsedData): array
     {
         $sportType = $this->resolveSportType($post);
-        $sportTypeId = (int) $sportType->id;
+        $sportTypeId = XmlImportIdentifier::positiveId($sportType->id ?? null);
         $sportTypeName = $this->escape((string) $sportType->name);
         $sportTypeMessage = !empty($sportType->created)
             ? '<span style="color:green">Created new sportstype data: </span><strong>' . $sportTypeName . '</strong><br />'
@@ -56,7 +56,12 @@ final class XmlEventImportService
                 continue;
             }
 
-            $databaseEventId = (int) ($post['dbEventID_' . $key] ?? 0);
+            $rawDatabaseId = $post['dbEventID_' . $key] ?? null;
+            $databaseEventId = XmlImportIdentifier::positiveId($rawDatabaseId);
+
+            if ($databaseEventId <= 0 && !XmlImportIdentifier::isAbsentId($rawDatabaseId)) {
+                continue;
+            }
 
             if ($databaseEventId > 0) {
                 $existing = $this->findEventById($databaseEventId);
@@ -117,13 +122,22 @@ final class XmlEventImportService
      */
     private function resolveSportType(array $post): object
     {
-        $sportTypeId = (int) ($post['sportstype'] ?? 0);
+        $rawSportTypeId = $post['sportstype'] ?? null;
+        $sportTypeId = XmlImportIdentifier::positiveId($rawSportTypeId);
+
+        if ($sportTypeId <= 0 && !XmlImportIdentifier::isAbsentId($rawSportTypeId)) {
+            throw new RuntimeException('Invalid sports type selection.', 400);
+        }
 
         if ($sportTypeId > 0) {
             $sportType = $this->findSportTypeById($sportTypeId);
 
             if ($sportType === null) {
                 throw new RuntimeException('Selected sports type was not found.', 404);
+            }
+
+            if (XmlImportIdentifier::positiveId($sportType->id ?? null) <= 0) {
+                throw new RuntimeException('Existing sports type has no valid database ID.', 500);
             }
 
             $sportType->created = false;
@@ -142,6 +156,10 @@ final class XmlEventImportService
         $sportType = $this->findSportTypeByName($sportTypeName);
 
         if ($sportType !== null) {
+            if (XmlImportIdentifier::positiveId($sportType->id ?? null) <= 0) {
+                throw new RuntimeException('Existing sports type has no valid database ID.', 500);
+            }
+
             $sportType->created = false;
 
             return $sportType;
@@ -153,7 +171,7 @@ final class XmlEventImportService
             throw new RuntimeException('Unable to store sports type: ' . $sportTypeName, 500);
         }
 
-        $row->id = (int) $this->database->insertid();
+        $row->id = XmlImportIdentifier::positiveId($this->database->insertid());
 
         if ($row->id <= 0) {
             throw new RuntimeException('Imported sports type has no database ID.', 500);
