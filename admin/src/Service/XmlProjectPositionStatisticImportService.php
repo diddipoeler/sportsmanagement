@@ -53,11 +53,11 @@ final class XmlProjectPositionStatisticImportService
                 continue;
             }
 
-            $oldId = self::positiveId($source->id ?? null);
-            $oldPositionId = self::positiveId($source->position_id ?? null);
-            $oldStatisticId = self::positiveId($source->statistic_id ?? null);
-            $positionId = self::positiveId($positionMap[$oldPositionId] ?? null);
-            $statisticId = self::positiveId($statisticMap[$oldStatisticId] ?? null);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldPositionId = XmlImportIdentifier::positiveId($source->position_id ?? null);
+            $oldStatisticId = XmlImportIdentifier::positiveId($source->statistic_id ?? null);
+            $positionId = XmlImportIdentifier::positiveId($positionMap[$oldPositionId] ?? null);
+            $statisticId = XmlImportIdentifier::positiveId($statisticMap[$oldStatisticId] ?? null);
 
             if ($oldPositionId <= 0 || $positionId <= 0 || $oldStatisticId <= 0 || $statisticId <= 0) {
                 $message .= '<span style="color:red">Skipping position-statistic ID <strong>'
@@ -88,37 +88,6 @@ final class XmlProjectPositionStatisticImportService
         return ['messages' => ['Importing position statistic data:' => $message]];
     }
 
-    /**
-     * Read a complete positive ID from imported XML, mapping or database data.
-     *
-     * Supports zero-padded decimal strings but rejects booleans, arrays,
-     * floats, trailing text, negatives and integer overflow, preventing
-     * unintended references to unrelated position/statistic records.
-     *
-     * @param mixed $value Raw XML or database identifier.
-     * @return int Positive ID, or zero when the value is malformed.
-     */
-    private static function positiveId(mixed $value): int
-    {
-        if (is_int($value)) {
-            return $value > 0 ? $value : 0;
-        }
-
-        if (!is_string($value) || $value === '' || strlen($value) > 128
-            || preg_match('/^[0-9]+$/D', $value) !== 1) {
-            return 0;
-        }
-
-        $digits = ltrim($value, '0');
-
-        if ($digits === '') {
-            return 0;
-        }
-
-        $id = filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return $id === false ? 0 : $id;
-    }
 
     /**
      * Look up an existing relation through bound integer query parameters.
@@ -141,7 +110,7 @@ final class XmlProjectPositionStatisticImportService
             ->bind(':statisticId', $statisticId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
 
-        return self::positiveId($this->database->loadResult());
+        return XmlImportIdentifier::positiveId($this->database->loadResult());
     }
 
     /**
