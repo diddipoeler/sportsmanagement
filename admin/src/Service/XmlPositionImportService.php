@@ -147,9 +147,10 @@ final class XmlPositionImportService
                 continue;
             }
 
-            $name = trim((string) ($post['parentPositionName_' . $key] ?? ($source->name ?? '')));
+            $rawName = $post['parentPositionName_' . $key] ?? ($source->name ?? '');
+            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
 
-            if ($name === '') {
+            if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
                 continue;
             }
 
@@ -182,6 +183,10 @@ final class XmlPositionImportService
             }
 
             $databaseId = (int) $this->database->insertid();
+
+            if ($databaseId <= 0) {
+                throw new RuntimeException('Imported position has no database ID.', 500);
+            }
 
             if ($oldId > 0) {
                 $oldIdMap[$oldId] = $databaseId;
@@ -240,9 +245,10 @@ final class XmlPositionImportService
                 continue;
             }
 
-            $name = trim((string) ($post['positionName_' . $key] ?? ($source->name ?? '')));
+            $rawName = $post['positionName_' . $key] ?? ($source->name ?? '');
+            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
 
-            if ($name === '') {
+            if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
                 continue;
             }
 
@@ -271,6 +277,10 @@ final class XmlPositionImportService
             }
 
             $databaseId = (int) $this->database->insertid();
+
+            if ($databaseId <= 0) {
+                throw new RuntimeException('Imported position has no database ID.', 500);
+            }
             $keyIds[$key] = $databaseId;
             $message .= $this->createdMessage('position', $name);
         }
@@ -338,7 +348,9 @@ final class XmlPositionImportService
             return $sportType;
         }
 
-        $name = substr(trim((string) ($post['sportstypeNew'] ?? '')), 0, 25);
+        $rawName = $post['sportstypeNew'] ?? '';
+        $name = is_scalar($rawName) ? trim((string) $rawName) : '';
+        $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 25, 'UTF-8') : '';
 
         if ($name === '') {
             throw new RuntimeException('Missing sports type for position import.', 400);
@@ -359,6 +371,10 @@ final class XmlPositionImportService
         }
 
         $row->id = (int) $this->database->insertid();
+
+        if ($row->id <= 0) {
+            throw new RuntimeException('Imported sports type has no database ID.', 500);
+        }
         $row->created = true;
 
         return $row;
