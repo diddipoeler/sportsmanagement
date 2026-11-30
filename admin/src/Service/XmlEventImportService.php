@@ -75,9 +75,10 @@ final class XmlEventImportService
                 continue;
             }
 
-            $eventName = trim((string) ($post['eventName_' . $key] ?? ($source->name ?? '')));
+            $rawName = $post['eventName_' . $key] ?? ($source->name ?? '');
+            $eventName = is_scalar($rawName) ? trim((string) $rawName) : '';
 
-            if ($eventName === '') {
+            if ($eventName === '' || !mb_check_encoding($eventName, 'UTF-8')) {
                 continue;
             }
 
@@ -130,7 +131,9 @@ final class XmlEventImportService
             return $sportType;
         }
 
-        $sportTypeName = substr(trim((string) ($post['sportstypeNew'] ?? '')), 0, 25);
+        $rawName = $post['sportstypeNew'] ?? '';
+        $sportTypeName = is_scalar($rawName) ? trim((string) $rawName) : '';
+        $sportTypeName = mb_check_encoding($sportTypeName, 'UTF-8') ? mb_strcut($sportTypeName, 0, 25, 'UTF-8') : '';
 
         if ($sportTypeName === '') {
             throw new RuntimeException('Missing sports type for event import.', 400);
@@ -151,6 +154,10 @@ final class XmlEventImportService
         }
 
         $row->id = (int) $this->database->insertid();
+
+        if ($row->id <= 0) {
+            throw new RuntimeException('Imported sports type has no database ID.', 500);
+        }
         $row->created = true;
 
         return $row;
