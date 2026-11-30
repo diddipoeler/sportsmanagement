@@ -99,6 +99,72 @@ final class DatabaseEngineMigrationService
         'playground_logos',
     ];
 
+    // Conservative inventory of tables referenced by the full project import graph.
+    private const XML_PROJECT_TABLES = [
+        'associations',
+        'club',
+        'division',
+        'eventtype',
+        'league',
+        'match',
+        'match_event',
+        'match_player',
+        'match_referee',
+        'match_staff',
+        'match_staff_statistic',
+        'match_statistic',
+        'person',
+        'person_project_position',
+        'playground',
+        'position',
+        'position_eventtype',
+        'position_statistic',
+        'project',
+        'project_position',
+        'project_referee',
+        'project_team',
+        'round',
+        'season',
+        'season_person_id',
+        'season_team_id',
+        'season_team_person_id',
+        'sports_type',
+        'statistic',
+        'team',
+        'team_player',
+        'team_staff',
+        'team_trainingdata',
+        'template_config',
+        'treeto',
+        'treeto_match',
+        'treeto_node',
+    ];
+
+    /**
+     * Identify missing or non-InnoDB tables in the full XML project import graph.
+     * Inspect the injected target connection without changing its storage engines.
+     * Include referenced tables conservatively, even for shorter import stages.
+     * An empty result only confirms the known table engines; it does not
+     * guarantee atomicity of external side effects or future import changes.
+     * @return array<string, string|null> Logical table names and blocking engines.
+     * @throws RuntimeException If metadata inspection fails.
+     */
+    public function xmlProjectTransactionBlockers(): array
+    {
+        $engines = $this->inspect();
+        $blockers = [];
+
+        foreach (self::XML_PROJECT_TABLES as $name) {
+            $engine = $engines[$name] ?? null;
+
+            if ($engine !== 'INNODB') {
+                $blockers[$name] = $engine;
+            }
+        }
+
+        return $blockers;
+    }
+
     /**
      * Retain the exact selected database connection without resolving another one.
      * @param DatabaseInterface $database Target MySQL or MariaDB driver.
