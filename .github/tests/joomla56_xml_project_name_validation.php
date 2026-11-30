@@ -18,6 +18,7 @@ namespace {
     use Joomla\Database\DatabaseInterface;
 
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectCoreImportService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectReferenceImportService.php';
 
