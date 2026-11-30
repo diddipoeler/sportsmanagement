@@ -99,11 +99,9 @@ final class XmlProjectVenueTeamImportService
                 continue;
             }
 
-            $name = substr(
-                trim((string) ($post['playgroundName_' . $key] ?? ($source->name ?? ''))),
-                0,
-                74
-            );
+            $rawName = ($post['playgroundName_' . $key] ?? ($source->name ?? ''));
+            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
+            $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 74, 'UTF-8') : '';
 
             if ($name === '') {
                 throw new RuntimeException('Missing playground name for project XML import.', 400);
@@ -116,8 +114,8 @@ final class XmlProjectVenueTeamImportService
             } else {
                 $row = $this->filterSourceFields($source, '#__sportsmanagement_playground');
                 $row->name = $name;
-                $row->short_name = substr($name, 0, 14);
-                $row->alias = substr(OutputFilter::stringURLSafe($name), 0, 74);
+                $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
+                $row->alias = mb_strcut(OutputFilter::stringURLSafe($name), 0, 74, 'UTF-8');
                 $row->country = trim((string) ($source->country ?? '')) ?: 'DEU';
                 $row->picture = trim((string) ($source->picture ?? '')) ?: $placeholder;
 
@@ -200,11 +198,9 @@ final class XmlProjectVenueTeamImportService
                 $databaseId = $this->clubIdMap[$oldClubId];
             } else {
                 $sourceClub = $this->findSourceClub($oldClubId, $parsedData);
-                $name = substr(
-                    trim((string) ($post['clubName_' . $key] ?? ($sourceClub->name ?? ''))),
-                    0,
-                    100
-                );
+                $rawName = ($post['clubName_' . $key] ?? ($sourceClub->name ?? ''));
+                $name = is_scalar($rawName) ? trim((string) $rawName) : '';
+                $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 100, 'UTF-8') : '';
 
                 if ($name === '') {
                     throw new RuntimeException('Missing club name for project XML import.', 400);
@@ -349,18 +345,16 @@ final class XmlProjectVenueTeamImportService
                 continue;
             }
 
-            $name = substr(
-                trim((string) ($post['teamName_' . $key] ?? ($source->name ?? ''))),
-                0,
-                75
-            );
+            $rawName = ($post['teamName_' . $key] ?? ($source->name ?? ''));
+            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
+            $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 75, 'UTF-8') : '';
 
             if ($name === '') {
                 throw new RuntimeException('Missing team name for project XML import.', 400);
             }
 
             $info = (string) ($post['teamInfo_' . $key] ?? ($source->info ?? ''));
-            $middleName = substr($name, 0, 24);
+            $middleName = mb_strcut($name, 0, 24, 'UTF-8');
             $existing = $this->findTeamByIdentity($name, $middleName, $info);
 
             if ($existing !== null) {
@@ -375,7 +369,7 @@ final class XmlProjectVenueTeamImportService
 
                 $row = $this->filterSourceFields($source, '#__sportsmanagement_team');
                 $row->name = $name;
-                $row->short_name = substr($name, 0, 14);
+                $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
                 $row->middle_name = $middleName;
                 $row->info = $info;
                 $row->club_id = $databaseClubId;
