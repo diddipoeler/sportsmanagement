@@ -69,7 +69,9 @@ final class XmlPlaygroundImportService
                 continue;
             }
 
-            $name = substr(trim((string) ($post['playgroundName_' . $key] ?? ($source->name ?? ''))), 0, 74);
+            $rawName = $post['playgroundName_' . $key] ?? ($source->name ?? '');
+            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
+            $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 74, 'UTF-8') : '';
 
             if ($name === '') {
                 continue;
@@ -84,8 +86,8 @@ final class XmlPlaygroundImportService
 
             $row = $this->filterSourceFields($source, '#__sportsmanagement_playground');
             $row->name = $name;
-            $row->short_name = substr($name, 0, 14);
-            $row->alias = substr(OutputFilter::stringURLSafe($name), 0, 74);
+            $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
+            $row->alias = mb_strcut(OutputFilter::stringURLSafe($name), 0, 74, 'UTF-8');
             $row->country = trim((string) ($source->country ?? '')) ?: 'DEU';
             $row->picture = trim((string) ($source->picture ?? '')) ?: $placeholder;
 
