@@ -1,0 +1,151 @@
+<?php
+/**
+ * Regression coverage for shared XML export serialization and SQL reads.
+ *
+ * @version    5.6.0
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) 2026 SportsManagement contributors
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+declare(strict_types=1);
+
+namespace Joomla\CMS\MVC\Model {
+    class BaseDatabaseModel {}
+}
+namespace Joomla\Database {
+    final class ParameterType { public const INTEGER = 'integer'; }
+}
+namespace {
+    define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
+    require dirname(__DIR__, 2) . '/admin/models/jlxmlexports.php';
+
+    final class ExportQueryFixture
+    {
+        public array $projection = [];
+        public array $bindings = [];
+        public array $lists = [];
+        /** Capture selected columns to detect overlapping joined identifiers. */
+        public function select(string $fields): self { $this->projection[] = $fields; return $this; }
+        /** Accept the source table without executing SQL. */
+        public function from(string $table): self { return $this; }
+        /** Accept the join used to scope match exports. */
+        public function join(string $type, string $condition): self { return $this; }
+        /** Accept the parameterized condition. */
+        public function where(string $condition): self { return $this; }
+        /** Capture a typed scalar parameter for verification. */
+        public function bind(string $key, int $value, string $type): self
+        {
+            $this->bindings[$key] = [$value, $type];
+            return $this;
+        }
+        /** Capture validated ID lists and reject empty SQL IN predicates. */
+        public function whereIn(string $field, array $values, string $type): self
+        {
+            if ($values === []) {
+                throw new \LogicException('Empty export ID list');
+            }
+            $this->lists[$field] = [$values, $type];
+            return $this;
+        }
+        /** Accept the existing export sort order. */
+        public function order(string $field): self { return $this; }
+    }
+
+    final class ExportDatabaseFixture
+    {
+        public array $rows = [];
+        public int $reads = 0;
+        public int $queries = 0;
+        /** Return the requested identifier for isolated binding tests. */
+        public function quoteName(string $name): string { return $name; }
+        /** Count queries without accessing a database server. */
+        public function setQuery(ExportQueryFixture $query): void { ++$this->queries; }
+        /** Return scripted rows through the single native result-reading API. */
+        public function loadAssocList(): array { ++$this->reads; return $this->rows; }
+    }
+
+    final class ExportCoreFixture extends \sportsmanagementModelJLXMLExports
+    {
+        public ExportDatabaseFixture $jsmdb;
+        public ExportQueryFixture $query;
+        /** Initialize the collector without a running Joomla installation. */
+        public function __construct()
+        {
+            $this->jsmdb = new ExportDatabaseFixture();
+            $this->query = new ExportQueryFixture();
+        }
+    }
+
+    /** Invoke a historical private collector without running HTTP downloads. */
+    function exportCall(ExportCoreFixture $model, string $method, mixed ...$args): mixed
+    {
+        return (new ReflectionMethod(\sportsmanagementModelJLXMLExports::class, $method))->invoke($model, ...$args);
+    }
+
+    /** Set the source rows normally populated by preceding export collectors. */
+    function exportSeed(ExportCoreFixture $model, string $field, mixed $value): void
+    {
+        (new ReflectionProperty(\sportsmanagementModelJLXMLExports::class, $field))->setValue($model, $value);
+    }
+
+    /** Report a violated export regression invariant. */
+    function verifyExport(bool $condition, string $message): void
+    {
+        if (!$condition) {
+            throw new \RuntimeException($message);
+        }
+    }
+
+    $model = new ExportCoreFixture();
+    $values = array_map(static function (mixed $id): array { return ['id' => $id]; }, ['0042', 42, 7, 0, -1, true, [], '7bad', str_repeat('9', 40)]);
+    verifyExport(exportCall($model, '_getIdFromData', 'id', $values) === [42, 7], 'Export ID validation or deduplication failed');
+    verifyExport(exportCall($model, '_getIdFromData', 'name', [['name' => 'Verein München']]) === ['Verein München'], 'Export filename name extraction changed');
+
+    $xml = exportCall($model, '_addToXml', [[
+        'object' => 'Club & "Test"',
+        'name' => 'München 東京 😀 & < > ]]>',
+        'note' => "A\x01B",
+        'invalid' => "\xC3",
+        'nested' => ['bad'],
+        'bad key' => 'bad',
+        '_private' => 'hidden',
+        'missing' => null,
+        'zero' => 0,
+    ]]);
+    $record = simplexml_load_string('<project>' . $xml . '</project>')->record;
+    verifyExport((string) $record['object'] === 'Club & "Test"', 'XML attribute escaping failed');
+    verifyExport((string) $record->name === 'München 東京 😀 & < > ]]>', 'Unicode or CDATA round trip failed');
+    verifyExport((string) $record->note === 'A B' && mb_check_encoding((string) $record->invalid, 'UTF-8'), 'Invalid XML characters remained');
+    verifyExport(!isset($record->nested) && !isset($record->{'bad key'}) && !isset($record->_private) && !isset($record->missing) && (string) $record->zero === '0', 'XML field filtering failed');
+    verifyExport(exportCall($model, '_addToXml', []) === '', 'Empty export produced records');
+
+    exportSeed($model, '_project_id', 7);
+    $model->jsmdb->rows = [['id' => 7, 'name' => 'Project']];
+    $project = exportCall($model, '_getProjectData');
+    verifyExport($project[0]['object'] === 'SportsManagement' && $model->jsmdb->reads === 1, 'Project collector did not use a single read');
+    verifyExport($model->query->bindings === [':id' => [7, 'integer']], 'Project ID was not bound');
+
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_project_id', 7);
+    $model->jsmdb->rows = [['id' => 81, 'round_id' => 5]];
+    $matches = exportCall($model, '_getMatchData');
+    verifyExport($matches[0]['id'] === 81 && $model->query->projection === ['m.*'], 'Match ID could be overwritten by joined round');
+    verifyExport($model->query->bindings === [':r_project_id' => [7, 'integer']] && $model->jsmdb->reads === 1, 'Match scope or single read failed');
+
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_team', [['club_id' => '0042'], ['club_id' => 42], ['club_id' => '7bad']]);
+    $model->jsmdb->rows = [['id' => 42, 'name' => 'Club']];
+    $clubs = exportCall($model, '_getClubData');
+    verifyExport($clubs[0]['object'] === 'Club' && $model->query->lists === ['id' => [[42], 'integer']], 'Club IN list was not validated and bound');
+    verifyExport($model->jsmdb->reads === 1, 'Club collector read more than once');
+
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_eventtype', [['id' => 3]]);
+    verifyExport(exportCall($model, '_getPositionEventType') === false && $model->jsmdb->queries === 0, 'Empty position list reached SQL');
+    exportSeed($model, '_position', [['id' => '004']]);
+    verifyExport(exportCall($model, '_getPositionEventType') === false && $model->jsmdb->reads === 1, 'Empty result handling changed');
+    verifyExport($model->query->lists === ['eventtype_id' => [[3], 'integer'], 'position_id' => [[4], 'integer']], 'Position event lists were not independently bound');
+
+    echo "XML export core regression: OK\n";
+}
