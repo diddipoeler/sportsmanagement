@@ -58,14 +58,14 @@ final class XmlProjectMatchImportService
                 continue;
             }
 
-            $oldId = self::positiveId($source->id ?? null);
-            $oldRoundId = self::positiveId($source->round_id ?? null);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldRoundId = XmlImportIdentifier::positiveId($source->round_id ?? null);
             $oldHomeId = $this->sourceProjectTeamId($source, 'projectteam1_id', 'matchpart1');
             $oldAwayId = $this->sourceProjectTeamId($source, 'projectteam2_id', 'matchpart2');
 
-            $roundId = $oldRoundId > 0 ? self::positiveId($roundMap[$oldRoundId] ?? null) : 0;
-            $homeId = $oldHomeId > 0 ? self::positiveId($projectTeamMap[$oldHomeId] ?? null) : 0;
-            $awayId = $oldAwayId > 0 ? self::positiveId($projectTeamMap[$oldAwayId] ?? null) : 0;
+            $roundId = $oldRoundId > 0 ? XmlImportIdentifier::positiveId($roundMap[$oldRoundId] ?? null) : 0;
+            $homeId = $oldHomeId > 0 ? XmlImportIdentifier::positiveId($projectTeamMap[$oldHomeId] ?? null) : 0;
+            $awayId = $oldAwayId > 0 ? XmlImportIdentifier::positiveId($projectTeamMap[$oldAwayId] ?? null) : 0;
 
             if (($oldRoundId > 0 && $roundId <= 0)
                 || ($oldHomeId > 0 && $homeId <= 0)
@@ -80,13 +80,13 @@ final class XmlProjectMatchImportService
             $row->projectteam1_id = $homeId;
             $row->projectteam2_id = $awayId;
 
-            $oldPlaygroundId = self::positiveId($source->playground_id ?? null);
+            $oldPlaygroundId = XmlImportIdentifier::positiveId($source->playground_id ?? null);
             $row->playground_id = $oldPlaygroundId > 0
-                ? (self::positiveId($playgroundMap[$oldPlaygroundId] ?? null) ?: null)
+                ? (XmlImportIdentifier::positiveId($playgroundMap[$oldPlaygroundId] ?? null) ?: null)
                 : null;
 
-            $oldDivisionId = self::positiveId($source->division_id ?? null);
-            $row->division_id = $oldDivisionId > 0 ? self::positiveId($divisionMap[$oldDivisionId] ?? null) : 0;
+            $oldDivisionId = XmlImportIdentifier::positiveId($source->division_id ?? null);
+            $row->division_id = $oldDivisionId > 0 ? XmlImportIdentifier::positiveId($divisionMap[$oldDivisionId] ?? null) : 0;
 
             $sourceDate = trim((string) ($source->match_date ?? ''));
             $row->match_date = $this->normaliseMatchDate($sourceDate);
@@ -99,7 +99,7 @@ final class XmlProjectMatchImportService
                 throw new RuntimeException('Unable to store imported match ID ' . $oldId . '.', 500);
             }
 
-            $databaseId = self::positiveId($this->database->insertid());
+            $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
 
             if ($databaseId <= 0) {
                 throw new RuntimeException('Imported match has no database ID.', 500);
@@ -126,26 +126,6 @@ final class XmlProjectMatchImportService
         ];
     }
 
-    /**
-     * Resolve a positive decimal identifier without coercing malformed XML values.
-     * Accept integers and zero-padded digit strings within PHP's integer range.
-     * @param mixed $value Source or destination identifier.
-     * @return int Positive identifier or zero for invalid input.
-     */
-    private static function positiveId(mixed $value): int
-    {
-        if (is_int($value)) {
-            return max(0, $value);
-        }
-
-        if (!is_string($value) || strlen($value) > 128 || preg_match('/^[0-9]+$/D', $value) !== 1) {
-            return 0;
-        }
-
-        $id = filter_var(ltrim($value, '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return $id === false ? 0 : $id;
-    }
 
     /**
      * Extract a nonnegative source team identifier, preferring the legacy matchpart field when present and otherwise using the current project-team field.
@@ -157,10 +137,10 @@ final class XmlProjectMatchImportService
     private function sourceProjectTeamId(object $source, string $currentField, string $legacyField): int
     {
         if (property_exists($source, $legacyField)) {
-            return self::positiveId($source->{$legacyField});
+            return XmlImportIdentifier::positiveId($source->{$legacyField});
         }
 
-        return self::positiveId($source->{$currentField} ?? null);
+        return XmlImportIdentifier::positiveId($source->{$currentField} ?? null);
     }
 
     /**
