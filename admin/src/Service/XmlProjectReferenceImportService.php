@@ -56,6 +56,13 @@ final class XmlProjectReferenceImportService
             }
         }
 
+        foreach ($post as $field => $value) {
+            if (is_string($field) && preg_match('/^db(?:Event|Statistic)ID_[0-9]+$/D', $field) === 1
+                && XmlImportIdentifier::positiveId($value) <= 0 && !XmlImportIdentifier::isAbsentId($value)) {
+                throw new RuntimeException('Invalid project reference: ' . $field, 400);
+            }
+        }
+
         $this->validateProject($post, $parsedData);
 
         $messages = [];
@@ -366,7 +373,7 @@ final class XmlProjectReferenceImportService
             }
 
             $field = 'dbEventID_' . $key;
-            $databaseId = max(0, (int) ($post[$field] ?? 0));
+            $databaseId = XmlImportIdentifier::positiveId($post[$field] ?? null);
 
             if ($databaseId > 0) {
                 $this->requireById('#__sportsmanagement_eventtype', $databaseId, 'event type');
@@ -390,7 +397,11 @@ final class XmlProjectReferenceImportService
                 throw new RuntimeException('Prepared project event type was not found: ' . $name, 500);
             }
 
-            $post[$field] = (int) $event->id;
+            $post[$field] = XmlImportIdentifier::positiveId($event->id ?? null);
+
+            if ($post[$field] <= 0) {
+                throw new RuntimeException('Prepared project reference has no valid database ID.', 500);
+            }
             unset($post['eventID_' . $key]);
         }
 
@@ -412,7 +423,7 @@ final class XmlProjectReferenceImportService
             }
 
             $field = 'dbStatisticID_' . $key;
-            $databaseId = max(0, (int) ($post[$field] ?? 0));
+            $databaseId = XmlImportIdentifier::positiveId($post[$field] ?? null);
 
             if ($databaseId > 0) {
                 $this->requireById('#__sportsmanagement_statistic', $databaseId, 'statistic');
@@ -437,7 +448,11 @@ final class XmlProjectReferenceImportService
                 throw new RuntimeException('Prepared project statistic was not found: ' . $name, 500);
             }
 
-            $post[$field] = (int) $statistic->id;
+            $post[$field] = XmlImportIdentifier::positiveId($statistic->id ?? null);
+
+            if ($post[$field] <= 0) {
+                throw new RuntimeException('Prepared project reference has no valid database ID.', 500);
+            }
             unset($post['statisticID_' . $key]);
         }
 
@@ -467,6 +482,10 @@ final class XmlProjectReferenceImportService
 
         if (!$row) {
             throw new RuntimeException('Selected ' . $label . ' was not found.', 404);
+        }
+
+        if (XmlImportIdentifier::positiveId($row->id ?? null) !== $id) {
+            throw new RuntimeException('Selected project reference returned an invalid database ID.', 500);
         }
 
         $row->created = false;
