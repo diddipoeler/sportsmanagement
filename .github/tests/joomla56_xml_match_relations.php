@@ -1,0 +1,147 @@
+<?php
+/**
+ * Regression coverage for native XML match and member relation mappings.
+ *
+ * @version    5.6.0
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) 2026 SportsManagement contributors
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+declare(strict_types=1);
+
+namespace Joomla\Database {
+    interface DatabaseInterface {}
+    final class ParameterType { public const INTEGER = 'integer'; }
+}
+namespace {
+    use Joomla\Database\DatabaseInterface;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectMatchImportService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectMatchDetailImportService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectMatchStatisticImportService;
+
+    define('_JEXEC', 1);
+    foreach (['XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService'] as $service) {
+        require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
+    }
+
+    final class RelationQuery {
+        public array $values = [];
+        /** Accept the projection for a simulated seasonal member query. */
+        public function select(string $field): self { return $this; }
+        /** Accept the destination table. */
+        public function from(string $table): self { return $this; }
+        /** Accept the join without executing SQL. */
+        public function join(string $type, string $condition): self { return $this; }
+        /** Accept a bound lookup condition. */
+        public function where(string $condition): self { return $this; }
+        /** Capture integer lookup parameters for verification. */
+        public function bind(string $key, int $value, string $type): self
+        {
+            $this->values[$key] = $value;
+            return $this;
+        }
+    }
+
+    final class RelationDatabase implements DatabaseInterface {
+        public array $writes = [];
+        public array $results = [];
+        public array $queries = [];
+        public mixed $nextId = '00101';
+        /** Expose a minimal schema including a field that may contain nested XML. */
+        public function getTableColumns(string $table): array
+        {
+            return ['id' => 'int', 'note' => 'text'];
+        }
+        /** Record the destination row without touching a real database. */
+        public function insertObject(string $table, object $row): bool
+        {
+            $this->writes[] = [$table, clone $row];
+            return true;
+        }
+        /** Simulate a driver returning an inserted ID as a string or invalid value. */
+        public function insertid(): mixed { return $this->nextId; }
+        /** Construct an isolated query object. */
+        public function createQuery(): RelationQuery { return new RelationQuery(); }
+        /** Return the identifier and optional alias without SQL quoting. */
+        public function quoteName(string $name, ?string $alias = null): string
+        {
+            return $alias === null ? $name : $name . ' AS ' . $alias;
+        }
+        /** Record lookup parameters for the seasonal relation resolution. */
+        public function setQuery(RelationQuery $query, int $offset, int $limit): void
+        {
+            $this->queries[] = $query->values;
+        }
+        /** Return the next scripted SQL result. */
+        public function loadResult(): mixed { return array_shift($this->results); }
+    }
+
+    /** Assert a mapping invariant with a descriptive failure. */
+    function verifyRelation(bool $condition, string $message): void
+    {
+        if (!$condition) {
+            throw new RuntimeException($message);
+        }
+    }
+
+    $match = ['match' => [(object) ['id' => '007', 'round_id' => '8', 'projectteam1_id' => '9', 'projectteam2_id' => '10']]];
+    $teams = [9 => 209, 10 => 210];
+    $db = new RelationDatabase();
+    $result = (new XmlProjectMatchImportService($db))->import($match, [8 => 108], $teams, [], [], '1');
+    verifyRelation($result['maps']['_convertMatchID'] === [7 => 101], 'Match ID mapping failed');
+    $row = $db->writes[0][1];
+    verifyRelation($row->round_id === 108 && $row->projectteam1_id === 209 && $row->projectteam2_id === 210, 'Match relations changed');
+
+    foreach ([0, '101bad', [], true, str_repeat('9', 40)] as $invalid) {
+        $db = new RelationDatabase();
+        $db->nextId = $invalid;
+        try {
+            (new XmlProjectMatchImportService($db))->import($match, [8 => 108], $teams, [], [], '1');
+            throw new LogicException('Expected invalid inserted match ID failure');
+        } catch (RuntimeException $exception) {
+            verifyRelation($exception->getCode() === 500, 'Wrong inserted ID error status');
+        }
+    }
+
+    $db = new RelationDatabase();
+    (new XmlProjectMatchImportService($db))->import($match, [8 => '108bad'], $teams, [], [], '1');
+    verifyRelation($db->writes === [], 'Malformed round mapping reached match insert');
+
+    $details = [
+        'matchplayer' => [(object) ['match_id' => '007', 'teamplayer_id' => '2', 'in_for' => '3', 'project_position_id' => '4', 'note' => ['nested']]],
+        'matchstaff' => [(object) ['match_id' => 7, 'team_staff_id' => 5]],
+        'matchreferee' => [(object) ['match_id' => 7, 'project_referee_id' => 6]],
+        'matchevent' => [(object) ['match_id' => 7, 'projectteam_id' => 9, 'event_type_id' => 8, 'teamplayer_id' => '000']],
+    ];
+    $db = new RelationDatabase();
+    (new XmlProjectMatchDetailImportService($db))->import($details, [7 => 101], [2 => 202, 3 => 203], [5 => 205], [6 => 206], [4 => 204], $teams, [8 => 208], '29');
+    verifyRelation(count($db->writes) === 4, 'Expected all four match detail stages');
+    $row = $db->writes[0][1];
+    verifyRelation($row->match_id === 101 && $row->teamplayer_id === 202 && $row->in_for === 203 && $row->project_position_id === 204 && !isset($row->note), 'Player mapping or nested value filter failed');
+    verifyRelation($db->writes[1][1]->team_staff_id === 205 && $db->writes[2][1]->project_referee_id === 206, 'Staff or referee mapping failed');
+    verifyRelation($db->writes[3][1]->teamplayer_id === 0 && $db->writes[3][1]->event_type_id === 208, 'Optional event player mapping failed');
+
+    foreach (['2bad', [], true, -2, str_repeat('9', 40)] as $invalid) {
+        $db = new RelationDatabase();
+        $bad = ['matchplayer' => [(object) ['match_id' => 7, 'teamplayer_id' => $invalid]], 'matchevent' => [(object) ['match_id' => 7, 'projectteam_id' => 9, 'event_type_id' => 8, 'teamplayer_id' => $invalid]]];
+        (new XmlProjectMatchDetailImportService($db))->import($bad, [7 => 101], [2 => 202, 1 => 201], [], [], [], $teams, [8 => 208], '29');
+        verifyRelation($db->writes === [], 'Malformed player reference was silently converted');
+    }
+
+    $statistics = [
+        'teamplayer' => [(object) ['id' => '002', 'projectteam_id' => 9, 'person_id' => 3]],
+        'matchstatistic' => [(object) ['match_id' => 7, 'projectteam_id' => 9, 'teamplayer_id' => 2, 'statistic_id' => 8, 'value' => 4]],
+    ];
+    $db = new RelationDatabase();
+    $db->results = ['301', '00401'];
+    (new XmlProjectMatchStatisticImportService($db))->import($statistics, 5, [7 => 101], $teams, [3 => 303], [8 => 208], '32');
+    verifyRelation(count($db->writes) === 1 && $db->writes[0][1]->teamplayer_id === 401, 'Statistic did not use final seasonal member ID');
+    verifyRelation($db->queries[1][':teamId'] === 301 && $db->queries[1][':personId'] === 303, 'Seasonal member query mapping failed');
+
+    $db = new RelationDatabase();
+    $db->results = ['301bad', '401'];
+    (new XmlProjectMatchStatisticImportService($db))->import($statistics, 5, [7 => 101], $teams, [3 => 303], [8 => 208], '32');
+    verifyRelation($db->writes === [] && count($db->queries) === 1, 'Invalid SQL result reached statistic insert');
+
+    echo "XML match relation regression: OK\n";
+}
