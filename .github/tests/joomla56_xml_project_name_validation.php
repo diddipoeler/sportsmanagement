@@ -25,7 +25,7 @@ namespace {
     {
         public string $name = '';
         /** Accept the project ID projection. */
-        public function select(string $field): self { return $this; }
+        public function select(string|array $field): self { return $this; }
         /** Accept the project table. */
         public function from(string $table): self { return $this; }
         /** Accept the bound project name predicate. */
@@ -33,7 +33,7 @@ namespace {
         /** Capture the normalised project name for duplicate lookup. */
         public function bind(string $key, string $value, string $type): self
         {
-            if ($key !== ':projectName' || $type !== 'string') {
+            if (!in_array($key, [':projectName', ':name'], true) || $type !== 'string') {
                 throw new LogicException('Unexpected project name binding');
             }
             $this->name = $value;
@@ -47,6 +47,7 @@ namespace {
         public int $writes = 0;
         public ?int $existing = null;
         public string $name = '';
+        public array $referenceNames = [];
         /** Count queries to prove invalid input is rejected before database access. */
         public function createQuery(): NameQuery { ++$this->reads; return new NameQuery(); }
         /** Return the identifier unchanged for this isolated fixture. */
@@ -55,6 +56,12 @@ namespace {
         public function setQuery(NameQuery $query, int $offset, int $limit): void { $this->name = $query->name; }
         /** Simulate a missing or existing project. */
         public function loadResult(): ?int { return $this->existing; }
+        /** Simulate reuse of existing reference data and capture the lookup name. */
+        public function loadObject(): object
+        {
+            $this->referenceNames[] = $this->name;
+            return (object) ['id' => count($this->referenceNames), 'name' => $this->name];
+        }
         /** Fail immediately if validation unexpectedly permits a reference write. */
         public function insertObject(string $table, object $row): bool
         {
@@ -118,6 +125,28 @@ namespace {
     $db = new NameDatabase();
     (new XmlProjectReferenceImportService($db))->prepare(['name' => '  Fußball 東京  '], $data, '0');
     verifyName($db->name === 'Fußball 東京', 'International project name changed');
+
+    $db = new NameDatabase();
+    $post = [
+        'name' => 'International project',
+        'sportstypeNew' => str_repeat('ä', 13),
+        'leagueNew' => str_repeat('界', 26),
+        'seasonNew' => str_repeat('é', 38),
+    ];
+    $result = (new XmlProjectReferenceImportService($db))->prepare($post, $data, '3');
+    verifyName($db->referenceNames === [str_repeat('ä', 12), str_repeat('界', 24), str_repeat('é', 37)], 'Reference lookup split UTF-8 characters');
+    verifyName($result['post']['sportstype'] === 1 && $result['post']['league'] === 2 && $result['post']['season'] === 3, 'Reference ID mappings changed');
+    verifyName($db->writes === 0, 'Existing reference data was not reused');
+
+    foreach (['sportstypeNew', 'leagueNew', 'seasonNew'] as $field) {
+        foreach ([[], new stdClass(), "Invalid\xC3", '   '] as $invalid) {
+            $db = new NameDatabase();
+            $invalidPost = $post;
+            $invalidPost[$field] = $invalid;
+            expectNameFailure($db, $invalidPost, $data, 400);
+            verifyName($db->writes === 0, 'Invalid reference name triggered a write');
+        }
+    }
 
     echo "XML project name validation regression: OK\n";
 }
