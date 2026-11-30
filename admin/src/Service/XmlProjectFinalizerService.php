@@ -483,6 +483,7 @@ final class XmlProjectFinalizerService
      * @param int $newId Seasonal assignment identifier.
      * @param list<int> $matchIds Match identifiers.
      * @return void
+     * @throws RuntimeException If the database write fails.
      */
     private function updateMemberReferences(
         string $table,
@@ -504,7 +505,9 @@ final class XmlProjectFinalizerService
             ->bind(':newId', $newId, ParameterType::INTEGER)
             ->bind(':oldId', $oldId, ParameterType::INTEGER);
         $this->database->setQuery($query);
-        $this->database->execute();
+        if (!$this->database->execute()) {
+            throw new RuntimeException('Unable to remap imported match member references.', 500);
+        }
     }
 
     /**
@@ -512,6 +515,7 @@ final class XmlProjectFinalizerService
      * @param string $table Target staging table.
      * @param list<int> $projectTeamIds Processed project-team identifiers.
      * @return void
+     * @throws RuntimeException If the database write fails.
      */
     private function deleteProjectStagingRows(string $table, array $projectTeamIds): void
     {
@@ -524,7 +528,9 @@ final class XmlProjectFinalizerService
             ->delete($this->database->quoteName($table))
             ->where($this->database->quoteName('projectteam_id') . ' IN (' . $projectTeamList . ')');
         $this->database->setQuery($query);
-        $this->database->execute();
+        if (!$this->database->execute()) {
+            throw new RuntimeException('Unable to remove processed project staging records.', 500);
+        }
     }
 
     /**
