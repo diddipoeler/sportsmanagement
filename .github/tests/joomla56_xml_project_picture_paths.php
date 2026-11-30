@@ -18,6 +18,7 @@ namespace {
     use Joomla\Database\DatabaseInterface;
 
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectContinuationService.php';
 
     final class PictureQuery
@@ -51,6 +52,7 @@ namespace {
     final class PictureDatabase implements DatabaseInterface
     {
         public array $executed = [];
+        public array $updates = [];
         public array $inspected = [];
         public int $failAt = 0;
         public ?Throwable $failure = null;
@@ -78,6 +80,13 @@ namespace {
 
         /** Retain the query about to be executed. */
         public function setQuery(PictureQuery $query): void { $this->query = $query; }
+
+        /** Capture a project update without touching a real database. */
+        public function updateObject(string $table, object $row, string $key): bool
+        {
+            $this->updates[] = [$table, clone $row, $key];
+            return true;
+        }
 
         /** Record each write and optionally simulate a failed execution. */
         public function execute(): bool
@@ -134,6 +143,25 @@ namespace {
         verifyPicture($exception === $database->failure, 'Original driver exception was replaced');
         verifyPicture(count($database->executed) === 2, 'Writes continued after exception');
     }
+
+    $database = new PictureDatabase();
+    $service = new XmlProjectContinuationService($database);
+    $map = new ReflectionMethod(XmlProjectContinuationService::class, 'preparedOldIdMap');
+    $parsed = ['team' => [
+        (object) ['id' => '007'],
+        (object) ['id' => '8bad'],
+        (object) ['id' => 9],
+        (object) ['id' => 10],
+        (object) ['id' => 11],
+    ]];
+    $post = ['dbTeamID_0' => '0021', 'dbTeamID_1' => 22, 'dbTeamID_2' => '23bad', 'dbTeamID_3' => true, 'dbTeamID_4' => 25];
+    verifyPicture($map->invoke($service, $post, $parsed, 'team', 'dbTeamID_') === [7 => 21, 11 => 25], 'Invalid prepared identifiers reached conversion map');
+
+    $favorite = new ReflectionMethod(XmlProjectContinuationService::class, 'updateFavoriteTeams');
+    $favorite->invoke($service, 3, ['project' => (object) ['fav_team' => '007, 7,8bad,9,10,11,0,-1']], [7 => '0021', 8 => 22, 9 => '23bad', 10 => true, 11 => 25]);
+    verifyPicture(count($database->updates) === 1, 'Expected one project update');
+    [$table, $row, $key] = $database->updates[0];
+    verifyPicture($table === '#__sportsmanagement_project' && $key === 'id' && $row->id === 3 && $row->fav_team === '21,25', 'Favorite mapping accepted malformed or duplicate identifiers');
 
     echo "XML project picture path regression: OK\n";
 }
