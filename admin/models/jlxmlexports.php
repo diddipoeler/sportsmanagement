@@ -1047,30 +1047,9 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 */
 	private function _getTeamPlayerData()
 	{
-		$teamplayer_ids = $this->_getIdFromData('id', $this->_projectteam);
+		$this->_teamplayer = $this->loadSeasonalMembers(1, 'TeamPlayer');
 
-		if (is_array($teamplayer_ids) && count($teamplayer_ids) > 0)
-		{
-			$ids = array_values(array_unique($teamplayer_ids));
-			$this->query->select('*');
-			$this->query->from('#__sportsmanagement_team_player');
-			$this->query->whereIn($this->jsmdb->quoteName('projectteam_id'), $ids, ParameterType::INTEGER);
-
-			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
-
-			if (!empty($result))
-			{
-				$result[0]['object'] = 'TeamPlayer';
-				$this->_teamplayer   = $result;
-
-				return $result;
-			}
-
-			return false;
-		}
-
-		return false;
+		return $this->_teamplayer ?: false;
 	}
 
 	/**
@@ -1080,30 +1059,68 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 */
 	private function _getTeamStaffData()
 	{
-		$teamstaff_ids = $this->_getIdFromData('id', $this->_projectteam);
+		$this->_teamstaff = $this->loadSeasonalMembers(2, 'TeamStaff');
 
-		if (is_array($teamstaff_ids) && count($teamstaff_ids) > 0)
+		return $this->_teamstaff ?: false;
+	}
+
+	/**
+	 * Export season/team members using the same assignment IDs as match relations.
+	 * Scope membership to the selected project's teams and season, and expose
+	 * the master person ID and project-team ID expected by the XML importer.
+	 * @param int $role Player (1) or staff (2) role.
+	 * @param string $label Historical XML record type.
+	 * @return array Export rows or an empty array when no members exist.
+	 */
+	private function loadSeasonalMembers(int $role, string $label): array
+	{
+		$ids = $this->_getIdFromData('id', $this->_projectteam);
+		if (!$ids)
 		{
-			$ids = array_values(array_unique($teamstaff_ids));
-			$this->query->select('*');
-			$this->query->from('#__sportsmanagement_team_staff');
-			$this->query->whereIn($this->jsmdb->quoteName('projectteam_id'), $ids, ParameterType::INTEGER);
-
-			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
-
-			if (!empty($result))
-			{
-				$result[0]['object'] = 'TeamStaff';
-				$this->_teamstaff    = $result;
-
-				return $result;
-			}
-
-			return false;
+			return [];
 		}
 
-		return false;
+		$seasonId = XmlImportIdentifier::positiveId($this->_project[0]['season_id'] ?? null);
+		$projectId = XmlImportIdentifier::positiveId($this->_project_id);
+		if (!$seasonId || !$projectId)
+		{
+			throw new \RuntimeException('Missing project or season for member export.', 500);
+		}
+
+		$this->query->select('sp.*');
+		$this->query->select('pt.id AS projectteam_id');
+		$this->query->from('#__sportsmanagement_season_team_person_id AS sp');
+		$this->query->join('INNER', '#__sportsmanagement_season_team_id AS st ON st.team_id = sp.team_id AND st.season_id = sp.season_id');
+		$this->query->join('INNER', '#__sportsmanagement_project_team AS pt ON pt.team_id = st.id');
+		$this->query->whereIn($this->jsmdb->quoteName('pt.id'), $ids, ParameterType::INTEGER);
+		$this->query->where('pt.project_id = :memberProject')->bind(':memberProject', $projectId, ParameterType::INTEGER);
+		$this->query->where('sp.season_id = :memberSeason')->bind(':memberSeason', $seasonId, ParameterType::INTEGER);
+		$this->query->where('sp.persontype = :memberRole')->bind(':memberRole', $role, ParameterType::INTEGER);
+		$this->jsmdb->setQuery($this->query);
+		$rows = $this->jsmdb->loadAssocList() ?: [];
+
+		foreach ($rows as &$row)
+		{
+			foreach (['id', 'person_id', 'projectteam_id'] as $field)
+			{
+				$row[$field] = XmlImportIdentifier::positiveId($row[$field] ?? null);
+				if (!$row[$field])
+				{
+					throw new \RuntimeException('Invalid seasonal member export reference.', 500);
+				}
+			}
+			// Project positions are project-specific; never export a foreign project ID.
+			$positionId = XmlImportIdentifier::positiveId($row['project_position_id'] ?? null);
+			$row['project_position_id'] = in_array($positionId, $this->_getIdFromData('id', $this->_projectposition), true) ? $positionId : 0;
+		}
+		unset($row);
+
+		if ($rows)
+		{
+			$rows[0]['object'] = $label;
+		}
+
+		return $rows;
 	}
 
 	/**
