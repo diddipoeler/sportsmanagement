@@ -86,7 +86,7 @@ final class XmlClubImportService
                 $name = is_string($source->name ?? null) ? trim($source->name) : '';
             }
 
-            $name = substr($name, 0, 100);
+            $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 100, 'UTF-8') : '';
 
             if ($name === '') {
                 continue;
