@@ -44,12 +44,19 @@ final class XmlProjectCoreImportService
 
         $name = self::normaliseProjectName($post['name'] ?? null);
 
+        $leagueId = XmlImportIdentifier::positiveId($post['league'] ?? null);
+        $seasonId = XmlImportIdentifier::positiveId($post['season'] ?? null);
+        $sportTypeId = XmlImportIdentifier::positiveId($post['sportstype'] ?? null);
+
+        foreach (['admin', 'editor', 'copyTemplate', 'agegroup_id'] as $field) {
+            $value = $post[$field] ?? null;
+
+            if (XmlImportIdentifier::positiveId($value) <= 0 && !XmlImportIdentifier::isAbsentId($value)) {
+                throw new RuntimeException('Invalid project reference: ' . $field, 400);
+            }
+        }
+
         $this->assertProjectNameAvailable($name);
-
-        $leagueId = max(0, (int) ($post['league'] ?? 0));
-        $seasonId = max(0, (int) ($post['season'] ?? 0));
-        $sportTypeId = max(0, (int) ($post['sportstype'] ?? 0));
-
         $this->requireId('#__sportsmanagement_league', $leagueId, 'league');
         $this->requireId('#__sportsmanagement_season', $seasonId, 'season');
         $this->requireId('#__sportsmanagement_sports_type', $sportTypeId, 'sports type');
@@ -60,12 +67,12 @@ final class XmlProjectCoreImportService
         $row->league_id = $leagueId;
         $row->import_project_id = max(0, $importProjectId);
         $row->season_id = $seasonId;
-        $row->admin = !empty($post['admin']) ? (int) $post['admin'] : 62;
-        $row->editor = !empty($post['editor']) ? (int) $post['editor'] : 62;
-        $row->master_template = !empty($post['copyTemplate']) ? (int) $post['copyTemplate'] : 0;
+        $row->admin = XmlImportIdentifier::positiveId($post['admin'] ?? null) ?: 62;
+        $row->editor = XmlImportIdentifier::positiveId($post['editor'] ?? null) ?: 62;
+        $row->master_template = XmlImportIdentifier::positiveId($post['copyTemplate'] ?? null);
         $row->sub_template_id = 0;
         $row->sports_type_id = $sportTypeId;
-        $row->agegroup_id = max(0, (int) ($post['agegroup_id'] ?? 0));
+        $row->agegroup_id = XmlImportIdentifier::positiveId($post['agegroup_id'] ?? null);
         $row->picture = (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_project', '');
         $row->fav_team = $this->mapFavoriteTeams($source, $post, $parsedData);
 
@@ -92,7 +99,7 @@ final class XmlProjectCoreImportService
             throw new RuntimeException('Unable to store imported project: ' . $name, 500);
         }
 
-        $projectId = (int) $this->database->insertid();
+        $projectId = XmlImportIdentifier::positiveId($this->database->insertid());
 
         if ($projectId <= 0) {
             throw new RuntimeException('Imported project has no database ID.', 500);
@@ -133,7 +140,7 @@ final class XmlProjectCoreImportService
     private function mapFavoriteTeams(object $project, array $post, array $parsedData): string
     {
         $favoriteIds = array_filter(
-            array_map('intval', explode(',', trim((string) ($project->fav_team ?? '')))),
+            array_map(static fn (string $id): int => XmlImportIdentifier::positiveId(trim($id)), explode(',', is_scalar($project->fav_team ?? null) ? (string) $project->fav_team : '')),
             static fn (int $id): bool => $id > 0
         );
 
@@ -148,8 +155,8 @@ final class XmlProjectCoreImportService
                 continue;
             }
 
-            $oldId = (int) ($team->id ?? 0);
-            $databaseId = max(0, (int) ($post['dbTeamID_' . $key] ?? 0));
+            $oldId = XmlImportIdentifier::positiveId($team->id ?? null);
+            $databaseId = XmlImportIdentifier::positiveId($post['dbTeamID_' . $key] ?? null);
 
             if ($oldId > 0 && $databaseId > 0) {
                 $teamMap[$oldId] = $databaseId;
@@ -164,7 +171,7 @@ final class XmlProjectCoreImportService
             }
         }
 
-        return implode(',', $mapped);
+        return implode(',', array_unique($mapped));
     }
 
     /**
@@ -214,7 +221,7 @@ final class XmlProjectCoreImportService
     }
 
     /**
-     * Copy source properties supported by the installed table, excluding the foreign primary key and converting scalar values to strings while retaining other values.
+     * Copy source properties supported by the installed table, excluding the foreign primary key and converting scalar values to strings while retaining null and excluding nested values.
      * @param object $source Imported project record.
      * @param string $table Target table name.
      * @return object Filtered project record.
@@ -227,7 +234,7 @@ final class XmlProjectCoreImportService
         foreach ($source as $field => $value) {
             $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns)) {
+            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 
