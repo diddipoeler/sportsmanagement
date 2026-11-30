@@ -147,5 +147,46 @@ namespace {
     verifyExport(exportCall($model, '_getPositionEventType') === false && $model->jsmdb->reads === 1, 'Empty result handling changed');
     verifyExport($model->query->lists === ['eventtype_id' => [[3], 'integer'], 'position_id' => [[4], 'integer']], 'Position event lists were not independently bound');
 
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_project_id', 7);
+    exportSeed($model, '_project', [['season_id' => '005']]);
+    $model->jsmdb->rows = [['id' => 81, 'person_id' => 90, 'export_person_id' => '0042']];
+    $referees = exportCall($model, '_getProjectRefereeData');
+    verifyExport($referees[0]['id'] === 81 && $referees[0]['person_id'] === 42 && !isset($referees[0]['export_person_id']), 'Referee export did not restore master person ID');
+    verifyExport($model->query->bindings === [':refereeSeason' => [5, 'integer'], ':project_id' => [7, 'integer']], 'Referee season or project scope was not bound');
+
+    foreach ([null, '42bad', true, 0] as $invalid) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        exportSeed($model, '_project', [['season_id' => 5]]);
+        $model->jsmdb->rows = [['id' => 81, 'person_id' => 90, 'export_person_id' => $invalid]];
+        try {
+            exportCall($model, '_getProjectRefereeData');
+            throw new \LogicException('Expected invalid referee reference failure');
+        } catch (\RuntimeException $error) {
+            verifyExport($error->getCode() === 500, 'Unexpected referee reference error');
+        }
+    }
+
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_project_id', 7);
+    $model->jsmdb->rows = [['id' => 11, 'team_id' => 22, 'season_team_id' => 33, 'division_id' => 44, 'standard_playground' => 55]];
+    $teams = exportCall($model, '_getProjectTeamData');
+    verifyExport(str_contains(implode(' ', $model->query->projection), 'pt.division_id') && str_contains(implode(' ', $model->query->projection), 'pt.standard_playground'), 'Project team export omitted division or venue');
+    verifyExport($teams[0]['team_id'] === 22 && $teams[0]['season_team_id'] === 33, 'Project team identifiers were conflated');
+
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_projectteam', [['id' => '0011']]);
+    $model->jsmdb->rows = [['id' => 12, 'projectteam_id' => 11]];
+    $staff = exportCall($model, '_getTeamStaffData');
+    verifyExport($staff[0]['object'] === 'TeamStaff' && $model->query->lists === ['projectteam_id' => [[11], 'integer']], 'Staff export used incorrect projectteam column');
+
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_person', [['id' => 42]]);
+    exportSeed($model, '_matchstatistic', [['statistic_id' => 8]]);
+    $model->jsmdb->rows = [['id' => 8]];
+    exportCall($model, '_getStatistic');
+    verifyExport((new ReflectionProperty(\sportsmanagementModelJLXMLExports::class, '_person'))->getValue($model) === [['id' => 42]], 'Statistic export overwrote person records');
+
     echo "XML export core regression: OK\n";
 }
