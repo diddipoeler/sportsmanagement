@@ -19,6 +19,7 @@ namespace {
     use Joomla\Database\DatabaseInterface;
 
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectFinalizerService.php';
 
     final class FinalizerQuery
@@ -28,6 +29,15 @@ namespace {
         public string $assignment = '';
         public array $conditions = [];
         public array $bindings = [];
+
+        /** Accept a read projection for a simulated lookup. */
+        public function select(string|array $fields): self { return $this; }
+
+        /** Accept a read table. */
+        public function from(string $table): self { $this->table = $table; return $this; }
+
+        /** Accept a join for a scoped lookup. */
+        public function join(string $type, string $condition): self { return $this; }
 
         /** Capture the update operation and target table. */
         public function update(string $table): self
@@ -70,6 +80,10 @@ namespace {
     final class FinalizerDatabase implements DatabaseInterface
     {
         public array $executed = [];
+        public array $column = [];
+        public mixed $result = null;
+        public mixed $insertId = '0042';
+        public array $inserts = [];
         public bool $success = true;
         public ?Throwable $failure = null;
         private FinalizerQuery $query;
@@ -78,10 +92,32 @@ namespace {
         public function createQuery(): FinalizerQuery { return new FinalizerQuery(); }
 
         /** Quote the supplied fixture identifier. */
-        public function quoteName(string $name): string { return '[' . $name . ']'; }
+        public function quoteName(string $name, ?string $alias = null): string { return '[' . $name . ']' . ($alias === null ? '' : ' AS ' . $alias); }
 
         /** Capture the query awaiting execution. */
-        public function setQuery(FinalizerQuery $query): void { $this->query = $query; }
+        public function setQuery(FinalizerQuery $query, int $offset = 0, int $limit = 0): void { $this->query = $query; }
+
+        /** Return the scripted match identifiers. */
+        public function loadColumn(): array { return $this->column; }
+
+        /** Return the scripted seasonal assignment lookup. */
+        public function loadResult(): mixed { return $this->result; }
+
+        /** Supply columns required by seasonal assignments. */
+        public function getTableColumns(string $table): array
+        {
+            return array_fill_keys(['person_id', 'season_id', 'team_id', 'persontype', 'picture', 'position_id', 'project_position_id', 'published', 'jerseynumber'], 'varchar');
+        }
+
+        /** Capture a seasonal assignment insert. */
+        public function insertObject(string $table, object $row): bool
+        {
+            $this->inserts[] = [$table, clone $row];
+            return true;
+        }
+
+        /** Return a scripted generated identifier. */
+        public function insertid(): mixed { return $this->insertId; }
 
         /** Record a write and simulate success, false or a driver exception. */
         public function execute(): bool
@@ -148,6 +184,31 @@ namespace {
             throw new LogicException('Driver exception ignored');
         } catch (RuntimeException $exception) {
             verifyFinalizer($exception === $database->failure, 'Original driver exception replaced');
+        }
+    }
+
+    $database = new FinalizerDatabase();
+    $database->column = ['0012', 19, '12', '19bad', [], true, -1, 0];
+    $method = new ReflectionMethod(XmlProjectFinalizerService::class, 'loadProjectMatchIds');
+    verifyFinalizer($method->invoke(new XmlProjectFinalizerService($database), 3) === [12, 19], 'Malformed or duplicate match IDs escaped scope validation');
+
+    $seasonPerson = new ReflectionMethod(XmlProjectFinalizerService::class, 'resolveSeasonPerson');
+    $seasonMember = new ReflectionMethod(XmlProjectFinalizerService::class, 'resolveSeasonTeamPerson');
+    foreach ([[$seasonPerson, [7, 5, 1, '', 0]], [$seasonMember, [(object) [], 7, 5, 9, 1, 0, 0]]] as [$method, $args]) {
+        $database = new FinalizerDatabase();
+        $database->result = '0042';
+        verifyFinalizer($method->invokeArgs(new XmlProjectFinalizerService($database), $args) === 42 && $database->inserts === [], 'Existing seasonal assignment was not reused');
+        $database->result = null;
+        verifyFinalizer($method->invokeArgs(new XmlProjectFinalizerService($database), $args) === 42 && count($database->inserts) === 1, 'Generated seasonal identifier was not resolved');
+        foreach ([0, '42bad', [], true] as $invalid) {
+            $database = new FinalizerDatabase();
+            $database->insertId = $invalid;
+            try {
+                $method->invokeArgs(new XmlProjectFinalizerService($database), $args);
+                throw new LogicException('Expected invalid seasonal ID failure');
+            } catch (RuntimeException $exception) {
+                verifyFinalizer($exception->getCode() === 500 && count($database->inserts) === 1 && $database->executed === [], 'Invalid seasonal ID did not abort');
+            }
         }
     }
 
