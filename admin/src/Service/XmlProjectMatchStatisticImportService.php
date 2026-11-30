@@ -24,6 +24,10 @@ use RuntimeException;
  */
 final class XmlProjectMatchStatisticImportService
 {
+    /**
+     * Initialise the match statistic importer with the target database connection.
+     * @param DatabaseInterface $database Target database connection.
+     */
     public function __construct(private readonly DatabaseInterface $database)
     {
     }
@@ -112,16 +116,16 @@ final class XmlProjectMatchStatisticImportService
                 continue;
             }
 
-            $oldId = max(0, (int) ($source->id ?? 0));
-            $oldMatchId = max(0, (int) ($source->match_id ?? 0));
-            $oldProjectTeamId = max(0, (int) ($source->projectteam_id ?? 0));
-            $oldStatisticId = max(0, (int) ($source->statistic_id ?? 0));
-            $oldMemberId = max(0, (int) ($source->{$memberField} ?? 0));
+            $oldId = self::positiveId($source->id ?? null);
+            $oldMatchId = self::positiveId($source->match_id ?? null);
+            $oldProjectTeamId = self::positiveId($source->projectteam_id ?? null);
+            $oldStatisticId = self::positiveId($source->statistic_id ?? null);
+            $oldMemberId = self::positiveId($source->{$memberField} ?? null);
             $memberSource = $memberSources[$oldMemberId] ?? null;
 
-            $matchId = (int) ($matchMap[$oldMatchId] ?? 0);
-            $projectTeamId = (int) ($projectTeamMap[$oldProjectTeamId] ?? 0);
-            $statisticId = (int) ($statisticMap[$oldStatisticId] ?? 0);
+            $matchId = self::positiveId($1[$2] ?? null);
+            $projectTeamId = self::positiveId($1[$2] ?? null);
+            $statisticId = self::positiveId($1[$2] ?? null);
             $finalMemberId = is_object($memberSource)
                 ? $this->resolveFinalMemberId(
                     $memberSource,
@@ -132,7 +136,8 @@ final class XmlProjectMatchStatisticImportService
                 )
                 : 0;
 
-            if ($matchId <= 0 || $projectTeamId <= 0 || $statisticId <= 0 || $finalMemberId <= 0) {
+            if ($oldMatchId <= 0 || $oldProjectTeamId <= 0 || $oldStatisticId <= 0 || $oldMemberId <= 0
+                || $matchId <= 0 || $projectTeamId <= 0 || $statisticId <= 0 || $finalMemberId <= 0) {
                 $message .= $this->skippedMessage($label, $oldId);
                 continue;
             }
@@ -168,7 +173,7 @@ final class XmlProjectMatchStatisticImportService
                 continue;
             }
 
-            $oldId = max(0, (int) ($source->id ?? 0));
+            $oldId = self::positiveId($source->id ?? null);
 
             if ($oldId > 0) {
                 $result[$oldId] = $source;
@@ -189,10 +194,10 @@ final class XmlProjectMatchStatisticImportService
         array $projectTeamMap,
         array $personMap
     ): int {
-        $oldProjectTeamId = max(0, (int) ($source->projectteam_id ?? 0));
-        $oldPersonId = max(0, (int) ($source->person_id ?? 0));
-        $projectTeamId = (int) ($projectTeamMap[$oldProjectTeamId] ?? 0);
-        $personId = (int) ($personMap[$oldPersonId] ?? 0);
+        $oldProjectTeamId = self::positiveId($source->projectteam_id ?? null);
+        $oldPersonId = self::positiveId($source->person_id ?? null);
+        $projectTeamId = self::positiveId($1[$2] ?? null);
+        $personId = self::positiveId($1[$2] ?? null);
 
         if ($seasonId <= 0 || $projectTeamId <= 0 || $personId <= 0) {
             return 0;
@@ -211,7 +216,7 @@ final class XmlProjectMatchStatisticImportService
             ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER)
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
-        $teamId = (int) ($this->database->loadResult() ?? 0);
+        $teamId = self::positiveId($this->database->loadResult());
 
         if ($teamId <= 0) {
             return 0;
@@ -229,9 +234,37 @@ final class XmlProjectMatchStatisticImportService
             ->bind(':teamId', $teamId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
 
-        return (int) ($this->database->loadResult() ?? 0);
+        return self::positiveId($this->database->loadResult());
     }
 
+    /**
+     * Parse positive integer identifiers without implicit PHP type coercion.
+     * Accept zero-padded decimal strings and reject malformed or overflowing values.
+     * @param mixed $value Source or resolved database identifier.
+     * @return int Positive identifier, or zero when absent or invalid.
+     */
+    private static function positiveId(mixed $value): int
+    {
+        if (is_int($value)) {
+            return max(0, $value);
+        }
+
+        if (!is_string($value) || strlen($value) > 128 || preg_match('/^[0-9]+$/D', $value) !== 1) {
+            return 0;
+        }
+
+        $id = filter_var(ltrim($value, '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return $id === false ? 0 : $id;
+    }
+
+    /**
+     * Report a successfully stored statistic and its final seasonal member ID.
+     * @param string $label Record type.
+     * @param int $oldId Source identifier.
+     * @param int $memberId Resolved seasonal member identifier.
+     * @return string Escaped HTML report.
+     */
     private function createdMessage(string $label, int $oldId, int $memberId): string
     {
         return '<span style="color:green">Created new ' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
@@ -240,6 +273,12 @@ final class XmlProjectMatchStatisticImportService
             . htmlspecialchars((string) $memberId, ENT_QUOTES, 'UTF-8') . '</strong><br />';
     }
 
+    /**
+     * Report a statistic skipped because its required mappings are missing.
+     * @param string $label Record type.
+     * @param int $oldId Source identifier.
+     * @return string Escaped HTML warning.
+     */
     private function skippedMessage(string $label, int $oldId): string
     {
         return '<span style="color:red">Skipping ' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
