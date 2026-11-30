@@ -777,6 +777,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
         pt.project_id,
         st.team_id,
         st.id as season_team_id,
+        pt.division_id,
+        pt.standard_playground,
         pt.start_points,
         pt.points_finally,
         pt.neg_points_finally,
@@ -1065,25 +1067,17 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$ids = array_values(array_unique($teamstaff_ids));
 			$this->query->select('*');
 			$this->query->from('#__sportsmanagement_team_staff');
-			$this->query->whereIn($this->jsmdb->quoteName('project_team_id'), $ids, ParameterType::INTEGER);
+			$this->query->whereIn($this->jsmdb->quoteName('projectteam_id'), $ids, ParameterType::INTEGER);
 
-			try
+			$this->jsmdb->setQuery($this->query);
+			$result = $this->jsmdb->loadAssocList();
+
+			if (!empty($result))
 			{
-				$this->jsmdb->setQuery($this->query);
-				$result = $this->jsmdb->loadAssocList();
+				$result[0]['object'] = 'TeamStaff';
+				$this->_teamstaff    = $result;
 
-				if (!empty($result))
-				{
-					$result[0]['object'] = 'TeamStaff';
-					$this->_teamstaff    = $result;
-
-					return $result;
-				}
-			}
-			catch (Exception $e)
-			{
-				$this->app->enqueueMessage(Text::_(__METHOD__ . ' ' . __LINE__ . ' ' . $e->getMessage()), 'error');
-				$this->app->enqueueMessage(Text::_(__METHOD__ . ' ' . __LINE__ . ' ' . $e->getCode()), 'error');
+				return $result;
 			}
 
 			return false;
@@ -1496,7 +1490,7 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			if (!empty($result))
 			{
 				$result[0]['object'] = 'Statistic';
-				$this->_person       = $result;
+				$this->_statistic    = $result;
 
 				return $result;
 			}
