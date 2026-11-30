@@ -164,5 +164,39 @@ namespace {
     preg_match_all('/ALTER TABLE \x60#__sportsmanagement_([a-z0-9_]+)\x60 ENGINE=InnoDB;/', $migration, $altered);
     verifyEngine($created[1] === array_keys($report) && $altered[1] === array_keys($report), 'SQL and service inventories diverged');
     verifyEngine(preg_match_all('/ENGINE\s*=\s*InnoDB\b/i', $install) === count($report), 'Incomplete InnoDB installation schema');
-    echo "Database engine migration regression: OK\n";
+    $db = new EngineDatabase();
+    $service = new DatabaseEngineMigrationService($db);
+    $expected = [];
+    // Derive the inventory independently from the production import graph.
+    $serviceRoot = dirname(__DIR__, 2) . '/admin/src/Service/';
+    $files = array_merge(glob($serviceRoot . 'XmlProject*Service.php'), [
+        $serviceRoot . 'XmlEventImportService.php',
+        $serviceRoot . 'XmlStatisticImportService.php',
+        $serviceRoot . 'XmlPositionImportService.php',
+        $serviceRoot . 'XmlPositionEventTypeImportService.php',
+    ]);
+    foreach ($files as $file) {
+        preg_match_all('/#__sportsmanagement_([a-z0-9_]+)/', file_get_contents($file), $matches);
+        foreach ($matches[1] as $name) {
+            $expected[$name] = null;
+        }
+    }
+    ksort($expected);
+    verifyEngine(count($expected) === 37, 'Project import inventory changed; review transaction scope');
+    verifyEngine($service->xmlProjectTransactionBlockers() === $expected, 'Missing import tables not reported');
+    foreach ($expected as $name => $engine) {
+        $db->engines['ext_sportsmanagement_' . $name] = 'InnoDB';
+    }
+    $db->engines['ext_sportsmanagement_error_log'] = 'MyISAM';
+    verifyEngine($service->xmlProjectTransactionBlockers() === [], 'Unrelated MyISAM table blocked import');
+    $db->engines['ext_sportsmanagement_match'] = 'MyISAM';
+    $db->engines['ext_sportsmanagement_team'] = 'Aria';
+    unset($db->engines['ext_sportsmanagement_project']);
+    verifyEngine($service->xmlProjectTransactionBlockers() === [
+        'match' => 'MYISAM', 'project' => null, 'team' => 'ARIA',
+    ], 'Mixed engine or missing-table blocker not reported');
+    verifyEngine($db->writes === [], 'Transaction readiness check performed writes');
+    $db->metadataFailure = true;
+    expectEngineFailure([$service, 'xmlProjectTransactionBlockers'], 'Unable to inspect SportsManagement table engines.');
+    echo "Database engine migration and XML transaction readiness regression: OK\n";
 }
