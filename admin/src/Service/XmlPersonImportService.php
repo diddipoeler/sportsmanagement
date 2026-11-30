@@ -51,11 +51,9 @@ final class XmlPersonImportService
     {
         $message = '';
         $rawSeason = $post['filter_season'] ?? 0;
-        $seasonId = is_int($rawSeason) || is_string($rawSeason)
-            ? filter_var($rawSeason, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]])
-            : false;
+        $seasonId = XmlImportIdentifier::positiveId($rawSeason);
 
-        if ($seasonId === false) {
+        if ($seasonId <= 0 && !XmlImportIdentifier::isAbsentId($rawSeason)) {
             return ['Importing person data:' => $message];
         }
 
@@ -66,14 +64,11 @@ final class XmlPersonImportService
 
             $rawAgeGroup = $post['personAgeGroup_' . $key] ?? ($source->agegroup_id ?? 0);
             $rawDatabaseId = $post['dbPersonID_' . $key] ?? 0;
-            $ageGroupId = is_int($rawAgeGroup) || is_string($rawAgeGroup)
-                ? filter_var($rawAgeGroup, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]])
-                : false;
-            $databaseId = is_int($rawDatabaseId) || is_string($rawDatabaseId)
-                ? filter_var($rawDatabaseId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]])
-                : false;
+            $ageGroupId = XmlImportIdentifier::positiveId($rawAgeGroup);
+            $databaseId = XmlImportIdentifier::positiveId($rawDatabaseId);
 
-            if ($ageGroupId === false || $databaseId === false) {
+            if (($ageGroupId <= 0 && !XmlImportIdentifier::isAbsentId($rawAgeGroup))
+                || ($databaseId <= 0 && !XmlImportIdentifier::isAbsentId($rawDatabaseId))) {
                 continue;
             }
 
@@ -193,7 +188,11 @@ final class XmlPersonImportService
                 );
             }
 
-            $personId = (int) $this->database->insertid();
+            $personId = XmlImportIdentifier::positiveId($this->database->insertid());
+
+            if ($personId <= 0) {
+                throw new RuntimeException('Imported person has no database ID.', 500);
+            }
             $this->ensureSeasonPerson($personId, $seasonId);
             $message .= '<span style="color:green">Created new person data: </span><strong>'
                 . $this->escape($this->personLabel($row)) . '</strong><br />';
@@ -262,7 +261,7 @@ final class XmlPersonImportService
             ->bind(':personType', $personType, ParameterType::INTEGER);
         $this->database->setQuery($query);
 
-        if ((int) $this->database->loadResult() > 0) {
+        if (XmlImportIdentifier::positiveId($this->database->loadResult()) > 0) {
             return;
         }
 
