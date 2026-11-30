@@ -54,7 +54,12 @@ final class XmlStatisticImportService
                 continue;
             }
 
-            $databaseStatisticId = (int) ($post['dbStatisticID_' . $key] ?? 0);
+            $rawDatabaseId = $post['dbStatisticID_' . $key] ?? null;
+            $databaseStatisticId = XmlImportIdentifier::positiveId($rawDatabaseId);
+
+            if ($databaseStatisticId <= 0 && !XmlImportIdentifier::isAbsentId($rawDatabaseId)) {
+                continue;
+            }
 
             if ($databaseStatisticId > 0) {
                 $existing = $this->findById($databaseStatisticId);
