@@ -82,6 +82,8 @@ namespace {
         public array $lookups = [];
         public array $writes = [];
         public ?int $missingIdAt = null;
+        public mixed $generatedId = null;
+        public array $results = [];
         /** Construct an isolated query fixture. */
         public function createQuery(): VenueQuery { return new VenueQuery(); }
         /** Return identifiers without SQL execution. */
@@ -105,7 +107,9 @@ namespace {
             return true;
         }
         /** Supply a deterministic positive identifier after insertion. */
-        public function insertid(): int { return count($this->writes) === $this->missingIdAt ? 0 : count($this->writes); }
+        public function insertid(): mixed { return count($this->writes) === $this->missingIdAt ? 0 : ($this->generatedId ?? count($this->writes)); }
+        /** Return the scripted count of existing seasonal person relations. */
+        public function loadResult(): mixed { return array_shift($this->results); }
     }
 
     /** Assert a regression invariant and report the failing condition. */
@@ -261,6 +265,60 @@ namespace {
         verifyVenueName($exception->getCode() === 500, 'Wrong event sport ID failure status');
     }
     verifyVenueName(count($db->writes) === 1, 'Event import continued after missing sport ID');
+
+    foreach (['7bad', [], true, -7, str_repeat('9', 40)] as $invalid) {
+        foreach (['filter_season', 'personAgeGroup_0', 'dbPersonID_0'] as $field) {
+            $db = new VenueDatabase();
+            $selection = ['personID_0' => 1, $field => $invalid];
+            (new XmlPersonImportService($db))->import($selection, $person);
+            verifyVenueName($db->writes === [] && $db->lookups === [], 'Malformed standalone person selection reached database: ' . $field);
+
+            $db = new VenueDatabase();
+            try {
+                (new XmlProjectPersonImportService($db))->prepare($selection, $person);
+                throw new LogicException('Expected invalid project person selection failure');
+            } catch (RuntimeException $exception) {
+                verifyVenueName($exception->getCode() === 400 && $db->writes === [] && $db->lookups === [], 'Malformed project person selection reached database: ' . $field);
+            }
+        }
+    }
+
+    foreach ([false, true] as $project) {
+        foreach ([0, '42bad', [], true] as $invalid) {
+            $db = new VenueDatabase();
+            $db->generatedId = $invalid;
+            $selection = ['personID_0' => 1, 'filter_season' => '005'];
+            try {
+                if ($project) {
+                    (new XmlProjectPersonImportService($db))->prepare($selection, $person);
+                } else {
+                    (new XmlPersonImportService($db))->import($selection, $person);
+                }
+                throw new LogicException('Expected invalid generated person ID failure');
+            } catch (RuntimeException $exception) {
+                verifyVenueName($exception->getCode() === 500 && count($db->writes) === 1 && count($db->lookups) === 1, 'Invalid generated person ID reached seasonal assignment');
+            }
+        }
+
+        foreach (['0', '001'] as $existingCount) {
+            $db = new VenueDatabase();
+            $db->generatedId = '0042';
+            $db->results = [$existingCount];
+            $selection = ['personID_0' => 1, 'filter_season' => '005', 'personAgeGroup_0' => '007'];
+            if ($project) {
+                $result = (new XmlProjectPersonImportService($db))->prepare($selection, $person);
+                verifyVenueName($result['dbPersonID_0'] === 42, 'Generated project person ID was not normalised');
+            } else {
+                (new XmlPersonImportService($db))->import($selection, $person);
+            }
+            verifyVenueName($db->writes[0][1]->agegroup_id === 7, 'Zero-padded age group was not normalised');
+            verifyVenueName($db->lookups[1][':personId'] === 42 && $db->lookups[1][':seasonId'] === 5, 'Seasonal lookup did not use validated identifiers');
+            verifyVenueName(count($db->writes) === ($existingCount === '0' ? 2 : 1), 'Existing seasonal assignment was duplicated or missing assignment skipped');
+            if ($existingCount === '0') {
+                verifyVenueName($db->writes[1][0] === '#__sportsmanagement_season_person_id' && $db->writes[1][1]->person_id === 42 && $db->writes[1][1]->season_id === 5, 'Seasonal assignment used wrong identifiers');
+            }
+        }
+    }
 
     echo "XML import name and reference regression: OK\n";
 }
