@@ -1302,6 +1302,9 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			if (!empty($result))
 			{
+				$this->validateExportReference($result, 'teamplayer_id', $this->_teamplayer, true, 'MatchEvent');
+				$this->validateExportReference($result, 'teamplayer_id2', $this->_teamplayer, true, 'MatchEvent');
+				$this->validateExportReference($result, 'projectteam_id', $this->_projectteam, false, 'MatchEvent');
 				$result[0]['object'] = 'MatchEvent';
 				$this->_matchevent   = $result;
 
@@ -1403,6 +1406,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			if (!empty($result))
 			{
+				$this->validateExportReference($result, 'teamplayer_id', $this->_teamplayer, false, 'MatchStatistic');
+				$this->validateExportReference($result, 'projectteam_id', $this->_projectteam, false, 'MatchStatistic');
 				$result[0]['object']   = 'MatchStatistic';
 				$this->_matchstatistic = $result;
 
@@ -1436,6 +1441,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			if (!empty($result))
 			{
+				$this->validateExportReference($result, 'team_staff_id', $this->_teamstaff, false, 'MatchStaffStatistic');
+				$this->validateExportReference($result, 'projectteam_id', $this->_projectteam, false, 'MatchStaffStatistic');
 				$result[0]['object']        = 'MatchStaffStatistic';
 				$this->_matchstaffstatistic = $result;
 
@@ -1588,6 +1595,36 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	}
 
 	/**
+	 * Verify that a match relation can be resolved from the exported collection.
+	 * Reject broken references before emitting a download that cannot be reimported.
+	 * Optional references may be absent or zero, but malformed values are rejected.
+	 * @param array $rows Match relation records.
+	 * @param string $field Foreign key field to verify.
+	 * @param array $targets Exported destination records.
+	 * @param bool $optional Whether an absent reference is permitted.
+	 * @param string $label Trusted XML record type for error reporting.
+	 * @return void
+	 * @throws \RuntimeException When a reference cannot be resolved.
+	 */
+	private function validateExportReference(array $rows, string $field, array $targets, bool $optional, string $label): void
+	{
+		$ids = array_fill_keys($this->_getIdFromData('id', $targets), true);
+		foreach ($rows as $row)
+		{
+			$value = $row[$field] ?? null;
+			if ($optional && XmlImportIdentifier::isAbsentId($value))
+			{
+				continue;
+			}
+			$id = XmlImportIdentifier::positiveId($value);
+			if (!$id || !isset($ids[$id]))
+			{
+				throw new \RuntimeException('Unresolved XML export reference: ' . $label . '.' . $field, 500);
+			}
+		}
+	}
+
+	/**
 	 * sportsmanagementModelJLXMLExports::_getMatchPlayerData()
 	 *
 	 * @return
@@ -1608,6 +1645,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			if (!empty($result))
 			{
+				$this->validateExportReference($result, 'teamplayer_id', $this->_teamplayer, false, 'MatchPlayer');
+				$this->validateExportReference($result, 'in_for', $this->_teamplayer, true, 'MatchPlayer');
 				$result[0]['object'] = 'MatchPlayer';
 				$this->_matchplayer  = $result;
 
@@ -1641,6 +1680,7 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			if (!empty($result))
 			{
+				$this->validateExportReference($result, 'team_staff_id', $this->_teamstaff, false, 'MatchStaff');
 				$result[0]['object'] = 'MatchStaff';
 				$this->_matchstaff   = $result;
 
@@ -1674,6 +1714,7 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			if (!empty($result))
 			{
+				$this->validateExportReference($result, 'project_referee_id', $this->_projectreferee, false, 'MatchReferee');
 				$result[0]['object'] = 'MatchReferee';
 				$this->_matchreferee = $result;
 
