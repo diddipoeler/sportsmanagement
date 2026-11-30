@@ -19,7 +19,10 @@ namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectMatchDetailImportService;
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectMatchStatisticImportService;
 
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportIdentifier;
+
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     foreach (['XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
@@ -82,6 +85,19 @@ namespace {
         if (!$condition) {
             throw new RuntimeException($message);
         }
+    }
+
+    foreach ([1, '1', '0001', PHP_INT_MAX, (string) PHP_INT_MAX] as $valid) {
+        verifyRelation(XmlImportIdentifier::positiveId($valid) === (int) $valid, 'Shared identifier rejected a valid ID');
+    }
+    foreach ([null, '', 0, '000', -1, '-1', true, false, 1.5, [], new stdClass(), '1bad', ' 1', '1e2', str_repeat('9', 40)] as $invalid) {
+        verifyRelation(XmlImportIdentifier::positiveId($invalid) === 0, 'Shared identifier accepted an invalid ID');
+    }
+    foreach ([null, '', 0, '0', '000'] as $absent) {
+        verifyRelation(XmlImportIdentifier::isAbsentId($absent), 'Optional empty ID not recognised');
+    }
+    foreach ([false, [], -1, 'bad', '1'] as $present) {
+        verifyRelation(!XmlImportIdentifier::isAbsentId($present), 'Nonempty or malformed ID treated as absent');
     }
 
     $match = ['match' => [(object) ['id' => '007', 'round_id' => '8', 'projectteam1_id' => '9', 'projectteam2_id' => '10']]];
