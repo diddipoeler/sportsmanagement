@@ -5,11 +5,13 @@ on:
     paths:
       - 'admin/src/Service/XmlProject*Service.php'
       - '.github/tests/joomla56_xml_project_picture_paths.php'
+      - '.github/tests/joomla56_xml_project_finalizer.php'
       - '.github/workflows/joomla56-xml-project-import.yml'
   pull_request:
     paths:
       - 'admin/src/Service/XmlProject*Service.php'
       - '.github/tests/joomla56_xml_project_picture_paths.php'
+      - '.github/tests/joomla56_xml_project_finalizer.php'
       - '.github/workflows/joomla56-xml-project-import.yml'
   workflow_dispatch:
 permissions:
@@ -35,9 +37,12 @@ jobs:
             php -l "$file"
           done
           php -l .github/tests/joomla56_xml_project_picture_paths.php
+          php -l .github/tests/joomla56_xml_project_finalizer.php
       - name: Picture path regression
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_picture_paths.php
+      - name: Finalizer regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_finalizer.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php .github/tests/joomla56_xml_project_picture_paths.php
-          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php .github/tests/joomla56_xml_project_picture_paths.php
+          php .github/scripts/check-php-headers.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_picture_paths.php .github/tests/joomla56_xml_project_finalizer.php
+          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_picture_paths.php .github/tests/joomla56_xml_project_finalizer.php
