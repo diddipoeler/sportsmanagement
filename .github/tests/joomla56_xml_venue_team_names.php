@@ -48,8 +48,12 @@ namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectPersonImportService;
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlPlaygroundImportService;
 
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlPositionImportService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlEventImportService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlStatisticImportService;
+
     define('_JEXEC', 1);
-    foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService', 'XmlPersonImportService', 'XmlProjectPersonImportService', 'XmlPlaygroundImportService'] as $service) {
+    foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService', 'XmlPersonImportService', 'XmlProjectPersonImportService', 'XmlPlaygroundImportService', 'XmlPositionImportService', 'XmlEventImportService', 'XmlStatisticImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
 
@@ -62,9 +66,13 @@ namespace {
         /** Accept the lookup condition. */
         public function where(string $condition): self { return $this; }
         /** Capture bound values for inspection of duplicate lookups. */
-        public function bind(string $key, mixed $value, string $type): self
+        public function bind(string|array $key, mixed $value, string|array $type): self
         {
-            $this->values[$key] = $value;
+            if (is_array($key)) {
+                $this->values += array_combine($key, $value);
+            } else {
+                $this->values[$key] = $value;
+            }
             return $this;
         }
     }
@@ -72,6 +80,7 @@ namespace {
     final class VenueDatabase implements DatabaseInterface {
         public array $lookups = [];
         public array $writes = [];
+        public ?int $missingIdAt = null;
         /** Construct an isolated query fixture. */
         public function createQuery(): VenueQuery { return new VenueQuery(); }
         /** Return identifiers without SQL execution. */
@@ -86,7 +95,7 @@ namespace {
         /** Expose the schema fields relevant to these isolated import tests. */
         public function getTableColumns(string $table): array
         {
-            return array_fill_keys(['id', 'name', 'short_name', 'middle_name', 'alias', 'country', 'info', 'club_id', 'sports_type_id', 'agegroup_id', 'standard_playground', 'admin', 'picture', 'lastname', 'firstname', 'nickname', 'birthday', 'knvbnr', 'published', 'position_id'], 'varchar');
+            return array_fill_keys(['id', 'name', 'short_name', 'middle_name', 'alias', 'country', 'info', 'club_id', 'sports_type_id', 'agegroup_id', 'standard_playground', 'admin', 'picture', 'lastname', 'firstname', 'nickname', 'birthday', 'knvbnr', 'published', 'position_id', 'parent_id', 'persontype', 'class', 'short'], 'varchar');
         }
         /** Capture a copy of the exact destination record without executing SQL. */
         public function insertObject(string $table, object $row): bool
@@ -95,7 +104,7 @@ namespace {
             return true;
         }
         /** Supply a deterministic positive identifier after insertion. */
-        public function insertid(): int { return count($this->writes); }
+        public function insertid(): int { return count($this->writes) === $this->missingIdAt ? 0 : count($this->writes); }
     }
 
     /** Assert a regression invariant and report the failing condition. */
@@ -198,5 +207,59 @@ namespace {
         verifyVenueName($db->writes === [] && $db->lookups === [], 'Malformed standalone venue name reached database');
     }
 
-    echo "XML venue, team and person name regression: OK\n";
+    $sport = ['sportstypeNew' => str_repeat('ä', 13)];
+    $positions = [
+        'parentposition' => [(object) ['id' => 80, 'name' => 'Abwehr']],
+        'position' => [(object) ['parent_id' => 80, 'name' => 'Flügel 東京']],
+    ];
+    $positionPost = $sport + ['parentPositionID_0' => 80, 'positionID_0' => 81];
+    $db = new VenueDatabase();
+    (new XmlPositionImportService($db))->import($positionPost, $positions);
+    verifyVenueName(count($db->writes) === 3, 'Expected sport, parent and child inserts');
+    verifyVenueName($db->writes[0][1]->name === str_repeat('ä', 12), 'Sport name byte boundary changed');
+    verifyVenueName($db->writes[2][1]->parent_id === 2 && $db->writes[2][1]->name === 'Flügel 東京', 'Child position mapping or name changed');
+
+    $db = new VenueDatabase();
+    (new XmlEventImportService($db))->import($sport + ['eventID_0' => 1], ['event' => [(object) ['name' => 'Tor 東京']]]);
+    verifyVenueName(count($db->writes) === 2 && $db->writes[1][1]->name === 'Tor 東京', 'Event name import changed');
+
+    $db = new VenueDatabase();
+    (new XmlStatisticImportService($db))->import(['statisticID_0' => 1], ['statistic' => [(object) ['name' => 'Pässe', 'class' => 'fixture']]]);
+    verifyVenueName(count($db->writes) === 1 && $db->lookups[0][':name'] === $db->writes[0][1]->name, 'Statistic name lookup differs from insert');
+
+    foreach ([[], "Invalid\xC3"] as $invalid) {
+        $db = new VenueDatabase();
+        (new XmlPositionImportService($db))->import($positionPost + ['parentPositionName_0' => $invalid, 'positionName_0' => $invalid], $positions);
+        verifyVenueName(count($db->writes) === 1, 'Invalid position name was inserted');
+        $db = new VenueDatabase();
+        (new XmlEventImportService($db))->import($sport + ['eventID_0' => 1, 'eventName_0' => $invalid], ['event' => [(object) []]]);
+        verifyVenueName(count($db->writes) === 1, 'Invalid event name was inserted');
+        $db = new VenueDatabase();
+        (new XmlStatisticImportService($db))->import(['statisticID_0' => 1, 'statisticName_0' => $invalid], ['statistic' => [(object) []]]);
+        verifyVenueName($db->writes === [] && $db->lookups === [], 'Invalid statistic name reached database');
+    }
+
+    foreach ([1, 2, 3] as $failureAt) {
+        $db = new VenueDatabase();
+        $db->missingIdAt = $failureAt;
+        try {
+            (new XmlPositionImportService($db))->import($positionPost, $positions);
+            throw new LogicException('Expected missing position or sport ID failure');
+        } catch (RuntimeException $exception) {
+            verifyVenueName($exception->getCode() === 500, 'Wrong missing ID status');
+        }
+        verifyVenueName(count($db->writes) === $failureAt, 'Import continued after missing ID');
+    }
+
+    $db = new VenueDatabase();
+    $db->missingIdAt = 1;
+    try {
+        (new XmlEventImportService($db))->import($sport + ['eventID_0' => 1], ['event' => [(object) ['name' => 'Tor']]]);
+        throw new LogicException('Expected missing sport ID failure');
+    } catch (RuntimeException $exception) {
+        verifyVenueName($exception->getCode() === 500, 'Wrong event sport ID failure status');
+    }
+    verifyVenueName(count($db->writes) === 1, 'Event import continued after missing sport ID');
+
+    echo "XML import name and reference regression: OK\n";
 }
