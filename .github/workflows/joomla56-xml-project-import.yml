@@ -7,6 +7,7 @@ on:
       - '.github/tests/joomla56_xml_project_picture_paths.php'
       - '.github/tests/joomla56_xml_project_finalizer.php'
       - '.github/tests/joomla56_xml_project_transactions.php'
+      - '.github/tests/joomla56_xml_project_name_validation.php'
       - 'admin/src/Service/DatabaseEngineMigrationService.php'
       - '.github/workflows/joomla56-xml-project-import.yml'
   pull_request:
@@ -15,6 +16,7 @@ on:
       - '.github/tests/joomla56_xml_project_picture_paths.php'
       - '.github/tests/joomla56_xml_project_finalizer.php'
       - '.github/tests/joomla56_xml_project_transactions.php'
+      - '.github/tests/joomla56_xml_project_name_validation.php'
       - 'admin/src/Service/DatabaseEngineMigrationService.php'
       - '.github/workflows/joomla56-xml-project-import.yml'
   workflow_dispatch:
@@ -43,6 +45,7 @@ jobs:
           php -l .github/tests/joomla56_xml_project_picture_paths.php
           php -l .github/tests/joomla56_xml_project_finalizer.php
           php -l .github/tests/joomla56_xml_project_transactions.php
+          php -l .github/tests/joomla56_xml_project_name_validation.php
           php -l admin/src/Service/DatabaseEngineMigrationService.php
       - name: Picture path regression
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_picture_paths.php
@@ -50,7 +53,9 @@ jobs:
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_finalizer.php
       - name: Transaction regression
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_transactions.php
+      - name: Project name validation regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_name_validation.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_picture_paths.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_project_transactions.php
-          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_picture_paths.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_project_transactions.php
+          php .github/scripts/check-php-headers.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_picture_paths.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_project_transactions.php admin/src/Service/XmlProjectReferenceImportService.php .github/tests/joomla56_xml_project_name_validation.php
+          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlProjectImportService.php admin/src/Service/XmlProjectContinuationService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_picture_paths.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_project_transactions.php admin/src/Service/XmlProjectReferenceImportService.php .github/tests/joomla56_xml_project_name_validation.php
