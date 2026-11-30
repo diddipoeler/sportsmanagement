@@ -11,12 +11,49 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\DatabaseEngineMigrationService;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 
 /** Native administrator controller for destructive database-tool actions. */
 final class DatabasetoolController extends BaseController
 {
+    /**
+     * Inspect the selected database's JSM storage engines without modifying tables.
+     * Require administrator rights and a valid form token before resolving the
+     * selected connection. Report only aggregate counts, never database credentials
+     * or raw driver exception messages.
+     * @return void
+     */
+    public function inspectengines(): void
+    {
+        $this->authoriseAction();
+
+        try {
+            $engines = (new DatabaseEngineMigrationService(LegacyModelDatabaseHelper::resolve()))->inspect();
+            $counts = ['INNODB' => 0, 'MYISAM' => 0, 'other' => 0, 'missing' => 0];
+
+            foreach ($engines as $engine) {
+                $key = $engine === null ? 'missing' : (in_array($engine, ['INNODB', 'MYISAM'], true) ? $engine : 'other');
+                $counts[$key]++;
+            }
+
+            $this->setRedirect(
+                'index.php?option=com_sportsmanagement&view=databasetools',
+                sprintf('JSM: InnoDB: %d; MyISAM: %d; andere/other: %d; fehlend/missing: %d.',
+                    $counts['INNODB'], $counts['MYISAM'], $counts['other'], $counts['missing']),
+                $counts['MYISAM'] + $counts['other'] + $counts['missing'] > 0 ? 'warning' : 'message'
+            );
+        } catch (\Throwable) {
+            $this->setRedirect(
+                'index.php?option=com_sportsmanagement&view=databasetools',
+                Text::_('JERROR_AN_ERROR_HAS_OCCURRED'),
+                'error'
+            );
+        }
+    }
+
     /**
      * Run the administrator's REPAIR action on supported database tables.
      * Requires Joomla CSRF and component administrator rights, delegates
