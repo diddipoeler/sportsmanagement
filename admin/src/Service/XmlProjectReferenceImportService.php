@@ -48,15 +48,23 @@ final class XmlProjectReferenceImportService
         string $step,
         int $importProjectId = 0
     ): array {
+        foreach (['sportstype', 'league', 'season', 'agegroup_id', 'admin', 'editor', 'copyTemplate'] as $field) {
+            $value = $post[$field] ?? null;
+
+            if (XmlImportIdentifier::positiveId($value) <= 0 && !XmlImportIdentifier::isAbsentId($value)) {
+                throw new RuntimeException('Invalid project reference: ' . $field, 400);
+            }
+        }
+
         $this->validateProject($post, $parsedData);
 
         $messages = [];
         $projectId = null;
-        $sportTypeId = max(0, (int) ($post['sportstype'] ?? 0));
+        $sportTypeId = XmlImportIdentifier::positiveId($post['sportstype'] ?? null);
 
         if (version_compare($step, '1', 'ge')) {
             $sportType = $this->resolveSportsType($post);
-            $sportTypeId = (int) $sportType->id;
+            $sportTypeId = XmlImportIdentifier::positiveId($sportType->id ?? null);
             $post['sportstype'] = $sportTypeId;
             $post['sportstypeNew'] = '';
             $messages[] = $this->message('sportstype', (string) $sportType->name, (bool) $sportType->created);
@@ -68,14 +76,14 @@ final class XmlProjectReferenceImportService
             }
 
             $league = $this->resolveLeague($post, $parsedData, $sportTypeId);
-            $post['league'] = (int) $league->id;
+            $post['league'] = XmlImportIdentifier::positiveId($league->id ?? null);
             $post['leagueNew'] = '';
             $messages[] = $this->message('league', (string) $league->name, (bool) $league->created);
         }
 
         if (version_compare($step, '3', 'ge')) {
             $season = $this->resolveSeason($post);
-            $post['season'] = (int) $season->id;
+            $post['season'] = XmlImportIdentifier::positiveId($season->id ?? null);
             $post['seasonNew'] = '';
             $messages[] = $this->message('season', (string) $season->name, (bool) $season->created);
         }
@@ -171,7 +179,7 @@ final class XmlProjectReferenceImportService
      */
     private function resolveSportsType(array $post): object
     {
-        $id = max(0, (int) ($post['sportstype'] ?? 0));
+        $id = XmlImportIdentifier::positiveId($post['sportstype'] ?? null);
 
         if ($id > 0) {
             return $this->requireById('#__sportsmanagement_sports_type', $id, 'sports type');
@@ -182,6 +190,10 @@ final class XmlProjectReferenceImportService
         $existing = $this->findByName('#__sportsmanagement_sports_type', $name);
 
         if ($existing !== null) {
+            if (XmlImportIdentifier::positiveId($existing->id ?? null) <= 0) {
+                throw new RuntimeException('Existing project reference has no valid database ID.', 500);
+            }
+
             $existing->created = false;
 
             return $existing;
@@ -193,7 +205,11 @@ final class XmlProjectReferenceImportService
             throw new RuntimeException('Unable to store project sports type: ' . $name, 500);
         }
 
-        $row->id = (int) $this->database->insertid();
+        $row->id = XmlImportIdentifier::positiveId($this->database->insertid());
+
+        if ($row->id <= 0) {
+            throw new RuntimeException('Imported project reference has no database ID.', 500);
+        }
         $row->created = true;
 
         return $row;
@@ -209,7 +225,7 @@ final class XmlProjectReferenceImportService
      */
     private function resolveLeague(array $post, array $parsedData, int $sportTypeId): object
     {
-        $id = max(0, (int) ($post['league'] ?? 0));
+        $id = XmlImportIdentifier::positiveId($post['league'] ?? null);
 
         if ($id > 0) {
             return $this->requireById('#__sportsmanagement_league', $id, 'league');
@@ -221,6 +237,10 @@ final class XmlProjectReferenceImportService
         $existing = $this->findByName('#__sportsmanagement_league', $leagueName);
 
         if ($existing !== null) {
+            if (XmlImportIdentifier::positiveId($existing->id ?? null) <= 0) {
+                throw new RuntimeException('Existing project reference has no valid database ID.', 500);
+            }
+
             $existing->created = false;
 
             return $existing;
@@ -237,7 +257,7 @@ final class XmlProjectReferenceImportService
             'middle_name' => mb_strcut($slug, 0, 24, 'UTF-8'),
             'country' => trim((string) ($source->country ?? '')),
             'sports_type_id' => $sportTypeId,
-            'agegroup_id' => max(0, (int) ($post['agegroup_id'] ?? 0)),
+            'agegroup_id' => XmlImportIdentifier::positiveId($post['agegroup_id'] ?? null),
             'picture' => (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_logo_big', ''),
         ];
         $row = $this->filterTableFields($row, '#__sportsmanagement_league');
@@ -246,7 +266,11 @@ final class XmlProjectReferenceImportService
             throw new RuntimeException('Unable to store project league: ' . $leagueName, 500);
         }
 
-        $row->id = (int) $this->database->insertid();
+        $row->id = XmlImportIdentifier::positiveId($this->database->insertid());
+
+        if ($row->id <= 0) {
+            throw new RuntimeException('Imported project reference has no database ID.', 500);
+        }
         $row->name = $leagueName;
         $row->created = true;
 
@@ -261,7 +285,7 @@ final class XmlProjectReferenceImportService
      */
     private function resolveSeason(array $post): object
     {
-        $id = max(0, (int) ($post['season'] ?? 0));
+        $id = XmlImportIdentifier::positiveId($post['season'] ?? null);
 
         if ($id > 0) {
             return $this->requireById('#__sportsmanagement_season', $id, 'season');
@@ -272,6 +296,10 @@ final class XmlProjectReferenceImportService
         $existing = $this->findByName('#__sportsmanagement_season', $name);
 
         if ($existing !== null) {
+            if (XmlImportIdentifier::positiveId($existing->id ?? null) <= 0) {
+                throw new RuntimeException('Existing project reference has no valid database ID.', 500);
+            }
+
             $existing->created = false;
 
             return $existing;
@@ -287,7 +315,11 @@ final class XmlProjectReferenceImportService
             throw new RuntimeException('Unable to store project season: ' . $name, 500);
         }
 
-        $row->id = (int) $this->database->insertid();
+        $row->id = XmlImportIdentifier::positiveId($this->database->insertid());
+
+        if ($row->id <= 0) {
+            throw new RuntimeException('Imported project reference has no database ID.', 500);
+        }
         $row->name = $name;
         $row->created = true;
 
