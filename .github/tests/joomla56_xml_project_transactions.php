@@ -197,5 +197,24 @@ namespace {
     verifyTransaction($driver->events === ['inspect', 'start', 'references', 'templates', 'structure', 'rollback'], 'Rollback failure caused unexpected operations');
     Log::$fail = false;
 
+    // A failed commit followed by a failed rollback must never retry the import.
+    Log::$events = [];
+    $driver = new Driver();
+    $driver->failures['commit'] = new \RuntimeException('Commit outcome unknown');
+    $driver->failures['rollback'] = new \RuntimeException('Connection unavailable');
+    $exception = captureFailure($driver);
+    verifyTransaction($exception->getCode() === 500 && $exception->getPrevious() === $driver->failures['commit'], 'Commit failure lost after rollback failure');
+    verifyTransaction($driver->events === ['inspect', 'start', ...$stages, 'commit', 'rollback'], 'Failed commit retried import');
+    verifyTransaction(count(Log::$events) === 1 && !str_contains(Log::$events[0][0], 'Connection unavailable'), 'Rollback diagnostic exposed driver details');
+
+    // Metadata failures must not trigger transaction operations in legacy mode.
+    Log::$events = [];
+    $driver = new Driver();
+    $driver->failures['inspect'] = new \RuntimeException('Metadata denied');
+    $driver->failures['references'] = new \RuntimeException('Reference write failed');
+    verifyTransaction(captureFailure($driver) === $driver->failures['references'], 'Metadata failure masked write failure');
+    verifyTransaction($driver->events === ['inspect', 'references'], 'Unverified transaction or import retry occurred');
+    verifyTransaction(count(Log::$events) === 1, 'Missing metadata fallback warning');
+
     echo "XML project transaction regression: OK\n";
 }
