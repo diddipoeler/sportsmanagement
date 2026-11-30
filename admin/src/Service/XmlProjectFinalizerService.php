@@ -48,8 +48,8 @@ final class XmlProjectFinalizerService
         $projectTeamIds = [];
 
         foreach ($projectTeams as $projectTeam) {
-            $projectTeamId = (int) ($projectTeam->id ?? 0);
-            $seasonTeamId = (int) ($projectTeam->team_id ?? 0);
+            $projectTeamId = XmlImportIdentifier::positiveId($projectTeam->id ?? null);
+            $seasonTeamId = XmlImportIdentifier::positiveId($projectTeam->team_id ?? null);
 
             if ($projectTeamId <= 0 || $seasonTeamId <= 0) {
                 continue;
@@ -109,7 +109,9 @@ final class XmlProjectFinalizerService
             ->bind(':projectId', $projectId, ParameterType::INTEGER);
         $this->database->setQuery($query);
 
-        return array_values(array_map('intval', $this->database->loadColumn() ?: []));
+        return array_values(array_unique(array_filter(
+            array_map([XmlImportIdentifier::class, 'positiveId'], $this->database->loadColumn() ?: [])
+        )));
     }
 
     /**
@@ -154,10 +156,11 @@ final class XmlProjectFinalizerService
         $message = '';
 
         foreach ($this->database->loadObjectList() ?: [] as $referee) {
-            $personId = (int) ($referee->person_id ?? 0);
+            $personId = XmlImportIdentifier::positiveId($referee->person_id ?? null);
+            $refereeId = XmlImportIdentifier::positiveId($referee->id ?? null);
 
-            if ($personId <= 0) {
-                continue;
+            if ($personId <= 0 || $refereeId <= 0) {
+                throw new RuntimeException('Invalid imported referee reference during finalization.', 500);
             }
 
             $seasonPersonId = $this->resolveSeasonPerson(
@@ -169,7 +172,7 @@ final class XmlProjectFinalizerService
             );
 
             $row = (object) [
-                'id' => (int) $referee->id,
+                'id' => $refereeId,
                 'person_id' => $seasonPersonId,
             ];
 
@@ -200,7 +203,7 @@ final class XmlProjectFinalizerService
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
 
-        return (int) ($this->database->loadResult() ?? 0);
+        return XmlImportIdentifier::positiveId($this->database->loadResult());
     }
 
     /**
@@ -238,13 +241,13 @@ final class XmlProjectFinalizerService
         $message = '';
 
         foreach ($this->database->loadObjectList() ?: [] as $member) {
-            $stagingId = (int) ($member->id ?? 0);
-            $personId = (int) ($member->person_id ?? 0);
-            $positionId = max(0, (int) ($member->position_id ?? 0));
-            $projectPositionId = max(0, (int) ($member->project_position_id ?? 0));
+            $stagingId = XmlImportIdentifier::positiveId($member->id ?? null);
+            $personId = XmlImportIdentifier::positiveId($member->person_id ?? null);
+            $positionId = XmlImportIdentifier::positiveId($member->position_id ?? null);
+            $projectPositionId = XmlImportIdentifier::positiveId($member->project_position_id ?? null);
 
             if ($stagingId <= 0 || $personId <= 0) {
-                continue;
+                throw new RuntimeException('Invalid staged member reference during finalization.', 500);
             }
 
             $this->resolveSeasonPerson(
@@ -339,7 +342,7 @@ final class XmlProjectFinalizerService
             ->bind(':personId', $personId, ParameterType::INTEGER)
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
-        $existing = (int) ($this->database->loadResult() ?? 0);
+        $existing = XmlImportIdentifier::positiveId($this->database->loadResult());
 
         if ($existing > 0) {
             return $existing;
@@ -360,7 +363,13 @@ final class XmlProjectFinalizerService
             throw new RuntimeException('Unable to store imported seasonal person assignment.', 500);
         }
 
-        return (int) $this->database->insertid();
+        $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
+
+        if ($databaseId <= 0) {
+            throw new RuntimeException('Imported seasonal assignment has no database ID.', 500);
+        }
+
+        return $databaseId;
     }
 
     /**
@@ -395,7 +404,7 @@ final class XmlProjectFinalizerService
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER)
             ->bind(':teamId', $teamId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
-        $existing = (int) ($this->database->loadResult() ?? 0);
+        $existing = XmlImportIdentifier::positiveId($this->database->loadResult());
 
         if ($existing > 0) {
             return $existing;
@@ -422,7 +431,13 @@ final class XmlProjectFinalizerService
             throw new RuntimeException('Unable to store imported seasonal team/person assignment.', 500);
         }
 
-        return (int) $this->database->insertid();
+        $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
+
+        if ($databaseId <= 0) {
+            throw new RuntimeException('Imported seasonal assignment has no database ID.', 500);
+        }
+
+        return $databaseId;
     }
 
     /**
