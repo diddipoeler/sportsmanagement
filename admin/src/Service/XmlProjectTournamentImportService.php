@@ -19,11 +19,16 @@ use RuntimeException;
  */
 final class XmlProjectTournamentImportService
 {
+    /**
+     * Initialise the tournament import service with Joomla's target database connection.
+     */
     public function __construct(private readonly DatabaseInterface $database)
     {
     }
 
     /**
+     * Import tournament trees, nodes and match links in dependency order, returning source-to-local identifier maps and reports.
+     *
      * @param array<string, mixed> $parsedData
      * @param array<int, int> $divisionMap
      * @param array<int, int> $projectTeamMap
@@ -76,6 +81,8 @@ final class XmlProjectTournamentImportService
     }
 
     /**
+     * Create tournament trees for the target project and remap optional division references.
+     *
      * @param array<string, mixed> $parsedData
      * @param array<int, int> $divisionMap
      * @return array{map:array<int,int>,message:string}
@@ -90,12 +97,12 @@ final class XmlProjectTournamentImportService
                 continue;
             }
 
-            $oldId = max(0, (int) ($source->id ?? 0));
-            $oldDivisionId = max(0, (int) ($source->division_id ?? 0));
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldDivisionId = XmlImportIdentifier::positiveId($source->division_id ?? null);
             $name = trim((string) ($source->name ?? ''));
             $row = (object) [
                 'project_id' => $projectId,
-                'division_id' => $oldDivisionId > 0 ? (int) ($divisionMap[$oldDivisionId] ?? 0) : 0,
+                'division_id' => $oldDivisionId > 0 ? XmlImportIdentifier::positiveId($divisionMap[$oldDivisionId] ?? null) : 0,
                 'tree_i' => (int) ($source->tree_i ?? 0),
                 'name' => $name !== '' ? $name : (string) $oldId,
                 'global_bestof' => (int) ($source->global_bestof ?? 0),
@@ -121,6 +128,8 @@ final class XmlProjectTournamentImportService
     }
 
     /**
+     * Create tournament nodes using resolved tree identifiers and optional project-team mappings.
+     *
      * @param array<string, mixed> $parsedData
      * @param array<int, int> $treeMap
      * @param array<int, int> $projectTeamMap
@@ -136,16 +145,16 @@ final class XmlProjectTournamentImportService
                 continue;
             }
 
-            $oldId = max(0, (int) ($source->id ?? 0));
-            $oldTreeId = max(0, (int) ($source->treeto_id ?? 0));
-            $treeId = (int) ($treeMap[$oldTreeId] ?? 0);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldTreeId = XmlImportIdentifier::positiveId($source->treeto_id ?? null);
+            $treeId = XmlImportIdentifier::positiveId($treeMap[$oldTreeId] ?? null);
 
             if ($oldTreeId <= 0 || $treeId <= 0) {
                 $message .= $this->skippedMessage('treetonode', $oldId);
                 continue;
             }
 
-            $oldTeamId = max(0, (int) ($source->team_id ?? 0));
+            $oldTeamId = XmlImportIdentifier::positiveId($source->team_id ?? null);
             $row = (object) [
                 'treeto_id' => $treeId,
                 'node' => (int) ($source->node ?? 0),
@@ -153,7 +162,7 @@ final class XmlProjectTournamentImportService
                 'bestof' => (int) ($source->bestof ?? 1),
                 'title' => (string) ($source->title ?? ''),
                 'content' => (string) ($source->content ?? ''),
-                'team_id' => $oldTeamId > 0 ? (int) ($projectTeamMap[$oldTeamId] ?? 0) : 0,
+                'team_id' => $oldTeamId > 0 ? XmlImportIdentifier::positiveId($projectTeamMap[$oldTeamId] ?? null) : 0,
                 'published' => (int) ($source->published ?? 1),
                 'is_leaf' => (int) ($source->is_leaf ?? 0),
                 'is_lock' => (int) ($source->is_lock ?? 0),
@@ -175,6 +184,8 @@ final class XmlProjectTournamentImportService
     }
 
     /**
+     * Create tournament match links only when both the node and match references resolve.
+     *
      * @param array<string, mixed> $parsedData
      * @param array<int, int> $nodeMap
      * @param array<int, int> $matchMap
@@ -190,11 +201,11 @@ final class XmlProjectTournamentImportService
                 continue;
             }
 
-            $oldId = max(0, (int) ($source->id ?? 0));
-            $oldNodeId = max(0, (int) ($source->node_id ?? 0));
-            $oldMatchId = max(0, (int) ($source->match_id ?? 0));
-            $nodeId = (int) ($nodeMap[$oldNodeId] ?? 0);
-            $matchId = (int) ($matchMap[$oldMatchId] ?? 0);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldNodeId = XmlImportIdentifier::positiveId($source->node_id ?? null);
+            $oldMatchId = XmlImportIdentifier::positiveId($source->match_id ?? null);
+            $nodeId = XmlImportIdentifier::positiveId($nodeMap[$oldNodeId] ?? null);
+            $matchId = XmlImportIdentifier::positiveId($matchMap[$oldMatchId] ?? null);
 
             if ($oldNodeId <= 0 || $nodeId <= 0 || $oldMatchId <= 0 || $matchId <= 0) {
                 $message .= $this->skippedMessage('treetomatch', $oldId);
@@ -217,15 +228,27 @@ final class XmlProjectTournamentImportService
         return ['map' => $map, 'message' => $message];
     }
 
+    /**
+     * Insert a tournament record into its trusted target table and require a positive generated identifier. Abort on failed insertion or invalid identifier so the project transaction can roll back.
+     */
     private function insert(string $table, object $row, string $label, int $oldId): int
     {
         if (!$this->database->insertObject($table, $row)) {
             throw new RuntimeException('Unable to store imported ' . $label . ' ID ' . $oldId . '.', 500);
         }
 
-        return (int) $this->database->insertid();
+        $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
+
+        if ($databaseId <= 0) {
+            throw new RuntimeException('Imported ' . $label . ' has no database ID.', 500);
+        }
+
+        return $databaseId;
     }
 
+    /**
+     * Build an escaped HTML success report showing the source and local tournament identifiers.
+     */
     private function createdMessage(string $label, int $oldId, int $databaseId): string
     {
         return '<span style="color:green">Created new ' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
@@ -234,6 +257,9 @@ final class XmlProjectTournamentImportService
             . '</strong><br />';
     }
 
+    /**
+     * Build an escaped HTML warning for an unresolved required tournament relation.
+     */
     private function skippedMessage(string $label, int $oldId): string
     {
         return '<span style="color:red">Skipping ' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
