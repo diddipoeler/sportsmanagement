@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_associations` (
   KEY `country` (`country`),
   KEY `parent_id` (`parent_id`),
   UNIQUE KEY `name` (`name`,`country`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8 ;
 
 -- -----------------------------------------------------
 -- Tabellenstruktur f�r Tabelle `#__sportsmanagement_federations`
@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_federations` (
   
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8 ;
 
 -- -----------------------------------------------------
 -- Table `#__sportsmanagement_club`
@@ -144,7 +144,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_club` (
   KEY `unique_id` (`unique_id`),
   KEY `new_club_id` (`new_club_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 --
@@ -164,7 +164,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_club_names` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `namecountry` (`name`,`country`),
   KEY `country` (`country`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 --
 -- Tabellenstruktur f�r Tabelle `#__sportsmanagement_countries`
@@ -196,7 +196,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_countries` (
   
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`,`alpha3`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ;
 
 --
 -- Tabellenstruktur f�r Tabelle `#__sportsmanagement_dfbkey`
@@ -213,7 +213,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_dfbkey` (
   `country` varchar(3) DEFAULT NULL,
   `published` TINYINT(1) NOT NULL DEFAULT '1' ,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 -- -----------------------------------------------------
 -- Table `#__sportsmanagement_division`
@@ -241,7 +241,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_division` (
  KEY `project_id` (`project_id`),
  KEY `parent_id` (`parent_id`)
  )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 --
@@ -257,7 +257,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_error_log` (
   `function` text,
   `line` text,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 -- -----------------------------------------------------
 -- Table `#__sportsmanagement_eventtype`
@@ -286,7 +286,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_eventtype` (
   KEY `sports_type_id` (`sports_type_id`),
   UNIQUE KEY `name` (`name`,`parent`,`sports_type_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -331,7 +331,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_league` (
   KEY `country` (`country`),
   KEY `sports_type_id` (`sports_type_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -416,7 +416,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_match` (
   KEY `old_match_id` (`old_match_id`),
   KEY `match_timestamp` (`match_timestamp`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 --
@@ -435,7 +435,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_match_commentary` (
   `published` TINYINT(1) NOT NULL DEFAULT '1' ,
   PRIMARY KEY (`id`),
   KEY `match_id` (`match_id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8 ;
 
 -- -----------------------------------------------------
 -- Table `#__sportsmanagement_match_event`
@@ -465,7 +465,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_match_event` (
   KEY `teamplayer_id2` (`teamplayer_id2`),
   KEY `event_type_id` (`event_type_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -496,7 +496,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_match_player` (
   KEY `in_for` (`in_for`),
   KEY `project_position_id` (`project_position_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 -- -----------------------------------------------------
@@ -521,7 +521,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_match_statistic` (
   KEY `teamplayer_id` (`teamplayer_id`),
   KEY `statistic_id` (`statistic_id`)
   )
-ENGINE=MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET=utf8
 AUTO_INCREMENT=1 ;
 
@@ -546,7 +546,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_match_staff_statistic` (
   KEY `team_staff_id` (`team_staff_id`),
   KEY `statistic_id` (`statistic_id`)
   )
-ENGINE=MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET=utf8
 AUTO_INCREMENT=1 ;
 
@@ -569,7 +569,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_match_referee` (
   KEY `project_referee_id` (`project_referee_id`),
   KEY `project_position_id` (`project_position_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -592,7 +592,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_match_staff` (
   KEY `team_staff_id` (`team_staff_id`),
   KEY `project_position_id` (`project_position_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -693,7 +693,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_person` (
   KEY `country` (`country`),
   KEY `position_id` (`position_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -739,7 +739,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_playground` (
   KEY `club_id` (`club_id`),
   KEY `country` (`country`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -767,7 +767,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_position` (
   KEY `sports_type_id` (`sports_type_id`),
   UNIQUE KEY `name` (`name`,`parent_id`,`persontype`,`sports_type_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -789,7 +789,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_position_eventtype` (
   KEY `eventtype_id` (`eventtype_id`),
   UNIQUE INDEX `pos_et` (`position_id` ASC, `eventtype_id` ASC)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 -- -----------------------------------------------------
@@ -810,7 +810,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_position_statistic` (
   KEY `statistic_id` (`statistic_id`),
   UNIQUE KEY `pos_et` (`position_id`,`statistic_id`)
   )
-ENGINE=MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET=utf8
 AUTO_INCREMENT=1 ;
 
@@ -908,7 +908,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_project` (
   KEY `modified_timestamp` (`modified_timestamp`),
   UNIQUE INDEX `name, league, season` (`name` ASC, `league_id` ASC, `season_id` ASC)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -931,7 +931,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_project_position` (
   KEY `position_id` (`position_id`),
   UNIQUE INDEX `pos_proj` (`position_id` ASC, `project_id` ASC)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -961,7 +961,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_project_referee` (
   KEY `person_id` (`person_id`),
   KEY `project_position_id` (`project_position_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1025,7 +1025,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_project_team` (
   KEY `standard_playground` (`standard_playground`),
   UNIQUE INDEX `combi` (`project_id` ASC, `team_id` ASC)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1088,7 +1088,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_project_team_division` (
   KEY `standard_playground` (`standard_playground`),
   UNIQUE INDEX `combi` (`project_id` ASC, `team_id` ASC, `division_id` ASC)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 --
@@ -1116,7 +1116,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_rosterposition` (
   UNIQUE KEY `name` (`name`,`short_name`),
   KEY `country` (`country`)
 ) 
-ENGINE=MyISAM  
+ENGINE=InnoDB  
 DEFAULT CHARSET = utf8;
 
 -- -----------------------------------------------------
@@ -1148,7 +1148,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_round` (
   PRIMARY KEY (`id`) ,
   KEY `project_id` (`project_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1171,7 +1171,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_season` (
   `picture` VARCHAR(250) NULL DEFAULT NULL,
   PRIMARY KEY (`id`) ,
   UNIQUE INDEX `name` (`name` ASC) )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1202,7 +1202,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_season_team_id` (
   KEY `team_id` (`team_id`),
   KEY `season_id` (`season_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 -- -----------------------------------------------------
@@ -1230,7 +1230,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_season_person_id` (
   KEY `season_id` (`season_id`),
   KEY `person_id` (`person_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1281,7 +1281,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_season_team_person_id` (
   KEY `season_id` (`season_id`),
   KEY `person_id` (`person_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1307,7 +1307,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_sports_type` (
   `eventtime` TINYINT(1) NOT NULL DEFAULT '1' ,
   PRIMARY KEY (`id`) ,
   UNIQUE INDEX `name` (`name` ASC) )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 -- -----------------------------------------------------
@@ -1334,7 +1334,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_statistic` (
   PRIMARY KEY (`id`) ,
   KEY `sports_type_id` (`sports_type_id`)
 )
-ENGINE=MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET=utf8;
 
 
@@ -1379,7 +1379,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_team` (
   KEY `club_id` (`club_id`),
   KEY `sports_type_id` (`sports_type_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1431,7 +1431,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_team_player` (
   KEY `person_id` (`person_id`),
   KEY `project_position_id` (`project_position_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1479,7 +1479,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_team_staff` (
   KEY `person_id` (`person_id`),
   KEY `project_position_id` (`project_position_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1506,7 +1506,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_team_trainingdata` (
   KEY `project_id` (`project_id`),
   KEY `team_id` (`team_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1528,7 +1528,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_template_config` (
   PRIMARY KEY (`id`),
   KEY `project_id` (`project_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 -- -----------------------------------------------------
@@ -1555,7 +1555,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_treeto` (
   `modified` DATETIME NULL ,
   `modified_by` INT NULL ,  PRIMARY KEY  (`id`)
   )
-ENGINE=MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET=utf8;
 
 -- -----------------------------------------------------
@@ -1573,7 +1573,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_treeto_match` (
   PRIMARY KEY  (`id`),
   UNIQUE KEY `combi` (`node_id`,`match_id`)
   )
-ENGINE=MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET=utf8;
 
 -- -----------------------------------------------------
@@ -1601,7 +1601,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_treeto_node` (
   `roundcode` INT(11) NOT NULL DEFAULT '0' ,
   PRIMARY KEY  (`id`)
   )
-ENGINE=MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET=utf8;
 
 -- -----------------------------------------------------
@@ -1626,7 +1626,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_user_extra_fields` (
   `field_type` VARCHAR(15) NOT NULL DEFAULT '' ,
   PRIMARY KEY (`id`) 
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 -- -----------------------------------------------------
@@ -1647,7 +1647,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_user_extra_fields_values` (
   KEY `jl_id` (`jl_id`),
   UNIQUE KEY `fields` (`field_id`,`jl_id`) 
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8; 
 
 -- -----------------------------------------------------
@@ -1665,7 +1665,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_version` (
   `version` VARCHAR(255) NOT NULL DEFAULT '' ,
   PRIMARY KEY (`id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 --
@@ -1678,7 +1678,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_version_history` (
   `text` text,
   `version` VARCHAR(255) NOT NULL DEFAULT '' ,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- -----------------------------------------------------
 -- Tabellenstruktur f�r Tabelle `#__sportsmanagement_agegroup`
@@ -1709,7 +1709,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_agegroup` (
   KEY `sportstype_id` (`sportstype_id`),
   INDEX `fk_sportstype` (`sportstype_id` ASC)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 -- --------------------------------------------------------
@@ -1796,7 +1796,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_match_single` (
   KEY `playground_id` (`playground_id`),
   KEY `new_match_id` (`new_match_id`),
   KEY `old_match_id` (`old_match_id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 
 -- -----------------------------------------------------
@@ -1816,7 +1816,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_prediction_admin` (
   KEY `user_id` (`user_id`),
   UNIQUE INDEX `pred_user` (`prediction_id` ASC, `user_id` ASC)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1842,7 +1842,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_prediction_game` (
   PRIMARY KEY (`id`) ,
   KEY `sub_template_id` (`sub_template_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 -- -----------------------------------------------------
@@ -1863,7 +1863,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_prediction_groups` (
   `published` TINYINT(1) NOT NULL DEFAULT '1' ,
   PRIMARY KEY (`id`) ,
   UNIQUE INDEX `name` (`name` ASC) )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 -- -----------------------------------------------------
@@ -1897,7 +1897,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_prediction_member` (
   KEY `prediction_id` (`prediction_id`),
   KEY `user_id` (`user_id`),
   UNIQUE INDEX `member` (`prediction_id` ASC, `user_id` ASC) )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1950,7 +1950,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_prediction_project` (
   KEY `project_id` (`project_id`),
   UNIQUE INDEX `pred_proj` (`prediction_id` ASC, `project_id` ASC)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -1987,7 +1987,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_prediction_result` (
   KEY `match_id` (`match_id`),
   UNIQUE INDEX `result` (`prediction_id` ASC, `user_id` ASC, `project_id` ASC, `match_id` ASC)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 -- -----------------------------------------------------
@@ -2015,7 +2015,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_prediction_tippround` (
   KEY `round_id` (`round_id`),
   UNIQUE INDEX `tippround` (`prediction_id` ASC, `project_id` ASC, `round_id` ASC)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -2049,7 +2049,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_prediction_result_round` (
   KEY `round_id` (`round_id`),
   UNIQUE INDEX `result` (`prediction_id` ASC, `user_id` ASC, `project_id` ASC, `round_id` ASC)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 -- -----------------------------------------------------
@@ -2069,7 +2069,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_prediction_template` (
   PRIMARY KEY (`id`),
   KEY `prediction_id` (`prediction_id`)
   )
-ENGINE = MyISAM
+ENGINE=InnoDB
 DEFAULT CHARSET = utf8;
 
 
@@ -2093,7 +2093,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_position_ringen` (
   `modified_by` INT NULL ,
   PRIMARY KEY  (`id`),
   UNIQUE KEY `name` (`name`,`country`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8  ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8  ;
 
 
 --
@@ -2119,7 +2119,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_rquote` (
   `checked_out_time` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
   `picture_blob` MEDIUMBLOB NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 --
 -- Tabellenstruktur f�r Tabelle `#__sportsmanagement_pictures`
@@ -2139,7 +2139,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_pictures` (
   `published` tinyint(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 --
 -- Tabellenstruktur f�r Tabelle `#__sportsmanagement_jl_tables`
@@ -2157,7 +2157,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_jl_tables` (
   `modified_by` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 --
 -- Tabellenstruktur f�r google kalender api Tabellen
@@ -2186,7 +2186,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_gcalendar` (
   `alias` varchar(255) NOT NULL DEFAULT '',
   
   PRIMARY KEY  (`id`)
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 CREATE TABLE IF NOT EXISTS `#__sportsmanagement_gcalendarap` (
   `id` int(11) NOT NULL auto_increment,
@@ -2196,7 +2196,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_gcalendarap` (
   `use_credentials` int NOT NULL DEFAULT 1,
   `event_output` text NOT NULL,
   PRIMARY KEY  (`id`)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 CREATE TABLE IF NOT EXISTS `#__sportsmanagement_gcalendarap_comment` (
   `id` int(11) NOT NULL auto_increment,
@@ -2210,7 +2210,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_gcalendarap_comment` (
   `added` datetime NOT NULL,
   `published` tinyint(1) NOT NULL,
   PRIMARY KEY  (`id`)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 CREATE TABLE IF NOT EXISTS `#__sportsmanagement_confidential` (
 `id` INT( 11 ) NOT NULL AUTO_INCREMENT ,
@@ -2230,7 +2230,7 @@ PRIMARY KEY (  `id` ),
 KEY `project_id` (`project`),
   UNIQUE KEY `schluessel` (`name`(150),`link`(150),`country`),
   UNIQUE KEY `schluessel2` (`name`(150),`nummer`(50)) 
-) ENGINE = MYISAM DEFAULT CHARSET = utf8;
+) ENGINE=InnoDB DEFAULT CHARSET = utf8;
 
 
 --
@@ -2259,7 +2259,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_countries_gazetteer` (
   `published` TINYINT(1) NOT NULL DEFAULT '1' ,
   `modified_by` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 --
 -- Tabellenstruktur f�r Tabelle `#__sportsmanagement_countries_plz`
@@ -2282,7 +2282,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_countries_plz` (
   `modified_by` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `schluessel1` (`country_code`,`postal_code`,`place_name`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 --
 -- Tabellenstruktur für Tabelle `#__sportsmanagement_person_project_position`
@@ -2303,7 +2303,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_person_project_position` (
   `published` TINYINT(1) NOT NULL DEFAULT '1' ,
   
   UNIQUE KEY `combi` (`person_id`,`project_id`,`project_position_id`,`persontype`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 CREATE TABLE IF NOT EXISTS `#__sportsmanagement_log_entries` (
   `priority` int(11) DEFAULT NULL,
@@ -2311,7 +2311,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_log_entries` (
   `date` datetime DEFAULT NULL,
   `category` varchar(255) DEFAULT NULL,
   KEY `idx_category_date_priority` (`category`,`date`,`priority`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 
 
@@ -2340,7 +2340,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_playground_details` (
   `picture_blob` MEDIUMBLOB NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `history` (`playground_id`,`date_von`,`date_bis`,`name_visitors`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 
 
@@ -2360,7 +2360,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_club_logos` (
   `published` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
   UNIQUE KEY `clubseason` (`club_id`,`season_id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 
 --
@@ -2379,7 +2379,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_league_logos` (
   `published` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
   UNIQUE KEY `clubseason` (`league_id`,`season_id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 --
 -- Tabellenstruktur für Tabelle `#__sportsmanagement_playground_logos`
@@ -2397,7 +2397,7 @@ CREATE TABLE IF NOT EXISTS `#__sportsmanagement_playground_logos` (
   `published` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
   UNIQUE KEY `clubseason` (`playground_id`,`season_id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 
 
