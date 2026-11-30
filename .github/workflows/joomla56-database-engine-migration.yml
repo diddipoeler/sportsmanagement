@@ -7,6 +7,13 @@ on:
       - 'admin/sql/migrate-innodb.mysql.sql'
       - 'admin/src/Service/DatabaseEngineMigrationService.php'
       - '.github/tests/joomla56_database_engine_migration.php'
+      - '.github/tests/joomla56_admin_engine_inspection.php'
+      - 'admin/src/Controller/DatabasetoolController.php'
+      - 'admin/src/Helper/LegacyModelDatabaseHelper.php'
+      - 'admin/src/Helper/SportsManagementDatabaseResolver.php'
+      - 'admin/tmpl/databasetools/default_data.php'
+      - 'admin/language/de-DE/de-DE.com_sportsmanagement.ini'
+      - 'admin/language/en-GB/en-GB.com_sportsmanagement.ini'
       - '.github/workflows/joomla56-database-engine-migration.yml'
   pull_request:
     paths:
@@ -14,6 +21,13 @@ on:
       - 'admin/sql/migrate-innodb.mysql.sql'
       - 'admin/src/Service/DatabaseEngineMigrationService.php'
       - '.github/tests/joomla56_database_engine_migration.php'
+      - '.github/tests/joomla56_admin_engine_inspection.php'
+      - 'admin/src/Controller/DatabasetoolController.php'
+      - 'admin/src/Helper/LegacyModelDatabaseHelper.php'
+      - 'admin/src/Helper/SportsManagementDatabaseResolver.php'
+      - 'admin/tmpl/databasetools/default_data.php'
+      - 'admin/language/de-DE/de-DE.com_sportsmanagement.ini'
+      - 'admin/language/en-GB/en-GB.com_sportsmanagement.ini'
       - '.github/workflows/joomla56-database-engine-migration.yml'
   workflow_dispatch:
 permissions:
@@ -35,9 +49,14 @@ jobs:
         run: |
           php -l admin/src/Service/DatabaseEngineMigrationService.php
           php -l .github/tests/joomla56_database_engine_migration.php
+          php -l .github/tests/joomla56_admin_engine_inspection.php
+          php -l admin/src/Controller/DatabasetoolController.php
+          php -l admin/tmpl/databasetools/default_data.php
       - name: Engine migration regression
         run: php -d error_reporting=-1 .github/tests/joomla56_database_engine_migration.php
+      - name: Administrator inspection regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_admin_engine_inspection.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/src/Service/DatabaseEngineMigrationService.php .github/tests/joomla56_database_engine_migration.php
-          php .github/scripts/check-php-function-docs.php admin/src/Service/DatabaseEngineMigrationService.php .github/tests/joomla56_database_engine_migration.php
+          php .github/scripts/check-php-headers.php admin/src/Service/DatabaseEngineMigrationService.php .github/tests/joomla56_database_engine_migration.php .github/tests/joomla56_admin_engine_inspection.php admin/src/Controller/DatabasetoolController.php admin/tmpl/databasetools/default_data.php
+          php .github/scripts/check-php-function-docs.php admin/src/Service/DatabaseEngineMigrationService.php .github/tests/joomla56_database_engine_migration.php .github/tests/joomla56_admin_engine_inspection.php admin/src/Controller/DatabasetoolController.php admin/tmpl/databasetools/default_data.php
