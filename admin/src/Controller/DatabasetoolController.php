@@ -77,6 +77,48 @@ final class DatabasetoolController extends BaseController
     }
 
     /**
+     * Convert local JSM MyISAM tables after explicit maintenance confirmation.
+     * Accept only POST requests with a valid token, component administration
+     * rights and the exact confirmation phrase. Require Joomla offline mode
+     * and reject external database selection rather than risk a fallback.
+     * DDL may commit partially; report failures without exposing driver details.
+     * @return void
+     */
+    public function migrateengines(): void
+    {
+        $this->authoriseAction();
+        $url = 'index.php?option=com_sportsmanagement&view=databasetools';
+        $input = $this->app->getInput();
+
+        if ($input->getMethod() !== 'POST'
+            || $input->post->get('jsm_engine_confirmation', '', 'raw') !== 'INNODB'
+            || !(bool) $this->app->get('offline', false)) {
+            $this->setRedirect($url, Text::_('COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_MIGRATE_CONFIRM'), 'warning');
+            return;
+        }
+
+        try {
+            $selector = LegacyModelDatabaseHelper::selector();
+            $configured = ComponentHelper::getParams('com_sportsmanagement')->get('cfg_which_database', 0);
+
+            if ($selector !== 0 || !in_array($configured, [0, '0', false, 'false'], true)) {
+                $this->setRedirect($url, Text::_('COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_MIGRATE_LOCAL_ONLY'), 'warning');
+                return;
+            }
+
+            // This action is explicitly local; never invoke a fallback resolver.
+            $database = Factory::getContainer()->get(DatabaseInterface::class);
+            $converted = (new DatabaseEngineMigrationService($database))->migrate();
+            $this->setRedirect(
+                $url,
+                Text::sprintf('COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_MIGRATE_RESULT', count($converted))
+            );
+        } catch (\Throwable) {
+            $this->setRedirect($url, Text::_('COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_MIGRATE_FAILED'), 'error');
+        }
+    }
+
+    /**
      * Run the administrator's REPAIR action on supported database tables.
      * Requires Joomla CSRF and component administrator rights, delegates
      * the maintenance to the existing database-tool model and redirects
