@@ -48,6 +48,10 @@ final class XmlClubImportService
     public function import(array $post, array $parsedData): array
     {
         $message = '';
+        $admin = $post['admin'] ?? null;
+        if (XmlImportIdentifier::positiveId($admin) <= 0 && !XmlImportIdentifier::isAbsentId($admin)) {
+            return ['Importing club data:' => $message];
+        }
 
         foreach (array_values((array) ($parsedData['club'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -55,11 +59,9 @@ final class XmlClubImportService
             }
 
             $rawDatabaseId = $post['dbClubID_' . $key] ?? 0;
-            $databaseId = is_int($rawDatabaseId) || is_string($rawDatabaseId)
-                ? filter_var($rawDatabaseId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]])
-                : false;
+            $databaseId = XmlImportIdentifier::positiveId($rawDatabaseId);
 
-            if ($databaseId === false) {
+            if ($databaseId <= 0 && !XmlImportIdentifier::isAbsentId($rawDatabaseId)) {
                 continue;
             }
 
@@ -118,7 +120,7 @@ final class XmlClubImportService
             // Foreign playground IDs are not valid for a standalone club
             // import. Project imports keep their explicit ID-conversion path.
             $row->standard_playground = 0;
-            $row->admin = (int) ($post['admin'] ?? 62);
+            $row->admin = XmlImportIdentifier::positiveId($post['admin'] ?? 62);
 
             $geo = $this->geocoder->geocode($row);
 
