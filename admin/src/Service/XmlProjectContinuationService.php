@@ -177,10 +177,12 @@ final class XmlProjectContinuationService
 
         if ($source !== '') {
             foreach (explode(',', $source) as $oldId) {
-                $oldId = max(0, (int) trim($oldId));
+                $oldId = XmlImportIdentifier::positiveId(trim($oldId));
 
-                if ($oldId > 0 && isset($teamMap[$oldId]) && $teamMap[$oldId] > 0) {
-                    $newIds[] = (int) $teamMap[$oldId];
+                $newId = XmlImportIdentifier::positiveId($teamMap[$oldId] ?? null);
+
+                if ($oldId > 0 && $newId > 0) {
+                    $newIds[] = $newId;
                 }
             }
         }
@@ -262,8 +264,8 @@ final class XmlProjectContinuationService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
-            $databaseId = max(0, (int) ($post[$prefix . $key] ?? 0));
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $databaseId = XmlImportIdentifier::positiveId($post[$prefix . $key] ?? null);
 
             if ($oldId > 0 && $databaseId > 0) {
                 $map[$oldId] = $databaseId;
