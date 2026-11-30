@@ -373,20 +373,17 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 				$this->query->clear();
 				$output .= $this->_addToXml($this->_getTeamTrainingData());
 
-				/*
 				// get the match player data
+				$this->query->clear();
 				$output .= $this->_addToXml($this->_getMatchPlayerData());
-				*/
 
-				/*
 				// get the match staff data
+				$this->query->clear();
 				$output .= $this->_addToXml($this->_getMatchStaffData());
-				*/
 
-				/*
 				// get the match referee data
+				$this->query->clear();
 				$output .= $this->_addToXml($this->_getMatchRefereeData());
-				*/
 
 				// Get the positions data
 				$this->query->clear();
