@@ -34,10 +34,12 @@ namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectTournamentImportService;
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectTemplateImportService;
 
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlPositionEventTypeImportService;
+
     define('_JEXEC', 1);
     define('JPATH_COMPONENT_SITE', __DIR__ . '/nonexistent-template-fixture');
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
-    foreach (['XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService', 'XmlProjectTournamentImportService', 'XmlProjectTemplateImportService'] as $service) {
+    foreach (['XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService', 'XmlProjectTournamentImportService', 'XmlProjectTemplateImportService', 'XmlPositionEventTypeImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
 
@@ -298,6 +300,36 @@ namespace {
     (new XmlProjectTemplateImportService($db))->import(['copyTemplate' => '000'], $templates, 10);
     verifyRelation(count($db->writes) === 1 && $db->updates[0][1]->master_template === 0 && !isset($db->writes[0][1]->note), 'Local template import or nested field filtering failed');
     verifyRelation(json_decode($db->writes[0][1]->params, true) === ['show' => 1], 'JSON template configuration changed');
+
+    $eventGraph = [
+        'position' => [(object) ['id' => '002']],
+        'event' => [(object) ['id' => '003']],
+        'positioneventtype' => [(object) ['position_id' => '002', 'eventtype_id' => '003']],
+    ];
+    $eventPost = ['dbPositionID_0' => '0202', 'dbEventID_0' => '0303'];
+    $db = new RelationDatabase();
+    (new XmlPositionEventTypeImportService($db))->import($eventPost, $eventGraph);
+    verifyRelation(count($db->writes) === 1 && $db->writes[0][0] === '#__sportsmanagement_position_eventtype', 'Expected position event insert');
+    verifyRelation($db->writes[0][1]->position_id === 202 && $db->writes[0][1]->eventtype_id === 303, 'Position event mapping failed');
+    verifyRelation($db->queries === [[':positionId' => 202, ':eventId' => 303]], 'Position event query bindings differ from insert');
+    $db = new RelationDatabase();
+    $db->results = [42];
+    (new XmlPositionEventTypeImportService($db))->import($eventPost, $eventGraph);
+    verifyRelation($db->writes === [] && count($db->queries) === 1, 'Existing position event link duplicated');
+    foreach (['2bad', [], true, -2, str_repeat('9', 40)] as $invalid) {
+        foreach (['dbPositionID_0', 'dbEventID_0'] as $field) {
+            $db = new RelationDatabase();
+            (new XmlPositionEventTypeImportService($db))->import(array_replace($eventPost, [$field => $invalid]), $eventGraph);
+            verifyRelation($db->queries === [] && $db->writes === [], 'Malformed prepared position event ID reached database');
+        }
+        foreach (['position_id', 'eventtype_id'] as $field) {
+            $db = new RelationDatabase();
+            $invalidGraph = $eventGraph;
+            $invalidGraph['positioneventtype'] = [ (object) array_replace(['position_id' => '002', 'eventtype_id' => '003'], [$field => $invalid]) ];
+            (new XmlPositionEventTypeImportService($db))->import($eventPost, $invalidGraph);
+            verifyRelation($db->queries === [] && $db->writes === [], 'Malformed source position event ID reached database');
+        }
+    }
 
     echo "XML project relation regression: OK\n";
 }
