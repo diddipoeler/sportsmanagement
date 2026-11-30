@@ -116,11 +116,11 @@ final class XmlProjectMemberImportService
                 continue;
             }
 
-            $oldId = self::positiveId($source->id ?? null);
-            $oldProjectTeamId = self::positiveId($source->projectteam_id ?? null);
-            $oldPersonId = self::positiveId($source->person_id ?? null);
-            $projectTeamId = self::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
-            $personId = self::positiveId($personMap[$oldPersonId] ?? null);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldProjectTeamId = XmlImportIdentifier::positiveId($source->projectteam_id ?? null);
+            $oldPersonId = XmlImportIdentifier::positiveId($source->person_id ?? null);
+            $projectTeamId = XmlImportIdentifier::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
+            $personId = XmlImportIdentifier::positiveId($personMap[$oldPersonId] ?? null);
 
             if ($projectTeamId <= 0 || $personId <= 0) {
                 $message .= $this->skippedMessage($label, $oldId);
@@ -130,9 +130,9 @@ final class XmlProjectMemberImportService
             $row = $this->filterSourceFields($source, $table);
             $row->projectteam_id = $projectTeamId;
             $row->person_id = $personId;
-            $oldProjectPositionId = self::positiveId($source->project_position_id ?? null);
+            $oldProjectPositionId = XmlImportIdentifier::positiveId($source->project_position_id ?? null);
             $row->project_position_id = $oldProjectPositionId > 0
-                ? self::positiveId($projectPositionMap[$oldProjectPositionId] ?? null)
+                ? XmlImportIdentifier::positiveId($projectPositionMap[$oldProjectPositionId] ?? null)
                 : 0;
             $row->published = 1;
 
@@ -140,7 +140,7 @@ final class XmlProjectMemberImportService
                 throw new RuntimeException('Unable to store imported ' . $label . '.', 500);
             }
 
-            $databaseId = self::positiveId($this->database->insertid());
+            $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
 
             if ($oldId > 0) {
                 if ($databaseId <= 0) {
@@ -156,37 +156,6 @@ final class XmlProjectMemberImportService
         return ['map' => $map, 'message' => $message];
     }
 
-    /**
-     * Parse a complete positive XML or resolved local record identifier.
-     *
-     * Accepts positive PHP integers and zero-padded decimal strings. Rejects
-     * negative, overflowing, nested, partially numeric and boolean values,
-     * avoiding wrong team/person associations from implicit PHP 8 casts.
-     *
-     * @param mixed $value Untrusted record ID.
-     * @return int Positive record ID, or zero if invalid.
-     */
-    private static function positiveId(mixed $value): int
-    {
-        if (is_int($value)) {
-            return $value > 0 ? $value : 0;
-        }
-
-        if (!is_string($value) || $value === '' || strlen($value) > 128
-            || preg_match('/^[0-9]+$/D', $value) !== 1) {
-            return 0;
-        }
-
-        $digits = ltrim($value, '0');
-
-        if ($digits === '') {
-            return 0;
-        }
-
-        $result = filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return $result === false ? 0 : $result;
-    }
 
     /**
      * Copy valid imported scalar fields present in the local table schema.
