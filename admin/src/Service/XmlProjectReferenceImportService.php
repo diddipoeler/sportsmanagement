@@ -177,11 +177,7 @@ final class XmlProjectReferenceImportService
             return $this->requireById('#__sportsmanagement_sports_type', $id, 'sports type');
         }
 
-        $name = substr(trim((string) ($post['sportstypeNew'] ?? '')), 0, 25);
-
-        if ($name === '') {
-            throw new RuntimeException('Missing sports type for project XML import.', 400);
-        }
+        $name = $this->normaliseReferenceName($post['sportstypeNew'] ?? null, 25, 'sports type');
 
         $existing = $this->findByName('#__sportsmanagement_sports_type', $name);
 
@@ -219,13 +215,9 @@ final class XmlProjectReferenceImportService
             return $this->requireById('#__sportsmanagement_league', $id, 'league');
         }
 
-        $name = substr(trim((string) ($post['leagueNew'] ?? '')), 0, 75);
+        $name = $this->normaliseReferenceName($post['leagueNew'] ?? null, 75, 'league');
 
-        if ($name === '') {
-            throw new RuntimeException('Missing league for project XML import.', 400);
-        }
-
-        $leagueName = substr($name, 0, 74);
+        $leagueName = mb_strcut($name, 0, 74, 'UTF-8');
         $existing = $this->findByName('#__sportsmanagement_league', $leagueName);
 
         if ($existing !== null) {
@@ -240,9 +232,9 @@ final class XmlProjectReferenceImportService
             : null;
         $row = (object) [
             'name' => $leagueName,
-            'alias' => substr($slug, 0, 74),
-            'short_name' => substr($slug, 0, 14),
-            'middle_name' => substr($slug, 0, 24),
+            'alias' => mb_strcut($slug, 0, 74, 'UTF-8'),
+            'short_name' => mb_strcut($slug, 0, 14, 'UTF-8'),
+            'middle_name' => mb_strcut($slug, 0, 24, 'UTF-8'),
             'country' => trim((string) ($source->country ?? '')),
             'sports_type_id' => $sportTypeId,
             'agegroup_id' => max(0, (int) ($post['agegroup_id'] ?? 0)),
@@ -275,11 +267,7 @@ final class XmlProjectReferenceImportService
             return $this->requireById('#__sportsmanagement_season', $id, 'season');
         }
 
-        $name = substr(trim((string) ($post['seasonNew'] ?? '')), 0, 75);
-
-        if ($name === '') {
-            throw new RuntimeException('Missing season for project XML import.', 400);
-        }
+        $name = $this->normaliseReferenceName($post['seasonNew'] ?? null, 75, 'season');
 
         $existing = $this->findByName('#__sportsmanagement_season', $name);
 
@@ -304,6 +292,31 @@ final class XmlProjectReferenceImportService
         $row->created = true;
 
         return $row;
+    }
+
+    /**
+     * Validate a new master-data name and preserve its historical byte limit.
+     * Reject non-scalar or malformed UTF-8 input before looking up or writing
+     * the reference, and never split a multibyte character at the boundary.
+     * @param mixed $value Submitted reference name.
+     * @param int $limit Maximum permitted byte length.
+     * @param string $label Internal reference type for validation errors.
+     * @return string Valid UTF-8 reference name.
+     * @throws RuntimeException If the reference name is missing or invalid.
+     */
+    private function normaliseReferenceName(mixed $value, int $limit, string $label): string
+    {
+        if (!is_scalar($value)) {
+            throw new RuntimeException('Missing ' . $label . ' for project XML import.', 400);
+        }
+
+        $name = trim((string) $value);
+
+        if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
+            throw new RuntimeException('Missing or invalid ' . $label . ' for project XML import.', 400);
+        }
+
+        return mb_strcut($name, 0, $limit, 'UTF-8');
     }
 
     /**
