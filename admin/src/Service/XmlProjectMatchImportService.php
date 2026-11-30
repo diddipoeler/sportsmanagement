@@ -40,7 +40,7 @@ final class XmlProjectMatchImportService
      * @param array<int,int> $divisionMap Source division identifiers mapped to target identifiers.
      * @param string $importVersion Source import format version.
      * @return array{maps:array<string,array<int,int>>,messages:array<string,string>} Match mappings and status messages.
-     * @throws RuntimeException If a required match insertion fails.
+     * @throws RuntimeException If a required match insertion fails or returns no positive database ID.
      */
     public function import(
         array $parsedData,
@@ -58,14 +58,14 @@ final class XmlProjectMatchImportService
                 continue;
             }
 
-            $oldId = max(0, (int) ($source->id ?? 0));
-            $oldRoundId = max(0, (int) ($source->round_id ?? 0));
+            $oldId = self::positiveId($source->id ?? null);
+            $oldRoundId = self::positiveId($source->round_id ?? null);
             $oldHomeId = $this->sourceProjectTeamId($source, 'projectteam1_id', 'matchpart1');
             $oldAwayId = $this->sourceProjectTeamId($source, 'projectteam2_id', 'matchpart2');
 
-            $roundId = $oldRoundId > 0 ? (int) ($roundMap[$oldRoundId] ?? 0) : 0;
-            $homeId = $oldHomeId > 0 ? (int) ($projectTeamMap[$oldHomeId] ?? 0) : 0;
-            $awayId = $oldAwayId > 0 ? (int) ($projectTeamMap[$oldAwayId] ?? 0) : 0;
+            $roundId = $oldRoundId > 0 ? self::positiveId($roundMap[$oldRoundId] ?? null) : 0;
+            $homeId = $oldHomeId > 0 ? self::positiveId($projectTeamMap[$oldHomeId] ?? null) : 0;
+            $awayId = $oldAwayId > 0 ? self::positiveId($projectTeamMap[$oldAwayId] ?? null) : 0;
 
             if (($oldRoundId > 0 && $roundId <= 0)
                 || ($oldHomeId > 0 && $homeId <= 0)
@@ -80,13 +80,13 @@ final class XmlProjectMatchImportService
             $row->projectteam1_id = $homeId;
             $row->projectteam2_id = $awayId;
 
-            $oldPlaygroundId = max(0, (int) ($source->playground_id ?? 0));
+            $oldPlaygroundId = self::positiveId($source->playground_id ?? null);
             $row->playground_id = $oldPlaygroundId > 0
-                ? (($playgroundMap[$oldPlaygroundId] ?? 0) > 0 ? (int) $playgroundMap[$oldPlaygroundId] : null)
+                ? (self::positiveId($playgroundMap[$oldPlaygroundId] ?? null) ?: null)
                 : null;
 
-            $oldDivisionId = max(0, (int) ($source->division_id ?? 0));
-            $row->division_id = $oldDivisionId > 0 ? (int) ($divisionMap[$oldDivisionId] ?? 0) : 0;
+            $oldDivisionId = self::positiveId($source->division_id ?? null);
+            $row->division_id = $oldDivisionId > 0 ? self::positiveId($divisionMap[$oldDivisionId] ?? null) : 0;
 
             $sourceDate = trim((string) ($source->match_date ?? ''));
             $row->match_date = $this->normaliseMatchDate($sourceDate);
@@ -99,7 +99,11 @@ final class XmlProjectMatchImportService
                 throw new RuntimeException('Unable to store imported match ID ' . $oldId . '.', 500);
             }
 
-            $databaseId = (int) $this->database->insertid();
+            $databaseId = self::positiveId($this->database->insertid());
+
+            if ($databaseId <= 0) {
+                throw new RuntimeException('Imported match has no database ID.', 500);
+            }
 
             if ($oldId > 0) {
                 $matchMap[$oldId] = $databaseId;
@@ -123,6 +127,27 @@ final class XmlProjectMatchImportService
     }
 
     /**
+     * Resolve a positive decimal identifier without coercing malformed XML values.
+     * Accept integers and zero-padded digit strings within PHP's integer range.
+     * @param mixed $value Source or destination identifier.
+     * @return int Positive identifier or zero for invalid input.
+     */
+    private static function positiveId(mixed $value): int
+    {
+        if (is_int($value)) {
+            return max(0, $value);
+        }
+
+        if (!is_string($value) || strlen($value) > 128 || preg_match('/^[0-9]+$/D', $value) !== 1) {
+            return 0;
+        }
+
+        $id = filter_var(ltrim($value, '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return $id === false ? 0 : $id;
+    }
+
+    /**
      * Extract a nonnegative source team identifier, preferring the legacy matchpart field when present and otherwise using the current project-team field.
      * @param object $source Imported match record.
      * @param string $currentField Current project-team field name.
@@ -132,10 +157,10 @@ final class XmlProjectMatchImportService
     private function sourceProjectTeamId(object $source, string $currentField, string $legacyField): int
     {
         if (property_exists($source, $legacyField)) {
-            return max(0, (int) $source->{$legacyField});
+            return self::positiveId($source->{$legacyField});
         }
 
-        return max(0, (int) ($source->{$currentField} ?? 0));
+        return self::positiveId($source->{$currentField} ?? null);
     }
 
     /**
