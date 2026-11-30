@@ -78,18 +78,18 @@ final class XmlProjectScheduleImportService
                 continue;
             }
 
-            $oldProjectTeamId = (int) ($source->project_team_id ?? 0);
-            $projectTeamId = (int) ($projectTeamMap[$oldProjectTeamId] ?? 0);
+            $oldProjectTeamId = XmlImportIdentifier::positiveId($source->project_team_id ?? null);
+            $projectTeamId = XmlImportIdentifier::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
 
             if ($projectTeamId <= 0) {
-                $message .= $this->skippedMessage('team-training', (int) ($source->id ?? 0));
+                $message .= $this->skippedMessage('team-training', XmlImportIdentifier::positiveId($source->id ?? null));
                 continue;
             }
 
             $teamId = $this->findRawTeamId($projectTeamId);
 
             if ($teamId <= 0) {
-                $message .= $this->skippedMessage('team-training', (int) ($source->id ?? 0));
+                $message .= $this->skippedMessage('team-training', XmlImportIdentifier::positiveId($source->id ?? null));
                 continue;
             }
 
@@ -140,7 +140,7 @@ final class XmlProjectScheduleImportService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
             $name = (string) ($source->name ?? '');
             $row = $this->filterSourceFields($source, '#__sportsmanagement_round');
             $row->project_id = $projectId;
@@ -154,7 +154,13 @@ final class XmlProjectScheduleImportService
                 throw new RuntimeException('Unable to store imported round: ' . $name, 500);
             }
 
-            $databaseId = (int) $this->database->insertid();
+            $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
+
+            if ($databaseId <= 0) {
+
+                throw new RuntimeException('Imported project record has no database ID.', 500);
+
+            }
 
             if ($oldId > 0) {
                 $map[$oldId] = $databaseId;
@@ -185,7 +191,7 @@ final class XmlProjectScheduleImportService
             ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
 
-        return (int) ($this->database->loadResult() ?? 0);
+        return XmlImportIdentifier::positiveId($this->database->loadResult());
     }
 
     /**
