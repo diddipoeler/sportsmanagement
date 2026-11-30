@@ -14,6 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\DatabaseEngineMigrationService;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
@@ -81,7 +82,8 @@ final class DatabasetoolController extends BaseController
      * Accept only POST requests with a valid token, component administration
      * rights and the exact confirmation phrase. Require Joomla offline mode
      * and reject external database selection rather than risk a fallback.
-     * DDL may commit partially; report failures without exposing driver details.
+     * DDL may commit partially; record the start, verified result count and
+     * failure category without exposing credentials or raw SQL diagnostics.
      * @return void
      */
     public function migrateengines(): void
@@ -108,13 +110,32 @@ final class DatabasetoolController extends BaseController
 
             // This action is explicitly local; never invoke a fallback resolver.
             $database = Factory::getContainer()->get(DatabaseInterface::class);
+            $this->logEngineMigration('Local InnoDB conversion started.', Log::INFO);
             $converted = (new DatabaseEngineMigrationService($database))->migrate();
+            $this->logEngineMigration('Local InnoDB conversion verified tables: ' . count($converted), Log::INFO);
             $this->setRedirect(
                 $url,
                 Text::sprintf('COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_MIGRATE_RESULT', count($converted))
             );
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            $this->logEngineMigration('Local InnoDB conversion stopped (' . get_class($exception) . '). Inspect current engines before retrying.', Log::ERROR);
             $this->setRedirect($url, Text::_('COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_MIGRATE_FAILED'), 'error');
+        }
+    }
+
+    /**
+     * Record a bounded migration event through Joomla's component logger.
+     * Logging failures must not hide the outcome of an already committed DDL.
+     * @param string $message Internal diagnostic without database secrets.
+     * @param int $priority Joomla log severity.
+     * @return void
+     */
+    private function logEngineMigration(string $message, int $priority): void
+    {
+        try {
+            Log::add($message, $priority, 'jsmerror');
+        } catch (\Throwable) {
+            // Preserve the actual maintenance outcome if logging is unavailable.
         }
     }
 
