@@ -114,11 +114,11 @@ final class XmlProjectMatchDetailImportService
                 continue;
             }
 
-            $oldId = self::positiveId($source->id ?? null);
-            $oldMatchId = self::positiveId($source->match_id ?? null);
-            $oldTeamPlayerId = self::positiveId($source->teamplayer_id ?? null);
-            $matchId = self::positiveId($matchMap[$oldMatchId] ?? null);
-            $teamPlayerId = self::positiveId($teamPlayerMap[$oldTeamPlayerId] ?? null);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldMatchId = XmlImportIdentifier::positiveId($source->match_id ?? null);
+            $oldTeamPlayerId = XmlImportIdentifier::positiveId($source->teamplayer_id ?? null);
+            $matchId = XmlImportIdentifier::positiveId($matchMap[$oldMatchId] ?? null);
+            $teamPlayerId = XmlImportIdentifier::positiveId($teamPlayerMap[$oldTeamPlayerId] ?? null);
 
             if ($oldMatchId <= 0 || $matchId <= 0 || $oldTeamPlayerId <= 0 || $teamPlayerId <= 0) {
                 $message .= $this->skippedMessage('match-player', $oldId);
@@ -129,14 +129,14 @@ final class XmlProjectMatchDetailImportService
             $row->match_id = $matchId;
             $row->teamplayer_id = $teamPlayerId;
 
-            $oldPositionId = self::positiveId($source->project_position_id ?? null);
+            $oldPositionId = XmlImportIdentifier::positiveId($source->project_position_id ?? null);
             $row->project_position_id = $oldPositionId > 0
-                ? self::positiveId($projectPositionMap[$oldPositionId] ?? null)
+                ? XmlImportIdentifier::positiveId($projectPositionMap[$oldPositionId] ?? null)
                 : 0;
 
-            $oldInForId = self::positiveId($source->in_for ?? null);
+            $oldInForId = XmlImportIdentifier::positiveId($source->in_for ?? null);
             $row->in_for = $oldInForId > 0
-                ? (self::positiveId($teamPlayerMap[$oldInForId] ?? null) ?: null)
+                ? (XmlImportIdentifier::positiveId($teamPlayerMap[$oldInForId] ?? null) ?: null)
                 : null;
 
             $this->insert('#__sportsmanagement_match_player', $row, 'match-player', $oldId);
@@ -167,11 +167,11 @@ final class XmlProjectMatchDetailImportService
                 continue;
             }
 
-            $oldId = self::positiveId($source->id ?? null);
-            $oldMatchId = self::positiveId($source->match_id ?? null);
-            $oldTeamStaffId = self::positiveId($source->team_staff_id ?? null);
-            $matchId = self::positiveId($matchMap[$oldMatchId] ?? null);
-            $teamStaffId = self::positiveId($teamStaffMap[$oldTeamStaffId] ?? null);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldMatchId = XmlImportIdentifier::positiveId($source->match_id ?? null);
+            $oldTeamStaffId = XmlImportIdentifier::positiveId($source->team_staff_id ?? null);
+            $matchId = XmlImportIdentifier::positiveId($matchMap[$oldMatchId] ?? null);
+            $teamStaffId = XmlImportIdentifier::positiveId($teamStaffMap[$oldTeamStaffId] ?? null);
 
             if ($oldMatchId <= 0 || $matchId <= 0 || $oldTeamStaffId <= 0 || $teamStaffId <= 0) {
                 $message .= $this->skippedMessage('match-staff', $oldId);
@@ -182,9 +182,9 @@ final class XmlProjectMatchDetailImportService
             $row->match_id = $matchId;
             $row->team_staff_id = $teamStaffId;
 
-            $oldPositionId = self::positiveId($source->project_position_id ?? null);
+            $oldPositionId = XmlImportIdentifier::positiveId($source->project_position_id ?? null);
             $row->project_position_id = $oldPositionId > 0
-                ? self::positiveId($projectPositionMap[$oldPositionId] ?? null)
+                ? XmlImportIdentifier::positiveId($projectPositionMap[$oldPositionId] ?? null)
                 : 0;
 
             $this->insert('#__sportsmanagement_match_staff', $row, 'match-staff', $oldId);
@@ -215,11 +215,11 @@ final class XmlProjectMatchDetailImportService
                 continue;
             }
 
-            $oldId = self::positiveId($source->id ?? null);
-            $oldMatchId = self::positiveId($source->match_id ?? null);
-            $oldRefereeId = self::positiveId($source->project_referee_id ?? null);
-            $matchId = self::positiveId($matchMap[$oldMatchId] ?? null);
-            $refereeId = self::positiveId($projectRefereeMap[$oldRefereeId] ?? null);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldMatchId = XmlImportIdentifier::positiveId($source->match_id ?? null);
+            $oldRefereeId = XmlImportIdentifier::positiveId($source->project_referee_id ?? null);
+            $matchId = XmlImportIdentifier::positiveId($matchMap[$oldMatchId] ?? null);
+            $refereeId = XmlImportIdentifier::positiveId($projectRefereeMap[$oldRefereeId] ?? null);
 
             if ($oldMatchId <= 0 || $matchId <= 0 || $oldRefereeId <= 0 || $refereeId <= 0) {
                 $message .= $this->skippedMessage('match-referee', $oldId);
@@ -230,9 +230,9 @@ final class XmlProjectMatchDetailImportService
             $row->match_id = $matchId;
             $row->project_referee_id = $refereeId;
 
-            $oldPositionId = self::positiveId($source->project_position_id ?? null);
+            $oldPositionId = XmlImportIdentifier::positiveId($source->project_position_id ?? null);
             $row->project_position_id = $oldPositionId > 0
-                ? self::positiveId($projectPositionMap[$oldPositionId] ?? null)
+                ? XmlImportIdentifier::positiveId($projectPositionMap[$oldPositionId] ?? null)
                 : 0;
 
             $this->insert('#__sportsmanagement_match_referee', $row, 'match-referee', $oldId);
@@ -265,23 +265,23 @@ final class XmlProjectMatchDetailImportService
                 continue;
             }
 
-            $oldId = self::positiveId($source->id ?? null);
-            $oldMatchId = self::positiveId($source->match_id ?? null);
-            $oldProjectTeamId = self::positiveId($source->projectteam_id ?? null);
-            $oldTeamPlayerId = self::positiveId($source->teamplayer_id ?? null);
-            $oldTeamPlayerId2 = self::positiveId($source->teamplayer_id2 ?? null);
-            $oldEventId = self::positiveId($source->event_type_id ?? null);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $oldMatchId = XmlImportIdentifier::positiveId($source->match_id ?? null);
+            $oldProjectTeamId = XmlImportIdentifier::positiveId($source->projectteam_id ?? null);
+            $oldTeamPlayerId = XmlImportIdentifier::positiveId($source->teamplayer_id ?? null);
+            $oldTeamPlayerId2 = XmlImportIdentifier::positiveId($source->teamplayer_id2 ?? null);
+            $oldEventId = XmlImportIdentifier::positiveId($source->event_type_id ?? null);
 
-            $matchId = self::positiveId($matchMap[$oldMatchId] ?? null);
-            $projectTeamId = self::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
-            $teamPlayerId = $oldTeamPlayerId > 0 ? self::positiveId($teamPlayerMap[$oldTeamPlayerId] ?? null) : 0;
-            $teamPlayerId2 = $oldTeamPlayerId2 > 0 ? self::positiveId($teamPlayerMap[$oldTeamPlayerId2] ?? null) : 0;
-            $eventId = self::positiveId($eventMap[$oldEventId] ?? null);
+            $matchId = XmlImportIdentifier::positiveId($matchMap[$oldMatchId] ?? null);
+            $projectTeamId = XmlImportIdentifier::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
+            $teamPlayerId = $oldTeamPlayerId > 0 ? XmlImportIdentifier::positiveId($teamPlayerMap[$oldTeamPlayerId] ?? null) : 0;
+            $teamPlayerId2 = $oldTeamPlayerId2 > 0 ? XmlImportIdentifier::positiveId($teamPlayerMap[$oldTeamPlayerId2] ?? null) : 0;
+            $eventId = XmlImportIdentifier::positiveId($eventMap[$oldEventId] ?? null);
 
             if ($oldMatchId <= 0 || $matchId <= 0
                 || $oldProjectTeamId <= 0 || $projectTeamId <= 0
-                || (!self::isAbsentId($source->teamplayer_id ?? null) && $teamPlayerId <= 0)
-                || (!self::isAbsentId($source->teamplayer_id2 ?? null) && $teamPlayerId2 <= 0)
+                || (!XmlImportIdentifier::isAbsentId($source->teamplayer_id ?? null) && $teamPlayerId <= 0)
+                || (!XmlImportIdentifier::isAbsentId($source->teamplayer_id2 ?? null) && $teamPlayerId2 <= 0)
                 || $oldEventId <= 0 || $eventId <= 0
             ) {
                 $message .= $this->skippedMessage('match-event', $oldId);
@@ -302,37 +302,7 @@ final class XmlProjectMatchDetailImportService
         return $message;
     }
 
-    /**
-     * Parse positive integer identifiers without implicit PHP type coercion.
-     * Accept zero-padded decimal strings and reject malformed or overflowing values.
-     * @param mixed $value Source or resolved database identifier.
-     * @return int Positive identifier, or zero when absent or invalid.
-     */
-    private static function positiveId(mixed $value): int
-    {
-        if (is_int($value)) {
-            return max(0, $value);
-        }
 
-        if (!is_string($value) || strlen($value) > 128 || preg_match('/^[0-9]+$/D', $value) !== 1) {
-            return 0;
-        }
-
-        $id = filter_var(ltrim($value, '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return $id === false ? 0 : $id;
-    }
-
-    /**
-     * Distinguish an optional empty ID from a malformed nonempty reference.
-     * @param mixed $value Original optional XML identifier.
-     * @return bool Whether the reference is absent.
-     */
-    private static function isAbsentId(mixed $value): bool
-    {
-        return $value === null || $value === '' || $value === 0
-            || (is_string($value) && preg_match('/^0+$/D', $value) === 1);
-    }
 
     /**
      * Insert the prepared detail record into its target table and report the source record identifier if the database rejects the write.
