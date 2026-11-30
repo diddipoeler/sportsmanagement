@@ -124,8 +124,13 @@ final class XmlPositionImportService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
-            $databaseId = (int) ($post['dbParentPositionID_' . $key] ?? 0);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $rawDatabaseId = $post['dbParentPositionID_' . $key] ?? null;
+            $databaseId = XmlImportIdentifier::positiveId($rawDatabaseId);
+
+            if ($databaseId <= 0 && !XmlImportIdentifier::isAbsentId($rawDatabaseId)) {
+                continue;
+            }
 
             if ($databaseId > 0) {
                 $existing = $this->findPositionById($databaseId);
@@ -135,10 +140,13 @@ final class XmlPositionImportService
                 }
 
                 if ($oldId > 0) {
-                    $oldIdMap[$oldId] = (int) $existing->id;
+                    $oldIdMap[$oldId] = XmlImportIdentifier::positiveId($existing->id ?? null);
                 }
 
-                $keyIds[$key] = (int) $existing->id;
+                $keyIds[$key] = XmlImportIdentifier::positiveId($existing->id ?? null);
+                if ($keyIds[$key] <= 0) {
+                    throw new RuntimeException('Selected position has no valid database ID.', 500);
+                }
                 $message .= $this->existingMessage('parent-position', (string) $existing->name);
                 continue;
             }
@@ -157,7 +165,10 @@ final class XmlPositionImportService
             $existing = $this->findPositionByNameAndParent($name, 0);
 
             if ($existing !== null) {
-                $databaseId = (int) $existing->id;
+                if (XmlImportIdentifier::positiveId($existing->id ?? null) <= 0) {
+                    throw new RuntimeException('Existing position has no valid database ID.', 500);
+                }
+                $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
 
                 if ($oldId > 0) {
                     $oldIdMap[$oldId] = $databaseId;
@@ -172,7 +183,7 @@ final class XmlPositionImportService
                 'name' => $name,
                 'parent_id' => 0,
                 'persontype' => max(1, (int) ($source->persontype ?? 1)),
-                'sports_type_id' => (int) $sportType->id,
+                'sports_type_id' => XmlImportIdentifier::positiveId($sportType->id ?? null),
                 'published' => 1,
                 'alias' => OutputFilter::stringURLSafe($name),
             ];
@@ -182,7 +193,7 @@ final class XmlPositionImportService
                 throw new RuntimeException('Unable to store imported parent position: ' . $name, 500);
             }
 
-            $databaseId = (int) $this->database->insertid();
+            $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
 
             if ($databaseId <= 0) {
                 throw new RuntimeException('Imported position has no database ID.', 500);
@@ -227,7 +238,12 @@ final class XmlPositionImportService
                 continue;
             }
 
-            $databaseId = (int) ($post['dbPositionID_' . $key] ?? 0);
+            $rawDatabaseId = $post['dbPositionID_' . $key] ?? null;
+            $databaseId = XmlImportIdentifier::positiveId($rawDatabaseId);
+
+            if ($databaseId <= 0 && !XmlImportIdentifier::isAbsentId($rawDatabaseId)) {
+                continue;
+            }
 
             if ($databaseId > 0) {
                 $existing = $this->findPositionById($databaseId);
@@ -236,7 +252,10 @@ final class XmlPositionImportService
                     throw new RuntimeException('Selected position was not found.', 404);
                 }
 
-                $keyIds[$key] = (int) $existing->id;
+                $keyIds[$key] = XmlImportIdentifier::positiveId($existing->id ?? null);
+                if ($keyIds[$key] <= 0) {
+                    throw new RuntimeException('Selected position has no valid database ID.', 500);
+                }
                 $message .= $this->existingMessage('position', (string) $existing->name);
                 continue;
             }
@@ -252,12 +271,18 @@ final class XmlPositionImportService
                 continue;
             }
 
-            $oldParentId = (int) ($source->parent_id ?? 0);
-            $parentId = $oldParentId > 0 ? (int) ($parentMap[$oldParentId] ?? 0) : 0;
+            $oldParentId = XmlImportIdentifier::positiveId($source->parent_id ?? null);
+            $parentId = $oldParentId > 0 ? XmlImportIdentifier::positiveId($parentMap[$oldParentId] ?? null) : 0;
             $existing = $this->findPositionByNameAndParent($name, $parentId);
 
             if ($existing !== null) {
-                $keyIds[$key] = (int) $existing->id;
+                if (XmlImportIdentifier::positiveId($existing->id ?? null) <= 0) {
+                    throw new RuntimeException('Existing position has no valid database ID.', 500);
+                }
+                $keyIds[$key] = XmlImportIdentifier::positiveId($existing->id ?? null);
+                if ($keyIds[$key] <= 0) {
+                    throw new RuntimeException('Selected position has no valid database ID.', 500);
+                }
                 $message .= $this->existingMessage('position', (string) $existing->name);
                 continue;
             }
@@ -266,7 +291,7 @@ final class XmlPositionImportService
                 'name' => $name,
                 'parent_id' => $parentId,
                 'persontype' => max(1, (int) ($source->persontype ?? 1)),
-                'sports_type_id' => (int) $sportType->id,
+                'sports_type_id' => XmlImportIdentifier::positiveId($sportType->id ?? null),
                 'published' => 1,
                 'alias' => OutputFilter::stringURLSafe($name),
             ];
@@ -276,7 +301,7 @@ final class XmlPositionImportService
                 throw new RuntimeException('Unable to store imported position: ' . $name, 500);
             }
 
-            $databaseId = (int) $this->database->insertid();
+            $databaseId = XmlImportIdentifier::positiveId($this->database->insertid());
 
             if ($databaseId <= 0) {
                 throw new RuntimeException('Imported position has no database ID.', 500);
@@ -308,8 +333,13 @@ final class XmlPositionImportService
                 continue;
             }
 
-            $oldId = (int) ($source->id ?? 0);
-            $databaseId = (int) ($post['dbParentPositionID_' . $key] ?? 0);
+            $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
+            $rawDatabaseId = $post['dbParentPositionID_' . $key] ?? null;
+            $databaseId = XmlImportIdentifier::positiveId($rawDatabaseId);
+
+            if ($databaseId <= 0 && !XmlImportIdentifier::isAbsentId($rawDatabaseId)) {
+                continue;
+            }
 
             if ($oldId <= 0 || $databaseId <= 0) {
                 continue;
@@ -334,13 +364,22 @@ final class XmlPositionImportService
      */
     private function resolveSportType(array $post): object
     {
-        $id = (int) ($post['sportstype'] ?? 0);
+        $rawSportTypeId = $post['sportstype'] ?? null;
+        $id = XmlImportIdentifier::positiveId($rawSportTypeId);
+
+        if ($id <= 0 && !XmlImportIdentifier::isAbsentId($rawSportTypeId)) {
+            throw new RuntimeException('Invalid sports type selection.', 400);
+        }
 
         if ($id > 0) {
             $sportType = $this->findSportTypeById($id);
 
             if ($sportType === null) {
                 throw new RuntimeException('Selected sports type was not found.', 404);
+            }
+
+            if (XmlImportIdentifier::positiveId($sportType->id ?? null) <= 0) {
+                throw new RuntimeException('Existing sports type has no valid database ID.', 500);
             }
 
             $sportType->created = false;
@@ -359,6 +398,10 @@ final class XmlPositionImportService
         $sportType = $this->findSportTypeByName($name);
 
         if ($sportType !== null) {
+            if (XmlImportIdentifier::positiveId($sportType->id ?? null) <= 0) {
+                throw new RuntimeException('Existing sports type has no valid database ID.', 500);
+            }
+
             $sportType->created = false;
 
             return $sportType;
@@ -370,7 +413,7 @@ final class XmlPositionImportService
             throw new RuntimeException('Unable to store sports type: ' . $name, 500);
         }
 
-        $row->id = (int) $this->database->insertid();
+        $row->id = XmlImportIdentifier::positiveId($this->database->insertid());
 
         if ($row->id <= 0) {
             throw new RuntimeException('Imported sports type has no database ID.', 500);
