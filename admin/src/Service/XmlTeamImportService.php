@@ -326,7 +326,17 @@ final class XmlTeamImportService
             }
 
             if ($databaseId > 0) {
-                $map[$oldId] = $databaseId;
+                $query = $this->database->createQuery()
+                    ->select($this->database->quoteName('id'))
+                    ->from($this->database->quoteName('#__sportsmanagement_playground'))
+                    ->where($this->database->quoteName('id') . ' = :id')
+                    ->bind(':id', $databaseId, ParameterType::INTEGER);
+                $this->database->setQuery($query, 0, 1);
+
+                if (XmlImportIdentifier::positiveId($this->database->loadResult()) === $databaseId) {
+                    $map[$oldId] = $databaseId;
+                }
+
                 continue;
             }
 
