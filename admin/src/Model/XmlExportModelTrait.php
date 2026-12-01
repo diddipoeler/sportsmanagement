@@ -27,6 +27,9 @@ trait XmlExportModelTrait
 	/** @var array Last exported project snapshot for the download filename. */
 	private $_project = [];
 
+	/** @var \Joomla\Database\DatabaseInterface|null Local Joomla connection for extension metadata. */
+	private ?\Joomla\Database\DatabaseInterface $exportMetadataDatabase = null;
+
 	/**
 	 * exportData
 	 *
@@ -63,7 +66,7 @@ trait XmlExportModelTrait
 	 */
 	protected function buildProjectXml(int $projectId, bool $updateOnly = false): string
 	{
-		$service = new XmlProjectExportService($this->jsmdb, (string) $this->app->get('sitename', ''));
+		$service = new XmlProjectExportService($this->jsmdb, (string) $this->app->get('sitename', ''), $this->exportMetadataDatabase);
 		$this->_project = [];
 		$output = $service->buildProjectXml($projectId, $updateOnly);
 		$this->_project = $service->projectRecords();
