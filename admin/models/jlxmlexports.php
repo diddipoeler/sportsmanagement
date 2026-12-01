@@ -55,6 +55,7 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
 		parent::__construct($config, $factory);
+		$this->exportMetadataDatabase = $this->getDatabase();
 
 		$database = sportsmanagementHelper::getDBConnection();
 		$this->setDatabase($database);
