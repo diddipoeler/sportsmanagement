@@ -2,9 +2,7 @@
 /**
  * Native Joomla 5/6 model entry point for SportsManagement XML exports.
  *
- * The export data collectors still live in the legacy model for now. This
- * class lets Joomla's MVCFactory resolve the model natively and replaces the
- * legacy constructor bootstrap with Joomla 5/6 application/database APIs.
+ * The native model uses the shared XML export trait and injected database.
  *
  * @version    5.6.0
  * @author     diddipoeler
@@ -24,19 +22,10 @@ if (!class_exists('sportsmanagementHelper', false)) {
     require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
 }
 
-if (!class_exists('sportsmanagementModelJLXMLExports', false)) {
-    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/jlxmlexports.php';
-}
-
-/**
- * Joomla 5/6 MVCFactory model for the historical JL XML exporter.
- *
- * The inherited export routines are migrated incrementally. Keeping them
- * behind this native entry point removes the legacy model loader dependency
- * from the administrator controller immediately.
- */
-class JlxmlexportsModel extends \sportsmanagementModelJLXMLExports
+/** Native MVC model for project XML exports using the shared export trait. */
+class JlxmlexportsModel extends BaseDatabaseModel
 {
+    use XmlExportModelTrait;
     /** @var object Joomla administrator application used by legacy collectors. */
     public $app;
 
@@ -56,10 +45,8 @@ class JlxmlexportsModel extends \sportsmanagementModelJLXMLExports
     /**
      * Initialise the native Joomla administrator XML export model.
      *
-     * Bypass the legacy constructor and initialise Joomla's database model
-     * directly. Resolve the administrator application, request and identity,
-     * bind the component-selected connection and prepare the database query
-     * builder used by the inherited historical export collectors.
+     * Resolve the administrator application, request and identity and bind
+     * the component-selected database connection for the native export service.
      *
      * @param array $config Joomla MVC model configuration.
      * @param MVCFactoryInterface|null $factory Optional MVC factory.
@@ -67,9 +54,7 @@ class JlxmlexportsModel extends \sportsmanagementModelJLXMLExports
      */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
-        // Deliberately bypass the legacy model constructor because its bootstrap
-        // still depends on legacy identity, input and database access patterns.
-        BaseDatabaseModel::__construct($config, $factory);
+        parent::__construct($config, $factory);
 
         $this->app = SportsManagementAdministratorApplicationResolver::resolve();
         $this->user = $this->app->getIdentity();
@@ -85,9 +70,9 @@ class JlxmlexportsModel extends \sportsmanagementModelJLXMLExports
      *
      * Require component management permission even when the exporter is
      * called directly without going through the administrator controller,
-     * then delegate data generation to the inherited XML collector.
+     * then delegate data generation to the shared native export operations.
      *
-     * @return mixed Export result from the legacy XML collector.
+     * @return mixed Export result from the shared operations.
      * @throws \RuntimeException If the user lacks export permission.
      */
     public function exportData()
@@ -98,11 +83,11 @@ class JlxmlexportsModel extends \sportsmanagementModelJLXMLExports
             throw new \RuntimeException('Not authorized to export SportsManagement data.', 403);
         }
 
-        return parent::exportData();
+        return $this->exportSelectedProject();
     }
 
     /**
-     * Return the selected database for inherited legacy XML collectors.
+     * Return the selected database for shared XML export operations.
      *
      * Preserve the historical getDbo() method while exposing Joomla's
      * native DatabaseInterface already resolved during model construction.
