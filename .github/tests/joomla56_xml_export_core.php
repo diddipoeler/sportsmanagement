@@ -20,7 +20,7 @@ namespace Joomla\CMS\Filter {
 }
 namespace Joomla\Database {
     interface DatabaseInterface {}
-    final class ParameterType { public const INTEGER = 'integer'; }
+    final class ParameterType { public const INTEGER = 'integer'; public const STRING = 'string'; }
 }
 namespace {
     define('_JEXEC', 1);
@@ -34,20 +34,22 @@ namespace {
     final class ExportQueryFixture
     {
         public array $projection = [];
+        public array $conditions = [];
+        public string $table = '';
         /** Reset the query between independent export collectors. */
-        public function clear(): self { $this->projection = []; $this->bindings = []; $this->lists = []; return $this; }
+        public function clear(): self { $this->projection = []; $this->bindings = []; $this->lists = []; $this->conditions = []; $this->table = ''; return $this; }
         public array $bindings = [];
         public array $lists = [];
         /** Capture selected columns to detect overlapping joined identifiers. */
         public function select(string $fields): self { $this->projection[] = $fields; return $this; }
         /** Accept the source table without executing SQL. */
-        public function from(string $table): self { return $this; }
+        public function from(string $table): self { $this->table = $table; return $this; }
         /** Accept the join used to scope match exports. */
         public function join(string $type, string $condition): self { return $this; }
         /** Accept the parameterized condition. */
-        public function where(string $condition): self { return $this; }
+        public function where(string $condition): self { $this->conditions[] = $condition; return $this; }
         /** Capture a typed scalar parameter for verification. */
-        public function bind(string $key, int $value, string $type): self
+        public function bind(string $key, int|string $value, string $type): self
         {
             $this->bindings[$key] = [$value, $type];
             return $this;
@@ -73,6 +75,7 @@ namespace {
         public int $queries = 0;
         public mixed $scalar = null;
         public ?ExportQueryFixture $lastQuery = null;
+        public int $lastLimit = 0;
         /** Create an independent query for filename lookup. */
         public function createQuery(): ExportQueryFixture { return new ExportQueryFixture(); }
         /** Return the scripted project name. */
@@ -80,7 +83,7 @@ namespace {
         /** Return the requested identifier for isolated binding tests. */
         public function quoteName(string $name): string { return $name; }
         /** Count queries without accessing a database server. */
-        public function setQuery(ExportQueryFixture $query, int $offset = 0, int $limit = 0): void { ++$this->queries; $this->lastQuery = $query; }
+        public function setQuery(ExportQueryFixture $query, int $offset = 0, int $limit = 0): void { ++$this->queries; $this->lastQuery = $query; $this->lastLimit = $limit; }
         /** Return scripted rows through the single native result-reading API. */
         public function loadAssocList(): array { ++$this->reads; return $this->scriptedRows !== [] ? array_shift($this->scriptedRows) : $this->rows; }
     }
@@ -525,6 +528,27 @@ namespace {
     $xml = (new ReflectionMethod(\sportsmanagementModelJLXMLExports::class, 'buildProjectXml'))->invoke($model, 7, true);
     verifyExport(str_contains($xml, '<id><![CDATA[11]]></id>'), 'Model did not delegate to native service');
     verifyExport(str_starts_with(exportCall($model, 'buildExportDownloadFilename', ''), 'adapter-project-') && $model->jsmdb->reads === 2, 'Adapter did not reuse native snapshot');
+
+    $sports = new ExportDatabaseFixture();
+    $local = new ExportDatabaseFixture();
+    $local->scalar = '{"version":"5.6.0"}';
+    $sports->scalar = '{"version":"wrong-database"}';
+    $service = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectExportService($sports, 'Local Joomla', $local);
+    $versionMethod = new ReflectionMethod($service, '_getSportsManagementVersion');
+    $records = $versionMethod->invoke($service);
+    verifyExport($records[0]['version'] === '5.6.0' && $records[0]['exportversion'] === '5.6.0' && $records[0]['exportSystem'] === 'Local Joomla', 'Version metadata used external sports database');
+    verifyExport($sports->queries === 0 && $sports->reads === 0 && $local->reads === 1, 'Metadata query reached wrong connection');
+    verifyExport($local->lastQuery->table === '#__extensions' && $local->lastQuery->projection === ['manifest_cache'] && $local->lastQuery->conditions === ['element = :element', 'type = :type'], 'Extension lookup is not exact');
+    verifyExport($local->lastQuery->bindings === [':element' => ['com_sportsmanagement', 'string'], ':type' => ['component', 'string']] && $local->lastLimit === 1, 'Extension metadata parameters or limit incorrect');
+
+    foreach ([null, '', 'not json', '{}', '[]', '{"version":42}', '{"version":true}', '{"version":[]}', '{"version":" "}', 'null', 'true'] as $invalidManifest) {
+        $local->scalar = $invalidManifest;
+        verifyExport($versionMethod->invoke($service) === false, 'Invalid manifest metadata accepted');
+    }
+    $sports->scalar = '{"version":"5.6.1"}';
+    $fallbackService = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectExportService($sports);
+    $fallbackRecords = (new ReflectionMethod($fallbackService, '_getSportsManagementVersion'))->invoke($fallbackService);
+    verifyExport($fallbackRecords[0]['version'] === '5.6.1' && $sports->reads === 1, 'Single-connection service compatibility failed');
 
     echo "XML export core regression: OK\n";
 }
