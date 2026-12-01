@@ -259,9 +259,9 @@ namespace {
     foreach ($cases as [$method, $label, $fields, $badField]) {
         foreach ([false, true] as $invalid) {
             $model = new ExportCoreFixture();
-            exportSeed($model, '_match', [['id' => 81]]);
-            exportSeed($model, '_teamplayer', [['id' => 12], ['id' => 13]]);
-            exportSeed($model, '_teamstaff', [['id' => 14]]);
+            exportSeed($model, '_match', [['id' => 81, 'projectteam1_id' => 11, 'projectteam2_id' => 16]]);
+            exportSeed($model, '_teamplayer', [['id' => 12, 'projectteam_id' => 11], ['id' => 13, 'projectteam_id' => 11]]);
+            exportSeed($model, '_teamstaff', [['id' => 14, 'projectteam_id' => 11]]);
             exportSeed($model, '_projectreferee', [['id' => 15]]);
             exportSeed($model, '_projectteam', [['id' => 11]]);
             $row = ['id' => 99, 'match_id' => 81] + $fields;
@@ -608,9 +608,9 @@ namespace {
             exportSeed($model, '_project_id', 7);
             exportSeed($model, '_project', [['season_id' => 5]]);
             exportSeed($model, '_projectposition', [['id' => 17]]);
-            exportSeed($model, '_match', [['id' => 81]]);
-            exportSeed($model, '_teamplayer', [['id' => 12]]);
-            exportSeed($model, '_teamstaff', [['id' => 14]]);
+            exportSeed($model, '_match', [['id' => 81, 'projectteam1_id' => 11, 'projectteam2_id' => 16]]);
+            exportSeed($model, '_teamplayer', [['id' => 12, 'projectteam_id' => 11]]);
+            exportSeed($model, '_teamstaff', [['id' => 14, 'projectteam_id' => 11]]);
             exportSeed($model, '_projectreferee', [['id' => 15]]);
             $model->jsmdb->rows = [$row + ['project_position_id' => $position]];
             try {
@@ -618,6 +618,42 @@ namespace {
                 verifyExport($valid && $result[0]['object'] === $label && $result[0]['project_position_id'] === $position, 'Invalid or modified position reference: ' . $label);
             } catch (\RuntimeException $error) {
                 verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), $label . '.project_position_id'), 'Unexpected project position validation failure');
+            }
+        }
+    }
+
+    // Validate team membership against both historical and current match participants.
+    foreach ([['projectteam1_id' => 11, 'projectteam2_id' => 16], ['matchpart1' => '0011', 'matchpart2' => 16]] as $participants) {
+        foreach ([
+            ['_getMatchPlayerData', ['teamplayer_id' => 12, 'in_for' => 13], true],
+            ['_getMatchPlayerData', ['teamplayer_id' => 12, 'in_for' => 17], false],
+            ['_getMatchPlayerData', ['teamplayer_id' => 19], false],
+            ['_getMatchStaffData', ['team_staff_id' => 14], true],
+            ['_getMatchStaffData', ['team_staff_id' => 20], false],
+            ['_getMatchEvent', ['projectteam_id' => 11, 'teamplayer_id' => 12, 'teamplayer_id2' => 17], true],
+            ['_getMatchEvent', ['projectteam_id' => 16, 'teamplayer_id' => 12], true],
+            ['_getMatchEvent', ['projectteam_id' => 11, 'teamplayer_id' => 19], false],
+            ['_getMatchEvent', ['projectteam_id' => 18, 'teamplayer_id' => 0], false],
+            ['_getMatchEvent', ['projectteam_id' => 11, 'teamplayer_id' => 0, 'teamplayer_id2' => null], true],
+            ['_getMatchStatistic', ['projectteam_id' => 11, 'teamplayer_id' => 12], true],
+            ['_getMatchStatistic', ['projectteam_id' => 16, 'teamplayer_id' => 12], false],
+            ['_getMatchStaffStatistic', ['projectteam_id' => 11, 'team_staff_id' => 14], true],
+            ['_getMatchStaffStatistic', ['projectteam_id' => 16, 'team_staff_id' => 14], false],
+        ] as [$collector, $row, $valid]) {
+            $model = new ExportCoreFixture();
+            exportSeed($model, '_match', [['id' => 81] + $participants]);
+            exportSeed($model, '_projectteam', [['id' => 11], ['id' => 16], ['id' => 18]]);
+            exportSeed($model, '_teamplayer', [
+                ['id' => 12, 'projectteam_id' => 11], ['id' => 13, 'projectteam_id' => 11],
+                ['id' => 17, 'projectteam_id' => 16], ['id' => 19, 'projectteam_id' => 18],
+            ]);
+            exportSeed($model, '_teamstaff', [['id' => 14, 'projectteam_id' => 11], ['id' => 20, 'projectteam_id' => 18]]);
+            $model->jsmdb->rows = [['id' => 90, 'match_id' => 81] + $row];
+            try {
+                $result = exportCall($model, $collector);
+                verifyExport($valid && $result[0]['id'] === 90, 'Invalid match team association accepted');
+            } catch (\RuntimeException $error) {
+                verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), 'Invalid XML export match team'), 'Unexpected match team validation failure: ' . $error->getMessage());
             }
         }
     }
