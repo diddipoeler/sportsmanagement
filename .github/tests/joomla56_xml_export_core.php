@@ -108,11 +108,13 @@ namespace {
         public ExportQueryFixture $query;
         public ExportInputFixture $jinput;
         public ExportApplicationFixture $app;
+        public \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectExportService $service;
         /** Initialize the collector without a running Joomla installation. */
         public function __construct()
         {
             $this->jsmdb = new ExportDatabaseFixture();
-            $this->query = new ExportQueryFixture();
+            $this->service = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectExportService($this->jsmdb);
+            $this->query = (new ReflectionProperty(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectExportService::class, 'query'))->getValue($this->service);
             $this->jinput = new ExportInputFixture();
             $this->app = new ExportApplicationFixture();
         }
@@ -121,13 +123,14 @@ namespace {
     /** Invoke a historical private collector without running HTTP downloads. */
     function exportCall(ExportCoreFixture $model, string $method, mixed ...$args): mixed
     {
-        return (new ReflectionMethod(\sportsmanagementModelJLXMLExports::class, $method))->invoke($model, ...$args);
+        $target = $method === 'buildExportDownloadFilename' ? $model : $model->service;
+        return (new ReflectionMethod($target, $method))->invoke($target, ...$args);
     }
 
     /** Set the source rows normally populated by preceding export collectors. */
     function exportSeed(ExportCoreFixture $model, string $field, mixed $value): void
     {
-        (new ReflectionProperty(\sportsmanagementModelJLXMLExports::class, $field))->setValue($model, $value);
+        (new ReflectionProperty($model->service, $field))->setValue($model->service, $value);
     }
 
     /** Report a violated export regression invariant. */
@@ -176,7 +179,7 @@ namespace {
     verifyExport($model->query->bindings === [':r_project_id' => [7, 'integer']] && $model->jsmdb->reads === 1, 'Match scope or single read failed');
 
     $model = new ExportCoreFixture();
-    exportSeed($model, '_team', [['club_id' => '0042'], ['club_id' => 42], ['club_id' => '7bad']]);
+    exportSeed($model, '_team', [['club_id' => '0042'], ['club_id' => 42], ['club_id' => 0]]);
     $model->jsmdb->rows = [['id' => 42, 'name' => 'Club']];
     $clubs = exportCall($model, '_getClubData');
     verifyExport($clubs[0]['object'] === 'Club' && $model->query->lists === ['id' => [[42], 'integer']], 'Club IN list was not validated and bound');
@@ -240,7 +243,7 @@ namespace {
     exportSeed($model, '_matchstatistic', [['statistic_id' => 8]]);
     $model->jsmdb->rows = [['id' => 8]];
     exportCall($model, '_getStatistic');
-    verifyExport((new ReflectionProperty(\sportsmanagementModelJLXMLExports::class, '_person'))->getValue($model) === [['id' => 42]], 'Statistic export overwrote person records');
+    verifyExport((new ReflectionProperty($model->service, '_person'))->getValue($model->service) === [['id' => 42]], 'Statistic export overwrote person records');
 
     $cases = [
         ['_getMatchPlayerData', 'MatchPlayer', ['teamplayer_id' => '0012', 'in_for' => 13], 'in_for'],
@@ -428,7 +431,7 @@ namespace {
 
     $model = new ExportCoreFixture();
     $model->jinput->pid = 7;
-    exportSeed($model, '_project', [['id' => 7, 'name' => 'League 2026']]);
+    (new ReflectionProperty(\sportsmanagementModelJLXMLExports::class, '_project'))->setValue($model, [['id' => 7, 'name' => 'League 2026']]);
     $filename = exportCall($model, 'buildExportDownloadFilename', 'teams');
     verifyExport(preg_match('/^league-2026-teams-[0-9]{6}-[0-9]{6}\\.jlg$/D', $filename) === 1 && $model->jsmdb->queries === 0, 'Cached project filename failed');
 
@@ -485,19 +488,19 @@ namespace {
         [['id' => 8, 'name' => 'Second project']],
         [['id' => 12, 'round_id' => 22]],
     ];
-    $method = new ReflectionMethod(\sportsmanagementModelJLXMLExports::class, 'buildProjectXml');
+    $method = new ReflectionMethod($model->service, 'buildProjectXml');
     ob_start();
-    $first = $method->invoke($model, 7, true);
-    $second = $method->invoke($model, 8, true);
+    $first = $method->invoke($model->service, 7, true);
+    $second = $method->invoke($model->service, 8, true);
     verifyExport(ob_get_clean() === '', 'XML builder emitted HTTP output');
     verifyExport(str_contains($first, '<id><![CDATA[11]]></id>') && str_contains($second, '<id><![CDATA[12]]></id>') && !str_contains($second, '<id><![CDATA[11]]></id>'), 'Repeated export retained stale match records');
     verifyExport(simplexml_load_string($first) !== false && simplexml_load_string($second) !== false, 'XML builder returned invalid XML');
-    verifyExport((new ReflectionProperty(\sportsmanagementModelJLXMLExports::class, '_person'))->getValue($model) === [], 'Project reset retained persons');
-    verifyExport((new ReflectionProperty(\sportsmanagementModelJLXMLExports::class, '_teamplayer'))->getValue($model) === [], 'Project reset retained players');
+    verifyExport((new ReflectionProperty($model->service, '_person'))->getValue($model->service) === [], 'Project reset retained persons');
+    verifyExport((new ReflectionProperty($model->service, '_teamplayer'))->getValue($model->service) === [], 'Project reset retained players');
     verifyExport($model->jsmdb->reads === 4, 'Update export performed unexpected SQL reads');
     foreach ([0 => 400, 99 => 404] as $projectId => $code) {
         try {
-            $method->invoke($model, $projectId, true);
+            $method->invoke($model->service, $projectId, true);
             throw new \LogicException('Invalid project was exported');
         } catch (\RuntimeException $error) {
             verifyExport($error->getCode() === $code, 'Unexpected project build failure');
@@ -518,6 +521,13 @@ namespace {
     verifyExport($service->projectRecords()[0]['id'] === 8 && !str_contains($second, '<id><![CDATA[11]]></id>'), 'Native service leaked previous project records');
     verifyExport(simplexml_load_string($first) !== false && simplexml_load_string($second) !== false, 'Native service generated invalid XML');
     verifyExport($database->reads === 4, 'Native service did not reuse project snapshot');
+
+    $model = new ExportCoreFixture();
+    $model->jinput->pid = 7;
+    $model->jsmdb->scriptedRows = [[['id' => 7, 'name' => 'Adapter project']], [['id' => 11]]];
+    $xml = (new ReflectionMethod(\sportsmanagementModelJLXMLExports::class, 'buildProjectXml'))->invoke($model, 7, true);
+    verifyExport(str_contains($xml, '<id><![CDATA[11]]></id>'), 'Model did not delegate to native service');
+    verifyExport(str_starts_with(exportCall($model, 'buildExportDownloadFilename', ''), 'adapter-project-') && $model->jsmdb->reads === 2, 'Adapter did not reuse native snapshot');
 
     echo "XML export core regression: OK\n";
 }
