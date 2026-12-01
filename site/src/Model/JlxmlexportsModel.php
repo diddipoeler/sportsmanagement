@@ -14,11 +14,9 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\DatabaseInterface;
-use Joomla\Database\ParameterType;
 
 if (!class_exists('sportsmanagementHelper', false)) {
     require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
@@ -118,69 +116,4 @@ class JlxmlexportsModel extends \sportsmanagementModelJLXMLExports
         return parent::exportData();
     }
 
-    /**
-     * Stream an XML export as an HTTP download response.
-     *
-     * Generate a safe project-based attachment filename, emit XML content
-     * and no-cache response headers, clear the active output buffer when
-     * present and write the supplied XML document to the response body.
-     *
-     * @param mixed $data XML document produced by the export collector.
-     * @param mixed $table Historical export table identifier.
-     * @return void The XML response is written directly to output.
-     */
-    public function downloadXml($data, $table)
-    {
-        $filename = $this->buildDownloadFilename((string) $table);
-
-        header('Content-Type: text/xml; charset=utf-8');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
-        header('Expires: 0');
-        header('Cache-Control: no-cache, no-store, must-revalidate');
-        header('Pragma: no-cache');
-
-        if (ob_get_level() > 0) {
-            ob_clean();
-        }
-
-        echo (string) $data;
-    }
-
-    /**
-     * Build a safe download filename for the selected project and table.
-     *
-     * Read the positive project identifier, query its name using a bound
-     * parameter, append the optional table label, normalise the result
-     * using Joomla's URL-safe filter and add a timestamp and .jlg suffix.
-     *
-     * @param string $table Optional export table label.
-     * @return string Sanitised timestamped XML export attachment filename.
-     */
-    private function buildDownloadFilename(string $table = ''): string
-    {
-        $projectId = max(0, $this->jinput->getInt('pid', 0));
-        $name = 'sportsmanagement-export';
-
-        if ($projectId > 0) {
-            $query = $this->jsmdb->createQuery()
-                ->select($this->jsmdb->quoteName('name'))
-                ->from($this->jsmdb->quoteName('#__sportsmanagement_project'))
-                ->where($this->jsmdb->quoteName('id') . ' = :projectId')
-                ->bind(':projectId', $projectId, ParameterType::INTEGER);
-            $this->jsmdb->setQuery($query, 0, 1);
-            $projectName = trim((string) $this->jsmdb->loadResult());
-
-            if ($projectName !== '') {
-                $name = $projectName;
-            }
-        }
-
-        if ($table !== '') {
-            $name .= '-' . $table;
-        }
-
-        $safeName = OutputFilter::stringURLSafe($name) ?: 'sportsmanagement-export';
-
-        return $safeName . '-' . date('ymd-His') . '.jlg';
-    }
 }
