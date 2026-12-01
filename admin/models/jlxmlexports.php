@@ -32,6 +32,19 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 {
 	use XmlExportModelTrait;
 
+	/** @var object Joomla application context. */
+	public $app;
+	/** @var object|null Current identity. */
+	public $user;
+	/** @var object Request input. */
+	public $jinput;
+	/** @var string Component option. */
+	public string $option = 'com_sportsmanagement';
+	/** @var \Joomla\Database\DatabaseInterface Selected SQL connection. */
+	public \Joomla\Database\DatabaseInterface $jsmdb;
+	/** @var object Compatibility query builder. */
+	public $query;
+
 	/**
 	 * Initialise the historical MVC adapter with the selected database and request context.
 	 * @param array $config Joomla model configuration.
