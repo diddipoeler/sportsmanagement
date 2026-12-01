@@ -1358,6 +1358,7 @@ final class XmlProjectExportService
 				$this->validateExportReference($result, 'teamplayer_id', $this->_teamplayer, true, 'MatchEvent');
 				$this->validateExportReference($result, 'teamplayer_id2', $this->_teamplayer, true, 'MatchEvent');
 				$this->validateExportReference($result, 'projectteam_id', $this->_projectteam, false, 'MatchEvent');
+				$this->validateMatchTeams($result, $this->_teamplayer, ['teamplayer_id', 'teamplayer_id2'], 'MatchEvent', false);
 				$result[0]['object'] = 'MatchEvent';
 				$this->_matchevent   = $result;
 
@@ -1465,6 +1466,7 @@ final class XmlProjectExportService
 			{
 				$this->validateExportReference($result, 'teamplayer_id', $this->_teamplayer, false, 'MatchStatistic');
 				$this->validateExportReference($result, 'projectteam_id', $this->_projectteam, false, 'MatchStatistic');
+				$this->validateMatchTeams($result, $this->_teamplayer, ['teamplayer_id'], 'MatchStatistic', true);
 				$result[0]['object']   = 'MatchStatistic';
 				$this->_matchstatistic = $result;
 
@@ -1500,6 +1502,7 @@ final class XmlProjectExportService
 			{
 				$this->validateExportReference($result, 'team_staff_id', $this->_teamstaff, false, 'MatchStaffStatistic');
 				$this->validateExportReference($result, 'projectteam_id', $this->_projectteam, false, 'MatchStaffStatistic');
+				$this->validateMatchTeams($result, $this->_teamstaff, ['team_staff_id'], 'MatchStaffStatistic', true);
 				$result[0]['object']        = 'MatchStaffStatistic';
 				$this->_matchstaffstatistic = $result;
 
@@ -1625,6 +1628,76 @@ final class XmlProjectExportService
 	}
 
 	/**
+	 * Check that a relation belongs to a participating project team. For
+	 * substitutions both memberships must belong to the same team. Statistics
+	 * must agree with their explicit project team. Event players may belong to
+	 * either participant (for example an own goal or an opposing player).
+	 * @param array $rows Match relation rows.
+	 * @param array $members Exported seasonal player or staff memberships.
+	 * @param array $fields Member reference fields, including optional ones.
+	 * @param string $label XML object type.
+	 * @param bool $sameTeam Whether all populated team references must agree.
+	 * @return void
+	 * @throws \RuntimeException If a match or team association is inconsistent.
+	 */
+	private function validateMatchTeams(array $rows, array $members, array $fields, string $label, bool $sameTeam): void
+	{
+		$matches = [];
+		foreach ($this->_match as $match)
+		{
+			$teams = [];
+			foreach ([1, 2] as $side)
+			{
+				$legacy = 'matchpart' . $side;
+				$id = XmlImportIdentifier::positiveId(array_key_exists($legacy, $match) ? $match[$legacy] : ($match['projectteam' . $side . '_id'] ?? null));
+				if ($id)
+				{
+					$teams[$id] = true;
+				}
+			}
+			$matches[XmlImportIdentifier::positiveId($match['id'] ?? null)] = $teams;
+		}
+
+		$memberTeams = [];
+		foreach ($members as $member)
+		{
+			$memberTeams[XmlImportIdentifier::positiveId($member['id'] ?? null)] = XmlImportIdentifier::positiveId($member['projectteam_id'] ?? null);
+		}
+
+		foreach ($rows as $row)
+		{
+			$matchId = XmlImportIdentifier::positiveId($row['match_id'] ?? null);
+			if (!$matchId || !isset($matches[$matchId]))
+			{
+				throw new \RuntimeException('Unresolved XML export reference: ' . $label . '.match_id', 500);
+			}
+			$teams = $matches[$matchId];
+			$relationTeam = XmlImportIdentifier::positiveId($row['projectteam_id'] ?? null);
+			if ($relationTeam && !isset($teams[$relationTeam]))
+			{
+				throw new \RuntimeException('Invalid XML export match team: ' . $label . '.projectteam_id', 500);
+			}
+			foreach ($fields as $field)
+			{
+				$id = XmlImportIdentifier::positiveId($row[$field] ?? null);
+				if (!$id)
+				{
+					continue; // Optional IDs have already been validated.
+				}
+				$team = $memberTeams[$id] ?? 0;
+				if (!$team || !isset($teams[$team]) || ($sameTeam && $relationTeam && $team !== $relationTeam))
+				{
+					throw new \RuntimeException('Invalid XML export match team: ' . $label . '.' . $field, 500);
+				}
+				if ($sameTeam)
+				{
+					$relationTeam = $team;
+				}
+			}
+		}
+	}
+
+	/**
 	 * Load player appearances for exported matches and validate required player and optional substitution references against exported seasonal players, as well as optional project positions.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
@@ -1648,6 +1721,7 @@ final class XmlProjectExportService
 				$this->validateExportReference($result, 'teamplayer_id', $this->_teamplayer, false, 'MatchPlayer');
 				$this->validateExportReference($result, 'in_for', $this->_teamplayer, true, 'MatchPlayer');
 				$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'MatchPlayer');
+				$this->validateMatchTeams($result, $this->_teamplayer, ['teamplayer_id', 'in_for'], 'MatchPlayer', true);
 				$result[0]['object'] = 'MatchPlayer';
 				$this->_matchplayer  = $result;
 
@@ -1683,6 +1757,7 @@ final class XmlProjectExportService
 			{
 				$this->validateExportReference($result, 'team_staff_id', $this->_teamstaff, false, 'MatchStaff');
 				$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'MatchStaff');
+				$this->validateMatchTeams($result, $this->_teamstaff, ['team_staff_id'], 'MatchStaff', true);
 				$result[0]['object'] = 'MatchStaff';
 				$this->_matchstaff   = $result;
 
