@@ -596,5 +596,31 @@ namespace {
         verifyExport($model->jsmdb->reads === 1, 'Position resolution introduced additional member queries');
     }
 
+    // Positions are optional, but every populated reference must be exported.
+    foreach ([
+        ['_getProjectRefereeData', 'ProjectReferee', ['id' => 15, 'export_person_id' => 42]],
+        ['_getMatchPlayerData', 'MatchPlayer', ['id' => 21, 'match_id' => 81, 'teamplayer_id' => 12]],
+        ['_getMatchStaffData', 'MatchStaff', ['id' => 22, 'match_id' => 81, 'team_staff_id' => 14]],
+        ['_getMatchRefereeData', 'MatchReferee', ['id' => 23, 'match_id' => 81, 'project_referee_id' => 15]],
+    ] as [$collector, $label, $row]) {
+        foreach ([[17, true], ['0017', true], [null, true], [0, true], ['000', true], [99, false], ['17bad', false], [true, false], [[], false]] as [$position, $valid]) {
+            $model = new ExportCoreFixture();
+            exportSeed($model, '_project_id', 7);
+            exportSeed($model, '_project', [['season_id' => 5]]);
+            exportSeed($model, '_projectposition', [['id' => 17]]);
+            exportSeed($model, '_match', [['id' => 81]]);
+            exportSeed($model, '_teamplayer', [['id' => 12]]);
+            exportSeed($model, '_teamstaff', [['id' => 14]]);
+            exportSeed($model, '_projectreferee', [['id' => 15]]);
+            $model->jsmdb->rows = [$row + ['project_position_id' => $position]];
+            try {
+                $result = exportCall($model, $collector);
+                verifyExport($valid && $result[0]['object'] === $label && $result[0]['project_position_id'] === $position, 'Invalid or modified position reference: ' . $label);
+            } catch (\RuntimeException $error) {
+                verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), $label . '.project_position_id'), 'Unexpected project position validation failure');
+            }
+        }
+    }
+
     echo "XML export core regression: OK\n";
 }
