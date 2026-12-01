@@ -25,6 +25,7 @@ namespace {
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlExportSerializer.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlExportReferenceValidator.php';
     require dirname(__DIR__, 2) . '/admin/models/jlxmlexports.php';
 
     final class ExportQueryFixture
@@ -455,6 +456,18 @@ namespace {
         \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportSerializer::serialize($records) === exportCall($model, '_addToXml', $records),
         'Native serializer diverged from historical export adapter'
     );
+
+    $validator = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportReferenceValidator::class;
+    verifyExport($validator::identifiers('id', [['id' => '0042'], ['id' => 42], null, ['id' => true], ['id' => 7]]) === [42, 7], 'Native identifier extraction failed');
+    $validator::validate([['ref' => '0042'], ['ref' => null], ['ref' => '000']], 'ref', [['id' => 42]], true, 'Fixture');
+    foreach ([['ref' => '42bad'], ['ref' => 43], ['ref' => true], ['ref' => []], null] as $row) {
+        try {
+            $validator::validate([$row], 'ref', [['id' => 42]], true, 'Fixture');
+            throw new \LogicException('Invalid native export reference accepted');
+        } catch (\RuntimeException $error) {
+            verifyExport($error->getCode() === 500, 'Unexpected native validation failure');
+        }
+    }
 
     echo "XML export core regression: OK\n";
 }
