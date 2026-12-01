@@ -1096,6 +1096,7 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$this->jsmdb->setQuery($this->query);
 		$rows = $this->jsmdb->loadAssocList() ?: [];
 
+		$positionIds = array_fill_keys($this->_getIdFromData('id', $this->_projectposition), true);
 		foreach ($rows as &$row)
 		{
 			foreach (['id', 'person_id', 'projectteam_id'] as $field)
@@ -1108,7 +1109,7 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			}
 			// Project positions are project-specific; never export a foreign project ID.
 			$positionId = XmlImportIdentifier::positiveId($row['project_position_id'] ?? null);
-			$row['project_position_id'] = in_array($positionId, $this->_getIdFromData('id', $this->_projectposition), true) ? $positionId : 0;
+			$row['project_position_id'] = isset($positionIds[$positionId]) ? $positionId : 0;
 		}
 		unset($row);
 
@@ -1178,7 +1179,9 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
+			$result = $this->jsmdb->loadAssocList() ?: [];
+
+			$this->validateExportReference($this->_projectposition, 'position_id', $result, false, 'ProjectPosition');
 
 			if (!empty($result))
 			{
@@ -1190,6 +1193,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			return false;
 		}
+
+		$this->validateExportReference($this->_projectposition, 'position_id', [], false, 'ProjectPosition');
 
 		return false;
 	}
@@ -1211,7 +1216,9 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
+			$result = $this->jsmdb->loadAssocList() ?: [];
+
+			$this->validateExportReference($this->_position, 'parent_id', $result, true, 'Position');
 
 			if (!empty($result))
 			{
@@ -1223,6 +1230,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			return false;
 		}
+
+		$this->validateExportReference($this->_position, 'parent_id', [], true, 'Position');
 
 		return false;
 	}
@@ -1265,7 +1274,11 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 
 			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
+			$result = $this->jsmdb->loadAssocList() ?: [];
+
+			$this->validateExportReference($this->_teamplayer, 'person_id', $result, false, 'TeamPlayer');
+			$this->validateExportReference($this->_teamstaff, 'person_id', $result, false, 'TeamStaff');
+			$this->validateExportReference($this->_projectreferee, 'person_id', $result, false, 'ProjectReferee');
 
 			if (!empty($result))
 			{
@@ -1277,6 +1290,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			return false;
 		}
+
+		$this->validateExportReference($this->_teamplayer, 'person_id', [], false, 'TeamPlayer');
+		$this->validateExportReference($this->_teamstaff, 'person_id', [], false, 'TeamStaff');
+		$this->validateExportReference($this->_projectreferee, 'person_id', [], false, 'ProjectReferee');
 
 		return false;
 	}
