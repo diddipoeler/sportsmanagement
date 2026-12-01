@@ -25,6 +25,7 @@ use Joomla\CMS\Filesystem\File;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\ParameterType;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportIdentifier;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportSerializer;
 
 /**
  * sportsmanagementModelJLXMLExports
@@ -512,70 +513,14 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	}
 
 	/**
-	 * Serialize exported records with escaped attributes, validated field names and safe CDATA sections.
-	 *
-	 * @param   array  $data  data what we want to add in the xml
-	 *
-	 * @access private
-	 * @return void
-	 * @since  1.5.0a
-	 *
+	 * Delegate record encoding to the native XML serializer while preserving
+	 * the historical export collection interface.
+	 * @param mixed $data Export record collection or empty result.
+	 * @return string Serialized XML record fragments.
 	 */
 	private function _addToXml($data)
 	{
-		if (!is_array($data) || $data === [])
-		{
-			return '';
-		}
-
-		$object = htmlspecialchars($this->stripInvalidXml($data[0]['object'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8');
-		$output = '';
-
-		foreach ($data as $row)
-		{
-			$output .= "<record object=\"" . $object . "\">\n";
-
-			foreach ($row as $key => $value)
-			{
-				if ($value === null || !is_scalar($value) || $key === 'object'
-					|| preg_match('/^[A-Za-z][A-Za-z0-9_.-]*$/D', (string) $key) !== 1)
-				{
-					continue;
-				}
-
-				$text = str_replace(']]>', ']]]]><![CDATA[>', $this->stripInvalidXml(trim((string) $value)));
-				$output .= "  <$key><![CDATA[" . $text . "]]></$key>\n";
-			}
-
-			$output .= "</record>\n";
-		}
-
-		return $output;
-	}
-
-	/**
-	 * Preserve valid UTF-8 XML 1.0 characters and replace forbidden code points.
-	 *
-	 * @access public
-	 *
-	 * @param   string  $value
-	 *
-	 * @return string
-	 */
-	private function stripInvalidXml($value)
-	{
-		if (!is_scalar($value))
-		{
-			return '';
-		}
-
-		$value = (string) $value;
-		if (!mb_check_encoding($value, 'UTF-8'))
-		{
-			$value = mb_scrub($value, 'UTF-8');
-		}
-
-		return preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', ' ', $value) ?? '';
+		return XmlExportSerializer::serialize($data);
 	}
 
 	/**
