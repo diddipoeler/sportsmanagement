@@ -1067,6 +1067,9 @@ final class XmlProjectExportService
 	 * Export season/team members using the same assignment IDs as match relations.
 	 * Scope membership to the selected project's teams and season, and expose
 	 * the master person ID and project-team ID expected by the XML importer.
+	 * Prefer role-compatible positions from the current project, with a
+	 * deterministic selection when several assignments exist. Fall back to
+	 * the seasonal position only if no current assignment was selected.
 	 * @param int $role Player (1) or staff (2) role.
 	 * @param string $label Historical XML record type.
 	 * @return array Export rows or an empty array when no members exist.
@@ -1102,6 +1105,16 @@ final class XmlProjectExportService
 		// A historical role-zero membership can be classified only from an
 		// unambiguous project assignment, or its master position if none exists.
 		$projectAssignments = '#__sportsmanagement_person_project_position';
+		// Prefer a current project assignment over the season-wide position.
+		// The scalar subquery prevents multiple assignments from duplicating a
+		// seasonal membership; explicit roles outrank historical role zero.
+		$assignmentPosition = '(SELECT pp.id FROM ' . $projectAssignments . ' AS ppp'
+			. ' INNER JOIN #__sportsmanagement_project_position AS pp ON pp.id = ppp.project_position_id AND pp.project_id = pt.project_id'
+			. ' INNER JOIN #__sportsmanagement_position AS pos ON pos.id = pp.position_id'
+			. ' WHERE ppp.person_id = sp.person_id AND ppp.project_id = pt.project_id'
+			. ' AND ppp.persontype IN (0, ' . $role . ') AND pos.persontype = ' . $role
+			. ' ORDER BY ppp.persontype DESC, ppp.published DESC, pp.id ASC LIMIT 1)';
+		$this->query->select($assignmentPosition . ' AS export_project_position_id');
 		$this->query->join('LEFT', '#__sportsmanagement_position AS memberPosition ON memberPosition.id = sp.position_id');
 		$this->query->where('(sp.persontype = :memberRole OR (sp.persontype = 0 AND ('
 			. '(EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS pa WHERE pa.person_id = sp.person_id AND pa.project_id = pt.project_id AND pa.persontype = ' . $role . ')'
@@ -1131,8 +1144,13 @@ final class XmlProjectExportService
 			$memberships[$key] = true;
 			$row['persontype'] = $role;
 			// Project positions are project-specific; never export a foreign project ID.
-			$positionId = XmlImportIdentifier::positiveId($row['project_position_id'] ?? null);
+			$positionId = XmlImportIdentifier::positiveId($row['export_project_position_id'] ?? null);
+			if (!$positionId)
+			{
+				$positionId = XmlImportIdentifier::positiveId($row['project_position_id'] ?? null);
+			}
 			$row['project_position_id'] = isset($positionIds[$positionId]) ? $positionId : 0;
+			unset($row['export_project_position_id']);
 		}
 		unset($row);
 
