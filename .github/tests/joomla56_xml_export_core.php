@@ -28,6 +28,7 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlExportSerializer.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlExportReferenceValidator.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectExportService.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/XmlExportModelTrait.php';
     require dirname(__DIR__, 2) . '/admin/models/jlxmlexports.php';
 
     final class ExportQueryFixture
@@ -104,10 +105,6 @@ namespace {
 
     final class ExportCoreFixture extends \sportsmanagementModelJLXMLExports
     {
-        public ExportDatabaseFixture $jsmdb;
-        public ExportQueryFixture $query;
-        public ExportInputFixture $jinput;
-        public ExportApplicationFixture $app;
         public \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectExportService $service;
         /** Initialize the collector without a running Joomla installation. */
         public function __construct()
