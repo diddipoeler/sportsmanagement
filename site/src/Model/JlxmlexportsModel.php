@@ -61,6 +61,7 @@ class JlxmlexportsModel extends BaseDatabaseModel
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         parent::__construct($config, $factory);
+        $this->exportMetadataDatabase = $this->getDatabase();
 
         $this->app = self::siteApplication();
         $this->user = $this->app->getIdentity();
