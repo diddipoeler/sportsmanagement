@@ -12,6 +12,12 @@ declare(strict_types=1);
 namespace Joomla\CMS\MVC\Model {
     class BaseDatabaseModel {}
 }
+namespace Joomla\CMS\Filter {
+    final class OutputFilter {
+        /** Simulate a permissive Joomla filename filter to test final sanitisation. */
+        public static function stringURLSafe(string $value): string { return strtolower(str_replace(' ', '-', $value)); }
+    }
+}
 namespace Joomla\Database {
     final class ParameterType { public const INTEGER = 'integer'; }
 }
@@ -57,23 +63,49 @@ namespace {
         public array $rows = [];
         public int $reads = 0;
         public int $queries = 0;
+        public mixed $scalar = null;
+        public ?ExportQueryFixture $lastQuery = null;
+        /** Create an independent query for filename lookup. */
+        public function createQuery(): ExportQueryFixture { return new ExportQueryFixture(); }
+        /** Return the scripted project name. */
+        public function loadResult(): mixed { ++$this->reads; return $this->scalar; }
         /** Return the requested identifier for isolated binding tests. */
         public function quoteName(string $name): string { return $name; }
         /** Count queries without accessing a database server. */
-        public function setQuery(ExportQueryFixture $query): void { ++$this->queries; }
+        public function setQuery(ExportQueryFixture $query, int $offset = 0, int $limit = 0): void { ++$this->queries; $this->lastQuery = $query; }
         /** Return scripted rows through the single native result-reading API. */
         public function loadAssocList(): array { ++$this->reads; return $this->rows; }
+    }
+
+    final class ExportInputFixture
+    {
+        public int $pid = 0;
+        /** Return the selected project ID. */
+        public function getInt(string $key, int $default = 0): int { return $key === 'pid' ? $this->pid : $default; }
+        /** Return the requested component identifier. */
+        public function getCmd(string $key, string $default = ''): string { return $default; }
+    }
+
+    final class ExportApplicationFixture
+    {
+        public mixed $project = null;
+        /** Return the selected project from historical component state. */
+        public function getUserState(string $key): mixed { return $this->project; }
     }
 
     final class ExportCoreFixture extends \sportsmanagementModelJLXMLExports
     {
         public ExportDatabaseFixture $jsmdb;
         public ExportQueryFixture $query;
+        public ExportInputFixture $jinput;
+        public ExportApplicationFixture $app;
         /** Initialize the collector without a running Joomla installation. */
         public function __construct()
         {
             $this->jsmdb = new ExportDatabaseFixture();
             $this->query = new ExportQueryFixture();
+            $this->jinput = new ExportInputFixture();
+            $this->app = new ExportApplicationFixture();
         }
     }
 
@@ -384,6 +416,38 @@ namespace {
             verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), 'projectteam'), 'Unexpected match participant failure');
         }
     }
+
+    $model = new ExportCoreFixture();
+    $model->jinput->pid = 7;
+    exportSeed($model, '_project', [['id' => 7, 'name' => 'League 2026']]);
+    $filename = exportCall($model, 'buildExportDownloadFilename', 'teams');
+    verifyExport(preg_match('/^league-2026-teams-[0-9]{6}-[0-9]{6}\\.jlg$/D', $filename) === 1 && $model->jsmdb->queries === 0, 'Cached project filename failed');
+
+    $model->jinput->pid = 8;
+    $model->jsmdb->scalar = 'Other League';
+    $filename = exportCall($model, 'buildExportDownloadFilename', '');
+    verifyExport(str_starts_with($filename, 'other-league-') && $model->jsmdb->lastQuery->bindings === [':projectId' => [8, 'integer']], 'Filename reused a different project or lacked a bound ID');
+
+    $model = new ExportCoreFixture();
+    $model->app->project = '0042';
+    $model->jsmdb->scalar = "Bad\\r\\nName/../\\\"";
+    $filename = exportCall($model, 'buildExportDownloadFilename', 'teams');
+    verifyExport(preg_match('/^[a-zA-Z0-9._-]+\\.jlg$/D', $filename) === 1 && $model->jsmdb->lastQuery->bindings === [':projectId' => [42, 'integer']], 'Unsafe or unbound historical filename');
+
+    $model = new ExportCoreFixture();
+    $model->app->project = '42bad';
+    $filename = exportCall($model, 'buildExportDownloadFilename', '');
+    verifyExport(str_starts_with($filename, 'sportsmanagement-export-') && $model->jsmdb->queries === 0, 'Invalid state triggered a project query');
+
+    $model->jinput->pid = 9;
+    $model->jsmdb->scalar = null;
+    verifyExport(str_starts_with(exportCall($model, 'buildExportDownloadFilename', ''), 'sportsmanagement-export-'), 'Missing project name has no fallback');
+
+    ob_start();
+    echo 'discarded output';
+    $model->downloadXml('<project/>', '');
+    $body = ob_get_clean();
+    verifyExport($body === '<project/>', 'Download output buffer not cleared');
 
     echo "XML export core regression: OK\n";
 }
