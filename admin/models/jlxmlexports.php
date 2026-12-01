@@ -26,6 +26,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\Database\ParameterType;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportIdentifier;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportSerializer;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportReferenceValidator;
 
 /**
  * sportsmanagementModelJLXMLExports
@@ -458,6 +459,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 */
 	private function _getIdFromData($id, $array)
 	{
+		if ($id !== 'name')
+		{
+			return XmlExportReferenceValidator::identifiers((string) $id, (array) $array);
+		}
 		$values = [];
 
 		foreach ((array) $array as $row)
@@ -1649,20 +1654,7 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 */
 	private function validateExportReference(array $rows, string $field, array $targets, bool $optional, string $label): void
 	{
-		$ids = array_fill_keys($this->_getIdFromData('id', $targets), true);
-		foreach ($rows as $row)
-		{
-			$value = $row[$field] ?? null;
-			if ($optional && XmlImportIdentifier::isAbsentId($value))
-			{
-				continue;
-			}
-			$id = XmlImportIdentifier::positiveId($value);
-			if (!$id || !isset($ids[$id]))
-			{
-				throw new \RuntimeException('Unresolved XML export reference: ' . $label . '.' . $field, 500);
-			}
-		}
+		XmlExportReferenceValidator::validate($rows, $field, $targets, $optional, $label);
 	}
 
 	/**
