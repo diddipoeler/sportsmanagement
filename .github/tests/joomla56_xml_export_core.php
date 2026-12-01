@@ -341,5 +341,49 @@ namespace {
         }
     }
 
+    foreach ([
+        ['_getSportsTypeData', 'sports_type_id', 'SportsType'],
+        ['_getLeagueData', 'league_id', 'League'],
+        ['_getSeasonData', 'season_id', 'Season'],
+    ] as [$method, $field, $label]) {
+        foreach ([['0042', [['id' => 42]], true], [42, [], false], [42, [['id' => 43]], false], ['42bad', [], false], [null, [], false], [0, [], false], [true, [], false]] as [$id, $rows, $valid]) {
+            $model = new ExportCoreFixture();
+            exportSeed($model, '_project', [[$field => $id]]);
+            $model->jsmdb->rows = $rows;
+            try {
+                $result = exportCall($model, $method);
+                verifyExport($valid && $result[0]['object'] === $label && $result[0]['id'] === 42, 'Invalid project definition accepted');
+                verifyExport($model->query->bindings === [':id' => [42, 'integer']], 'Project definition ID not bound');
+            } catch (\RuntimeException $error) {
+                verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), $field), 'Unexpected project definition failure');
+                if ($id === null || $id === 0 || $id === true || $id === '42bad') {
+                    verifyExport($model->jsmdb->queries === 0, 'Invalid project reference reached database');
+                }
+            }
+        }
+    }
+
+    foreach ([
+        [['projectteam1_id' => '0011', 'projectteam2_id' => 12], true],
+        [['projectteam1_id' => 0, 'projectteam2_id' => null], true],
+        [['projectteam1_id' => 99, 'projectteam2_id' => 12], false],
+        [['projectteam1_id' => 11, 'projectteam2_id' => '12bad'], false],
+        [['matchpart1' => 11, 'matchpart2' => 12], true],
+        [['matchpart1' => 99, 'projectteam1_id' => 11], false],
+        [['matchpart1' => 11, 'projectteam1_id' => 99], true],
+    ] as [$participants, $valid]) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        exportSeed($model, '_round', [['id' => 5]]);
+        exportSeed($model, '_projectteam', [['id' => 11], ['id' => 12]]);
+        $model->jsmdb->rows = [['id' => 81, 'round_id' => 5] + $participants];
+        try {
+            $matches = exportCall($model, '_getMatchData');
+            verifyExport($valid && $matches[0]['id'] === 81, 'Invalid match participant accepted');
+        } catch (\RuntimeException $error) {
+            verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), 'projectteam'), 'Unexpected match participant failure');
+        }
+    }
+
     echo "XML export core regression: OK\n";
 }
