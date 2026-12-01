@@ -310,13 +310,13 @@ final class XmlProjectExportService
 			$this->query->clear();
 			$output .= $this->_addToXml($this->_getProjectTeamData());
 
-			// Get referee data of project
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getProjectRefereeData());
-
 			// Get position data of project
 			$this->query->clear();
 			$output .= $this->_addToXml($this->_getProjectPositionData());
+
+			// Get referee data of project
+			$this->query->clear();
+			$output .= $this->_addToXml($this->_getProjectRefereeData());
 
 			// Get the teams data
 			$this->query->clear();
@@ -800,6 +800,7 @@ final class XmlProjectExportService
 
 	/**
 	 * Load project referees and resolve seasonal person references to master person identifiers for reimport, retaining the original project referee IDs.
+	 * Validate optional project positions against the already collected project position definitions.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -834,6 +835,7 @@ final class XmlProjectExportService
 			}
 			unset($row);
 
+			$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'ProjectReferee');
 			$result[0]['object']   = 'ProjectReferee';
 			$this->_projectreferee =& $result;
 
@@ -1623,7 +1625,7 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * Load player appearances for exported matches and validate required player and optional substitution references against exported seasonal players.
+	 * Load player appearances for exported matches and validate required player and optional substitution references against exported seasonal players, as well as optional project positions.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -1645,6 +1647,7 @@ final class XmlProjectExportService
 			{
 				$this->validateExportReference($result, 'teamplayer_id', $this->_teamplayer, false, 'MatchPlayer');
 				$this->validateExportReference($result, 'in_for', $this->_teamplayer, true, 'MatchPlayer');
+				$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'MatchPlayer');
 				$result[0]['object'] = 'MatchPlayer';
 				$this->_matchplayer  = $result;
 
@@ -1658,7 +1661,7 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * Load staff appearances for exported matches and validate the referenced exported seasonal staff identifiers.
+	 * Load staff appearances for exported matches and validate the referenced exported seasonal staff identifiers and optional project positions.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -1679,6 +1682,7 @@ final class XmlProjectExportService
 			if (!empty($result))
 			{
 				$this->validateExportReference($result, 'team_staff_id', $this->_teamstaff, false, 'MatchStaff');
+				$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'MatchStaff');
 				$result[0]['object'] = 'MatchStaff';
 				$this->_matchstaff   = $result;
 
@@ -1692,7 +1696,7 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * Load referee appearances for exported matches and validate their project referee identifiers.
+	 * Load referee appearances for exported matches and validate their project referee identifiers and optional project positions.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -1713,6 +1717,7 @@ final class XmlProjectExportService
 			if (!empty($result))
 			{
 				$this->validateExportReference($result, 'project_referee_id', $this->_projectreferee, false, 'MatchReferee');
+				$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'MatchReferee');
 				$result[0]['object'] = 'MatchReferee';
 				$this->_matchreferee = $result;
 
