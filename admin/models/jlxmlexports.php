@@ -69,6 +69,12 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 */
 	private $_projectteam = array();
 
+	/** @var array Exported project divisions. */
+	private $_division = array();
+
+	/** @var array Exported project rounds. */
+	private $_round = array();
+
 	/**
 	 * @var array
 	 *
@@ -590,6 +596,11 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (!empty($result))
 		{
+			if (!$this->_update)
+			{
+				$this->validateExportReference($result, 'round_id', $this->_round, false, 'Match');
+				$this->validateExportReference($result, 'division_id', $this->_division, true, 'Match');
+			}
 			$result[0]['object'] = 'Match';
 			$this->_match        = $result;
 
@@ -749,7 +760,9 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
 		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
-		$result = $this->jsmdb->loadAssocList();
+		$result = $this->jsmdb->loadAssocList() ?: [];
+		$this->_division = $result;
+		$this->validateExportReference($result, 'parent_id', $result, true, 'LeagueDivision');
 
 		if (!empty($result))
 		{
@@ -804,6 +817,7 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 		if (!empty($result))
 		{
+			$this->validateExportReference($result, 'division_id', $this->_division, true, 'ProjectTeam');
 			$result[0]['object'] = 'ProjectTeam';
 			$this->_projectteam  =& $result;
 
@@ -904,7 +918,9 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		 $this->query->where($this->jsmdb->quoteName('pt.project_id') . ' = :pt_project_id')->bind(':pt_project_id', $referenceId, ParameterType::INTEGER);
 			$this->query->order('name');
 			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
+			$result = $this->jsmdb->loadAssocList() ?: [];
+
+			$this->validateExportReference($this->_projectteam, 'team_id', $result, false, 'ProjectTeam');
 
 			if (!empty($result))
 			{
@@ -916,6 +932,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			return false;
 		}
+
+		$this->validateExportReference($this->_projectteam, 'team_id', [], false, 'ProjectTeam');
 
 		return false;
 	}
@@ -944,7 +962,9 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 			$this->query->order('name');
 			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
+			$result = $this->jsmdb->loadAssocList() ?: [];
+
+			$this->validateExportReference($this->_team, 'club_id', $result, true, 'JL_Team');
 
 			if (!empty($result))
 			{
@@ -956,6 +976,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			return false;
 		}
+
+		$this->validateExportReference($this->_team, 'club_id', [], true, 'JL_Team');
 
 		return false;
 	}
@@ -973,7 +995,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
 		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
-		$result = $this->jsmdb->loadAssocList();
+		$result = $this->jsmdb->loadAssocList() ?: [];
+		$this->_round = $result;
 
 		if (!empty($result))
 		{
@@ -1021,7 +1044,11 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			$this->query->from('#__sportsmanagement_playground');
 			$this->query->whereIn($this->jsmdb->quoteName('id'), $ids, ParameterType::INTEGER);
 			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
+			$result = $this->jsmdb->loadAssocList() ?: [];
+
+			$this->validateExportReference($this->_club, 'standard_playground', $result, true, 'Club');
+			$this->validateExportReference($this->_projectteam, 'standard_playground', $result, true, 'ProjectTeam');
+			$this->validateExportReference($this->_match, 'playground_id', $result, true, 'Match');
 
 			if (!empty($result))
 			{
@@ -1033,6 +1060,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 
 			return false;
 		}
+
+		$this->validateExportReference($this->_club, 'standard_playground', [], true, 'Club');
+		$this->validateExportReference($this->_projectteam, 'standard_playground', [], true, 'ProjectTeam');
+		$this->validateExportReference($this->_match, 'playground_id', [], true, 'Match');
 
 		return false;
 	}
