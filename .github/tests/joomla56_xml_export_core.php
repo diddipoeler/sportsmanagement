@@ -19,6 +19,7 @@ namespace Joomla\CMS\Filter {
     }
 }
 namespace Joomla\Database {
+    interface DatabaseInterface {}
     final class ParameterType { public const INTEGER = 'integer'; }
 }
 namespace {
@@ -26,6 +27,7 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlExportSerializer.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlExportReferenceValidator.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectExportService.php';
     require dirname(__DIR__, 2) . '/admin/models/jlxmlexports.php';
 
     final class ExportQueryFixture
@@ -62,7 +64,7 @@ namespace {
         public function order(string $field): self { return $this; }
     }
 
-    final class ExportDatabaseFixture
+    final class ExportDatabaseFixture implements \Joomla\Database\DatabaseInterface
     {
         public array $rows = [];
         public array $scriptedRows = [];
@@ -94,6 +96,8 @@ namespace {
     final class ExportApplicationFixture
     {
         public mixed $project = null;
+        /** Return the requested application configuration. */
+        public function get(string $key, mixed $default = null): mixed { return $default; }
         /** Return the selected project from historical component state. */
         public function getUserState(string $key): mixed { return $this->project; }
     }
@@ -499,6 +503,21 @@ namespace {
             verifyExport($error->getCode() === $code, 'Unexpected project build failure');
         }
     }
+
+    $database = new ExportDatabaseFixture();
+    $database->scriptedRows = [
+        [['id' => 7, 'name' => 'Native project']],
+        [['id' => 11, 'round_id' => 21]],
+        [['id' => 8, 'name' => 'Second native project']],
+        [['id' => 12, 'round_id' => 22]],
+    ];
+    $service = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectExportService($database, 'Test site');
+    $first = $service->buildProjectXml(7, true);
+    verifyExport($service->projectRecords()[0]['id'] === 7, 'Native export snapshot missing');
+    $second = $service->buildProjectXml(8, true);
+    verifyExport($service->projectRecords()[0]['id'] === 8 && !str_contains($second, '<id><![CDATA[11]]></id>'), 'Native service leaked previous project records');
+    verifyExport(simplexml_load_string($first) !== false && simplexml_load_string($second) !== false, 'Native service generated invalid XML');
+    verifyExport($database->reads === 4, 'Native service did not reuse project snapshot');
 
     echo "XML export core regression: OK\n";
 }
