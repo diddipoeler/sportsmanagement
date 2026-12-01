@@ -19,7 +19,11 @@ namespace Joomla\Database {
 namespace Joomla\CMS\MVC\Model {
     class BaseDatabaseModel {
         public function __construct($config = [], ?\Joomla\CMS\MVC\Factory\MVCFactoryInterface $factory = null) {}
-        public function setDatabase(\Joomla\Database\DatabaseInterface $database): void {}
+        private ?\Joomla\Database\DatabaseInterface $database = null;
+        /** Retain the selected connection as Joomla's model does. */
+        public function setDatabase(\Joomla\Database\DatabaseInterface $database): void { $this->database = $database; }
+        /** Provide a distinct local Joomla connection before JSM selection. */
+        public function getDatabase(): \Joomla\Database\DatabaseInterface { return $this->database ??= new \ExportDb(); }
     }
 }
 namespace Joomla\CMS\Filter {
@@ -127,6 +131,10 @@ namespace {
     $app = new ExportApp();
     \Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver::$app = $app;
     $app->model = new ExportAccessModel();
+    $metadata = (new \ReflectionProperty(\Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlexportsModel::class, 'exportMetadataDatabase'))->getValue($app->model);
+    if (!$metadata instanceof ExportDb || $metadata === $app->model->getDatabase() || $app->model->getDatabase() !== sportsmanagementHelper::$db) {
+        throw new \RuntimeException('Native model did not preserve the separate local metadata connection.');
+    }
     $controller = new \Diddipoeler\Component\SportsManagement\Administrator\Controller\JlxmlexportsController();
     $controller->setTestApp($app);
 
