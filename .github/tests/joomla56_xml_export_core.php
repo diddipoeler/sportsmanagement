@@ -244,5 +244,38 @@ namespace {
         }
     }
 
+    foreach ([
+        ['_getPersonData', '_teamplayer', 'person_id'],
+        ['_getPersonData', '_teamstaff', 'person_id'],
+        ['_getPersonData', '_projectreferee', 'person_id'],
+        ['_getPositionData', '_projectposition', 'position_id'],
+        ['_getParentPositionData', '_position', 'parent_id'],
+    ] as [$method, $property, $field]) {
+        foreach ([['0042', [['id' => 42]], true], [42, [], false], [42, [['id' => 43]], false], ['42bad', [], false]] as [$id, $rows, $valid]) {
+            $model = new ExportCoreFixture();
+            exportSeed($model, $property, [[$field => $id]]);
+            $model->jsmdb->rows = $rows;
+            try {
+                $result = exportCall($model, $method);
+                verifyExport($valid && $result[0]['id'] === 42, 'Missing person or position definition accepted');
+                verifyExport($model->query->lists === ['id' => [[42], 'integer']], 'Master record scope not bound');
+            } catch (\RuntimeException $error) {
+                verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), $field), 'Unexpected master record reference failure');
+            }
+        }
+    }
+
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_position', [['parent_id' => 0], ['parent_id' => null], ['parent_id' => '000']]);
+    verifyExport(exportCall($model, '_getParentPositionData') === false && $model->jsmdb->queries === 0, 'Optional parent positions triggered a query');
+
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_teamplayer', [['person_id' => 42]]);
+    exportSeed($model, '_teamstaff', [['person_id' => '0042'], ['person_id' => 43]]);
+    exportSeed($model, '_projectreferee', [['person_id' => 44]]);
+    $model->jsmdb->rows = [['id' => 42], ['id' => 43], ['id' => 44]];
+    $people = exportCall($model, '_getPersonData');
+    verifyExport(count($people) === 3 && $model->query->lists === ['id' => [[42, 43, 44], 'integer']], 'Person IDs were not deduplicated across roles');
+
     echo "XML export core regression: OK\n";
 }
