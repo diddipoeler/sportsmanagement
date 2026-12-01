@@ -228,8 +228,9 @@ final class XmlProjectExportService
 	 * Initialise the exporter with the component-selected database connection.
 	 * @param \Joomla\Database\DatabaseInterface $jsmdb Selected SQL connection.
 	 * @param string $siteName Export system label.
+	 * @param DatabaseInterface|null $metadataDatabase Local Joomla database for extension metadata; defaults to the selected connection.
 	 */
-	public function __construct(private readonly DatabaseInterface $jsmdb, private readonly string $siteName = '')
+	public function __construct(private readonly DatabaseInterface $jsmdb, private readonly string $siteName = '', private readonly ?DatabaseInterface $metadataDatabase = null)
 	{
 		$this->query = $jsmdb->createQuery();
 	}
@@ -565,16 +566,24 @@ final class XmlProjectExportService
 	private function _getSportsManagementVersion(): array|false
 	{
 		$exportRoutine = '2010-09-23 15:00:00';
-		$this->query->select('manifest_cache');
-		$this->query->from('#__extensions');
-		$this->query->where('name LIKE ' . $this->jsmdb->Quote('' . 'com_sportsmanagement' . ''));
-		$this->jsmdb->setQuery($this->query);
-		$manifest_cache = json_decode((string) $this->jsmdb->loadResult(), true);
+		$database = $this->metadataDatabase ?? $this->jsmdb;
+		$element = 'com_sportsmanagement';
+		$type = 'component';
+		$query = $database->createQuery()
+			->select($database->quoteName('manifest_cache'))
+			->from($database->quoteName('#__extensions'))
+			->where($database->quoteName('element') . ' = :element')
+			->where($database->quoteName('type') . ' = :type')
+			->bind(':element', $element, ParameterType::STRING)
+			->bind(':type', $type, ParameterType::STRING);
+		$database->setQuery($query, 0, 1);
+		$manifest_cache = json_decode((string) $database->loadResult(), true);
+		$version = is_array($manifest_cache) ? ($manifest_cache['version'] ?? null) : null;
 
-		if (!empty($manifest_cache['version']))
+		if (is_string($version) && trim($version) !== '')
 		{
-			$result[0]['version']       = $manifest_cache['version'];
-			$result[0]['exportversion'] = $manifest_cache['version'];
+			$result[0]['version']       = $version;
+			$result[0]['exportversion'] = $version;
 			$result[0]['exportRoutine'] = $exportRoutine;
 			$result[0]['exportDate']    = date('Y-m-d');
 			$result[0]['exportTime']    = date('H:i:s');
