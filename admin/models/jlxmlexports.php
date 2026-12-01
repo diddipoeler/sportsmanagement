@@ -27,6 +27,7 @@ use Joomla\Database\ParameterType;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportIdentifier;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportSerializer;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportReferenceValidator;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectExportService;
 
 /**
  * sportsmanagementModelJLXMLExports
@@ -302,162 +303,10 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 */
 	protected function buildProjectXml(int $projectId, bool $updateOnly = false): string
 	{
-		if ($projectId <= 0)
-		{
-			throw new \RuntimeException('Invalid XML export project ID.', 400);
-		}
-
-		$this->resetExportCollections();
-		$this->_project_id = $projectId;
-		$this->_update = $updateOnly ? 1 : 0;
-
-		// Reset the shared query before checking the requested project.
-		$this->query->clear();
-		if (!$this->_getProjectData())
-		{
-			throw new \RuntimeException('Export project was not found.', 404);
-		}
-
-		$this->query->clear();
-
-		$output = '<?xml version="1.0" encoding="utf-8"?>' . "\n";
-
-		// Open the project
-		$output .= "<project>\n";
-
-		if ($this->_update)
-		{
-			// Get the matches data
-			$output .= $this->_addToXml($this->_getMatchData());
-		}
-		else
-		{
-			// Get the version of SportsManagement
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getSportsManagementVersion());
-
-			// Reuse the validated project snapshot instead of querying it twice.
-			$output .= $this->_addToXml($this->_project);
-
-			// Get sportstype data of project
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getSportsTypeData());
-
-			// Get league data of project
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getLeagueData());
-
-			// Get season data of project
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getSeasonData());
-
-			// Get the template data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getTemplateData());
-
-			// Get divisions data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getDivisionData());
-
-			// Get the projectteams data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getProjectTeamData());
-
-			// Get referee data of project
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getProjectRefereeData());
-
-			// Get position data of project
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getProjectPositionData());
-
-			// Get the teams data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getTeamData());
-
-			// Get the clubs data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getClubData());
-
-			// Get the rounds data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getRoundData());
-
-			// Get the matches data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getMatchData());
-
-			// Get the playground data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getPlaygroundData());
-
-			// Get the team player data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getTeamPlayerData());
-
-			// Get the team staff data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getTeamStaffData());
-
-			// Get the team training data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getTeamTrainingData());
-
-			// get the match player data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getMatchPlayerData());
-
-			// get the match staff data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getMatchStaffData());
-
-			// get the match referee data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getMatchRefereeData());
-
-			// Get the positions data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getPositionData());
-
-			// Get the positions parent data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getParentPositionData());
-
-			// Get ALL persons data for Export
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getPersonData());
-
-			// Get the match events data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getMatchEvent());
-
-			// Get the event types data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getEventType());
-
-			// Get the position eventtypes data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getPositionEventType());
-
-			// Get the match_statistic data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getMatchStatistic());
-
-			// Get the match_staff_statistic data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getMatchStaffStatistic());
-
-			// Get the position_statistic data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getPositionStatistic());
-
-			// Get the statistic data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getStatistic());
-		}
-
-		// Close the project
-		$output .= '</project>';
+		$service = new XmlProjectExportService($this->jsmdb, (string) $this->app->get('sitename', ''));
+		$this->_project = [];
+		$output = $service->buildProjectXml($projectId, $updateOnly);
+		$this->_project = $service->projectRecords();
 
 		return $output;
 	}
