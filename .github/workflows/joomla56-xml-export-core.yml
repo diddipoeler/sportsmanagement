@@ -7,6 +7,7 @@ on:
       - 'admin/src/Model/JlxmlexportsModel.php'
       - 'site/src/Model/JlxmlexportsModel.php'
       - 'admin/src/Service/XmlImportIdentifier.php'
+      - 'admin/src/Service/XmlExportSerializer.php'
       - '.github/tests/joomla56_xml_export_core.php'
       - '.github/workflows/joomla56-xml-export-core.yml'
   pull_request:
@@ -15,6 +16,7 @@ on:
       - 'admin/src/Model/JlxmlexportsModel.php'
       - 'site/src/Model/JlxmlexportsModel.php'
       - 'admin/src/Service/XmlImportIdentifier.php'
+      - 'admin/src/Service/XmlExportSerializer.php'
       - '.github/tests/joomla56_xml_export_core.php'
       - '.github/workflows/joomla56-xml-export-core.yml'
   workflow_dispatch:
@@ -40,10 +42,11 @@ jobs:
           php -l admin/src/Model/JlxmlexportsModel.php
           php -l site/src/Model/JlxmlexportsModel.php
           php -l admin/src/Service/XmlImportIdentifier.php
+          php -l admin/src/Service/XmlExportSerializer.php
           php -l .github/tests/joomla56_xml_export_core.php
       - name: Export regression
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_export_core.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/models/jlxmlexports.php admin/src/Model/JlxmlexportsModel.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php .github/tests/joomla56_xml_export_core.php
-          php .github/scripts/check-php-function-docs.php admin/models/jlxmlexports.php admin/src/Model/JlxmlexportsModel.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php .github/tests/joomla56_xml_export_core.php
+          php .github/scripts/check-php-headers.php admin/models/jlxmlexports.php admin/src/Model/JlxmlexportsModel.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php admin/src/Service/XmlExportSerializer.php .github/tests/joomla56_xml_export_core.php
+          php .github/scripts/check-php-function-docs.php admin/models/jlxmlexports.php admin/src/Model/JlxmlexportsModel.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php admin/src/Service/XmlExportSerializer.php .github/tests/joomla56_xml_export_core.php
