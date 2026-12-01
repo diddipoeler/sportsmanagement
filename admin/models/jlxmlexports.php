@@ -311,9 +311,8 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 				$this->query->clear();
 				$output .= $this->_addToXml($this->_getSportsManagementVersion());
 
-				// Get the project datas
-				$this->query->clear();
-				$output .= $this->_addToXml($this->_getProjectData());
+				// Reuse the validated project snapshot instead of querying it twice.
+				$output .= $this->_addToXml($this->_project);
 
 				// Get sportstype data of project
 				$this->query->clear();
@@ -1639,45 +1638,56 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	 * @since 1.5.0a
 	 *
 	 */
-	function downloadXml($data, $table)
+	public function downloadXml($data, $table)
 	{
-		// Reference global application object
-		$app = Factory::getApplication();
+		$filename = $this->buildExportDownloadFilename((string) $table);
 
-		// JInput object
-		$jinput      = $app->input;
-		$option      = $jinput->getCmd('option');
-		$db          = $this->getDatabase();
-		$this->query = $this->jsmdb->createQuery();
+		header('Content-Type: text/xml; charset=utf-8');
+		header('Content-Disposition: attachment; filename="' . $filename . '"');
+		header('Expires: 0');
+		header('Cache-Control: no-cache, no-store, must-revalidate');
+		header('Pragma: no-cache');
 
-				$filename = $this->_getIdFromData('name', $this->_project);
-
-		if (empty($filename))
+		if (ob_get_level() > 0 && (ob_get_status()['flags'] & PHP_OUTPUT_HANDLER_CLEANABLE))
 		{
-			$this->_project_id = $app->getUserState($option . 'project');
-
-			if (empty($this->_project_id) || $this->_project_id == 0)
-			{
-				Log::add(Text::_('COM_SPORTSMANAGEMENT_XML_EXPORT_MODEL_SELECT_PROJECT'));
-			}
-			else
-			{
-				// Get the project datas
-				$this->_getProjectData();
-				$filename    = $this->_getIdFromData('name', $this->_project);
-				$filename[0] = $filename[0] . "-" . $table;
-			}
+			ob_clean();
 		}
+		echo (string) $data;
+	}
 
-		header('Content-type: "text/xml"; charset="utf-8"');
-		header("Content-Disposition: attachment; filename=\"" . OutputFilter::stringURLSafe($filename[0]) . "-" . date("ymd-His") . ".jlg\"");
-		header("Expires: " . gmdate("D, d M Y H:i:s", mktime(date("H") + 2, date("i"), date("s"), date("m"), date("d"), date("Y"))) . " GMT");
-		header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
-		header("Cache-Control: no-cache, must-revalidate");
-		header("Pragma: no-cache");
+	/**
+	 * Build a safe filename from the already loaded project or the selected
+	 * database when the historical download method is called independently.
+	 * @param string $table Optional export collection name.
+	 * @return string Sanitised timestamped attachment name.
+	 */
+	private function buildExportDownloadFilename(string $table): string
+	{
+		$name = 'sportsmanagement-export';
+		$projectId = XmlImportIdentifier::positiveId($this->jinput->getInt('pid', 0));
+		if (!$projectId)
+		{
+			$option = $this->jinput->getCmd('option', 'com_sportsmanagement');
+			$projectId = XmlImportIdentifier::positiveId($this->app->getUserState($option . 'project'));
+		}
+		if ($projectId && XmlImportIdentifier::positiveId($this->_project[0]['id'] ?? null) === $projectId)
+		{
+			$name = (string) ($this->_project[0]['name'] ?? $name);
+		}
+		elseif ($projectId)
+		{
+			$query = $this->jsmdb->createQuery()
+				->select($this->jsmdb->quoteName('name'))
+				->from($this->jsmdb->quoteName('#__sportsmanagement_project'))
+				->where($this->jsmdb->quoteName('id') . ' = :projectId')
+				->bind(':projectId', $projectId, ParameterType::INTEGER);
+			$this->jsmdb->setQuery($query, 0, 1);
+			$name = trim((string) $this->jsmdb->loadResult()) ?: $name;
+		}
+		$safeName = OutputFilter::stringURLSafe($name . ($table !== '' ? '-' . $table : ''));
+		$safeName = trim((string) preg_replace('/[^a-zA-Z0-9._-]/', '-', $safeName), '.-');
 
-		ob_clean();
-		echo $data;
+		return ($safeName ?: 'sportsmanagement-export') . '-' . date('ymd-His') . '.jlg';
 	}
 
 	/**
