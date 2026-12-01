@@ -24,6 +24,7 @@ namespace Joomla\Database {
 namespace {
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlExportSerializer.php';
     require dirname(__DIR__, 2) . '/admin/models/jlxmlexports.php';
 
     final class ExportQueryFixture
@@ -448,6 +449,12 @@ namespace {
     $model->downloadXml('<project/>', '');
     $body = ob_get_clean();
     verifyExport($body === '<project/>', 'Download output buffer not cleared');
+
+    $records = [['object' => 'Person', 'name' => 'München & 東京', 'note' => ']]>']];
+    verifyExport(
+        \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportSerializer::serialize($records) === exportCall($model, '_addToXml', $records),
+        'Native serializer diverged from historical export adapter'
+    );
 
     echo "XML export core regression: OK\n";
 }
