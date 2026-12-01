@@ -128,6 +128,7 @@ namespace {
 
     $model = new ExportCoreFixture();
     exportSeed($model, '_project_id', 7);
+    exportSeed($model, '_round', [['id' => 5]]);
     $model->jsmdb->rows = [['id' => 81, 'round_id' => 5]];
     $matches = exportCall($model, '_getMatchData');
     verifyExport($matches[0]['id'] === 81 && $model->query->projection === ['m.*'], 'Match ID could be overwritten by joined round');
@@ -170,6 +171,7 @@ namespace {
 
     $model = new ExportCoreFixture();
     exportSeed($model, '_project_id', 7);
+    exportSeed($model, '_division', [['id' => 44]]);
     $model->jsmdb->rows = [['id' => 11, 'team_id' => 22, 'season_team_id' => 33, 'division_id' => 44, 'standard_playground' => 55]];
     $teams = exportCall($model, '_getProjectTeamData');
     verifyExport(str_contains(implode(' ', $model->query->projection), 'pt.division_id') && str_contains(implode(' ', $model->query->projection), 'pt.standard_playground'), 'Project team export omitted division or venue');
@@ -276,6 +278,68 @@ namespace {
     $model->jsmdb->rows = [['id' => 42], ['id' => 43], ['id' => 44]];
     $people = exportCall($model, '_getPersonData');
     verifyExport(count($people) === 3 && $model->query->lists === ['id' => [[42, 43, 44], 'integer']], 'Person IDs were not deduplicated across roles');
+
+    foreach ([
+        ['_getClubData', '_team', 'club_id'],
+        ['_getPlaygroundData', '_club', 'standard_playground'],
+        ['_getPlaygroundData', '_projectteam', 'standard_playground'],
+        ['_getPlaygroundData', '_match', 'playground_id'],
+    ] as [$method, $property, $field]) {
+        foreach ([['0042', [['id' => 42]], true], [42, [], false], [42, [['id' => 43]], false], ['42bad', [], false]] as [$id, $rows, $valid]) {
+            $model = new ExportCoreFixture();
+            exportSeed($model, $property, [[$field => $id]]);
+            $model->jsmdb->rows = $rows;
+            try {
+                $result = exportCall($model, $method);
+                verifyExport($valid && $result[0]['id'] === 42, 'Missing club or venue reference accepted');
+                verifyExport($model->query->lists === ['id' => [[42], 'integer']], 'Club or venue scope not bound');
+            } catch (\RuntimeException $error) {
+                verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), $field), 'Unexpected club or venue reference failure');
+            }
+        }
+        $model = new ExportCoreFixture();
+        exportSeed($model, $property, [[$field => 0], [$field => null]]);
+        verifyExport(exportCall($model, $method) === false && $model->jsmdb->queries === 0, 'Absent optional reference triggered SQL');
+    }
+
+    foreach ([true, false] as $valid) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        exportSeed($model, '_projectteam', [['team_id' => 22, 'season_team_id' => 33]]);
+        $model->jsmdb->rows = [['id' => $valid ? 22 : 23]];
+        try {
+            $teams = exportCall($model, '_getTeamData');
+            verifyExport($valid && $teams[0]['id'] === 22, 'Missing team reference accepted');
+            verifyExport($model->query->lists === ['st.id' => [[33], 'integer']], 'Seasonal team scope not bound');
+        } catch (\RuntimeException $error) {
+            verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), 'team_id'), 'Unexpected team reference failure');
+        }
+    }
+
+    foreach ([0, 1] as $update) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        exportSeed($model, '_update', $update);
+        $model->jsmdb->rows = [['id' => 81, 'round_id' => 5]];
+        try {
+            $matches = exportCall($model, '_getMatchData');
+            verifyExport($update === 1 && $matches[0]['id'] === 81, 'Full export accepted missing round');
+        } catch (\RuntimeException $error) {
+            verifyExport($update === 0 && $error->getCode() === 500 && str_contains($error->getMessage(), 'round_id'), 'Unexpected round reference failure');
+        }
+    }
+
+    foreach ([true, false] as $valid) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        $model->jsmdb->rows = [['id' => 44, 'parent_id' => 45], ['id' => $valid ? 45 : 46, 'parent_id' => 0]];
+        try {
+            $divisions = exportCall($model, '_getDivisionData');
+            verifyExport($valid && count($divisions) === 2, 'Missing parent division accepted');
+        } catch (\RuntimeException $error) {
+            verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), 'parent_id'), 'Unexpected parent division failure');
+        }
+    }
 
     echo "XML export core regression: OK\n";
 }
