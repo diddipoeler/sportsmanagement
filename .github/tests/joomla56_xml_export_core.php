@@ -570,5 +570,31 @@ namespace {
         }
     }
 
+    foreach ([1 => 'TeamPlayer', 2 => 'TeamStaff'] as $role => $label) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        exportSeed($model, '_project', [['season_id' => 5]]);
+        exportSeed($model, '_projectteam', [['id' => 11]]);
+        exportSeed($model, '_projectposition', [['id' => 17], ['id' => 18]]);
+        $model->jsmdb->rows = [
+            ['id' => 12, 'person_id' => 42, 'projectteam_id' => 11, 'project_position_id' => 17, 'export_project_position_id' => '0018'],
+            ['id' => 13, 'person_id' => 43, 'projectteam_id' => 11, 'project_position_id' => 99, 'export_project_position_id' => 17],
+            ['id' => 14, 'person_id' => 44, 'projectteam_id' => 11, 'project_position_id' => 17, 'export_project_position_id' => null],
+            ['id' => 15, 'person_id' => 45, 'projectteam_id' => 11, 'project_position_id' => 99, 'export_project_position_id' => null],
+            ['id' => 16, 'person_id' => 46, 'projectteam_id' => 11, 'project_position_id' => 17, 'export_project_position_id' => 99],
+        ];
+        $members = exportCall($model, 'loadSeasonalMembers', $role, $label);
+        verifyExport(array_column($members, 'project_position_id') === [18, 17, 17, 0, 0], 'Project position precedence or scope failed');
+        verifyExport(array_column($members, 'id') === [12, 13, 14, 15, 16], 'Project assignment changed membership IDs');
+        foreach ($members as $member) {
+            verifyExport(!array_key_exists('export_project_position_id', $member), 'Internal position lookup column escaped into XML');
+        }
+        $projection = implode(' ', $model->query->projection);
+        verifyExport(str_contains($projection, 'ppp.person_id = sp.person_id') && str_contains($projection, 'pp.project_id = pt.project_id') && str_contains($projection, 'ppp.project_id = pt.project_id'), 'Project assignment is not scoped to person and project');
+        verifyExport(str_contains($projection, 'ppp.persontype IN (0, ' . $role . ')') && str_contains($projection, 'pos.persontype = ' . $role), 'Project assignment is not role compatible');
+        verifyExport(str_contains($projection, 'ORDER BY ppp.persontype DESC, ppp.published DESC, pp.id ASC LIMIT 1'), 'Project assignment is not deterministic');
+        verifyExport($model->jsmdb->reads === 1, 'Position resolution introduced additional member queries');
+    }
+
     echo "XML export core regression: OK\n";
 }
