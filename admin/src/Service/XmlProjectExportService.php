@@ -409,6 +409,15 @@ final class XmlProjectExportService
 	}
 
 	/**
+	 * Return the project snapshot loaded during the last successful lookup.
+	 * @return array Project records used for attachment naming.
+	 */
+	public function projectRecords(): array
+	{
+		return $this->_project;
+	}
+
+	/**
 	 * Clear project-specific record collections before building another export.
 	 * Keep the selected SQL connection and application configuration intact.
 	 * @return void
