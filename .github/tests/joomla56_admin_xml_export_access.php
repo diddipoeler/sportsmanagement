@@ -58,13 +58,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
 namespace {
     define('_JEXEC', 1);
     define('JPATH_ADMINISTRATOR', sys_get_temp_dir());
-    class sportsmanagementModelJLXMLExports extends \Joomla\CMS\MVC\Model\BaseDatabaseModel {
-        public int $exports = 0;
-        public function exportData() {
-            ++$this->exports;
-            return true;
-        }
-    }
     class ExportDb implements \Joomla\Database\DatabaseInterface {
         public function createQuery(): object { return new \stdClass(); }
     }
@@ -117,12 +110,23 @@ namespace {
     }
 
     $root = dirname(__DIR__, 2);
+    require_once $root . '/admin/src/Model/XmlExportModelTrait.php';
     require_once $root . '/admin/src/Model/JlxmlexportsModel.php';
+
+    /** Test the real native model ACL before entering the export operation. */
+    class ExportAccessModel extends \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlexportsModel {
+        public int $exports = 0;
+        /** Count authorized export calls without streaming a response. */
+        protected function exportSelectedProject() {
+            ++$this->exports;
+            return true;
+        }
+    }
     require_once $root . '/admin/src/Controller/JlxmlexportsController.php';
 
     $app = new ExportApp();
     \Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver::$app = $app;
-    $app->model = new \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlexportsModel();
+    $app->model = new ExportAccessModel();
     $controller = new \Diddipoeler\Component\SportsManagement\Administrator\Controller\JlxmlexportsController();
     $controller->setTestApp($app);
 
