@@ -452,46 +452,25 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * _getIdFromData
-	 *
-	 * Get only the ids array from the full array
-	 *
-	 * @param   string  $id     field name what we find in the array
-	 * @param   array   $array  the array where we find the field
-	 *
-	 * @access private
-	 * @return void
-	 * @since  1.5.0a
-	 *
+	 * Extract unique positive identifiers from records, preserving source order.
+	 * The historical name lookup returns unique nonempty string values instead.
+	 * @param string $id Field name.
+	 * @param mixed $array Record collection or empty legacy result.
+	 * @return array Unique identifiers or names.
 	 */
-	private function _getIdFromData($id, $array)
+	private function _getIdFromData($id, $array): array
 	{
 		if ($id !== 'name')
 		{
 			return XmlExportReferenceValidator::identifiers((string) $id, (array) $array);
 		}
-		$values = [];
 
+		$values = [];
 		foreach ((array) $array as $row)
 		{
-			if (!is_array($row) || !isset($row[$id]))
+			if (is_array($row) && isset($row['name']) && is_string($row['name']) && $row['name'] !== '')
 			{
-				continue;
-			}
-
-			if ($id === 'name')
-			{
-				if (is_string($row[$id]) && $row[$id] !== '')
-				{
-					$values[] = $row[$id];
-				}
-				continue;
-			}
-
-			$value = XmlImportIdentifier::positiveId($row[$id]);
-			if ($value > 0)
-			{
-				$values[] = $value;
+				$values[] = $row['name'];
 			}
 		}
 
@@ -499,16 +478,16 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getProjectData()
-	 *
-	 * @return
+	 * Load the selected project by its bound ID and retain its record snapshot for downstream collectors and attachment naming.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getProjectData()
+	private function _getProjectData(): array|false
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_project');
 		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
-		 $this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
+		$this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
 
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
@@ -530,23 +509,24 @@ final class XmlProjectExportService
 	 * @param mixed $data Export record collection or empty result.
 	 * @return string Serialized XML record fragments.
 	 */
-	private function _addToXml($data)
+	private function _addToXml($data): string
 	{
 		return XmlExportSerializer::serialize($data);
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getMatchData()
-	 *
-	 * @return
+	 * Load matches through their project rounds, preserving match identifiers.
+	 * For full exports, validate round, division and current or historical participant references against exported records.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getMatchData()
+	private function _getMatchData(): array|false
 	{
 		$this->query->select('m.*');
 		$this->query->from('#__sportsmanagement_match as m');
 		$this->query->join('INNER', '#__sportsmanagement_round as r ON r.id = m.round_id');
 		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
-		 $this->query->where($this->jsmdb->quoteName('r.project_id') . ' = :r_project_id')->bind(':r_project_id', $referenceId, ParameterType::INTEGER);
+		$this->query->where($this->jsmdb->quoteName('r.project_id') . ' = :r_project_id')->bind(':r_project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -578,11 +558,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getSportsManagementVersion()
-	 *
-	 * @return
+	 * Read component manifest metadata and construct the historical export-version record with the export date, time and configured site label.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getSportsManagementVersion()
+	private function _getSportsManagementVersion(): array|false
 	{
 		$exportRoutine = '2010-09-23 15:00:00';
 		$this->query->select('manifest_cache');
@@ -610,11 +590,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getSportsTypeData()
-	 *
-	 * @return
+	 * Resolve the project's required sport type using a bound positive ID and reject missing or inconsistent master records.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getSportsTypeData()
+	private function _getSportsTypeData(): array|false
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_sports_type');
@@ -639,11 +619,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getLeagueData()
-	 *
-	 * @return
+	 * Resolve the project's required league using a bound positive ID and reject missing or inconsistent master records.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getLeagueData()
+	private function _getLeagueData(): array|false
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_league');
@@ -668,11 +648,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getSeasonData()
-	 *
-	 * @return
+	 * Resolve the project's required season using a bound positive ID and reject missing or inconsistent master records.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getSeasonData()
+	private function _getSeasonData(): array|false
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_season');
@@ -697,11 +677,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getTemplateData()
-	 *
-	 * @return
+	 * Load configuration templates belonging to the selected project, preserving the historical template record format.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getTemplateData()
+	private function _getTemplateData(): array|false
 	{
 		// This is the master template
 		if ($this->_project[0]['master_template'] == 0)
@@ -716,7 +696,7 @@ final class XmlProjectExportService
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_template_config');
 		$referenceId = XmlImportIdentifier::positiveId($master_template_id);
-		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
+		$this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -731,16 +711,16 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getDivisionData()
-	 *
-	 * @return
+	 * Load and cache the selected project's divisions, checking that every specified parent division belongs to the exported collection.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getDivisionData()
+	private function _getDivisionData(): array|false
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_division');
 		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
-		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
+		$this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList() ?: [];
 		$this->_division = $result;
@@ -758,11 +738,11 @@ final class XmlProjectExportService
 
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getProjectTeamData()
-	 *
-	 * @return
+	 * Resolve project teams to their seasonal and master team identifiers while retaining project-specific division and standard venue assignments.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getProjectTeamData()
+	private function _getProjectTeamData(): array|false
 	{
 		$this->query->select(
 			'pt.id,
@@ -793,7 +773,7 @@ final class XmlProjectExportService
 		$this->query->from('#__sportsmanagement_project_team as pt');
 		$this->query->join('INNER', '#__sportsmanagement_season_team_id AS st on st.id = pt.team_id');
 		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
-		 $this->query->where($this->jsmdb->quoteName('pt.project_id') . ' = :pt_project_id')->bind(':pt_project_id', $referenceId, ParameterType::INTEGER);
+		$this->query->where($this->jsmdb->quoteName('pt.project_id') . ' = :pt_project_id')->bind(':pt_project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -810,11 +790,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getProjectRefereeData()
-	 *
-	 * @return
+	 * Load project referees and resolve seasonal person references to master person identifiers for reimport, retaining the original project referee IDs.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getProjectRefereeData()
+	private function _getProjectRefereeData(): array|false
 	{
 		$this->query->select('pr.*');
 		$this->query->select('sp.person_id AS export_person_id');
@@ -827,7 +807,7 @@ final class XmlProjectExportService
 		}
 		$this->query->bind(':refereeSeason', $seasonId, ParameterType::INTEGER);
 		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
-		 $this->query->where($this->jsmdb->quoteName('pr.project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
+		$this->query->where($this->jsmdb->quoteName('pr.project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -855,16 +835,16 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getProjectPositionData()
-	 *
-	 * @return
+	 * Load project-specific positions and retain their identifiers for member and position-master exports.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getProjectPositionData()
+	private function _getProjectPositionData(): array|false
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_project_position');
 		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
-		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
+		$this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
@@ -880,11 +860,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getTeamData()
-	 *
-	 * @return
+	 * Load master teams through the selected project's seasonal teams and validate that each exported project team has a corresponding master record.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getTeamData()
+	private function _getTeamData(): array|false
 	{
 		$team_ids = $this->_getIdFromData('season_team_id', $this->_projectteam);
 
@@ -897,7 +877,7 @@ final class XmlProjectExportService
 			$this->query->join('LEFT', '#__sportsmanagement_project_team AS pt ON pt.team_id = st.id');
 			$this->query->whereIn($this->jsmdb->quoteName('st.id'), $ids, ParameterType::INTEGER);
 			$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
-		 $this->query->where($this->jsmdb->quoteName('pt.project_id') . ' = :pt_project_id')->bind(':pt_project_id', $referenceId, ParameterType::INTEGER);
+		$this->query->where($this->jsmdb->quoteName('pt.project_id') . ' = :pt_project_id')->bind(':pt_project_id', $referenceId, ParameterType::INTEGER);
 			$this->query->order('name');
 			$this->jsmdb->setQuery($this->query);
 			$result = $this->jsmdb->loadAssocList() ?: [];
@@ -922,11 +902,11 @@ final class XmlProjectExportService
 
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getClubData()
-	 *
-	 * @return
+	 * Load unique clubs referenced by exported master teams; allow absent club associations but reject unresolved nonzero references.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getClubData()
+	private function _getClubData(): array|false
 	{
 		$cIDs         = array();
 		$teamClub_ids = $this->_getIdFromData('club_id', $this->_team);
@@ -966,16 +946,16 @@ final class XmlProjectExportService
 
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getRoundData()
-	 *
-	 * @return
+	 * Load and retain the selected project's rounds for subsequent match reference validation.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getRoundData()
+	private function _getRoundData(): array|false
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_round');
 		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
-		 $this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
+		$this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList() ?: [];
 		$this->_round = $result;
@@ -991,11 +971,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getPlaygroundData()
-	 *
-	 * @return
+	 * Collect unique venue identifiers from clubs, project teams and matches; load the corresponding master venues and validate optional references.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getPlaygroundData()
+	private function _getPlaygroundData(): array|false
 	{
 		$pgIDs               = array();
 		$clubsPlayground_ids = $this->_getIdFromData('standard_playground', $this->_club);
@@ -1051,11 +1031,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getTeamPlayerData()
-	 *
-	 * @return
+	 * Collect seasonal team memberships with player role 1 and retain the exported player IDs for match relations.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getTeamPlayerData()
+	private function _getTeamPlayerData(): array|false
 	{
 		$this->_teamplayer = $this->loadSeasonalMembers(1, 'TeamPlayer');
 
@@ -1063,11 +1043,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getTeamStaffData()
-	 *
-	 * @return
+	 * Collect seasonal team memberships with staff role 2 and retain the exported staff IDs for match relations.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getTeamStaffData()
+	private function _getTeamStaffData(): array|false
 	{
 		$this->_teamstaff = $this->loadSeasonalMembers(2, 'TeamStaff');
 
@@ -1135,11 +1115,12 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getTeamTrainingData()
-	 *
-	 * @return
+	 * Load training schedules restricted to the exported project team identifiers.
+	 * Propagate SQL failures instead of silently omitting records.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getTeamTrainingData()
+	private function _getTeamTrainingData(): array|false
 	{
 		$teamtraining_ids = $this->_getIdFromData('id', $this->_projectteam);
 
@@ -1168,11 +1149,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getPositionData()
-	 *
-	 * @return
+	 * Load the master positions referenced by project positions and validate every required position reference.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getPositionData()
+	private function _getPositionData(): array|false
 	{
 		$position_ids = $this->_getIdFromData('position_id', $this->_projectposition);
 
@@ -1205,11 +1186,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getParentPositionData()
-	 *
-	 * @return
+	 * Load parent position definitions referenced by exported positions and reject missing nonzero parent references.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getParentPositionData()
+	private function _getParentPositionData(): array|false
 	{
 		$position_ids = $this->_getIdFromData('parent_id', $this->_position);
 
@@ -1242,11 +1223,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getPersonData()
-	 *
-	 * @return
+	 * Merge and deduplicate master person identifiers referenced by exported players, staff and referees; validate completeness before serialization.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getPersonData()
+	private function _getPersonData(): array|false
 	{
 		$pgIDs = array();
 
@@ -1304,11 +1285,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getMatchEvent()
-	 *
-	 * @return
+	 * Load events restricted to exported matches and validate optional player references and required project team references.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getMatchEvent()
+	private function _getMatchEvent(): array|false
 	{
 		$match_ids = $this->_getIdFromData('id', $this->_match);
 
@@ -1340,11 +1321,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getEventType()
-	 *
-	 * @return
+	 * Load event-type definitions referenced by exported match events and reject unresolved required event-type identifiers.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getEventType()
+	private function _getEventType(): array|false
 	{
 		$eventtype_ids = $this->_getIdFromData('event_type_id', $this->_matchevent);
 
@@ -1377,11 +1358,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getPositionEventType()
-	 *
-	 * @return
+	 * Load position/event-type associations only when both exported position and event-type identifier lists are populated.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getPositionEventType()
+	private function _getPositionEventType(): array|false
 	{
 		$eventtype_ids = $this->_getIdFromData('id', $this->_eventtype);
 		$position_ids  = $this->_getIdFromData('id', $this->_position);
@@ -1412,11 +1393,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getMatchStatistic()
-	 *
-	 * @return
+	 * Load player statistics for exported matches and validate their player and project team references.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getMatchStatistic()
+	private function _getMatchStatistic(): array|false
 	{
 		$match_ids = $this->_getIdFromData('id', $this->_match);
 
@@ -1447,11 +1428,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getMatchStaffStatistic()
-	 *
-	 * @return
+	 * Load staff statistics for exported matches and validate their staff and project team references.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getMatchStaffStatistic()
+	private function _getMatchStaffStatistic(): array|false
 	{
 		$match_ids = $this->_getIdFromData('id', $this->_match);
 
@@ -1482,11 +1463,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getPositionStatistic()
-	 *
-	 * @return
+	 * Load position/statistic associations for exported master positions and retain their statistic references for definition export.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getPositionStatistic()
+	private function _getPositionStatistic(): array|false
 	{
 		$position_ids = $this->_getIdFromData('id', $this->_position);
 
@@ -1515,11 +1496,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getStatistic()
-	 *
-	 * @return
+	 * Load unique statistic definitions referenced by match player, match staff and position statistics; reject missing definitions.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getStatistic()
+	private function _getStatistic(): array|false
 	{
 		$sIDs = array();
 
@@ -1594,11 +1575,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getMatchPlayerData()
-	 *
-	 * @return
+	 * Load player appearances for exported matches and validate required player and optional substitution references against exported seasonal players.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getMatchPlayerData()
+	private function _getMatchPlayerData(): array|false
 	{
 		$match_ids = $this->_getIdFromData('id', $this->_match);
 
@@ -1629,11 +1610,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getMatchStaffData()
-	 *
-	 * @return
+	 * Load staff appearances for exported matches and validate the referenced exported seasonal staff identifiers.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getMatchStaffData()
+	private function _getMatchStaffData(): array|false
 	{
 		$match_ids = $this->_getIdFromData('id', $this->_match);
 
@@ -1663,11 +1644,11 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * sportsmanagementModelJLXMLExports::_getMatchRefereeData()
-	 *
-	 * @return
+	 * Load referee appearances for exported matches and validate their project referee identifiers.
+	 * @return array|false Export records with their historical XML object label, or false if no records exist.
+	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
-	private function _getMatchRefereeData()
+	private function _getMatchRefereeData(): array|false
 	{
 		$match_ids = $this->_getIdFromData('id', $this->_match);
 
