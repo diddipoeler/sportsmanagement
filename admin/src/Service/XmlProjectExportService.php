@@ -1073,6 +1073,11 @@ final class XmlProjectExportService
 	 */
 	private function loadSeasonalMembers(int $role, string $label): array
 	{
+		if (!in_array($role, [1, 2], true))
+		{
+			throw new \RuntimeException('Unsupported seasonal member role.', 500);
+		}
+
 		$ids = $this->_getIdFromData('id', $this->_projectteam);
 		if (!$ids)
 		{
@@ -1094,11 +1099,20 @@ final class XmlProjectExportService
 		$this->query->whereIn($this->jsmdb->quoteName('pt.id'), $ids, ParameterType::INTEGER);
 		$this->query->where('pt.project_id = :memberProject')->bind(':memberProject', $projectId, ParameterType::INTEGER);
 		$this->query->where('sp.season_id = :memberSeason')->bind(':memberSeason', $seasonId, ParameterType::INTEGER);
-		$this->query->where('sp.persontype = :memberRole')->bind(':memberRole', $role, ParameterType::INTEGER);
+		// A historical role-zero membership can be classified only from an
+		// unambiguous project assignment, or its master position if none exists.
+		$projectAssignments = '#__sportsmanagement_person_project_position';
+		$this->query->join('LEFT', '#__sportsmanagement_position AS memberPosition ON memberPosition.id = sp.position_id');
+		$this->query->where('(sp.persontype = :memberRole OR (sp.persontype = 0 AND ('
+			. '(EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS pa WHERE pa.person_id = sp.person_id AND pa.project_id = pt.project_id AND pa.persontype = ' . $role . ')'
+			. ' AND NOT EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS otherRole WHERE otherRole.person_id = sp.person_id AND otherRole.project_id = pt.project_id AND otherRole.persontype > 0 AND otherRole.persontype <> ' . $role . '))'
+			. ' OR (NOT EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS assigned WHERE assigned.person_id = sp.person_id AND assigned.project_id = pt.project_id AND assigned.persontype > 0)'
+			. ' AND memberPosition.persontype = ' . $role . '))))')->bind(':memberRole', $role, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$rows = $this->jsmdb->loadAssocList() ?: [];
 
 		$positionIds = array_fill_keys($this->_getIdFromData('id', $this->_projectposition), true);
+		$memberships = [];
 		foreach ($rows as &$row)
 		{
 			foreach (['id', 'person_id', 'projectteam_id'] as $field)
@@ -1109,6 +1123,13 @@ final class XmlProjectExportService
 					throw new \RuntimeException('Invalid seasonal member export reference.', 500);
 				}
 			}
+			$key = $row['projectteam_id'] . ':' . $row['person_id'];
+			if (isset($memberships[$key]))
+			{
+				throw new \RuntimeException('Ambiguous duplicate seasonal member export reference.', 500);
+			}
+			$memberships[$key] = true;
+			$row['persontype'] = $role;
 			// Project positions are project-specific; never export a foreign project ID.
 			$positionId = XmlImportIdentifier::positiveId($row['project_position_id'] ?? null);
 			$row['project_position_id'] = isset($positionIds[$positionId]) ? $positionId : 0;
