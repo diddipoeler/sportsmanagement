@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\XmlExportModelTrait;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -22,18 +23,10 @@ if (!class_exists('sportsmanagementHelper', false)) {
     require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
 }
 
-if (!class_exists('sportsmanagementModelJLXMLExports', false)) {
-    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/jlxmlexports.php';
-}
-
-/**
- * Site MVCFactory adapter for the historical XML export collectors.
- *
- * This keeps the existing frontend export URL functional while the shared
- * export engine is moved out of the administrator legacy model incrementally.
- */
-class JlxmlexportsModel extends \sportsmanagementModelJLXMLExports
+/** Native MVC model for project XML exports using the shared export trait. */
+class JlxmlexportsModel extends BaseDatabaseModel
 {
+    use XmlExportModelTrait;
     public $app;
     public $user;
     public $jinput;
@@ -67,7 +60,7 @@ class JlxmlexportsModel extends \sportsmanagementModelJLXMLExports
      */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
-        BaseDatabaseModel::__construct($config, $factory);
+        parent::__construct($config, $factory);
 
         $this->app = self::siteApplication();
         $this->user = $this->app->getIdentity();
@@ -95,13 +88,13 @@ class JlxmlexportsModel extends \sportsmanagementModelJLXMLExports
     }
 
     /**
-     * Export the selected project through the legacy XML export engine.
+     * Export the selected project through the native XML export engine.
      *
      * Map the frontend project's p request parameter to the older pid
      * parameter when necessary, then delegate actual export collection
-     * to the inherited model for backward-compatible result formatting.
+     * to the shared trait for backward-compatible result formatting.
      *
-     * @return mixed Data or export result produced by the parent model.
+     * @return mixed Data or export result produced by the shared operations.
      */
     public function exportData()
     {
@@ -113,7 +106,7 @@ class JlxmlexportsModel extends \sportsmanagementModelJLXMLExports
             }
         }
 
-        return parent::exportData();
+        return $this->exportSelectedProject();
     }
 
 }
