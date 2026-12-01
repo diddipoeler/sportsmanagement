@@ -31,6 +31,8 @@ namespace {
     final class ExportQueryFixture
     {
         public array $projection = [];
+        /** Reset the query between independent export collectors. */
+        public function clear(): self { $this->projection = []; $this->bindings = []; $this->lists = []; return $this; }
         public array $bindings = [];
         public array $lists = [];
         /** Capture selected columns to detect overlapping joined identifiers. */
@@ -63,6 +65,7 @@ namespace {
     final class ExportDatabaseFixture
     {
         public array $rows = [];
+        public array $scriptedRows = [];
         public int $reads = 0;
         public int $queries = 0;
         public mixed $scalar = null;
@@ -76,7 +79,7 @@ namespace {
         /** Count queries without accessing a database server. */
         public function setQuery(ExportQueryFixture $query, int $offset = 0, int $limit = 0): void { ++$this->queries; $this->lastQuery = $query; }
         /** Return scripted rows through the single native result-reading API. */
-        public function loadAssocList(): array { ++$this->reads; return $this->rows; }
+        public function loadAssocList(): array { ++$this->reads; return $this->scriptedRows !== [] ? array_shift($this->scriptedRows) : $this->rows; }
     }
 
     final class ExportInputFixture
@@ -466,6 +469,34 @@ namespace {
             throw new \LogicException('Invalid native export reference accepted');
         } catch (\RuntimeException $error) {
             verifyExport($error->getCode() === 500, 'Unexpected native validation failure');
+        }
+    }
+
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_person', [['id' => 999]]);
+    exportSeed($model, '_teamplayer', [['id' => 998]]);
+    $model->jsmdb->scriptedRows = [
+        [['id' => 7, 'name' => 'First project']],
+        [['id' => 11, 'round_id' => 21]],
+        [['id' => 8, 'name' => 'Second project']],
+        [['id' => 12, 'round_id' => 22]],
+    ];
+    $method = new ReflectionMethod(\sportsmanagementModelJLXMLExports::class, 'buildProjectXml');
+    ob_start();
+    $first = $method->invoke($model, 7, true);
+    $second = $method->invoke($model, 8, true);
+    verifyExport(ob_get_clean() === '', 'XML builder emitted HTTP output');
+    verifyExport(str_contains($first, '<id><![CDATA[11]]></id>') && str_contains($second, '<id><![CDATA[12]]></id>') && !str_contains($second, '<id><![CDATA[11]]></id>'), 'Repeated export retained stale match records');
+    verifyExport(simplexml_load_string($first) !== false && simplexml_load_string($second) !== false, 'XML builder returned invalid XML');
+    verifyExport((new ReflectionProperty(\sportsmanagementModelJLXMLExports::class, '_person'))->getValue($model) === [], 'Project reset retained persons');
+    verifyExport((new ReflectionProperty(\sportsmanagementModelJLXMLExports::class, '_teamplayer'))->getValue($model) === [], 'Project reset retained players');
+    verifyExport($model->jsmdb->reads === 4, 'Update export performed unexpected SQL reads');
+    foreach ([0 => 400, 99 => 404] as $projectId => $code) {
+        try {
+            $method->invoke($model, $projectId, true);
+            throw new \LogicException('Invalid project was exported');
+        } catch (\RuntimeException $error) {
+            verifyExport($error->getCode() === $code, 'Unexpected project build failure');
         }
     }
 
