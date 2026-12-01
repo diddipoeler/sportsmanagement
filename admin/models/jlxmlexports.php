@@ -600,6 +600,17 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 			{
 				$this->validateExportReference($result, 'round_id', $this->_round, false, 'Match');
 				$this->validateExportReference($result, 'division_id', $this->_division, true, 'Match');
+				foreach ([1, 2] as $side)
+				{
+					$field = 'projectteam' . $side . '_id';
+					$legacy = 'matchpart' . $side;
+					$references = [];
+					foreach ($result as $row)
+					{
+						$references[] = [$field => array_key_exists($legacy, $row) ? $row[$legacy] : ($row[$field] ?? null)];
+					}
+					$this->validateExportReference($references, $field, $this->_projectteam, true, 'Match');
+				}
 			}
 			$result[0]['object'] = 'Match';
 			$this->_match        = $result;
@@ -651,10 +662,15 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_sports_type');
-		$referenceId = XmlImportIdentifier::positiveId($this->_project[0]['sports_type_id']);
-		 $this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project[0]['sports_type_id'] ?? null);
+		if (!$referenceId)
+		{
+			throw new \RuntimeException('Invalid XML export project reference: sports_type_id', 500);
+		}
+		$this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
-		$result = $this->jsmdb->loadAssocList();
+		$result = $this->jsmdb->loadAssocList() ?: [];
+		$this->validateExportReference($this->_project, 'sports_type_id', $result, false, 'SportsManagement');
 
 		if (!empty($result))
 		{
@@ -675,10 +691,15 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_league');
-		$referenceId = XmlImportIdentifier::positiveId($this->_project[0]['league_id']);
-		 $this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project[0]['league_id'] ?? null);
+		if (!$referenceId)
+		{
+			throw new \RuntimeException('Invalid XML export project reference: league_id', 500);
+		}
+		$this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
-		$result = $this->jsmdb->loadAssocList();
+		$result = $this->jsmdb->loadAssocList() ?: [];
+		$this->validateExportReference($this->_project, 'league_id', $result, false, 'SportsManagement');
 
 		if (!empty($result))
 		{
@@ -699,10 +720,15 @@ class sportsmanagementModelJLXMLExports extends BaseDatabaseModel
 	{
 		$this->query->select('*');
 		$this->query->from('#__sportsmanagement_season');
-		$referenceId = XmlImportIdentifier::positiveId($this->_project[0]['season_id']);
-		 $this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
+		$referenceId = XmlImportIdentifier::positiveId($this->_project[0]['season_id'] ?? null);
+		if (!$referenceId)
+		{
+			throw new \RuntimeException('Invalid XML export project reference: season_id', 500);
+		}
+		$this->query->where($this->jsmdb->quoteName('id') . ' = :id')->bind(':id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
-		$result = $this->jsmdb->loadAssocList();
+		$result = $this->jsmdb->loadAssocList() ?: [];
+		$this->validateExportReference($this->_project, 'season_id', $result, false, 'SportsManagement');
 
 		if (!empty($result))
 		{
