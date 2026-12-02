@@ -11,95 +11,67 @@ declare(strict_types=1);
 
 namespace Joomla\Database {
     interface DatabaseInterface {}
+    final class ParameterType { public const INTEGER = 'integer'; }
 }
 
 namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectContinuationService;
     use Joomla\Database\DatabaseInterface;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectFinalizerService;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectStructureImportService;
 
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectContinuationService.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectFinalizerService.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectStructureImportService.php';
 
     final class PictureQuery
     {
-        public string $table;
-        public string $assignment;
-        public array $conditions = [];
-
-        /** Capture the update target. */
-        public function update(string $table): self
-        {
-            $this->table = $table;
-            return $this;
-        }
-
-        /** Capture the path replacement expression. */
-        public function set(string $assignment): self
-        {
-            $this->assignment = $assignment;
-            return $this;
-        }
-
-        /** Capture the restriction on affected paths. */
-        public function where(string $condition): self
-        {
-            $this->conditions[] = $condition;
-            return $this;
-        }
+        /** Accept the lookup projection. */
+        public function select(string|array $fields): self { return $this; }
+        /** Accept the seasonal relation table. */
+        public function from(string $table): self { return $this; }
+        /** Accept the bound lookup condition. */
+        public function where(string $condition): self { return $this; }
+        /** Accept deterministic role ordering. */
+        public function order(string $field): self { return $this; }
+        /** Accept a bound lookup identifier. */
+        public function bind(string $key, mixed $value, string $type): self { return $this; }
     }
 
     final class PictureDatabase implements DatabaseInterface
     {
-        public array $executed = [];
+        public array $inserts = [];
         public array $updates = [];
-        public array $inspected = [];
-        public int $failAt = 0;
-        public ?Throwable $failure = null;
-        private PictureQuery $query;
+        public mixed $result = null;
 
-        /** Expose only selected columns to verify missing-column handling. */
+        /** Expose the picture and required relation columns. */
         public function getTableColumns(string $table): array
         {
-            $this->inspected[] = $table;
-            return match ($table) {
-                '#__sportsmanagement_person', '#__sportsmanagement_team' => ['picture' => 'varchar'],
-                '#__sportsmanagement_club' => ['logo_big' => 'varchar', 'logo_small' => 'varchar'],
-                '#__sportsmanagement_project_team' => ['picture' => 'varchar', 'trikot_home' => 'varchar', 'trikot_away' => 'varchar'],
-                '#__sportsmanagement_season_person_id', '#__sportsmanagement_season_team_person_id' => ['picture' => 'varchar'],
-                default => [],
-            };
+            return array_fill_keys(['id', 'picture', 'trikot_home', 'trikot_away', 'person_id', 'season_id', 'team_id', 'project_id', 'persontype', 'position_id', 'project_position_id', 'published', 'jerseynumber', 'admin', 'division_id', 'standard_playground'], 'varchar');
         }
 
         /** Quote a fixture identifier. */
-        public function quoteName(string $name): string { return chr(96) . $name . chr(96); }
-
-        /** Quote a fixture string literal. */
-        public function quote(string $value): string { return "'" . $value . "'"; }
-
-        /** Create a fresh query for each available column. */
+        public function quoteName(string $name): string { return $name; }
+        /** Create a fresh lookup query. */
         public function createQuery(): PictureQuery { return new PictureQuery(); }
-
-        /** Retain the query about to be executed. */
-        public function setQuery(PictureQuery $query): void { $this->query = $query; }
-
-        /** Capture a project update without touching a real database. */
+        /** Accept a lookup query and limit. */
+        public function setQuery(PictureQuery $query, int $offset = 0, int $limit = 0): void {}
+        /** Return the scripted existing seasonal ID. */
+        public function loadResult(): mixed { return $this->result; }
+        /** Capture inserted records for verification. */
+        public function insertObject(string $table, object $row): bool
+        {
+            $this->inserts[] = [$table, clone $row];
+            return true;
+        }
+        /** Return the scripted generated ID. */
+        public function insertid(): int { return 42; }
+        /** Capture any record update for verification. */
         public function updateObject(string $table, object $row, string $key): bool
         {
             $this->updates[] = [$table, clone $row, $key];
-            return true;
-        }
-
-        /** Record each write and optionally simulate a failed execution. */
-        public function execute(): bool
-        {
-            $this->executed[] = $this->query;
-            if (count($this->executed) === $this->failAt) {
-                if ($this->failure !== null) {
-                    throw $this->failure;
-                }
-                return false;
-            }
             return true;
         }
     }
@@ -112,56 +84,41 @@ namespace {
         }
     }
 
-    $method = new ReflectionMethod(XmlProjectContinuationService::class, 'normalisePicturePaths');
-    $pictureIds = ['project_team' => [19, '019', true, 'bad'], 'season_person_id' => [42], 'season_team_person_id' => [43]];
-    $database = new PictureDatabase();
-    $method->invoke(new XmlProjectContinuationService($database), $pictureIds, 3);
-    verifyPicture(count($database->inspected) === 3 && count($database->executed) === 5, 'Unexpected scoped picture fields');
-    foreach ($database->executed as $query) {
-        verifyPicture(str_contains($query->assignment, "REPLACE(") && str_contains($query->assignment, "'com_joomleague', 'com_sportsmanagement'"), 'Incorrect replacement');
-        verifyPicture(str_contains($query->conditions[0], "LIKE '%com_joomleague%'"), 'Unrestricted update');
-        if ($query->table === '`#__sportsmanagement_project_team`') {
-            verifyPicture($query->conditions[1] === '`id` IN (19)' && $query->conditions[2] === '`project_id` = 3', 'Project-team picture update escaped project scope');
-        } else {
-            $id = $query->table === '`#__sportsmanagement_season_person_id`' ? 42 : 43;
-            verifyPicture($query->conditions[1] === '`id` IN (' . $id . ')' && count($query->conditions) === 2, 'Seasonal picture update escaped resolved IDs');
-        }
-    }
+    verifyPicture(!method_exists(XmlProjectContinuationService::class, 'normalisePicturePaths'), 'Post-import picture normalization still exists');
 
-    $database = new PictureDatabase();
-    $method->invoke(new XmlProjectContinuationService($database), [
-        'person' => [7], 'team' => [21], 'club' => [31], 'playground' => [41],
-        'eventtype' => [51], 'associations' => [61], 'project_team' => [true, 0, 'bad'],
-    ], 3);
-    verifyPicture($database->executed === [] && $database->inspected === [], 'Existing master records reached post-import normalization');
-
-    $database = new PictureDatabase();
-    $method->invoke(new XmlProjectContinuationService($database), ['season_person_id' => array_merge(range(1, 501), ['0001'])], 3);
-    verifyPicture(count($database->executed) === 2 && count($database->inspected) === 1, 'Large picture scope was not batched or deduplicated');
-    verifyPicture($database->executed[0]->conditions[1] === '`id` IN (' . implode(',', range(1, 500)) . ')' && $database->executed[1]->conditions[1] === '`id` IN (501)', 'Picture batch scope incorrect');
-
-    foreach ([1, 2, 4] as $failAt) {
+    $oldPath = 'images/com_joomleague/team.png';
+    $newPath = 'images/com_sportsmanagement/team.png';
+    foreach ([
+        [XmlProjectFinalizerService::class, 'resolveSeasonPerson', [7, 5, 3, $oldPath, 0]],
+        [XmlProjectFinalizerService::class, 'resolveSeasonTeamPerson', [(object) ['picture' => $oldPath], 7, 5, 9, 1, 0, 0]],
+        [XmlProjectFinalizerService::class, 'resolveSeasonTeamPerson', [(object) ['picture' => $oldPath], 7, 5, 9, 2, 0, 0]],
+        [XmlProjectStructureImportService::class, 'resolveSeasonTeam', [9, 5, $oldPath]],
+    ] as [$class, $name, $args]) {
         $database = new PictureDatabase();
-        $database->failAt = $failAt;
-        try {
-            $method->invoke(new XmlProjectContinuationService($database), $pictureIds, 3);
-            throw new LogicException('False execution result was ignored');
-        } catch (RuntimeException $exception) {
-            verifyPicture($exception->getCode() === 500, 'Unexpected failure status');
-            verifyPicture(count($database->executed) === $failAt, 'Writes continued after failure');
-        }
+        $method = new ReflectionMethod($class, $name);
+        verifyPicture($method->invokeArgs(new $class($database), $args) === 42, 'New seasonal ID not returned');
+        verifyPicture(count($database->inserts) === 1 && $database->inserts[0][1]->picture === $newPath && $database->updates === [], 'New seasonal picture was not normalized');
+        $database = new PictureDatabase();
+        $database->result = '0041';
+        verifyPicture($method->invokeArgs(new $class($database), $args) === 41 && $database->inserts === [] && $database->updates === [], 'Existing seasonal picture was modified');
     }
 
     $database = new PictureDatabase();
-    $database->failAt = 2;
-    $database->failure = new RuntimeException('Simulated driver exception');
-    try {
-        $method->invoke(new XmlProjectContinuationService($database), $pictureIds, 3);
-        throw new LogicException('Driver exception was ignored');
-    } catch (RuntimeException $exception) {
-        verifyPicture($exception === $database->failure, 'Original driver exception was replaced');
-        verifyPicture(count($database->executed) === 2, 'Writes continued after exception');
-    }
+    $database->result = 41;
+    $method = new ReflectionMethod(XmlProjectStructureImportService::class, 'importProjectTeams');
+    $result = $method->invoke(new XmlProjectStructureImportService($database), [
+        'projectteam' => [(object) ['id' => 6, 'team_id' => 9, 'picture' => $oldPath, 'trikot_home' => $oldPath, 'trikot_away' => 'images/custom.png']],
+    ], 3, 5, 62, 'NEW', [9 => 19], [], []);
+    verifyPicture(count($database->inserts) === 1 && $result['map'] === [6 => 42], 'Project team insert failed');
+    $row = $database->inserts[0][1];
+    verifyPicture($row->picture === $newPath && $row->trikot_home === $newPath && $row->trikot_away === 'images/custom.png', 'Project team picture or kit normalization incorrect');
+
+    $database = new PictureDatabase();
+    $method = new ReflectionMethod(XmlProjectStructureImportService::class, 'importProjectReferees');
+    $result = $method->invoke(new XmlProjectStructureImportService($database), [
+        'projectreferee' => [(object) ['id' => 6, 'person_id' => 7, 'picture' => $oldPath]],
+    ], 3, [7 => 17], []);
+    verifyPicture(count($database->inserts) === 1 && $database->inserts[0][1]->picture === $newPath && $result['map'] === [6 => 42], 'Project referee picture normalization failed');
 
     $database = new PictureDatabase();
     $service = new XmlProjectContinuationService($database);
