@@ -200,7 +200,7 @@ final class XmlProjectMatchStatisticImportService
 
     /**
      * Resolve the final seasonal member using import-local caches keyed by season,
-     * project team, master team, person and role. Cache missing results as zero.
+     * project team, master team, person and role. Prefer explicit roles over role zero, then the lowest ID, consistently with the project finalizer. Cache missing results as zero.
      * @param object $source Source membership record.
      * @param int $seasonId Target season.
      * @param int $personType Target membership role.
@@ -264,6 +264,8 @@ final class XmlProjectMatchStatisticImportService
             ->where($this->database->quoteName('season_id') . ' = :seasonId')
             ->where($this->database->quoteName('team_id') . ' = :teamId')
             ->where($this->database->quoteName('persontype') . ' IN (0, ' . $personType . ')')
+            ->order($this->database->quoteName('persontype') . ' DESC')
+            ->order($this->database->quoteName('id') . ' ASC')
             ->bind(':personId', $personId, ParameterType::INTEGER)
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER)
             ->bind(':teamId', $teamId, ParameterType::INTEGER);
