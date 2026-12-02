@@ -52,6 +52,8 @@ final class XmlProjectPersonImportService
         }
         $positionIdMap = $this->buildPositionIdMap($post, $parsedData);
 
+        $columns = null;
+
         foreach (array_values((array) ($parsedData['person'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
                 continue;
@@ -72,7 +74,8 @@ final class XmlProjectPersonImportService
                     throw new RuntimeException('Selected person was not found.', 404);
                 }
 
-                $this->updateExistingPerson($databaseId, $source, $ageGroupId);
+                $columns ??= $this->database->getTableColumns('#__sportsmanagement_person');
+                $this->updateExistingPerson($databaseId, $source, $ageGroupId, $columns);
                 $this->ensureSeasonPerson($databaseId, $seasonId);
                 unset($post['personID_' . $key]);
                 continue;
@@ -116,10 +119,12 @@ final class XmlProjectPersonImportService
                 if ($databaseId <= 0) {
                     throw new RuntimeException('Existing person has no valid database ID.', 500);
                 }
-                $this->updateExistingPerson($databaseId, $source, $ageGroupId);
+                $columns ??= $this->database->getTableColumns('#__sportsmanagement_person');
+                $this->updateExistingPerson($databaseId, $source, $ageGroupId, $columns);
                 $this->ensureSeasonPerson($databaseId, $seasonId);
             } else {
-                $row = $this->filterSourceFields($source, '#__sportsmanagement_person');
+                $columns ??= $this->database->getTableColumns('#__sportsmanagement_person');
+                $row = $this->filterSourceFields($source, $columns);
                 $row->lastname = $lastname;
                 $row->firstname = $firstname;
                 $row->nickname = $nickname;
@@ -175,7 +180,7 @@ final class XmlProjectPersonImportService
                     }
                 }
 
-                $row = $this->filterTableFields($row, '#__sportsmanagement_person');
+                $row = $this->filterTableFields($row, $columns);
 
                 XmlImportPicturePath::normaliseFields($row, ['picture']);
 
@@ -249,12 +254,12 @@ final class XmlProjectPersonImportService
      * @param int $personId Target person identifier.
      * @param object $source Imported person record.
      * @param int $ageGroupId Selected age-group identifier.
+     * @param array<string,mixed> $columns Installed person table metadata for this import.
      * @return void
      * @throws RuntimeException If the update fails.
      */
-    private function updateExistingPerson(int $personId, object $source, int $ageGroupId): void
+    private function updateExistingPerson(int $personId, object $source, int $ageGroupId, array $columns): void
     {
-        $columns = $this->database->getTableColumns('#__sportsmanagement_person');
         $row = (object) ['id' => $personId];
 
         if (array_key_exists('info', $columns)) {
@@ -366,20 +371,20 @@ final class XmlProjectPersonImportService
     }
 
     /**
-     * Copy source properties supported by the target table, excluding the source primary key and converting scalar values to strings.
+     * Copy supported XML person fields using the current import's column metadata.
+     * Exclude the source primary key and nested values; convert scalars to strings and preserve null.
      * @param object $source Imported record.
-     * @param string $table Target table name.
+     * @param array<string,mixed> $columns Installed person table columns.
      * @return object Filtered insert record.
      */
-    private function filterSourceFields(object $source, string $table): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
             $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns)) {
+            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 
@@ -390,14 +395,14 @@ final class XmlProjectPersonImportService
     }
 
     /**
-     * Retain only properties present in the installed target table schema while preserving their supplied values.
+     * Retain only properties present in the installed person table schema, using the
+     * same column metadata as the source filter while preserving prepared values.
      * @param object $source Proposed record.
-     * @param string $table Target table name.
+     * @param array<string,mixed> $columns Installed person table columns.
      * @return object Schema-compatible record.
      */
-    private function filterTableFields(object $source, string $table): object
+    private function filterTableFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {

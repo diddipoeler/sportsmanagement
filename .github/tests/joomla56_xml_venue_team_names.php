@@ -337,6 +337,54 @@ namespace {
         }
     }
 
+    // New and selected existing persons share one schema lookup per import.
+    $personRows = ['person' => [
+        (object) ['id' => 10, 'lastname' => 'Erste', 'firstname' => 'Person', 'picture' => 'images/com_joomleague/person.png', 'short' => ['nested'], 'unknown_column' => 'ignore', 'position_id' => 7],
+        (object) ['id' => 11, 'lastname' => 'Zweite', 'firstname' => 'Person', 'picture' => 'images/custom.png', 'short' => null, 'position_id' => 7],
+        (object) ['id' => 12, 'lastname' => 'Vorhanden', 'firstname' => 'Person', 'info' => 'Existing information', 'agegroup_id' => 8],
+    ], 'position' => [(object) ['id' => 7]]];
+    $personSelection = ['personID_0' => 10, 'personID_1' => 11, 'dbPersonID_2' => 42, 'dbPositionID_0' => 77];
+    foreach ([false, true] as $project) {
+        $db = new VenueDatabase();
+        $service = $project ? new XmlProjectPersonImportService($db) : new XmlPersonImportService($db);
+        foreach ([true, false] as $hasOptionalColumns) {
+            $db->writes = [];
+            $db->updates = [];
+            $db->lookups = [];
+            $db->schemaReads = [];
+            $db->excludedColumns = $hasOptionalColumns ? [] : ['picture', 'info', 'agegroup_id'];
+            $db->objects = [null, null, (object) ['id' => 42, 'lastname' => 'Vorhanden', 'firstname' => 'Person']];
+            $prepared = $project ? $service->prepare($personSelection, $personRows) : $service->import($personSelection, $personRows);
+            verifyVenueName(count($db->writes) === 2 && $db->schemaReads === ['#__sportsmanagement_person'], 'Person schema was not reused or refreshed');
+            verifyVenueName(count($db->updates) === ($hasOptionalColumns ? 1 : 0), 'Existing person update ignored installed schema');
+            if ($hasOptionalColumns) {
+                verifyVenueName($db->updates[0][1]->id === 42 && $db->updates[0][1]->agegroup_id === 8 && $db->updates[0][1]->info === 'Existing information', 'Existing person update changed');
+                verifyVenueName($db->writes[0][1]->picture === 'images/com_sportsmanagement/person.png', 'Person image normalization changed');
+            }
+            foreach ($db->writes as [$table, $row]) {
+                verifyVenueName($table === '#__sportsmanagement_person'
+                    && $row->position_id === ($project ? 77 : 0)
+                    && property_exists($row, 'picture') === $hasOptionalColumns
+                    && !property_exists($row, 'id')
+                    && !property_exists($row, 'unknown_column'), 'Person schema or position mapping changed');
+            }
+            verifyVenueName(!property_exists($db->writes[0][1], 'short')
+                && property_exists($db->writes[1][1], 'short') && $db->writes[1][1]->short === null, 'Nested or null person field filtering changed');
+            if ($project) {
+                verifyVenueName($prepared['dbPersonID_0'] === 1 && $prepared['dbPersonID_1'] === 2 && $prepared['dbPersonID_2'] === 42, 'Project person conversion mapping changed');
+            }
+        }
+        $db->schemaReads = [];
+        $db->writes = [];
+        $db->updates = [];
+        if ($project) {
+            $service->prepare([], $personRows);
+        } else {
+            $service->import([], $personRows);
+        }
+        verifyVenueName($db->schemaReads === [] && $db->writes === [] && $db->updates === [], 'Unselected persons triggered schema reads or writes');
+    }
+
     $venueGraph = [
         'playground' => [(object) ['id' => '004', 'name' => 'Stadion', 'club_id' => '007', 'picture' => 'images/com_joomleague/venue.png']],
         'club' => [(object) ['id' => '007', 'name' => 'Verein', 'standard_playground' => '004', 'logo_big' => 'images/com_joomleague/club.png', 'logo_small' => 'images/custom.png']],

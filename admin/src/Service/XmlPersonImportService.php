@@ -57,6 +57,8 @@ final class XmlPersonImportService
             return ['Importing person data:' => $message];
         }
 
+        $columns = null;
+
         foreach (array_values((array) ($parsedData['person'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
                 continue;
@@ -79,7 +81,8 @@ final class XmlPersonImportService
                     continue;
                 }
 
-                $this->updateExistingPerson($databaseId, $source, $ageGroupId);
+                $columns ??= $this->database->getTableColumns('#__sportsmanagement_person');
+                $this->updateExistingPerson($databaseId, $source, $ageGroupId, $columns);
                 $this->ensureSeasonPerson($databaseId, $seasonId);
                 $message .= $this->existingMessage($existing);
                 continue;
@@ -124,7 +127,8 @@ final class XmlPersonImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_person');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_person');
+            $row = $this->filterSourceFields($source, $columns);
             $row->lastname = $lastname;
             $row->firstname = $firstname;
             $row->nickname = $nickname;
@@ -179,7 +183,7 @@ final class XmlPersonImportService
                 }
             }
 
-            $row = $this->filterTableFields($row, '#__sportsmanagement_person');
+            $row = $this->filterTableFields($row, $columns);
 
             XmlImportPicturePath::normaliseFields($row, ['picture']);
 
@@ -205,16 +209,16 @@ final class XmlPersonImportService
 
     /**
      * Apply supported XML information and age-group values to a selected existing person.
-     * Checks the installed schema for each updatable field and leaves the person unchanged when there is no supported information to write.
+     * Uses the current import's installed column metadata and leaves the person unchanged when there is no supported information to write.
      *
      * @param int $personId Local person identifier to update.
      * @param object $source Imported person information.
      * @param int $ageGroupId Validated destination age-group ID.
+     * @param array<string,mixed> $columns Installed person table metadata for this import.
      * @return void
      */
-    private function updateExistingPerson(int $personId, object $source, int $ageGroupId): void
+    private function updateExistingPerson(int $personId, object $source, int $ageGroupId, array $columns): void
     {
-        $columns = $this->database->getTableColumns('#__sportsmanagement_person');
         $row = (object) ['id' => $personId];
 
         if (array_key_exists('info', $columns)) {
@@ -344,21 +348,21 @@ final class XmlPersonImportService
 
     /**
      * Retain XML person properties that exist in the local Joomla database schema.
-     * Strips unknown fields and the source database ID to avoid overwriting the destination's primary keys.
+     * Reuses the current import's schema metadata. Strips unknown fields, nested values
+     * and source IDs, converts scalars to strings and preserves null.
      *
      * @param object $source Parsed external person record.
-     * @param string $table Trusted destination person table.
+     * @param array<string,mixed> $columns Installed person table columns.
      * @return object Imported values that can be written to local columns.
      */
-    private function filterSourceFields(object $source, string $table): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
             $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns)) {
+            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 
@@ -370,15 +374,15 @@ final class XmlPersonImportService
 
     /**
      * Restrict a prepared person to columns supported by the installed schema.
-     * Drops temporary importer and geocoder properties that are not defined on the destination person table.
+     * Reuses the initial column metadata to drop temporary importer and geocoder
+     * properties that are not defined on the destination person table.
      *
      * @param object $source Prepared person row.
-     * @param string $table Trusted destination database table.
+     * @param array<string,mixed> $columns Installed person table columns.
      * @return object Person data with supported database fields only.
      */
-    private function filterTableFields(object $source, string $table): object
+    private function filterTableFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
