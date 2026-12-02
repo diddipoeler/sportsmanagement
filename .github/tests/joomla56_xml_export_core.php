@@ -361,6 +361,18 @@ namespace {
                 $result = exportCall($model, $method);
                 verifyExport(!$invalid && $result[0]['object'] === $label, 'Invalid relation accepted: ' . $label);
                 verifyExport($model->query->lists === ['match_id' => [[81], 'integer']], 'Match relation scope not bound');
+                $projection = implode(' ', $model->query->projection);
+                verifyExport(str_contains($projection, 'published') && !str_contains($projection, '*')
+                    && !str_contains($projection, 'checked_out') && !str_contains($projection, 'modified'), 'Match export selected local metadata');
+                if ($label === 'MatchPlayer') {
+                    foreach (['came_in', 'in_for', 'out', 'in_out_time', 'captain', 'trikot_number', 'game_part'] as $field) {
+                        verifyExport(str_contains($projection, $field), 'Missing portable lineup field');
+                    }
+                } elseif ($label === 'MatchEvent') {
+                    foreach (['event_time', 'event_sum', 'penalty_points', 'game_part', 'notes'] as $field) {
+                        verifyExport(str_contains($projection, $field), 'Missing portable event field');
+                    }
+                }
             } catch (\RuntimeException $error) {
                 verifyExport($invalid && $error->getCode() === 500 && str_contains($error->getMessage(), $label . '.' . $badField), 'Unexpected match reference failure');
             }
@@ -869,6 +881,17 @@ namespace {
     }
     $model = new ExportCoreFixture();
     verifyExport(exportCall($model, '_getTeamTrainingData') === false && $model->jsmdb->queries === 0, 'Empty training export reached SQL');
+
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_match', [['id' => 81]]);
+    exportSeed($model, '_projectreferee', [['id' => 15]]);
+    $model->jsmdb->rows = [['id' => 99, 'match_id' => 82, 'project_referee_id' => 15]];
+    try {
+        exportCall($model, '_getMatchRefereeData');
+        throw new LogicException('Foreign match referee reference reached XML');
+    } catch (\RuntimeException $error) {
+        verifyExport($error->getCode() === 500 && str_contains($error->getMessage(), 'MatchReferee.match_id'), 'Unexpected foreign referee match failure');
+    }
 
     echo "XML export core regression: OK\n";
 }

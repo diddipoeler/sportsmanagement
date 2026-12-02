@@ -386,7 +386,8 @@ final class XmlProjectMatchDetailImportService
 
     /**
      * Copy scalar or null source properties supported by the installed target
-     * schema while excluding the source primary key. Reuse the column metadata
+     * schema while excluding the source primary key and local audit/checkout
+     * information. Reuse the column metadata
      * supplied by the current detail stage instead of querying for every row.
      * @param object $source Imported detail record.
      * @param array<string,mixed> $columns Installed target table columns.
@@ -397,7 +398,8 @@ final class XmlProjectMatchDetailImportService
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
-            if ($field === 'id' || (!is_scalar($value) && $value !== null)) {
+            if (in_array((string) $field, ['id', 'checked_out', 'checked_out_time', 'modified', 'modified_by'], true)
+                || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 

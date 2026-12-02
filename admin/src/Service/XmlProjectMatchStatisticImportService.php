@@ -104,7 +104,9 @@ final class XmlProjectMatchStatisticImportService
     }
 
     /**
-     * Validate source match and member teams before resolving final seasonal IDs.
+     * Validate source match and member teams and finite numeric statistic values
+     * before resolving final seasonal IDs. Preserve the publication state and
+     * numeric source value while excluding local audit metadata.
      * @param XmlImportMatchTeamValidator $teamValidator Source team relationship index.
      * @param array $teamCache Per-import seasonal master-team lookup cache.
      * @param array $memberCache Per-import final seasonal membership lookup cache.
@@ -145,6 +147,13 @@ final class XmlProjectMatchStatisticImportService
             $oldStatisticId = XmlImportIdentifier::positiveId($source->statistic_id ?? null);
             $oldMemberId = XmlImportIdentifier::positiveId($source->{$memberField} ?? null);
             $memberSource = $memberSources[$oldMemberId] ?? null;
+            $value = $source->value ?? 0;
+
+            // Reject malformed or non-finite numbers before SQL lookups or writes.
+            if (!is_numeric($value) || !is_finite((float) $value)) {
+                $message .= $this->skippedMessage($label, $oldId);
+                continue;
+            }
 
             $matchId = XmlImportIdentifier::positiveId($matchMap[$oldMatchId] ?? null);
             $projectTeamId = XmlImportIdentifier::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
@@ -168,7 +177,8 @@ final class XmlProjectMatchStatisticImportService
                 'projectteam_id' => $projectTeamId,
                 $memberField => $finalMemberId,
                 'statistic_id' => $statisticId,
-                'value' => $source->value ?? 0,
+                'value' => $value,
+                'published' => (int) ($source->published ?? 1),
             ];
 
             if (!$this->database->insertObject($table, $row)) {

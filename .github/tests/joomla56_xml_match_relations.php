@@ -249,10 +249,14 @@ namespace {
         $second->match_id = 8;
         $second->note = 'Supported scalar note';
         $second->uninstalled_field = 'Must not be copied';
+        $second->checked_out = 99;
+        $second->modified_by = 98;
+        $second->published = 0;
         $repeatedDetails[$collection][] = $second;
     }
     $db = new RelationDatabase();
     $service = new XmlProjectMatchDetailImportService($db);
+    $db->schemaColumns += array_fill_keys(['checked_out', 'modified_by', 'published'], 'int');
     $service->import($repeatedDetails, [7 => 101, 8 => 102], [2 => 202, 3 => 203], [5 => 205], [6 => 206], [4 => 204], $teams, [8 => 208], '29');
     $expectedSchemaReads = [
         '#__sportsmanagement_match_player',
@@ -263,7 +267,7 @@ namespace {
     verifyRelation(count($db->writes) === 8 && $db->schemaReads === $expectedSchemaReads, 'Detail schema metadata was not reused per table');
     foreach ([1, 3, 5, 7] as $index) {
         $row = $db->writes[$index][1];
-        verifyRelation($row->match_id === 102 && $row->note === 'Supported scalar note' && !isset($row->id) && !isset($row->uninstalled_field), 'Detail column filtering changed during reuse');
+        verifyRelation($row->match_id === 102 && $row->note === 'Supported scalar note' && !isset($row->id) && !isset($row->uninstalled_field) && !isset($row->checked_out) && !isset($row->modified_by) && $row->published === 0, 'Detail column filtering changed during reuse');
     }
 
     // Reusing a service for a new import must not retain an outdated schema.
@@ -298,6 +302,22 @@ namespace {
     $db->results = ['301bad', '401'];
     (new XmlProjectMatchStatisticImportService($db))->import($statistics, 5, [7 => 101], $teams, [3 => 303], [8 => 208], '32');
     verifyRelation($db->writes === [] && count($db->queries) === 1, 'Invalid SQL result reached statistic insert');
+
+    // Numeric statistics accept finite signed/decimal values only, and retain publication.
+    foreach ([0, '-2.5', '1e2', 4.25, null, [], true, INF, NAN, '1e999', '4bad', ''] as $value) {
+        $db = new RelationDatabase();
+        $db->results = [301, 401];
+        $graph = $statistics;
+        $graph['matchstatistic'] = [(object) ['match_id' => 7, 'projectteam_id' => 9, 'teamplayer_id' => 2, 'statistic_id' => 8, 'value' => $value, 'published' => 0]];
+        $result = (new XmlProjectMatchStatisticImportService($db))->import($graph, 5, [7 => 101], $teams, [3 => 303], [8 => 208], '32');
+        $valid = $value === null || (is_numeric($value) && is_finite((float) $value));
+        verifyRelation(count($db->writes) === (int) $valid && count($db->queries) === ($valid ? 2 : 0), 'Invalid numeric statistic reached SQL');
+        if ($valid) {
+            verifyRelation($db->writes[0][1]->value === ($value ?? 0) && $db->writes[0][1]->published === 0, 'Statistic value or publication state was lost');
+        } else {
+            verifyRelation(str_contains(implode('', $result['messages']), 'Skipping'), 'Invalid statistic was not reported');
+        }
+    }
 
     // Reject invalid teams before querying or writing imported match details.
     foreach ([['projectteam1_id' => 9, 'projectteam2_id' => 10], ['matchpart1' => '009', 'matchpart2' => 10]] as $participants) {

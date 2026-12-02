@@ -1527,6 +1527,7 @@ final class XmlProjectExportService
 
 	/**
 	 * Load events restricted to exported matches and validate optional player references and required project team references.
+	 * Select portable match data only, excluding local checkout and audit fields.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -1537,7 +1538,7 @@ final class XmlProjectExportService
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
 			$ids = array_values(array_unique($match_ids));
-			$this->query->select('*');
+			$this->query->select('id, match_id, projectteam_id, teamplayer_id, teamplayer_id2, event_time, event_type_id, event_sum, notice, notes, penalty_points, game_part, published');
 			$this->query->from('#__sportsmanagement_match_event');
 			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
@@ -1637,6 +1638,7 @@ final class XmlProjectExportService
 
 	/**
 	 * Load player statistics for exported matches and validate their player and project team references.
+	 * Select portable match data only, excluding local checkout and audit fields.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -1647,7 +1649,7 @@ final class XmlProjectExportService
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
 			$ids = array_values(array_unique($match_ids));
-			$this->query->select('*');
+			$this->query->select('id, match_id, projectteam_id, teamplayer_id, statistic_id, ' . $this->jsmdb->quoteName('value') . ', published');
 			$this->query->from('#__sportsmanagement_match_statistic');
 			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
@@ -1674,6 +1676,7 @@ final class XmlProjectExportService
 
 	/**
 	 * Load staff statistics for exported matches and validate their staff and project team references.
+	 * Select portable match data only, excluding local checkout and audit fields.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -1684,7 +1687,7 @@ final class XmlProjectExportService
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
 			$ids = array_values(array_unique($match_ids));
-			$this->query->select('*');
+			$this->query->select('id, match_id, projectteam_id, team_staff_id, statistic_id, ' . $this->jsmdb->quoteName('value') . ', published');
 			$this->query->from('#__sportsmanagement_match_staff_statistic');
 			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
@@ -1984,6 +1987,7 @@ final class XmlProjectExportService
 
 	/**
 	 * Load player appearances for exported matches and validate required player and optional substitution references against exported seasonal players, as well as optional project positions.
+	 * Select portable match data only, excluding local checkout and audit fields.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -1994,7 +1998,7 @@ final class XmlProjectExportService
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
 			$ids = array_values(array_unique($match_ids));
-			$this->query->select('*');
+			$this->query->select('id, match_id, teamplayer_id, project_position_id, came_in, in_for, ' . $this->jsmdb->quoteName('out') . ', in_out_time, ordering, trikot_number, game_part, published, captain');
 			$this->query->from('#__sportsmanagement_match_player');
 			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
@@ -2023,6 +2027,7 @@ final class XmlProjectExportService
 
 	/**
 	 * Load staff appearances for exported matches and validate the referenced exported seasonal staff identifiers and optional project positions.
+	 * Select portable match data only, excluding local checkout and audit fields.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -2033,7 +2038,7 @@ final class XmlProjectExportService
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
 			$ids = array_values(array_unique($match_ids));
-			$this->query->select('*');
+			$this->query->select('id, match_id, team_staff_id, project_position_id, ordering, published');
 			$this->query->from('#__sportsmanagement_match_staff');
 			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
@@ -2061,6 +2066,7 @@ final class XmlProjectExportService
 
 	/**
 	 * Load referee appearances for exported matches and validate their project referee identifiers and optional project positions.
+	 * Select portable match data only, excluding local checkout and audit fields.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -2071,7 +2077,7 @@ final class XmlProjectExportService
 		if (is_array($match_ids) && count($match_ids) > 0)
 		{
 			$ids = array_values(array_unique($match_ids));
-			$this->query->select('*');
+			$this->query->select('id, match_id, project_referee_id, project_position_id, ordering, published');
 			$this->query->from('#__sportsmanagement_match_referee');
 			$this->query->whereIn($this->jsmdb->quoteName('match_id'), $ids, ParameterType::INTEGER);
 
@@ -2080,6 +2086,7 @@ final class XmlProjectExportService
 
 			if (!empty($result))
 			{
+				$this->validateExportReference($result, 'match_id', $this->_match, false, 'MatchReferee');
 				$this->validateExportReference($result, 'project_referee_id', $this->_projectreferee, false, 'MatchReferee');
 				$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'MatchReferee');
 				$this->validateExportPositionRole($result, 3, 'MatchReferee');
