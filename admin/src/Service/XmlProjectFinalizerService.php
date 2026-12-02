@@ -588,21 +588,34 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Recalculate each round's first and last match dates and update the project's current round using the descending round-code traversal and unfinished-match checks. Use the last traversed round if none is unfinished.
+     * Recalculate first and last match dates for all project rounds with one grouped SQL read. Retain empty rounds and the historical descending round-code traversal: select the last dated unfinished round, or the last traversed round if none is unfinished.
      * @param int $projectId Project identifier.
      * @return void
      * @throws RuntimeException If a round or project update fails.
      */
     private function updateRoundDates(int $projectId): void
     {
+        // Aggregate only matches in the selected project, retaining empty rounds.
         $query = $this->database->createQuery()
             ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('roundcode'),
+                $this->database->quoteName('r.id'),
+                $this->database->quoteName('r.roundcode'),
+                'MIN(' . $this->database->quoteName('m.match_date') . ') AS ' . $this->database->quoteName('first_match'),
+                'MAX(' . $this->database->quoteName('m.match_date') . ') AS ' . $this->database->quoteName('last_match'),
+                'MAX(CASE WHEN ' . $this->database->quoteName('m.id') . ' IS NOT NULL AND '
+                    . $this->database->quoteName('m.team1_result') . ' IS NULL THEN 1 ELSE 0 END) AS '
+                    . $this->database->quoteName('has_unfinished'),
             ])
-            ->from($this->database->quoteName('#__sportsmanagement_round'))
-            ->where($this->database->quoteName('project_id') . ' = :projectId')
-            ->order($this->database->quoteName('roundcode') . ' DESC')
+            ->from($this->database->quoteName('#__sportsmanagement_round', 'r'))
+            ->join(
+                'LEFT',
+                $this->database->quoteName('#__sportsmanagement_match', 'm')
+                . ' ON ' . $this->database->quoteName('m.round_id') . ' = ' . $this->database->quoteName('r.id')
+            )
+            ->where($this->database->quoteName('r.project_id') . ' = :projectId')
+            ->group($this->database->quoteName('r.id'))
+            ->group($this->database->quoteName('r.roundcode'))
+            ->order($this->database->quoteName('r.roundcode') . ' DESC')
             ->bind(':projectId', $projectId, ParameterType::INTEGER);
         $this->database->setQuery($query);
         $rounds = $this->database->loadObjectList() ?: [];
@@ -610,25 +623,15 @@ final class XmlProjectFinalizerService
         $lastRound = 0;
 
         foreach ($rounds as $round) {
-            $roundId = (int) ($round->id ?? 0);
+            $roundId = XmlImportIdentifier::positiveId($round->id ?? null);
 
             if ($roundId <= 0) {
                 continue;
             }
 
             $lastRound = $roundId;
-            $query = $this->database->createQuery()
-                ->select([
-                    'MIN(' . $this->database->quoteName('match_date') . ') AS ' . $this->database->quoteName('first_match'),
-                    'MAX(' . $this->database->quoteName('match_date') . ') AS ' . $this->database->quoteName('last_match'),
-                ])
-                ->from($this->database->quoteName('#__sportsmanagement_match'))
-                ->where($this->database->quoteName('round_id') . ' = :roundId')
-                ->bind(':roundId', $roundId, ParameterType::INTEGER);
-            $this->database->setQuery($query, 0, 1);
-            $dates = $this->database->loadObject();
-            $first = trim((string) ($dates->first_match ?? ''));
-            $last = trim((string) ($dates->last_match ?? ''));
+            $first = trim((string) ($round->first_match ?? ''));
+            $last = trim((string) ($round->last_match ?? ''));
 
             if ($first !== '' && $last !== '') {
                 $update = (object) [
@@ -641,15 +644,7 @@ final class XmlProjectFinalizerService
                     throw new RuntimeException('Unable to update imported round dates.', 500);
                 }
 
-                $query = $this->database->createQuery()
-                    ->select($this->database->quoteName('id'))
-                    ->from($this->database->quoteName('#__sportsmanagement_match'))
-                    ->where($this->database->quoteName('team1_result') . ' IS NULL')
-                    ->where($this->database->quoteName('round_id') . ' = :roundId')
-                    ->bind(':roundId', $roundId, ParameterType::INTEGER);
-                $this->database->setQuery($query, 0, 1);
-
-                if ($this->database->loadResult() !== null) {
+                if ((int) ($round->has_unfinished ?? 0) === 1) {
                     $currentRound = $roundId;
                 }
             }
