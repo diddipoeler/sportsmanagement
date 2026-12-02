@@ -53,9 +53,11 @@ final class XmlProjectMatchDetailImportService
     ): array {
         $messages = [];
         $teamValidator = new XmlImportMatchTeamValidator($parsedData);
+        $positionValidator = new XmlImportPositionRoleValidator($this->database);
 
         if (version_compare($step, '26', 'ge')) {
             $messages['Importing match-player data:'] = $this->importMatchPlayers(
+                $positionValidator,
                 $teamValidator,
                 $parsedData,
                 $matchMap,
@@ -66,6 +68,7 @@ final class XmlProjectMatchDetailImportService
 
         if (version_compare($step, '27', 'ge')) {
             $messages['Importing match-staff data:'] = $this->importMatchStaff(
+                $positionValidator,
                 $teamValidator,
                 $parsedData,
                 $matchMap,
@@ -76,6 +79,7 @@ final class XmlProjectMatchDetailImportService
 
         if (version_compare($step, '28', 'ge')) {
             $messages['Importing match-referee data:'] = $this->importMatchReferees(
+                $positionValidator,
                 $parsedData,
                 $matchMap,
                 $projectRefereeMap,
@@ -103,10 +107,12 @@ final class XmlProjectMatchDetailImportService
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param array<int,int> $matchMap Match identifier map.
      * @param array<int,int> $teamPlayerMap Team-player identifier map.
+     * @param XmlImportPositionRoleValidator $positionValidator Cached destination role lookup.
      * @param array<int,int> $projectPositionMap Project-position identifier map.
      * @return string HTML import report.
      */
     private function importMatchPlayers(
+        XmlImportPositionRoleValidator $positionValidator,
         XmlImportMatchTeamValidator $teamValidator,
         array $parsedData,
         array $matchMap,
@@ -145,7 +151,7 @@ final class XmlProjectMatchDetailImportService
             $rawPosition = $source->project_position_id ?? null;
             $positionId = XmlImportIdentifier::positiveId($rawPosition);
             $mappedPositionId = XmlImportIdentifier::positiveId($projectPositionMap[$positionId] ?? null);
-            if (!XmlImportIdentifier::isAbsentId($rawPosition) && (!$positionId || !$mappedPositionId)) {
+            if (!$positionValidator->accepts($rawPosition, $mappedPositionId, 1)) {
                 $message .= $this->skippedMessage('match-player', $oldId);
                 continue;
             }
@@ -174,10 +180,12 @@ final class XmlProjectMatchDetailImportService
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param array<int,int> $matchMap Match identifier map.
      * @param array<int,int> $teamStaffMap Team-staff identifier map.
+     * @param XmlImportPositionRoleValidator $positionValidator Cached destination role lookup.
      * @param array<int,int> $projectPositionMap Project-position identifier map.
      * @return string HTML import report.
      */
     private function importMatchStaff(
+        XmlImportPositionRoleValidator $positionValidator,
         XmlImportMatchTeamValidator $teamValidator,
         array $parsedData,
         array $matchMap,
@@ -210,7 +218,7 @@ final class XmlProjectMatchDetailImportService
             $rawPosition = $source->project_position_id ?? null;
             $positionId = XmlImportIdentifier::positiveId($rawPosition);
             $mappedPositionId = XmlImportIdentifier::positiveId($projectPositionMap[$positionId] ?? null);
-            if (!XmlImportIdentifier::isAbsentId($rawPosition) && (!$positionId || !$mappedPositionId)) {
+            if (!$positionValidator->accepts($rawPosition, $mappedPositionId, 2)) {
                 $message .= $this->skippedMessage('match-staff', $oldId);
                 continue;
             }
@@ -233,10 +241,12 @@ final class XmlProjectMatchDetailImportService
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param array<int,int> $matchMap Match identifier map.
      * @param array<int,int> $projectRefereeMap Project-referee identifier map.
+     * @param XmlImportPositionRoleValidator $positionValidator Cached destination role lookup.
      * @param array<int,int> $projectPositionMap Project-position identifier map.
      * @return string HTML import report.
      */
     private function importMatchReferees(
+        XmlImportPositionRoleValidator $positionValidator,
         array $parsedData,
         array $matchMap,
         array $projectRefereeMap,
@@ -263,7 +273,7 @@ final class XmlProjectMatchDetailImportService
             $rawPosition = $source->project_position_id ?? null;
             $positionId = XmlImportIdentifier::positiveId($rawPosition);
             $mappedPositionId = XmlImportIdentifier::positiveId($projectPositionMap[$positionId] ?? null);
-            if (!XmlImportIdentifier::isAbsentId($rawPosition) && (!$positionId || !$mappedPositionId)) {
+            if (!$positionValidator->accepts($rawPosition, $mappedPositionId, 3)) {
                 $message .= $this->skippedMessage('match-referee', $oldId);
                 continue;
             }
