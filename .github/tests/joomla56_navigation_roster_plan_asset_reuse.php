@@ -14,6 +14,23 @@ namespace Joomla\CMS\Helper {
     interface HelperFactoryAwareInterface {}
     trait HelperFactoryAwareTrait {}
 }
+namespace Joomla\CMS\Language {
+    final class Text
+    {
+        public static array $scriptKeys = [];
+
+        /**
+         * Capture translation keys exported by the searchable navigation selectors.
+         *
+         * @param string $key Joomla language constant.
+         * @return void
+         */
+        public static function script(string $key): void
+        {
+            self::$scriptKeys[] = $key;
+        }
+    }
+}
 namespace SportsManagement\Assets {
     final class Manager
     {
@@ -86,17 +103,36 @@ namespace SportsManagement\Assets {
         }
 
         /**
-         * Record activation of module JavaScript and Joomla Bootstrap tabs.
+         * Record activation of module scripts, Bootstrap tabs and searchable fields.
          *
          * @param string $name Existing script identifier.
-         * @return void
+         * @return self Current page asset manager for fluent calls.
          */
-        public function useScript(string $name): void
+        public function useScript(string $name): self
         {
-            if ($name !== 'bootstrap.tab' && !$this->assetExists('script', $name)) {
+            if (!in_array($name, ['bootstrap.tab', 'webcomponent.field-fancy-select'], true)
+                && !$this->assetExists('script', $name)) {
                 throw new \RuntimeException('Missing script: ' . $name);
             }
             $this->uses[] = 'script:' . $name;
+
+            return $this;
+        }
+
+        /**
+         * Activate a Joomla core preset and preserve the fluent asset API.
+         *
+         * @param string $name Core preset identifier.
+         * @return self Current page asset manager.
+         */
+        public function usePreset(string $name): self
+        {
+            if ($name !== 'choicesjs') {
+                throw new \RuntimeException('Unexpected preset: ' . $name);
+            }
+            $this->uses[] = 'preset:' . $name;
+
+            return $this;
         }
     }
 }
@@ -175,6 +211,9 @@ namespace {
     $useCounts = array_count_values($manager->uses);
     foreach ([
         'script:bootstrap.tab' => 2,
+        'preset:choicesjs' => 4,
+        'script:webcomponent.field-fancy-select' => 4,
+        'style:mod_sportsmanagement_ajax_top_navigation_menu' => 2,
         'style:mod_sportsmanagement_ajax_top_navigation_menu.tabs' => 2,
         'script:mod_sportsmanagement_ajax_top_navigation_menu.native' => 2,
         'style:mod_sportsmanagement_navigation_menu' => 2,
@@ -189,6 +228,11 @@ namespace {
         }
     }
 
+    $languageKeys = ['JGLOBAL_SELECT_NO_RESULTS_MATCH', 'JGLOBAL_SELECT_PRESS_TO_SELECT'];
+    if (\Joomla\CMS\Language\Text::$scriptKeys !== array_merge(...array_fill(0, 4, $languageKeys))) {
+        throw new \RuntimeException('Missing searchable navigation translations.');
+    }
+
     $newManager = new \SportsManagement\Assets\Manager();
     $newPage = new \Joomla\CMS\Document\HtmlDocument($newManager);
     $a->invoke($ajax, $newPage);
@@ -200,6 +244,13 @@ namespace {
         || $newManager->assetExists('script', 'mod_sportsmanagement_teamplayers.native')
         || $newManager->assetExists('script', 'mod_sportsmanagement_playgroundplan.ticker')) {
         throw new \RuntimeException('New page reused previous document or optional scripts.');
+    }
+
+    $newUseCounts = array_count_values($newManager->uses);
+    if (($newUseCounts['preset:choicesjs'] ?? 0) !== 2
+        || ($newUseCounts['script:webcomponent.field-fancy-select'] ?? 0) !== 2
+        || \Joomla\CMS\Language\Text::$scriptKeys !== array_merge(...array_fill(0, 6, $languageKeys))) {
+        throw new \RuntimeException('Searchable navigation dependencies missing on a new document.');
     }
 
     echo "Joomla 5/6 navigation, roster and playground asset reuse OK.\n";

@@ -57,10 +57,11 @@ jobs:
             done
           done
 
+          # The native models already provide a resolved database connection.
           grep -Fq 'extends SportsManagementAdminModel' admin/src/Model/MatchstatisticModel.php
-          grep -Fq 'new MatchstatisticTable($this->getDatabase())' admin/src/Model/MatchstatisticModel.php
+          grep -Fq 'new MatchstatisticTable($this->getDatabase(), true)' admin/src/Model/MatchstatisticModel.php
           grep -Fq 'extends SportsManagementAdminModel' admin/src/Model/MatchstaffstatisticModel.php
-          grep -Fq 'new MatchstaffstatisticTable($this->getDatabase())' admin/src/Model/MatchstaffstatisticModel.php
+          grep -Fq 'new MatchstaffstatisticTable($this->getDatabase(), true)' admin/src/Model/MatchstaffstatisticModel.php
 
           for file in admin/src/Model/SeasonpersonModel.php admin/src/Model/SeasonteamModel.php admin/src/Model/SeasonteampersonModel.php; do
             grep -Fq 'extends SportsManagementAdminModel' "$file"
