@@ -253,6 +253,7 @@ final class XmlProjectStructureImportService
     ): array {
         $map = [];
         $message = '';
+        $positionValidator = new XmlImportPositionRoleValidator($this->database);
 
         foreach (array_values((array) ($parsedData['projectreferee'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -267,7 +268,7 @@ final class XmlProjectStructureImportService
                 ? XmlImportIdentifier::positiveId($projectPositionMap[$oldPositionId] ?? null)
                 : 0;
 
-            if ($personId <= 0 || (!XmlImportIdentifier::isAbsentId($rawPosition) && (!$oldPositionId || !$projectPositionId))) {
+            if ($personId <= 0 || !$positionValidator->accepts($rawPosition, $projectPositionId, 3)) {
                 $message .= $this->skippedMessage('project-referee', $oldId);
                 continue;
             }
