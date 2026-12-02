@@ -22,6 +22,7 @@ namespace {
 
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportPicturePath.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectContinuationService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectFinalizerService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectStructureImportService.php';
@@ -85,6 +86,14 @@ namespace {
     }
 
     verifyPicture(!method_exists(XmlProjectContinuationService::class, 'normalisePicturePaths'), 'Post-import picture normalization still exists');
+
+    $helper = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportPicturePath::class;
+    foreach (['' => '', 'images/custom.png' => 'images/custom.png', 'images/com_joomleague/a.png' => 'images/com_sportsmanagement/a.png', 'images/com_sportsmanagement/a.png' => 'images/com_sportsmanagement/a.png'] as $input => $expected) {
+        verifyPicture($helper::normalise($input) === $expected, 'Incorrect shared picture path normalization');
+    }
+    $record = (object) ['picture' => 'images/com_joomleague/a.png', 'icon' => null, 'logo_big' => ['nested'], 'note' => 'com_joomleague'];
+    $helper::normaliseFields($record, ['picture', 'icon', 'logo_big', 'missing']);
+    verifyPicture($record->picture === 'images/com_sportsmanagement/a.png' && $record->icon === null && $record->logo_big === ['nested'] && !property_exists($record, 'missing') && $record->note === 'com_joomleague', 'Shared picture helper modified unsupported fields');
 
     $oldPath = 'images/com_joomleague/team.png';
     $newPath = 'images/com_sportsmanagement/team.png';
