@@ -33,7 +33,8 @@ final class XmlProjectPositionStatisticImportService
     /**
      * Import position/statistic relations using verified source and local IDs.
      *
-     * Preserves existing import messages and duplicate-link detection.
+     * Preserves existing import messages and duplicate-link detection, reusing
+     * confirmed local associations only within the current import invocation.
      * Rejects malformed XML IDs, nested values, partial decimal strings and
      * overflowing destination IDs before database lookup or insertion.
      * An insert failure aborts instead of reporting incomplete success.
@@ -47,6 +48,7 @@ final class XmlProjectPositionStatisticImportService
     public function import(array $parsedData, array $positionMap, array $statisticMap): array
     {
         $message = '';
+        $resolvedLinks = [];
 
         foreach (array_values((array) ($parsedData['positionstatistic'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -66,9 +68,11 @@ final class XmlProjectPositionStatisticImportService
                 continue;
             }
 
-            $existingId = $this->findExisting($positionId, $statisticId);
-
-            if ($existingId > 0) {
+            // Distinct source IDs can resolve to the same local association.
+            // Cache only confirmed or successfully inserted links for this invocation.
+            $linkKey = $positionId . ':' . $statisticId;
+            if (isset($resolvedLinks[$linkKey]) || $this->findExisting($positionId, $statisticId) > 0) {
+                $resolvedLinks[$linkKey] = true;
                 $message .= $this->message('Using existing', $positionId, $statisticId);
                 continue;
             }
@@ -82,6 +86,7 @@ final class XmlProjectPositionStatisticImportService
                 throw new RuntimeException('Unable to store imported position/statistic relation.', 500);
             }
 
+            $resolvedLinks[$linkKey] = true;
             $message .= $this->message('Created new', $positionId, $statisticId);
         }
 

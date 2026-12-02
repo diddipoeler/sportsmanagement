@@ -586,7 +586,7 @@ namespace {
     verifyRelation($db->writes === [] && $db->queries === [], 'Malformed position mapping reached database');
 
     $tournament = [
-        'treeto' => [(object) ['id' => '007', 'division_id' => '004', 'name' => 'Pokal']],
+        'treeto' => [(object) ['id' => '007', 'division_id' => '004', 'name' => 'Pokal', 'trophypic' => 'images/com_joomleague/cup.png']],
         'treetonode' => [(object) ['id' => '008', 'treeto_id' => '007', 'team_id' => '009']],
         'treetomatch' => [(object) ['id' => '010', 'node_id' => '008', 'match_id' => '011']],
     ];
@@ -595,6 +595,8 @@ namespace {
     $result = (new XmlProjectTournamentImportService($db))->import($tournament, 10, [4 => 204], [9 => 209], [11 => 211], '35');
     verifyRelation($result['maps'] === ['_convertTreetoID' => [7 => 101], '_convertTreetonodeID' => [8 => 102], '_convertTreetomatchID' => [10 => 103]], 'Tournament hierarchy maps changed');
     verifyRelation($db->writes[0][1]->division_id === 204 && $db->writes[1][1]->treeto_id === 101 && $db->writes[1][1]->team_id === 209 && $db->writes[2][1]->node_id === 102 && $db->writes[2][1]->match_id === 211, 'Tournament relation mapping failed');
+
+    verifyRelation($db->writes[0][1]->trophypic === 'images/com_sportsmanagement/cup.png', 'Tournament trophy path was not normalized');
 
     foreach ([0, '102bad', true, []] as $invalid) {
         $db = new RelationDatabase();
@@ -647,6 +649,60 @@ namespace {
     verifyRelation(count($db->writes) === 1 && $db->updates[0][1]->master_template === 0 && !isset($db->writes[0][1]->note), 'Local template import or nested field filtering failed');
     verifyRelation(json_decode($db->writes[0][1]->params, true) === ['show' => 1], 'JSON template configuration changed');
 
+    // Template metadata is loaded only for new supported rows and refreshed per call.
+    $templateRows = ['template' => [
+        (object) ['template' => 'results', 'params' => '{"show":1}', 'note' => 'first', 'id' => 80, 'checked_out' => 9],
+        (object) ['template' => 'ranking', 'params' => '{"show":2}', 'note' => 'second'],
+        (object) ['template' => 'matches', 'params' => '{}'],
+        (object) ['template' => 'table', 'params' => '{}'],
+    ]];
+    $db = new RelationDatabase();
+    $service = new XmlProjectTemplateImportService($db);
+    $db->schemaColumns['checked_out'] = 'int';
+    foreach ([true, false] as $hasNote) {
+        $db->schemaReads = [];
+        $db->writes = [];
+        $db->results = [null, null, 77];
+        if (!$hasNote) {
+            unset($db->schemaColumns['note'], $db->schemaColumns['checked_out']);
+        }
+        $service->import([], $templateRows, 10);
+        verifyRelation(count($db->writes) === 2 && $db->schemaReads === ['#__sportsmanagement_template_config'], 'Template metadata was not reused or refreshed');
+        foreach ($db->writes as [$table, $row]) {
+            verifyRelation($row->project_id === 10 && !property_exists($row, 'id')
+                && property_exists($row, 'note') === $hasNote
+                && property_exists($row, 'checked_out') === $hasNote, 'Template schema or source metadata filtering changed');
+            if ($hasNote) {
+                verifyRelation($row->checked_out === 0, 'Imported template checkout was not reset');
+            }
+        }
+        verifyRelation(json_decode($db->writes[1][1]->params, true) === ['show' => 2], 'Template parameter normalization changed');
+    }
+    $db->schemaReads = [];
+    $db->writes = [];
+    $db->results = [77, 78, 79];
+    $service->import([], $templateRows, 10);
+    verifyRelation($db->schemaReads === [] && $db->writes === [], 'Existing templates triggered schema lookup');
+
+    // Duplicate and aliased source links must not cause repeated SQL lookups or writes.
+    $statisticLinks = ['positionstatistic' => [
+        (object) ['id' => 1, 'position_id' => 2, 'statistic_id' => 3],
+        (object) ['id' => 2, 'position_id' => 4, 'statistic_id' => 5],
+        (object) ['id' => 3, 'position_id' => 2, 'statistic_id' => 6],
+        (object) ['id' => 4, 'position_id' => 4, 'statistic_id' => 6],
+    ]];
+    $db = new RelationDatabase();
+    $service = new XmlProjectPositionStatisticImportService($db);
+    $db->results = [null, 88];
+    $report = $service->import($statisticLinks, [2 => 202, 4 => 202], [3 => 303, 5 => 303, 6 => 306]);
+    verifyRelation(count($db->writes) === 1 && count($db->queries) === 2
+        && substr_count(implode('', $report['messages']), 'Using existing') === 3, 'Duplicate statistic association lookup or report changed');
+    $db->queries = [];
+    $db->writes = [];
+    $db->results = [null, null];
+    $service->import($statisticLinks, [2 => 202, 4 => 202], [3 => 303, 5 => 303, 6 => 306]);
+    verifyRelation(count($db->writes) === 2 && count($db->queries) === 2, 'Statistic association cache survived import invocation');
+
     $eventGraph = [
         'position' => [(object) ['id' => '002']],
         'event' => [(object) ['id' => '003']],
@@ -662,6 +718,25 @@ namespace {
     $db->results = [42];
     (new XmlPositionEventTypeImportService($db))->import($eventPost, $eventGraph);
     verifyRelation($db->writes === [] && count($db->queries) === 1, 'Existing position event link duplicated');
+
+    $duplicateEvents = $eventGraph;
+    $duplicateEvents['position'][] = (object) ['id' => 4];
+    $duplicateEvents['event'][] = (object) ['id' => 5];
+    $duplicateEvents['event'][] = (object) ['id' => 6];
+    $duplicateEvents['positioneventtype'][] = (object) ['position_id' => 4, 'eventtype_id' => 5];
+    $duplicateEvents['positioneventtype'][] = (object) ['position_id' => 2, 'eventtype_id' => 6];
+    $duplicateEvents['positioneventtype'][] = (object) ['position_id' => 4, 'eventtype_id' => 6];
+    $duplicateEventPost = $eventPost + ['dbPositionID_1' => 202, 'dbEventID_1' => 303, 'dbEventID_2' => 306];
+    $db = new RelationDatabase();
+    $service = new XmlPositionEventTypeImportService($db);
+    $db->results = [null, 88];
+    $service->import($duplicateEventPost, $duplicateEvents);
+    verifyRelation(count($db->writes) === 1 && count($db->queries) === 2, 'Duplicate position event association reached database');
+    $db->queries = [];
+    $db->writes = [];
+    $db->results = [null, null];
+    $service->import($duplicateEventPost, $duplicateEvents);
+    verifyRelation(count($db->writes) === 2 && count($db->queries) === 2, 'Position event association cache survived import invocation');
     foreach (['2bad', [], true, -2, str_repeat('9', 40)] as $invalid) {
         foreach (['dbPositionID_0', 'dbEventID_0'] as $field) {
             $db = new RelationDatabase();

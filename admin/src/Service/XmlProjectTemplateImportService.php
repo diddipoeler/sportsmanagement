@@ -78,6 +78,7 @@ final class XmlProjectTemplateImportService
         }
 
         $this->setProjectMasterTemplate($projectId, 0);
+        $columns = null;
 
         foreach (array_values((array) ($parsedData['template'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -98,7 +99,8 @@ final class XmlProjectTemplateImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source);
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_template_config');
+            $row = $this->filterSourceFields($source, $columns);
             $row->project_id = $projectId;
             $row->template = $template;
             $row->title = trim((string) ($source->title ?? '')) ?: $template;
@@ -289,13 +291,15 @@ final class XmlProjectTemplateImportService
     }
 
     /**
-     * Copy schema-supported template fields excluding source identifiers and audit metadata, convert scalar values to strings, discard nested values and reset checkout state when supported.
+     * Reuse installed template column metadata for the current import. Copy supported
+     * fields except source identifiers and audit metadata, convert scalars to strings,
+     * discard nested values and reset checkout state when supported.
      * @param object $source Imported template record.
+     * @param array<string,mixed> $columns Installed template table columns.
      * @return object Filtered insert record.
      */
-    private function filterSourceFields(object $source): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns('#__sportsmanagement_template_config');
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {

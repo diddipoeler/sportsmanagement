@@ -81,7 +81,8 @@ final class XmlProjectTournamentImportService
     }
 
     /**
-     * Create tournament trees for the target project and remap optional division references.
+     * Create tournament trees for the target project, remap optional division
+     * references and convert historical trophy picture paths on new records.
      *
      * @param array<string, mixed> $parsedData
      * @param array<int, int> $divisionMap
@@ -115,6 +116,7 @@ final class XmlProjectTournamentImportService
                 'trophypic' => (string) ($source->trophypic ?? ''),
             ];
 
+            XmlImportPicturePath::normaliseFields($row, ['trophypic']);
             $databaseId = $this->insert('#__sportsmanagement_treeto', $row, 'treeto', $oldId);
 
             if ($oldId > 0) {

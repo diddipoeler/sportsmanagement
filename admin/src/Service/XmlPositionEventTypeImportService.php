@@ -36,7 +36,8 @@ final class XmlPositionEventTypeImportService
      * accepted. Reject nested, overflowing, partially numeric and malformed
      * source or form values instead of casting them to unrelated Joomla
      * records. Skip incomplete links and already-existing associations while
-     * preserving the original import order. A database insert failure aborts
+     * preserving the original import order. Confirmed local pairs are cached
+     * only during this invocation to avoid repeated queries. A database insert failure aborts
      * the import rather than reporting a partial success.
      *
      * @param array<string,mixed> $post Selected local IDs from administrator forms.
@@ -54,6 +55,7 @@ final class XmlPositionEventTypeImportService
 
         $eventMap = $this->buildPreparedMap($post, $parsedData, 'event', 'dbEventID_');
         $positionMap = $this->buildPreparedMap($post, $parsedData, 'position', 'dbPositionID_');
+        $resolvedLinks = [];
 
         foreach ($relations as $relation) {
             if (!is_object($relation)) {
@@ -70,7 +72,10 @@ final class XmlPositionEventTypeImportService
                 continue;
             }
 
-            if ($this->linkExists($positionId, $eventId)) {
+            // Cache confirmed local pairs, including aliases of source IDs.
+            $linkKey = $positionId . ':' . $eventId;
+            if (isset($resolvedLinks[$linkKey]) || $this->linkExists($positionId, $eventId)) {
+                $resolvedLinks[$linkKey] = true;
                 continue;
             }
 
@@ -85,6 +90,8 @@ final class XmlPositionEventTypeImportService
                     500
                 );
             }
+
+            $resolvedLinks[$linkKey] = true;
         }
     }
 
