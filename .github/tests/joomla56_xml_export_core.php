@@ -246,6 +246,7 @@ namespace {
         exportSeed($model, '_project', [['season_id' => '005']]);
         exportSeed($model, '_projectteam', [['id' => '0011']]);
         exportSeed($model, '_projectposition', [['id' => 17]]);
+        exportSeed($model, 'projectPositionRoles', [17 => $role]);
         $model->jsmdb->rows = [
             ['id' => '0012', 'projectteam_id' => '0011', 'person_id' => '0042', 'persontype' => 0, 'project_position_id' => 17],
             ['id' => 13, 'projectteam_id' => 11, 'person_id' => 43, 'persontype' => $role, 'project_position_id' => 99],
@@ -647,6 +648,7 @@ namespace {
         exportSeed($model, '_project', [['season_id' => 5]]);
         exportSeed($model, '_projectteam', [['id' => 11]]);
         exportSeed($model, '_projectposition', [['id' => 17], ['id' => 18]]);
+        exportSeed($model, 'projectPositionRoles', [17 => $role, 18 => $role]);
         $model->jsmdb->rows = [
             ['id' => 12, 'person_id' => 42, 'projectteam_id' => 11, 'project_position_id' => 17, 'export_project_position_id' => '0018'],
             ['id' => 13, 'person_id' => 43, 'projectteam_id' => 11, 'project_position_id' => 99, 'export_project_position_id' => 17],
@@ -667,6 +669,31 @@ namespace {
         verifyExport($model->jsmdb->reads === 1, 'Position resolution introduced additional member queries');
     }
 
+    // Role metadata is gathered in one position query and never serialized.
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_project_id', 7);
+    $model->jsmdb->rows = [
+        ['id' => 17, 'position_id' => 41, 'export_position_role' => '001'],
+        ['id' => 18, 'position_id' => 42, 'export_position_role' => 2],
+        ['id' => 19, 'position_id' => 43, 'export_position_role' => 3],
+    ];
+    $positions = exportCall($model, '_getProjectPositionData');
+    verifyExport(count($positions) === 3 && !array_key_exists('export_position_role', $positions[0]) && $model->jsmdb->reads === 1, 'Project position role metadata leaked or introduced extra reads');
+    verifyExport((new ReflectionProperty($model->service, 'projectPositionRoles'))->getValue($model->service) === [17 => 1, 18 => 2, 19 => 3], 'Project position roles not indexed');
+    foreach ([1, 2, 3] as $role) {
+        foreach ([17 => 1, 18 => 2, 19 => 3, 99 => 0] as $id => $installedRole) {
+            try {
+                exportCall($model, 'validateExportPositionRole', [['project_position_id' => $id]], $role, 'MatchPosition');
+                verifyExport($role === $installedRole, 'Wrong export position role accepted');
+            } catch (\RuntimeException $error) {
+                verifyExport($role !== $installedRole && $error->getCode() === 500 && str_contains($error->getMessage(), 'MatchPosition.project_position_id'), 'Unexpected export position role error');
+            }
+        }
+        exportCall($model, 'validateExportPositionRole', [['project_position_id' => 0], ['project_position_id' => null], []], $role, 'MatchPosition');
+    }
+    exportCall($model, 'resetExportCollections');
+    verifyExport((new ReflectionProperty($model->service, 'projectPositionRoles'))->getValue($model->service) === [], 'Position roles survived export reset');
+
     // Positions are optional, but every populated reference must be exported.
     foreach ([
         ['_getProjectRefereeData', 'ProjectReferee', ['id' => 15, 'export_person_id' => 42, 'export_referee_position_role' => 3]],
@@ -679,6 +706,7 @@ namespace {
             exportSeed($model, '_project_id', 7);
             exportSeed($model, '_project', [['season_id' => 5]]);
             exportSeed($model, '_projectposition', [['id' => 17]]);
+            exportSeed($model, 'projectPositionRoles', [17 => match ($label) { 'MatchPlayer' => 1, 'MatchStaff' => 2, default => 3 }]);
             exportSeed($model, '_match', [['id' => 81, 'projectteam1_id' => 11, 'projectteam2_id' => 16]]);
             exportSeed($model, '_teamplayer', [['id' => 12, 'projectteam_id' => 11]]);
             exportSeed($model, '_teamstaff', [['id' => 14, 'projectteam_id' => 11]]);
