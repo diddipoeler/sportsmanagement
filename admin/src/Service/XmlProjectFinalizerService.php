@@ -367,7 +367,7 @@ final class XmlProjectFinalizerService
                 'person_id' => $personId,
                 'season_id' => $seasonId,
                 'persontype' => $personType,
-                'picture' => str_replace('com_joomleague', 'com_sportsmanagement', $picture),
+                'picture' => XmlImportPicturePath::normalise($picture),
                 'position_id' => $positionId,
             ],
             '#__sportsmanagement_season_person_id'
@@ -432,7 +432,7 @@ final class XmlProjectFinalizerService
             'team_id' => $teamId,
             'persontype' => $personType,
             'published' => 1,
-            'picture' => str_replace('com_joomleague', 'com_sportsmanagement', (string) ($member->picture ?? '')),
+            'picture' => XmlImportPicturePath::normalise((string) ($member->picture ?? '')),
             'project_position_id' => $projectPositionId,
             'position_id' => $positionId,
         ];
