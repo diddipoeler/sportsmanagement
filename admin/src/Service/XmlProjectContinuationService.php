@@ -154,11 +154,6 @@ final class XmlProjectContinuationService
 
         if (version_compare($targetStep, '21', 'ge')) {
             $pictureIds = [
-                'person' => array_values($personMap),
-                'team' => array_values($teamMap),
-                'playground' => array_values($this->preparedOldIdMap($post, $parsedData, 'playground', 'dbPlaygroundID_')),
-                'club' => array_values($this->preparedOldIdMap($post, $parsedData, 'club', 'dbClubID_')),
-                'eventtype' => array_values($this->preparedOldIdMap($post, $parsedData, 'event', 'dbEventID_')),
                 'project_team' => array_values((array) ($maps['_convertProjectTeamID'] ?? [])),
             ] + ($finalizerResult['pictureIds'] ?? []);
             $this->normalisePicturePaths($pictureIds, $projectId);
@@ -206,10 +201,10 @@ final class XmlProjectContinuationService
     }
 
     /**
-     * Replace historical JoomLeague image paths only on explicitly mapped
-     * master records and finalized seasonal assignments. Project-team rows
-     * must also belong to the imported project. Unmapped tables and empty
-     * scopes are never updated; shared master records may be reused elsewhere.
+     * Replace historical JoomLeague image paths only on mapped project teams
+     * and finalized seasonal assignments. Master records are normalized only
+     * when inserted by their respective import writers. Project-team rows
+     * must belong to the imported project; empty scopes are never updated.
      * @param array<string,list<int>> $pictureIds Target record IDs per logical table.
      * @param int $projectId Imported project identifier.
      * @return void
@@ -222,11 +217,6 @@ final class XmlProjectContinuationService
         }
 
         foreach ([
-            'person' => ['picture'],
-            'playground' => ['picture'],
-            'team' => ['picture'],
-            'club' => ['logo_big', 'logo_middle', 'logo_small'],
-            'eventtype' => ['icon'],
             'project_team' => ['picture', 'trikot_home', 'trikot_away'],
             'season_team_person_id' => ['picture'],
             'season_person_id' => ['picture'],
