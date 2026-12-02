@@ -238,7 +238,7 @@ final class XmlProjectStructureImportService
     }
 
     /**
-     * Insert published project referee records using the mapped person and project-position identifiers, skipping records whose required relations cannot be resolved.
+     * Insert published project referee records using the mapped person and optional project-position identifiers. Preserve absent positions as zero; skip malformed or unresolved nonempty references.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param int $projectId Target project identifier.
      * @param array<int,int> $personMap Source person IDs mapped to target IDs.
@@ -261,9 +261,13 @@ final class XmlProjectStructureImportService
 
             $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
             $personId = XmlImportIdentifier::positiveId($personMap[XmlImportIdentifier::positiveId($source->person_id ?? null)] ?? null);
-            $projectPositionId = XmlImportIdentifier::positiveId($projectPositionMap[XmlImportIdentifier::positiveId($source->project_position_id ?? null)] ?? null);
+            $rawPosition = $source->project_position_id ?? null;
+            $oldPositionId = XmlImportIdentifier::positiveId($rawPosition);
+            $projectPositionId = $oldPositionId > 0
+                ? XmlImportIdentifier::positiveId($projectPositionMap[$oldPositionId] ?? null)
+                : 0;
 
-            if ($personId <= 0 || $projectPositionId <= 0) {
+            if ($personId <= 0 || (!XmlImportIdentifier::isAbsentId($rawPosition) && (!$oldPositionId || !$projectPositionId))) {
                 $message .= $this->skippedMessage('project-referee', $oldId);
                 continue;
             }
