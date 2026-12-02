@@ -153,9 +153,7 @@ final class XmlProjectVenueTeamImportService
 
                 $row = $this->filterTableFields($row, '#__sportsmanagement_playground');
 
-                if (is_string($row->picture ?? null)) {
-                    $row->picture = str_replace('com_joomleague', 'com_sportsmanagement', $row->picture);
-                }
+                XmlImportPicturePath::normaliseFields($row, ['picture']);
 
                 if (!$this->database->insertObject('#__sportsmanagement_playground', $row)) {
                     throw new RuntimeException('Unable to store project playground: ' . $name, 500);
@@ -260,15 +258,7 @@ final class XmlProjectVenueTeamImportService
 
                     $row = $this->filterTableFields($row, '#__sportsmanagement_club');
 
-                    if (is_string($row->logo_big ?? null)) {
-                        $row->logo_big = str_replace('com_joomleague', 'com_sportsmanagement', $row->logo_big);
-                    }
-                    if (is_string($row->logo_middle ?? null)) {
-                        $row->logo_middle = str_replace('com_joomleague', 'com_sportsmanagement', $row->logo_middle);
-                    }
-                    if (is_string($row->logo_small ?? null)) {
-                        $row->logo_small = str_replace('com_joomleague', 'com_sportsmanagement', $row->logo_small);
-                    }
+                    XmlImportPicturePath::normaliseFields($row, ['logo_big', 'logo_middle', 'logo_small']);
 
                     if (!$this->database->insertObject('#__sportsmanagement_club', $row)) {
                         throw new RuntimeException('Unable to store project club: ' . $name, 500);
@@ -410,9 +400,7 @@ final class XmlProjectVenueTeamImportService
 
                 $row = $this->filterTableFields($row, '#__sportsmanagement_team');
 
-                if (is_string($row->picture ?? null)) {
-                    $row->picture = str_replace('com_joomleague', 'com_sportsmanagement', $row->picture);
-                }
+                XmlImportPicturePath::normaliseFields($row, ['picture']);
 
                 if (!$this->database->insertObject('#__sportsmanagement_team', $row)) {
                     throw new RuntimeException('Unable to store project team: ' . $name, 500);
