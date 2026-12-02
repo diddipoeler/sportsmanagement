@@ -100,9 +100,7 @@ final class XmlEventImportService
             $event->sports_type_id = $sportTypeId;
             $event->alias = OutputFilter::stringURLSafe($eventName);
 
-            if (is_string($event->icon ?? null)) {
-                $event->icon = str_replace('com_joomleague', 'com_sportsmanagement', $event->icon);
-            }
+            XmlImportPicturePath::normaliseFields($event, ['icon']);
 
             if (!$this->database->insertObject('#__sportsmanagement_eventtype', $event)) {
                 throw new RuntimeException('Unable to store imported event type: ' . $eventName, 500);
