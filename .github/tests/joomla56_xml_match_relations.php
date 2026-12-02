@@ -39,7 +39,7 @@ namespace {
     define('_JEXEC', 1);
     define('JPATH_COMPONENT_SITE', __DIR__ . '/nonexistent-template-fixture');
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
-    foreach (['XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService', 'XmlProjectTournamentImportService', 'XmlProjectTemplateImportService', 'XmlPositionEventTypeImportService'] as $service) {
+    foreach (['XmlImportMatchTeamValidator', 'XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService', 'XmlProjectTournamentImportService', 'XmlProjectTemplateImportService', 'XmlPositionEventTypeImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
 
@@ -150,7 +150,9 @@ namespace {
     (new XmlProjectMatchImportService($db))->import($match, [8 => '108bad'], $teams, [], [], '1');
     verifyRelation($db->writes === [], 'Malformed round mapping reached match insert');
 
-    $details = [
+    $details = $match + [
+        'teamplayer' => [(object) ['id' => 2, 'projectteam_id' => 9], (object) ['id' => 3, 'projectteam_id' => 9]],
+        'teamstaff' => [(object) ['id' => 5, 'projectteam_id' => 9]],
         'matchplayer' => [(object) ['match_id' => '007', 'teamplayer_id' => '2', 'in_for' => '3', 'project_position_id' => '4', 'note' => ['nested']]],
         'matchstaff' => [(object) ['match_id' => 7, 'team_staff_id' => 5]],
         'matchreferee' => [(object) ['match_id' => 7, 'project_referee_id' => 6]],
@@ -171,7 +173,7 @@ namespace {
         verifyRelation($db->writes === [], 'Malformed player reference was silently converted');
     }
 
-    $statistics = [
+    $statistics = $match + [
         'teamplayer' => [(object) ['id' => '002', 'projectteam_id' => 9, 'person_id' => 3]],
         'matchstatistic' => [(object) ['match_id' => 7, 'projectteam_id' => 9, 'teamplayer_id' => 2, 'statistic_id' => 8, 'value' => 4]],
     ];
@@ -185,6 +187,51 @@ namespace {
     $db->results = ['301bad', '401'];
     (new XmlProjectMatchStatisticImportService($db))->import($statistics, 5, [7 => 101], $teams, [3 => 303], [8 => 208], '32');
     verifyRelation($db->writes === [] && count($db->queries) === 1, 'Invalid SQL result reached statistic insert');
+
+    // Reject invalid teams before querying or writing imported match details.
+    foreach ([['projectteam1_id' => 9, 'projectteam2_id' => 10], ['matchpart1' => '009', 'matchpart2' => 10]] as $participants) {
+        $graph = [
+            'match' => [(object) (['id' => 7] + $participants)],
+            'teamplayer' => [
+                (object) ['id' => 2, 'projectteam_id' => 9, 'person_id' => 3],
+                (object) ['id' => 3, 'projectteam_id' => 10],
+                (object) ['id' => 4, 'projectteam_id' => 11],
+            ],
+            'teamstaff' => [(object) ['id' => 5, 'projectteam_id' => 11, 'person_id' => 3]],
+        ];
+        $map = [9 => 209, 10 => 210, 11 => 211];
+        foreach ([
+            ['matchplayer', ['teamplayer_id' => 2, 'in_for' => 3], false],
+            ['matchplayer', ['teamplayer_id' => 4], false],
+            ['matchplayer', ['teamplayer_id' => 2, 'in_for' => 0], true],
+            ['matchstaff', ['team_staff_id' => 5], false],
+            ['matchevent', ['projectteam_id' => 9, 'teamplayer_id' => 2, 'teamplayer_id2' => 3, 'event_type_id' => 8], true],
+            ['matchevent', ['projectteam_id' => 11, 'event_type_id' => 8], false],
+            ['matchevent', ['projectteam_id' => 9, 'teamplayer_id' => 4, 'event_type_id' => 8], false],
+        ] as [$collection, $fields, $valid]) {
+            $db = new RelationDatabase();
+            $report = (new XmlProjectMatchDetailImportService($db))->import(
+                $graph + [$collection => [(object) (['id' => 77, 'match_id' => 7] + $fields)]],
+                [7 => 101], [2 => 202, 3 => 203, 4 => 204], [5 => 205], [], [], $map, [8 => 208], '29'
+            );
+            verifyRelation(count($db->writes) === (int) $valid && $db->queries === [], 'Incorrect match detail team validation');
+            verifyRelation(str_contains(implode('', $report['messages']), $valid ? 'Created new' : 'Skipping'), 'Missing match detail import report');
+        }
+        foreach ([
+            ['matchstatistic', ['projectteam_id' => 10, 'teamplayer_id' => 2]],
+            ['matchstatistic', ['projectteam_id' => 11, 'teamplayer_id' => 4]],
+            ['matchstaffstatistic', ['projectteam_id' => 9, 'team_staff_id' => 5]],
+        ] as [$collection, $fields]) {
+            $db = new RelationDatabase();
+            $db->results = [301, 401];
+            $report = (new XmlProjectMatchStatisticImportService($db))->import(
+                $graph + [$collection => [(object) (['id' => 78, 'match_id' => 7, 'statistic_id' => 8] + $fields)]],
+                5, [7 => 101], $map, [3 => 303], [8 => 208], '32'
+            );
+            verifyRelation($db->writes === [] && $db->queries === [], 'Invalid statistic team reached SQL');
+            verifyRelation(str_contains(implode('', $report['messages']), 'Skipping'), 'Missing statistic rejection report');
+        }
+    }
 
     $structure = ['division' => [
         (object) ['id' => '007', 'name' => 'Nord', 'parent_id' => 0],
