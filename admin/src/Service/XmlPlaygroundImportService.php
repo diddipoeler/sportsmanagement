@@ -119,6 +119,8 @@ final class XmlPlaygroundImportService
 
             $row = $this->filterTableFields($row, '#__sportsmanagement_playground');
 
+            XmlImportPicturePath::normaliseFields($row, ['picture']);
+
             if (!$this->database->insertObject('#__sportsmanagement_playground', $row)) {
                 throw new RuntimeException('Unable to store imported playground: ' . $name, 500);
             }
