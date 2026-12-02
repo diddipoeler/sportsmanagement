@@ -510,10 +510,10 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Remap all staged member IDs in one SQL CASE expression per relation
-     * column. Each row is evaluated against its original ID, so overlapping
-     * staging and final IDs (including swaps) cannot cascade into other IDs.
-     * Only matches of the imported project are eligible for updates.
+     * Remap staged IDs within disjoint batches of project matches. Keep the
+     * complete member map in each CASE for ordinary projects. For very large
+     * maps, page through relation primary keys and update by original row ID
+     * instead, so no reference can be remapped twice across SQL batches.
      * @param string $table Trusted relation table.
      * @param string $field Trusted reference column.
      * @param array<int,int> $map Staging-to-final member identifiers.
@@ -527,66 +527,109 @@ final class XmlProjectFinalizerService
             return;
         }
 
-        $column = $this->database->quoteName($field);
-        $cases = [];
-        $oldIds = [];
+        $mapping = [];
         foreach ($map as $old => $new) {
             $oldId = XmlImportIdentifier::positiveId($old);
             $newId = XmlImportIdentifier::positiveId($new);
-            if (!$oldId || !$newId) {
+            if (!$oldId || !$newId || isset($mapping[$oldId])) {
                 throw new RuntimeException('Invalid staged member mapping during finalization.', 500);
             }
-            if ($oldId === $newId) {
-                continue;
-            }
-            // Strictly validated positive integers are safe SQL literals.
-            $cases[] = 'WHEN ' . $oldId . ' THEN ' . $newId;
-            $oldIds[] = $oldId;
+            $mapping[$oldId] = $newId;
         }
-        if ($cases === []) {
+        foreach ($mapping as $oldId => $newId) {
+            if ($oldId === $newId) {
+                unset($mapping[$oldId]);
+            }
+        }
+        if ($mapping === []) {
             return;
         }
 
-        $query = $this->database->createQuery()
-            ->update($this->database->quoteName($table))
-            ->set($column . ' = CASE ' . $column . ' ' . implode(' ', $cases) . ' ELSE ' . $column . ' END')
-            ->where($column . ' IN (' . implode(',', $oldIds) . ')')
-            ->where($this->database->quoteName('match_id') . ' IN (' . implode(',', array_map('intval', $matchIds)) . ')');
-        $this->database->setQuery($query);
-        if (!$this->database->execute()) {
-            throw new RuntimeException('Unable to remap imported match member references.', 500);
+        $scope = [];
+        foreach ($matchIds as $value) {
+            $id = XmlImportIdentifier::positiveId($value);
+            if (!$id) {
+                throw new RuntimeException('Invalid match scope during member finalization.', 500);
+            }
+            $scope[$id] = $id;
+        }
+
+        foreach (array_chunk(array_values($scope), 500) as $matches) {
+            if (count($mapping) <= 1000) {
+                $this->writeMemberReferenceCase($table, $field, $field, $mapping, $matches);
+            } else {
+                $this->remapLargeMemberBatch($table, $field, $mapping, $matches);
+            }
         }
     }
 
     /**
-     * Replace a staging member identifier in the specified match relation, restricting updates to the supplied match identifiers. Skip the query when the match list is empty.
-     * @param string $table Target relation table.
-     * @param string $field Reference column.
-     * @param int $oldId Staging identifier.
-     * @param int $newId Seasonal assignment identifier.
-     * @param list<int> $matchIds Match identifiers.
+     * Page through immutable relation IDs for a large mapping. Updating by
+     * primary key rather than a mutable member reference prevents cascades
+     * even when a new member ID equals an old ID in another batch.
+     * @param string $table Trusted relation table.
+     * @param string $field Trusted member reference column.
+     * @param array<int,int> $mapping Validated member ID map.
+     * @param list<int> $matches Disjoint match scope.
      * @return void
-     * @throws RuntimeException If the database write fails.
      */
-    private function updateMemberReferences(
-        string $table,
-        string $field,
-        int $oldId,
-        int $newId,
-        array $matchIds
-    ): void {
-        if ($matchIds === []) {
+    private function remapLargeMemberBatch(string $table, string $field, array $mapping, array $matches): void
+    {
+        $cursor = 0;
+        do {
+            $query = $this->database->createQuery()
+                ->select([$this->database->quoteName('id'), $this->database->quoteName($field)])
+                ->from($this->database->quoteName($table))
+                ->where($this->database->quoteName('match_id') . ' IN (' . implode(',', $matches) . ')')
+                ->where($this->database->quoteName('id') . ' > :cursor')
+                ->order($this->database->quoteName('id') . ' ASC')
+                ->bind(':cursor', $cursor, ParameterType::INTEGER);
+            $this->database->setQuery($query, 0, 500);
+            $rows = $this->database->loadObjectList() ?: [];
+            $updates = [];
+            foreach ($rows as $row) {
+                $rowId = XmlImportIdentifier::positiveId($row->id ?? null);
+                if ($rowId <= $cursor) {
+                    throw new RuntimeException('Invalid relation cursor during member finalization.', 500);
+                }
+                $cursor = $rowId;
+                $oldId = XmlImportIdentifier::positiveId($row->{$field} ?? null);
+                if (isset($mapping[$oldId])) {
+                    $updates[$rowId] = $mapping[$oldId];
+                }
+            }
+            $this->writeMemberReferenceCase($table, $field, 'id', $updates, $matches);
+        } while (count($rows) === 500);
+    }
+
+    /**
+     * Apply a bounded CASE update using either original member IDs or
+     * immutable relation IDs as keys. Restrict every write to project matches.
+     * @param string $table Trusted relation table.
+     * @param string $field Trusted destination column.
+     * @param string $keyField Trusted CASE key column.
+     * @param array<int,int> $mapping Validated positive integer keys and values.
+     * @param list<int> $matches Validated positive match IDs.
+     * @return void
+     * @throws RuntimeException If the database rejects the write.
+     */
+    private function writeMemberReferenceCase(string $table, string $field, string $keyField, array $mapping, array $matches): void
+    {
+        if ($mapping === []) {
             return;
         }
 
-        $matchList = implode(',', array_map('intval', $matchIds));
+        $column = $this->database->quoteName($field);
+        $key = $this->database->quoteName($keyField);
+        $cases = [];
+        foreach ($mapping as $oldId => $newId) {
+            $cases[] = 'WHEN ' . $oldId . ' THEN ' . $newId;
+        }
         $query = $this->database->createQuery()
             ->update($this->database->quoteName($table))
-            ->set($this->database->quoteName($field) . ' = :newId')
-            ->where($this->database->quoteName($field) . ' = :oldId')
-            ->where($this->database->quoteName('match_id') . ' IN (' . $matchList . ')')
-            ->bind(':newId', $newId, ParameterType::INTEGER)
-            ->bind(':oldId', $oldId, ParameterType::INTEGER);
+            ->set($column . ' = CASE ' . $key . ' ' . implode(' ', $cases) . ' ELSE ' . $column . ' END')
+            ->where($key . ' IN (' . implode(',', array_keys($mapping)) . ')')
+            ->where($this->database->quoteName('match_id') . ' IN (' . implode(',', $matches) . ')');
         $this->database->setQuery($query);
         if (!$this->database->execute()) {
             throw new RuntimeException('Unable to remap imported match member references.', 500);
