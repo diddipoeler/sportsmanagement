@@ -233,6 +233,49 @@ namespace {
         }
     }
 
+    // Ambiguous source IDs must never be resolved through a last-record-wins map.
+    $sourceGraph = [
+        'match' => [(object) ['id' => 7, 'projectteam1_id' => 9, 'projectteam2_id' => 10]],
+        'teamplayer' => [(object) ['id' => 2, 'projectteam_id' => 9, 'person_id' => 3]],
+        'teamstaff' => [(object) ['id' => 5, 'projectteam_id' => 9, 'person_id' => 3]],
+    ];
+    $validatorClass = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportMatchTeamValidator::class;
+    foreach ([
+        ['match', (object) ['id' => '007', 'projectteam1_id' => 9, 'projectteam2_id' => 10], 'teamplayer', 'teamplayer_id', 2],
+        ['teamplayer', (object) ['id' => '002', 'projectteam_id' => 9], 'teamplayer', 'teamplayer_id', 2],
+        ['teamstaff', (object) ['id' => '005', 'projectteam_id' => 10], 'teamstaff', 'team_staff_id', 5],
+    ] as [$duplicateCollection, $duplicate, $memberCollection, $field, $memberId]) {
+        $graph = $sourceGraph;
+        $graph[$duplicateCollection][] = $duplicate;
+        $graph[$duplicateCollection][] = clone $duplicate;
+        $validator = new $validatorClass($graph);
+        $source = (object) ['match_id' => '007', 'projectteam_id' => 9, $field => $memberId];
+        verifyRelation(!$validator->accepts($source, $memberCollection, [$field], true), 'Duplicate source identifier became valid again');
+        $db = new RelationDatabase();
+        $collection = $memberCollection === 'teamstaff' ? 'matchstaffstatistic' : 'matchstatistic';
+        $source->statistic_id = 8;
+        $graph[$collection] = [$source];
+        (new XmlProjectMatchStatisticImportService($db))->import($graph, 5, [7 => 101], [9 => 209, 10 => 210], [3 => 303], [8 => 208], '32');
+        verifyRelation($db->queries === [] && $db->writes === [], 'Ambiguous source identifier reached statistic SQL');
+    }
+
+    $validator = new $validatorClass($sourceGraph);
+    foreach ([null, '', 0, '000'] as $absent) {
+        verifyRelation($validator->accepts((object) ['match_id' => 7, 'projectteam_id' => 9, 'teamplayer_id' => $absent], 'teamplayer', ['teamplayer_id'], false), 'Optional absent event member rejected');
+    }
+    foreach ([99, true, false, [], '2bad', -1] as $invalid) {
+        verifyRelation(!$validator->accepts((object) ['match_id' => 7, 'projectteam_id' => 9, 'teamplayer_id' => $invalid], 'teamplayer', ['teamplayer_id'], false), 'Invalid optional member accepted');
+    }
+    foreach ([0, 99, '7bad', true, null] as $invalidMatch) {
+        verifyRelation(!$validator->accepts((object) ['match_id' => $invalidMatch, 'teamplayer_id' => 2], 'teamplayer', ['teamplayer_id'], true), 'Missing or invalid match accepted');
+    }
+    $db = new RelationDatabase();
+    $graph = $sourceGraph;
+    $graph['teamplayer'][] = (object) ['id' => '002', 'projectteam_id' => 9];
+    $graph['matchplayer'] = [(object) ['id' => 77, 'match_id' => 7, 'teamplayer_id' => 2]];
+    $report = (new XmlProjectMatchDetailImportService($db))->import($graph, [7 => 101], [2 => 202], [], [], [], [9 => 209], [], '26');
+    verifyRelation($db->writes === [] && str_contains(implode('', $report['messages']), 'Skipping'), 'Duplicate player reached lineup insert');
+
     $structure = ['division' => [
         (object) ['id' => '007', 'name' => 'Nord', 'parent_id' => 0],
         (object) ['id' => '008', 'name' => 'Nord A', 'parent_id' => '007'],
