@@ -29,7 +29,7 @@ final class XmlProjectContinuationService
 
     /**
      * Import dependent project records in numbered stage order using existing ID mappings.
-     * Finalise project references and normalise historical image paths after the requested stages.
+     * Finalise project references after the requested stages; record writers normalize historical image paths only on creation.
      * @param array<string, mixed> $post Prepared import form mappings.
      * @param array<string, mixed> $parsedData Parsed source collections.
      * @param array<string, array<int, int>> $maps Existing source-to-target ID mappings.
@@ -152,12 +152,6 @@ final class XmlProjectContinuationService
             $messages = array_replace($messages, $tournamentResult['messages']);
         }
 
-        if (version_compare($targetStep, '21', 'ge')) {
-            $pictureIds = [
-                'project_team' => array_values((array) ($maps['_convertProjectTeamID'] ?? [])),
-            ] + ($finalizerResult['pictureIds'] ?? []);
-            $this->normalisePicturePaths($pictureIds, $projectId);
-        }
 
         return $messages;
     }
@@ -197,73 +191,6 @@ final class XmlProjectContinuationService
 
         if (!$this->database->updateObject('#__sportsmanagement_project', $row, 'id')) {
             throw new RuntimeException('Unable to update imported project favorite teams.', 500);
-        }
-    }
-
-    /**
-     * Replace historical JoomLeague image paths only on mapped project teams
-     * and finalized seasonal assignments. Master records are normalized only
-     * when inserted by their respective import writers. Project-team rows
-     * must belong to the imported project; empty scopes are never updated.
-     * @param array<string,list<int>> $pictureIds Target record IDs per logical table.
-     * @param int $projectId Imported project identifier.
-     * @return void
-     * @throws RuntimeException If a required scoped write fails.
-     */
-    private function normalisePicturePaths(array $pictureIds, int $projectId): void
-    {
-        if ($projectId <= 0) {
-            throw new RuntimeException('Invalid project scope for picture path normalization.', 400);
-        }
-
-        foreach ([
-            'project_team' => ['picture', 'trikot_home', 'trikot_away'],
-            'season_team_person_id' => ['picture'],
-            'season_person_id' => ['picture'],
-        ] as $logicalTable => $fields) {
-            $ids = [];
-            foreach ((array) ($pictureIds[$logicalTable] ?? []) as $value) {
-                $id = XmlImportIdentifier::positiveId($value);
-                if ($id > 0) {
-                    $ids[$id] = $id;
-                }
-            }
-
-            if ($ids === []) {
-                continue;
-            }
-
-            $table = '#__sportsmanagement_' . $logicalTable;
-            $columns = $this->database->getTableColumns($table);
-
-            foreach ($fields as $field) {
-                if (!array_key_exists($field, $columns)) {
-                    continue;
-                }
-
-                $quotedField = $this->database->quoteName($field);
-                foreach (array_chunk(array_values($ids), 500) as $batch) {
-                    $query = $this->database->createQuery()
-                        ->update($this->database->quoteName($table))
-                        ->set(
-                            $quotedField . ' = REPLACE('
-                            . $quotedField . ', '
-                            . $this->database->quote('com_joomleague') . ', '
-                            . $this->database->quote('com_sportsmanagement') . ')'
-                        )
-                        ->where($quotedField . ' LIKE ' . $this->database->quote('%com_joomleague%'))
-                        ->where($this->database->quoteName('id') . ' IN (' . implode(',', $batch) . ')');
-
-                    if ($logicalTable === 'project_team') {
-                        $query->where($this->database->quoteName('project_id') . ' = ' . $projectId);
-                    }
-
-                    $this->database->setQuery($query);
-                    if (!$this->database->execute()) {
-                        throw new RuntimeException('Unable to normalise imported picture paths.', 500);
-                    }
-                }
-            }
         }
     }
 
