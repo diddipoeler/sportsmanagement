@@ -45,6 +45,7 @@ namespace {
 
     final class RelationQuery {
         public array $values = [];
+        public array $ordering = [];
         /** Accept the projection for a simulated seasonal member query. */
         public function select(string|array $field): self { return $this; }
         /** Accept the destination table. */
@@ -53,6 +54,8 @@ namespace {
         public function join(string $type, string $condition): self { return $this; }
         /** Accept a bound lookup condition. */
         public function where(string $condition): self { return $this; }
+        /** Capture role priority for final seasonal membership resolution. */
+        public function order(string $field): self { $this->ordering[] = $field; return $this; }
         /** Capture integer and string lookup parameters for verification. */
         public function bind(string $key, int|string $value, string $type): self
         {
@@ -68,6 +71,7 @@ namespace {
         public array $results = [];
         public array $objects = [];
         public array $queries = [];
+        public array $queryOrders = [];
         public mixed $nextId = '00101';
         /** Expose a minimal schema including a field that may contain nested XML. */
         public function getTableColumns(string $table): array
@@ -99,6 +103,7 @@ namespace {
         public function setQuery(RelationQuery $query, int $offset, int $limit): void
         {
             $this->queries[] = $query->values;
+            $this->queryOrders[] = $query->ordering;
         }
         /** Return the next scripted SQL result. */
         public function loadResult(): mixed { return array_shift($this->results); }
@@ -182,6 +187,7 @@ namespace {
     (new XmlProjectMatchStatisticImportService($db))->import($statistics, 5, [7 => 101], $teams, [3 => 303], [8 => 208], '32');
     verifyRelation(count($db->writes) === 1 && $db->writes[0][1]->teamplayer_id === 401, 'Statistic did not use final seasonal member ID');
     verifyRelation($db->queries[1][':teamId'] === 301 && $db->queries[1][':personId'] === 303, 'Seasonal member query mapping failed');
+    verifyRelation($db->queryOrders[1] === ['persontype DESC', 'id ASC'], 'Statistic role priority differs from finalizer');
 
     $db = new RelationDatabase();
     $db->results = ['301bad', '401'];
