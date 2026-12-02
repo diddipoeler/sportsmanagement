@@ -153,7 +153,15 @@ final class XmlProjectContinuationService
         }
 
         if (version_compare($targetStep, '21', 'ge')) {
-            $this->normalisePicturePaths();
+            $pictureIds = [
+                'person' => array_values($personMap),
+                'team' => array_values($teamMap),
+                'playground' => array_values($this->preparedOldIdMap($post, $parsedData, 'playground', 'dbPlaygroundID_')),
+                'club' => array_values($this->preparedOldIdMap($post, $parsedData, 'club', 'dbClubID_')),
+                'eventtype' => array_values($this->preparedOldIdMap($post, $parsedData, 'event', 'dbEventID_')),
+                'project_team' => array_values((array) ($maps['_convertProjectTeamID'] ?? [])),
+            ] + ($finalizerResult['pictureIds'] ?? []);
+            $this->normalisePicturePaths($pictureIds, $projectId);
         }
 
         return $messages;
@@ -198,46 +206,73 @@ final class XmlProjectContinuationService
     }
 
     /**
-     * Preserve the historic post-import replacement of JoomLeague image paths
-     * without loading the legacy database-tool model.
+     * Replace historical JoomLeague image paths only on explicitly mapped
+     * master records and finalized seasonal assignments. Project-team rows
+     * must also belong to the imported project. Unmapped tables and empty
+     * scopes are never updated; shared master records may be reused elsewhere.
+     * @param array<string,list<int>> $pictureIds Target record IDs per logical table.
+     * @param int $projectId Imported project identifier.
+     * @return void
+     * @throws RuntimeException If a required scoped write fails.
      */
-    private function normalisePicturePaths(): void
+    private function normalisePicturePaths(array $pictureIds, int $projectId): void
     {
-        foreach ([
-            ['#__sportsmanagement_person', 'picture'],
-            ['#__sportsmanagement_playground', 'picture'],
-            ['#__sportsmanagement_team', 'picture'],
-            ['#__sportsmanagement_club', 'logo_big'],
-            ['#__sportsmanagement_club', 'logo_middle'],
-            ['#__sportsmanagement_club', 'logo_small'],
-            ['#__sportsmanagement_associations', 'picture'],
-            ['#__sportsmanagement_associations', 'assocflag'],
-            ['#__sportsmanagement_eventtype', 'icon'],
-            ['#__sportsmanagement_project_team', 'picture'],
-            ['#__sportsmanagement_project_team', 'trikot_home'],
-            ['#__sportsmanagement_project_team', 'trikot_away'],
-            ['#__sportsmanagement_season_team_person_id', 'picture'],
-            ['#__sportsmanagement_season_person_id', 'picture'],
-        ] as [$table, $field]) {
-            $columns = $this->database->getTableColumns($table);
+        if ($projectId <= 0) {
+            throw new RuntimeException('Invalid project scope for picture path normalization.', 400);
+        }
 
-            if (!array_key_exists($field, $columns)) {
+        foreach ([
+            'person' => ['picture'],
+            'playground' => ['picture'],
+            'team' => ['picture'],
+            'club' => ['logo_big', 'logo_middle', 'logo_small'],
+            'eventtype' => ['icon'],
+            'project_team' => ['picture', 'trikot_home', 'trikot_away'],
+            'season_team_person_id' => ['picture'],
+            'season_person_id' => ['picture'],
+        ] as $logicalTable => $fields) {
+            $ids = [];
+            foreach ((array) ($pictureIds[$logicalTable] ?? []) as $value) {
+                $id = XmlImportIdentifier::positiveId($value);
+                if ($id > 0) {
+                    $ids[$id] = $id;
+                }
+            }
+
+            if ($ids === []) {
                 continue;
             }
 
-            $quotedField = $this->database->quoteName($field);
-            $query = $this->database->createQuery()
-                ->update($this->database->quoteName($table))
-                ->set(
-                    $quotedField . ' = REPLACE('
-                    . $quotedField . ', '
-                    . $this->database->quote('com_joomleague') . ', '
-                    . $this->database->quote('com_sportsmanagement') . ')'
-                )
-                ->where($quotedField . ' LIKE ' . $this->database->quote('%com_joomleague%'));
-            $this->database->setQuery($query);
-            if (!$this->database->execute()) {
-                throw new RuntimeException('Unable to normalise imported picture paths.', 500);
+            $table = '#__sportsmanagement_' . $logicalTable;
+            $columns = $this->database->getTableColumns($table);
+
+            foreach ($fields as $field) {
+                if (!array_key_exists($field, $columns)) {
+                    continue;
+                }
+
+                $quotedField = $this->database->quoteName($field);
+                foreach (array_chunk(array_values($ids), 500) as $batch) {
+                    $query = $this->database->createQuery()
+                        ->update($this->database->quoteName($table))
+                        ->set(
+                            $quotedField . ' = REPLACE('
+                            . $quotedField . ', '
+                            . $this->database->quote('com_joomleague') . ', '
+                            . $this->database->quote('com_sportsmanagement') . ')'
+                        )
+                        ->where($quotedField . ' LIKE ' . $this->database->quote('%com_joomleague%'))
+                        ->where($this->database->quoteName('id') . ' IN (' . implode(',', $batch) . ')');
+
+                    if ($logicalTable === 'project_team') {
+                        $query->where($this->database->quoteName('project_id') . ' = ' . $projectId);
+                    }
+
+                    $this->database->setQuery($query);
+                    if (!$this->database->execute()) {
+                        throw new RuntimeException('Unable to normalise imported picture paths.', 500);
+                    }
+                }
             }
         }
     }
