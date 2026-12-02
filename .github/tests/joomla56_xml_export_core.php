@@ -240,6 +240,13 @@ namespace {
     $teams = exportCall($model, '_getProjectTeamData');
     verifyExport(str_contains(implode(' ', $model->query->projection), 'pt.division_id') && str_contains(implode(' ', $model->query->projection), 'pt.standard_playground'), 'Project team export omitted division or venue');
     verifyExport($teams[0]['team_id'] === 22 && $teams[0]['season_team_id'] === 33, 'Project team identifiers were conflated');
+    $projection = implode(' ', $model->query->projection);
+    foreach (['picture', 'trikot_home', 'trikot_away', 'extended', 'penalty_points', 'finaltablerank', 'champion', 'published', 'cr_picture', 'picturenotes', 'info', 'reason', 'notes'] as $field) {
+        verifyExport(str_contains($projection, 'pt.' . $field), 'Missing portable project team field: ' . $field);
+    }
+    foreach (['checked_out', 'modified', 'admin', 'picture_blob', 'extendeduser', 'cache_points_finally'] as $field) {
+        verifyExport(!str_contains($projection, 'pt.' . $field), 'Local project team metadata reached export: ' . $field);
+    }
 
     foreach ([1 => 'TeamPlayer', 2 => 'TeamStaff'] as $role => $label) {
         $model = new ExportCoreFixture();
@@ -680,6 +687,9 @@ namespace {
     ];
     $positions = exportCall($model, '_getProjectPositionData');
     verifyExport(count($positions) === 3 && !array_key_exists('export_position_role', $positions[0]) && $model->jsmdb->reads === 1, 'Project position role metadata leaked or introduced extra reads');
+    $projection = implode(' ', $model->query->projection);
+    verifyExport(str_contains($projection, 'pp.published') && !str_contains($projection, 'pp.*')
+        && !str_contains($projection, 'checked_out'), 'Project position export omitted publication state or selected local metadata');
     verifyExport((new ReflectionProperty($model->service, 'projectPositionRoles'))->getValue($model->service) === [17 => 1, 18 => 2, 19 => 3], 'Project position roles not indexed');
     foreach ([1, 2, 3] as $role) {
         foreach ([17 => 1, 18 => 2, 19 => 3, 99 => 0] as $id => $installedRole) {

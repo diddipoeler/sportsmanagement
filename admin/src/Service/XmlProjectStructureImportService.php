@@ -183,7 +183,9 @@ final class XmlProjectStructureImportService
     }
 
     /**
-     * Resolve imported positions through the prepared position map, reuse matching project-position relations or create missing ones and report unresolved source records.
+     * Resolve imported positions through the prepared position map, reusing local
+     * project-position relations within the current import. Preserve publication
+     * state for new rows, leaving existing shared relations unchanged.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param int $projectId Target project identifier.
      * @param array<int,int> $positionMap Source position IDs mapped to target IDs.
@@ -193,6 +195,7 @@ final class XmlProjectStructureImportService
     {
         $map = [];
         $message = '';
+        $resolvedPositions = [];
 
         foreach (array_values((array) ($parsedData['projectposition'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -208,12 +211,13 @@ final class XmlProjectStructureImportService
                 continue;
             }
 
-            $databaseId = $this->findProjectPosition($projectId, $positionId);
+            $databaseId = $resolvedPositions[$positionId] ?? $this->findProjectPosition($projectId, $positionId);
 
             if ($databaseId <= 0) {
                 $row = (object) [
                     'project_id' => $projectId,
                     'position_id' => $positionId,
+                    'published' => (int) ($source->published ?? 1),
                 ];
 
                 if (!$this->database->insertObject('#__sportsmanagement_project_position', $row)) {
@@ -231,6 +235,8 @@ final class XmlProjectStructureImportService
             } else {
                 $message .= $this->existingMessage('project-position', (string) $positionId);
             }
+
+            $resolvedPositions[$positionId] = $databaseId;
 
             if ($oldId > 0) {
                 $map[$oldId] = $databaseId;
@@ -310,7 +316,10 @@ final class XmlProjectStructureImportService
     }
 
     /**
-     * Resolve seasonal team relations and insert project teams with mapped divisions and default venues. Translate historical description and information fields and choose the conversion-map key according to the source format.
+     * Resolve seasonal team relations and insert project teams with mapped divisions
+     * and default venues. Translate legacy description/info only when the explicit
+     * destination field is absent, preserving native info/reason independently.
+     * Choose the conversion-map key according to the source format.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param int $projectId Target project identifier.
      * @param int $seasonId Target season identifier.
@@ -358,11 +367,14 @@ final class XmlProjectStructureImportService
             $columns ??= $this->database->getTableColumns('#__sportsmanagement_project_team');
             $row = $this->filterSourceFields($source, $columns);
 
-            if (property_exists($source, 'description')) {
+            // Legacy files used description/info for notes/reason. Native exports
+            // include season_team_id and carry info and reason independently.
+            if (property_exists($source, 'description') && !property_exists($source, 'notes')) {
                 $row->notes = (string) $source->description;
             }
 
-            if (property_exists($source, 'info')) {
+            if (!property_exists($source, 'season_team_id') && !property_exists($source, 'reason')
+                && property_exists($source, 'info')) {
                 $row->reason = (string) $source->info;
             }
 
@@ -494,7 +506,8 @@ final class XmlProjectStructureImportService
 
     /**
      * Copy fields supported by the installed target table schema into a new
-     * object, omitting the source primary key. Reuse the column metadata loaded
+     * object, omitting source IDs, audit and checkout metadata and nested values.
+     * Reuse the column metadata loaded
      * lazily for the current structure stage, never across import invocations.
      * @param object $source Imported record.
      * @param array<string,mixed> $columns Installed target table columns.
@@ -505,7 +518,8 @@ final class XmlProjectStructureImportService
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
-            if ($field === 'id') {
+            if (in_array((string) $field, ['id', 'checked_out', 'checked_out_time', 'modified', 'modified_by'], true)
+                || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 

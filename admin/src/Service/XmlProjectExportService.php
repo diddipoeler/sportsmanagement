@@ -869,12 +869,19 @@ final class XmlProjectExportService
   pt.diffgoals_finally,
   pt.is_in_score,
   pt.use_finally,
-  pt.admin,
   pt.info,
   pt.notes,
   pt.reason,
-  pt.checked_out,
-  pt.checked_out_time'
+  pt.picture,
+  pt.trikot_home,
+  pt.trikot_away,
+  pt.extended,
+  pt.penalty_points,
+  pt.finaltablerank,
+  pt.champion,
+  pt.published,
+  pt.cr_picture,
+  pt.picturenotes'
 		);
 		$this->query->from('#__sportsmanagement_project_team as pt');
 		$this->query->join('INNER', '#__sportsmanagement_season_team_id AS st on st.id = pt.team_id');
@@ -954,14 +961,15 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * Load project-specific positions and retain their identifiers for member and position-master exports.
+	 * Load portable project-position fields, retaining identifiers and publication
+	 * state for member and position-master exports without local audit metadata.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
 	private function _getProjectPositionData(): array|false
 	{
 		$this->projectPositionRoles = [];
-		$this->query->select('pp.*');
+		$this->query->select('pp.id, pp.project_id, pp.position_id, pp.published');
 		$this->query->select('pos.persontype AS export_position_role');
 		$this->query->from('#__sportsmanagement_project_position AS pp');
 		$this->query->join('LEFT', '#__sportsmanagement_position AS pos ON pos.id = pp.position_id');

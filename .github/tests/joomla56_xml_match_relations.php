@@ -494,6 +494,47 @@ namespace {
         verifyRelation($db->writes === [] && count($db->queries) === count($results), 'Missing lookup result was not cached');
     }
 
+    // Aliased project positions share the local ID and preserve new publication state.
+    $db = new RelationDatabase();
+    $service = new XmlProjectStructureImportService($db);
+    $positionImport = new ReflectionMethod($service, 'importProjectPositions');
+    $positionRows = ['projectposition' => [
+        (object) ['id' => 1, 'position_id' => 4, 'published' => 0],
+        (object) ['id' => 2, 'position_id' => 5],
+    ]];
+    $result = $positionImport->invoke($service, $positionRows, 10, [4 => 204, 5 => 204]);
+    verifyRelation($result['map'] === [1 => 101, 2 => 101] && count($db->queries) === 1
+        && count($db->writes) === 1 && $db->writes[0][1]->published === 0, 'Project position alias or publication state was lost');
+    $db->queries = [];
+    $db->writes = [];
+    $db->results = [102];
+    $result = $positionImport->invoke($service, $positionRows, 10, [4 => 204, 5 => 204]);
+    verifyRelation($result['map'] === [1 => 102, 2 => 102] && count($db->queries) === 1
+        && $db->writes === [], 'Project position cache survived import or existing row was changed');
+
+    // Native team data and legacy aliases remain distinct; foreign audit fields are omitted.
+    $db = new RelationDatabase();
+    $service = new XmlProjectStructureImportService($db);
+    $db->schemaColumns += array_fill_keys(['info', 'reason', 'notes', 'picture', 'trikot_home', 'trikot_away', 'penalty_points', 'finaltablerank', 'champion', 'published', 'checked_out', 'modified_by', 'extended'], 'text');
+    $db->results = [401, 402, 403];
+    $db->insertIds = [101, 102, 103];
+    $teamRows = ['projectteam' => [
+        (object) ['id' => 1, 'team_id' => 6, 'season_team_id' => 8, 'info' => 'Information', 'reason' => 'Reason', 'notes' => 'Notes', 'description' => 'Legacy', 'picture' => 'images/com_joomleague/team.png', 'trikot_home' => 'images/com_joomleague/home.png', 'penalty_points' => 3, 'finaltablerank' => 2, 'champion' => 1, 'published' => 0, 'checked_out' => 91, 'modified_by' => 92, 'extended' => ['nested']],
+        (object) ['id' => 2, 'team_id' => 7, 'info' => 'Legacy reason', 'description' => 'Legacy notes'],
+        (object) ['id' => 3, 'team_id' => 8, 'season_team_id' => 9, 'info' => 'Native only'],
+    ]];
+    $teamImport = new ReflectionMethod($service, 'importProjectTeams');
+    $result = $teamImport->invoke($service, $teamRows, 10, 5, 1, 'NEW', [6 => 306, 7 => 307, 8 => 308], [], []);
+    $native = $db->writes[0][1];
+    $legacy = $db->writes[1][1];
+    verifyRelation($result['map'] === [1 => 101, 2 => 102, 3 => 103] && $native->team_id === 401, 'Project team ID mapping changed');
+    verifyRelation($native->info === 'Information' && $native->reason === 'Reason' && $native->notes === 'Notes'
+        && $native->penalty_points === 3 && $native->finaltablerank === 2 && $native->champion === 1 && $native->published === 0, 'Native team settings lost');
+    verifyRelation($native->picture === 'images/com_sportsmanagement/team.png' && $native->trikot_home === 'images/com_sportsmanagement/home.png'
+        && !property_exists($native, 'checked_out') && !property_exists($native, 'modified_by') && !property_exists($native, 'extended'), 'Project team media or local metadata filtering changed');
+    verifyRelation($legacy->reason === 'Legacy reason' && $legacy->notes === 'Legacy notes'
+        && !property_exists($db->writes[2][1], 'reason'), 'Legacy aliases overwrote native team information');
+
     // Structure stages share schema metadata only within a single invocation.
     $structureRows = [
         'division' => [(object) ['id' => 1, 'name' => 'A', 'note' => 'one'], (object) ['id' => 2, 'name' => 'B', 'parent_id' => 1, 'note' => 'two']],
