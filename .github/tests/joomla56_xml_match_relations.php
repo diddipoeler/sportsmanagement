@@ -40,6 +40,7 @@ namespace {
     define('JPATH_COMPONENT_SITE', __DIR__ . '/nonexistent-template-fixture');
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportPicturePath.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportPositionRoleValidator.php';
     foreach (['XmlProjectMemberImportService', 'XmlImportMatchTeamValidator', 'XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService', 'XmlProjectTournamentImportService', 'XmlProjectTemplateImportService', 'XmlPositionEventTypeImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
@@ -73,6 +74,8 @@ namespace {
         public array $objects = [];
         public array $queries = [];
         public array $queryOrders = [];
+        public array $positionRoles = [204 => 1];
+        private array $lastBindings = [];
         public mixed $nextId = '00101';
         /** Expose a minimal schema including a field that may contain nested XML. */
         public function getTableColumns(string $table): array
@@ -103,11 +106,17 @@ namespace {
         /** Record lookup parameters for the seasonal relation resolution. */
         public function setQuery(RelationQuery $query, int $offset, int $limit): void
         {
+            $this->lastBindings = $query->values;
             $this->queries[] = $query->values;
             $this->queryOrders[] = $query->ordering;
         }
         /** Return the next scripted SQL result. */
-        public function loadResult(): mixed { return array_shift($this->results); }
+        public function loadResult(): mixed {
+            if (isset($this->lastBindings[':rolePositionId'])) {
+                return $this->positionRoles[$this->lastBindings[':rolePositionId']] ?? null;
+            }
+            return array_shift($this->results);
+        }
         /** Return the next scripted project lookup record. */
         public function loadObject(): ?object { return array_shift($this->objects); }
     }
@@ -302,6 +311,7 @@ namespace {
             ['matchreferee', ['project_referee_id' => 6]],
         ] as [$collection, $fields]) {
             $db = new RelationDatabase();
+            $db->positionRoles = [204 => ['matchplayer' => 1, 'matchstaff' => 2, 'matchreferee' => 3][$collection]];
             $graph = $positionGraph + [$collection => [(object) (['id' => 88, 'match_id' => 7, 'project_position_id' => $rawPosition] + $fields)]];
             $report = (new XmlProjectMatchDetailImportService($db))->import(
                 $graph, [7 => 101], [2 => 202], [5 => 205], [6 => 206], $positionMap, [9 => 209, 10 => 210], [], '29'
@@ -315,6 +325,7 @@ namespace {
         }
         foreach (['teamplayer', 'teamstaff'] as $collection) {
             $db = new RelationDatabase();
+            $db->positionRoles = [204 => $collection === 'teamplayer' ? 1 : 2];
             $graph = [$collection => [(object) ['id' => 88, 'projectteam_id' => 9, 'person_id' => 3, 'project_position_id' => $rawPosition]]];
             $report = (new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectMemberImportService($db))->import(
                 $graph, [9 => 209], [3 => 303], $positionMap, '22'
@@ -331,6 +342,7 @@ namespace {
     // Referee positions are optional, but populated references must resolve.
     foreach ($positionCases as [$rawPosition, $positionMap, $expected]) {
         $db = new RelationDatabase();
+        $db->positionRoles = [204 => 3];
         $service = new XmlProjectStructureImportService($db);
         $method = new ReflectionMethod($service, 'importProjectReferees');
         $result = $method->invoke($service, [
@@ -343,6 +355,24 @@ namespace {
             verifyRelation($result['map'] === [] && str_contains($result['message'], 'Skipping'), 'Missing invalid referee position report');
         }
     }
+
+    // Validate the installed role independently of the source XML position.
+    foreach ([1, 2, 3, 0, null, '2bad'] as $installedRole) {
+        $db = new RelationDatabase();
+        $db->positionRoles = [204 => $installedRole];
+        $validator = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportPositionRoleValidator($db);
+        foreach ([1, 2, 3] as $expectedRole) {
+            verifyRelation($validator->accepts('004', 204, $expectedRole) === ($installedRole === $expectedRole), 'Installed position role was not enforced');
+        }
+        verifyRelation(count($db->queries) === 1 && $db->queries[0] === [':rolePositionId' => 204], 'Position role cache did not reuse its lookup');
+        verifyRelation($validator->accepts(null, 0, 3) && !$validator->accepts('4bad', 204, 2) && !$validator->accepts(4, 0, 2) && count($db->queries) === 1, 'Absent or invalid position performed SQL lookup');
+    }
+
+    $db = new RelationDatabase();
+    $db->positionRoles = [204 => 2];
+    $graph = $positionGraph + ['matchplayer' => [(object) ['id' => 88, 'match_id' => 7, 'teamplayer_id' => 2, 'project_position_id' => 4]]];
+    $report = (new XmlProjectMatchDetailImportService($db))->import($graph, [7 => 101], [2 => 202], [5 => 205], [6 => 206], [4 => 204], [9 => 209, 10 => 210], [], '29');
+    verifyRelation($db->writes === [] && str_contains(implode('', $report['messages']), 'Skipping'), 'Wrong installed player position role reached match insert');
 
     // Repeated statistics share lookups, but different roles remain isolated.
     $cachedStatistics = $statistics;
