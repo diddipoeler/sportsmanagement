@@ -124,6 +124,8 @@ final class XmlProjectStructureImportService
         $parents = [];
         $message = '';
 
+        $columns = null;
+
         foreach (array_values((array) ($parsedData['division'] ?? [])) as $source) {
             if (!is_object($source)) {
                 continue;
@@ -131,7 +133,8 @@ final class XmlProjectStructureImportService
 
             $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
             $name = trim((string) ($source->name ?? ''));
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_division');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_division');
+            $row = $this->filterSourceFields($source, $columns);
             $row->project_id = $projectId;
             $row->alias = OutputFilter::stringURLSafe($name);
 
@@ -255,6 +258,8 @@ final class XmlProjectStructureImportService
         $message = '';
         $positionValidator = new XmlImportPositionRoleValidator($this->database);
 
+        $columns = null;
+
         foreach (array_values((array) ($parsedData['projectreferee'] ?? [])) as $source) {
             if (!is_object($source)) {
                 continue;
@@ -273,7 +278,8 @@ final class XmlProjectStructureImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_project_referee');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_project_referee');
+            $row = $this->filterSourceFields($source, $columns);
             $row->project_id = $projectId;
             $row->person_id = $personId;
             $row->project_position_id = $projectPositionId;
@@ -328,6 +334,8 @@ final class XmlProjectStructureImportService
         $map = [];
         $message = '';
 
+        $columns = null;
+
         foreach (array_values((array) ($parsedData['projectteam'] ?? [])) as $source) {
             if (!is_object($source)) {
                 continue;
@@ -347,7 +355,8 @@ final class XmlProjectStructureImportService
                 $seasonId,
                 (string) ($source->picture ?? '')
             );
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_project_team');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_project_team');
+            $row = $this->filterSourceFields($source, $columns);
 
             if (property_exists($source, 'description')) {
                 $row->notes = (string) $source->description;
@@ -484,14 +493,15 @@ final class XmlProjectStructureImportService
     }
 
     /**
-     * Copy fields supported by the installed target table schema into a new object, omitting the source primary key.
+     * Copy fields supported by the installed target table schema into a new
+     * object, omitting the source primary key. Reuse the column metadata loaded
+     * lazily for the current structure stage, never across import invocations.
      * @param object $source Imported record.
-     * @param string $table Target table name.
+     * @param array<string,mixed> $columns Installed target table columns.
      * @return object Filtered insert record.
      */
-    private function filterSourceFields(object $source, string $table): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {

@@ -494,6 +494,44 @@ namespace {
         verifyRelation($db->writes === [] && count($db->queries) === count($results), 'Missing lookup result was not cached');
     }
 
+    // Structure stages share schema metadata only within a single invocation.
+    $structureRows = [
+        'division' => [(object) ['id' => 1, 'name' => 'A', 'note' => 'one'], (object) ['id' => 2, 'name' => 'B', 'parent_id' => 1, 'note' => 'two']],
+        'person' => [(object) ['id' => 3]],
+        'projectreferee' => [(object) ['id' => 4, 'person_id' => 3, 'note' => 'one'], (object) ['id' => 5, 'person_id' => 3, 'note' => 'two']],
+        'team' => [(object) ['id' => 6], (object) ['id' => 7]],
+        'projectteam' => [(object) ['id' => 8, 'team_id' => 6, 'division_id' => 1, 'note' => 'one'], (object) ['id' => 9, 'team_id' => 7, 'division_id' => 2, 'note' => 'two']],
+    ];
+    $structurePost = ['dbPersonID_0' => 303, 'dbTeamID_0' => 306, 'dbTeamID_1' => 307];
+    $db = new RelationDatabase();
+    $structureService = new XmlProjectStructureImportService($db);
+    foreach ([true, false] as $hasNote) {
+        $db->writes = [];
+        $db->updates = [];
+        $db->schemaReads = [];
+        $db->insertIds = range(101, 106);
+        $db->results = [401, 402];
+        if (!$hasNote) {
+            unset($db->schemaColumns['note']);
+        }
+        $result = $structureService->import($structurePost, $structureRows, 10, 5, 1, 'NEW', '19');
+        verifyRelation(count($db->writes) === 6 && $db->schemaReads === [
+            '#__sportsmanagement_division', '#__sportsmanagement_project_referee', '#__sportsmanagement_project_team',
+        ], 'Structure schema lookups repeated or survived a new invocation');
+        verifyRelation($result['maps']['_convertDivisionID'] === [1 => 101, 2 => 102]
+            && $result['maps']['_convertProjectRefereeID'] === [4 => 103, 5 => 104]
+            && $result['maps']['_convertProjectTeamID'] === [8 => 105, 9 => 106], 'Structure ID maps changed');
+        verifyRelation(count($db->updates) === 1 && $db->updates[0][1]->parent_id === 101
+            && $db->writes[4][1]->team_id === 401 && $db->writes[5][1]->division_id === 102, 'Structure relationships changed');
+        foreach ($db->writes as $write) {
+            verifyRelation(isset($write[1]->note) === $hasNote, 'Structure schema refresh failed');
+        }
+    }
+    $db->writes = [];
+    $db->schemaReads = [];
+    $structureService->import([], [], 10, 5, 1, 'NEW', '19');
+    verifyRelation($db->writes === [] && $db->schemaReads === [], 'Empty structure triggered schema lookup');
+
     $structure = ['division' => [
         (object) ['id' => '007', 'name' => 'Nord', 'parent_id' => 0],
         (object) ['id' => '008', 'name' => 'Nord A', 'parent_id' => '007'],

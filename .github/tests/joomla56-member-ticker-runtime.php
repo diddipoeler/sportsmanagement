@@ -45,6 +45,17 @@ namespace Joomla\CMS\Log {
     }
 }
 
+namespace Joomla\CMS\Uri {
+    final class Uri
+    {
+        /**
+         * Return the local Joomla installation base for ticker media lookup.
+         * @return string Fixture site URL.
+         */
+        public static function root(): string { return 'https://example.test/'; }
+    }
+}
+
 namespace Joomla\Registry {
     final class Registry
     {
@@ -101,6 +112,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
 namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
+    require_once $root . '/admin/src/Service/XmlImportIdentifier.php';
+    require_once $root . '/admin/src/Service/XmlImportPositionRoleValidator.php';
     require_once $root . '/admin/src/Service/XmlProjectMemberImportService.php';
     require_once $root . '/modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php';
 
@@ -110,6 +123,49 @@ namespace {
         public array $inserted = [];
         public mixed $lastId = 41;
         public bool $rejectInsert = false;
+        public array $positionRoles = [4 => '1'];
+        public array $roleReads = [];
+        private int $positionId = 0;
+
+        /**
+         * Create a query for the real destination position validator.
+         * @return PlaygroundTickerQuery Fluent fixture query.
+         */
+        public function createQuery(): PlaygroundTickerQuery { return new PlaygroundTickerQuery(); }
+
+        /**
+         * Expose identifiers for the validator's bound SQL query.
+         * @param string $name Table or column name.
+         * @param string|null $alias Optional table alias.
+         * @return string Fixture identifier.
+         */
+        public function quoteName(string $name, ?string $alias = null): string
+        {
+            return $alias === null ? $name : $name . ' AS ' . $alias;
+        }
+
+        /**
+         * Record the requested destination position ID and enforce a bounded lookup.
+         * @param PlaygroundTickerQuery $query Bound role query.
+         * @param int $offset Result offset.
+         * @param int $limit Maximum rows.
+         * @return void
+         */
+        public function setQuery(PlaygroundTickerQuery $query, int $offset, int $limit): void
+        {
+            if ($offset !== 0 || $limit !== 1 || !isset($query->bindings[':rolePositionId'])) {
+                throw new \RuntimeException('Unexpected destination position query.');
+            }
+            $this->positionId = $query->bindings[':rolePositionId'];
+            $this->roleReads[] = $this->positionId;
+        }
+
+        /**
+         * Return the configured installed role or a missing result.
+         * @return mixed Destination position role.
+         */
+        public function loadResult(): mixed { return $this->positionRoles[$this->positionId] ?? null; }
+
         public mixed $columns = [
             'id' => true, 'projectteam_id' => true,
             'person_id' => true, 'project_position_id' => true,
@@ -164,10 +220,10 @@ namespace {
 
         /**
          * Accept the native selected columns.
-         * @param array $columns List of selected playground columns.
+         * @param string|array $columns Selected position or playground columns.
          * @return self Fluent query.
          */
-        public function select(array $columns): self { return $this; }
+        public function select(string|array $columns): self { return $this; }
 
         /**
          * Accept a quoted table identifier.
@@ -277,12 +333,13 @@ namespace {
         {
             return new class {
                 /**
-                 * Return the module's fallback database selector.
+                 * Return the module's raw fallback database selector.
                  * @param string $name Parameter name.
                  * @param int $default Default selector.
+                 * @param string $filter Joomla input filter.
                  * @return int Configured fallback.
                  */
-                public function getInt(string $name, int $default = 0): int
+                public function get(string $name, int $default = 0, string $filter = 'raw'): int
                 {
                     return $default;
                 }
@@ -341,6 +398,21 @@ namespace {
             || $db->inserted[2][0] !== '#__sportsmanagement_team_staff') {
             throw new \RuntimeException('Valid player/staff step 22 mapping changed.');
         }
+
+        // The real validator must reject changed or missing installed roles.
+        foreach ([2, null] as $wrongRole) {
+            $db->positionRoles[4] = $wrongRole;
+            $writes = count($db->inserted);
+            $result = $service->import(['teamplayer' => [$player]], $projectTeams, $people, $positions, '21');
+            if (count($db->inserted) !== $writes || $result['maps']['_convertTeamPlayerID'] !== []
+                || !str_contains($result['messages']['Importing team-player data:'], 'Skipping')) {
+                throw new \RuntimeException('Wrong installed role reached member insertion.');
+            }
+        }
+        if ($db->roleReads !== [4, 4, 4, 4]) {
+            throw new \RuntimeException('Destination role lookup was not refreshed for each import.');
+        }
+        $db->positionRoles[4] = '1';
 
         $badPlayerIds = [
             '5junk', ['5'], 5.0, true, false,
