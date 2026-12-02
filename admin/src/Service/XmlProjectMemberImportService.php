@@ -127,13 +127,18 @@ final class XmlProjectMemberImportService
                 continue;
             }
 
+            $rawPosition = $source->project_position_id ?? null;
+            $positionId = XmlImportIdentifier::positiveId($rawPosition);
+            $mappedPositionId = XmlImportIdentifier::positiveId($projectPositionMap[$positionId] ?? null);
+            if (!XmlImportIdentifier::isAbsentId($rawPosition) && (!$positionId || !$mappedPositionId)) {
+                $message .= $this->skippedMessage($label, $oldId);
+                continue;
+            }
+
             $row = $this->filterSourceFields($source, $table);
             $row->projectteam_id = $projectTeamId;
             $row->person_id = $personId;
-            $oldProjectPositionId = XmlImportIdentifier::positiveId($source->project_position_id ?? null);
-            $row->project_position_id = $oldProjectPositionId > 0
-                ? XmlImportIdentifier::positiveId($projectPositionMap[$oldProjectPositionId] ?? null)
-                : 0;
+            $row->project_position_id = $positionId ? $mappedPositionId : 0;
             $row->published = 1;
 
             if (!$this->database->insertObject($table, $row)) {
@@ -213,6 +218,6 @@ final class XmlProjectMemberImportService
     private function skippedMessage(string $label, int $oldId): string
     {
         return '<span style="color:red">Skipping ' . $label . ' source ID: </span><strong>'
-            . $oldId . '</strong><br />';
+            . $oldId . '</strong>; team, person or position mapping is invalid.<br />';
     }
 }
