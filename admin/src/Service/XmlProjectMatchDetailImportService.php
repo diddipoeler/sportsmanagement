@@ -142,14 +142,19 @@ final class XmlProjectMatchDetailImportService
                 continue;
             }
 
+            $rawPosition = $source->project_position_id ?? null;
+            $positionId = XmlImportIdentifier::positiveId($rawPosition);
+            $mappedPositionId = XmlImportIdentifier::positiveId($projectPositionMap[$positionId] ?? null);
+            if (!XmlImportIdentifier::isAbsentId($rawPosition) && (!$positionId || !$mappedPositionId)) {
+                $message .= $this->skippedMessage('match-player', $oldId);
+                continue;
+            }
+
             $row = $this->filterSourceFields($source, '#__sportsmanagement_match_player');
             $row->match_id = $matchId;
             $row->teamplayer_id = $teamPlayerId;
 
-            $oldPositionId = XmlImportIdentifier::positiveId($source->project_position_id ?? null);
-            $row->project_position_id = $oldPositionId > 0
-                ? XmlImportIdentifier::positiveId($projectPositionMap[$oldPositionId] ?? null)
-                : 0;
+            $row->project_position_id = $positionId ? $mappedPositionId : 0;
 
             $oldInForId = XmlImportIdentifier::positiveId($source->in_for ?? null);
             $row->in_for = $oldInForId > 0
@@ -202,14 +207,19 @@ final class XmlProjectMatchDetailImportService
                 continue;
             }
 
+            $rawPosition = $source->project_position_id ?? null;
+            $positionId = XmlImportIdentifier::positiveId($rawPosition);
+            $mappedPositionId = XmlImportIdentifier::positiveId($projectPositionMap[$positionId] ?? null);
+            if (!XmlImportIdentifier::isAbsentId($rawPosition) && (!$positionId || !$mappedPositionId)) {
+                $message .= $this->skippedMessage('match-staff', $oldId);
+                continue;
+            }
+
             $row = $this->filterSourceFields($source, '#__sportsmanagement_match_staff');
             $row->match_id = $matchId;
             $row->team_staff_id = $teamStaffId;
 
-            $oldPositionId = XmlImportIdentifier::positiveId($source->project_position_id ?? null);
-            $row->project_position_id = $oldPositionId > 0
-                ? XmlImportIdentifier::positiveId($projectPositionMap[$oldPositionId] ?? null)
-                : 0;
+            $row->project_position_id = $positionId ? $mappedPositionId : 0;
 
             $this->insert('#__sportsmanagement_match_staff', $row, 'match-staff', $oldId);
             $message .= $this->createdMessage('match-staff', $oldId, $matchId);
@@ -250,14 +260,19 @@ final class XmlProjectMatchDetailImportService
                 continue;
             }
 
+            $rawPosition = $source->project_position_id ?? null;
+            $positionId = XmlImportIdentifier::positiveId($rawPosition);
+            $mappedPositionId = XmlImportIdentifier::positiveId($projectPositionMap[$positionId] ?? null);
+            if (!XmlImportIdentifier::isAbsentId($rawPosition) && (!$positionId || !$mappedPositionId)) {
+                $message .= $this->skippedMessage('match-referee', $oldId);
+                continue;
+            }
+
             $row = $this->filterSourceFields($source, '#__sportsmanagement_match_referee');
             $row->match_id = $matchId;
             $row->project_referee_id = $refereeId;
 
-            $oldPositionId = XmlImportIdentifier::positiveId($source->project_position_id ?? null);
-            $row->project_position_id = $oldPositionId > 0
-                ? XmlImportIdentifier::positiveId($projectPositionMap[$oldPositionId] ?? null)
-                : 0;
+            $row->project_position_id = $positionId ? $mappedPositionId : 0;
 
             $this->insert('#__sportsmanagement_match_referee', $row, 'match-referee', $oldId);
             $message .= $this->createdMessage('match-referee', $oldId, $matchId);
@@ -400,6 +415,6 @@ final class XmlProjectMatchDetailImportService
     {
         return '<span style="color:red">Skipping ' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
             . ' ID <strong>' . htmlspecialchars((string) $oldId, ENT_QUOTES, 'UTF-8')
-            . '</strong>; a required imported relation could not be resolved or its team is inconsistent.</span><br />';
+            . '</strong>; a required imported relation could not be resolved, its team is inconsistent or its position is invalid.</span><br />';
     }
 }
