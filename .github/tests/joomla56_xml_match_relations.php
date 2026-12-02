@@ -321,6 +321,47 @@ namespace {
         }
     }
 
+    // Referee positions are optional, but populated references must resolve.
+    foreach ($positionCases as [$rawPosition, $positionMap, $expected]) {
+        $db = new RelationDatabase();
+        $service = new XmlProjectStructureImportService($db);
+        $method = new ReflectionMethod($service, 'importProjectReferees');
+        $result = $method->invoke($service, [
+            'projectreferee' => [(object) ['id' => 6, 'person_id' => 3, 'project_position_id' => $rawPosition]],
+        ], 10, [3 => 303], $positionMap);
+        verifyRelation(count($db->writes) === (int) ($expected !== null), 'Invalid project referee position write');
+        if ($expected !== null) {
+            verifyRelation($db->writes[0][1]->project_position_id === $expected && $result['map'] === [6 => 101], 'Project referee mapping failed');
+        } else {
+            verifyRelation($result['map'] === [] && str_contains($result['message'], 'Skipping'), 'Missing invalid referee position report');
+        }
+    }
+
+    // Repeated statistics share lookups, but different roles remain isolated.
+    $cachedStatistics = $statistics;
+    $cachedStatistics['matchstatistic'][] = clone $cachedStatistics['matchstatistic'][0];
+    $cachedStatistics['teamstaff'] = [(object) ['id' => 5, 'projectteam_id' => 9, 'person_id' => 3]];
+    $cachedStatistics['matchstaffstatistic'] = [(object) ['match_id' => 7, 'projectteam_id' => 9, 'team_staff_id' => 5, 'statistic_id' => 8, 'value' => 2]];
+    $db = new RelationDatabase();
+    $db->results = [301, 501, 401];
+    $service = new XmlProjectMatchStatisticImportService($db);
+    $service->import($cachedStatistics, 5, [7 => 101], $teams, [3 => 303], [8 => 208], '32');
+    verifyRelation(count($db->queries) === 3 && count($db->writes) === 3, 'Statistic lookup cache failed');
+    verifyRelation($db->writes[0][1]->team_staff_id === 501 && $db->writes[1][1]->teamplayer_id === 401 && $db->writes[2][1]->teamplayer_id === 401, 'Statistic cache mixed membership roles');
+    $db->results = [302, 402];
+    $db->writes = [];
+    $db->queries = [];
+    $service->import($statistics, 6, [7 => 101], $teams, [3 => 303], [8 => 208], '32');
+    verifyRelation(count($db->queries) === 2 && $db->writes[0][1]->teamplayer_id === 402, 'Cache leaked across imports');
+    $repeated = $statistics;
+    $repeated['matchstatistic'][] = clone $repeated['matchstatistic'][0];
+    foreach ([[0], [301, 0]] as $results) {
+        $db = new RelationDatabase();
+        $db->results = $results;
+        (new XmlProjectMatchStatisticImportService($db))->import($repeated, 5, [7 => 101], $teams, [3 => 303], [8 => 208], '32');
+        verifyRelation($db->writes === [] && count($db->queries) === count($results), 'Missing lookup result was not cached');
+    }
+
     $structure = ['division' => [
         (object) ['id' => '007', 'name' => 'Nord', 'parent_id' => 0],
         (object) ['id' => '008', 'name' => 'Nord A', 'parent_id' => '007'],
