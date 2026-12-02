@@ -41,7 +41,7 @@ final class XmlProjectFinalizerService
      * Convert staged project members and referees to seasonal assignments, remap match references, remove processed team staging rows and recalculate round dates for the supplied project.
      * @param int $projectId Imported project identifier.
      * @param int $seasonId Associated season identifier.
-     * @return array{messages:array<string,string>} Finalization report.
+     * @return array{messages:array<string,string>,pictureIds:array<string,list<int>>} Finalization report and exact resolved seasonal record IDs for scoped image-path updates.
      * @throws RuntimeException If the scope is missing or a required write fails.
      */
     public function finalize(int $projectId, int $seasonId): array
@@ -112,7 +112,13 @@ final class XmlProjectFinalizerService
             $this->deleteProjectStagingRows('#__sportsmanagement_team_staff', $projectTeamIds);
             $this->updateRoundDates($projectId);
 
-            return ['messages' => ['Finalizing project member data:' => $message]];
+            return [
+                'messages' => ['Finalizing project member data:' => $message],
+                'pictureIds' => [
+                    'season_person_id' => array_values(array_unique($this->seasonPersonCache)),
+                    'season_team_person_id' => array_values(array_unique(array_merge(array_values($playerMap), array_values($staffMap)))),
+                ],
+            ];
         } finally {
             $this->resetLookupCaches();
         }
