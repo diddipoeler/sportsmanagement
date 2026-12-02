@@ -25,7 +25,7 @@ namespace {
     {
         public string $table;
         public string $assignment;
-        public string $condition;
+        public array $conditions = [];
 
         /** Capture the update target. */
         public function update(string $table): self
@@ -44,7 +44,7 @@ namespace {
         /** Capture the restriction on affected paths. */
         public function where(string $condition): self
         {
-            $this->condition = $condition;
+            $this->conditions[] = $condition;
             return $this;
         }
     }
@@ -65,6 +65,8 @@ namespace {
             return match ($table) {
                 '#__sportsmanagement_person', '#__sportsmanagement_team' => ['picture' => 'varchar'],
                 '#__sportsmanagement_club' => ['logo_big' => 'varchar', 'logo_small' => 'varchar'],
+                '#__sportsmanagement_project_team' => ['picture' => 'varchar', 'trikot_home' => 'varchar', 'trikot_away' => 'varchar'],
+                '#__sportsmanagement_season_person_id', '#__sportsmanagement_season_team_person_id' => ['picture' => 'varchar'],
                 default => [],
             };
         }
@@ -111,21 +113,54 @@ namespace {
     }
 
     $method = new ReflectionMethod(XmlProjectContinuationService::class, 'normalisePicturePaths');
+    $pictureIds = ['person' => [7, '007', 0, '8bad', true], 'team' => [21], 'club' => [31], 'eventtype' => [41]];
     $database = new PictureDatabase();
-    $method->invoke(new XmlProjectContinuationService($database));
-    verifyPicture(count($database->inspected) === 14, 'Not all configured fields inspected');
+    $method->invoke(new XmlProjectContinuationService($database), $pictureIds, 3);
+    verifyPicture(count($database->inspected) === 4, 'Unmapped tables inspected or columns queried repeatedly');
     verifyPicture(count($database->executed) === 4, 'Missing columns were not skipped');
     foreach ($database->executed as $query) {
         verifyPicture(str_contains($query->assignment, "REPLACE("), 'Missing replacement');
         verifyPicture(str_contains($query->assignment, "'com_joomleague', 'com_sportsmanagement'"), 'Incorrect replacement');
-        verifyPicture(str_contains($query->condition, "LIKE '%com_joomleague%'"), 'Unrestricted update');
+        verifyPicture(str_contains($query->conditions[0], "LIKE '%com_joomleague%'"), 'Unrestricted update');
     }
+
+    foreach ($database->executed as $query) {
+        $expectedId = match ($query->table) {
+            '`#__sportsmanagement_person`' => 7,
+            '`#__sportsmanagement_team`' => 21,
+            '`#__sportsmanagement_club`' => 31,
+        };
+        verifyPicture($query->conditions[1] === '`id` IN (' . $expectedId . ')', 'Mapped image scope missing or malformed');
+    }
+
+    $database = new PictureDatabase();
+    $method->invoke(new XmlProjectContinuationService($database), ['person' => [0, true, 'bad'], 'associations' => [9]], 3);
+    verifyPicture($database->executed === [] && $database->inspected === [], 'Empty or unsupported image scope reached SQL');
+
+    $database = new PictureDatabase();
+    $method->invoke(new XmlProjectContinuationService($database), [
+        'project_team' => [19], 'season_person_id' => [42], 'season_team_person_id' => [43],
+    ], 3);
+    verifyPicture(count($database->executed) === 5 && count($database->inspected) === 3, 'Project or seasonal image fields were not handled');
+    foreach ($database->executed as $query) {
+        if ($query->table === '`#__sportsmanagement_project_team`') {
+            verifyPicture($query->conditions[1] === '`id` IN (19)' && $query->conditions[2] === '`project_id` = 3', 'Project-team picture update escaped project scope');
+        } else {
+            $id = $query->table === '`#__sportsmanagement_season_person_id`' ? 42 : 43;
+            verifyPicture($query->conditions[1] === '`id` IN (' . $id . ')' && count($query->conditions) === 2, 'Seasonal picture update escaped resolved IDs');
+        }
+    }
+
+    $database = new PictureDatabase();
+    $method->invoke(new XmlProjectContinuationService($database), ['person' => array_merge(range(1, 501), ['0001'])], 3);
+    verifyPicture(count($database->executed) === 2 && count($database->inspected) === 1, 'Large picture scope was not batched or deduplicated');
+    verifyPicture($database->executed[0]->conditions[1] === '`id` IN (' . implode(',', range(1, 500)) . ')' && $database->executed[1]->conditions[1] === '`id` IN (501)', 'Picture batch scope incorrect');
 
     foreach ([1, 2, 4] as $failAt) {
         $database = new PictureDatabase();
         $database->failAt = $failAt;
         try {
-            $method->invoke(new XmlProjectContinuationService($database));
+            $method->invoke(new XmlProjectContinuationService($database), $pictureIds, 3);
             throw new LogicException('False execution result was ignored');
         } catch (RuntimeException $exception) {
             verifyPicture($exception->getCode() === 500, 'Unexpected failure status');
@@ -137,7 +172,7 @@ namespace {
     $database->failAt = 2;
     $database->failure = new RuntimeException('Simulated driver exception');
     try {
-        $method->invoke(new XmlProjectContinuationService($database));
+        $method->invoke(new XmlProjectContinuationService($database), $pictureIds, 3);
         throw new LogicException('Driver exception was ignored');
     } catch (RuntimeException $exception) {
         verifyPicture($exception === $database->failure, 'Original driver exception was replaced');
