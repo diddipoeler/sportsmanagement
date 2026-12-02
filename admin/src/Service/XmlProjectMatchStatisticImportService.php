@@ -33,13 +33,19 @@ final class XmlProjectMatchStatisticImportService
     }
 
     /**
-     * @param array<string, mixed> $parsedData
-     * @param array<int, int> $matchMap
-     * @param array<int, int> $projectTeamMap
-     * @param array<int, int> $personMap
-     * @param array<int, int> $statisticMap
-     *
-     * @return array{messages:array<string,string>}
+     * Import player and staff statistics for the requested XML stages after
+     * project finalization. Resolve only explicit seasonal membership roles
+     * and validate each match's participants against the source graph. Share
+     * lookup caches within this invocation, without reusing them across imports.
+     * @param array<string,mixed> $parsedData Parsed source collections.
+     * @param int $seasonId Destination season ID.
+     * @param array<int,int> $matchMap Source-to-target match IDs.
+     * @param array<int,int> $projectTeamMap Source-to-target project team IDs.
+     * @param array<int,int> $personMap Source-to-target master person IDs.
+     * @param array<int,int> $statisticMap Source-to-target statistic definition IDs.
+     * @param string $step Last requested import stage.
+     * @return array{messages:array<string,string>} Per-stage import reports.
+     * @throws RuntimeException If an attempted database write fails.
      */
     public function import(
         array $parsedData,
@@ -176,8 +182,11 @@ final class XmlProjectMatchStatisticImportService
     }
 
     /**
-     * @param array<int|string, mixed> $members
-     * @return array<int, object>
+     * Index object-shaped source memberships by their validated positive IDs.
+     * Ignore malformed identifiers and non-object records. Duplicate source
+     * IDs are independently rejected by the match-team validator before use.
+     * @param array<int|string,mixed> $members Parsed membership records.
+     * @return array<int,object> Source membership records indexed by ID.
      */
     private function indexBySourceId(array $members): array
     {
