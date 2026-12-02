@@ -130,19 +130,21 @@ namespace {
     }
 
     $name = str_repeat('界', 40);
-    $club = ['club' => [(object) ['name' => $name, 'country' => 'DEU']]];
-    $team = ['team' => [(object) ['name' => $name]]];
-    $venue = ['playground' => [(object) ['name' => $name]]];
+    $club = ['club' => [(object) ['name' => $name, 'country' => 'DEU', 'logo_big' => 'images/com_joomleague/club.png', 'logo_middle' => 'images/custom.png', 'logo_small' => null]]];
+    $team = ['team' => [(object) ['name' => $name, 'picture' => 'images/com_joomleague/team.png']]];
+    $venue = ['playground' => [(object) ['name' => $name, 'picture' => 'images/com_joomleague/venue.png']]];
 
     $db = new VenueDatabase();
     (new XmlClubImportService($db))->import([], $club);
     verifyVenueName(count($db->writes) === 1, 'Expected one club insert');
+    verifyVenueName($db->writes[0][1]->logo_big === 'images/com_sportsmanagement/club.png' && $db->writes[0][1]->logo_middle === 'images/custom.png', 'Standalone club image normalization failed');
     verifyVenueName($db->writes[0][1]->name === str_repeat('界', 33), 'Club name split at 100-byte boundary');
     verifyVenueName($db->lookups[0][':name'] === $db->writes[0][1]->name, 'Club lookup and write differ');
 
     $db = new VenueDatabase();
     (new XmlTeamImportService($db))->import(['teamID_0' => 1], $team);
     verifyVenueName(count($db->writes) === 1, 'Expected one team insert');
+    verifyVenueName($db->writes[0][1]->picture === 'images/com_sportsmanagement/team.png', 'Standalone team picture normalization failed');
     $row = $db->writes[0][1];
     verifyVenueName($row->name === str_repeat('界', 25) && $row->short_name === str_repeat('界', 4) && $row->middle_name === str_repeat('界', 8), 'Standalone team name boundaries changed');
     verifyVenueName($db->lookups[0][':name'] === $row->name && $db->lookups[0][':middleName'] === $row->middle_name, 'Team lookup and write differ');
@@ -191,9 +193,7 @@ namespace {
         }
         verifyVenueName(count($db->writes) === 1 && $db->writes[0][0] === '#__sportsmanagement_person', 'Expected one person insert');
         $row = $db->writes[0][1];
-        if ($project) {
-            verifyVenueName($row->picture === 'images/com_sportsmanagement/person.png', 'New project person picture not normalized');
-        }
+        verifyVenueName($row->picture === 'images/com_sportsmanagement/person.png', 'New person picture not normalized');
         verifyVenueName($row->lastname === str_repeat('ä', 22) && $row->firstname === str_repeat('界', 15) && $row->nickname === str_repeat('é', 22), 'Person name byte limits changed');
         foreach (['lastname', 'firstname', 'nickname', 'birthday'] as $field) {
             verifyVenueName($db->lookups[0][':' . $field] === $row->$field, 'Person identity lookup differs from insert');
@@ -203,6 +203,7 @@ namespace {
     $db = new VenueDatabase();
     (new XmlPlaygroundImportService($db))->import(['playgroundID_0' => 1], $venue);
     verifyVenueName(count($db->writes) === 1, 'Expected one standalone venue insert');
+    verifyVenueName($db->writes[0][1]->picture === 'images/com_sportsmanagement/venue.png', 'Standalone venue picture normalization failed');
     $row = $db->writes[0][1];
     verifyVenueName($row->name === str_repeat('界', 24) && $row->short_name === str_repeat('界', 4) && $row->alias === $row->name, 'Standalone venue name boundaries changed');
     verifyVenueName($db->lookups[0][':name'] === $row->name, 'Standalone venue lookup differs from insert');
@@ -396,12 +397,31 @@ namespace {
     (new XmlPlaygroundImportService($db))->import(['dbPlaygroundID_0' => '0042'], $venue);
     verifyVenueName($db->writes === [] && $db->lookups === [[':id' => 42]], 'Selected playground identifier was not normalised');
 
+    // Reusing existing master data must never rewrite its picture or logo.
+    foreach ([
+        [XmlClubImportService::class, $club, ['dbClubID_0' => 42], (object) ['id' => 42, 'name' => 'Verein']],
+        [XmlTeamImportService::class, $team, ['dbTeamID_0' => 42], (object) ['id' => 42, 'name' => 'Mannschaft', 'middle_name' => 'Mannschaft']],
+        [XmlPlaygroundImportService::class, $venue, ['dbPlaygroundID_0' => 42], (object) ['id' => 42, 'name' => 'Stadion']],
+        [XmlPersonImportService::class, $person, ['dbPersonID_0' => 42], (object) ['id' => 42, 'firstname' => 'Max', 'lastname' => 'Muster', 'nickname' => '', 'birthday' => '2000-01-01']],
+    ] as [$class, $records, $form, $existing]) {
+        $database = new VenueDatabase();
+        $existing->picture = 'images/com_joomleague/existing.png';
+        $existing->logo_big = 'images/com_joomleague/existing-club.png';
+        $database->objects = [$existing];
+        (new $class($database))->import($form, $records);
+        verifyVenueName($database->writes === [] && $existing->picture === 'images/com_joomleague/existing.png' && $existing->logo_big === 'images/com_joomleague/existing-club.png', 'Existing master record picture was changed');
+        foreach ($database->updates as [$table, $row]) {
+            verifyVenueName(!property_exists($row, 'picture') && !property_exists($row, 'logo_big') && !property_exists($row, 'logo_middle') && !property_exists($row, 'logo_small'), 'Existing master record update included a picture field');
+        }
+    }
+
     $standaloneGraph = $venueGraph;
     unset($standaloneGraph['playground']);
     $db = new VenueDatabase();
     $db->generatedId = '0042';
     (new XmlTeamImportService($db))->import($selection, $standaloneGraph);
     verifyVenueName(count($db->writes) === 2 && $db->writes[0][0] === '#__sportsmanagement_club' && $db->writes[1][0] === '#__sportsmanagement_team', 'Expected standalone club and team inserts');
+    verifyVenueName($db->writes[0][1]->logo_big === 'images/com_sportsmanagement/club.png' && $db->writes[1][1]->picture === 'images/com_sportsmanagement/team.png', 'Combined standalone team/club normalization failed');
     verifyVenueName($db->writes[1][1]->club_id === 42 && $db->writes[1][1]->sports_type_id === 3 && $db->writes[1][1]->agegroup_id === 5, 'Standalone team references were not normalised');
     foreach ([0, '42bad', [], true] as $invalid) {
         $db = new VenueDatabase();
