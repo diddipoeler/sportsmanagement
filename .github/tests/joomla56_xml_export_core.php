@@ -238,6 +238,7 @@ namespace {
         verifyExport($members[0]['persontype'] === $role && $members[1]['persontype'] === $role, 'Historical membership role was not normalised');
         $condition = implode(' ', $model->query->conditions);
         verifyExport(str_contains($condition, 'sp.persontype = 0') && str_contains($condition, 'pa.project_id = pt.project_id') && str_contains($condition, 'otherRole.persontype <> ' . $role) && str_contains($condition, 'memberPosition.persontype = ' . $role) && str_contains($condition, 'assigned.persontype > 0'), 'Historical role classification lacks project scope or ambiguity guard');
+        verifyExport(str_contains($condition, 'NOT EXISTS (SELECT 1 FROM #__sportsmanagement_season_team_person_id AS explicitMember') && str_contains($condition, 'explicitMember.person_id = sp.person_id') && str_contains($condition, 'explicitMember.team_id = sp.team_id') && str_contains($condition, 'explicitMember.season_id = sp.season_id') && str_contains($condition, 'explicitMember.persontype = ' . $role), 'Superseded generic memberships were not excluded from export');
         verifyExport($members[0]['project_position_id'] === 17 && $members[1]['project_position_id'] === 0, 'Foreign project position escaped export scope');
     }
 
