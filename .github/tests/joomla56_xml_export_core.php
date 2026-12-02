@@ -37,15 +37,15 @@ namespace {
         public array $conditions = [];
         public string $table = '';
         /** Reset the query between independent export collectors. */
-        public function clear(): self { $this->projection = []; $this->bindings = []; $this->lists = []; $this->conditions = []; $this->table = ''; return $this; }
+        public function clear(): self { $this->projection = []; $this->bindings = []; $this->lists = []; $this->conditions = []; $this->joins = []; $this->table = ''; return $this; }
         public array $bindings = [];
         public array $lists = [];
         /** Capture selected columns to detect overlapping joined identifiers. */
         public function select(string $fields): self { $this->projection[] = $fields; return $this; }
         /** Accept the source table without executing SQL. */
         public function from(string $table): self { $this->table = $table; return $this; }
-        /** Accept the join used to scope match exports. */
         public array $joins = [];
+        /** Capture join conditions used to scope exported records. */
         public function join(string $type, string $condition): self { $this->joins[] = [$type, $condition]; return $this; }
         /** Accept the parameterized condition. */
         public function where(string $condition): self { $this->conditions[] = $condition; return $this; }
