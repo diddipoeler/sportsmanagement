@@ -20,6 +20,15 @@ use RuntimeException;
  */
 final class XmlProjectFinalizerService
 {
+    /** @var array<string,int> Seasonal person IDs resolved during finalization. */
+    private array $seasonPersonCache = [];
+
+    /** @var array<string,bool> Verified person/project-position assignments. */
+    private array $projectPositionCache = [];
+
+    /** @var array<string,array> Installed columns per destination table. */
+    private array $tableColumnCache = [];
+
     /**
      * Initialise the XML project finalizer with the database containing imported project and staging records.
      * @param DatabaseInterface $database Target database connection.
@@ -41,53 +50,71 @@ final class XmlProjectFinalizerService
             throw new RuntimeException('Missing project/season for XML import finalization.', 400);
         }
 
-        $message = '';
-        $matchIds = $this->loadProjectMatchIds($projectId);
-        $message .= $this->finalizeReferees($projectId, $seasonId);
-        $projectTeams = $this->loadProjectTeams($projectId);
-        $projectTeamIds = [];
+        $this->resetLookupCaches();
+        try {
+            $message = '';
+            $matchIds = $this->loadProjectMatchIds($projectId);
+            $message .= $this->finalizeReferees($projectId, $seasonId);
+            $projectTeams = $this->loadProjectTeams($projectId);
+            $projectTeamIds = [];
 
-        foreach ($projectTeams as $projectTeam) {
-            $projectTeamId = XmlImportIdentifier::positiveId($projectTeam->id ?? null);
-            $seasonTeamId = XmlImportIdentifier::positiveId($projectTeam->team_id ?? null);
+            foreach ($projectTeams as $projectTeam) {
+                $projectTeamId = XmlImportIdentifier::positiveId($projectTeam->id ?? null);
+                $seasonTeamId = XmlImportIdentifier::positiveId($projectTeam->team_id ?? null);
 
-            if ($projectTeamId <= 0 || $seasonTeamId <= 0) {
-                continue;
+                if ($projectTeamId <= 0 || $seasonTeamId <= 0) {
+                    continue;
+                }
+
+                $teamId = $this->resolveTeamId($seasonTeamId, $seasonId);
+
+                if ($teamId <= 0) {
+                    $message .= $this->skippedMessage('project-team finalization', $projectTeamId);
+                    continue;
+                }
+
+                $projectTeamIds[] = $projectTeamId;
+                $message .= $this->finalizeMembers(
+                    '#__sportsmanagement_team_player',
+                    $projectTeamId,
+                    $projectId,
+                    $seasonId,
+                    $teamId,
+                    1,
+                    $matchIds
+                );
+                $message .= $this->finalizeMembers(
+                    '#__sportsmanagement_team_staff',
+                    $projectTeamId,
+                    $projectId,
+                    $seasonId,
+                    $teamId,
+                    2,
+                    $matchIds
+                );
             }
 
-            $teamId = $this->resolveTeamId($seasonTeamId, $seasonId);
+            $this->deleteProjectStagingRows('#__sportsmanagement_team_player', $projectTeamIds);
+            $this->deleteProjectStagingRows('#__sportsmanagement_team_staff', $projectTeamIds);
+            $this->updateRoundDates($projectId);
 
-            if ($teamId <= 0) {
-                $message .= $this->skippedMessage('project-team finalization', $projectTeamId);
-                continue;
-            }
-
-            $projectTeamIds[] = $projectTeamId;
-            $message .= $this->finalizeMembers(
-                '#__sportsmanagement_team_player',
-                $projectTeamId,
-                $projectId,
-                $seasonId,
-                $teamId,
-                1,
-                $matchIds
-            );
-            $message .= $this->finalizeMembers(
-                '#__sportsmanagement_team_staff',
-                $projectTeamId,
-                $projectId,
-                $seasonId,
-                $teamId,
-                2,
-                $matchIds
-            );
+            return ['messages' => ['Finalizing project member data:' => $message]];
+        } finally {
+            $this->resetLookupCaches();
         }
+    }
 
-        $this->deleteProjectStagingRows('#__sportsmanagement_team_player', $projectTeamIds);
-        $this->deleteProjectStagingRows('#__sportsmanagement_team_staff', $projectTeamIds);
-        $this->updateRoundDates($projectId);
-
-        return ['messages' => ['Finalizing project member data:' => $message]];
+    /**
+     * Clear transient lookup results before and after each finalization.
+     * Never reuse cached identifiers or schema metadata across imports, even
+     * when a database failure interrupts the preceding finalization.
+     * @return void
+     */
+    private function resetLookupCaches(): void
+    {
+        $this->seasonPersonCache = [];
+        $this->projectPositionCache = [];
+        $this->tableColumnCache = [];
     }
 
     /**
@@ -317,7 +344,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Reuse a seasonal person assignment matching the requested role or the generic role zero. Insert a filtered record with picture and position when none exists.
+     * Reuse a seasonal person assignment matching the requested role or the generic role zero. Insert a filtered record with picture and position when none exists. Cache the verified ID per person, season and role for this finalization.
      * @param int $personId Person identifier.
      * @param int $seasonId Season identifier.
      * @param int $personType Person role identifier.
@@ -333,6 +360,11 @@ final class XmlProjectFinalizerService
         string $picture,
         int $positionId
     ): int {
+        $key = $personId . ':' . $seasonId . ':' . $personType;
+        if (isset($this->seasonPersonCache[$key])) {
+            return $this->seasonPersonCache[$key];
+        }
+
         $query = $this->database->createQuery()
             ->select($this->database->quoteName('id'))
             ->from($this->database->quoteName('#__sportsmanagement_season_person_id'))
@@ -345,7 +377,7 @@ final class XmlProjectFinalizerService
         $existing = XmlImportIdentifier::positiveId($this->database->loadResult());
 
         if ($existing > 0) {
-            return $existing;
+            return $this->seasonPersonCache[$key] = $existing;
         }
 
         $row = $this->filterTableFields(
@@ -369,7 +401,7 @@ final class XmlProjectFinalizerService
             throw new RuntimeException('Imported seasonal assignment has no database ID.', 500);
         }
 
-        return $databaseId;
+        return $this->seasonPersonCache[$key] = $databaseId;
     }
 
     /**
@@ -441,7 +473,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Create the person's project-position assignment when a positive project-position identifier is supplied and no matching generic or role-specific assignment exists.
+     * Create the person's project-position assignment when a positive project-position identifier is supplied and no matching generic or role-specific assignment exists. Cache successful checks and writes by person, project, position and role.
      * @param int $personId Person identifier.
      * @param int $projectId Project identifier.
      * @param int $projectPositionId Project-position identifier.
@@ -459,6 +491,11 @@ final class XmlProjectFinalizerService
             return;
         }
 
+        $key = $personId . ':' . $projectId . ':' . $projectPositionId . ':' . $personType;
+        if (isset($this->projectPositionCache[$key])) {
+            return;
+        }
+
         $query = $this->database->createQuery()
             ->select($this->database->quoteName('person_id'))
             ->from($this->database->quoteName('#__sportsmanagement_person_project_position'))
@@ -471,7 +508,8 @@ final class XmlProjectFinalizerService
             ->bind(':projectPositionId', $projectPositionId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
 
-        if ($this->database->loadResult() !== null) {
+        if (XmlImportIdentifier::positiveId($this->database->loadResult()) === $personId) {
+            $this->projectPositionCache[$key] = true;
             return;
         }
 
@@ -488,6 +526,7 @@ final class XmlProjectFinalizerService
         if (!$this->database->insertObject('#__sportsmanagement_person_project_position', $row)) {
             throw new RuntimeException('Unable to store imported person/project-position assignment.', 500);
         }
+        $this->projectPositionCache[$key] = true;
     }
 
     /**
@@ -631,14 +670,21 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Copy only source properties that exist as columns in the target table so imported records remain compatible with the installed database schema.
+     * Copy only source properties that exist as columns in the target table so imported records remain compatible with the installed database schema. Inspect each destination table only once per finalization.
      * @param object $source Proposed record.
      * @param string $table Target table name.
      * @return object Filtered record.
      */
     private function filterTableFields(object $source, string $table): object
     {
-        $columns = $this->database->getTableColumns($table);
+        if (!isset($this->tableColumnCache[$table])) {
+            $columns = $this->database->getTableColumns($table);
+            if (!is_array($columns)) {
+                throw new RuntimeException('Unable to inspect seasonal assignment table fields.', 500);
+            }
+            $this->tableColumnCache[$table] = $columns;
+        }
+        $columns = $this->tableColumnCache[$table];
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
