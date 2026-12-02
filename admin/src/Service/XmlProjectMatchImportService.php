@@ -52,6 +52,7 @@ final class XmlProjectMatchImportService
     ): array {
         $matchMap = [];
         $message = '';
+        $columns = null;
 
         foreach (array_values((array) ($parsedData['match'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -75,7 +76,8 @@ final class XmlProjectMatchImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source);
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_match');
+            $row = $this->filterSourceFields($source, $columns);
             $row->round_id = $roundId;
             $row->projectteam1_id = $homeId;
             $row->projectteam2_id = $awayId;
@@ -208,13 +210,15 @@ final class XmlProjectMatchImportService
     }
 
     /**
-     * Copy source match properties supported by the installed match table schema, excluding the source primary key so a new target record can be inserted.
+     * Copy source match properties supported by the installed match table schema,
+     * excluding the source primary key. Reuse the column metadata loaded lazily
+     * for the current import so subsequent rows need no new schema lookup.
      * @param object $source Imported match record.
+     * @param array<string,mixed> $columns Installed match table columns.
      * @return object Schema-compatible match record.
      */
-    private function filterSourceFields(object $source): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns('#__sportsmanagement_match');
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {

@@ -166,7 +166,61 @@ namespace {
 
     $db = new RelationDatabase();
     (new XmlProjectMatchImportService($db))->import($match, [8 => '108bad'], $teams, [], [], '1');
-    verifyRelation($db->writes === [], 'Malformed round mapping reached match insert');
+    verifyRelation($db->writes === [] && $db->schemaReads === [], 'Malformed round mapping reached match schema lookup or insert');
+
+    // Match, member and round schema reads are local to each import invocation.
+    $matchRows = $match;
+    $matchRows['match'][] = (object) ['id' => 8, 'round_id' => 8, 'projectteam1_id' => 9, 'projectteam2_id' => 10, 'note' => 'Second match'];
+    $memberRows = [
+        'teamplayer' => [
+            (object) ['id' => 1, 'projectteam_id' => 9, 'person_id' => 3, 'note' => 'Player one'],
+            (object) ['id' => 2, 'projectteam_id' => 9, 'person_id' => 4, 'note' => ['nested']],
+        ],
+        'teamstaff' => [
+            (object) ['id' => 3, 'projectteam_id' => 9, 'person_id' => 3, 'note' => 'Staff one'],
+            (object) ['id' => 4, 'projectteam_id' => 9, 'person_id' => 4, 'note' => 'Staff two'],
+        ],
+    ];
+    $roundRows = ['round' => [
+        (object) ['id' => 1, 'name' => 'Round one', 'note' => 'First round'],
+        (object) ['id' => 2, 'name' => 'Round two', 'note' => 'Second round'],
+    ]];
+    $db = new RelationDatabase();
+    $matchService = new XmlProjectMatchImportService($db);
+    $memberService = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectMemberImportService($db);
+    $roundService = new XmlProjectScheduleImportService($db);
+    $expectedReads = [
+        '#__sportsmanagement_match',
+        '#__sportsmanagement_team_player',
+        '#__sportsmanagement_team_staff',
+        '#__sportsmanagement_round',
+    ];
+    foreach ([true, false] as $hasNote) {
+        $db->writes = [];
+        $db->schemaReads = [];
+        if (!$hasNote) {
+            unset($db->schemaColumns['note']);
+        }
+        $db->insertIds = range(101, 108);
+        $matchResult = $matchService->import($matchRows, [8 => 108], $teams, [], [], '1');
+        $memberResult = $memberService->import($memberRows, $teams, [3 => 303, 4 => 304], [], '22');
+        $roundResult = $roundService->import($roundRows, 10, [], '24');
+        verifyRelation(count($db->writes) === 8 && $db->schemaReads === $expectedReads, 'Match/member/round schema lookups repeated or survived a new invocation');
+        verifyRelation($matchResult['maps']['_convertMatchID'] === [7 => 101, 8 => 102], 'Cached match schema changed ID mapping');
+        verifyRelation($memberResult['maps']['_convertTeamPlayerID'] === [1 => 103, 2 => 104]
+            && $memberResult['maps']['_convertTeamStaffID'] === [3 => 105, 4 => 106], 'Cached member schema changed ID mapping');
+        verifyRelation($roundResult['maps']['_convertRoundID'] === [1 => 107, 2 => 108], 'Cached round schema changed ID mapping');
+        foreach ([1, 2, 4, 5, 6, 7] as $index) {
+            verifyRelation(isset($db->writes[$index][1]->note) === $hasNote, 'Schema refresh did not preserve the current allowed columns');
+        }
+        verifyRelation(!isset($db->writes[3][1]->note), 'Nested member value reached SQL');
+    }
+    $db->schemaReads = [];
+    $db->writes = [];
+    $matchService->import([], [], [], [], [], '1');
+    $memberService->import($memberRows, [], [], [], '22');
+    $roundService->import([], 10, [], '24');
+    verifyRelation($db->schemaReads === [] && $db->writes === [], 'Empty or unresolved collections reached schema lookup');
 
     $details = $match + [
         'teamplayer' => [(object) ['id' => 2, 'projectteam_id' => 9], (object) ['id' => 3, 'projectteam_id' => 9]],

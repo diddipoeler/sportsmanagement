@@ -119,6 +119,7 @@ final class XmlProjectMemberImportService
     ): array {
         $map = [];
         $message = '';
+        $columns = null;
 
         foreach (array_values($collection) as $source) {
             if (!is_object($source)) {
@@ -144,7 +145,13 @@ final class XmlProjectMemberImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source, $table);
+            if ($columns === null) {
+                $columns = $this->database->getTableColumns($table);
+                if (!is_array($columns)) {
+                    throw new RuntimeException('Unable to inspect imported member table fields.', 500);
+                }
+            }
+            $row = $this->filterSourceFields($source, $columns);
             $row->projectteam_id = $projectTeamId;
             $row->person_id = $personId;
             $row->project_position_id = $positionId ? $mappedPositionId : 0;
@@ -178,18 +185,15 @@ final class XmlProjectMemberImportService
      * importer. Ignore unknown or nested XML values rather than passing
      * arrays or objects to Joomla's SQL field binder under PHP 8.
      *
+     * Reuse the validated column metadata of the current member collection.
+     *
      * @param object $source Raw XML member record.
-     * @param string $table Trusted SportsManagement member table.
+     * @param array<string,mixed> $columns Installed member table columns.
      * @return object Whitelisted import fields.
      */
-    private function filterSourceFields(object $source, string $table): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
-
-        if (!is_array($columns)) {
-            throw new RuntimeException('Unable to inspect imported member table fields.', 500);
-        }
 
         foreach ($source as $field => $value) {
             if (in_array($field, ['id', 'projectteam_id', 'person_id', 'project_position_id', 'published'], true)

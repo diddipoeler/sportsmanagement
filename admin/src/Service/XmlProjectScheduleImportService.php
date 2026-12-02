@@ -134,6 +134,7 @@ final class XmlProjectScheduleImportService
     {
         $map = [];
         $message = '';
+        $columns = null;
 
         foreach (array_values((array) ($parsedData['round'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -142,7 +143,8 @@ final class XmlProjectScheduleImportService
 
             $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
             $name = (string) ($source->name ?? '');
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_round');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_round');
+            $row = $this->filterSourceFields($source, $columns);
             $row->project_id = $projectId;
             $row->alias = OutputFilter::stringURLSafe($name);
 
@@ -233,14 +235,15 @@ final class XmlProjectScheduleImportService
     }
 
     /**
-     * Copy supported source record fields into a new object, excluding the foreign primary key so the database can assign a new identifier.
+     * Copy supported source round fields into a new object, excluding the
+     * source primary key. Reuse the installed column metadata for this round
+     * import rather than inspecting the schema for every round.
      * @param object $source Imported XML record.
-     * @param string $table Target table name.
+     * @param array<string,mixed> $columns Installed round table columns.
      * @return object Filtered record.
      */
-    private function filterSourceFields(object $source, string $table): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
