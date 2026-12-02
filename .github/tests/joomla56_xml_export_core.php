@@ -249,6 +249,57 @@ namespace {
     exportCall($model, '_getStatistic');
     verifyExport((new ReflectionProperty($model->service, '_person'))->getValue($model->service) === [['id' => 42]], 'Statistic export overwrote person records');
 
+    // Verified role-zero aliases are export-only and cannot collapse conflicting records.
+    foreach ([1 => '_getTeamPlayerData', 2 => '_getTeamStaffData'] as $role => $collector) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        exportSeed($model, '_project', [['season_id' => 5]]);
+        exportSeed($model, '_projectteam', [['id' => 11]]);
+        $model->jsmdb->rows = [
+            ['id' => 380, 'projectteam_id' => 11, 'person_id' => 42, 'persontype' => $role, 'export_legacy_member_id' => '00125'],
+        ];
+        $members = exportCall($model, $collector);
+        verifyExport($members[0]['id'] === 380 && !array_key_exists('export_legacy_member_id', $members[0]), 'Alias metadata leaked into XML members');
+        $projection = implode(' ', $model->query->projection);
+        verifyExport(str_contains($projection, 'COUNT(*) = 1') && str_contains($projection, 'legacyMember.person_id = sp.person_id') && str_contains($projection, 'legacyMember.team_id = sp.team_id') && str_contains($projection, 'legacyMember.season_id = sp.season_id') && str_contains($projection, 'legacyMember.persontype = 0') && str_contains($projection, 'legacyPosition.persontype = ' . $role), 'Legacy alias lacks unique identity or role evidence');
+        verifyExport($model->jsmdb->reads === 1, 'Alias lookup added extra database reads');
+
+        $field = $role === 1 ? 'teamplayer_id' : 'team_staff_id';
+        $original = [['match_id' => 81, $field => '00125'], ['match_id' => 82, $field => 380], ['match_id' => 83, $field => 999], ['match_id' => 84, $field => 0]];
+        $normalized = exportCall($model, 'remapExportMemberReferences', $original, $role, [$field], ['match_id', $field]);
+        verifyExport(array_column($normalized, $field) === [380, 380, 999, 0] && $original[0][$field] === '00125', 'Legacy alias changed unknown IDs or original records');
+        $other = exportCall($model, 'remapExportMemberReferences', $original, $role === 1 ? 2 : 1, [$field]);
+        verifyExport($other === $original, 'Legacy alias leaked across roles');
+        try {
+            exportCall($model, 'remapExportMemberReferences', [['match_id' => 81, $field => 125], ['match_id' => 81, $field => 380]], $role, [$field], ['match_id', $field]);
+            throw new \LogicException('Expected conflicting alias rejection');
+        } catch (\RuntimeException $error) {
+            verifyExport($error->getCode() === 500, 'Wrong alias collision failure');
+        }
+        exportCall($model, 'resetExportCollections');
+        verifyExport(exportCall($model, 'remapExportMemberReferences', $original, $role, [$field]) === $original, 'Historical aliases survived export reset');
+    }
+
+    foreach ([
+        ['_getMatchPlayerData', 1, ['teamplayer_id' => 125, 'in_for' => 126]],
+        ['_getMatchStaffData', 2, ['team_staff_id' => 125]],
+        ['_getMatchEvent', 1, ['teamplayer_id' => 125, 'teamplayer_id2' => 126, 'projectteam_id' => 11]],
+        ['_getMatchStatistic', 1, ['teamplayer_id' => 125, 'projectteam_id' => 11, 'statistic_id' => 8]],
+        ['_getMatchStaffStatistic', 2, ['team_staff_id' => 125, 'projectteam_id' => 11, 'statistic_id' => 8]],
+    ] as [$collector, $role, $fields]) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_match', [['id' => 81, 'projectteam1_id' => 11, 'projectteam2_id' => 16]]);
+        exportSeed($model, '_projectteam', [['id' => 11]]);
+        exportSeed($model, '_teamplayer', [['id' => 380, 'projectteam_id' => 11], ['id' => 381, 'projectteam_id' => 11]]);
+        exportSeed($model, '_teamstaff', [['id' => 380, 'projectteam_id' => 11]]);
+        exportSeed($model, 'memberAliases', [$role => [125 => 380, 126 => 381], ($role === 1 ? 2 : 1) => []]);
+        $model->jsmdb->rows = [['id' => 99, 'match_id' => 81] + $fields];
+        $result = exportCall($model, $collector);
+        foreach ($fields as $field => $value) {
+            verifyExport($result[0][$field] === ([125 => 380, 126 => 381][$value] ?? $value), 'Relation collector omitted legacy alias: ' . $collector);
+        }
+    }
+
     $cases = [
         ['_getMatchPlayerData', 'MatchPlayer', ['teamplayer_id' => '0012', 'in_for' => 13], 'in_for'],
         ['_getMatchStaffData', 'MatchStaff', ['team_staff_id' => 14], 'team_staff_id'],
