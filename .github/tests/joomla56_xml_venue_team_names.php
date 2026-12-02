@@ -528,6 +528,68 @@ namespace {
         verifyVenueName($map === [] && $db->lookups === [], 'Malformed playground selection fell back to name lookup');
     }
 
+    // Each definition import uses fresh schema metadata, shared across its selected new records.
+    $definitionPositions = [
+        'parentposition' => [(object) ['id' => 80, 'name' => 'Abwehr'], (object) ['id' => 81, 'name' => 'Angriff']],
+        'position' => [(object) ['name' => 'Links', 'parent_id' => 80], (object) ['name' => 'Rechts', 'parent_id' => 81]],
+    ];
+    $definitionEvents = ['event' => [
+        (object) ['id' => 9, 'name' => 'Tor', 'icon' => 'images/com_joomleague/goal.png', 'short' => ['nested']],
+        (object) ['id' => 10, 'name' => 'Pass', 'icon' => 'images/custom.png', 'short' => 'P'],
+    ]];
+    $definitionStatistics = ['statistic' => [
+        (object) ['name' => 'Tore', 'class' => 'fixture', 'short' => 'T'],
+        (object) ['name' => 'Pässe', 'class' => 'fixture', 'short' => 'P'],
+    ]];
+    foreach ([
+        [XmlPositionImportService::class, $definitionPositions, ['sportstype' => 42, 'parentPositionID_0' => 80, 'parentPositionID_1' => 81, 'positionID_0' => 1, 'positionID_1' => 2], '#__sportsmanagement_position', 4, 'published'],
+        [XmlEventImportService::class, $definitionEvents, ['sportstype' => 42, 'eventID_0' => 9, 'eventID_1' => 10], '#__sportsmanagement_eventtype', 2, 'icon'],
+        [XmlStatisticImportService::class, $definitionStatistics, ['statisticID_0' => 1, 'statisticID_1' => 2], '#__sportsmanagement_statistic', 2, 'short'],
+    ] as [$class, $records, $form, $table, $count, $optionalColumn]) {
+        $db = new VenueDatabase();
+        $service = new $class($db);
+        foreach ([true, false] as $hasColumn) {
+            $db->writes = [];
+            $db->lookups = [];
+            $db->schemaReads = [];
+            $db->excludedColumns = $hasColumn ? [] : [$optionalColumn];
+            $db->objects = $class === XmlStatisticImportService::class ? [] : [(object) ['id' => 42, 'name' => 'Football']];
+            $service->import($form, $records);
+            verifyVenueName(count($db->writes) === $count && $db->schemaReads === [$table], 'Definition schema metadata was not reused or refreshed');
+            foreach ($db->writes as [$destination, $row]) {
+                verifyVenueName($destination === $table && property_exists($row, $optionalColumn) === $hasColumn, 'Definition schema filter changed');
+                verifyVenueName(!property_exists($row, 'id'), 'Foreign definition ID reached SQL');
+            }
+            if ($class === XmlPositionImportService::class) {
+                verifyVenueName($db->writes[2][1]->parent_id === 1 && $db->writes[3][1]->parent_id === 2
+                    && $db->writes[3][1]->sports_type_id === 42, 'Position hierarchy or sport mapping changed');
+            } elseif ($class === XmlEventImportService::class) {
+                verifyVenueName(!property_exists($db->writes[0][1], 'short') && $db->writes[1][1]->short === 'P'
+                    && $db->writes[1][1]->sports_type_id === 42, 'Nested event field or sport mapping changed');
+                if ($hasColumn) {
+                    verifyVenueName($db->writes[0][1]->icon === 'images/com_sportsmanagement/goal.png', 'Event icon conversion changed');
+                }
+            }
+        }
+        $db->schemaReads = [];
+        $db->writes = [];
+        $db->objects = $class === XmlStatisticImportService::class ? [] : [(object) ['id' => 42, 'name' => 'Football']];
+        $service->import($class === XmlStatisticImportService::class ? [] : ['sportstype' => 42], $records);
+        verifyVenueName($db->schemaReads === [] && $db->writes === [], 'Unselected definitions reached schema lookup');
+    }
+
+    $db = new VenueDatabase();
+    $service = new XmlPositionImportService($db);
+    $db->objects = [(object) ['id' => 42, 'name' => 'Football']];
+    $prepared = $service->prepareProjectParents(['sportstype' => 42, 'parentPositionID_0' => 80, 'parentPositionID_1' => 81], $definitionPositions);
+    verifyVenueName($prepared['dbParentPositionID_0'] === 1 && $prepared['dbParentPositionID_1'] === 2 && $db->schemaReads === ['#__sportsmanagement_position'], 'Project parent preparation failed');
+    $db->schemaReads = [];
+    $db->excludedColumns = ['published'];
+    $db->objects = [(object) ['id' => 42, 'name' => 'Football'], (object) ['id' => 1], (object) ['id' => 2]];
+    $prepared = $service->prepareProjectPositions($prepared + ['positionID_0' => 1, 'positionID_1' => 2], $definitionPositions);
+    verifyVenueName($prepared['dbPositionID_0'] === 3 && $prepared['dbPositionID_1'] === 4
+        && $db->schemaReads === ['#__sportsmanagement_position'] && !property_exists($db->writes[3][1], 'published'), 'Project child preparation did not refresh schema');
+
     $eventData = ['event' => [(object) ['name' => 'Tor', 'icon' => 'images/com_joomleague/goal.png']]];
     $db = new VenueDatabase();
     $db->objects = [(object) ['id' => 42, 'name' => 'Football'], null];

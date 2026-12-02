@@ -46,8 +46,9 @@ final class XmlPositionImportService
     public function import(array $post, array $parsedData): array
     {
         $sportType = $this->resolveSportType($post);
-        $parents = $this->processParentPositions($post, $parsedData, $sportType);
-        $positions = $this->processPositions($post, $parsedData, $sportType, $parents['oldIdMap']);
+        $columns = null;
+        $parents = $this->processParentPositions($post, $parsedData, $sportType, $columns);
+        $positions = $this->processPositions($post, $parsedData, $sportType, $parents['oldIdMap'], $columns);
         $sportTypeName = $this->escape((string) $sportType->name);
         $sportTypeMessage = !empty($sportType->created)
             ? '<span style="color:green">Created new sportstype data: </span><strong>' . $sportTypeName . '</strong><br />'
@@ -72,7 +73,8 @@ final class XmlPositionImportService
     public function prepareProjectParents(array $post, array $parsedData): array
     {
         $sportType = $this->resolveSportType($post);
-        $parents = $this->processParentPositions($post, $parsedData, $sportType);
+        $columns = null;
+        $parents = $this->processParentPositions($post, $parsedData, $sportType, $columns);
 
         foreach ($parents['keyIds'] as $key => $databaseId) {
             $post['dbParentPositionID_' . $key] = $databaseId;
@@ -94,7 +96,8 @@ final class XmlPositionImportService
     {
         $sportType = $this->resolveSportType($post);
         $parentMap = $this->buildParentMapFromPost($post, $parsedData);
-        $positions = $this->processPositions($post, $parsedData, $sportType, $parentMap);
+        $columns = null;
+        $positions = $this->processPositions($post, $parsedData, $sportType, $parentMap, $columns);
 
         foreach ($positions['keyIds'] as $key => $databaseId) {
             $post['dbPositionID_' . $key] = $databaseId;
@@ -111,9 +114,10 @@ final class XmlPositionImportService
      * @param array<string,mixed> $post Administrator parent-position selections.
      * @param array<string,mixed> $parsedData XML parent-position collection.
      * @param object $sportType Local sport-type record.
+     * @param array<string,mixed>|null $columns Lazy installed position schema shared within the current import.
      * @return array Parent IDs keyed by original ID and form index, together with HTML messages.
      */
-    private function processParentPositions(array $post, array $parsedData, object $sportType): array
+    private function processParentPositions(array $post, array $parsedData, object $sportType, ?array &$columns): array
     {
         $oldIdMap = [];
         $keyIds = [];
@@ -187,7 +191,8 @@ final class XmlPositionImportService
                 'published' => 1,
                 'alias' => OutputFilter::stringURLSafe($name),
             ];
-            $row = $this->filterTableFields($row, '#__sportsmanagement_position');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_position');
+            $row = $this->filterTableFields($row, $columns);
 
             if (!$this->database->insertObject('#__sportsmanagement_position', $row)) {
                 throw new RuntimeException('Unable to store imported parent position: ' . $name, 500);
@@ -222,13 +227,15 @@ final class XmlPositionImportService
      * @param array<string,mixed> $parsedData Parsed XML position records.
      * @param object $sportType Local sport-type record.
      * @param array<int,int> $parentMap Original XML parent IDs mapped to local IDs.
+     * @param array<string,mixed>|null $columns Lazy installed position schema shared within the current import.
      * @return array Position IDs by form index and escaped import status messages.
      */
     private function processPositions(
         array $post,
         array $parsedData,
         object $sportType,
-        array $parentMap
+        array $parentMap,
+        ?array &$columns
     ): array {
         $keyIds = [];
         $message = '';
@@ -295,7 +302,8 @@ final class XmlPositionImportService
                 'published' => 1,
                 'alias' => OutputFilter::stringURLSafe($name),
             ];
-            $row = $this->filterTableFields($row, '#__sportsmanagement_position');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_position');
+            $row = $this->filterTableFields($row, $columns);
 
             if (!$this->database->insertObject('#__sportsmanagement_position', $row)) {
                 throw new RuntimeException('Unable to store imported position: ' . $name, 500);
@@ -511,15 +519,14 @@ final class XmlPositionImportService
 
     /**
      * Keep only source properties supported by the installed destination table.
-     * Reads Joomla database-column metadata and strips properties not valid for the current position or sport-type schema.
+     * Reuses the installed position column metadata for the current import and strips unsupported properties.
      *
      * @param object $source Prepared import record.
-     * @param string $table Trusted destination database table name.
+     * @param array<string,mixed> $columns Installed position table columns.
      * @return object Data object containing only supported column names.
      */
-    private function filterTableFields(object $source, string $table): object
+    private function filterTableFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {

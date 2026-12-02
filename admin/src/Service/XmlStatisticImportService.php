@@ -47,6 +47,7 @@ final class XmlStatisticImportService
     public function import(array $post, array $parsedData): array
     {
         $message = '';
+        $columns = null;
         $statistics = array_values((array) ($parsedData['statistic'] ?? []));
 
         foreach ($statistics as $key => $source) {
@@ -110,7 +111,8 @@ final class XmlStatisticImportService
                 $row->alias = OutputFilter::stringURLSafe($name);
             }
 
-            $row = $this->filterTableFields($row, '#__sportsmanagement_statistic');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_statistic');
+            $row = $this->filterTableFields($row, $columns);
 
             if (!$this->database->insertObject('#__sportsmanagement_statistic', $row)) {
                 throw new RuntimeException('Unable to store imported statistic: ' . $name, 500);
@@ -174,15 +176,14 @@ final class XmlStatisticImportService
 
     /**
      * Keep only statistic properties supported by the current Joomla database schema.
-     * Copies allowed columns from the imported statistic object and ignores values for columns not present in the installed table.
+     * Reuses column metadata for the current import, copying only supported statistic fields.
      *
      * @param object $source Prepared imported statistic definition.
-     * @param string $table Trusted statistic destination table name.
+     * @param array<string,mixed> $columns Installed statistic table columns.
      * @return object Record containing valid statistic table columns.
      */
-    private function filterTableFields(object $source, string $table): object
+    private function filterTableFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {

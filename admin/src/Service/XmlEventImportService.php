@@ -49,6 +49,7 @@ final class XmlEventImportService
             : '<span style="color:orange">Using existing sportstype data: </span><strong>' . $sportTypeName . '</strong><br />';
 
         $eventMessage = '';
+        $columns = null;
         $events = array_values((array) ($parsedData['event'] ?? []));
 
         foreach ($events as $key => $source) {
@@ -95,7 +96,8 @@ final class XmlEventImportService
                 continue;
             }
 
-            $event = $this->copyTableFields($source, '#__sportsmanagement_eventtype');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_eventtype');
+            $event = $this->copyTableFields($source, $columns);
             $event->name = $eventName;
             $event->sports_type_id = $sportTypeId;
             $event->alias = OutputFilter::stringURLSafe($eventName);
@@ -264,20 +266,20 @@ final class XmlEventImportService
     }
 
     /**
-     * Copy source properties supported by the installed target table, excluding the foreign primary key and converting copied values to strings.
+     * Copy supported scalar event fields using the current import's installed column metadata.
+     * Exclude foreign primary keys and nested values before converting copied scalars to strings.
      * @param object $source Imported XML record.
-     * @param string $table Target table name.
+     * @param array<string,mixed> $columns Installed event table columns.
      * @return object Filtered insert record.
      */
-    private function copyTableFields(object $source, string $table): object
+    private function copyTableFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
             $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns)) {
+            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 
