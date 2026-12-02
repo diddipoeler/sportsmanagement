@@ -155,7 +155,7 @@ final class XmlProjectMemberImportService
             $row->projectteam_id = $projectTeamId;
             $row->person_id = $personId;
             $row->project_position_id = $positionId ? $mappedPositionId : 0;
-            $row->published = 1;
+            $row->published = (int) ($source->published ?? 1);
 
             if (!$this->database->insertObject($table, $row)) {
                 throw new RuntimeException('Unable to store imported ' . $label . '.', 500);
@@ -182,7 +182,8 @@ final class XmlProjectMemberImportService
      * Copy valid imported scalar fields present in the local table schema.
      *
      * Foreign keys and publication state are assigned explicitly by the
-     * importer. Ignore unknown or nested XML values rather than passing
+     * importer. Exclude local audit, checkout, binary and user-specific data.
+     * Ignore unknown or nested XML values rather than passing
      * arrays or objects to Joomla's SQL field binder under PHP 8.
      *
      * Reuse the validated column metadata of the current member collection.
@@ -196,7 +197,7 @@ final class XmlProjectMemberImportService
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
-            if (in_array($field, ['id', 'projectteam_id', 'person_id', 'project_position_id', 'published'], true)
+            if (in_array($field, ['id', 'projectteam_id', 'person_id', 'project_position_id', 'published', 'checked_out', 'checked_out_time', 'modified', 'modified_by', 'picture_blob', 'extendeduser', 'image_copy'], true)
                 || !array_key_exists((string) $field, $columns)
                 || (!is_scalar($value) && $value !== null)) {
                 continue;

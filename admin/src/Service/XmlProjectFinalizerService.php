@@ -387,7 +387,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Reuse or create a seasonal team-person assignment for the specified person, season, team and role. Reuse only the explicit role and break ties by the lowest assignment ID. Leave historical role-zero assignments untouched. Preserve imported position, picture and player jersey number when supported by the schema.
+     * Reuse or create a seasonal team-person assignment for the specified person, season, team and role. Reuse only the explicit role and break ties by the lowest assignment ID. Leave historical role-zero assignments untouched. Preserve imported position, picture, publication, activity, notes, extended settings, ordering and portable player details when supported by the schema.
      * @param object $member Imported staging record.
      * @param int $personId Person identifier.
      * @param int $seasonId Season identifier.
@@ -431,14 +431,22 @@ final class XmlProjectFinalizerService
             'season_id' => $seasonId,
             'team_id' => $teamId,
             'persontype' => $personType,
-            'published' => 1,
+            'published' => (int) ($member->published ?? 1),
             'picture' => XmlImportPicturePath::normalise((string) ($member->picture ?? '')),
             'project_position_id' => $projectPositionId,
             'position_id' => $positionId,
         ];
 
+        // Only fields shared by the staging and seasonal schemas are portable.
+        $portableFields = ['active', 'notes', 'extended', 'ordering'];
         if ($personType === 1) {
             $source->jerseynumber = $member->jerseynumber ?? null;
+            $portableFields = array_merge($portableFields, ['market_value', 'market_text', 'played_time']);
+        }
+        foreach ($portableFields as $field) {
+            if (property_exists($member, $field) && (is_scalar($member->{$field}) || $member->{$field} === null)) {
+                $source->{$field} = $member->{$field};
+            }
         }
 
         $row = $this->filterTableFields($source, '#__sportsmanagement_season_team_person_id');

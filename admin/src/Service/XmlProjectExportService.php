@@ -910,7 +910,7 @@ final class XmlProjectExportService
 	 */
 	private function _getProjectRefereeData(): array|false
 	{
-		$this->query->select('pr.*');
+		$this->query->select('pr.id, pr.project_id, pr.person_id, pr.project_position_id, pr.notes, pr.picture, pr.published, pr.extended, pr.ordering, pr.cr_picture');
 		$this->query->select('sp.person_id AS export_person_id');
 		$this->query->from('#__sportsmanagement_project_referee AS pr');
 		// A project referee may reference a historical role-zero seasonal person,
@@ -1199,6 +1199,7 @@ final class XmlProjectExportService
 	 * Export season/team members using the same assignment IDs as match relations.
 	 * Scope membership to the selected project's teams and season, and expose
 	 * the master person ID and project-team ID expected by the XML importer.
+	 * Select portable fields shared by staging and seasonal membership tables.
 	 * Prefer role-compatible positions from the current project, with a
 	 * deterministic selection when several assignments exist. Fall back to
 	 * the seasonal position only if no current assignment was selected.
@@ -1226,7 +1227,11 @@ final class XmlProjectExportService
 			throw new \RuntimeException('Missing project or season for member export.', 500);
 		}
 
-		$this->query->select('sp.*');
+		$this->query->select('sp.id, sp.person_id, sp.picture, sp.project_position_id, sp.active, sp.notes, sp.extended, sp.published, sp.ordering, sp.persontype');
+		if ($role === 1)
+		{
+			$this->query->select('sp.jerseynumber, sp.market_value, sp.market_text, sp.played_time');
+		}
 		$this->query->select('pt.id AS projectteam_id');
 		$this->query->from('#__sportsmanagement_season_team_person_id AS sp');
 		$this->query->join('INNER', '#__sportsmanagement_season_team_id AS st ON st.team_id = sp.team_id AND st.season_id = sp.season_id');

@@ -381,7 +381,7 @@ namespace {
             || $db->inserted[0][1]->projectteam_id !== 21
             || $db->inserted[0][1]->person_id !== 31
             || $db->inserted[0][1]->project_position_id !== 4
-            || $db->inserted[0][1]->published !== 1
+            || $db->inserted[0][1]->published !== 0
             || $db->inserted[0][1]->shirt_number !== '12'
             || property_exists($db->inserted[0][1], 'notes')
             || property_exists($db->inserted[0][1], 'unknown_column')

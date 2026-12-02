@@ -451,6 +451,17 @@ namespace {
         }
     }
 
+    $db = new RelationDatabase();
+    $db->schemaColumns += array_fill_keys(['published', 'ordering', 'picture_blob', 'extendeduser', 'checked_out'], 'text');
+    $service = new XmlProjectStructureImportService($db);
+    $refereeImport = new ReflectionMethod($service, 'importProjectReferees');
+    $refereeImport->invoke($service, ['projectreferee' => [(object) [
+        'id' => 6, 'person_id' => 3, 'published' => 0, 'ordering' => 9, 'picture_blob' => 'binary', 'extendeduser' => 'local', 'checked_out' => 12,
+    ]]], 10, [3 => 303], []);
+    $row = $db->writes[0][1];
+    verifyRelation($row->published === 0 && $row->ordering === 9 && !property_exists($row, 'picture_blob')
+        && !property_exists($row, 'extendeduser') && !property_exists($row, 'checked_out'), 'Referee state or local metadata filtering changed');
+
     // Validate the installed role independently of the source XML position.
     foreach ([1, 2, 3, 0, null, '2bad'] as $installedRole) {
         $db = new RelationDatabase();

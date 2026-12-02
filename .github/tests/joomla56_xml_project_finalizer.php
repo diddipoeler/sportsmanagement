@@ -138,7 +138,7 @@ namespace {
         public function getTableColumns(string $table): array
         {
             ++$this->schemaReads;
-            return array_fill_keys(['person_id', 'season_id', 'team_id', 'project_id', 'persontype', 'picture', 'position_id', 'project_position_id', 'published', 'jerseynumber'], 'varchar');
+            return array_fill_keys(['person_id', 'season_id', 'team_id', 'project_id', 'persontype', 'picture', 'position_id', 'project_position_id', 'published', 'jerseynumber', 'active', 'notes', 'extended', 'ordering', 'market_value', 'market_text', 'played_time', 'checked_out', 'picture_blob'], 'varchar');
         }
 
         /** Capture a seasonal assignment insert. */
@@ -242,6 +242,29 @@ namespace {
                 verifyFinalizer($exception->getCode() === 500 && count($database->inserts) === 1 && $database->executed === [], 'Invalid seasonal ID did not abort');
             }
         }
+    }
+
+    // Portable fields survive staging finalization, without local metadata.
+    foreach ([1, 2] as $role) {
+        $database = new FinalizerDatabase();
+        $service = new XmlProjectFinalizerService($database);
+        $member = (object) [
+            'published' => 0, 'active' => 0, 'notes' => 'Notiz', 'extended' => '{"mode":1}', 'ordering' => 9,
+            'picture' => 'images/com_joomleague/person.png', 'jerseynumber' => 12, 'market_value' => 100,
+            'market_text' => 'Value', 'played_time' => 90, 'checked_out' => 17, 'picture_blob' => 'binary',
+        ];
+        $seasonMember->invoke($service, $member, 7, 5, 9, $role, 4, 8);
+        $row = $database->inserts[0][1];
+        verifyFinalizer($row->published === 0 && $row->active === 0 && $row->notes === 'Notiz'
+            && $row->extended === '{"mode":1}' && $row->ordering === 9
+            && $row->picture === 'images/com_sportsmanagement/person.png', 'Portable seasonal member fields lost');
+        foreach (['jerseynumber', 'market_value', 'market_text', 'played_time'] as $field) {
+            verifyFinalizer(property_exists($row, $field) === ($role === 1), 'Player-only field reached wrong role');
+        }
+        verifyFinalizer(!property_exists($row, 'checked_out') && !property_exists($row, 'picture_blob'), 'Local metadata reached seasonal insert');
+        $database->result = 42;
+        $seasonMember->invoke($service, $member, 7, 5, 9, $role, 4, 8);
+        verifyFinalizer(count($database->inserts) === 1, 'Existing seasonal assignment was overwritten');
     }
 
     // Successful reads and writes are reused only within the current cache scope.

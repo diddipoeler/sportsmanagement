@@ -264,6 +264,14 @@ namespace {
         verifyExport($model->query->lists === ['pt.id' => [[11], 'integer']], 'Seasonal member project teams not bound');
         verifyExport($model->query->bindings === [':memberProject' => [7, 'integer'], ':memberSeason' => [5, 'integer'], ':memberRole' => [$role, 'integer']], 'Seasonal member scope incorrect');
         verifyExport($members[0]['persontype'] === $role && $members[1]['persontype'] === $role, 'Historical membership role was not normalised');
+        $projection = implode(' ', $model->query->projection);
+        foreach (['published', 'active', 'notes', 'extended', 'ordering', 'picture'] as $field) {
+            verifyExport(str_contains($projection, 'sp.' . $field), 'Missing portable seasonal member field');
+        }
+        foreach (['jerseynumber', 'market_value', 'market_text', 'played_time'] as $field) {
+            verifyExport(str_contains($projection, 'sp.' . $field) === ($role === 1), 'Player-only export field reached wrong role');
+        }
+        verifyExport(!str_contains($projection, 'sp.*') && !str_contains($projection, 'sp.picture_blob') && !str_contains($projection, 'sp.checked_out'), 'Local member metadata reached export projection');
         $condition = implode(' ', $model->query->conditions);
         verifyExport(str_contains($condition, 'sp.persontype = 0') && str_contains($condition, 'pa.project_id = pt.project_id') && str_contains($condition, 'otherRole.persontype <> ' . $role) && str_contains($condition, 'memberPosition.persontype = ' . $role) && str_contains($condition, 'assigned.persontype > 0'), 'Historical role classification lacks project scope or ambiguity guard');
         verifyExport(str_contains($condition, 'NOT EXISTS (SELECT 1 FROM #__sportsmanagement_season_team_person_id AS explicitMember') && str_contains($condition, 'explicitMember.person_id = sp.person_id') && str_contains($condition, 'explicitMember.team_id = sp.team_id') && str_contains($condition, 'explicitMember.season_id = sp.season_id') && str_contains($condition, 'explicitMember.persontype = ' . $role), 'Superseded generic memberships were not excluded from export');

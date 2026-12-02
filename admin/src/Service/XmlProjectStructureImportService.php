@@ -247,7 +247,7 @@ final class XmlProjectStructureImportService
     }
 
     /**
-     * Insert published project referee records using the mapped person and optional project-position identifiers. Preserve absent positions as zero; skip malformed or unresolved nonempty references.
+     * Insert project referee records preserving their publication state and using the mapped person and optional project-position identifiers. Preserve absent positions as zero; skip malformed or unresolved nonempty references.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param int $projectId Target project identifier.
      * @param array<int,int> $personMap Source person IDs mapped to target IDs.
@@ -289,7 +289,8 @@ final class XmlProjectStructureImportService
             $row->project_id = $projectId;
             $row->person_id = $personId;
             $row->project_position_id = $projectPositionId;
-            $row->published = 1;
+            $row->published = (int) ($source->published ?? 1);
+            unset($row->picture_blob, $row->extendeduser, $row->image_copy);
 
             XmlImportPicturePath::normaliseFields($row, ['picture']);
 
