@@ -52,9 +52,11 @@ final class XmlProjectMatchDetailImportService
         string $step
     ): array {
         $messages = [];
+        $teamValidator = new XmlImportMatchTeamValidator($parsedData);
 
         if (version_compare($step, '26', 'ge')) {
             $messages['Importing match-player data:'] = $this->importMatchPlayers(
+                $teamValidator,
                 $parsedData,
                 $matchMap,
                 $teamPlayerMap,
@@ -64,6 +66,7 @@ final class XmlProjectMatchDetailImportService
 
         if (version_compare($step, '27', 'ge')) {
             $messages['Importing match-staff data:'] = $this->importMatchStaff(
+                $teamValidator,
                 $parsedData,
                 $matchMap,
                 $teamStaffMap,
@@ -82,6 +85,7 @@ final class XmlProjectMatchDetailImportService
 
         if (version_compare($step, '29', 'ge')) {
             $messages['Importing match-event data:'] = $this->importMatchEvents(
+                $teamValidator,
                 $parsedData,
                 $matchMap,
                 $projectTeamMap,
@@ -95,6 +99,7 @@ final class XmlProjectMatchDetailImportService
 
     /**
      * Insert imported match-player records after resolving the required match and player references. Translate optional position and substitution references and report records with unresolved required relations.
+     * @param XmlImportMatchTeamValidator $teamValidator Source team relationship index.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param array<int,int> $matchMap Match identifier map.
      * @param array<int,int> $teamPlayerMap Team-player identifier map.
@@ -102,6 +107,7 @@ final class XmlProjectMatchDetailImportService
      * @return string HTML import report.
      */
     private function importMatchPlayers(
+        XmlImportMatchTeamValidator $teamValidator,
         array $parsedData,
         array $matchMap,
         array $teamPlayerMap,
@@ -121,6 +127,17 @@ final class XmlProjectMatchDetailImportService
             $teamPlayerId = XmlImportIdentifier::positiveId($teamPlayerMap[$oldTeamPlayerId] ?? null);
 
             if ($oldMatchId <= 0 || $matchId <= 0 || $oldTeamPlayerId <= 0 || $teamPlayerId <= 0) {
+                $message .= $this->skippedMessage('match-player', $oldId);
+                continue;
+            }
+
+            if (!$teamValidator->accepts($source, 'teamplayer', ['teamplayer_id', 'in_for'], true)) {
+                $message .= $this->skippedMessage('match-player', $oldId);
+                continue;
+            }
+
+            if (!XmlImportIdentifier::isAbsentId($source->in_for ?? null)
+                && !XmlImportIdentifier::positiveId($teamPlayerMap[XmlImportIdentifier::positiveId($source->in_for)] ?? null)) {
                 $message .= $this->skippedMessage('match-player', $oldId);
                 continue;
             }
@@ -148,6 +165,7 @@ final class XmlProjectMatchDetailImportService
 
     /**
      * Insert match-staff records with mapped match, staff and optional project-position identifiers, skipping records whose required references cannot be resolved.
+     * @param XmlImportMatchTeamValidator $teamValidator Source team relationship index.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param array<int,int> $matchMap Match identifier map.
      * @param array<int,int> $teamStaffMap Team-staff identifier map.
@@ -155,6 +173,7 @@ final class XmlProjectMatchDetailImportService
      * @return string HTML import report.
      */
     private function importMatchStaff(
+        XmlImportMatchTeamValidator $teamValidator,
         array $parsedData,
         array $matchMap,
         array $teamStaffMap,
@@ -174,6 +193,11 @@ final class XmlProjectMatchDetailImportService
             $teamStaffId = XmlImportIdentifier::positiveId($teamStaffMap[$oldTeamStaffId] ?? null);
 
             if ($oldMatchId <= 0 || $matchId <= 0 || $oldTeamStaffId <= 0 || $teamStaffId <= 0) {
+                $message .= $this->skippedMessage('match-staff', $oldId);
+                continue;
+            }
+
+            if (!$teamValidator->accepts($source, 'teamstaff', ['team_staff_id'], true)) {
                 $message .= $this->skippedMessage('match-staff', $oldId);
                 continue;
             }
@@ -244,6 +268,7 @@ final class XmlProjectMatchDetailImportService
 
     /**
      * Insert match events with mapped match, project-team, event-type and optional player references. Skip events with missing required mappings or unresolved nonzero player references.
+     * @param XmlImportMatchTeamValidator $teamValidator Source team relationship index.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param array<int,int> $matchMap Match identifier map.
      * @param array<int,int> $projectTeamMap Project-team identifier map.
@@ -252,6 +277,7 @@ final class XmlProjectMatchDetailImportService
      * @return string HTML import report.
      */
     private function importMatchEvents(
+        XmlImportMatchTeamValidator $teamValidator,
         array $parsedData,
         array $matchMap,
         array $projectTeamMap,
@@ -284,6 +310,11 @@ final class XmlProjectMatchDetailImportService
                 || (!XmlImportIdentifier::isAbsentId($source->teamplayer_id2 ?? null) && $teamPlayerId2 <= 0)
                 || $oldEventId <= 0 || $eventId <= 0
             ) {
+                $message .= $this->skippedMessage('match-event', $oldId);
+                continue;
+            }
+
+            if (!$teamValidator->accepts($source, 'teamplayer', ['teamplayer_id', 'teamplayer_id2'], false)) {
                 $message .= $this->skippedMessage('match-event', $oldId);
                 continue;
             }
@@ -369,6 +400,6 @@ final class XmlProjectMatchDetailImportService
     {
         return '<span style="color:red">Skipping ' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
             . ' ID <strong>' . htmlspecialchars((string) $oldId, ENT_QUOTES, 'UTF-8')
-            . '</strong>; a required imported relation could not be resolved.</span><br />';
+            . '</strong>; a required imported relation could not be resolved or its team is inconsistent.</span><br />';
     }
 }
