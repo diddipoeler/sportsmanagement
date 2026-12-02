@@ -1118,7 +1118,13 @@ final class XmlProjectExportService
 			. ' ORDER BY ppp.persontype DESC, ppp.published DESC, pp.id ASC LIMIT 1)';
 		$this->query->select($assignmentPosition . ' AS export_project_position_id');
 		$this->query->join('LEFT', '#__sportsmanagement_position AS memberPosition ON memberPosition.id = sp.position_id');
-		$this->query->where('(sp.persontype = :memberRole OR (sp.persontype = 0 AND ('
+		// Do not export a second, generic membership for a role that has an
+		// explicit assignment. Historical match references to an excluded ID
+		// are still rejected by the existing reference validators.
+		$this->query->where('(sp.persontype = :memberRole OR (sp.persontype = 0'
+			. ' AND NOT EXISTS (SELECT 1 FROM #__sportsmanagement_season_team_person_id AS explicitMember'
+			. ' WHERE explicitMember.person_id = sp.person_id AND explicitMember.team_id = sp.team_id'
+			. ' AND explicitMember.season_id = sp.season_id AND explicitMember.persontype = ' . $role . ') AND ('
 			. '(EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS pa WHERE pa.person_id = sp.person_id AND pa.project_id = pt.project_id AND pa.persontype = ' . $role . ')'
 			. ' AND NOT EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS otherRole WHERE otherRole.person_id = sp.person_id AND otherRole.project_id = pt.project_id AND otherRole.persontype > 0 AND otherRole.persontype <> ' . $role . '))'
 			. ' OR (NOT EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS assigned WHERE assigned.person_id = sp.person_id AND assigned.project_id = pt.project_id AND assigned.persontype > 0)'
