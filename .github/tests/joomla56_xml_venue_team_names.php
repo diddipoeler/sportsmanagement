@@ -54,6 +54,7 @@ namespace {
 
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportPicturePath.php';
     foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService', 'XmlPersonImportService', 'XmlProjectPersonImportService', 'XmlPlaygroundImportService', 'XmlPositionImportService', 'XmlEventImportService', 'XmlStatisticImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
@@ -106,7 +107,7 @@ namespace {
         /** Expose the schema fields relevant to these isolated import tests. */
         public function getTableColumns(string $table): array
         {
-            return array_fill_keys(['id', 'name', 'short_name', 'middle_name', 'alias', 'country', 'info', 'club_id', 'sports_type_id', 'agegroup_id', 'standard_playground', 'admin', 'picture', 'lastname', 'firstname', 'nickname', 'birthday', 'knvbnr', 'published', 'position_id', 'parent_id', 'persontype', 'class', 'short'], 'varchar');
+            return array_fill_keys(['id', 'name', 'short_name', 'middle_name', 'alias', 'country', 'info', 'club_id', 'sports_type_id', 'agegroup_id', 'standard_playground', 'admin', 'picture', 'logo_big', 'logo_middle', 'logo_small', 'icon', 'lastname', 'firstname', 'nickname', 'birthday', 'knvbnr', 'published', 'position_id', 'parent_id', 'persontype', 'class', 'short'], 'varchar');
         }
         /** Capture a copy of the exact destination record without executing SQL. */
         public function insertObject(string $table, object $row): bool
@@ -329,15 +330,16 @@ namespace {
     }
 
     $venueGraph = [
-        'playground' => [(object) ['id' => '004', 'name' => 'Stadion', 'club_id' => '007']],
-        'club' => [(object) ['id' => '007', 'name' => 'Verein', 'standard_playground' => '004']],
-        'team' => [(object) ['id' => '009', 'name' => 'Mannschaft', 'club_id' => '007', 'standard_playground' => '004', 'info' => '']],
+        'playground' => [(object) ['id' => '004', 'name' => 'Stadion', 'club_id' => '007', 'picture' => 'images/com_joomleague/venue.png']],
+        'club' => [(object) ['id' => '007', 'name' => 'Verein', 'standard_playground' => '004', 'logo_big' => 'images/com_joomleague/club.png', 'logo_small' => 'images/custom.png']],
+        'team' => [(object) ['id' => '009', 'name' => 'Mannschaft', 'club_id' => '007', 'standard_playground' => '004', 'info' => '', 'picture' => 'images/com_joomleague/team.png']],
     ];
     $selection = ['playgroundID_0' => 4, 'clubID_0' => 7, 'teamID_0' => 9, 'sportstype' => '003', 'agegroup_id' => '005', 'admin' => '0062'];
     $db = new VenueDatabase();
     $db->objects = [null, null, (object) ['id' => 1, 'club_id' => 0], null];
     $result = (new XmlProjectVenueTeamImportService($db))->prepare($selection, $venueGraph, '12');
     verifyVenueName(count($db->writes) === 3 && $result['dbPlaygroundID_0'] === 1 && $result['dbClubID_0'] === 2 && $result['dbTeamID_0'] === 3, 'Project venue graph identifiers were not propagated');
+    verifyVenueName($db->writes[0][1]->picture === 'images/com_sportsmanagement/venue.png' && $db->writes[1][1]->logo_big === 'images/com_sportsmanagement/club.png' && $db->writes[1][1]->logo_small === 'images/custom.png' && $db->writes[2][1]->picture === 'images/com_sportsmanagement/team.png', 'New master picture paths were not normalized');
     verifyVenueName($db->writes[1][1]->standard_playground === 1 && $db->writes[1][1]->admin === 62, 'Club venue or administrator mapping failed');
     verifyVenueName(count($db->updates) === 1 && $db->updates[0][1]->id === 1 && $db->updates[0][1]->club_id === 2, 'Playground club relationship was not restored');
     verifyVenueName($db->writes[2][1]->club_id === 2 && $db->writes[2][1]->standard_playground === 1 && $db->writes[2][1]->sports_type_id === 3 && $db->writes[2][1]->agegroup_id === 5, 'Team reference mapping failed');
