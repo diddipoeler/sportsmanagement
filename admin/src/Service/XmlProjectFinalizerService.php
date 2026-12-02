@@ -324,7 +324,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Prefer an explicit seasonal person role over generic role zero, breaking ties by the lowest assignment ID. Insert a filtered record with picture and position when none exists. Cache the verified ID per person, season and role for this finalization.
+     * Resolve an explicit seasonal person role only, breaking ties by the lowest assignment ID. Do not reuse ambiguous historical role-zero rows. Insert a filtered record with picture and position when none exists. Cache the verified ID per person, season and role for this finalization.
      * @param int $personId Person identifier.
      * @param int $seasonId Season identifier.
      * @param int $personType Person role identifier.
@@ -350,8 +350,8 @@ final class XmlProjectFinalizerService
             ->from($this->database->quoteName('#__sportsmanagement_season_person_id'))
             ->where($this->database->quoteName('person_id') . ' = :personId')
             ->where($this->database->quoteName('season_id') . ' = :seasonId')
-            ->where($this->database->quoteName('persontype') . ' IN (0, ' . $personType . ')')
-            ->order($this->database->quoteName('persontype') . ' DESC')
+            ->where($this->database->quoteName('persontype') . ' = :personType')
+            ->bind(':personType', $personType, ParameterType::INTEGER)
             ->order($this->database->quoteName('id') . ' ASC')
             ->bind(':personId', $personId, ParameterType::INTEGER)
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
@@ -387,7 +387,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Reuse or create a seasonal team-person assignment for the specified person, season, team and role. Prefer the explicit role over generic role zero and break ties by the lowest assignment ID. Preserve imported position, picture and player jersey number when supported by the schema.
+     * Reuse or create a seasonal team-person assignment for the specified person, season, team and role. Reuse only the explicit role and break ties by the lowest assignment ID. Leave historical role-zero assignments untouched. Preserve imported position, picture and player jersey number when supported by the schema.
      * @param object $member Imported staging record.
      * @param int $personId Person identifier.
      * @param int $seasonId Season identifier.
@@ -413,8 +413,8 @@ final class XmlProjectFinalizerService
             ->where($this->database->quoteName('person_id') . ' = :personId')
             ->where($this->database->quoteName('season_id') . ' = :seasonId')
             ->where($this->database->quoteName('team_id') . ' = :teamId')
-            ->where($this->database->quoteName('persontype') . ' IN (0, ' . $personType . ')')
-            ->order($this->database->quoteName('persontype') . ' DESC')
+            ->where($this->database->quoteName('persontype') . ' = :personType')
+            ->bind(':personType', $personType, ParameterType::INTEGER)
             ->order($this->database->quoteName('id') . ' ASC')
             ->bind(':personId', $personId, ParameterType::INTEGER)
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER)
@@ -457,7 +457,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Create the person's project-position assignment when a positive project-position identifier is supplied and no matching generic or role-specific assignment exists. Cache successful checks and writes by person, project, position and role.
+     * Create the person's project-position assignment when a positive project-position identifier is supplied and no matching role-specific assignment exists. Cache successful checks and writes by person, project, position and role.
      * @param int $personId Person identifier.
      * @param int $projectId Project identifier.
      * @param int $projectPositionId Project-position identifier.
@@ -486,7 +486,8 @@ final class XmlProjectFinalizerService
             ->where($this->database->quoteName('person_id') . ' = :personId')
             ->where($this->database->quoteName('project_id') . ' = :projectId')
             ->where($this->database->quoteName('project_position_id') . ' = :projectPositionId')
-            ->where($this->database->quoteName('persontype') . ' IN (0, ' . $personType . ')')
+            ->where($this->database->quoteName('persontype') . ' = :personType')
+            ->bind(':personType', $personType, ParameterType::INTEGER)
             ->bind(':personId', $personId, ParameterType::INTEGER)
             ->bind(':projectId', $projectId, ParameterType::INTEGER)
             ->bind(':projectPositionId', $projectPositionId, ParameterType::INTEGER);
