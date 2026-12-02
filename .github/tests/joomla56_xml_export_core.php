@@ -45,7 +45,8 @@ namespace {
         /** Accept the source table without executing SQL. */
         public function from(string $table): self { $this->table = $table; return $this; }
         /** Accept the join used to scope match exports. */
-        public function join(string $type, string $condition): self { return $this; }
+        public array $joins = [];
+        public function join(string $type, string $condition): self { $this->joins[] = [$type, $condition]; return $this; }
         /** Accept the parameterized condition. */
         public function where(string $condition): self { $this->conditions[] = $condition; return $this; }
         /** Capture a typed scalar parameter for verification. */
@@ -199,6 +200,24 @@ namespace {
     $referees = exportCall($model, '_getProjectRefereeData');
     verifyExport($referees[0]['id'] === 81 && $referees[0]['person_id'] === 42 && !isset($referees[0]['export_person_id']), 'Referee export did not restore master person ID');
     verifyExport($model->query->bindings === [':refereeSeason' => [5, 'integer'], ':project_id' => [7, 'integer']], 'Referee season or project scope was not bound');
+    verifyExport(str_contains($model->query->joins[0][1], 'sp.id = pr.person_id AND sp.season_id = :refereeSeason AND sp.persontype IN (0, 3)'), 'Referee query accepted unrelated seasonal roles');
+    verifyExport(str_contains($model->query->joins[1][1], 'refereeProjectPosition.project_id = pr.project_id') && str_contains($model->query->joins[2][1], 'refereePosition.id = refereeProjectPosition.position_id'), 'Referee position role was not resolved within the project');
+
+    foreach ([3, '003', 0, 1, 2, null, true, '3bad'] as $positionRole) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        exportSeed($model, '_project', [['season_id' => 5]]);
+        exportSeed($model, '_projectposition', [['id' => 17]]);
+        $model->jsmdb->rows = [['id' => 81, 'person_id' => 90, 'export_person_id' => 42, 'project_position_id' => 17, 'export_referee_position_role' => $positionRole]];
+        $valid = $positionRole === 3 || $positionRole === '003';
+        try {
+            $result = exportCall($model, '_getProjectRefereeData');
+            verifyExport($valid && $result[0]['person_id'] === 42 && !array_key_exists('export_referee_position_role', $result[0]), 'Invalid referee position role accepted or metadata leaked');
+        } catch (\RuntimeException $error) {
+            verifyExport(!$valid && $error->getCode() === 500 && str_contains($error->getMessage(), 'referee project position role'), 'Unexpected referee role validation failure');
+        }
+    }
+
 
     foreach ([null, '42bad', true, 0] as $invalid) {
         $model = new ExportCoreFixture();
@@ -650,7 +669,7 @@ namespace {
 
     // Positions are optional, but every populated reference must be exported.
     foreach ([
-        ['_getProjectRefereeData', 'ProjectReferee', ['id' => 15, 'export_person_id' => 42]],
+        ['_getProjectRefereeData', 'ProjectReferee', ['id' => 15, 'export_person_id' => 42, 'export_referee_position_role' => 3]],
         ['_getMatchPlayerData', 'MatchPlayer', ['id' => 21, 'match_id' => 81, 'teamplayer_id' => 12]],
         ['_getMatchStaffData', 'MatchStaff', ['id' => 22, 'match_id' => 81, 'team_staff_id' => 14]],
         ['_getMatchRefereeData', 'MatchReferee', ['id' => 23, 'match_id' => 81, 'project_referee_id' => 15]],
