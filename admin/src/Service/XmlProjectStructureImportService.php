@@ -278,6 +278,12 @@ final class XmlProjectStructureImportService
             $row->project_position_id = $projectPositionId;
             $row->published = 1;
 
+            foreach (['picture'] as $pictureField) {
+                if (is_string($row->{$pictureField} ?? null)) {
+                    $row->{$pictureField} = str_replace('com_joomleague', 'com_sportsmanagement', $row->{$pictureField});
+                }
+            }
+
             if (!$this->database->insertObject('#__sportsmanagement_project_referee', $row)) {
                 throw new RuntimeException('Unable to store imported project referee.', 500);
             }
@@ -360,6 +366,12 @@ final class XmlProjectStructureImportService
             $row->division_id = XmlImportIdentifier::positiveId($divisionMap[XmlImportIdentifier::positiveId($source->division_id ?? null)] ?? null);
             $row->standard_playground = XmlImportIdentifier::positiveId($playgroundMap[XmlImportIdentifier::positiveId($source->standard_playground ?? null)] ?? null);
 
+            foreach (['picture', 'trikot_home', 'trikot_away'] as $pictureField) {
+                if (is_string($row->{$pictureField} ?? null)) {
+                    $row->{$pictureField} = str_replace('com_joomleague', 'com_sportsmanagement', $row->{$pictureField});
+                }
+            }
+
             if (!$this->database->insertObject('#__sportsmanagement_project_team', $row)) {
                 throw new RuntimeException('Unable to store imported project team.', 500);
             }
@@ -410,7 +422,7 @@ final class XmlProjectStructureImportService
         $row = (object) [
             'team_id' => $teamId,
             'season_id' => $seasonId,
-            'picture' => $picture,
+            'picture' => str_replace('com_joomleague', 'com_sportsmanagement', $picture),
         ];
 
         if (!$this->database->insertObject('#__sportsmanagement_season_team_id', $row)) {
