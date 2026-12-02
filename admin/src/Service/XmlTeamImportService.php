@@ -75,6 +75,8 @@ final class XmlTeamImportService
         $playgroundIdMap = $this->buildPlaygroundIdMap($post, $parsedData);
         $clubMessage = '';
         $teamMessage = '';
+        $teamColumns = null;
+        $clubColumns = null;
 
         foreach (array_values((array) ($parsedData['team'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -107,7 +109,8 @@ final class XmlTeamImportService
                     $source,
                     $post,
                     $parsedData,
-                    $playgroundIdMap
+                    $playgroundIdMap,
+                    $clubColumns
                 );
                 $clubMessage .= $resolvedClubMessage;
             }
@@ -149,7 +152,8 @@ final class XmlTeamImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_team');
+            $teamColumns ??= $this->database->getTableColumns('#__sportsmanagement_team');
+            $row = $this->filterSourceFields($source, $teamColumns);
             $row->name = $name;
             $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
             $row->middle_name = $middleName;
@@ -164,7 +168,7 @@ final class XmlTeamImportService
                 ? XmlImportIdentifier::positiveId($playgroundIdMap[$oldPlaygroundId] ?? null)
                 : 0;
 
-            $row = $this->filterTableFields($row, '#__sportsmanagement_team');
+            $row = $this->filterTableFields($row, $teamColumns);
 
             XmlImportPicturePath::normaliseFields($row, ['picture']);
 
@@ -200,6 +204,7 @@ final class XmlTeamImportService
      * @param array<string,mixed> $post Administrator club selections and overrides.
      * @param array<string,mixed> $parsedData Source XML club records.
      * @param array<int,int> $playgroundIdMap Mapping of external venue IDs to local records.
+     * @param array<string,mixed>|null $clubColumns Lazy club schema shared only within this import.
      * @return array{0:int,1:string} Resolved local club ID and an escaped status message.
      */
     private function resolveImportedClub(
@@ -207,7 +212,8 @@ final class XmlTeamImportService
         object $team,
         array $post,
         array $parsedData,
-        array $playgroundIdMap
+        array $playgroundIdMap,
+        ?array &$clubColumns
     ): array {
         $oldClubId = XmlImportIdentifier::positiveId($post['clubID_' . $key] ?? ($team->club_id ?? null));
 
@@ -242,8 +248,9 @@ final class XmlTeamImportService
             return [$clubId, $this->existingClubMessage((string) $existing->name)];
         }
 
+        $clubColumns ??= $this->database->getTableColumns('#__sportsmanagement_club');
         $row = $sourceClub !== null
-            ? $this->filterSourceFields($sourceClub, '#__sportsmanagement_club')
+            ? $this->filterSourceFields($sourceClub, $clubColumns)
             : new \stdClass();
         $row->name = $name;
         $row->country = $country;
@@ -271,7 +278,7 @@ final class XmlTeamImportService
             }
         }
 
-        $row = $this->filterTableFields($row, '#__sportsmanagement_club');
+        $row = $this->filterTableFields($row, $clubColumns);
 
         XmlImportPicturePath::normaliseFields($row, ['logo_big', 'logo_middle', 'logo_small']);
 
@@ -523,21 +530,21 @@ final class XmlTeamImportService
 
     /**
      * Copy only supported imported team or club fields excluding external primary IDs.
-     * Consults the destination table schema before accepting XML properties and converts scalar source values to strings.
+     * Reuses the current import's table-specific column metadata, discards nested
+     * values and converts scalar source values to strings while preserving null.
      *
      * @param object $source XML team or club data object.
-     * @param string $table Trusted local destination table.
+     * @param array<string,mixed> $columns Installed table columns for the current import.
      * @return object Allowed imported values excluding external row identifiers.
      */
-    private function filterSourceFields(object $source, string $table): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
             $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns)) {
+            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 
@@ -549,15 +556,15 @@ final class XmlTeamImportService
 
     /**
      * Strip unsupported database columns from a prepared team or club record.
-     * Uses Joomla's table metadata to avoid persisting transient XML or geocoding properties that are not installed.
+     * Reuses the initial table-specific metadata to avoid persisting transient XML
+     * or geocoding properties that are not installed.
      *
      * @param object $source Prepared team or club row.
-     * @param string $table Trusted local destination table.
+     * @param array<string,mixed> $columns Installed table columns for the current import.
      * @return object Schema-compatible row for the importer.
      */
-    private function filterTableFields(object $source, string $table): object
+    private function filterTableFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {

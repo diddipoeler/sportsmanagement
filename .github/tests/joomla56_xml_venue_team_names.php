@@ -459,6 +459,58 @@ namespace {
         }
     }
 
+    // Standalone master imports reuse metadata for new rows, not across calls.
+    $standaloneMulti = [
+        'club' => [
+            (object) ['id' => 7, 'name' => 'Verein A', 'country' => 'DEU', 'logo_big' => 'images/com_joomleague/a.png', 'short' => ['nested']],
+            (object) ['id' => 17, 'name' => 'Verein B', 'country' => 'DEU', 'logo_big' => 'images/custom.png', 'short' => null],
+        ],
+        'team' => [
+            (object) ['id' => 9, 'name' => 'Team A', 'club_id' => 7, 'picture' => 'images/com_joomleague/a.png', 'short' => ['nested']],
+            (object) ['id' => 19, 'name' => 'Team B', 'club_id' => 17, 'picture' => 'images/custom.png', 'short' => null],
+        ],
+        'playground' => [
+            (object) ['id' => 4, 'name' => 'Stadion A', 'club_id' => 7, 'picture' => 'images/com_joomleague/a.png', 'short' => ['nested']],
+            (object) ['id' => 14, 'name' => 'Stadion B', 'club_id' => 17, 'picture' => 'images/custom.png', 'short' => null],
+        ],
+    ];
+    $combinedMaster = $standaloneMulti;
+    unset($combinedMaster['playground']);
+    foreach ([
+        [XmlClubImportService::class, ['club' => $standaloneMulti['club']], [], ['#__sportsmanagement_club'], 2],
+        [XmlPlaygroundImportService::class, ['playground' => $standaloneMulti['playground']], ['playgroundID_0' => 4, 'playgroundID_1' => 14], ['#__sportsmanagement_playground'], 2],
+        [XmlTeamImportService::class, $combinedMaster, ['teamID_0' => 9, 'teamID_1' => 19, 'sportstype' => 3, 'agegroup_id' => 5], ['#__sportsmanagement_club', '#__sportsmanagement_team'], 4],
+    ] as [$class, $records, $form, $tables, $count]) {
+        $db = new VenueDatabase();
+        $service = new $class($db);
+        foreach ([true, false] as $hasMediaColumns) {
+            $db->writes = [];
+            $db->lookups = [];
+            $db->schemaReads = [];
+            $db->excludedColumns = $hasMediaColumns ? [] : ['picture', 'logo_big'];
+            $service->import($form, $records);
+            verifyVenueName(count($db->writes) === $count && $db->schemaReads === $tables, 'Standalone master schema was not reused or refreshed');
+            foreach ($db->writes as $index => [$table, $row]) {
+                $mediaField = $table === '#__sportsmanagement_club' ? 'logo_big' : 'picture';
+                verifyVenueName(property_exists($row, $mediaField) === $hasMediaColumns
+                    && !property_exists($row, 'id'), 'Standalone master schema filter changed');
+                $first = $count === 4 ? $index < 2 : $index === 0;
+                verifyVenueName($first ? !property_exists($row, 'short') : (property_exists($row, 'short') && $row->short === null), 'Nested or null master field filtering changed');
+                if ($hasMediaColumns && $first) {
+                    verifyVenueName($row->{$mediaField} === 'images/com_sportsmanagement/a.png', 'Standalone master media conversion changed');
+                }
+            }
+            if ($class === XmlTeamImportService::class) {
+                verifyVenueName($db->writes[1][1]->club_id === 1 && $db->writes[3][1]->club_id === 3
+                    && $db->writes[3][1]->sports_type_id === 3 && $db->writes[3][1]->agegroup_id === 5, 'Standalone club/team conversion changed');
+            }
+        }
+        $db->writes = [];
+        $db->schemaReads = [];
+        $service->import([], []);
+        verifyVenueName($db->writes === [] && $db->schemaReads === [], 'Empty master import reached schema lookup');
+    }
+
     $standaloneCases = [
         [XmlClubImportService::class, $club, [], ['dbClubID_0', 'admin']],
         [XmlTeamImportService::class, $team, ['teamID_0' => 1], ['dbTeamID_0', 'dbClubID_0', 'admin', 'sportstype', 'agegroup_id']],

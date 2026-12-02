@@ -53,6 +53,8 @@ final class XmlClubImportService
             return ['Importing club data:' => $message];
         }
 
+        $columns = null;
+
         foreach (array_values((array) ($parsedData['club'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
                 continue;
@@ -112,7 +114,8 @@ final class XmlClubImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_club');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_club');
+            $row = $this->filterSourceFields($source, $columns);
             $row->name = $name;
             $row->country = $country;
             $row->alias = OutputFilter::stringURLSafe($name);
@@ -138,7 +141,7 @@ final class XmlClubImportService
                 }
             }
 
-            $row = $this->filterTableFields($row, '#__sportsmanagement_club');
+            $row = $this->filterTableFields($row, $columns);
 
             XmlImportPicturePath::normaliseFields($row, ['logo_big', 'logo_middle', 'logo_small']);
 
@@ -210,21 +213,21 @@ final class XmlClubImportService
 
     /**
      * Retain source XML values that map to writable club table columns.
-     * Uses Joomla's table schema to strip unknown XML fields and the original record ID, preventing imported IDs from replacing local primary keys.
+     * Reuses the current import's installed column metadata to strip unknown or nested
+     * XML fields and source primary keys, converting scalars to strings and preserving null.
      *
      * @param object $source Parsed external club row.
-     * @param string $table Trusted destination club table name.
+     * @param array<string,mixed> $columns Installed table columns for the current import.
      * @return object Column-compatible values excluding source IDs.
      */
-    private function filterSourceFields(object $source, string $table): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
             $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns)) {
+            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 
@@ -236,15 +239,15 @@ final class XmlClubImportService
 
     /**
      * Restrict the final club object to actual destination table columns.
-     * Removes transient or geocoder-produced properties that are not part of the installed club table schema.
+     * Reuses the initial column metadata to remove transient or geocoder-produced
+     * properties that are not part of the installed club table schema.
      *
      * @param object $source Prepared local club record.
-     * @param string $table Trusted destination database table.
+     * @param array<string,mixed> $columns Installed table columns for the current import.
      * @return object Club object containing supported table columns only.
      */
-    private function filterTableFields(object $source, string $table): object
+    private function filterTableFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {

@@ -46,6 +46,8 @@ final class XmlPlaygroundImportService
         $message = '';
         $placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_stadium', '');
 
+        $columns = null;
+
         foreach (array_values((array) ($parsedData['playground'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
                 continue;
@@ -89,7 +91,8 @@ final class XmlPlaygroundImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_playground');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_playground');
+            $row = $this->filterSourceFields($source, $columns);
             $row->name = $name;
             $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
             $row->alias = mb_strcut(OutputFilter::stringURLSafe($name), 0, 74, 'UTF-8');
@@ -117,7 +120,7 @@ final class XmlPlaygroundImportService
                 }
             }
 
-            $row = $this->filterTableFields($row, '#__sportsmanagement_playground');
+            $row = $this->filterTableFields($row, $columns);
 
             XmlImportPicturePath::normaliseFields($row, ['picture']);
 
@@ -179,20 +182,20 @@ final class XmlPlaygroundImportService
     }
 
     /**
-     * Copy source properties supported by the target table, excluding the foreign primary key and converting scalar values to strings.
+     * Copy supported XML venue properties using the current import's column metadata.
+     * Exclude foreign primary keys and nested values, convert scalars to strings and preserve null.
      * @param object $source Imported XML record.
-     * @param string $table Target table name.
+     * @param array<string,mixed> $columns Installed table columns for the current import.
      * @return object Filtered source record.
      */
-    private function filterSourceFields(object $source, string $table): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
             $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns)) {
+            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 
@@ -203,14 +206,14 @@ final class XmlPlaygroundImportService
     }
 
     /**
-     * Retain only fields available in the installed target table while preserving values prepared during import and geocoding.
+     * Reuse the initial installed table metadata to retain only supported fields,
+     * preserving values prepared during import and geocoding.
      * @param object $source Prepared venue record.
-     * @param string $table Target table name.
+     * @param array<string,mixed> $columns Installed table columns for the current import.
      * @return object Schema-compatible insert record.
      */
-    private function filterTableFields(object $source, string $table): object
+    private function filterTableFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
