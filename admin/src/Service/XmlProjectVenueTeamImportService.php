@@ -94,6 +94,7 @@ final class XmlProjectVenueTeamImportService
     private function preparePlaygrounds(array $post, array $parsedData): array
     {
         $placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_stadium', '');
+        $columns = null;
 
         foreach (array_values((array) ($parsedData['playground'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -124,7 +125,8 @@ final class XmlProjectVenueTeamImportService
             if ($existing !== null) {
                 $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
             } else {
-                $row = $this->filterSourceFields($source, '#__sportsmanagement_playground');
+                $columns ??= $this->database->getTableColumns('#__sportsmanagement_playground');
+                $row = $this->filterSourceFields($source, $columns);
                 $row->name = $name;
                 $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
                 $row->alias = mb_strcut(OutputFilter::stringURLSafe($name), 0, 74, 'UTF-8');
@@ -151,7 +153,7 @@ final class XmlProjectVenueTeamImportService
                     }
                 }
 
-                $row = $this->filterTableFields($row, '#__sportsmanagement_playground');
+                $row = $this->filterTableFields($row, $columns);
 
                 XmlImportPicturePath::normaliseFields($row, ['picture']);
 
@@ -183,6 +185,7 @@ final class XmlProjectVenueTeamImportService
     {
         $playgroundIdMap = $this->buildPlaygroundIdMap($post, $parsedData);
         $this->clubIdMap = [];
+        $columns = null;
 
         foreach (array_values((array) ($parsedData['team'] ?? [])) as $key => $team) {
             if (!is_object($team)) {
@@ -227,8 +230,9 @@ final class XmlProjectVenueTeamImportService
                 if ($existing !== null) {
                     $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
                 } else {
+                    $columns ??= $this->database->getTableColumns('#__sportsmanagement_club');
                     $row = $sourceClub !== null
-                        ? $this->filterSourceFields($sourceClub, '#__sportsmanagement_club')
+                        ? $this->filterSourceFields($sourceClub, $columns)
                         : new \stdClass();
                     $row->name = $name;
                     $row->country = $country;
@@ -256,7 +260,7 @@ final class XmlProjectVenueTeamImportService
                         }
                     }
 
-                    $row = $this->filterTableFields($row, '#__sportsmanagement_club');
+                    $row = $this->filterTableFields($row, $columns);
 
                     XmlImportPicturePath::normaliseFields($row, ['logo_big', 'logo_middle', 'logo_small']);
 
@@ -342,6 +346,7 @@ final class XmlProjectVenueTeamImportService
     {
         $playgroundIdMap = $this->buildPlaygroundIdMap($post, $parsedData);
         $clubIdMap = $this->buildClubIdMap($post, $parsedData);
+        $columns = null;
 
         foreach (array_values((array) ($parsedData['team'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -383,7 +388,8 @@ final class XmlProjectVenueTeamImportService
                     $databaseClubId = XmlImportIdentifier::positiveId($clubIdMap[$oldClubId] ?? null);
                 }
 
-                $row = $this->filterSourceFields($source, '#__sportsmanagement_team');
+                $columns ??= $this->database->getTableColumns('#__sportsmanagement_team');
+                $row = $this->filterSourceFields($source, $columns);
                 $row->name = $name;
                 $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
                 $row->middle_name = $middleName;
@@ -398,7 +404,7 @@ final class XmlProjectVenueTeamImportService
                     ? XmlImportIdentifier::positiveId($playgroundIdMap[$oldPlaygroundId] ?? null)
                     : 0;
 
-                $row = $this->filterTableFields($row, '#__sportsmanagement_team');
+                $row = $this->filterTableFields($row, $columns);
 
                 XmlImportPicturePath::normaliseFields($row, ['picture']);
 
@@ -623,14 +629,16 @@ final class XmlProjectVenueTeamImportService
     }
 
     /**
-     * Copy XML source properties that exist in the target schema, excluding the foreign primary key. Convert scalar source values to strings, preserve null and discard nested values before preparing the insert record.
+     * Copy XML source properties that exist in the installed target schema,
+     * excluding the source primary key. Convert scalar values to strings,
+     * preserve null and discard nested values. Reuse the column metadata loaded
+     * lazily for the current preparation stage instead of querying per record.
      * @param object $source XML record.
-     * @param string $table Target table name.
+     * @param array<string,mixed> $columns Installed target table columns.
      * @return object Filtered insert record.
      */
-    private function filterSourceFields(object $source, string $table): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
@@ -647,14 +655,15 @@ final class XmlProjectVenueTeamImportService
     }
 
     /**
-     * Retain only properties supported by the target database schema, preserving their original values.
+     * Retain only properties supported by the same installed schema used for
+     * the initial source filtering. Preserve generated values and mapped IDs
+     * without performing a second schema lookup after record preparation.
      * @param object $source Proposed record.
-     * @param string $table Target table name.
+     * @param array<string,mixed> $columns Installed target table columns.
      * @return object Schema-compatible record.
      */
-    private function filterTableFields(object $source, string $table): object
+    private function filterTableFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {

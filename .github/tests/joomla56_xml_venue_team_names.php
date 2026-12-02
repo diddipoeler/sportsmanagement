@@ -87,6 +87,8 @@ namespace {
         public array $results = [];
         public array $objects = [];
         public array $updates = [];
+        public array $schemaReads = [];
+        public array $excludedColumns = [];
         /** Construct an isolated query fixture. */
         public function createQuery(): VenueQuery { return new VenueQuery(); }
         /** Return identifiers without SQL execution. */
@@ -104,10 +106,11 @@ namespace {
             $this->updates[] = [$table, clone $row, $key];
             return true;
         }
-        /** Expose the schema fields relevant to these isolated import tests. */
+        /** Record schema reads and expose the currently installed fixture columns. */
         public function getTableColumns(string $table): array
         {
-            return array_fill_keys(['id', 'name', 'short_name', 'middle_name', 'alias', 'country', 'info', 'club_id', 'sports_type_id', 'agegroup_id', 'standard_playground', 'admin', 'picture', 'logo_big', 'logo_middle', 'logo_small', 'icon', 'lastname', 'firstname', 'nickname', 'birthday', 'knvbnr', 'published', 'position_id', 'parent_id', 'persontype', 'class', 'short'], 'varchar');
+            $this->schemaReads[] = $table;
+            return array_diff_key(array_fill_keys(['id', 'name', 'short_name', 'middle_name', 'alias', 'country', 'info', 'club_id', 'sports_type_id', 'agegroup_id', 'standard_playground', 'admin', 'picture', 'logo_big', 'logo_middle', 'logo_small', 'icon', 'lastname', 'firstname', 'nickname', 'birthday', 'knvbnr', 'published', 'position_id', 'parent_id', 'persontype', 'class', 'short'], 'varchar'), array_fill_keys($this->excludedColumns, true));
         }
         /** Capture a copy of the exact destination record without executing SQL. */
         public function insertObject(string $table, object $row): bool
@@ -348,6 +351,42 @@ namespace {
     verifyVenueName($db->writes[1][1]->standard_playground === 1 && $db->writes[1][1]->admin === 62, 'Club venue or administrator mapping failed');
     verifyVenueName(count($db->updates) === 1 && $db->updates[0][1]->id === 1 && $db->updates[0][1]->club_id === 2, 'Playground club relationship was not restored');
     verifyVenueName($db->writes[2][1]->club_id === 2 && $db->writes[2][1]->standard_playground === 1 && $db->writes[2][1]->sports_type_id === 3 && $db->writes[2][1]->agegroup_id === 5, 'Team reference mapping failed');
+
+    // Multiple new master records share one installed schema per stage.
+    $multiGraph = $venueGraph;
+    $multiGraph['playground'][] = (object) ['id' => 14, 'name' => 'Stadion 2', 'club_id' => 17, 'picture' => 'images/com_joomleague/venue2.png'];
+    $multiGraph['club'][] = (object) ['id' => 17, 'name' => 'Verein 2', 'standard_playground' => 14, 'logo_big' => 'images/com_joomleague/club2.png'];
+    $multiGraph['team'][] = (object) ['id' => 19, 'name' => 'Mannschaft 2', 'club_id' => 17, 'standard_playground' => 14, 'picture' => 'images/com_joomleague/team2.png', 'unknown_field' => 'ignore'];
+    $multiSelection = $selection + ['playgroundID_1' => 14, 'clubID_1' => 17, 'teamID_1' => 19];
+    $db = new VenueDatabase();
+    $service = new XmlProjectVenueTeamImportService($db);
+    foreach ([true, false] as $hasMediaColumns) {
+        $db->writes = [];
+        $db->updates = [];
+        $db->lookups = [];
+        $db->schemaReads = [];
+        $db->excludedColumns = $hasMediaColumns ? [] : ['picture', 'logo_big'];
+        $db->objects = [null, null, null, null, (object) ['id' => 1, 'club_id' => 0], (object) ['id' => 2, 'club_id' => 0], null, null];
+        $prepared = $service->prepare($multiSelection, $multiGraph, '12');
+        verifyVenueName(count($db->writes) === 6 && $db->schemaReads === [
+            '#__sportsmanagement_playground', '#__sportsmanagement_club', '#__sportsmanagement_team',
+        ], 'Master schema was not reused or refreshed');
+        verifyVenueName($prepared['dbPlaygroundID_1'] === 2 && $prepared['dbClubID_1'] === 4 && $prepared['dbTeamID_1'] === 6, 'Cached schema changed prepared master IDs');
+        verifyVenueName(count($db->updates) === 2 && $db->updates[1][1]->club_id === 4
+            && $db->writes[5][1]->club_id === 4 && $db->writes[5][1]->standard_playground === 2, 'Cached schema changed master relationships');
+        foreach ([0, 1, 4, 5] as $index) {
+            verifyVenueName(property_exists($db->writes[$index][1], 'picture') === $hasMediaColumns, 'Venue or team schema refresh failed');
+        }
+        foreach ([2, 3] as $index) {
+            verifyVenueName(property_exists($db->writes[$index][1], 'logo_big') === $hasMediaColumns, 'Club schema refresh failed');
+        }
+        verifyVenueName(!property_exists($db->writes[5][1], 'unknown_field'), 'Unsupported source column reached SQL');
+    }
+    $db->schemaReads = [];
+    $db->writes = [];
+    $db->objects = [(object) ['id' => 42, 'name' => 'Existing']];
+    $service->prepare(['dbPlaygroundID_0' => 42], $venueGraph, '9');
+    verifyVenueName($db->schemaReads === [] && $db->writes === [], 'Existing venue triggered unnecessary schema lookup');
 
     foreach (['dbPlaygroundID_0', 'dbClubID_0', 'dbTeamID_0', 'admin', 'sportstype', 'agegroup_id'] as $field) {
         foreach (['7bad', [], true, -7, str_repeat('9', 40)] as $invalid) {
