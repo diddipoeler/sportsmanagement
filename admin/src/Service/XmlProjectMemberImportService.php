@@ -54,12 +54,15 @@ final class XmlProjectMemberImportService
             '_convertTeamStaffID' => [],
         ];
         $messages = [];
+        $positionValidator = new XmlImportPositionRoleValidator($this->database);
 
         if (version_compare($step, '21', 'ge')) {
             $players = $this->importCollection(
                 (array) ($parsedData['teamplayer'] ?? []),
                 '#__sportsmanagement_team_player',
                 'team-player',
+                $positionValidator,
+                1,
                 $projectTeamMap,
                 $personMap,
                 $projectPositionMap
@@ -73,6 +76,8 @@ final class XmlProjectMemberImportService
                 (array) ($parsedData['teamstaff'] ?? []),
                 '#__sportsmanagement_team_staff',
                 'team-staff',
+                $positionValidator,
+                2,
                 $projectTeamMap,
                 $personMap,
                 $projectPositionMap
@@ -94,6 +99,8 @@ final class XmlProjectMemberImportService
      * @param array<int|string,mixed> $collection Parsed player/staff rows.
      * @param string $table Trusted destination database table.
      * @param string $label Trusted legacy player/staff status label.
+     * @param XmlImportPositionRoleValidator $positionValidator Cached destination role lookup.
+     * @param int $role Expected player or staff role.
      * @param array<int,int> $projectTeamMap Prepared project-team IDs.
      * @param array<int,int> $personMap Prepared person IDs.
      * @param array<int,int> $projectPositionMap Prepared position IDs.
@@ -104,6 +111,8 @@ final class XmlProjectMemberImportService
         array $collection,
         string $table,
         string $label,
+        XmlImportPositionRoleValidator $positionValidator,
+        int $role,
         array $projectTeamMap,
         array $personMap,
         array $projectPositionMap
@@ -130,7 +139,7 @@ final class XmlProjectMemberImportService
             $rawPosition = $source->project_position_id ?? null;
             $positionId = XmlImportIdentifier::positiveId($rawPosition);
             $mappedPositionId = XmlImportIdentifier::positiveId($projectPositionMap[$positionId] ?? null);
-            if (!XmlImportIdentifier::isAbsentId($rawPosition) && (!$positionId || !$mappedPositionId)) {
+            if (!$positionValidator->accepts($rawPosition, $mappedPositionId, $role)) {
                 $message .= $this->skippedMessage($label, $oldId);
                 continue;
             }
