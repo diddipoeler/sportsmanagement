@@ -188,7 +188,7 @@ namespace {
     (new XmlProjectMatchStatisticImportService($db))->import($statistics, 5, [7 => 101], $teams, [3 => 303], [8 => 208], '32');
     verifyRelation(count($db->writes) === 1 && $db->writes[0][1]->teamplayer_id === 401, 'Statistic did not use final seasonal member ID');
     verifyRelation($db->queries[1][':teamId'] === 301 && $db->queries[1][':personId'] === 303, 'Seasonal member query mapping failed');
-    verifyRelation($db->queryOrders[1] === ['persontype DESC', 'id ASC'], 'Statistic role priority differs from finalizer');
+    verifyRelation($db->queryOrders[1] === ['id ASC'] && $db->queries[1][':personType'] === 1, 'Statistic role restriction differs from finalizer');
 
     $db = new RelationDatabase();
     $db->results = ['301bad', '401'];
