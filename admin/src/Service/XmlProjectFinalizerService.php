@@ -57,6 +57,8 @@ final class XmlProjectFinalizerService
             $message .= $this->finalizeReferees($projectId, $seasonId);
             $projectTeams = $this->loadProjectTeams($projectId);
             $projectTeamIds = [];
+            $playerMap = [];
+            $staffMap = [];
 
             foreach ($projectTeams as $projectTeam) {
                 $projectTeamId = XmlImportIdentifier::positiveId($projectTeam->id ?? null);
@@ -81,7 +83,7 @@ final class XmlProjectFinalizerService
                     $seasonId,
                     $teamId,
                     1,
-                    $matchIds
+                    $playerMap
                 );
                 $message .= $this->finalizeMembers(
                     '#__sportsmanagement_team_staff',
@@ -90,8 +92,20 @@ final class XmlProjectFinalizerService
                     $seasonId,
                     $teamId,
                     2,
-                    $matchIds
+                    $staffMap
                 );
+            }
+
+            // Apply each reference map simultaneously, preventing staging IDs
+            // that overlap final seasonal IDs from being remapped a second time.
+            foreach ([
+                ['#__sportsmanagement_match_player', 'teamplayer_id', $playerMap],
+                ['#__sportsmanagement_match_player', 'in_for', $playerMap],
+                ['#__sportsmanagement_match_event', 'teamplayer_id', $playerMap],
+                ['#__sportsmanagement_match_event', 'teamplayer_id2', $playerMap],
+                ['#__sportsmanagement_match_staff', 'team_staff_id', $staffMap],
+            ] as [$table, $field, $map]) {
+                $this->remapMemberReferences($table, $field, $map, $matchIds);
             }
 
             $this->deleteProjectStagingRows('#__sportsmanagement_team_player', $projectTeamIds);
@@ -234,14 +248,14 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Convert staged players or staff for one project team to seasonal person and team assignments, ensure project-position membership and remap dependent match references within the selected project.
+     * Convert staged players or staff for one project team to seasonal person and team assignments, ensure project-position membership and collect dependent match reference mappings for simultaneous project-scoped updates.
      * @param string $stagingTable Player or staff staging table.
      * @param int $projectTeamId Project-team identifier.
      * @param int $projectId Project identifier.
      * @param int $seasonId Season identifier.
      * @param int $teamId Underlying team identifier.
      * @param int $personType Player or staff role identifier.
-     * @param array $matchIds Match identifiers restricting reference updates.
+     * @param array $referenceMap Accumulated staging-to-seasonal member IDs for simultaneous remapping.
      * @return string HTML report of prepared members.
      */
     private function finalizeMembers(
@@ -251,7 +265,7 @@ final class XmlProjectFinalizerService
         int $seasonId,
         int $teamId,
         int $personType,
-        array $matchIds
+        array &$referenceMap
     ): string {
         $query = $this->database->createQuery()
             ->select('s.*')
@@ -295,44 +309,10 @@ final class XmlProjectFinalizerService
             );
             $this->ensureProjectPosition($personId, $projectId, $projectPositionId, $personType);
 
-            if ($personType === 1) {
-                $this->updateMemberReferences(
-                    '#__sportsmanagement_match_player',
-                    'teamplayer_id',
-                    $stagingId,
-                    $seasonTeamPersonId,
-                    $matchIds
-                );
-                $this->updateMemberReferences(
-                    '#__sportsmanagement_match_event',
-                    'teamplayer_id',
-                    $stagingId,
-                    $seasonTeamPersonId,
-                    $matchIds
-                );
-                $this->updateMemberReferences(
-                    '#__sportsmanagement_match_event',
-                    'teamplayer_id2',
-                    $stagingId,
-                    $seasonTeamPersonId,
-                    $matchIds
-                );
-                $this->updateMemberReferences(
-                    '#__sportsmanagement_match_player',
-                    'in_for',
-                    $stagingId,
-                    $seasonTeamPersonId,
-                    $matchIds
-                );
-            } else {
-                $this->updateMemberReferences(
-                    '#__sportsmanagement_match_staff',
-                    'team_staff_id',
-                    $stagingId,
-                    $seasonTeamPersonId,
-                    $matchIds
-                );
+            if (isset($referenceMap[$stagingId]) && $referenceMap[$stagingId] !== $seasonTeamPersonId) {
+                throw new RuntimeException('Ambiguous staged member mapping during finalization.', 500);
             }
+            $referenceMap[$stagingId] = $seasonTeamPersonId;
 
             $message .= $this->createdMessage(
                 $personType === 1 ? 'player seasonal assignment' : 'staff seasonal assignment',
@@ -527,6 +507,55 @@ final class XmlProjectFinalizerService
             throw new RuntimeException('Unable to store imported person/project-position assignment.', 500);
         }
         $this->projectPositionCache[$key] = true;
+    }
+
+    /**
+     * Remap all staged member IDs in one SQL CASE expression per relation
+     * column. Each row is evaluated against its original ID, so overlapping
+     * staging and final IDs (including swaps) cannot cascade into other IDs.
+     * Only matches of the imported project are eligible for updates.
+     * @param string $table Trusted relation table.
+     * @param string $field Trusted reference column.
+     * @param array<int,int> $map Staging-to-final member identifiers.
+     * @param list<int> $matchIds Project match identifiers.
+     * @return void
+     * @throws RuntimeException If an identifier is invalid or a write fails.
+     */
+    private function remapMemberReferences(string $table, string $field, array $map, array $matchIds): void
+    {
+        if ($map === [] || $matchIds === []) {
+            return;
+        }
+
+        $column = $this->database->quoteName($field);
+        $cases = [];
+        $oldIds = [];
+        foreach ($map as $old => $new) {
+            $oldId = XmlImportIdentifier::positiveId($old);
+            $newId = XmlImportIdentifier::positiveId($new);
+            if (!$oldId || !$newId) {
+                throw new RuntimeException('Invalid staged member mapping during finalization.', 500);
+            }
+            if ($oldId === $newId) {
+                continue;
+            }
+            // Strictly validated positive integers are safe SQL literals.
+            $cases[] = 'WHEN ' . $oldId . ' THEN ' . $newId;
+            $oldIds[] = $oldId;
+        }
+        if ($cases === []) {
+            return;
+        }
+
+        $query = $this->database->createQuery()
+            ->update($this->database->quoteName($table))
+            ->set($column . ' = CASE ' . $column . ' ' . implode(' ', $cases) . ' ELSE ' . $column . ' END')
+            ->where($column . ' IN (' . implode(',', $oldIds) . ')')
+            ->where($this->database->quoteName('match_id') . ' IN (' . implode(',', array_map('intval', $matchIds)) . ')');
+        $this->database->setQuery($query);
+        if (!$this->database->execute()) {
+            throw new RuntimeException('Unable to remap imported match member references.', 500);
+        }
     }
 
     /**
