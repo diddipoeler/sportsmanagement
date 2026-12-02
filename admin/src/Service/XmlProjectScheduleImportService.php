@@ -62,7 +62,10 @@ final class XmlProjectScheduleImportService
     }
 
     /**
-     * Import training sessions for mapped project teams after resolving their underlying team identifiers. Skip unresolved teams and reuse an existing session when its project, team, weekday and time range match.
+     * Import training sessions for mapped project teams, resolving each underlying
+     * master team once within the selected project. Skip unresolved teams and
+     * reuse existing sessions with matching weekday and times. Preserve ordering
+     * and publication state when creating new sessions.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param int $projectId Target project identifier.
      * @param array<int,int> $projectTeamMap Source project-team IDs mapped to target IDs.
@@ -72,6 +75,7 @@ final class XmlProjectScheduleImportService
     private function importTraining(array $parsedData, int $projectId, array $projectTeamMap): string
     {
         $message = '';
+        $teamIds = [];
 
         foreach (array_values((array) ($parsedData['teamtraining'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -86,7 +90,7 @@ final class XmlProjectScheduleImportService
                 continue;
             }
 
-            $teamId = $this->findRawTeamId($projectTeamId);
+            $teamId = $teamIds[$projectTeamId] ??= $this->findRawTeamId($projectTeamId, $projectId);
 
             if ($teamId <= 0) {
                 $message .= $this->skippedMessage('team-training', XmlImportIdentifier::positiveId($source->id ?? null));
@@ -111,6 +115,8 @@ final class XmlProjectScheduleImportService
                 'time_end' => $timeEnd,
                 'place' => (string) ($source->place ?? ''),
                 'notes' => (string) ($source->notes ?? ''),
+                'ordering' => (int) ($source->ordering ?? 0),
+                'published' => (int) ($source->published ?? 1),
             ];
 
             if (!$this->database->insertObject('#__sportsmanagement_team_trainingdata', $row)) {
@@ -175,11 +181,13 @@ final class XmlProjectScheduleImportService
     }
 
     /**
-     * Resolve the underlying team identifier through the project-team and season-team relationship.
+     * Resolve the underlying team through the seasonal relationship, requiring
+     * the selected project team to belong to the target project.
      * @param int $projectTeamId Target project-team identifier.
+     * @param int $projectId Target project identifier.
      * @return int Team identifier or zero.
      */
-    private function findRawTeamId(int $projectTeamId): int
+    private function findRawTeamId(int $projectTeamId, int $projectId): int
     {
         $query = $this->database->createQuery()
             ->select($this->database->quoteName('st.team_id'))
@@ -190,7 +198,9 @@ final class XmlProjectScheduleImportService
                 . ' ON ' . $this->database->quoteName('st.id') . ' = ' . $this->database->quoteName('pt.team_id')
             )
             ->where($this->database->quoteName('pt.id') . ' = :projectTeamId')
-            ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER);
+            ->where($this->database->quoteName('pt.project_id') . ' = :projectId')
+            ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER)
+            ->bind(':projectId', $projectId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
 
         return XmlImportIdentifier::positiveId($this->database->loadResult());

@@ -559,6 +559,28 @@ namespace {
     $result = (new XmlProjectScheduleImportService($db))->import($schedule, 10, [9 => 209], '24');
     verifyRelation(count($db->writes) === 2 && $db->writes[0][1]->team_id === 301 && $db->writes[0][1]->project_team_id === 209, 'Training team mapping failed');
     verifyRelation($result['maps']['_convertRoundID'] === [7 => 101] && $db->writes[1][1]->roundcode === 3, 'Round mapping failed');
+    // Repeated training sessions reuse only the project-scoped master-team lookup.
+    $trainingRows = ['teamtraining' => [
+        (object) ['id' => 1, 'project_team_id' => 9, 'dayofweek' => 2, 'ordering' => 8, 'published' => 0],
+        (object) ['id' => 2, 'project_team_id' => 19, 'dayofweek' => 4, 'ordering' => 9],
+        (object) ['id' => 3, 'project_team_id' => 29, 'dayofweek' => 5],
+    ]];
+    $db = new RelationDatabase();
+    $service = new XmlProjectScheduleImportService($db);
+    $db->results = [301, null, null, null];
+    $service->import($trainingRows, 10, [9 => 209, 19 => 209, 29 => 229], '23');
+    verifyRelation(count($db->queries) === 4 && count($db->writes) === 2, 'Training master-team lookup was not reused');
+    verifyRelation($db->queries[0] === [':projectTeamId' => 209, ':projectId' => 10]
+        && $db->queries[3] === [':projectTeamId' => 229, ':projectId' => 10], 'Training master-team query lost project scope');
+    verifyRelation($db->writes[0][1]->ordering === 8 && $db->writes[0][1]->published === 0
+        && $db->writes[1][1]->ordering === 9 && $db->writes[1][1]->published === 1, 'Training portable settings were lost');
+    $db->queries = [];
+    $db->writes = [];
+    $db->results = [302, null, 88, null];
+    $service->import($trainingRows, 10, [9 => 209, 19 => 209, 29 => 229], '23');
+    verifyRelation(count($db->queries) === 4 && count($db->writes) === 1
+        && $db->writes[0][1]->team_id === 302, 'Training lookup cache survived import or duplicate checks were skipped');
+
     $db = new RelationDatabase();
     $db->results = ['301bad'];
     (new XmlProjectScheduleImportService($db))->import($schedule, 10, [9 => 209], '23');

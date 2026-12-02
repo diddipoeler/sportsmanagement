@@ -1322,37 +1322,58 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * Load training schedules restricted to the exported project team identifiers.
-	 * Propagate SQL failures instead of silently omitting records.
+	 * Load portable training schedules for the selected project and its teams.
+	 * Verify that each schedule references the exported master team belonging
+	 * to its project-team record. Preserve order and publication state but
+	 * exclude local checkout and modification metadata.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
 	private function _getTeamTrainingData(): array|false
 	{
-		$teamtraining_ids = $this->_getIdFromData('id', $this->_projectteam);
-
-		if (is_array($teamtraining_ids) && count($teamtraining_ids) > 0)
+		$this->_teamtrainingdata = [];
+		$ids = $this->_getIdFromData('id', $this->_projectteam);
+		if ($ids === [])
 		{
-			$ids = array_values(array_unique($teamtraining_ids));
-			$this->query->select('*');
-			$this->query->from('#__sportsmanagement_team_trainingdata');
-			$this->query->whereIn($this->jsmdb->quoteName('project_team_id'), $ids, ParameterType::INTEGER);
-
-			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
-
-			if (!empty($result))
-			{
-				$result[0]['object']     = 'TeamTraining';
-				$this->_teamtrainingdata = $result;
-
-				return $result;
-			}
-
 			return false;
 		}
 
-		return false;
+		$projectId = XmlImportIdentifier::positiveId($this->_project_id);
+		$this->query->select('id, project_id, team_id, project_team_id, dayofweek, time_start, time_end, place, notes, ordering, published');
+		$this->query->from('#__sportsmanagement_team_trainingdata');
+		$this->query->where($this->jsmdb->quoteName('project_id') . ' = :trainingProject');
+		$this->query->bind(':trainingProject', $projectId, ParameterType::INTEGER);
+		$this->query->whereIn($this->jsmdb->quoteName('project_team_id'), $ids, ParameterType::INTEGER);
+		$this->query->order($this->jsmdb->quoteName('ordering') . ' ASC');
+		$this->query->order($this->jsmdb->quoteName('id') . ' ASC');
+		$this->jsmdb->setQuery($this->query);
+		$result = $this->jsmdb->loadAssocList() ?: [];
+		if ($result === [])
+		{
+			return false;
+		}
+
+		$this->validateExportReference($result, 'project_id', $this->_project, false, 'TeamTraining');
+		$this->validateExportReference($result, 'project_team_id', $this->_projectteam, false, 'TeamTraining');
+		$teamIds = [];
+		foreach ($this->_projectteam as $team)
+		{
+			$teamIds[XmlImportIdentifier::positiveId($team['id'] ?? null)] = XmlImportIdentifier::positiveId($team['team_id'] ?? null);
+		}
+		foreach ($result as $row)
+		{
+			$projectTeamId = XmlImportIdentifier::positiveId($row['project_team_id'] ?? null);
+			$teamId = XmlImportIdentifier::positiveId($row['team_id'] ?? null);
+			if (!$teamId || ($teamIds[$projectTeamId] ?? 0) !== $teamId)
+			{
+				throw new \RuntimeException('Invalid XML export training team: TeamTraining.team_id', 500);
+			}
+		}
+
+		$result[0]['object'] = 'TeamTraining';
+		$this->_teamtrainingdata = $result;
+
+		return $result;
 	}
 
 	/**

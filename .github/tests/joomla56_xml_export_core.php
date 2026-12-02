@@ -824,5 +824,33 @@ namespace {
         }
     }
 
+    // Training rows belong to the selected project and its matching master teams.
+    foreach ([
+        [7, 11, '0042', true],
+        [8, 11, 42, false],
+        [7, 99, 42, false],
+        [7, 11, 43, false],
+        [7, 11, '42bad', false],
+        [7, 11, 0, false],
+    ] as [$projectId, $projectTeamId, $teamId, $valid]) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        exportSeed($model, '_project', [['id' => 7]]);
+        exportSeed($model, '_projectteam', [['id' => 11, 'team_id' => 42]]);
+        $model->jsmdb->rows = [['id' => 1, 'project_id' => $projectId, 'project_team_id' => $projectTeamId, 'team_id' => $teamId, 'ordering' => 8, 'published' => 0]];
+        try {
+            $result = exportCall($model, '_getTeamTrainingData');
+            verifyExport($valid && $result[0]['object'] === 'TeamTraining'
+                && $result[0]['ordering'] === 8 && $result[0]['published'] === 0, 'Training export accepted invalid relation or lost settings');
+        } catch (\RuntimeException $error) {
+            verifyExport(!$valid && $error->getCode() === 500, 'Unexpected training validation failure');
+        }
+        verifyExport($model->jsmdb->queries === 1 && $model->query->bindings === [':trainingProject' => [7, 'integer']]
+            && $model->query->lists === ['project_team_id' => [[11], 'integer']], 'Training export lost project or team scope');
+        verifyExport(!str_contains(implode(' ', $model->query->projection), 'checked_out'), 'Local training metadata reached export projection');
+    }
+    $model = new ExportCoreFixture();
+    verifyExport(exportCall($model, '_getTeamTrainingData') === false && $model->jsmdb->queries === 0, 'Empty training export reached SQL');
+
     echo "XML export core regression: OK\n";
 }
