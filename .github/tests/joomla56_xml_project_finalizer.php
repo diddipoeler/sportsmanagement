@@ -95,6 +95,7 @@ namespace {
         public mixed $insertId = '0042';
         public array $inserts = [];
         public int $resultReads = 0;
+        public array $resultQueries = [];
         public int $schemaReads = 0;
         public array $rounds = [];
         public array $scriptedLists = [];
@@ -130,7 +131,7 @@ namespace {
         public function loadColumn(): array { return $this->column; }
 
         /** Return the scripted seasonal assignment lookup. */
-        public function loadResult(): mixed { ++$this->resultReads; return $this->result; }
+        public function loadResult(): mixed { ++$this->resultReads; $this->resultQueries[] = $this->query; return $this->result; }
 
         /** Supply columns required by seasonal assignments. */
         public function getTableColumns(string $table): array
@@ -385,6 +386,32 @@ namespace {
             throw new LogicException('Expected invalid match scope failure');
         } catch (RuntimeException $error) {
             verifyFinalizer($error->getCode() === 500 && $database->executed === [], 'Malformed match scope reached SQL');
+        }
+    }
+
+    // Role-specific assignments must outrank generic historical assignments.
+    foreach ([[$seasonPerson, [7, 5, 3, '', 0], 3], [$seasonMember, [(object) [], 7, 5, 9, 2, 0, 0], 2]] as [$method, $args, $role]) {
+        $database = new FinalizerDatabase();
+        $database->result = '0042';
+        $method->invokeArgs(new XmlProjectFinalizerService($database), $args);
+        $query = $database->resultQueries[0];
+        verifyFinalizer($query->ordering === ['[persontype] DESC', '[id] ASC'], 'Seasonal role priority is not deterministic');
+        verifyFinalizer(in_array('[persontype] IN (0, ' . $role . ')', $query->conditions, true), 'Historical role fallback was removed');
+    }
+
+    $database = new FinalizerDatabase();
+    $delete->invoke(new XmlProjectFinalizerService($database), '#__sportsmanagement_team_staff', array_merge(range(1, 1001), ['0001', 501, 1001]));
+    verifyFinalizer(count($database->executed) === 3, 'Large cleanup was not batched or deduplicated');
+    foreach ([range(1, 500), range(501, 1000), [1001]] as $index => $ids) {
+        verifyFinalizer($database->executed[$index]->conditions === ['[projectteam_id] IN (' . implode(',', $ids) . ')'], 'Cleanup batch escaped project team scope');
+    }
+    foreach ([0, '501bad', true, []] as $invalid) {
+        $database = new FinalizerDatabase();
+        try {
+            $delete->invoke(new XmlProjectFinalizerService($database), '#__sportsmanagement_team_player', array_merge(range(1, 501), [$invalid]));
+            throw new LogicException('Expected invalid cleanup scope failure');
+        } catch (RuntimeException $error) {
+            verifyFinalizer($error->getCode() === 500 && $database->executed === [], 'Malformed cleanup scope caused partial deletion');
         }
     }
 
