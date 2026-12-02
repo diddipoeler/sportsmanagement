@@ -181,6 +181,8 @@ final class XmlPersonImportService
 
             $row = $this->filterTableFields($row, '#__sportsmanagement_person');
 
+            XmlImportPicturePath::normaliseFields($row, ['picture']);
+
             if (!$this->database->insertObject('#__sportsmanagement_person', $row)) {
                 throw new RuntimeException(
                     'Unable to store imported person: ' . $firstname . ' ' . $lastname,
