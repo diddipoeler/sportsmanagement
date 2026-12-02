@@ -324,7 +324,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Reuse a seasonal person assignment matching the requested role or the generic role zero. Insert a filtered record with picture and position when none exists. Cache the verified ID per person, season and role for this finalization.
+     * Prefer an explicit seasonal person role over generic role zero, breaking ties by the lowest assignment ID. Insert a filtered record with picture and position when none exists. Cache the verified ID per person, season and role for this finalization.
      * @param int $personId Person identifier.
      * @param int $seasonId Season identifier.
      * @param int $personType Person role identifier.
@@ -351,6 +351,8 @@ final class XmlProjectFinalizerService
             ->where($this->database->quoteName('person_id') . ' = :personId')
             ->where($this->database->quoteName('season_id') . ' = :seasonId')
             ->where($this->database->quoteName('persontype') . ' IN (0, ' . $personType . ')')
+            ->order($this->database->quoteName('persontype') . ' DESC')
+            ->order($this->database->quoteName('id') . ' ASC')
             ->bind(':personId', $personId, ParameterType::INTEGER)
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
@@ -385,7 +387,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Reuse or create a seasonal team-person assignment for the specified person, season, team and role. Preserve imported position, picture and player jersey number when supported by the schema.
+     * Reuse or create a seasonal team-person assignment for the specified person, season, team and role. Prefer the explicit role over generic role zero and break ties by the lowest assignment ID. Preserve imported position, picture and player jersey number when supported by the schema.
      * @param object $member Imported staging record.
      * @param int $personId Person identifier.
      * @param int $seasonId Season identifier.
@@ -412,6 +414,8 @@ final class XmlProjectFinalizerService
             ->where($this->database->quoteName('season_id') . ' = :seasonId')
             ->where($this->database->quoteName('team_id') . ' = :teamId')
             ->where($this->database->quoteName('persontype') . ' IN (0, ' . $personType . ')')
+            ->order($this->database->quoteName('persontype') . ' DESC')
+            ->order($this->database->quoteName('id') . ' ASC')
             ->bind(':personId', $personId, ParameterType::INTEGER)
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER)
             ->bind(':teamId', $teamId, ParameterType::INTEGER);
@@ -637,7 +641,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Remove staging records belonging to the processed project teams only. Do not execute a deletion when the team list is empty.
+     * Remove staging records only for validated, processed project teams. Deduplicate IDs and bound each delete to 500 teams; validate the entire scope before the first write.
      * @param string $table Target staging table.
      * @param list<int> $projectTeamIds Processed project-team identifiers.
      * @return void
@@ -645,17 +649,23 @@ final class XmlProjectFinalizerService
      */
     private function deleteProjectStagingRows(string $table, array $projectTeamIds): void
     {
-        if ($projectTeamIds === []) {
-            return;
+        $scope = [];
+        foreach ($projectTeamIds as $value) {
+            $id = XmlImportIdentifier::positiveId($value);
+            if (!$id) {
+                throw new RuntimeException('Invalid project-team scope for staging cleanup.', 500);
+            }
+            $scope[$id] = $id;
         }
 
-        $projectTeamList = implode(',', array_map('intval', $projectTeamIds));
-        $query = $this->database->createQuery()
-            ->delete($this->database->quoteName($table))
-            ->where($this->database->quoteName('projectteam_id') . ' IN (' . $projectTeamList . ')');
-        $this->database->setQuery($query);
-        if (!$this->database->execute()) {
-            throw new RuntimeException('Unable to remove processed project staging records.', 500);
+        foreach (array_chunk(array_values($scope), 500) as $ids) {
+            $query = $this->database->createQuery()
+                ->delete($this->database->quoteName($table))
+                ->where($this->database->quoteName('projectteam_id') . ' IN (' . implode(',', $ids) . ')');
+            $this->database->setQuery($query);
+            if (!$this->database->execute()) {
+                throw new RuntimeException('Unable to remove processed project staging records.', 500);
+            }
         }
     }
 
