@@ -29,15 +29,25 @@ namespace {
         public string $assignment = '';
         public array $conditions = [];
         public array $bindings = [];
+        public array $projection = [];
+        public array $joins = [];
+        public array $groups = [];
+        public array $ordering = [];
 
         /** Accept a read projection for a simulated lookup. */
-        public function select(string|array $fields): self { return $this; }
+        public function select(string|array $fields): self { $this->projection = array_merge($this->projection, (array) $fields); return $this; }
 
         /** Accept a read table. */
         public function from(string $table): self { $this->table = $table; return $this; }
 
         /** Accept a join for a scoped lookup. */
-        public function join(string $type, string $condition): self { return $this; }
+        public function join(string $type, string $condition): self { $this->joins[] = [$type, $condition]; return $this; }
+
+        /** Capture the grouping columns of the aggregate query. */
+        public function group(string $field): self { $this->groups[] = $field; return $this; }
+
+        /** Capture the historical round traversal order. */
+        public function order(string $field): self { $this->ordering[] = $field; return $this; }
 
         /** Capture the update operation and target table. */
         public function update(string $table): self
@@ -86,6 +96,10 @@ namespace {
         public array $inserts = [];
         public int $resultReads = 0;
         public int $schemaReads = 0;
+        public array $rounds = [];
+        public array $listQueries = [];
+        public array $updates = [];
+        public ?string $failUpdateTable = null;
         public bool $success = true;
         public ?Throwable $failure = null;
         private FinalizerQuery $query;
@@ -98,6 +112,16 @@ namespace {
 
         /** Capture the query awaiting execution. */
         public function setQuery(FinalizerQuery $query, int $offset = 0, int $limit = 0): void { $this->query = $query; }
+
+        /** Record the grouped query and return the scripted round aggregates. */
+        public function loadObjectList(): array { $this->listQueries[] = $this->query; return $this->rounds; }
+
+        /** Capture round/project updates and allow a controlled write failure. */
+        public function updateObject(string $table, object $row, string $key): bool
+        {
+            $this->updates[] = [$table, clone $row, $key];
+            return $this->failUpdateTable !== $table;
+        }
 
         /** Return the scripted match identifiers. */
         public function loadColumn(): array { return $this->column; }
@@ -254,6 +278,45 @@ namespace {
     $reset->invoke($service);
     $ensure->invoke($service, 7, 3, 4, 2);
     verifyFinalizer($database->resultReads === 4 && $database->schemaReads === 2, 'Project position or schema cache survived reset');
+
+    // A single project-scoped aggregate read replaces per-round lookups.
+    $roundDates = new ReflectionMethod(XmlProjectFinalizerService::class, 'updateRoundDates');
+    $roundRows = [
+        (object) ['id' => 34, 'roundcode' => 4, 'first_match' => '2026-10-04 10:00:00', 'last_match' => '2026-10-05 18:00:00', 'has_unfinished' => '1'],
+        (object) ['id' => 33, 'roundcode' => 3, 'first_match' => '2026-09-27 12:00:00', 'last_match' => '2026-09-27 16:00:00', 'has_unfinished' => 1],
+        (object) ['id' => 32, 'roundcode' => 2, 'first_match' => null, 'last_match' => null, 'has_unfinished' => 0],
+        (object) ['id' => 31, 'roundcode' => 1, 'first_match' => '2026-09-13 12:00:00', 'last_match' => '2026-09-13 16:00:00', 'has_unfinished' => 0],
+    ];
+    $database = new FinalizerDatabase();
+    $database->rounds = $roundRows;
+    $roundDates->invoke(new XmlProjectFinalizerService($database), 3);
+    verifyFinalizer(count($database->listQueries) === 1 && $database->resultReads === 0, 'Round dates required repeated reads');
+    $query = $database->listQueries[0];
+    verifyFinalizer($query->table === '[#__sportsmanagement_round] AS r' && $query->joins === [['LEFT', '[#__sportsmanagement_match] AS m ON [m.round_id] = [r.id]']], 'Round aggregation lost empty rounds or match scope');
+    verifyFinalizer($query->conditions === ['[r.project_id] = :projectId'] && $query->bindings === [':projectId' => [3, 'integer']], 'Round aggregation project scope missing');
+    verifyFinalizer($query->groups === ['[r.id]', '[r.roundcode]'] && $query->ordering === ['[r.roundcode] DESC'], 'Round grouping or ordering changed');
+    verifyFinalizer(in_array('MIN([m.match_date]) AS [first_match]', $query->projection, true) && in_array('MAX([m.match_date]) AS [last_match]', $query->projection, true) && in_array('MAX(CASE WHEN [m.id] IS NOT NULL AND [m.team1_result] IS NULL THEN 1 ELSE 0 END) AS [has_unfinished]', $query->projection, true), 'Round aggregation expressions incomplete');
+    verifyFinalizer(count($database->updates) === 4 && $database->updates[0][1]->round_date_first === '2026-10-04' && $database->updates[0][1]->round_date_last === '2026-10-05', 'Round date boundaries changed');
+    verifyFinalizer($database->updates[3][0] === '#__sportsmanagement_project' && $database->updates[3][1]->current_round === 33, 'Historical unfinished round selection changed');
+
+    foreach ([[[], 0], [[(object) ['id' => 31, 'first_match' => null, 'last_match' => null, 'has_unfinished' => 0]], 31], [[(object) ['id' => 32, 'first_match' => null, 'last_match' => null, 'has_unfinished' => 1], (object) ['id' => 31, 'first_match' => null, 'last_match' => null, 'has_unfinished' => 0]], 31]] as [$rows, $expected]) {
+        $database = new FinalizerDatabase();
+        $database->rounds = $rows;
+        $roundDates->invoke(new XmlProjectFinalizerService($database), 3);
+        verifyFinalizer(count($database->listQueries) === 1 && count($database->updates) === 1 && $database->updates[0][1]->current_round === $expected, 'Empty or undated round fallback changed');
+    }
+
+    foreach (['#__sportsmanagement_round', '#__sportsmanagement_project'] as $table) {
+        $database = new FinalizerDatabase();
+        $database->rounds = $roundRows;
+        $database->failUpdateTable = $table;
+        try {
+            $roundDates->invoke(new XmlProjectFinalizerService($database), 3);
+            throw new LogicException('Expected round update failure');
+        } catch (RuntimeException $error) {
+            verifyFinalizer($error->getCode() === 500, 'Wrong round update failure code');
+        }
+    }
 
     echo "XML project finalizer regression: OK\n";
 }
