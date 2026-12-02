@@ -40,6 +40,7 @@ namespace {
     define('_JEXEC', 1);
 
     require_once dirname(__DIR__, 2) . '/site/src/Helper/MatchResultHelper.php';
+    require_once dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require_once dirname(__DIR__, 2) . '/admin/src/Service/XmlPositionEventTypeImportService.php';
     require_once dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_rquotes/src/Helper/QuoteText.php';
 
@@ -224,10 +225,16 @@ namespace {
 
         $importer->import($validPost, $validData);
 
-        if ($database->queries !== 2 || count($database->inserted) !== 1
+        if ($database->queries !== 1 || count($database->inserted) !== 1
             || $database->inserted[0]->position_id !== 7
             || $database->inserted[0]->eventtype_id !== 9) {
             throw new \RuntimeException('Valid imported position/event links were not preserved or deduplicated.');
+        }
+
+        // A separate import must verify the relation again against the database.
+        $importer->import($validPost, $validData);
+        if ($database->queries !== 2 || count($database->inserted) !== 1) {
+            throw new \RuntimeException('Position/event link cache survived a separate import.');
         }
 
         // Invalid nested or partial values in either source or form fields

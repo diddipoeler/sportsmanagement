@@ -110,6 +110,7 @@ namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
     require_once $root . '/site/src/Helper/MatchTimeHelper.php';
+    require_once $root . '/admin/src/Service/XmlImportIdentifier.php';
     require_once $root . '/admin/src/Service/XmlProjectPositionStatisticImportService.php';
     require_once $root . '/modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php';
 

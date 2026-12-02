@@ -117,6 +117,9 @@ final class XmlProjectExportService
 	 */
 	private $_match = array();
 
+	/** @var array<int,array<int,bool>>|null Match participant index for the current export. */
+	private ?array $matchTeamIndex = null;
+
 	/**
 	 * @var array
 	 *
@@ -444,6 +447,7 @@ final class XmlProjectExportService
 		$this->memberAliases = [1 => [], 2 => []];
 		$this->_teamtrainingdata = [];
 		$this->_match = [];
+		$this->matchTeamIndex = null;
 		$this->_club = [];
 		$this->_playground = [];
 		$this->_matchplayer = [];
@@ -531,6 +535,8 @@ final class XmlProjectExportService
 	 */
 	private function _getMatchData(): array|false
 	{
+		$this->matchTeamIndex = null;
+		$this->_match = [];
 		$this->query->select('m.*');
 		$this->query->from('#__sportsmanagement_match as m');
 		$this->query->join('INNER', '#__sportsmanagement_round as r ON r.id = m.round_id');
@@ -1768,20 +1774,18 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * Check that a relation belongs to a participating project team. For
-	 * substitutions both memberships must belong to the same team. Statistics
-	 * must agree with their explicit project team. Event players may belong to
-	 * either participant (for example an own goal or an opposing player).
-	 * @param array $rows Match relation rows.
-	 * @param array $members Exported seasonal player or staff memberships.
-	 * @param array $fields Member reference fields, including optional ones.
-	 * @param string $label XML object type.
-	 * @param bool $sameTeam Whether all populated team references must agree.
-	 * @return void
-	 * @throws \RuntimeException If a match or team association is inconsistent.
+	 * Build the participant index once from the current exported match snapshot.
+	 * Preserve the historical matchpart field precedence and strict positive ID
+	 * conversion. The index is invalidated on a new export or match collection.
+	 * @return array<int,array<int,bool>> Match IDs mapped to participating team sets.
 	 */
-	private function validateMatchTeams(array $rows, array $members, array $fields, string $label, bool $sameTeam): void
+	private function getMatchTeamIndex(): array
 	{
+		if ($this->matchTeamIndex !== null)
+		{
+			return $this->matchTeamIndex;
+		}
+
 		$matches = [];
 		foreach ($this->_match as $match)
 		{
@@ -1798,6 +1802,30 @@ final class XmlProjectExportService
 			$matches[XmlImportIdentifier::positiveId($match['id'] ?? null)] = $teams;
 		}
 
+		return $this->matchTeamIndex = $matches;
+	}
+
+	/**
+	 * Check that a relation belongs to a participating project team. For
+	 * substitutions both memberships must belong to the same team. Statistics
+	 * must agree with their explicit project team. Event players may belong to
+	 * either participant (for example an own goal or an opposing player).
+	 * @param array $rows Match relation rows.
+	 * @param array $members Exported seasonal player or staff memberships.
+	 * @param array $fields Member reference fields, including optional ones.
+	 * @param string $label XML object type.
+	 * @param bool $sameTeam Whether all populated team references must agree.
+	 * @return void
+	 * @throws \RuntimeException If a match or team association is inconsistent.
+	 */
+	private function validateMatchTeams(array $rows, array $members, array $fields, string $label, bool $sameTeam): void
+	{
+		if ($rows === [])
+		{
+			return;
+		}
+
+		$matches = $this->getMatchTeamIndex();
 		$memberTeams = [];
 		foreach ($members as $member)
 		{

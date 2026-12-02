@@ -757,5 +757,22 @@ namespace {
         }
     }
 
+    // Reuse the participant index for independent collectors and invalidate on reload/reset.
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_match', [['id' => 81, 'matchpart1' => '0011', 'projectteam1_id' => 99, 'matchpart2' => 16]]);
+    $index = new ReflectionProperty($model->service, 'matchTeamIndex');
+    exportCall($model, 'validateMatchTeams', [], [], [], 'Empty', true);
+    verifyExport($index->getValue($model->service) === null, 'Empty match relations built a participant index');
+    exportCall($model, 'validateMatchTeams', [['match_id' => 81, 'teamplayer_id' => 12]], [['id' => 12, 'projectteam_id' => 11]], ['teamplayer_id'], 'MatchPlayer', true);
+    verifyExport($index->getValue($model->service) === [81 => [11 => true, 16 => true]], 'Participant index lost legacy precedence');
+    exportCall($model, 'validateMatchTeams', [['match_id' => 81, 'team_staff_id' => 14]], [['id' => 14, 'projectteam_id' => 16]], ['team_staff_id'], 'MatchStaff', true);
+    verifyExport($index->getValue($model->service) === [81 => [11 => true, 16 => true]], 'Participant index changed between collectors');
+    exportSeed($model, '_update', 1);
+    $model->jsmdb->rows = [['id' => 82, 'projectteam1_id' => 21, 'projectteam2_id' => 26]];
+    exportCall($model, '_getMatchData');
+    verifyExport($index->getValue($model->service) === null && exportCall($model, 'getMatchTeamIndex') === [82 => [21 => true, 26 => true]], 'Match reload did not invalidate participant index');
+    exportCall($model, 'resetExportCollections');
+    verifyExport($index->getValue($model->service) === null && exportCall($model, 'getMatchTeamIndex') === [], 'Participant index survived export reset');
+
     echo "XML export core regression: OK\n";
 }
