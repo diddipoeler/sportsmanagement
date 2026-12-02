@@ -318,5 +318,39 @@ namespace {
         }
     }
 
+    // A simultaneous CASE update must not cascade overlapping member IDs.
+    $remap = new ReflectionMethod(XmlProjectFinalizerService::class, 'remapMemberReferences');
+    foreach ([[12 => 15, 15 => 27], [12 => 15, 15 => 12]] as $mapping) {
+        $database = new FinalizerDatabase();
+        $service = new XmlProjectFinalizerService($database);
+        $remap->invoke($service, '#__sportsmanagement_match_player', 'teamplayer_id', $mapping, [81, 82]);
+        verifyFinalizer(count($database->executed) === 1, 'Overlapping IDs required sequential updates');
+        $query = $database->executed[0];
+        verifyFinalizer($query->assignment === '[teamplayer_id] = CASE [teamplayer_id] WHEN 12 THEN 15 WHEN 15 THEN ' . $mapping[15] . ' ELSE [teamplayer_id] END', 'Incorrect simultaneous ID mapping');
+        verifyFinalizer($query->conditions === ['[teamplayer_id] IN (12,15)', '[match_id] IN (81,82)'], 'Simultaneous remapping escaped project scope');
+    }
+    foreach ([[[], [81]], [[12 => 15], []], [[12 => 12], [81]]] as [$mapping, $matches]) {
+        $database = new FinalizerDatabase();
+        $remap->invoke(new XmlProjectFinalizerService($database), '#__sportsmanagement_match_player', 'in_for', $mapping, $matches);
+        verifyFinalizer($database->executed === [], 'Empty or identity mapping issued an unnecessary update');
+    }
+    foreach ([[0 => 15], [12 => 0], [12 => '15bad'], ['12bad' => 15]] as $mapping) {
+        $database = new FinalizerDatabase();
+        try {
+            $remap->invoke(new XmlProjectFinalizerService($database), '#__sportsmanagement_match_player', 'teamplayer_id', $mapping, [81]);
+            throw new LogicException('Expected invalid mapping failure');
+        } catch (RuntimeException $error) {
+            verifyFinalizer($error->getCode() === 500 && $database->executed === [], 'Invalid mapping reached SQL');
+        }
+    }
+    $database = new FinalizerDatabase();
+    $database->success = false;
+    try {
+        $remap->invoke(new XmlProjectFinalizerService($database), '#__sportsmanagement_match_staff', 'team_staff_id', [12 => 15], [81]);
+        throw new LogicException('Expected remapping write failure');
+    } catch (RuntimeException $error) {
+        verifyFinalizer($error->getCode() === 500 && count($database->executed) === 1, 'Remapping write failure not propagated');
+    }
+
     echo "XML project finalizer regression: OK\n";
 }
