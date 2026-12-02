@@ -113,36 +113,13 @@ namespace {
     }
 
     $method = new ReflectionMethod(XmlProjectContinuationService::class, 'normalisePicturePaths');
-    $pictureIds = ['person' => [7, '007', 0, '8bad', true], 'team' => [21], 'club' => [31], 'eventtype' => [41]];
+    $pictureIds = ['project_team' => [19, '019', true, 'bad'], 'season_person_id' => [42], 'season_team_person_id' => [43]];
     $database = new PictureDatabase();
     $method->invoke(new XmlProjectContinuationService($database), $pictureIds, 3);
-    verifyPicture(count($database->inspected) === 4, 'Unmapped tables inspected or columns queried repeatedly');
-    verifyPicture(count($database->executed) === 4, 'Missing columns were not skipped');
+    verifyPicture(count($database->inspected) === 3 && count($database->executed) === 5, 'Unexpected scoped picture fields');
     foreach ($database->executed as $query) {
-        verifyPicture(str_contains($query->assignment, "REPLACE("), 'Missing replacement');
-        verifyPicture(str_contains($query->assignment, "'com_joomleague', 'com_sportsmanagement'"), 'Incorrect replacement');
+        verifyPicture(str_contains($query->assignment, "REPLACE(") && str_contains($query->assignment, "'com_joomleague', 'com_sportsmanagement'"), 'Incorrect replacement');
         verifyPicture(str_contains($query->conditions[0], "LIKE '%com_joomleague%'"), 'Unrestricted update');
-    }
-
-    foreach ($database->executed as $query) {
-        $expectedId = match ($query->table) {
-            '`#__sportsmanagement_person`' => 7,
-            '`#__sportsmanagement_team`' => 21,
-            '`#__sportsmanagement_club`' => 31,
-        };
-        verifyPicture($query->conditions[1] === '`id` IN (' . $expectedId . ')', 'Mapped image scope missing or malformed');
-    }
-
-    $database = new PictureDatabase();
-    $method->invoke(new XmlProjectContinuationService($database), ['person' => [0, true, 'bad'], 'associations' => [9]], 3);
-    verifyPicture($database->executed === [] && $database->inspected === [], 'Empty or unsupported image scope reached SQL');
-
-    $database = new PictureDatabase();
-    $method->invoke(new XmlProjectContinuationService($database), [
-        'project_team' => [19], 'season_person_id' => [42], 'season_team_person_id' => [43],
-    ], 3);
-    verifyPicture(count($database->executed) === 5 && count($database->inspected) === 3, 'Project or seasonal image fields were not handled');
-    foreach ($database->executed as $query) {
         if ($query->table === '`#__sportsmanagement_project_team`') {
             verifyPicture($query->conditions[1] === '`id` IN (19)' && $query->conditions[2] === '`project_id` = 3', 'Project-team picture update escaped project scope');
         } else {
@@ -152,7 +129,14 @@ namespace {
     }
 
     $database = new PictureDatabase();
-    $method->invoke(new XmlProjectContinuationService($database), ['person' => array_merge(range(1, 501), ['0001'])], 3);
+    $method->invoke(new XmlProjectContinuationService($database), [
+        'person' => [7], 'team' => [21], 'club' => [31], 'playground' => [41],
+        'eventtype' => [51], 'associations' => [61], 'project_team' => [true, 0, 'bad'],
+    ], 3);
+    verifyPicture($database->executed === [] && $database->inspected === [], 'Existing master records reached post-import normalization');
+
+    $database = new PictureDatabase();
+    $method->invoke(new XmlProjectContinuationService($database), ['season_person_id' => array_merge(range(1, 501), ['0001'])], 3);
     verifyPicture(count($database->executed) === 2 && count($database->inspected) === 1, 'Large picture scope was not batched or deduplicated');
     verifyPicture($database->executed[0]->conditions[1] === '`id` IN (' . implode(',', range(1, 500)) . ')' && $database->executed[1]->conditions[1] === '`id` IN (501)', 'Picture batch scope incorrect');
 
