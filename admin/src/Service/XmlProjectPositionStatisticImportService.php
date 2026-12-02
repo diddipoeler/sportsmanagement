@@ -35,6 +35,7 @@ final class XmlProjectPositionStatisticImportService
      *
      * Preserves existing import messages and duplicate-link detection, reusing
      * confirmed local associations only within the current import invocation.
+     * Preserve ordering and publication state when creating new associations.
      * Rejects malformed XML IDs, nested values, partial decimal strings and
      * overflowing destination IDs before database lookup or insertion.
      * An insert failure aborts instead of reporting incomplete success.
@@ -80,6 +81,8 @@ final class XmlProjectPositionStatisticImportService
             $row = (object) [
                 'position_id' => $positionId,
                 'statistic_id' => $statisticId,
+                'ordering' => (int) ($source->ordering ?? 0),
+                'published' => (int) ($source->published ?? 1),
             ];
 
             if (!$this->database->insertObject('#__sportsmanagement_position_statistic', $row)) {

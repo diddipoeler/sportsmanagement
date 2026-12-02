@@ -192,7 +192,7 @@ namespace {
     verifyExport(exportCall($model, '_getPositionEventType') === false && $model->jsmdb->queries === 0, 'Empty position list reached SQL');
     exportSeed($model, '_position', [['id' => '004']]);
     verifyExport(exportCall($model, '_getPositionEventType') === false && $model->jsmdb->reads === 1, 'Empty result handling changed');
-    verifyExport($model->query->lists === ['eventtype_id' => [[3], 'integer'], 'position_id' => [[4], 'integer']], 'Position event lists were not independently bound');
+    verifyExport($model->query->lists === ['position_id' => [[4], 'integer']], 'Position event scope was not bound');
 
     $model = new ExportCoreFixture();
     exportSeed($model, '_project_id', 7);
@@ -379,7 +379,41 @@ namespace {
         }
     }
 
-    foreach ([['_getEventType', '_matchevent', 'event_type_id'], ['_getStatistic', '_matchstatistic', 'statistic_id'], ['_getStatistic', '_matchstaffstatistic', 'statistic_id'], ['_getStatistic', '_positionstatistic', 'statistic_id']] as [$method, $property, $field]) {
+    // A project without played matches still exports configured event definitions.
+    $model = new ExportCoreFixture();
+    exportSeed($model, '_position', [['id' => 4]]);
+    $model->jsmdb->scriptedRows = [
+        [['id' => 10, 'position_id' => 4, 'eventtype_id' => 3, 'ordering' => 7, 'published' => 0],
+         ['id' => 11, 'position_id' => 4, 'eventtype_id' => 5, 'ordering' => 8, 'published' => 1]],
+        [['id' => 3], ['id' => 5]],
+    ];
+    $links = exportCall($model, '_getPositionEventType');
+    $model->query->clear();
+    $events = exportCall($model, '_getEventType');
+    verifyExport(count($links) === 2 && $links[0]['ordering'] === 7 && $links[0]['published'] === 0
+        && count($events) === 2 && $model->query->lists === ['id' => [[3, 5], 'integer']], 'Unused position events were lost');
+    verifyExport($model->jsmdb->reads === 2, 'Position event collection repeated SQL reads');
+    exportSeed($model, '_matchevent', [['event_type_id' => 5], ['event_type_id' => 6]]);
+    $model->query->clear();
+    $model->jsmdb->rows = [['id' => 3], ['id' => 5], ['id' => 6]];
+    exportCall($model, '_getEventType');
+    verifyExport($model->query->lists === ['id' => [[5, 6, 3], 'integer']], 'Match and position event IDs were not merged uniquely');
+    exportCall($model, 'resetExportCollections');
+    verifyExport((new ReflectionProperty($model->service, 'positionEventTypes'))->getValue($model->service) === [], 'Position event data survived reset');
+
+    foreach ([['_getPositionEventType', 'eventtype_id', 'PositionEventType'], ['_getPositionStatistic', 'statistic_id', 'PositionStatistic']] as [$collector, $field, $label]) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_position', [['id' => 4]]);
+        $model->jsmdb->rows = [['id' => 10, 'position_id' => 99, $field => 3]];
+        try {
+            exportCall($model, $collector);
+            throw new \LogicException('Foreign position association accepted');
+        } catch (\RuntimeException $error) {
+            verifyExport($error->getCode() === 500 && str_contains($error->getMessage(), $label . '.position_id'), 'Unexpected position association failure');
+        }
+    }
+
+    foreach ([['_getEventType', '_matchevent', 'event_type_id'], ['_getEventType', 'positionEventTypes', 'eventtype_id'], ['_getStatistic', '_matchstatistic', 'statistic_id'], ['_getStatistic', '_matchstaffstatistic', 'statistic_id'], ['_getStatistic', '_positionstatistic', 'statistic_id']] as [$method, $property, $field]) {
         foreach ([['0042', [['id' => 42]], true], [42, [], false], [42, [['id' => 43]], false], ['42bad', [], false], [0, [], false]] as [$id, $rows, $valid]) {
             $model = new ExportCoreFixture();
             exportSeed($model, $property, [[$field => $id]]);

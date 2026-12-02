@@ -184,6 +184,9 @@ final class XmlProjectExportService
 	 */
 	private $_eventtype = array();
 
+	/** @var array Position/event associations for the current export. */
+	private array $positionEventTypes = [];
+
 	/**
 	 * @var array
 	 *
@@ -387,13 +390,13 @@ final class XmlProjectExportService
 			$this->query->clear();
 			$output .= $this->_addToXml($this->_getMatchEvent());
 
-			// Get the event types data
+			// Collect position links first, including events not yet used in matches.
+			$this->query->clear();
+			$positionEvents = $this->_getPositionEventType();
+
 			$this->query->clear();
 			$output .= $this->_addToXml($this->_getEventType());
-
-			// Get the position eventtypes data
-			$this->query->clear();
-			$output .= $this->_addToXml($this->_getPositionEventType());
+			$output .= $this->_addToXml($positionEvents);
 
 			// Get the match_statistic data
 			$this->query->clear();
@@ -539,6 +542,7 @@ final class XmlProjectExportService
 		$this->_person = [];
 		$this->_matchevent = [];
 		$this->_eventtype = [];
+		$this->positionEventTypes = [];
 		$this->_position = [];
 		$this->_parentposition = [];
 		$this->_matchstaffstatistic = [];
@@ -1565,13 +1569,19 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * Load event-type definitions referenced by exported match events and reject unresolved required event-type identifiers.
+	 * Load event-type definitions referenced by match events or exported position
+	 * associations, including definitions not yet used in a match. Reject missing
+	 * required definitions in either collection.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
 	private function _getEventType(): array|false
 	{
-		$eventtype_ids = $this->_getIdFromData('event_type_id', $this->_matchevent);
+		$this->_eventtype = [];
+		$eventtype_ids = array_merge(
+			$this->_getIdFromData('event_type_id', $this->_matchevent),
+			$this->_getIdFromData('eventtype_id', $this->positionEventTypes)
+		);
 
 		if (is_array($eventtype_ids) && count($eventtype_ids) > 0)
 		{
@@ -1584,6 +1594,7 @@ final class XmlProjectExportService
 			$result = $this->jsmdb->loadAssocList() ?: [];
 
 			$this->validateExportReference($this->_matchevent, 'event_type_id', $result, false, 'MatchEvent');
+			$this->validateExportReference($this->positionEventTypes, 'eventtype_id', $result, false, 'PositionEventType');
 
 			if (!empty($result))
 			{
@@ -1597,43 +1608,44 @@ final class XmlProjectExportService
 		}
 
 		$this->validateExportReference($this->_matchevent, 'event_type_id', [], false, 'MatchEvent');
+		$this->validateExportReference($this->positionEventTypes, 'eventtype_id', [], false, 'PositionEventType');
 
 		return false;
 	}
 
 	/**
-	 * Load position/event-type associations only when both exported position and event-type identifier lists are populated.
-	 * @return array|false Export records with their historical XML object label, or false if no records exist.
-	 * @throws \RuntimeException If the database read or reference validation fails.
+	 * Load all event associations of exported positions, regardless of match usage.
+	 * Retain their event identifiers for definition export and exclude local audit
+	 * fields. Validate that each association belongs to the exported positions.
+	 * @return array|false Export records or false when no associations exist.
+	 * @throws \RuntimeException If a required position reference is invalid.
 	 */
 	private function _getPositionEventType(): array|false
 	{
-		$eventtype_ids = $this->_getIdFromData('id', $this->_eventtype);
-		$position_ids  = $this->_getIdFromData('id', $this->_position);
-
-		if (!empty($eventtype_ids) && !empty($position_ids))
+		$this->positionEventTypes = [];
+		$ids = $this->_getIdFromData('id', $this->_position);
+		if ($ids === [])
 		{
-			$event_ids = array_values(array_unique($eventtype_ids));
-			$position_ids = array_values(array_unique($position_ids));
-			$this->query->select('*');
-			$this->query->from('#__sportsmanagement_position_eventtype');
-			$this->query->whereIn($this->jsmdb->quoteName('eventtype_id'), $event_ids, ParameterType::INTEGER);
-			$this->query->whereIn($this->jsmdb->quoteName('position_id'), $position_ids, ParameterType::INTEGER);
-
-			$this->jsmdb->setQuery($this->query);
-			$result = $this->jsmdb->loadAssocList();
-
-			if (!empty($result))
-			{
-				$result[0]['object'] = 'PositionEventType';
-
-				return $result;
-			}
-
 			return false;
 		}
 
-		return false;
+		$this->query->select('id, position_id, eventtype_id, ordering, published');
+		$this->query->from('#__sportsmanagement_position_eventtype');
+		$this->query->whereIn($this->jsmdb->quoteName('position_id'), $ids, ParameterType::INTEGER);
+		$this->query->order($this->jsmdb->quoteName('ordering') . ' ASC');
+		$this->query->order($this->jsmdb->quoteName('id') . ' ASC');
+		$this->jsmdb->setQuery($this->query);
+		$result = $this->jsmdb->loadAssocList() ?: [];
+		if ($result === [])
+		{
+			return false;
+		}
+
+		$this->validateExportReference($result, 'position_id', $this->_position, false, 'PositionEventType');
+		$result[0]['object'] = 'PositionEventType';
+		$this->positionEventTypes = $result;
+
+		return $result;
 	}
 
 	/**
@@ -1719,12 +1731,13 @@ final class XmlProjectExportService
 	 */
 	private function _getPositionStatistic(): array|false
 	{
+		$this->_positionstatistic = [];
 		$position_ids = $this->_getIdFromData('id', $this->_position);
 
 		if (is_array($position_ids) && count($position_ids) > 0)
 		{
 			$ids = array_values(array_unique($position_ids));
-			$this->query->select('*');
+			$this->query->select('id, position_id, statistic_id, ordering, published');
 			$this->query->from('#__sportsmanagement_position_statistic');
 			$this->query->whereIn($this->jsmdb->quoteName('position_id'), $ids, ParameterType::INTEGER);
 
@@ -1733,6 +1746,7 @@ final class XmlProjectExportService
 
 			if (!empty($result))
 			{
+				$this->validateExportReference($result, 'position_id', $this->_position, false, 'PositionStatistic');
 				$result[0]['object']      = 'PositionStatistic';
 				$this->_positionstatistic = $result;
 

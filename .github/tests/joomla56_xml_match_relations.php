@@ -782,7 +782,7 @@ namespace {
 
     // Duplicate and aliased source links must not cause repeated SQL lookups or writes.
     $statisticLinks = ['positionstatistic' => [
-        (object) ['id' => 1, 'position_id' => 2, 'statistic_id' => 3],
+        (object) ['id' => 1, 'position_id' => 2, 'statistic_id' => 3, 'ordering' => 7, 'published' => 0],
         (object) ['id' => 2, 'position_id' => 4, 'statistic_id' => 5],
         (object) ['id' => 3, 'position_id' => 2, 'statistic_id' => 6],
         (object) ['id' => 4, 'position_id' => 4, 'statistic_id' => 6],
@@ -791,6 +791,7 @@ namespace {
     $service = new XmlProjectPositionStatisticImportService($db);
     $db->results = [null, 88];
     $report = $service->import($statisticLinks, [2 => 202, 4 => 202], [3 => 303, 5 => 303, 6 => 306]);
+    verifyRelation($db->writes[0][1]->ordering === 7 && $db->writes[0][1]->published === 0, 'Position statistic settings lost');
     verifyRelation(count($db->writes) === 1 && count($db->queries) === 2
         && substr_count(implode('', $report['messages']), 'Using existing') === 3, 'Duplicate statistic association lookup or report changed');
     $db->queries = [];
@@ -802,7 +803,7 @@ namespace {
     $eventGraph = [
         'position' => [(object) ['id' => '002']],
         'event' => [(object) ['id' => '003']],
-        'positioneventtype' => [(object) ['position_id' => '002', 'eventtype_id' => '003']],
+        'positioneventtype' => [(object) ['position_id' => '002', 'eventtype_id' => '003', 'ordering' => 8, 'published' => 0]],
     ];
     $eventPost = ['dbPositionID_0' => '0202', 'dbEventID_0' => '0303'];
     $db = new RelationDatabase();
@@ -810,6 +811,7 @@ namespace {
     verifyRelation(count($db->writes) === 1 && $db->writes[0][0] === '#__sportsmanagement_position_eventtype', 'Expected position event insert');
     verifyRelation($db->writes[0][1]->position_id === 202 && $db->writes[0][1]->eventtype_id === 303, 'Position event mapping failed');
     verifyRelation($db->queries === [[':positionId' => 202, ':eventId' => 303]], 'Position event query bindings differ from insert');
+    verifyRelation($db->writes[0][1]->ordering === 8 && $db->writes[0][1]->published === 0, 'Position event settings lost');
     $db = new RelationDatabase();
     $db->results = [42];
     (new XmlPositionEventTypeImportService($db))->import($eventPost, $eventGraph);

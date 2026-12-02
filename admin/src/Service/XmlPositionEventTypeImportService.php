@@ -36,7 +36,8 @@ final class XmlPositionEventTypeImportService
      * accepted. Reject nested, overflowing, partially numeric and malformed
      * source or form values instead of casting them to unrelated Joomla
      * records. Skip incomplete links and already-existing associations while
-     * preserving the original import order. Confirmed local pairs are cached
+     * preserving the original import order and the ordering/publication state
+     * of new links. Confirmed local pairs are cached
      * only during this invocation to avoid repeated queries. A database insert failure aborts
      * the import rather than reporting a partial success.
      *
@@ -82,6 +83,8 @@ final class XmlPositionEventTypeImportService
             $row = (object) [
                 'position_id' => $positionId,
                 'eventtype_id' => $eventId,
+                'ordering' => (int) ($relation->ordering ?? 0),
+                'published' => (int) ($relation->published ?? 1),
             ];
 
             if (!$this->database->insertObject('#__sportsmanagement_position_eventtype', $row)) {
