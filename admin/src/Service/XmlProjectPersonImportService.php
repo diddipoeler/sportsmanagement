@@ -177,9 +177,7 @@ final class XmlProjectPersonImportService
 
                 $row = $this->filterTableFields($row, '#__sportsmanagement_person');
 
-                if (is_string($row->picture ?? null)) {
-                    $row->picture = str_replace('com_joomleague', 'com_sportsmanagement', $row->picture);
-                }
+                XmlImportPicturePath::normaliseFields($row, ['picture']);
 
                 if (!$this->database->insertObject('#__sportsmanagement_person', $row)) {
                     throw new RuntimeException(
