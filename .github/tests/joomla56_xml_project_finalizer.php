@@ -390,14 +390,14 @@ namespace {
         }
     }
 
-    // Role-specific assignments must outrank generic historical assignments.
+    // New imports must resolve only the explicit role, never generic historical rows.
     foreach ([[$seasonPerson, [7, 5, 3, '', 0], 3], [$seasonMember, [(object) [], 7, 5, 9, 2, 0, 0], 2]] as [$method, $args, $role]) {
         $database = new FinalizerDatabase();
         $database->result = '0042';
         $method->invokeArgs(new XmlProjectFinalizerService($database), $args);
         $query = $database->resultQueries[0];
-        verifyFinalizer($query->ordering === ['[persontype] DESC', '[id] ASC'], 'Seasonal role priority is not deterministic');
-        verifyFinalizer(in_array('[persontype] IN (0, ' . $role . ')', $query->conditions, true), 'Historical role fallback was removed');
+        verifyFinalizer($query->ordering === ['[id] ASC'], 'Seasonal role priority is not deterministic');
+        verifyFinalizer(in_array('[persontype] = :personType', $query->conditions, true) && $query->bindings[':personType'] === [$role, 'integer'], 'Seasonal lookup allowed an ambiguous historical role');
     }
 
     $database = new FinalizerDatabase();
@@ -414,6 +414,26 @@ namespace {
         } catch (RuntimeException $error) {
             verifyFinalizer($error->getCode() === 500 && $database->executed === [], 'Malformed cleanup scope caused partial deletion');
         }
+    }
+
+    $database = new FinalizerDatabase();
+    $service = new XmlProjectFinalizerService($database);
+    $database->result = null;
+    $database->insertId = 41;
+    verifyFinalizer($seasonPerson->invoke($service, 7, 5, 1, '', 0) === 41, 'Player seasonal assignment not created');
+    $database->insertId = 42;
+    verifyFinalizer($seasonPerson->invoke($service, 7, 5, 2, '', 0) === 42, 'Staff seasonal assignment not created separately');
+    verifyFinalizer(count($database->inserts) === 2 && $database->inserts[0][1]->persontype === 1 && $database->inserts[1][1]->persontype === 2, 'Seasonal person roles collapsed into a shared assignment');
+    $database->insertId = 43;
+    $seasonMember->invoke($service, (object) [], 7, 5, 9, 1, 0, 0);
+    $database->insertId = 44;
+    $seasonMember->invoke($service, (object) [], 7, 5, 9, 2, 0, 0);
+    verifyFinalizer(count($database->inserts) === 4 && $database->inserts[2][1]->persontype === 1 && $database->inserts[3][1]->persontype === 2, 'Team memberships shared ambiguous role');
+    $ensure->invoke($service, 7, 3, 4, 1);
+    $ensure->invoke($service, 7, 3, 4, 2);
+    verifyFinalizer(count($database->inserts) === 6 && $database->inserts[4][1]->persontype === 1 && $database->inserts[5][1]->persontype === 2, 'Project positions did not retain explicit roles');
+    foreach ($database->resultQueries as $query) {
+        verifyFinalizer(in_array('[persontype] = :personType', $query->conditions, true) && in_array($query->bindings[':personType'][0], [1, 2], true), 'Role-zero reference could be reused');
     }
 
     echo "XML project finalizer regression: OK\n";
