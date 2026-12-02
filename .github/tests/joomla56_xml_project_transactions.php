@@ -27,10 +27,50 @@ namespace Joomla\CMS\Log {
     }
 }
 namespace Fixture {
+    /** Capture the actual finalizer's SQL batch writes without a live database. */
+    final class BatchQuery {
+        public string $operation = '';
+        public string $table = '';
+        public array $conditions = [];
+        public string $assignment = '';
+
+        /** Capture a scoped UPDATE. */
+        public function update(string $table): self {
+            $this->operation = 'update';
+            $this->table = $table;
+            return $this;
+        }
+
+        /** Capture a scoped DELETE. */
+        public function delete(string $table): self {
+            $this->operation = 'delete';
+            $this->table = $table;
+            return $this;
+        }
+
+        /** Capture the CASE assignment for a reference update. */
+        public function set(string $assignment): self {
+            $this->assignment = $assignment;
+            return $this;
+        }
+
+        /** Retain the match or project-team scope. */
+        public function where(string $condition): self {
+            $this->conditions[] = $condition;
+            return $this;
+        }
+    }
     final class Driver implements \Joomla\Database\DatabaseInterface {
         public array $events = [];
         public array $failures = [];
         public array $blockers = [];
+        public bool $exerciseBatches = false;
+        public array $batchQueries = [];
+        public array $pendingWrites = [];
+        public array $committedWrites = [];
+        public ?string $falseBatch = null;
+        private bool $inTransaction = false;
+        private BatchQuery $query;
 
         /** Record operations in order and throw the configured original exception. */
         public function record(string $event): void {
@@ -40,14 +80,52 @@ namespace Fixture {
             }
         }
 
-        /** Simulate the start of a database transaction. */
-        public function transactionStart(): void { $this->record('start'); }
+        /** Start a transaction and initialise its simulated pending writes. */
+        public function transactionStart(): void {
+            $this->record('start');
+            $this->inTransaction = true;
+            $this->pendingWrites = [];
+        }
 
-        /** Simulate a database commit. */
-        public function transactionCommit(): void { $this->record('commit'); }
+        /** Publish simulated pending writes only after a successful commit. */
+        public function transactionCommit(): void {
+            $this->record('commit');
+            $this->committedWrites = array_merge($this->committedWrites, $this->pendingWrites);
+            $this->pendingWrites = [];
+            $this->inTransaction = false;
+        }
 
-        /** Simulate rollback of a database transaction. */
-        public function transactionRollback(): void { $this->record('rollback'); }
+        /** Discard pending writes on rollback, retaining the original failure. */
+        public function transactionRollback(): void {
+            $this->record('rollback');
+            $this->pendingWrites = [];
+            $this->inTransaction = false;
+        }
+
+        /** Return the fixture query builder used by the real finalizer. */
+        public function createQuery(): BatchQuery { return new BatchQuery(); }
+
+        /** Quote a trusted fixture SQL identifier. */
+        public function quoteName(string $name): string { return '[' . $name . ']'; }
+
+        /** Capture the query awaiting execution. */
+        public function setQuery(BatchQuery $query): void { $this->query = $query; }
+
+        /** Record each actual finalizer batch and simulate its write outcome. */
+        public function execute(): bool {
+            $event = $this->query->operation . ':' . (count($this->batchQueries) + 1);
+            $this->batchQueries[] = $this->query;
+            $this->record($event);
+            if ($this->falseBatch === $event) {
+                return false;
+            }
+            if ($this->inTransaction) {
+                $this->pendingWrites[] = $event;
+            } else {
+                $this->committedWrites[] = $event;
+            }
+            return true;
+        }
     }
 }
 namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
@@ -93,6 +171,13 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
         /** Simulate continuation and preservation of previous messages. */
         public function import($post, $parsed, $maps, $messages, ...$args): array {
             $this->database->record('continuation');
+            if ($this->database->exerciseBatches) {
+                $service = new XmlProjectFinalizerService($this->database);
+                $remap = new \ReflectionMethod($service, 'remapMemberReferences');
+                $remap->invoke($service, '#__sportsmanagement_match_player', 'teamplayer_id', [12 => 15, 15 => 27], range(1, 501));
+                $cleanup = new \ReflectionMethod($service, 'deleteProjectStagingRows');
+                $cleanup->invoke($service, '#__sportsmanagement_team_player', range(1, 501));
+            }
             return $messages + ['continuation' => 'ok'];
         }
     }
@@ -104,6 +189,8 @@ namespace {
 
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectImportService.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectFinalizerService.php';
 
     /** Assert a transaction orchestration invariant. */
     function verifyTransaction(bool $condition, string $message): void {
@@ -215,6 +302,42 @@ namespace {
     verifyTransaction(captureFailure($driver) === $driver->failures['references'], 'Metadata failure masked write failure');
     verifyTransaction($driver->events === ['inspect', 'references'], 'Unverified transaction or import retry occurred');
     verifyTransaction(count(Log::$events) === 1, 'Missing metadata fallback warning');
+
+    // Run the real finalizer batch helpers within the orchestrator's transaction.
+    $batchEvents = ['update:1', 'update:2', 'delete:3', 'delete:4'];
+    $driver = new Driver();
+    $driver->exerciseBatches = true;
+    runImport($driver);
+    verifyTransaction($driver->events === ['inspect', 'start', ...$stages, ...$batchEvents, 'commit'], 'Finalizer batches escaped the transaction');
+    verifyTransaction($driver->committedWrites === $batchEvents && $driver->pendingWrites === [], 'Successful batches were not committed');
+
+    foreach (['update:2', 'delete:4'] as $point) {
+        foreach ([false, true] as $returnsFalse) {
+            $driver = new Driver();
+            $driver->exerciseBatches = true;
+            $original = new \RuntimeException('Simulated late batch driver failure');
+            if ($returnsFalse) {
+                $driver->falseBatch = $point;
+            } else {
+                $driver->failures[$point] = $original;
+            }
+            $exception = captureFailure($driver);
+            verifyTransaction($returnsFalse ? $exception->getCode() === 500 : $exception === $original, 'Late batch failure was not propagated');
+            $attempted = array_slice($batchEvents, 0, array_search($point, $batchEvents, true) + 1);
+            verifyTransaction($driver->events === ['inspect', 'start', ...$stages, ...$attempted, 'rollback'], 'Late batch failure did not stop subsequent operations');
+            verifyTransaction($driver->committedWrites === [] && $driver->pendingWrites === [], 'Earlier simulated batch writes survived rollback');
+        }
+    }
+
+    // The historical nontransactional path cannot undo successful prior writes.
+    Log::$events = [];
+    $driver = new Driver();
+    $driver->exerciseBatches = true;
+    $driver->blockers = ['team_player' => 'MYISAM'];
+    $driver->falseBatch = 'delete:4';
+    verifyTransaction(captureFailure($driver)->getCode() === 500, 'Legacy batch failure was not reported');
+    verifyTransaction($driver->events === ['inspect', ...$stages, ...$batchEvents], 'Legacy batch failure retried or attempted rollback');
+    verifyTransaction($driver->committedWrites === ['update:1', 'update:2', 'delete:3'] && count(Log::$events) === 1, 'Legacy partial-write risk was not preserved or reported');
 
     echo "XML project transaction regression: OK\n";
 }
