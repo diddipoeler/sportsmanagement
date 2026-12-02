@@ -77,6 +77,7 @@ namespace {
         public mixed $scalar = null;
         public ?ExportQueryFixture $lastQuery = null;
         public int $lastLimit = 0;
+        public array $querySnapshots = [];
         /** Create an independent query for filename lookup. */
         public function createQuery(): ExportQueryFixture { return new ExportQueryFixture(); }
         /** Return the scripted project name. */
@@ -84,7 +85,7 @@ namespace {
         /** Return the requested identifier for isolated binding tests. */
         public function quoteName(string $name): string { return $name; }
         /** Count queries without accessing a database server. */
-        public function setQuery(ExportQueryFixture $query, int $offset = 0, int $limit = 0): void { ++$this->queries; $this->lastQuery = $query; $this->lastLimit = $limit; }
+        public function setQuery(ExportQueryFixture $query, int $offset = 0, int $limit = 0): void { ++$this->queries; $this->lastQuery = $query; $this->lastLimit = $limit; $this->querySnapshots[] = clone $query; }
         /** Return scripted rows through the single native result-reading API. */
         public function loadAssocList(): array { ++$this->reads; return $this->scriptedRows !== [] ? array_shift($this->scriptedRows) : $this->rows; }
     }
@@ -773,6 +774,55 @@ namespace {
     verifyExport($index->getValue($model->service) === null && exportCall($model, 'getMatchTeamIndex') === [82 => [21 => true, 26 => true]], 'Match reload did not invalidate participant index');
     exportCall($model, 'resetExportCollections');
     verifyExport($index->getValue($model->service) === null && exportCall($model, 'getMatchTeamIndex') === [], 'Participant index survived export reset');
+
+    // Full tournament export uses project, tree and node scopes, in that order.
+    $treeRows = [['id' => 101, 'project_id' => 7, 'division_id' => 4, 'name' => 'Pokal', 'published' => 0, 'extended' => '{"mode":1}']];
+    $nodeRows = [['id' => 102, 'treeto_id' => 101, 'team_id' => 11, 'roundcode' => 3]];
+    $linkRows = [['id' => 103, 'node_id' => 102, 'match_id' => 81, 'published' => 0]];
+    foreach ([
+        [$treeRows, $nodeRows, $linkRows, 3, null],
+        [[], [], [], 1, null],
+        [$treeRows, [], [], 2, null],
+        [[array_replace($treeRows[0], ['division_id' => 99])], $nodeRows, $linkRows, 1, 'Treeto.division_id'],
+        [$treeRows, [array_replace($nodeRows[0], ['team_id' => 99])], $linkRows, 2, 'TreetoNode.team_id'],
+        [$treeRows, $nodeRows, [array_replace($linkRows[0], ['match_id' => 99])], 3, 'TreetoMatch.match_id'],
+        [$treeRows, [array_replace($nodeRows[0], ['treeto_id' => 99])], $linkRows, 2, 'TreetoNode.treeto_id'],
+        [$treeRows, $nodeRows, [array_replace($linkRows[0], ['node_id' => 99])], 3, 'TreetoMatch.node_id'],
+    ] as [$trees, $nodes, $links, $queries, $errorField]) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        exportSeed($model, '_project', [['id' => 7]]);
+        exportSeed($model, '_division', [['id' => 4]]);
+        exportSeed($model, '_projectteam', [['id' => 11]]);
+        exportSeed($model, '_match', [['id' => 81]]);
+        $model->jsmdb->scriptedRows = [$trees, $nodes, $links];
+        try {
+            $fragment = exportCall($model, 'exportTournamentData');
+            verifyExport($errorField === null, 'Invalid tournament reference reached XML');
+            $xml = simplexml_load_string('<project>' . $fragment . '</project>');
+            $labels = [];
+            foreach ($xml->record as $record) {
+                $labels[] = (string) $record['object'];
+            }
+            $expected = $trees === [] ? [] : ($nodes === [] ? ['Treeto'] : ['Treeto', 'TreetoNode', 'TreetoMatch']);
+            verifyExport($labels === $expected, 'Tournament XML record types or order changed');
+            if (count($labels) === 3) {
+                verifyExport((string) $xml->record[0]->extended === '{"mode":1}' && (string) $xml->record[0]->published === '0'
+                    && (string) $xml->record[1]->roundcode === '3' && (string) $xml->record[2]->published === '0', 'Tournament portable settings were lost');
+            }
+        } catch (\RuntimeException $error) {
+            verifyExport($errorField !== null && $error->getCode() === 500 && str_contains($error->getMessage(), $errorField), 'Unexpected tournament reference failure');
+        }
+        $snapshots = $model->jsmdb->querySnapshots;
+        verifyExport(count($snapshots) === $queries && $snapshots[0]->table === '#__sportsmanagement_treeto'
+            && $snapshots[0]->bindings === [':treeProject' => [7, 'integer']], 'Tournament project query scope changed');
+        if ($queries >= 2) {
+            verifyExport($snapshots[1]->table === '#__sportsmanagement_treeto_node' && $snapshots[1]->lists === ['treeto_id' => [[101], 'integer']], 'Tournament node query scope changed');
+        }
+        if ($queries === 3) {
+            verifyExport($snapshots[2]->table === '#__sportsmanagement_treeto_match' && $snapshots[2]->lists === ['node_id' => [[102], 'integer']], 'Tournament match query scope changed');
+        }
+    }
 
     echo "XML export core regression: OK\n";
 }

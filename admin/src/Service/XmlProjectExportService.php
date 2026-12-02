@@ -410,10 +410,93 @@ final class XmlProjectExportService
 			// Get the statistic data
 			$this->query->clear();
 			$output .= $this->_addToXml($this->_getStatistic());
+
+			// Export the tournament hierarchy after its project dependencies.
+			$output .= $this->exportTournamentData();
 		}
 
 		// Close the project
 		$output .= '</project>';
+
+		return $output;
+	}
+
+	/**
+	 * Export tournament trees, nodes and match links in dependency order.
+	 * Scope the initial query to the selected project and each subsequent
+	 * query to the verified parent IDs. Reject dangling or cross-project
+	 * division, team and match references rather than exporting broken links.
+	 * Only portable fields are selected; checkout and modification metadata
+	 * remain local. Empty hierarchies do not trigger dependent queries.
+	 * @return string Serialized tournament records in the historical XML format.
+	 * @throws \RuntimeException If a required exported reference is invalid.
+	 */
+	private function exportTournamentData(): string
+	{
+		$this->query->clear();
+		$projectId = $this->_project_id;
+		$this->query->select('id, project_id, division_id, tree_i, name, global_bestof, global_matchday, global_known, global_fake, leafed, mirror, hide, trophypic, extended, published')
+			->from('#__sportsmanagement_treeto')
+			->where($this->jsmdb->quoteName('project_id') . ' = :treeProject')
+			->bind(':treeProject', $projectId, ParameterType::INTEGER)
+			->order($this->jsmdb->quoteName('id') . ' ASC');
+		$this->jsmdb->setQuery($this->query);
+		$trees = $this->jsmdb->loadAssocList() ?: [];
+		if ($trees === [])
+		{
+			return '';
+		}
+
+		$this->validateExportReference($trees, 'project_id', $this->_project, false, 'Treeto');
+		$this->validateExportReference($trees, 'division_id', $this->_division, true, 'Treeto');
+		$treeIds = $this->_getIdFromData('id', $trees);
+		if (count($treeIds) !== count($trees))
+		{
+			throw new \RuntimeException('Invalid or duplicate XML export tournament ID.', 500);
+		}
+		$trees[0]['object'] = 'Treeto';
+		$output = $this->_addToXml($trees);
+
+		$this->query->clear();
+		$this->query->select('id, treeto_id, node, ' . $this->jsmdb->quoteName('row') . ', bestof, title, content, team_id, published, is_leaf, is_lock, is_ready, got_lc, got_rc, roundcode')
+			->from('#__sportsmanagement_treeto_node')
+			->whereIn($this->jsmdb->quoteName('treeto_id'), $treeIds, ParameterType::INTEGER)
+			->order($this->jsmdb->quoteName('id') . ' ASC');
+		$this->jsmdb->setQuery($this->query);
+		$nodes = $this->jsmdb->loadAssocList() ?: [];
+		if ($nodes === [])
+		{
+			return $output;
+		}
+
+		$this->validateExportReference($nodes, 'treeto_id', $trees, false, 'TreetoNode');
+		$this->validateExportReference($nodes, 'team_id', $this->_projectteam, true, 'TreetoNode');
+		$nodeIds = $this->_getIdFromData('id', $nodes);
+		if (count($nodeIds) !== count($nodes))
+		{
+			throw new \RuntimeException('Invalid or duplicate XML export tournament node ID.', 500);
+		}
+		$nodes[0]['object'] = 'TreetoNode';
+		$output .= $this->_addToXml($nodes);
+
+		$this->query->clear();
+		$this->query->select('id, node_id, match_id, published')
+			->from('#__sportsmanagement_treeto_match')
+			->whereIn($this->jsmdb->quoteName('node_id'), $nodeIds, ParameterType::INTEGER)
+			->order($this->jsmdb->quoteName('id') . ' ASC');
+		$this->jsmdb->setQuery($this->query);
+		$links = $this->jsmdb->loadAssocList() ?: [];
+		if ($links !== [])
+		{
+			$this->validateExportReference($links, 'node_id', $nodes, false, 'TreetoMatch');
+			$this->validateExportReference($links, 'match_id', $this->_match, false, 'TreetoMatch');
+			if (count($this->_getIdFromData('id', $links)) !== count($links))
+			{
+				throw new \RuntimeException('Invalid or duplicate XML export tournament match ID.', 500);
+			}
+			$links[0]['object'] = 'TreetoMatch';
+			$output .= $this->_addToXml($links);
+		}
 
 		return $output;
 	}

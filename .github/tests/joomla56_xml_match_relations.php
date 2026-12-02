@@ -586,9 +586,9 @@ namespace {
     verifyRelation($db->writes === [] && $db->queries === [], 'Malformed position mapping reached database');
 
     $tournament = [
-        'treeto' => [(object) ['id' => '007', 'division_id' => '004', 'name' => 'Pokal', 'trophypic' => 'images/com_joomleague/cup.png']],
-        'treetonode' => [(object) ['id' => '008', 'treeto_id' => '007', 'team_id' => '009']],
-        'treetomatch' => [(object) ['id' => '010', 'node_id' => '008', 'match_id' => '011']],
+        'treeto' => [(object) ['id' => '007', 'division_id' => '004', 'name' => 'Pokal', 'trophypic' => 'images/com_joomleague/cup.png', 'published' => '0', 'extended' => '{"mode":1}']],
+        'treetonode' => [(object) ['id' => '008', 'treeto_id' => '007', 'team_id' => '009', 'roundcode' => '3']],
+        'treetomatch' => [(object) ['id' => '010', 'node_id' => '008', 'match_id' => '011', 'published' => '0']],
     ];
     $db = new RelationDatabase();
     $db->insertIds = ['00101', '00102', '00103'];
@@ -597,6 +597,8 @@ namespace {
     verifyRelation($db->writes[0][1]->division_id === 204 && $db->writes[1][1]->treeto_id === 101 && $db->writes[1][1]->team_id === 209 && $db->writes[2][1]->node_id === 102 && $db->writes[2][1]->match_id === 211, 'Tournament relation mapping failed');
 
     verifyRelation($db->writes[0][1]->trophypic === 'images/com_sportsmanagement/cup.png', 'Tournament trophy path was not normalized');
+    verifyRelation($db->writes[0][1]->published === 0 && $db->writes[0][1]->extended === '{"mode":1}'
+        && $db->writes[1][1]->roundcode === 3 && $db->writes[2][1]->published === 0, 'Tournament portable settings were not restored');
 
     foreach ([0, '102bad', true, []] as $invalid) {
         $db = new RelationDatabase();

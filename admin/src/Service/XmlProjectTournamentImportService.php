@@ -82,7 +82,7 @@ final class XmlProjectTournamentImportService
 
     /**
      * Create tournament trees for the target project, remap optional division
-     * references and convert historical trophy picture paths on new records.
+     * references, preserve publication and extended settings, and convert historical trophy picture paths on new records.
      *
      * @param array<string, mixed> $parsedData
      * @param array<int, int> $divisionMap
@@ -114,8 +114,12 @@ final class XmlProjectTournamentImportService
                 'mirror' => (int) ($source->mirror ?? 0),
                 'hide' => (int) ($source->hide ?? 0),
                 'trophypic' => (string) ($source->trophypic ?? ''),
+                'published' => (int) ($source->published ?? 1),
             ];
 
+            if (isset($source->extended) && is_scalar($source->extended)) {
+                $row->extended = (string) $source->extended;
+            }
             XmlImportPicturePath::normaliseFields($row, ['trophypic']);
             $databaseId = $this->insert('#__sportsmanagement_treeto', $row, 'treeto', $oldId);
 
@@ -130,7 +134,7 @@ final class XmlProjectTournamentImportService
     }
 
     /**
-     * Create tournament nodes using resolved tree identifiers and optional project-team mappings.
+     * Create tournament nodes using resolved tree identifiers and optional project-team mappings. Preserve the round code and publication state.
      *
      * @param array<string, mixed> $parsedData
      * @param array<int, int> $treeMap
@@ -171,6 +175,7 @@ final class XmlProjectTournamentImportService
                 'is_ready' => (int) ($source->is_ready ?? 0),
                 'got_lc' => (int) ($source->got_lc ?? 0),
                 'got_rc' => (int) ($source->got_rc ?? 0),
+                'roundcode' => (int) ($source->roundcode ?? 0),
             ];
 
             $databaseId = $this->insert('#__sportsmanagement_treeto_node', $row, 'treetonode', $oldId);
@@ -186,7 +191,7 @@ final class XmlProjectTournamentImportService
     }
 
     /**
-     * Create tournament match links only when both the node and match references resolve.
+     * Create tournament match links only when both the node and match references resolve, preserving the link publication state.
      *
      * @param array<string, mixed> $parsedData
      * @param array<int, int> $nodeMap
@@ -217,6 +222,7 @@ final class XmlProjectTournamentImportService
             $row = (object) [
                 'node_id' => $nodeId,
                 'match_id' => $matchId,
+                'published' => (int) ($source->published ?? 1),
             ];
             $databaseId = $this->insert('#__sportsmanagement_treeto_match', $row, 'treetomatch', $oldId);
 
