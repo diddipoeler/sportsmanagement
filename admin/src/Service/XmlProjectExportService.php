@@ -95,6 +95,9 @@ final class XmlProjectExportService
 	 */
 	private $_teamstaff = array();
 
+	/** @var array<int,array<int,int>> Verified legacy-to-current membership IDs by role. */
+	private array $memberAliases = [1 => [], 2 => []];
+
 	/**
 	 * @var array
 	 *
@@ -434,6 +437,7 @@ final class XmlProjectExportService
 		$this->_team = [];
 		$this->_teamplayer = [];
 		$this->_teamstaff = [];
+		$this->memberAliases = [1 => [], 2 => []];
 		$this->_teamtrainingdata = [];
 		$this->_match = [];
 		$this->_club = [];
@@ -1118,22 +1122,35 @@ final class XmlProjectExportService
 			. ' ORDER BY ppp.persontype DESC, ppp.published DESC, pp.id ASC LIMIT 1)';
 		$this->query->select($assignmentPosition . ' AS export_project_position_id');
 		$this->query->join('LEFT', '#__sportsmanagement_position AS memberPosition ON memberPosition.id = sp.position_id');
-		// Do not export a second, generic membership for a role that has an
-		// explicit assignment. Historical match references to an excluded ID
-		// are still rejected by the existing reference validators.
+		// Reuse exactly the same role evidence for exported legacy rows and aliases.
+		$roleEvidence = '(EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS pa WHERE pa.person_id = sp.person_id AND pa.project_id = pt.project_id AND pa.persontype = ' . $role . ')'
+			. ' AND NOT EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS otherRole WHERE otherRole.person_id = sp.person_id AND otherRole.project_id = pt.project_id AND otherRole.persontype > 0 AND otherRole.persontype <> ' . $role . '))'
+			. ' OR (NOT EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS assigned WHERE assigned.person_id = sp.person_id AND assigned.project_id = pt.project_id AND assigned.persontype > 0)'
+			. ' AND memberPosition.persontype = ' . $role . ')';
 		$this->query->where('(sp.persontype = :memberRole OR (sp.persontype = 0'
 			. ' AND NOT EXISTS (SELECT 1 FROM #__sportsmanagement_season_team_person_id AS explicitMember'
 			. ' WHERE explicitMember.person_id = sp.person_id AND explicitMember.team_id = sp.team_id'
 			. ' AND explicitMember.season_id = sp.season_id AND explicitMember.persontype = ' . $role . ') AND ('
-			. '(EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS pa WHERE pa.person_id = sp.person_id AND pa.project_id = pt.project_id AND pa.persontype = ' . $role . ')'
-			. ' AND NOT EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS otherRole WHERE otherRole.person_id = sp.person_id AND otherRole.project_id = pt.project_id AND otherRole.persontype > 0 AND otherRole.persontype <> ' . $role . '))'
-			. ' OR (NOT EXISTS (SELECT 1 FROM ' . $projectAssignments . ' AS assigned WHERE assigned.person_id = sp.person_id AND assigned.project_id = pt.project_id AND assigned.persontype > 0)'
-			. ' AND memberPosition.persontype = ' . $role . '))))')->bind(':memberRole', $role, ParameterType::INTEGER);
+			. $roleEvidence . ')))')->bind(':memberRole', $role, ParameterType::INTEGER);
+
+		// An alias is allowed only for a uniquely classified historical row of
+		// the same person, master team and season. Never guess an unknown role.
+		$legacyEvidence = str_replace(['sp.person_id', 'memberPosition.persontype'], ['legacyMember.person_id', 'legacyPosition.persontype'], $roleEvidence);
+		$this->query->select('(CASE WHEN sp.persontype = ' . $role . ' THEN ('
+			. 'SELECT CASE WHEN COUNT(*) = 1 THEN MIN(legacyMember.id) ELSE NULL END'
+			. ' FROM #__sportsmanagement_season_team_person_id AS legacyMember'
+			. ' LEFT JOIN #__sportsmanagement_position AS legacyPosition ON legacyPosition.id = legacyMember.position_id'
+			. ' WHERE legacyMember.person_id = sp.person_id AND legacyMember.team_id = sp.team_id'
+			. ' AND legacyMember.season_id = sp.season_id AND legacyMember.persontype = 0'
+			. ' AND (' . $legacyEvidence . ')) ELSE NULL END) AS export_legacy_member_id');
 		$this->jsmdb->setQuery($this->query);
 		$rows = $this->jsmdb->loadAssocList() ?: [];
 
 		$positionIds = array_fill_keys($this->_getIdFromData('id', $this->_projectposition), true);
 		$memberships = [];
+		$aliases = [];
+		$exportedIds = [];
+		$this->memberAliases[$role] = [];
 		foreach ($rows as &$row)
 		{
 			foreach (['id', 'person_id', 'projectteam_id'] as $field)
@@ -1150,6 +1167,17 @@ final class XmlProjectExportService
 				throw new \RuntimeException('Ambiguous duplicate seasonal member export reference.', 500);
 			}
 			$memberships[$key] = true;
+			$exportedIds[$row['id']] = true;
+			$legacyId = XmlImportIdentifier::positiveId($row['export_legacy_member_id'] ?? null);
+			if ($legacyId)
+			{
+				if (isset($aliases[$legacyId]) || $legacyId === $row['id'])
+				{
+					throw new \RuntimeException('Ambiguous historical membership alias during XML export.', 500);
+				}
+				$aliases[$legacyId] = $row['id'];
+			}
+			unset($row['export_legacy_member_id']);
 			$row['persontype'] = $role;
 			// Project positions are project-specific; never export a foreign project ID.
 			$positionId = XmlImportIdentifier::positiveId($row['export_project_position_id'] ?? null);
@@ -1161,6 +1189,11 @@ final class XmlProjectExportService
 			unset($row['export_project_position_id']);
 		}
 		unset($row);
+		if (array_intersect_key($aliases, $exportedIds) || array_intersect_key($aliases, $this->memberAliases[$role === 1 ? 2 : 1]))
+		{
+			throw new \RuntimeException('Conflicting historical membership alias during XML export.', 500);
+		}
+		$this->memberAliases[$role] = $aliases;
 
 		if ($rows)
 		{
@@ -1361,6 +1394,7 @@ final class XmlProjectExportService
 
 			if (!empty($result))
 			{
+				$result = $this->remapExportMemberReferences($result, 1, ['teamplayer_id', 'teamplayer_id2'], []);
 				$this->validateExportReference($result, 'teamplayer_id', $this->_teamplayer, true, 'MatchEvent');
 				$this->validateExportReference($result, 'teamplayer_id2', $this->_teamplayer, true, 'MatchEvent');
 				$this->validateExportReference($result, 'projectteam_id', $this->_projectteam, false, 'MatchEvent');
@@ -1470,6 +1504,7 @@ final class XmlProjectExportService
 
 			if (!empty($result))
 			{
+				$result = $this->remapExportMemberReferences($result, 1, ['teamplayer_id'], ['match_id', 'projectteam_id', 'teamplayer_id', 'statistic_id']);
 				$this->validateExportReference($result, 'teamplayer_id', $this->_teamplayer, false, 'MatchStatistic');
 				$this->validateExportReference($result, 'projectteam_id', $this->_projectteam, false, 'MatchStatistic');
 				$this->validateMatchTeams($result, $this->_teamplayer, ['teamplayer_id'], 'MatchStatistic', true);
@@ -1506,6 +1541,7 @@ final class XmlProjectExportService
 
 			if (!empty($result))
 			{
+				$result = $this->remapExportMemberReferences($result, 2, ['team_staff_id'], ['match_id', 'projectteam_id', 'team_staff_id', 'statistic_id']);
 				$this->validateExportReference($result, 'team_staff_id', $this->_teamstaff, false, 'MatchStaffStatistic');
 				$this->validateExportReference($result, 'projectteam_id', $this->_projectteam, false, 'MatchStaffStatistic');
 				$this->validateMatchTeams($result, $this->_teamstaff, ['team_staff_id'], 'MatchStaffStatistic', true);
@@ -1617,6 +1653,54 @@ final class XmlProjectExportService
 	}
 
 	/**
+	 * Rewrite verified historical member references in the export snapshot only.
+	 * Reject collisions where different original members would become the same
+	 * appearance or statistic. Leave unknown IDs to the reference validator.
+	 * @param array $rows Exported relation records.
+	 * @param int $role Explicit player or staff role.
+	 * @param list<string> $fields Member reference fields.
+	 * @param list<string> $identityFields Logical uniqueness fields, or empty for events.
+	 * @return array Normalized relation snapshot.
+	 */
+	private function remapExportMemberReferences(array $rows, int $role, array $fields, array $identityFields = []): array
+	{
+		$aliases = $this->memberAliases[$role] ?? [];
+		if (!$aliases)
+		{
+			return $rows;
+		}
+
+		$seen = [];
+		foreach ($rows as &$row)
+		{
+			$original = XmlImportIdentifier::positiveId($row[$fields[0]] ?? null);
+			foreach ($fields as $field)
+			{
+				$id = XmlImportIdentifier::positiveId($row[$field] ?? null);
+				if (isset($aliases[$id]))
+				{
+					$row[$field] = $aliases[$id];
+				}
+			}
+			if ($identityFields && $original)
+			{
+				$key = implode(':', array_map(
+					static fn(string $field): int => XmlImportIdentifier::positiveId($row[$field] ?? null),
+					$identityFields
+				));
+				if (isset($seen[$key]) && $seen[$key] !== $original)
+				{
+					throw new \RuntimeException('Conflicting historical match member references during XML export.', 500);
+				}
+				$seen[$key] = $original;
+			}
+		}
+		unset($row);
+
+		return $rows;
+	}
+
+	/**
 	 * Verify that a match relation can be resolved from the exported collection.
 	 * Reject broken references before emitting a download that cannot be reimported.
 	 * Optional references may be absent or zero, but malformed values are rejected.
@@ -1724,6 +1808,7 @@ final class XmlProjectExportService
 
 			if (!empty($result))
 			{
+				$result = $this->remapExportMemberReferences($result, 1, ['teamplayer_id', 'in_for'], ['match_id', 'teamplayer_id']);
 				$this->validateExportReference($result, 'teamplayer_id', $this->_teamplayer, false, 'MatchPlayer');
 				$this->validateExportReference($result, 'in_for', $this->_teamplayer, true, 'MatchPlayer');
 				$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'MatchPlayer');
@@ -1761,6 +1846,7 @@ final class XmlProjectExportService
 
 			if (!empty($result))
 			{
+				$result = $this->remapExportMemberReferences($result, 2, ['team_staff_id'], ['match_id', 'team_staff_id']);
 				$this->validateExportReference($result, 'team_staff_id', $this->_teamstaff, false, 'MatchStaff');
 				$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'MatchStaff');
 				$this->validateMatchTeams($result, $this->_teamstaff, ['team_staff_id'], 'MatchStaff', true);
