@@ -52,10 +52,15 @@ final class XmlProjectMatchStatisticImportService
     ): array {
         $messages = [];
         $teamValidator = new XmlImportMatchTeamValidator($parsedData);
+        // Cache lookups only within this import invocation, including misses.
+        $teamCache = [];
+        $memberCache = [];
 
         if (version_compare($step, '31', 'ge')) {
             $messages['Importing match staff statistic data:'] = $this->importCollection(
                 $teamValidator,
+                $teamCache,
+                $memberCache,
                 (array) ($parsedData['matchstaffstatistic'] ?? []),
                 (array) ($parsedData['teamstaff'] ?? []),
                 '#__sportsmanagement_match_staff_statistic',
@@ -73,6 +78,8 @@ final class XmlProjectMatchStatisticImportService
         if (version_compare($step, '32', 'ge')) {
             $messages['Importing match statistic data:'] = $this->importCollection(
                 $teamValidator,
+                $teamCache,
+                $memberCache,
                 (array) ($parsedData['matchstatistic'] ?? []),
                 (array) ($parsedData['teamplayer'] ?? []),
                 '#__sportsmanagement_match_statistic',
@@ -93,6 +100,8 @@ final class XmlProjectMatchStatisticImportService
     /**
      * Validate source match and member teams before resolving final seasonal IDs.
      * @param XmlImportMatchTeamValidator $teamValidator Source team relationship index.
+     * @param array $teamCache Per-import seasonal master-team lookup cache.
+     * @param array $memberCache Per-import final seasonal membership lookup cache.
      * @param array<int|string, mixed> $statistics
      * @param array<int|string, mixed> $members
      * @param array<int, int> $matchMap
@@ -102,6 +111,8 @@ final class XmlProjectMatchStatisticImportService
      */
     private function importCollection(
         XmlImportMatchTeamValidator $teamValidator,
+        array &$teamCache,
+        array &$memberCache,
         array $statistics,
         array $members,
         string $table,
@@ -140,7 +151,7 @@ final class XmlProjectMatchStatisticImportService
                 continue;
             }
 
-            $finalMemberId = $this->resolveFinalMemberId($memberSource, $seasonId, $personType, $projectTeamMap, $personMap);
+            $finalMemberId = $this->resolveFinalMemberId($memberSource, $seasonId, $personType, $projectTeamMap, $personMap, $teamCache, $memberCache);
             if ($finalMemberId <= 0) {
                 $message .= $this->skippedMessage($label, $oldId);
                 continue;
@@ -188,6 +199,14 @@ final class XmlProjectMatchStatisticImportService
     }
 
     /**
+     * Resolve the final seasonal member using import-local caches keyed by season,
+     * project team, master team, person and role. Cache missing results as zero.
+     * @param object $source Source membership record.
+     * @param int $seasonId Target season.
+     * @param int $personType Target membership role.
+     * @param array $teamCache Cached master teams.
+     * @param array $memberCache Cached final memberships.
+     * @return int Final membership ID or zero if unresolved.
      * @param array<int, int> $projectTeamMap
      * @param array<int, int> $personMap
      */
@@ -196,7 +215,9 @@ final class XmlProjectMatchStatisticImportService
         int $seasonId,
         int $personType,
         array $projectTeamMap,
-        array $personMap
+        array $personMap,
+        array &$teamCache,
+        array &$memberCache
     ): int {
         $oldProjectTeamId = XmlImportIdentifier::positiveId($source->projectteam_id ?? null);
         $oldPersonId = XmlImportIdentifier::positiveId($source->person_id ?? null);
@@ -207,23 +228,33 @@ final class XmlProjectMatchStatisticImportService
             return 0;
         }
 
-        $query = $this->database->createQuery()
-            ->select($this->database->quoteName('st.team_id'))
-            ->from($this->database->quoteName('#__sportsmanagement_project_team', 'pt'))
-            ->join(
-                'INNER',
-                $this->database->quoteName('#__sportsmanagement_season_team_id', 'st')
-                . ' ON ' . $this->database->quoteName('st.id') . ' = ' . $this->database->quoteName('pt.team_id')
-            )
-            ->where($this->database->quoteName('pt.id') . ' = :projectTeamId')
-            ->where($this->database->quoteName('st.season_id') . ' = :seasonId')
-            ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER)
-            ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
-        $this->database->setQuery($query, 0, 1);
-        $teamId = XmlImportIdentifier::positiveId($this->database->loadResult());
+        $teamKey = $seasonId . ':' . $projectTeamId;
+        if (!array_key_exists($teamKey, $teamCache)) {
+            $query = $this->database->createQuery()
+                ->select($this->database->quoteName('st.team_id'))
+                ->from($this->database->quoteName('#__sportsmanagement_project_team', 'pt'))
+                ->join(
+                    'INNER',
+                    $this->database->quoteName('#__sportsmanagement_season_team_id', 'st')
+                    . ' ON ' . $this->database->quoteName('st.id') . ' = ' . $this->database->quoteName('pt.team_id')
+                )
+                ->where($this->database->quoteName('pt.id') . ' = :projectTeamId')
+                ->where($this->database->quoteName('st.season_id') . ' = :seasonId')
+                ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER)
+                ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
+            $this->database->setQuery($query, 0, 1);
+            $teamCache[$teamKey] = XmlImportIdentifier::positiveId($this->database->loadResult());
+
+        }
+        $teamId = $teamCache[$teamKey];
 
         if ($teamId <= 0) {
             return 0;
+        }
+
+        $memberKey = $seasonId . ':' . $teamId . ':' . $personId . ':' . $personType;
+        if (array_key_exists($memberKey, $memberCache)) {
+            return $memberCache[$memberKey];
         }
 
         $query = $this->database->createQuery()
@@ -238,7 +269,7 @@ final class XmlProjectMatchStatisticImportService
             ->bind(':teamId', $teamId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
 
-        return XmlImportIdentifier::positiveId($this->database->loadResult());
+        return $memberCache[$memberKey] = XmlImportIdentifier::positiveId($this->database->loadResult());
     }
 
 
