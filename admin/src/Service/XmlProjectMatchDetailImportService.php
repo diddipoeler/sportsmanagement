@@ -28,7 +28,7 @@ final class XmlProjectMatchDetailImportService
     }
 
     /**
-     * Execute the requested cumulative XML import stages 26 through 29 for match players, staff, referees and events using resolved source-to-target relation maps. Collect an HTML report for each executed stage.
+     * Execute the requested cumulative XML import stages 26 through 29 for match players, staff, referees and events using resolved source-to-target relation maps. Collect an HTML report for each executed stage. Load the installed columns lazily once per detail table and import invocation, after relation validation.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param array<int,int> $matchMap Match identifier map.
      * @param array<int,int> $teamPlayerMap Team-player identifier map.
@@ -120,6 +120,7 @@ final class XmlProjectMatchDetailImportService
         array $projectPositionMap
     ): string {
         $message = '';
+        $columns = null;
 
         foreach (array_values((array) ($parsedData['matchplayer'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -156,7 +157,8 @@ final class XmlProjectMatchDetailImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_match_player');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_match_player');
+            $row = $this->filterSourceFields($source, $columns);
             $row->match_id = $matchId;
             $row->teamplayer_id = $teamPlayerId;
 
@@ -193,6 +195,7 @@ final class XmlProjectMatchDetailImportService
         array $projectPositionMap
     ): string {
         $message = '';
+        $columns = null;
 
         foreach (array_values((array) ($parsedData['matchstaff'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -223,7 +226,8 @@ final class XmlProjectMatchDetailImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_match_staff');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_match_staff');
+            $row = $this->filterSourceFields($source, $columns);
             $row->match_id = $matchId;
             $row->team_staff_id = $teamStaffId;
 
@@ -253,6 +257,7 @@ final class XmlProjectMatchDetailImportService
         array $projectPositionMap
     ): string {
         $message = '';
+        $columns = null;
 
         foreach (array_values((array) ($parsedData['matchreferee'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -278,7 +283,8 @@ final class XmlProjectMatchDetailImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_match_referee');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_match_referee');
+            $row = $this->filterSourceFields($source, $columns);
             $row->match_id = $matchId;
             $row->project_referee_id = $refereeId;
 
@@ -310,6 +316,7 @@ final class XmlProjectMatchDetailImportService
         array $eventMap
     ): string {
         $message = '';
+        $columns = null;
 
         foreach (array_values((array) ($parsedData['matchevent'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -344,7 +351,8 @@ final class XmlProjectMatchDetailImportService
                 continue;
             }
 
-            $row = $this->filterSourceFields($source, '#__sportsmanagement_match_event');
+            $columns ??= $this->database->getTableColumns('#__sportsmanagement_match_event');
+            $row = $this->filterSourceFields($source, $columns);
             $row->match_id = $matchId;
             $row->projectteam_id = $projectTeamId;
             $row->teamplayer_id = $teamPlayerId;
@@ -377,14 +385,15 @@ final class XmlProjectMatchDetailImportService
     }
 
     /**
-     * Copy scalar or null source properties supported by the installed target table while excluding the source primary key.
+     * Copy scalar or null source properties supported by the installed target
+     * schema while excluding the source primary key. Reuse the column metadata
+     * supplied by the current detail stage instead of querying for every row.
      * @param object $source Imported detail record.
-     * @param string $table Target table name.
+     * @param array<string,mixed> $columns Installed target table columns.
      * @return object Schema-compatible insert record.
      */
-    private function filterSourceFields(object $source, string $table): object
+    private function filterSourceFields(object $source, array $columns): object
     {
-        $columns = $this->database->getTableColumns($table);
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {

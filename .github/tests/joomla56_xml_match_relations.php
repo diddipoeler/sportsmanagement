@@ -75,12 +75,15 @@ namespace {
         public array $queries = [];
         public array $queryOrders = [];
         public array $positionRoles = [204 => 1];
+        public array $schemaReads = [];
+        public array $schemaColumns = ['id' => 'int', 'note' => 'text', 'name' => 'varchar', 'parent_id' => 'int'];
         private array $lastBindings = [];
         public mixed $nextId = '00101';
-        /** Expose a minimal schema including a field that may contain nested XML. */
+        /** Record schema lookups and expose the currently installed fixture columns. */
         public function getTableColumns(string $table): array
         {
-            return ['id' => 'int', 'note' => 'text', 'name' => 'varchar', 'parent_id' => 'int'];
+            $this->schemaReads[] = $table;
+            return $this->schemaColumns;
         }
         /** Record the destination row without touching a real database. */
         public function insertObject(string $table, object $row): bool
@@ -181,11 +184,49 @@ namespace {
     verifyRelation($db->writes[1][1]->team_staff_id === 205 && $db->writes[2][1]->project_referee_id === 206, 'Staff or referee mapping failed');
     verifyRelation($db->writes[3][1]->teamplayer_id === 0 && $db->writes[3][1]->event_type_id === 208, 'Optional event player mapping failed');
 
+    // Each detail stage reads its installed columns once, even across multiple matches.
+    $repeatedDetails = $details;
+    $secondMatch = clone $match['match'][0];
+    $secondMatch->id = 8;
+    $repeatedDetails['match'][] = $secondMatch;
+    foreach (['matchplayer', 'matchstaff', 'matchreferee', 'matchevent'] as $collection) {
+        $second = clone $details[$collection][0];
+        $second->id = 99;
+        $second->match_id = 8;
+        $second->note = 'Supported scalar note';
+        $second->uninstalled_field = 'Must not be copied';
+        $repeatedDetails[$collection][] = $second;
+    }
+    $db = new RelationDatabase();
+    $service = new XmlProjectMatchDetailImportService($db);
+    $service->import($repeatedDetails, [7 => 101, 8 => 102], [2 => 202, 3 => 203], [5 => 205], [6 => 206], [4 => 204], $teams, [8 => 208], '29');
+    $expectedSchemaReads = [
+        '#__sportsmanagement_match_player',
+        '#__sportsmanagement_match_staff',
+        '#__sportsmanagement_match_referee',
+        '#__sportsmanagement_match_event',
+    ];
+    verifyRelation(count($db->writes) === 8 && $db->schemaReads === $expectedSchemaReads, 'Detail schema metadata was not reused per table');
+    foreach ([1, 3, 5, 7] as $index) {
+        $row = $db->writes[$index][1];
+        verifyRelation($row->match_id === 102 && $row->note === 'Supported scalar note' && !isset($row->id) && !isset($row->uninstalled_field), 'Detail column filtering changed during reuse');
+    }
+
+    // Reusing a service for a new import must not retain an outdated schema.
+    $db->schemaReads = [];
+    $db->writes = [];
+    unset($db->schemaColumns['note']);
+    $service->import($repeatedDetails, [7 => 101, 8 => 102], [2 => 202, 3 => 203], [5 => 205], [6 => 206], [4 => 204], $teams, [8 => 208], '29');
+    verifyRelation(count($db->writes) === 8 && $db->schemaReads === $expectedSchemaReads, 'Detail schema metadata survived a new invocation');
+    foreach ($db->writes as $write) {
+        verifyRelation(!isset($write[1]->note), 'Removed column was copied by a stale schema cache');
+    }
+
     foreach (['2bad', [], true, -2, str_repeat('9', 40)] as $invalid) {
         $db = new RelationDatabase();
         $bad = ['matchplayer' => [(object) ['match_id' => 7, 'teamplayer_id' => $invalid]], 'matchevent' => [(object) ['match_id' => 7, 'projectteam_id' => 9, 'event_type_id' => 8, 'teamplayer_id' => $invalid]]];
         (new XmlProjectMatchDetailImportService($db))->import($bad, [7 => 101], [2 => 202, 1 => 201], [], [], [], $teams, [8 => 208], '29');
-        verifyRelation($db->writes === [], 'Malformed player reference was silently converted');
+        verifyRelation($db->writes === [] && $db->schemaReads === [], 'Malformed player reference reached schema lookup or insert');
     }
 
     $statistics = $match + [
