@@ -84,6 +84,8 @@ namespace {
         public mixed $result = null;
         public mixed $insertId = '0042';
         public array $inserts = [];
+        public int $resultReads = 0;
+        public int $schemaReads = 0;
         public bool $success = true;
         public ?Throwable $failure = null;
         private FinalizerQuery $query;
@@ -101,12 +103,13 @@ namespace {
         public function loadColumn(): array { return $this->column; }
 
         /** Return the scripted seasonal assignment lookup. */
-        public function loadResult(): mixed { return $this->result; }
+        public function loadResult(): mixed { ++$this->resultReads; return $this->result; }
 
         /** Supply columns required by seasonal assignments. */
         public function getTableColumns(string $table): array
         {
-            return array_fill_keys(['person_id', 'season_id', 'team_id', 'persontype', 'picture', 'position_id', 'project_position_id', 'published', 'jerseynumber'], 'varchar');
+            ++$this->schemaReads;
+            return array_fill_keys(['person_id', 'season_id', 'team_id', 'project_id', 'persontype', 'picture', 'position_id', 'project_position_id', 'published', 'jerseynumber'], 'varchar');
         }
 
         /** Capture a seasonal assignment insert. */
@@ -211,6 +214,46 @@ namespace {
             }
         }
     }
+
+    // Successful reads and writes are reused only within the current cache scope.
+    $database = new FinalizerDatabase();
+    $service = new XmlProjectFinalizerService($database);
+    $database->result = '0042';
+    verifyFinalizer($seasonPerson->invoke($service, 7, 5, 1, '', 0) === 42, 'Initial seasonal lookup failed');
+    $database->result = '0043';
+    verifyFinalizer($seasonPerson->invoke($service, 7, 5, 1, '', 0) === 42 && $database->resultReads === 1, 'Seasonal person lookup was repeated');
+    verifyFinalizer($seasonPerson->invoke($service, 7, 5, 2, '', 0) === 43 && $database->resultReads === 2, 'Seasonal person roles shared a cache entry');
+    verifyFinalizer($seasonPerson->invoke($service, 7, 6, 1, '', 0) === 43 && $database->resultReads === 3, 'Different seasons shared a cache entry');
+
+    $reset = new ReflectionMethod(XmlProjectFinalizerService::class, 'resetLookupCaches');
+    $reset->invoke($service);
+    verifyFinalizer($seasonPerson->invoke($service, 7, 5, 1, '', 0) === 43 && $database->resultReads === 4, 'Seasonal cache survived reset');
+
+    $database = new FinalizerDatabase();
+    $service = new XmlProjectFinalizerService($database);
+    $database->result = null;
+    $seasonPerson->invoke($service, 7, 5, 1, '', 0);
+    $seasonPerson->invoke($service, 7, 5, 1, '', 0);
+    $seasonPerson->invoke($service, 8, 5, 1, '', 0);
+    verifyFinalizer(count($database->inserts) === 2 && $database->resultReads === 2 && $database->schemaReads === 1, 'Inserted person or schema lookup was not cached');
+
+    $ensure = new ReflectionMethod(XmlProjectFinalizerService::class, 'ensureProjectPosition');
+    $database = new FinalizerDatabase();
+    $service = new XmlProjectFinalizerService($database);
+    $ensure->invoke($service, 7, 3, 0, 1);
+    verifyFinalizer($database->resultReads === 0, 'Absent project position triggered lookup');
+    $database->result = '007';
+    $ensure->invoke($service, 7, 3, 4, 1);
+    $ensure->invoke($service, 7, 3, 4, 1);
+    verifyFinalizer($database->resultReads === 1 && $database->inserts === [], 'Existing project position was not cached');
+    $database->result = null;
+    $ensure->invoke($service, 7, 3, 4, 2);
+    $ensure->invoke($service, 7, 3, 4, 2);
+    $ensure->invoke($service, 7, 3, 5, 2);
+    verifyFinalizer($database->resultReads === 3 && count($database->inserts) === 2 && $database->schemaReads === 1, 'Project position cache ignored role or position');
+    $reset->invoke($service);
+    $ensure->invoke($service, 7, 3, 4, 2);
+    verifyFinalizer($database->resultReads === 4 && $database->schemaReads === 2, 'Project position or schema cache survived reset');
 
     echo "XML project finalizer regression: OK\n";
 }
