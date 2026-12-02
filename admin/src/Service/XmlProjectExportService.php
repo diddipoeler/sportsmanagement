@@ -71,6 +71,9 @@ final class XmlProjectExportService
 	 */
 	private $_projectposition = array();
 
+	/** @var array<int,int> Roles of the exported project's position definitions. */
+	private array $projectPositionRoles = [];
+
 	/**
 	 * @var array
 	 *
@@ -434,6 +437,7 @@ final class XmlProjectExportService
 		$this->_round = [];
 		$this->_projectreferee = [];
 		$this->_projectposition = [];
+		$this->projectPositionRoles = [];
 		$this->_team = [];
 		$this->_teamplayer = [];
 		$this->_teamstaff = [];
@@ -867,15 +871,29 @@ final class XmlProjectExportService
 	 */
 	private function _getProjectPositionData(): array|false
 	{
-		$this->query->select('*');
-		$this->query->from('#__sportsmanagement_project_position');
+		$this->projectPositionRoles = [];
+		$this->query->select('pp.*');
+		$this->query->select('pos.persontype AS export_position_role');
+		$this->query->from('#__sportsmanagement_project_position AS pp');
+		$this->query->join('LEFT', '#__sportsmanagement_position AS pos ON pos.id = pp.position_id');
 		$referenceId = XmlImportIdentifier::positiveId($this->_project_id);
-		$this->query->where($this->jsmdb->quoteName('project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
+		$this->query->where($this->jsmdb->quoteName('pp.project_id') . ' = :project_id')->bind(':project_id', $referenceId, ParameterType::INTEGER);
 		$this->jsmdb->setQuery($this->query);
 		$result = $this->jsmdb->loadAssocList();
 
 		if (!empty($result))
 		{
+			foreach ($result as &$row)
+			{
+				$id = XmlImportIdentifier::positiveId($row['id'] ?? null);
+				if (!$id || isset($this->projectPositionRoles[$id]))
+				{
+					throw new \RuntimeException('Invalid or duplicate project position export ID.', 500);
+				}
+				$this->projectPositionRoles[$id] = XmlImportIdentifier::positiveId($row['export_position_role'] ?? null);
+				unset($row['export_position_role']);
+			}
+			unset($row);
 			$result[0]['object']    = 'ProjectPosition';
 			$this->_projectposition =& $result;
 
@@ -1196,7 +1214,7 @@ final class XmlProjectExportService
 			{
 				$positionId = XmlImportIdentifier::positiveId($row['project_position_id'] ?? null);
 			}
-			$row['project_position_id'] = isset($positionIds[$positionId]) ? $positionId : 0;
+			$row['project_position_id'] = isset($positionIds[$positionId]) && ($this->projectPositionRoles[$positionId] ?? 0) === $role ? $positionId : 0;
 			unset($row['export_project_position_id']);
 		}
 		unset($row);
@@ -1729,6 +1747,27 @@ final class XmlProjectExportService
 	}
 
 	/**
+	 * Require a populated match position to match the explicit participant role.
+	 * Referential existence is checked first by validateExportReference().
+	 * @param array $rows Exported match relation records.
+	 * @param int $role Expected player, staff or referee role.
+	 * @param string $label Trusted XML record type for diagnostics.
+	 * @return void
+	 * @throws \RuntimeException If a populated position has the wrong role.
+	 */
+	private function validateExportPositionRole(array $rows, int $role, string $label): void
+	{
+		foreach ($rows as $row)
+		{
+			$id = XmlImportIdentifier::positiveId($row['project_position_id'] ?? null);
+			if ($id && ($this->projectPositionRoles[$id] ?? 0) !== $role)
+			{
+				throw new \RuntimeException('Invalid XML export position role: ' . $label . '.project_position_id', 500);
+			}
+		}
+	}
+
+	/**
 	 * Check that a relation belongs to a participating project team. For
 	 * substitutions both memberships must belong to the same team. Statistics
 	 * must agree with their explicit project team. Event players may belong to
@@ -1823,6 +1862,7 @@ final class XmlProjectExportService
 				$this->validateExportReference($result, 'teamplayer_id', $this->_teamplayer, false, 'MatchPlayer');
 				$this->validateExportReference($result, 'in_for', $this->_teamplayer, true, 'MatchPlayer');
 				$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'MatchPlayer');
+				$this->validateExportPositionRole($result, 1, 'MatchPlayer');
 				$this->validateMatchTeams($result, $this->_teamplayer, ['teamplayer_id', 'in_for'], 'MatchPlayer', true);
 				$result[0]['object'] = 'MatchPlayer';
 				$this->_matchplayer  = $result;
@@ -1860,6 +1900,7 @@ final class XmlProjectExportService
 				$result = $this->remapExportMemberReferences($result, 2, ['team_staff_id'], ['match_id', 'team_staff_id']);
 				$this->validateExportReference($result, 'team_staff_id', $this->_teamstaff, false, 'MatchStaff');
 				$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'MatchStaff');
+				$this->validateExportPositionRole($result, 2, 'MatchStaff');
 				$this->validateMatchTeams($result, $this->_teamstaff, ['team_staff_id'], 'MatchStaff', true);
 				$result[0]['object'] = 'MatchStaff';
 				$this->_matchstaff   = $result;
@@ -1896,6 +1937,7 @@ final class XmlProjectExportService
 			{
 				$this->validateExportReference($result, 'project_referee_id', $this->_projectreferee, false, 'MatchReferee');
 				$this->validateExportReference($result, 'project_position_id', $this->_projectposition, true, 'MatchReferee');
+				$this->validateExportPositionRole($result, 3, 'MatchReferee');
 				$result[0]['object'] = 'MatchReferee';
 				$this->_matchreferee = $result;
 
