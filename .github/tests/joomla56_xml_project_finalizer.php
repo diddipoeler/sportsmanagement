@@ -97,6 +97,9 @@ namespace {
         public int $resultReads = 0;
         public int $schemaReads = 0;
         public array $rounds = [];
+        public array $scriptedLists = [];
+        public array $listLimits = [];
+        private int $limit = 0;
         public array $listQueries = [];
         public array $updates = [];
         public ?string $failUpdateTable = null;
@@ -111,10 +114,10 @@ namespace {
         public function quoteName(string $name, ?string $alias = null): string { return '[' . $name . ']' . ($alias === null ? '' : ' AS ' . $alias); }
 
         /** Capture the query awaiting execution. */
-        public function setQuery(FinalizerQuery $query, int $offset = 0, int $limit = 0): void { $this->query = $query; }
+        public function setQuery(FinalizerQuery $query, int $offset = 0, int $limit = 0): void { $this->query = $query; $this->limit = $limit; }
 
         /** Record the grouped query and return the scripted round aggregates. */
-        public function loadObjectList(): array { $this->listQueries[] = $this->query; return $this->rounds; }
+        public function loadObjectList(): array { $this->listQueries[] = $this->query; $this->listLimits[] = $this->limit; return $this->scriptedLists !== [] ? array_shift($this->scriptedLists) : $this->rounds; }
 
         /** Capture round/project updates and allow a controlled write failure. */
         public function updateObject(string $table, object $row, string $key): bool
@@ -165,16 +168,16 @@ namespace {
         }
     }
 
-    $update = new ReflectionMethod(XmlProjectFinalizerService::class, 'updateMemberReferences');
+    $update = new ReflectionMethod(XmlProjectFinalizerService::class, 'remapMemberReferences');
     $delete = new ReflectionMethod(XmlProjectFinalizerService::class, 'deleteProjectStagingRows');
     $database = new FinalizerDatabase();
     $service = new XmlProjectFinalizerService($database);
-    $update->invoke($service, '#__sportsmanagement_match_player', 'teamplayer_id', 7, 42, []);
+    $update->invoke($service, '#__sportsmanagement_match_player', 'teamplayer_id', [7 => 42], []);
     $delete->invoke($service, '#__sportsmanagement_team_player', []);
     verifyFinalizer($database->executed === [], 'Empty scope must not perform writes');
 
     $cases = [
-        [$update, ['#__sportsmanagement_match_player', 'teamplayer_id', 7, 42, [12, 19]], 'Unable to remap imported match member references.'],
+        [$update, ['#__sportsmanagement_match_player', 'teamplayer_id', [7 => 42], [12, 19]], 'Unable to remap imported match member references.'],
         [$delete, ['#__sportsmanagement_team_player', [3, 5]], 'Unable to remove processed project staging records.'],
     ];
 
@@ -186,9 +189,9 @@ namespace {
         verifyFinalizer($query->table === '[' . $args[0] . ']', 'Wrong target table');
         if ($method === $update) {
             verifyFinalizer($query->operation === 'update', 'Wrong update operation');
-            verifyFinalizer($query->assignment === '[teamplayer_id] = :newId', 'Wrong reference assignment');
-            verifyFinalizer($query->conditions === ['[teamplayer_id] = :oldId', '[match_id] IN (12,19)'], 'Incorrect match scope');
-            verifyFinalizer($query->bindings === [':newId' => [42, 'integer'], ':oldId' => [7, 'integer']], 'Incorrect identifier bindings');
+            verifyFinalizer($query->assignment === '[teamplayer_id] = CASE [teamplayer_id] WHEN 7 THEN 42 ELSE [teamplayer_id] END', 'Wrong reference assignment');
+            verifyFinalizer($query->conditions === ['[teamplayer_id] IN (7)', '[match_id] IN (12,19)'], 'Incorrect match scope');
+            verifyFinalizer($query->bindings === [], 'Incorrect identifier bindings');
         } else {
             verifyFinalizer($query->operation === 'delete', 'Wrong delete operation');
             verifyFinalizer($query->conditions === ['[projectteam_id] IN (3,5)'], 'Incorrect staging deletion scope');
@@ -350,6 +353,39 @@ namespace {
         throw new LogicException('Expected remapping write failure');
     } catch (RuntimeException $error) {
         verifyFinalizer($error->getCode() === 500 && count($database->executed) === 1, 'Remapping write failure not propagated');
+    }
+
+    // Match batches must be disjoint even when input IDs repeat.
+    $database = new FinalizerDatabase();
+    $remap->invoke(new XmlProjectFinalizerService($database), '#__sportsmanagement_match_player', 'teamplayer_id', [12 => 15, 15 => 27], array_merge(range(1, 501), [1, '0501']));
+    verifyFinalizer(count($database->executed) === 2, 'Match scope was not batched or deduplicated');
+    verifyFinalizer($database->executed[0]->conditions[1] === '[match_id] IN (' . implode(',', range(1, 500)) . ')' && $database->executed[1]->conditions[1] === '[match_id] IN (501)', 'Match batches overlap or omit IDs');
+
+    // More than 1,000 mappings use immutable relation IDs, not member IDs.
+    $mapping = [];
+    foreach (range(1, 1001) as $id) {
+        $mapping[$id] = $id + 1;
+    }
+    $firstPage = [];
+    foreach (range(1, 500) as $id) {
+        $firstPage[] = (object) ['id' => $id, 'teamplayer_id' => $id];
+    }
+    $database = new FinalizerDatabase();
+    $database->scriptedLists = [$firstPage, [(object) ['id' => 501, 'teamplayer_id' => 501], (object) ['id' => 502, 'teamplayer_id' => 9000]]];
+    $remap->invoke(new XmlProjectFinalizerService($database), '#__sportsmanagement_match_player', 'teamplayer_id', $mapping, [81]);
+    verifyFinalizer(count($database->listQueries) === 2 && $database->listLimits === [500, 500] && count($database->executed) === 2, 'Large remapping did not use bounded pages');
+    verifyFinalizer($database->listQueries[0]->bindings === [':cursor' => [0, 'integer']] && $database->listQueries[1]->bindings === [':cursor' => [500, 'integer']], 'Relation cursor did not advance');
+    verifyFinalizer($database->executed[0]->conditions === ['[id] IN (' . implode(',', range(1, 500)) . ')', '[match_id] IN (81)'], 'First large mapping write not scoped by relation ID');
+    verifyFinalizer($database->executed[1]->assignment === '[teamplayer_id] = CASE [id] WHEN 501 THEN 502 ELSE [teamplayer_id] END' && $database->executed[1]->conditions === ['[id] IN (501)', '[match_id] IN (81)'], 'Large mapping changed an unrelated member or used mutable key');
+
+    foreach ([[81, 0], [81, '82bad']] as $invalidScope) {
+        $database = new FinalizerDatabase();
+        try {
+            $remap->invoke(new XmlProjectFinalizerService($database), '#__sportsmanagement_match_player', 'teamplayer_id', [12 => 15], $invalidScope);
+            throw new LogicException('Expected invalid match scope failure');
+        } catch (RuntimeException $error) {
+            verifyFinalizer($error->getCode() === 500 && $database->executed === [], 'Malformed match scope reached SQL');
+        }
     }
 
     echo "XML project finalizer regression: OK\n";
