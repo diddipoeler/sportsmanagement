@@ -39,7 +39,7 @@ namespace {
     define('_JEXEC', 1);
     define('JPATH_COMPONENT_SITE', __DIR__ . '/nonexistent-template-fixture');
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
-    foreach (['XmlImportMatchTeamValidator', 'XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService', 'XmlProjectTournamentImportService', 'XmlProjectTemplateImportService', 'XmlPositionEventTypeImportService'] as $service) {
+    foreach (['XmlProjectMemberImportService', 'XmlImportMatchTeamValidator', 'XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService', 'XmlProjectTournamentImportService', 'XmlProjectTemplateImportService', 'XmlPositionEventTypeImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
 
@@ -275,6 +275,51 @@ namespace {
     $graph['matchplayer'] = [(object) ['id' => 77, 'match_id' => 7, 'teamplayer_id' => 2]];
     $report = (new XmlProjectMatchDetailImportService($db))->import($graph, [7 => 101], [2 => 202], [], [], [], [9 => 209], [], '26');
     verifyRelation($db->writes === [] && str_contains(implode('', $report['messages']), 'Skipping'), 'Duplicate player reached lineup insert');
+
+    // Optional positions must be absent or resolve to a valid imported ID.
+    $positionGraph = [
+        'match' => [(object) ['id' => 7, 'projectteam1_id' => 9, 'projectteam2_id' => 10]],
+        'teamplayer' => [(object) ['id' => 2, 'projectteam_id' => 9, 'person_id' => 3]],
+        'teamstaff' => [(object) ['id' => 5, 'projectteam_id' => 9, 'person_id' => 3]],
+    ];
+    $positionCases = [
+        [4, [4 => 204], 204], ['004', [4 => '0204'], 204],
+        [null, [], 0], ['', [], 0], [0, [], 0], ['000', [], 0],
+        [4, [], null], [4, [4 => '204bad'], null], [4, [4 => 0], null],
+        ['4bad', [4 => 204], null], [true, [1 => 204], null], [[], [], null],
+    ];
+    foreach ($positionCases as [$rawPosition, $positionMap, $expected]) {
+        foreach ([
+            ['matchplayer', ['teamplayer_id' => 2]],
+            ['matchstaff', ['team_staff_id' => 5]],
+            ['matchreferee', ['project_referee_id' => 6]],
+        ] as [$collection, $fields]) {
+            $db = new RelationDatabase();
+            $graph = $positionGraph + [$collection => [(object) (['id' => 88, 'match_id' => 7, 'project_position_id' => $rawPosition] + $fields)]];
+            $report = (new XmlProjectMatchDetailImportService($db))->import(
+                $graph, [7 => 101], [2 => 202], [5 => 205], [6 => 206], $positionMap, [9 => 209, 10 => 210], [], '29'
+            );
+            verifyRelation(count($db->writes) === (int) ($expected !== null), 'Invalid match position write: ' . $collection);
+            if ($expected !== null) {
+                verifyRelation($db->writes[0][1]->project_position_id === $expected, 'Incorrect match position mapping');
+            } else {
+                verifyRelation(str_contains(implode('', $report['messages']), 'Skipping'), 'Missing invalid match position report');
+            }
+        }
+        foreach (['teamplayer', 'teamstaff'] as $collection) {
+            $db = new RelationDatabase();
+            $graph = [$collection => [(object) ['id' => 88, 'projectteam_id' => 9, 'person_id' => 3, 'project_position_id' => $rawPosition]]];
+            $report = (new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectMemberImportService($db))->import(
+                $graph, [9 => 209], [3 => 303], $positionMap, '22'
+            );
+            verifyRelation(count($db->writes) === (int) ($expected !== null), 'Invalid member position write: ' . $collection);
+            if ($expected !== null) {
+                verifyRelation($db->writes[0][1]->project_position_id === $expected, 'Incorrect member position mapping');
+            } else {
+                verifyRelation(str_contains(implode('', $report['messages']), 'Skipping'), 'Missing invalid member position report');
+            }
+        }
+    }
 
     $structure = ['division' => [
         (object) ['id' => '007', 'name' => 'Nord', 'parent_id' => 0],
