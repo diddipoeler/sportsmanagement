@@ -166,6 +166,8 @@ final class XmlTeamImportService
 
             $row = $this->filterTableFields($row, '#__sportsmanagement_team');
 
+            XmlImportPicturePath::normaliseFields($row, ['picture']);
+
             if (!$this->database->insertObject('#__sportsmanagement_team', $row)) {
                 throw new RuntimeException('Unable to store imported team: ' . $name, 500);
             }
@@ -270,6 +272,8 @@ final class XmlTeamImportService
         }
 
         $row = $this->filterTableFields($row, '#__sportsmanagement_club');
+
+        XmlImportPicturePath::normaliseFields($row, ['logo_big', 'logo_middle', 'logo_small']);
 
         if (!$this->database->insertObject('#__sportsmanagement_club', $row)) {
             throw new RuntimeException('Unable to store imported club: ' . $name, 500);
