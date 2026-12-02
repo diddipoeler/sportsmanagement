@@ -179,6 +179,7 @@ namespace {
         'firstname' => str_repeat('界', 16),
         'nickname' => str_repeat('é', 24),
         'birthday' => '2000-01-01',
+        'picture' => 'images/com_joomleague/person.png',
     ]]];
     foreach ([false, true] as $project) {
         $db = new VenueDatabase();
@@ -190,6 +191,9 @@ namespace {
         }
         verifyVenueName(count($db->writes) === 1 && $db->writes[0][0] === '#__sportsmanagement_person', 'Expected one person insert');
         $row = $db->writes[0][1];
+        if ($project) {
+            verifyVenueName($row->picture === 'images/com_sportsmanagement/person.png', 'New project person picture not normalized');
+        }
         verifyVenueName($row->lastname === str_repeat('ä', 22) && $row->firstname === str_repeat('界', 15) && $row->nickname === str_repeat('é', 22), 'Person name byte limits changed');
         foreach (['lastname', 'firstname', 'nickname', 'birthday'] as $field) {
             verifyVenueName($db->lookups[0][':' . $field] === $row->$field, 'Person identity lookup differs from insert');
@@ -417,7 +421,11 @@ namespace {
         verifyVenueName($map === [] && $db->lookups === [], 'Malformed playground selection fell back to name lookup');
     }
 
-    $eventData = ['event' => [(object) ['name' => 'Tor']]];
+    $eventData = ['event' => [(object) ['name' => 'Tor', 'icon' => 'images/com_joomleague/goal.png']]];
+    $db = new VenueDatabase();
+    $db->objects = [(object) ['id' => 42, 'name' => 'Football'], null];
+    (new XmlEventImportService($db))->import(['sportstype' => 42, 'eventID_0' => 1], $eventData);
+    verifyVenueName(count($db->writes) === 1 && $db->writes[0][0] === '#__sportsmanagement_eventtype' && $db->writes[0][1]->icon === 'images/com_sportsmanagement/goal.png', 'New event icon not normalized');
     $statisticData = ['statistic' => [(object) ['name' => 'Pässe', 'class' => 'fixture']]];
     foreach (['7bad', [], true, -7, str_repeat('9', 40)] as $invalid) {
         foreach ([[XmlEventImportService::class, $eventData], [XmlPositionImportService::class, $positions]] as [$serviceClass, $records]) {
