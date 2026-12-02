@@ -803,8 +803,8 @@ final class XmlProjectExportService
 	}
 
 	/**
-	 * Load project referees and resolve seasonal person references to master person identifiers for reimport, retaining the original project referee IDs.
-	 * Validate optional project positions against the already collected project position definitions.
+	 * Load project referees and resolve same-season referee or historical role-zero references to master persons, retaining the original referee IDs. Never reinterpret an unresolved seasonal ID as a master person ID.
+	 * Validate optional project positions against the collected definitions and require the referee role for populated positions.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -813,7 +813,12 @@ final class XmlProjectExportService
 		$this->query->select('pr.*');
 		$this->query->select('sp.person_id AS export_person_id');
 		$this->query->from('#__sportsmanagement_project_referee AS pr');
-		$this->query->join('LEFT', '#__sportsmanagement_season_person_id AS sp ON sp.id = pr.person_id AND sp.season_id = :refereeSeason');
+		// A project referee may reference a historical role-zero seasonal person,
+		// but never an explicitly assigned player or staff record.
+		$this->query->join('LEFT', '#__sportsmanagement_season_person_id AS sp ON sp.id = pr.person_id AND sp.season_id = :refereeSeason AND sp.persontype IN (0, 3)');
+		$this->query->select('refereePosition.persontype AS export_referee_position_role');
+		$this->query->join('LEFT', '#__sportsmanagement_project_position AS refereeProjectPosition ON refereeProjectPosition.id = pr.project_position_id AND refereeProjectPosition.project_id = pr.project_id');
+		$this->query->join('LEFT', '#__sportsmanagement_position AS refereePosition ON refereePosition.id = refereeProjectPosition.position_id');
 		$seasonId = XmlImportIdentifier::positiveId($this->_project[0]['season_id'] ?? null);
 		if ($seasonId <= 0)
 		{
@@ -834,8 +839,14 @@ final class XmlProjectExportService
 				{
 					throw new \RuntimeException('Invalid seasonal referee reference.', 500);
 				}
+				$rawPositionId = $row['project_position_id'] ?? null;
+				if (!XmlImportIdentifier::isAbsentId($rawPositionId)
+					&& XmlImportIdentifier::positiveId($row['export_referee_position_role'] ?? null) !== 3)
+				{
+					throw new \RuntimeException('Invalid referee project position role.', 500);
+				}
 				$row['person_id'] = $personId;
-				unset($row['export_person_id']);
+				unset($row['export_person_id'], $row['export_referee_position_role']);
 			}
 			unset($row);
 
