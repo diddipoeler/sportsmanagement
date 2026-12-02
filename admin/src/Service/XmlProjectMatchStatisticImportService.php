@@ -51,9 +51,11 @@ final class XmlProjectMatchStatisticImportService
         string $step
     ): array {
         $messages = [];
+        $teamValidator = new XmlImportMatchTeamValidator($parsedData);
 
         if (version_compare($step, '31', 'ge')) {
             $messages['Importing match staff statistic data:'] = $this->importCollection(
+                $teamValidator,
                 (array) ($parsedData['matchstaffstatistic'] ?? []),
                 (array) ($parsedData['teamstaff'] ?? []),
                 '#__sportsmanagement_match_staff_statistic',
@@ -70,6 +72,7 @@ final class XmlProjectMatchStatisticImportService
 
         if (version_compare($step, '32', 'ge')) {
             $messages['Importing match statistic data:'] = $this->importCollection(
+                $teamValidator,
                 (array) ($parsedData['matchstatistic'] ?? []),
                 (array) ($parsedData['teamplayer'] ?? []),
                 '#__sportsmanagement_match_statistic',
@@ -88,6 +91,8 @@ final class XmlProjectMatchStatisticImportService
     }
 
     /**
+     * Validate source match and member teams before resolving final seasonal IDs.
+     * @param XmlImportMatchTeamValidator $teamValidator Source team relationship index.
      * @param array<int|string, mixed> $statistics
      * @param array<int|string, mixed> $members
      * @param array<int, int> $matchMap
@@ -96,6 +101,7 @@ final class XmlProjectMatchStatisticImportService
      * @param array<int, int> $statisticMap
      */
     private function importCollection(
+        XmlImportMatchTeamValidator $teamValidator,
         array $statistics,
         array $members,
         string $table,
@@ -126,18 +132,16 @@ final class XmlProjectMatchStatisticImportService
             $matchId = XmlImportIdentifier::positiveId($matchMap[$oldMatchId] ?? null);
             $projectTeamId = XmlImportIdentifier::positiveId($projectTeamMap[$oldProjectTeamId] ?? null);
             $statisticId = XmlImportIdentifier::positiveId($statisticMap[$oldStatisticId] ?? null);
-            $finalMemberId = is_object($memberSource)
-                ? $this->resolveFinalMemberId(
-                    $memberSource,
-                    $seasonId,
-                    $personType,
-                    $projectTeamMap,
-                    $personMap
-                )
-                : 0;
-
             if ($oldMatchId <= 0 || $oldProjectTeamId <= 0 || $oldStatisticId <= 0 || $oldMemberId <= 0
-                || $matchId <= 0 || $projectTeamId <= 0 || $statisticId <= 0 || $finalMemberId <= 0) {
+                || $matchId <= 0 || $projectTeamId <= 0 || $statisticId <= 0
+                || !is_object($memberSource)
+                || !$teamValidator->accepts($source, $personType === 1 ? 'teamplayer' : 'teamstaff', [$memberField], true)) {
+                $message .= $this->skippedMessage($label, $oldId);
+                continue;
+            }
+
+            $finalMemberId = $this->resolveFinalMemberId($memberSource, $seasonId, $personType, $projectTeamMap, $personMap);
+            if ($finalMemberId <= 0) {
                 $message .= $this->skippedMessage($label, $oldId);
                 continue;
             }
@@ -263,6 +267,6 @@ final class XmlProjectMatchStatisticImportService
     {
         return '<span style="color:red">Skipping ' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
             . ' ID <strong>' . htmlspecialchars((string) $oldId, ENT_QUOTES, 'UTF-8')
-            . '</strong>; final match/member/statistic mapping is unavailable.</span><br />';
+            . '</strong>; final match/member/statistic mapping is unavailable or the team is inconsistent.</span><br />';
     }
 }
