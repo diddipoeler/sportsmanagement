@@ -220,8 +220,8 @@ final class JlxmlimportController extends BaseController
 
     /**
      * Exit the XML import workflow after validating the Joomla form token.
-     * Reject forged requests before discarding the administrator's staged source.
-     * @return bool True after redirecting, false when token validation fails.
+     * Reject forged requests and stale forms before discarding the staged source.
+     * @return bool True after redirecting, false when token or source validation fails.
      */
     public function cancel()
     {
@@ -229,6 +229,11 @@ final class JlxmlimportController extends BaseController
             return false;
         }
         $this->assertAdminAccess();
+        $post = $this->app->getInput()->post->getArray();
+        if (!XmlImportStagingFile::matchesForm($this->app, $post['xmlImportToken'] ?? null)) {
+            $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.display');
+            return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_STALE_FORM');
+        }
         $this->app->setUserState('com_sportsmanagement.xmlImportReady', false);
         XmlImportStagingFile::discard($this->app);
         $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.display');
