@@ -67,6 +67,16 @@ final class XmlProjectResultUpdateService
             $records[$id] = $record;
         }
 
+        $eligible = [];
+        foreach ($records as $sourceId => $record) {
+            if (!isset($duplicates[$sourceId])
+                && $this->isScore($this->field($record, 'team1_result'))
+                && $this->isScore($this->field($record, 'team2_result'))) {
+                $eligible[] = $sourceId;
+            }
+        }
+        $targets = $this->loadTargets($projectId, $eligible);
+
         foreach ($records as $sourceId => $record) {
             if (isset($duplicates[$sourceId])) {
                 $message .= $this->warning('Duplicate source match ID: ' . $sourceId);
@@ -80,18 +90,7 @@ final class XmlProjectResultUpdateService
                 continue;
             }
 
-            $query = $db->createQuery()
-                ->select($db->quoteName('m.id'))
-                ->from($db->quoteName('#__sportsmanagement_match', 'm'))
-                ->join('INNER', $db->quoteName('#__sportsmanagement_round', 'r')
-                    . ' ON ' . $db->quoteName('r.id') . ' = ' . $db->quoteName('m.round_id'))
-                ->where($db->quoteName('r.project_id') . ' = :projectId')
-                ->where($db->quoteName('m.import_match_id') . ' = :sourceId')
-                ->bind(':projectId', $projectId, ParameterType::INTEGER)
-                ->bind(':sourceId', $sourceId, ParameterType::INTEGER);
-            $db->setQuery($query, 0, 2);
-            $matches = $db->loadColumn() ?: [];
-            $id = count($matches) === 1 ? XmlImportIdentifier::positiveId(reset($matches)) : 0;
+            $id = $targets[$sourceId] ?? 0;
             if (!$id) {
                 $message .= $this->warning('Missing or ambiguous target match for source ID: ' . $sourceId);
                 continue;
@@ -108,6 +107,42 @@ final class XmlProjectResultUpdateService
         }
 
         return ['Update match data:' => $message];
+    }
+
+    /**
+     * Resolve eligible imported match identifiers in bounded batches.
+     * Scope every lookup to the selected project and invalidate duplicate
+     * destination mappings, including malformed destination identifiers.
+     * The input IDs have already passed positive integer validation.
+     * @param int $projectId Selected local project identifier.
+     * @param list<int> $sourceIds Unique eligible source match identifiers.
+     * @return array<int,int> Source identifiers mapped to unique local IDs.
+     */
+    private function loadTargets(int $projectId, array $sourceIds): array
+    {
+        $db = $this->database;
+        $targets = [];
+        foreach (array_chunk($sourceIds, 500) as $batch) {
+            $query = $db->createQuery()
+                ->select($db->quoteName('m.import_match_id') . ', ' . $db->quoteName('m.id'))
+                ->from($db->quoteName('#__sportsmanagement_match', 'm'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_round', 'r')
+                    . ' ON ' . $db->quoteName('r.id') . ' = ' . $db->quoteName('m.round_id'))
+                ->where($db->quoteName('r.project_id') . ' = :projectId')
+                ->where($db->quoteName('m.import_match_id') . ' IN (' . implode(',', $batch) . ')')
+                ->bind(':projectId', $projectId, ParameterType::INTEGER);
+            $db->setQuery($query);
+            foreach ($db->loadAssocList() as $row) {
+                $sourceId = XmlImportIdentifier::positiveId($row['import_match_id'] ?? null);
+                if (!$sourceId || !in_array($sourceId, $batch, true)) {
+                    continue;
+                }
+                $targets[$sourceId] = array_key_exists($sourceId, $targets)
+                    ? 0 : XmlImportIdentifier::positiveId($row['id'] ?? null);
+            }
+        }
+
+        return $targets;
     }
 
     /**
