@@ -29,9 +29,11 @@ final class XmlProjectResultUpdateService
      * Verify the source project mapping, reject duplicate source and destination
      * match IDs, and update complete finite score pairs without truncating decimals.
      * Keep all other match properties unchanged and escape status messages.
+     * Abort on database write failure so the caller can roll back prior scores.
      * @param int $projectId Selected local project identifier.
      * @param array<string,mixed> $parsedData Parsed XML project and match records.
      * @return array<string,string> Administrator status report.
+     * @throws \Throwable When a database read or write fails.
      */
     public function update(int $projectId, array $parsedData): array
     {
@@ -96,14 +98,8 @@ final class XmlProjectResultUpdateService
             }
 
             $row = (object) ['id' => $id, 'team1_result' => $home, 'team2_result' => $away];
-            try {
-                $stored = $db->updateObject('#__sportsmanagement_match', $row, 'id');
-            } catch (\Throwable) {
-                $stored = false;
-            }
-            if (!$stored) {
-                $message .= $this->warning('Result update failed for match ID: ' . $id);
-                continue;
+            if (!$db->updateObject('#__sportsmanagement_match', $row, 'id')) {
+                throw new \RuntimeException('Result update failed for match ID: ' . $id, 500);
             }
 
             $message .= '<span style="color:green">Updated match ' . $id . ': '
