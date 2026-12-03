@@ -143,6 +143,7 @@ namespace {
         public int $stateWrites = 0;
         public array $state = [];
         public int $modelCreates = 0;
+        public bool $failModelCreation = false;
         public array $models = [];
         public function __construct() {
             $this->input = new ImportInput();
@@ -169,6 +170,9 @@ namespace {
                         public function __construct(private ImportApp $app) {}
                         public function createModel(string $name, string $prefix, array $config): object {
                             ++$this->app->modelCreates;
+                            if ($this->app->failModelCreation) {
+                                throw new \RuntimeException('Private model failure fixture');
+                            }
                             $type = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Model\\' . $name . 'Model';
                             return $this->app->models[$name] ??= new $type();
                         }
@@ -363,6 +367,45 @@ namespace {
     if (!str_contains($view, "getUserState('com_sportsmanagement.xmlImportReport'")
         || str_contains($view, '->importData(')) {
         throw new \RuntimeException('Full import view is not read-only.');
+    }
+
+    // Model construction and writer failures must consume the staged source.
+    foreach ([false, true] as $isUpdate) {
+        foreach ([false, true] as $failCreation) {
+            $failureApp = new ImportApp();
+            $failureApp->identity->admin = true;
+            $failureApp->input->remoteProject = 3;
+            $xml->setTestApp($failureApp);
+            $failureApp->failModelCreation = $failCreation;
+            if (!$failCreation) {
+                $failureApp->models['Jlxmlimport'] = new class extends \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel {
+                    /** Simulate a failure while writing a full import. */
+                    public function importData(array $post): array { throw new \RuntimeException('Private writer failure fixture'); }
+                    /** Simulate a failure while updating results. */
+                    public function getDataUpdate(): array { throw new \RuntimeException('Private writer failure fixture'); }
+                };
+            }
+            $before = glob(JPATH_SITE . '/tmp/jsm-xml-*.jlg') ?: [];
+            if ($isUpdate) {
+                $failureApp->input->post->values = ['importupdate' => 1];
+                $result = $xml->save();
+            } else {
+                if (!$xml->save()) {
+                    throw new \RuntimeException('Failure fixture could not stage source.');
+                }
+                $failureApp->input->post->values = ['xmlImportToken' => $staging::formToken($failureApp)];
+                $result = $xml->insert();
+            }
+            $after = glob(JPATH_SITE . '/tmp/jsm-xml-*.jlg') ?: [];
+            if ($result !== false || $staging::path($failureApp) !== null
+                || $failureApp->state['com_sportsmanagement.xmlImportReady'] !== false
+                || $failureApp->state['com_sportsmanagement.xmlImportReport'] !== []
+                || $failureApp->state['com_sportsmanagement.xmlResultUpdateReport'] !== []
+                || $before !== $after
+                || !str_contains($xml->redirect['url'], 'jlxmlimport.display')) {
+                throw new \RuntimeException('Failed import retained staging or reported success.');
+            }
+        }
     }
 
     // Independent administrator sessions must not overwrite each other's source.
