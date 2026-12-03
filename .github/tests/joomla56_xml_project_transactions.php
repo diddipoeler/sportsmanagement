@@ -64,6 +64,7 @@ namespace Fixture {
         public array $events = [];
         public array $failures = [];
         public array $blockers = [];
+        public array $engines = [];
         public bool $exerciseBatches = false;
         public array $batchQueries = [];
         public array $pendingWrites = [];
@@ -133,6 +134,11 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
         /** Store the connection used for readiness inspection. */
         public function __construct(private \Fixture\Driver $database) {}
         /** Return the configured blockers or throw a metadata error. */
+        /** Return the configured standalone table engine metadata. */
+        public function inspect(): array {
+            $this->database->record('inspect');
+            return $this->database->engines;
+        }
         public function xmlProjectTransactionBlockers(): array {
             $this->database->record('inspect');
             return $this->database->blockers;
@@ -339,6 +345,55 @@ namespace {
     verifyTransaction(captureFailure($driver)->getCode() === 500, 'Legacy batch failure was not reported');
     verifyTransaction($driver->events === ['inspect', ...$stages, ...$batchEvents], 'Legacy batch failure retried or attempted rollback');
     verifyTransaction($driver->committedWrites === ['update:1', 'update:2', 'delete:3'] && count(Log::$events) === 1, 'Legacy partial-write risk was not preserved or reported');
+
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlStandaloneImportTransaction.php';
+    $standaloneTypes = [
+        'clubs' => ['club'],
+        'teams' => ['team', 'club', 'playground'],
+        'persons' => ['person', 'season_person_id'],
+        'playgrounds' => ['playground'],
+        'events' => ['eventtype', 'sports_type'],
+        'positions' => ['position', 'sports_type'],
+        'statistics' => ['statistic'],
+    ];
+    foreach ($standaloneTypes as $type => $tables) {
+        foreach (['success', 'writer', 'commit', 'start', 'legacy', 'metadata'] as $mode) {
+            $driver = new Driver();
+            $driver->engines = array_fill_keys($tables, 'INNODB');
+            if ($mode === 'legacy') {
+                $driver->engines[end($tables)] = 'MYISAM';
+            }
+            $point = $mode === 'metadata' ? 'inspect' : $mode;
+            $original = new \RuntimeException('Standalone fixture failure');
+            if (in_array($mode, ['writer', 'commit', 'start', 'metadata'], true)) {
+                $driver->failures[$point] = $original;
+            }
+            $service = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlStandaloneImportTransaction($driver);
+            $failure = null;
+            $report = null;
+            try {
+                $report = $service->run($type, static function () use ($driver): array {
+                    $driver->record('writer');
+                    return ['ok' => 'saved'];
+                });
+            } catch (\Throwable $error) {
+                $failure = $error;
+            }
+            $expected = match ($mode) {
+                'success' => ['inspect', 'start', 'writer', 'commit'],
+                'writer' => ['inspect', 'start', 'writer', 'rollback'],
+                'commit' => ['inspect', 'start', 'writer', 'commit', 'rollback'],
+                'start' => ['inspect', 'start'],
+                default => ['inspect', 'writer'],
+            };
+            verifyTransaction($driver->events === $expected, 'Wrong standalone sequence: ' . $type . '/' . $mode);
+            if (in_array($mode, ['writer', 'commit', 'start'], true)) {
+                verifyTransaction($failure === $original, 'Standalone failure lost');
+            } else {
+                verifyTransaction($failure === null && $report === ['ok' => 'saved'], 'Standalone report changed');
+            }
+        }
+    }
 
     echo "XML project transaction regression: OK\n";
 }
