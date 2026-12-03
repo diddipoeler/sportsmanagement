@@ -219,11 +219,15 @@ final class JlxmlimportController extends BaseController
     }
 
     /**
-     * Exit the XML import workflow and return to its overview.
-     * @return bool True after setting the redirect.
+     * Exit the XML import workflow after validating the Joomla form token.
+     * Reject forged requests before discarding the administrator's staged source.
+     * @return bool True after redirecting, false when token validation fails.
      */
     public function cancel()
     {
+        if ($this->checkToken() === false) {
+            return false;
+        }
         $this->assertAdminAccess();
         $this->app->setUserState('com_sportsmanagement.xmlImportReady', false);
         XmlImportStagingFile::discard($this->app);
