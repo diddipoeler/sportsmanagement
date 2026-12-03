@@ -288,7 +288,7 @@ final class HtmlView extends BaseHtmlView
             Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_START_BUTTON'),
             false
         );
-        ToolbarHelper::back('JPREV', 'index.php?option=com_sportsmanagement&view=cpanel');
+        ToolbarHelper::cancel('jlxmlimport.cancel', 'JCANCEL');
 
         $this->getDocument()->addScript(
             Uri::root(true) . '/administrator/components/com_sportsmanagement/assets/js/sm_functions.js'
