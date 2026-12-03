@@ -355,6 +355,7 @@ namespace {
         'events' => ['eventtype', 'sports_type'],
         'positions' => ['position', 'sports_type'],
         'statistics' => ['statistic'],
+        'results' => ['match', 'round', 'project'],
     ];
     foreach ($standaloneTypes as $type => $tables) {
         foreach (['success', 'writer', 'commit', 'start', 'legacy', 'metadata'] as $mode) {
