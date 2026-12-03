@@ -224,6 +224,34 @@ namespace {
         && !property_exists($db->writes[0][1], 'checked_out') && !property_exists($db->writes[0][1], 'modified_by')
         && !property_exists($db->writes[0][1], 'content_id'), 'Match local metadata or nested results reached SQL');
 
+    // Winner/loser are project-team IDs, never source database IDs or score flags.
+    foreach ([
+        [9, 10, 209, 210], ['0010', '009', 210, 209],
+        [11, 10, 0, 210], ['9bad', 9, 0, 209], [9, 9, 0, 0],
+        [[], true, 0, 0], [0, null, 0, 0],
+    ] as [$won, $lost, $expectedWon, $expectedLost]) {
+        $db = new RelationDatabase();
+        $db->schemaColumns += array_fill_keys(['team_won', 'team_lost', 'team1_result', 'team2_result'], 'int');
+        $source = clone $match['match'][0];
+        $source->team_won = $won;
+        $source->team_lost = $lost;
+        $source->team1_result = 1;
+        $source->team2_result = 3;
+        (new XmlProjectMatchImportService($db))->import(['match' => [$source]], [8 => 108], $teams + [11 => 211], [], [], '1');
+        $row = $db->writes[0][1];
+        verifyRelation($row->team_won === $expectedWon && $row->team_lost === $expectedLost
+            && $row->team1_result === 1 && $row->team2_result === 3, 'Outcome mapping changed scores or retained a foreign ID');
+    }
+    $db = new RelationDatabase();
+    $db->schemaColumns += ['team_won' => 'int', 'team_lost' => 'int'];
+    $source = clone $match['match'][0];
+    $source->matchpart1 = 10;
+    $source->matchpart2 = 9;
+    $source->team_won = 10;
+    $source->team_lost = 9;
+    (new XmlProjectMatchImportService($db))->import(['match' => [$source]], [8 => 108], $teams, [], [], '1');
+    verifyRelation($db->writes[0][1]->team_won === 210 && $db->writes[0][1]->team_lost === 209, 'Legacy participant precedence was lost');
+
     // Match, member and round schema reads are local to each import invocation.
     $matchRows = $match;
     $matchRows['match'][] = (object) ['id' => 8, 'round_id' => 8, 'projectteam1_id' => 9, 'projectteam2_id' => 10, 'note' => 'Second match'];

@@ -927,5 +927,37 @@ namespace {
         verifyExport($error->getCode() === 500 && str_contains($error->getMessage(), 'MatchReferee.match_id'), 'Unexpected foreign referee match failure');
     }
 
+    // Full exports require outcomes and linked matches to resolve locally.
+    foreach ([
+        [['team_won' => 11, 'team_lost' => 12, 'next_match_id' => 82], null],
+        [['team_won' => 13], 'team_won'],
+        [['team_lost' => '12bad'], 'team_lost'],
+        [['team_won' => 11, 'team_lost' => 11], 'team_lost'],
+        [['old_match_id' => 99], 'old_match_id'],
+        [['new_match_id' => 99], 'new_match_id'],
+        [['next_match_id' => 99], 'next_match_id'],
+        [['team_won' => 0, 'team_lost' => null], null],
+    ] as [$fields, $badField]) {
+        $model = new ExportCoreFixture();
+        exportSeed($model, '_project_id', 7);
+        exportSeed($model, '_round', [['id' => 5]]);
+        exportSeed($model, '_projectteam', [['id' => 11], ['id' => 12], ['id' => 13]]);
+        $model->jsmdb->rows = [
+            ['id' => 81, 'round_id' => 5, 'projectteam1_id' => 11, 'projectteam2_id' => 12,
+                'team1_result' => 2.5, 'team2_result' => 1.5, 'checked_out' => 99, 'approved_user' => 99, 'content_id' => 99] + $fields,
+            ['id' => 82, 'round_id' => 5, 'matchpart1' => 12, 'matchpart2' => 11, 'team_won' => 12],
+        ];
+        try {
+            $rows = exportCall($model, '_getMatchData');
+            verifyExport($badField === null && $rows[0]['team1_result'] === 2.5 && $rows[0]['team2_result'] === 1.5
+                && !array_key_exists('checked_out', $rows[0]) && !array_key_exists('approved_user', $rows[0])
+                && !array_key_exists('content_id', $rows[0]), 'Match export lost scores or retained local fields');
+        } catch (\RuntimeException $error) {
+            verifyExport($badField !== null && $error->getCode() === 500
+                && str_contains($error->getMessage(), 'Match.' . $badField), 'Unexpected outcome or match-link export failure');
+        }
+        verifyExport($model->jsmdb->reads === 1, 'Match outcome validation added SQL reads');
+    }
+
     echo "XML export core regression: OK\n";
 }

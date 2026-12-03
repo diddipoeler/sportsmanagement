@@ -616,7 +616,9 @@ final class XmlProjectExportService
 
 	/**
 	 * Load matches through their project rounds, preserving match identifiers.
-	 * For full exports, validate round, division and current or historical participant references against exported records.
+	 * For full exports, validate rounds, divisions, participants, recorded outcomes
+	 * and linked matches against exported records. Remove local audit and user
+	 * references from both full and result-only exports.
 	 * @return array|false Export records with their historical XML object label, or false if no records exist.
 	 * @throws \RuntimeException If the database read or reference validation fails.
 	 */
@@ -650,6 +652,23 @@ final class XmlProjectExportService
 					$this->validateExportReference($references, $field, $this->_projectteam, true, 'Match');
 				}
 			}
+			if (!$this->_update)
+			{
+				foreach (['old_match_id', 'new_match_id', 'next_match_id'] as $field)
+				{
+					$this->validateExportReference($result, $field, $result, true, 'Match');
+				}
+				$this->validateMatchOutcomes($result);
+			}
+
+			foreach ($result as &$row)
+			{
+				foreach (['checked_out', 'checked_out_time', 'modified', 'modified_by', 'extendeduser', 'approved_user', 'content_id', 'gcal_event_id'] as $field)
+				{
+					unset($row[$field]);
+				}
+			}
+			unset($row);
 			$result[0]['object'] = 'Match';
 			$this->_match        = $result;
 
@@ -657,6 +676,48 @@ final class XmlProjectExportService
 		}
 
 		return false;
+	}
+
+	/**
+	 * Validate recorded winner and loser IDs against each match's participants.
+	 * Legacy matchpart references retain precedence over current team fields.
+	 * Optional unknown outcomes are allowed; contradictory or unrelated IDs
+	 * abort a full export without guessing results from the scores.
+	 * @param array $rows Exported match records.
+	 * @return void
+	 * @throws \RuntimeException When an outcome reference is invalid.
+	 */
+	private function validateMatchOutcomes(array $rows): void
+	{
+		foreach ($rows as $row)
+		{
+			$teams = [];
+			foreach ([1, 2] as $side)
+			{
+				$legacy = 'matchpart' . $side;
+				$id = XmlImportIdentifier::positiveId(array_key_exists($legacy, $row)
+					? $row[$legacy] : ($row['projectteam' . $side . '_id'] ?? null));
+				if ($id > 0)
+				{
+					$teams[$id] = true;
+				}
+			}
+			$outcomes = [];
+			foreach (['team_won', 'team_lost'] as $field)
+			{
+				$raw = $row[$field] ?? null;
+				if (XmlImportIdentifier::isAbsentId($raw))
+				{
+					continue;
+				}
+				$id = XmlImportIdentifier::positiveId($raw);
+				if (!$id || !isset($teams[$id]) || isset($outcomes[$id]))
+				{
+					throw new \RuntimeException('Invalid XML export outcome reference: Match.' . $field, 500);
+				}
+				$outcomes[$id] = true;
+			}
+		}
 	}
 
 	/**

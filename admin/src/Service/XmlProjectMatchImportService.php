@@ -34,7 +34,8 @@ final class XmlProjectMatchImportService
     /**
      * Import match records with remapped round, team, venue and division IDs.
      * Validate dates and required mappings, translate supported legacy results,
-     * and resolve match-to-match links in a second pass after inserts complete.
+     * remap winner/loser IDs against the actual participants, and resolve
+     * match-to-match links in a second pass after inserts complete.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param array<int,int> $roundMap Source round identifiers mapped to target identifiers.
      * @param array<int,int> $projectTeamMap Source project-team identifiers mapped to target identifiers.
@@ -94,6 +95,7 @@ final class XmlProjectMatchImportService
             $row->round_id = $roundId;
             $row->projectteam1_id = $homeId;
             $row->projectteam2_id = $awayId;
+            $this->remapOutcomeTeams($row, $source, $columns, $oldHomeId, $oldAwayId, $homeId, $awayId);
 
             $oldPlaygroundId = XmlImportIdentifier::positiveId($source->playground_id ?? null);
             $row->playground_id = $oldPlaygroundId > 0
@@ -180,6 +182,51 @@ final class XmlProjectMatchImportService
     private function sourceProjectTeamReference(object $source, string $currentField, string $legacyField): mixed
     {
         return property_exists($source, $legacyField) ? $source->{$legacyField} : ($source->{$currentField} ?? null);
+    }
+
+    /**
+     * Resolve recorded winner and loser references using only this match's
+     * source participants and their mapped local IDs. Do not infer the result
+     * from scores because overtime and sport-specific rules can differ.
+     * Clear malformed, foreign or contradictory outcome IDs, retaining scores.
+     * @param object $row Prepared match row.
+     * @param object $source Imported XML match.
+     * @param array<string,mixed> $columns Installed match table columns.
+     * @param int $oldHomeId Source home project-team ID.
+     * @param int $oldAwayId Source away project-team ID.
+     * @param int $homeId Target home project-team ID.
+     * @param int $awayId Target away project-team ID.
+     * @return void
+     */
+    private function remapOutcomeTeams(
+        object $row,
+        object $source,
+        array $columns,
+        int $oldHomeId,
+        int $oldAwayId,
+        int $homeId,
+        int $awayId
+    ): void {
+        $participants = [];
+        if ($oldHomeId > 0 && $homeId > 0) {
+            $participants[$oldHomeId] = $homeId;
+        }
+        if ($oldAwayId > 0 && $awayId > 0) {
+            $participants[$oldAwayId] = $awayId;
+        }
+        $outcomes = [];
+        foreach (['team_won', 'team_lost'] as $field) {
+            if (array_key_exists($field, $columns) && property_exists($source, $field)) {
+                $outcomes[$field] = $participants[XmlImportIdentifier::positiveId($source->{$field})] ?? 0;
+            }
+        }
+        if (($outcomes['team_won'] ?? 0) > 0 && $outcomes['team_won'] === ($outcomes['team_lost'] ?? 0)) {
+            $outcomes['team_won'] = 0;
+            $outcomes['team_lost'] = 0;
+        }
+        foreach ($outcomes as $field => $id) {
+            $row->{$field} = $id;
+        }
     }
 
     /**
