@@ -408,7 +408,11 @@ final class JlxmlimportModel extends BaseDatabaseModel
         }
         $projectId = XmlImportIdentifier::positiveId($app->getUserState('com_sportsmanagement.pid', 0));
 
-        return (new XmlProjectResultUpdateService($this->getDatabase()))->update($projectId, $this->parsedData);
+        return (new XmlStandaloneImportTransaction($this->getDatabase()))->run(
+            'results',
+            fn (): array => (new XmlProjectResultUpdateService($this->getDatabase()))
+                ->update($projectId, $this->parsedData)
+        );
     }
 
     /**
