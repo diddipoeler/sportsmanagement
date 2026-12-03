@@ -338,6 +338,7 @@ if (isset($this->xml) && is_array($this->xml))
         <input type='hidden' name='projectidimport' value="<?php echo $this->projectidimport; ?>"/>
         <input type='hidden' name='sent' value="2" id='sent'/>
         <input type='hidden' name='task' value="jlxmlimport.insert"/>
+        <input type="hidden" name="xmlImportToken" value="<?php echo htmlspecialchars($this->xmlImportToken, ENT_QUOTES, 'UTF-8'); ?>"/>
         <input type='hidden' name='filter_season' value='<?php echo $this->filter_season; ?>'/>
 		<?php echo HTMLHelper::_('form.token') . "\n"; ?>
 		<?php

@@ -18,6 +18,7 @@ use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -45,6 +46,8 @@ final class HtmlView extends BaseHtmlView
     public $whichfile;
     public $projectidimport;
     public $uploadArray = [];
+    /** @var string Opaque identifier of the source displayed in the import form. */
+    public string $xmlImportToken = '';
     public $starttime = 0.0;
     /** @var float Elapsed time of the completed import, not the report request. */
     public float $importDuration = 0.0;
@@ -180,17 +183,29 @@ final class HtmlView extends BaseHtmlView
     }
 
     /**
-     * Read the submitted XML import data and restore upload context from administrator user state. Load reference data and selection lists for mapping imported project entities to existing records.
+     * Authorise the administrator and bind the parsed form to its staged source.
+     * Load reference lists only for the current import and retain its form identifier.
      * @return void
      */
     private function displayForm(): void
     {
         $this->starttime = microtime(true);
         $app = self::administratorApplication();
+        if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        $token = XmlImportStagingFile::formToken($app);
+        if (!$app->getUserState('com_sportsmanagement.xmlImportReady', false) || $token === null) {
+            throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_STALE_FORM'), 409);
+        }
         $input = $app->getInput();
         $post = $input->post->getArray();
         $model = $this->createAdminModel('Jlxmlimport');
         $data = $model->getData($post);
+        if (!XmlImportStagingFile::matchesForm($app, $token)) {
+            throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_STALE_FORM'), 409);
+        }
+        $this->xmlImportToken = $token;
         $lists = [];
 
         $timezone = isset($data['project']->timezone) ? $data['project']->timezone : 321;

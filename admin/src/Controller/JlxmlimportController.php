@@ -172,7 +172,8 @@ final class JlxmlimportController extends BaseController
 
     /**
      * Execute the submitted project or standalone import after token and ACL
-     * validation. Consume the session's staged-source flag before writing so a
+     * validation. Verify that the form belongs to the current staged source.
+     * Consume the session's staged-source flag before writing so a
      * repeated form submission cannot reuse that import. Redirect to a report
      * page that performs no writes; do not retain raw form data in the session.
      * @return bool Whether an import report was produced successfully.
@@ -189,6 +190,11 @@ final class JlxmlimportController extends BaseController
             return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_CANT_UPLOAD');
         }
 
+        $post = $app->getInput()->post->getArray();
+        if (!XmlImportStagingFile::matchesForm($app, $post['xmlImportToken'] ?? null)) {
+            return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_STALE_FORM');
+        }
+
         $app->setUserState('com_sportsmanagement.xmlImportReady', false);
         $app->setUserState('com_sportsmanagement.xmlImportReport', []);
         $model = $app->bootComponent('com_sportsmanagement')->getMVCFactory()
@@ -199,7 +205,7 @@ final class JlxmlimportController extends BaseController
 
         $started = microtime(true);
         try {
-            $report = $model->importData($app->getInput()->post->getArray());
+            $report = $model->importData($post);
         } finally {
             XmlImportStagingFile::discard($app);
         }

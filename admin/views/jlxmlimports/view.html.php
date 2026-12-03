@@ -17,12 +17,15 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
 
 class sportsmanagementViewJLXMLImports extends sportsmanagementView
 {
+    /** @var string Opaque identifier of the source displayed in the import form. */
+    public string $xmlImportToken = '';
     /**
      * Initialise the historical XML import screen, load media settings and import metadata, prepare country, age-group and season selectors and dispatch the selected import layout.
      * @param mixed $tpl Optional template argument.
@@ -132,7 +135,8 @@ class sportsmanagementViewJLXMLImports extends sportsmanagementView
     }
 
     /**
-     * Load the submitted XML import context and parsed records, restore upload state and prepare the selection lists for mapping imported project entities to existing database records.
+     * Authorise the administrator, bind the form to the staged source, and
+     * prepare reference selections for the currently parsed import.
      * @param mixed $tpl Optional template argument.
      * @return void
      */
@@ -140,6 +144,13 @@ class sportsmanagementViewJLXMLImports extends sportsmanagementView
     {
         $starttime = microtime(true);
         $app = self::administratorApplication();
+        if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        $token = XmlImportStagingFile::formToken($app);
+        if (!$app->getUserState('com_sportsmanagement.xmlImportReady', false) || $token === null) {
+            throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_STALE_FORM'), 409);
+        }
         $post = $app->getInput()->post->getArray();
         $jinput = $app->getInput();
         $option = $jinput->getCmd('option', 'com_sportsmanagement');
@@ -148,6 +159,10 @@ class sportsmanagementViewJLXMLImports extends sportsmanagementView
             ['dbo' => sportsmanagementHelper::getDBConnection()]
         );
         $data = $model->getData($post);
+        if (!XmlImportStagingFile::matchesForm($app, $token)) {
+            throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_STALE_FORM'), 409);
+        }
+        $this->xmlImportToken = $token;
         $uploadArray = $app->getUserState($option . 'uploadArray', []);
 
         $value = isset($data['project']->timezone) ? $data['project']->timezone : 321;
@@ -250,21 +265,20 @@ class sportsmanagementViewJLXMLImports extends sportsmanagementView
     }
 
     /**
-     * Prepare the update layout by reading the submitted import data, loading update records and import identifiers, and configuring the title, stylesheet and navigation toolbar.
+     * Display only the authorised result update report stored in the session.
+     * Never invoke a database writer while rendering the compatibility layout.
      * @param mixed $tpl Optional template argument.
      * @return void
      */
     private function _displayUpdate($tpl)
     {
         $app = self::administratorApplication();
-        $post = $app->getInput()->post->getArray();
+        if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
         $option = $app->getInput()->getCmd('option', 'com_sportsmanagement');
-        $model = $this->createAdminModel('Jlxmlimport');
-        $data = $model->getData($post);
-
-        $this->xml = $data;
-        $this->importData = $model->getDataUpdate();
-        $this->projektfussballineuropa = $model->getDataUpdateImportID();
+        $this->xml = [];
+        $this->importData = (array) $app->getUserState('com_sportsmanagement.xmlResultUpdateReport', []);
         $this->option = $option;
 
         $stylelink = '<link rel="stylesheet" href="'
@@ -278,7 +292,8 @@ class sportsmanagementViewJLXMLImports extends sportsmanagementView
     }
 
     /**
-     * Execute the selected XML import through the administrator model using submitted form data and prepare the resulting information screen and navigation.
+     * Display the stored import report for authorised administrators without
+     * executing another import or retaining submitted form fields.
      * @param mixed $tpl Optional template argument.
      * @return void
      */
@@ -287,18 +302,15 @@ class sportsmanagementViewJLXMLImports extends sportsmanagementView
         $app = self::administratorApplication();
         $jinput = $app->getInput();
         $option = $jinput->getCmd('option', 'com_sportsmanagement');
-        $starttime = microtime(true);
-        $model = $this->createAdminModel(
-            'Jlxmlimport',
-            ['dbo' => sportsmanagementHelper::getDBConnection()]
-        );
-        $data = $jinput->post->getArray();
-
+        if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        $report = (array) $app->getUserState('com_sportsmanagement.xmlImportReport', []);
         $this->title = Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_TITLE_3_3');
         $this->icon = 'xmlimport';
-        $this->starttime = $starttime;
-        $this->importData = $model->importData($data);
-        $this->postData = $data;
+        $this->starttime = microtime(true) - (float) ($report['duration'] ?? 0);
+        $this->importData = (array) ($report['messages'] ?? []);
+        $this->postData = [];
         $this->option = $option;
 
         ToolbarHelper::divider();

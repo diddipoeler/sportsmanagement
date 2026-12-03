@@ -313,7 +313,39 @@ namespace {
     if (!$xml->save() || !$xmlApp->state['com_sportsmanagement.xmlImportReady']) {
         throw new \RuntimeException('Successful staging did not enable the import.');
     }
-    $xmlApp->input->post->values = ['importProject' => 1, 'secretFixture' => 'not persisted'];
+    $staging = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile::class;
+    $oldToken = $staging::formToken($xmlApp);
+    $oldPath = $staging::readable($xmlApp);
+    $xmlApp->input->remoteProject = 4;
+    if (!$xml->save()) {
+        throw new \RuntimeException('Replacement staging failed.');
+    }
+    $newToken = $staging::formToken($xmlApp);
+    $newPath = $staging::readable($xmlApp);
+    if ($oldToken === null || $newToken === null || $oldToken === $newToken
+        || $oldPath === $newPath || file_exists($oldPath)) {
+        throw new \RuntimeException('New source did not receive a new form identity.');
+    }
+    foreach ([null, '', [], str_repeat('0', 64), $oldToken] as $invalidToken) {
+        $xmlApp->input->post->values = ['importProject' => 1, 'xmlImportToken' => $invalidToken];
+        if ($xml->insert() !== false || $xmlApp->modelCreates !== 0
+            || !$xmlApp->state['com_sportsmanagement.xmlImportReady']
+            || $staging::readable($xmlApp) !== $newPath) {
+            throw new \RuntimeException('Stale or malformed form consumed a newer source.');
+        }
+    }
+    touch($newPath, time() - 49 * 3600);
+    $xmlApp->input->post->values = ['importProject' => 1, 'xmlImportToken' => $newToken];
+    if ($xml->insert() !== false || $xmlApp->modelCreates !== 0) {
+        throw new \RuntimeException('Expired form reached the database writer.');
+    }
+    // A new staging request is required after expiry.
+    $xmlApp->input->post->values = [];
+    if (!$xml->save()) {
+        throw new \RuntimeException('Restaging after expiry failed.');
+    }
+    $xmlApp->input->post->values = ['importProject' => 1, 'secretFixture' => 'not persisted',
+        'xmlImportToken' => $staging::formToken($xmlApp)];
     if (!$xml->insert() || $xmlApp->models['Jlxmlimport']->imports !== 1
         || $xmlApp->state['com_sportsmanagement.xmlImportReady'] !== false
         || $xmlApp->state['com_sportsmanagement.xmlImportReport']['messages'] !== ['Import report' => 'imported']
@@ -429,6 +461,17 @@ namespace {
     $staging::discard($freshApp);
     if (file_exists($expired)) {
         throw new \RuntimeException('Allocation did not reclaim the expired session file.');
+    }
+
+    foreach (['admin/tmpl/jlxmlimports/form.php', 'admin/views/jlxmlimports/tmpl/form.php'] as $form) {
+        if (!str_contains(file_get_contents($root . '/' . $form), 'name="xmlImportToken"')) {
+            throw new \RuntimeException('Import form omitted its source identity.');
+        }
+    }
+    $legacyView = file_get_contents($root . '/admin/views/jlxmlimports/view.html.php');
+    if (str_contains($legacyView, '->getDataUpdate()') || str_contains($legacyView, '->importData(')
+        || !str_contains($legacyView, 'XmlImportStagingFile::matchesForm')) {
+        throw new \RuntimeException('Legacy import view bypassed the controller or source identity.');
     }
 
     echo "Joomla 5/6 importer ACL, routing and remote payload guards OK\n";

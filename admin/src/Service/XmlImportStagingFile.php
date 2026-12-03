@@ -102,6 +102,32 @@ final class XmlImportStagingFile
     }
 
     /**
+     * Derive an opaque form identifier from the current valid staged filename.
+     * Each new source receives a different identifier without exposing its path.
+     * @param object $app Joomla administrator application.
+     * @return string|null Current form identifier or null for missing staging.
+     */
+    public static function formToken(object $app): ?string
+    {
+        $path = self::readable($app);
+        return $path === null ? null : hash('sha256', basename($path));
+    }
+
+    /**
+     * Compare a submitted form identifier with the active staged import.
+     * Missing, malformed and stale identifiers never consume the newer import.
+     * @param object $app Joomla administrator application.
+     * @param mixed $submitted Raw submitted form identifier.
+     * @return bool Whether the form belongs to the current source.
+     */
+    public static function matchesForm(object $app, mixed $submitted): bool
+    {
+        $current = self::formToken($app);
+        return $current !== null && is_string($submitted) && strlen($submitted) === 64
+            && hash_equals($current, $submitted);
+    }
+
+    /**
      * Parse the current session's staged XML under an exclusive advisory lock.
      * Renew its inactivity deadline only when it is still valid. Hold the lock
      * during parsing so concurrent cleanup cannot remove the source.
