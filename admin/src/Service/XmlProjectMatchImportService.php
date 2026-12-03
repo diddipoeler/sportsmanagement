@@ -32,7 +32,9 @@ final class XmlProjectMatchImportService
     }
 
     /**
-     * Import match records from parsed XML, remap round, project-team, playground and division identifiers and skip records with unresolved required mappings. Normalise dates, translate legacy result fields and return the source-to-target match mapping and import report.
+     * Import match records with remapped round, team, venue and division IDs.
+     * Validate dates and required mappings, translate supported legacy results,
+     * and resolve match-to-match links in a second pass after inserts complete.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param array<int,int> $roundMap Source round identifiers mapped to target identifiers.
      * @param array<int,int> $projectTeamMap Source project-team identifiers mapped to target identifiers.
@@ -51,6 +53,7 @@ final class XmlProjectMatchImportService
         string $importVersion
     ): array {
         $matchMap = [];
+        $pendingLinks = [];
         $message = '';
         $columns = null;
 
@@ -60,19 +63,29 @@ final class XmlProjectMatchImportService
             }
 
             $oldId = XmlImportIdentifier::positiveId($source->id ?? null);
-            $oldRoundId = XmlImportIdentifier::positiveId($source->round_id ?? null);
-            $oldHomeId = $this->sourceProjectTeamId($source, 'projectteam1_id', 'matchpart1');
-            $oldAwayId = $this->sourceProjectTeamId($source, 'projectteam2_id', 'matchpart2');
+            $rawRound = $source->round_id ?? null;
+            $rawHome = $this->sourceProjectTeamReference($source, 'projectteam1_id', 'matchpart1');
+            $rawAway = $this->sourceProjectTeamReference($source, 'projectteam2_id', 'matchpart2');
+            $oldRoundId = XmlImportIdentifier::positiveId($rawRound);
+            $oldHomeId = XmlImportIdentifier::positiveId($rawHome);
+            $oldAwayId = XmlImportIdentifier::positiveId($rawAway);
 
             $roundId = $oldRoundId > 0 ? XmlImportIdentifier::positiveId($roundMap[$oldRoundId] ?? null) : 0;
             $homeId = $oldHomeId > 0 ? XmlImportIdentifier::positiveId($projectTeamMap[$oldHomeId] ?? null) : 0;
             $awayId = $oldAwayId > 0 ? XmlImportIdentifier::positiveId($projectTeamMap[$oldAwayId] ?? null) : 0;
 
-            if (($oldRoundId > 0 && $roundId <= 0)
-                || ($oldHomeId > 0 && $homeId <= 0)
-                || ($oldAwayId > 0 && $awayId <= 0)
+            if ((!XmlImportIdentifier::isAbsentId($rawRound) && $roundId <= 0)
+                || (!XmlImportIdentifier::isAbsentId($rawHome) && $homeId <= 0)
+                || (!XmlImportIdentifier::isAbsentId($rawAway) && $awayId <= 0)
             ) {
                 $message .= $this->skippedMessage($oldId, $oldRoundId, $oldHomeId, $oldAwayId);
+                continue;
+            }
+
+            $date = $this->normaliseMatchDate($source->match_date ?? null);
+            if ($date === null) {
+                $message .= '<span style="color:red">Skipping match ID <strong>' . $oldId
+                    . '</strong>; invalid match date.</span><br />';
                 continue;
             }
 
@@ -90,12 +103,20 @@ final class XmlProjectMatchImportService
             $oldDivisionId = XmlImportIdentifier::positiveId($source->division_id ?? null);
             $row->division_id = $oldDivisionId > 0 ? XmlImportIdentifier::positiveId($divisionMap[$oldDivisionId] ?? null) : 0;
 
-            $sourceDate = trim((string) ($source->match_date ?? ''));
-            $row->match_date = $this->normaliseMatchDate($sourceDate);
-            $row->match_timestamp = $this->timestamp($sourceDate);
+            $row->match_date = $date;
+            $row->match_timestamp = $this->timestamp($date);
             $row->import_match_id = $oldId;
 
-            $this->applyLegacyMatchPartFields($row, $source);
+            $this->applyLegacyMatchPartFields($row, $source, $columns);
+
+            // Never insert source-database match IDs as local references.
+            $links = [];
+            foreach (['old_match_id', 'new_match_id', 'next_match_id'] as $field) {
+                if (array_key_exists($field, $columns) && property_exists($source, $field)) {
+                    $links[$field] = XmlImportIdentifier::positiveId($source->{$field});
+                    $row->{$field} = 0;
+                }
+            }
 
             if (!$this->database->insertObject('#__sportsmanagement_match', $row)) {
                 throw new RuntimeException('Unable to store imported match ID ' . $oldId . '.', 500);
@@ -111,6 +132,10 @@ final class XmlProjectMatchImportService
                 $matchMap[$oldId] = $databaseId;
             }
 
+            if ($links !== []) {
+                $pendingLinks[$databaseId] = $links;
+            }
+
             $message .= $this->createdMessage(
                 $oldId,
                 $databaseId,
@@ -122,6 +147,21 @@ final class XmlProjectMatchImportService
             );
         }
 
+        // Resolve forward and backward references only after all match IDs exist.
+        foreach ($pendingLinks as $databaseId => $links) {
+            $update = (object) ['id' => $databaseId];
+            foreach ($links as $field => $oldMatchId) {
+                $targetId = $matchMap[$oldMatchId] ?? 0;
+                if ($targetId > 0) {
+                    $update->{$field} = $targetId;
+                }
+            }
+            if (count(get_object_vars($update)) > 1
+                && !$this->database->updateObject('#__sportsmanagement_match', $update, 'id')) {
+                throw new RuntimeException('Unable to remap imported match links.', 500);
+            }
+        }
+
         return [
             'maps' => ['_convertMatchID' => $matchMap],
             'messages' => ['Importing match data:' => $message],
@@ -130,28 +170,26 @@ final class XmlProjectMatchImportService
 
 
     /**
-     * Extract a nonnegative source team identifier, preferring the legacy matchpart field when present and otherwise using the current project-team field.
+     * Retrieve the raw source team reference, preferring the legacy matchpart
+     * field when present. Keep malformed values distinguishable from absent IDs.
      * @param object $source Imported match record.
      * @param string $currentField Current project-team field name.
      * @param string $legacyField Historical matchpart field name.
-     * @return int Source project-team identifier.
+     * @return mixed Raw source project-team reference.
      */
-    private function sourceProjectTeamId(object $source, string $currentField, string $legacyField): int
+    private function sourceProjectTeamReference(object $source, string $currentField, string $legacyField): mixed
     {
-        if (property_exists($source, $legacyField)) {
-            return XmlImportIdentifier::positiveId($source->{$legacyField});
-        }
-
-        return XmlImportIdentifier::positiveId($source->{$currentField} ?? null);
+        return property_exists($source, $legacyField) ? $source->{$legacyField} : ($source->{$currentField} ?? null);
     }
 
     /**
      * Copy present historical matchpart result, bonus, leg, split, overtime and decision fields into their corresponding current match properties.
      * @param object $row Target match record to update.
      * @param object $source Imported match record.
+     * @param array<string,mixed> $columns Installed match table columns.
      * @return void
      */
-    private function applyLegacyMatchPartFields(object $row, object $source): void
+    private function applyLegacyMatchPartFields(object $row, object $source, array $columns): void
     {
         $fields = [
             'matchpart1_result' => 'team1_result',
@@ -169,28 +207,46 @@ final class XmlProjectMatchImportService
         ];
 
         foreach ($fields as $legacyField => $targetField) {
-            if (property_exists($source, $legacyField)) {
+            if (property_exists($source, $legacyField) && array_key_exists($targetField, $columns)
+                && (is_scalar($source->{$legacyField}) || $source->{$legacyField} === null)) {
                 $row->{$targetField} = $source->{$legacyField};
             }
         }
     }
 
     /**
-     * Convert an empty source date to the historical zero-date value and append seconds to dates containing only hours and minutes. Preserve other nonempty date strings.
-     * @param string $value Source match date.
-     * @return string Date string for storage.
+     * Validate an XML match date before writing to SQL. Accept calendar dates
+     * with optional local clock time and preserve the historical zero-date
+     * sentinel for unscheduled matches. Reject malformed or impossible dates.
+     * @param mixed $value Raw source match date.
+     * @return string|null Normalized SQL datetime or null for an invalid value.
      */
-    private function normaliseMatchDate(string $value): string
+    private function normaliseMatchDate(mixed $value): ?string
     {
-        if ($value === '') {
+        if ($value === null || (is_string($value) && trim($value) === '')) {
+            return '0000-00-00 00:00:00';
+        }
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $value = trim($value);
+        if (in_array($value, ['0000-00-00', '0000-00-00 00:00', '0000-00-00 00:00:00'], true)) {
             return '0000-00-00 00:00:00';
         }
 
-        if (preg_match('/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}$/', $value) === 1) {
-            return $value . ':00';
+        if (preg_match('/^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T](\\d{2}):(\\d{2})(?::(\\d{2}))?)?$/D', $value, $parts) !== 1) {
+            return null;
+        }
+        $hour = (int) ($parts[4] ?? 0);
+        $minute = (int) ($parts[5] ?? 0);
+        $second = (int) ($parts[6] ?? 0);
+        if ((int) $parts[1] < 1000 || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
+            || $hour > 23 || $minute > 59 || $second > 59) {
+            return null;
         }
 
-        return $value;
+        return sprintf('%s-%s-%s %02d:%02d:%02d', $parts[1], $parts[2], $parts[3], $hour, $minute, $second);
     }
 
     /**
@@ -211,7 +267,7 @@ final class XmlProjectMatchImportService
 
     /**
      * Copy source match properties supported by the installed match table schema,
-     * excluding the source primary key. Reuse the column metadata loaded lazily
+     * excluding source primary keys, local metadata and nested values. Reuse the column metadata loaded lazily
      * for the current import so subsequent rows need no new schema lookup.
      * @param object $source Imported match record.
      * @param array<string,mixed> $columns Installed match table columns.
@@ -222,7 +278,8 @@ final class XmlProjectMatchImportService
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
-            if ($field === 'id') {
+            if (in_array((string) $field, ['id', 'checked_out', 'checked_out_time', 'modified', 'modified_by', 'extendeduser', 'approved_user', 'content_id', 'gcal_event_id'], true)
+                || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 

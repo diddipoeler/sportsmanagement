@@ -168,6 +168,62 @@ namespace {
     (new XmlProjectMatchImportService($db))->import($match, [8 => '108bad'], $teams, [], [], '1');
     verifyRelation($db->writes === [] && $db->schemaReads === [], 'Malformed round mapping reached match schema lookup or insert');
 
+    // Reject malformed nonempty IDs but retain explicit unscheduled team placeholders.
+    foreach (['round_id', 'projectteam1_id', 'projectteam2_id', 'matchpart1', 'matchpart2'] as $field) {
+        foreach (['8bad', [], true, -1] as $invalid) {
+            $db = new RelationDatabase();
+            $source = clone $match['match'][0];
+            $source->{$field} = $invalid;
+            (new XmlProjectMatchImportService($db))->import(['match' => [$source]], [8 => 108], $teams, [], [], '1');
+            verifyRelation($db->writes === [] && $db->schemaReads === [], 'Malformed match reference reached SQL');
+        }
+    }
+
+    foreach ([
+        [null, '0000-00-00 00:00:00'], ['0000-00-00', '0000-00-00 00:00:00'],
+        ['2028-02-29', '2028-02-29 00:00:00'], ['2026-12-03 15:30', '2026-12-03 15:30:00'],
+        ['2026-12-03T15:30:45', '2026-12-03 15:30:45'],
+        ['2026-02-29', null], ['2026-12-03 24:00', null], ['tomorrow', null], [[], null], [true, null],
+    ] as [$date, $expected]) {
+        $db = new RelationDatabase();
+        $source = clone $match['match'][0];
+        $source->match_date = $date;
+        $source->projectteam2_id = 0;
+        (new XmlProjectMatchImportService($db))->import(['match' => [$source]], [8 => 108], $teams, [], [], '1');
+        verifyRelation(count($db->writes) === (int) ($expected !== null), 'Invalid date accepted or valid date skipped');
+        if ($expected !== null) {
+            $row = $db->writes[0][1];
+            verifyRelation($row->match_date === $expected && $row->projectteam2_id === 0
+                && $row->match_timestamp === (str_starts_with($expected, '0000') ? 0 : strtotime($expected)), 'Match date or placeholder changed');
+        } else {
+            verifyRelation($db->schemaReads === [], 'Invalid date triggered schema lookup');
+        }
+    }
+
+    $db = new RelationDatabase();
+    $db->schemaColumns += array_fill_keys(['old_match_id', 'new_match_id', 'next_match_id', 'checked_out', 'modified_by', 'content_id', 'team1_result', 'team2_result'], 'int');
+    $db->insertIds = [101, 102];
+    $first = clone $match['match'][0];
+    $first->next_match_id = 8;
+    $first->new_match_id = 999;
+    $first->checked_out = 77;
+    $first->modified_by = 78;
+    $first->content_id = 79;
+    $first->matchpart1_result = '2';
+    $first->matchpart2_result = ['nested'];
+    $second = clone $first;
+    $second->id = 8;
+    $second->old_match_id = 7;
+    $second->next_match_id = 0;
+    $result = (new XmlProjectMatchImportService($db))->import(['match' => [$first, $second]], [8 => 108], $teams, [], [], '1');
+    verifyRelation($result['maps']['_convertMatchID'] === [7 => 101, 8 => 102] && count($db->updates) === 2, 'Match link mapping failed');
+    verifyRelation($db->writes[0][1]->next_match_id === 0 && $db->writes[0][1]->new_match_id === 0
+        && $db->updates[0][1]->next_match_id === 102 && $db->updates[1][1]->old_match_id === 101
+        && !property_exists($db->updates[0][1], 'new_match_id'), 'Foreign match IDs escaped two-pass mapping');
+    verifyRelation($db->writes[0][1]->team1_result === '2' && !property_exists($db->writes[0][1], 'team2_result')
+        && !property_exists($db->writes[0][1], 'checked_out') && !property_exists($db->writes[0][1], 'modified_by')
+        && !property_exists($db->writes[0][1], 'content_id'), 'Match local metadata or nested results reached SQL');
+
     // Match, member and round schema reads are local to each import invocation.
     $matchRows = $match;
     $matchRows['match'][] = (object) ['id' => 8, 'round_id' => 8, 'projectteam1_id' => 9, 'projectteam2_id' => 10, 'note' => 'Second match'];

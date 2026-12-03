@@ -246,7 +246,8 @@ final class XmlProjectScheduleImportService
 
     /**
      * Copy supported source round fields into a new object, excluding the
-     * source primary key. Reuse the installed column metadata for this round
+     * source primary key, local audit fields, binary images and nested values.
+     * Reuse the installed column metadata for this round
      * import rather than inspecting the schema for every round.
      * @param object $source Imported XML record.
      * @param array<string,mixed> $columns Installed round table columns.
@@ -257,7 +258,8 @@ final class XmlProjectScheduleImportService
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
-            if ($field === 'id') {
+            if (in_array((string) $field, ['id', 'checked_out', 'checked_out_time', 'modified', 'modified_by', 'extendeduser', 'picture_blob'], true)
+                || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 
