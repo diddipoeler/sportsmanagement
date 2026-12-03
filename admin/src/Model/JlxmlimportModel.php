@@ -23,6 +23,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportIdenti
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectResultUpdateService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlStatisticImportService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlStandaloneImportTransaction;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlTeamImportService;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
@@ -414,6 +415,7 @@ final class JlxmlimportModel extends BaseDatabaseModel
      * Dispatch an authorised administrator XML import to the appropriate native writer.
      * Selects the club, event, person, playground or position import service when supported and delegates other import formats to the established workflow.
      * @param array $post Import form settings including the requested record type.
+     * Standalone writers use a transaction when their target tables support it.
      * Writer exceptions propagate to the controller for safe reporting and cleanup.
      * @return mixed Imported data or legacy status/error result.
      * @throws \Throwable When an import writer or its transaction fails.
@@ -451,7 +453,10 @@ final class JlxmlimportModel extends BaseDatabaseModel
             }
 
             try {
-                return $nativeWriter->import($post, $this->parsedData);
+                return (new XmlStandaloneImportTransaction($this->getDatabase()))->run(
+                    (string) $post['importType'],
+                    fn (): array => $nativeWriter->import($post, $this->parsedData)
+                );
             } finally {
                 $this->deleteImportFile();
             }
