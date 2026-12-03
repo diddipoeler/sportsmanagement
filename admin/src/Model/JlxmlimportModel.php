@@ -19,6 +19,8 @@ use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlPersonImport
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlPlaygroundImportService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlPositionImportService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectImportService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportIdentifier;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectResultUpdateService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlStatisticImportService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlTeamImportService;
 use Joomla\CMS\Component\ComponentHelper;
@@ -388,115 +390,22 @@ final class JlxmlimportModel extends BaseDatabaseModel
     }
 
     /**
-     * Find existing match records corresponding to incoming XML match IDs.
-     * Loads parsed import records when necessary, looks up existing fixtures and prepares update status messages for the import interface.
-     * @return array<string, string> Match update preview and status messages.
+     * Apply results from the staged XML file to the selected imported project.
+     * Resolve the authorised database and administrator project selection;
+     * delegate source identity checks and validated score writes to the native service.
+     * @return array<string,string> Escaped match update status messages.
      */
     public function getDataUpdate(): array
     {
-        if ($this->parsedData === []) {
-            $data = $this->getData();
-
-            if (!is_array($data)) {
-                return [];
-            }
+        if ($this->parsedData === [] && !is_array($this->getData())) {
+            return [];
         }
 
-        $db = $this->getDatabase();
-        $message = '';
+        $app = SportsManagementAdministratorApplicationResolver::resolve();
+        $option = $app->getInput()->getCmd('option', 'com_sportsmanagement') ?: 'com_sportsmanagement';
+        $projectId = XmlImportIdentifier::positiveId($app->getUserState($option . '.pid', 0));
 
-        foreach ((array) ($this->parsedData['match'] ?? []) as $value) {
-            $importMatchId = (int) ($value->id ?? 0);
-
-            if ($importMatchId <= 0) {
-                continue;
-            }
-
-            $query = $db->createQuery()
-                ->select([
-                    $db->quoteName('m.id'),
-                    $db->quoteName('m.match_date'),
-                    $db->quoteName('t1.name', 'hometeam'),
-                    $db->quoteName('t2.name', 'awayteam'),
-                ])
-                ->from($db->quoteName('#__sportsmanagement_match', 'm'))
-                ->join(
-                    'INNER',
-                    $db->quoteName('#__sportsmanagement_project_team', 'pt1')
-                    . ' ON ' . $db->quoteName('pt1.id') . ' = ' . $db->quoteName('m.projectteam1_id')
-                )
-                ->join(
-                    'INNER',
-                    $db->quoteName('#__sportsmanagement_season_team_id', 'st1')
-                    . ' ON ' . $db->quoteName('st1.id') . ' = ' . $db->quoteName('pt1.team_id')
-                )
-                ->join(
-                    'INNER',
-                    $db->quoteName('#__sportsmanagement_team', 't1')
-                    . ' ON ' . $db->quoteName('t1.id') . ' = ' . $db->quoteName('st1.team_id')
-                )
-                ->join(
-                    'INNER',
-                    $db->quoteName('#__sportsmanagement_project_team', 'pt2')
-                    . ' ON ' . $db->quoteName('pt2.id') . ' = ' . $db->quoteName('m.projectteam2_id')
-                )
-                ->join(
-                    'INNER',
-                    $db->quoteName('#__sportsmanagement_season_team_id', 'st2')
-                    . ' ON ' . $db->quoteName('st2.id') . ' = ' . $db->quoteName('pt2.team_id')
-                )
-                ->join(
-                    'INNER',
-                    $db->quoteName('#__sportsmanagement_team', 't2')
-                    . ' ON ' . $db->quoteName('t2.id') . ' = ' . $db->quoteName('st2.team_id')
-                )
-                ->where($db->quoteName('m.import_match_id') . ' = :importMatchId')
-                ->bind(':importMatchId', $importMatchId, ParameterType::INTEGER);
-            $db->setQuery($query, 0, 1);
-            $match = $db->loadObject();
-
-            if (!$match) {
-                continue;
-            }
-
-            $message .= '<span style="color:green">';
-            $message .= Text::sprintf(
-                'Update Match: %1$s / Match: %2$s - %3$s / Result: %4$s - %5$s',
-                '</span><strong>' . (int) $match->id . '</strong><span style="color:green">',
-                '</span><strong>' . (string) $match->hometeam . '</strong>',
-                '<strong>' . (string) $match->awayteam . '</strong>',
-                '<strong>' . (string) ($value->team1_result ?? '') . '</strong>',
-                '<strong>' . (string) ($value->team2_result ?? '') . '</strong>'
-            );
-            $message .= '<br />';
-
-            if (!isset($value->team1_result) || (string) $value->team1_result === '') {
-                continue;
-            }
-
-            $update = (object) [
-                'id' => (int) $match->id,
-                'team1_result' => (int) $value->team1_result,
-                'team2_result' => (int) ($value->team2_result ?? 0),
-            ];
-
-            try {
-                $stored = $db->updateObject('#__sportsmanagement_match', $update, 'id');
-            } catch (\Throwable) {
-                $stored = false;
-            }
-
-            if (!$stored) {
-                $message .= '<span style="color:red"> nicht gesichert - '
-                    . (string) $match->match_date . '</span><br />';
-                continue;
-            }
-
-            $message .= '<span style="color:green"> gesichert - '
-                . (string) $match->match_date . '</span><br />';
-        }
-
-        return ['Update match data:' => $message];
+        return (new XmlProjectResultUpdateService($this->getDatabase()))->update($projectId, $this->parsedData);
     }
 
     /**
