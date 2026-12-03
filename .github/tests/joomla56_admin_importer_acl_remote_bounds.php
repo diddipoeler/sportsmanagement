@@ -387,6 +387,19 @@ namespace {
         throw new \RuntimeException('Replacing one session source affected another session.');
     }
     $replacement = $staging::readable($secondApp);
+    $xml->validToken = false;
+    try {
+        $xml->cancel();
+        throw new \RuntimeException('Cancel accepted an invalid CSRF token.');
+    } catch (\RuntimeException $e) {
+        if ($e->getCode() !== 403) {
+            throw $e;
+        }
+    }
+    if ($staging::readable($secondApp) !== $replacement || !file_exists($replacement)) {
+        throw new \RuntimeException('Invalid cancellation removed the staged source.');
+    }
+    $xml->validToken = true;
     $xml->cancel();
     if ($staging::path($secondApp) !== null || file_exists($replacement) || !file_exists($firstPath)) {
         throw new \RuntimeException('Cancel removed a different session source.');
