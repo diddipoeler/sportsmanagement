@@ -410,13 +410,17 @@ final class JlxmlimportModel extends BaseDatabaseModel
     }
 
     /**
-     * Dispatch a validated XML import to the appropriate native data writer.
+     * Dispatch an authorised administrator XML import to the appropriate native writer.
      * Selects the club, event, person, playground or position import service when supported and delegates other import formats to the established workflow.
      * @param array $post Import form settings including the requested record type.
      * @return mixed Imported data or legacy status/error result.
      */
     public function importData(array $post): mixed
     {
+        $app = SportsManagementAdministratorApplicationResolver::resolve();
+        if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
         $nativeWriter = null;
 
         if (empty($post['importProject'])) {

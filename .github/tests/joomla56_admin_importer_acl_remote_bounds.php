@@ -33,7 +33,8 @@ namespace Joomla\CMS\MVC\Controller {
             $this->input = $app->getInput();
         }
         protected function registerTask(string $task, string $handler): void {}
-        protected function getTask(): string { return 'select'; }
+        public string $task = 'select';
+        protected function getTask(): string { return $this->task; }
         protected function checkToken(): void {
             if (!$this->validToken) { throw new \RuntimeException('Invalid CSRF token', 403); }
         }
@@ -86,6 +87,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
     class JlextsisimportModel extends ImportModelStub {}
     class JlxmlimportModel extends ImportModelStub {
         public int $updates = 0;
+        public int $imports = 0;
+        /** Simulate a project or standalone import and retain its invocation count. */
+        public function importData(array $post): array { ++$this->imports; return ['Import report' => 'imported']; }
         /** Simulate the score update and return a report for the view. */
         public function getDataUpdate(): array { ++$this->updates; return ['Update match data:' => 'updated']; }
     }
@@ -147,6 +151,8 @@ namespace {
         public function getIdentity(): object { return $this->identity; }
         public function getInput(): ImportInput { return $this->input; }
         public function setUserState(string $key, mixed $value): void { ++$this->stateWrites; $this->state[$key] = $value; }
+        /** Read the fixture session state with a default. */
+        public function getUserState(string $key, mixed $default = null): mixed { return $this->state[$key] ?? $default; }
         public function enqueueMessage(string $message, string $level): void {}
         public function bootComponent(string $component): object {
             return new class($this) {
@@ -273,6 +279,51 @@ namespace {
     if (!str_contains($view, "getUserState('com_sportsmanagement.xmlResultUpdateReport'")
         || str_contains($view, '->getDataUpdate()')) {
         throw new \RuntimeException('Result view no longer reads only the stored report.');
+    }
+
+    // A project/standalone import requires explicit permission, token and staging.
+    $xmlApp = new ImportApp();
+    $xml->setTestApp($xmlApp);
+    try {
+        $xml->insert();
+        throw new \RuntimeException('Unauthorised XML import was accepted.');
+    } catch (\RuntimeException $error) {
+        if ($error->getCode() !== 403) { throw $error; }
+    }
+    $xmlApp->identity->admin = true;
+    $xml->validToken = false;
+    try {
+        $xml->insert();
+        throw new \RuntimeException('Tokenless XML import was accepted.');
+    } catch (\RuntimeException $error) {
+        if ($error->getCode() !== 403) { throw $error; }
+    }
+    $xml->validToken = true;
+    if ($xml->insert() !== false || $xmlApp->modelCreates !== 0) {
+        throw new \RuntimeException('Unstaged import reached the model.');
+    }
+    $xmlApp->input->remoteProject = 3;
+    if (!$xml->save() || !$xmlApp->state['com_sportsmanagement.xmlImportReady']) {
+        throw new \RuntimeException('Successful staging did not enable the import.');
+    }
+    $xmlApp->input->post->values = ['importProject' => 1, 'secretFixture' => 'not persisted'];
+    if (!$xml->insert() || $xmlApp->models['Jlxmlimport']->imports !== 1
+        || $xmlApp->state['com_sportsmanagement.xmlImportReady'] !== false
+        || $xmlApp->state['com_sportsmanagement.xmlImportReport']['messages'] !== ['Import report' => 'imported']
+        || str_contains(serialize($xmlApp->state), 'not persisted')
+        || !str_contains($xml->redirect['url'], 'jlxmlimport.info')) {
+        throw new \RuntimeException('Import did not consume staging or store a read-only report.');
+    }
+    $xml->task = 'info';
+    $xml->display();
+    $xml->display();
+    if ($xml->insert() !== false || $xmlApp->models['Jlxmlimport']->imports !== 1
+        || $xmlApp->input->sets['layout'] !== 'info') {
+        throw new \RuntimeException('Import replay or report display repeated a write.');
+    }
+    if (!str_contains($view, "getUserState('com_sportsmanagement.xmlImportReport'")
+        || str_contains($view, '->importData(')) {
+        throw new \RuntimeException('Full import view is not read-only.');
     }
 
     echo "Joomla 5/6 importer ACL, routing and remote payload guards OK\n";

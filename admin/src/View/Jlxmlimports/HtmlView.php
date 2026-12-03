@@ -46,6 +46,8 @@ final class HtmlView extends BaseHtmlView
     public $projectidimport;
     public $uploadArray = [];
     public $starttime = 0.0;
+    /** @var float Elapsed time of the completed import, not the report request. */
+    public float $importDuration = 0.0;
     public $xml = [];
     public $leagues = [];
     public $sportstypes = [];
@@ -304,20 +306,22 @@ final class HtmlView extends BaseHtmlView
     }
 
     /**
-     * Pass the posted import selections to the import model and expose its report, submitted data and start time for the result view.
+     * Display the stored import report and elapsed import time. Never execute
+     * the import or retain its raw submitted form values during rendering.
      * @return void
      */
     private function displayInfo(): void
     {
-        $input = self::administratorApplication()->getInput();
-        $data = $input->post->getArray();
-        $model = $this->createAdminModel('Jlxmlimport');
-
+        $app = self::administratorApplication();
+        if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
+            throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        $report = (array) $app->getUserState('com_sportsmanagement.xmlImportReport', []);
         $this->title = Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_TITLE_3_3');
         $this->icon = 'xmlimport';
-        $this->starttime = microtime(true);
-        $this->importData = $model->importData($data);
-        $this->postData = $data;
+        $this->importData = (array) ($report['messages'] ?? []);
+        $this->importDuration = (float) ($report['duration'] ?? 0);
+        $this->postData = [];
         ToolbarHelper::divider();
         ToolbarHelper::back('JPREV', 'index.php?option=com_sportsmanagement&view=projects');
     }

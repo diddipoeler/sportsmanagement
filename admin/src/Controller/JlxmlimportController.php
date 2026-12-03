@@ -33,7 +33,7 @@ final class JlxmlimportController extends BaseController
     {
         parent::__construct($config, $factory, $app, $input);
 
-        foreach (['edit', 'insert', 'selectpage', 'update'] as $task) {
+        foreach (['edit', 'info', 'selectpage', 'update'] as $task) {
             $this->registerTask($task, 'display');
         }
     }
@@ -55,7 +55,8 @@ final class JlxmlimportController extends BaseController
                 $input->set('edit', true);
                 break;
 
-            case 'insert':
+            case 'info':
+                $this->assertAdminAccess();
                 $input->set('layout', 'info');
                 $input->set('view', 'jlxmlimports');
                 $input->set('edit', true);
@@ -113,6 +114,10 @@ final class JlxmlimportController extends BaseController
         $projectId = $input->getInt('projektfussballineuropa', 0);
         $importUpdate = !empty($post['importupdate']);
         $app->setUserState('com_sportsmanagement.xmlResultUpdateReport', []);
+        $app->setUserState('com_sportsmanagement.xmlImportReport', []);
+        $app->setUserState('com_sportsmanagement.xmlImportReady', false);
+        $app->setUserState('com_sportsmanagementprojectidimport', 0);
+        $staged = false;
 
         $app->setUserState('com_sportsmanagementimportelanska', $post['importelanska'] ?? 0);
         $app->setUserState('com_sportsmanagementcountry', $post['country'] ?? '');
@@ -123,6 +128,7 @@ final class JlxmlimportController extends BaseController
             if (!$this->downloadRemoteImport($projectId, $importUpdate)) {
                 return false;
             }
+            $staged = true;
         } elseif ((int) ($post['sent'] ?? 0) === 1) {
             $upload = (array) $input->files->get('import_package', []);
             $app->setUserState('com_sportsmanagementuploadArray', $upload);
@@ -130,6 +136,7 @@ final class JlxmlimportController extends BaseController
             if (!$this->prepareImportFile($upload)) {
                 return false;
             }
+            $staged = true;
         } elseif ($importUpdate) {
             // A result update must stage a fresh source, never reuse an old file.
             return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_CANT_UPLOAD');
@@ -145,6 +152,7 @@ final class JlxmlimportController extends BaseController
             $app->setUserState('com_sportsmanagement.xmlResultUpdateReport', $model->getDataUpdate());
         }
 
+        $app->setUserState('com_sportsmanagement.xmlImportReady', $staged && !$importUpdate);
         $task = $importUpdate ? 'update' : 'edit';
         $this->setRedirect(
             'index.php?option=com_sportsmanagement&task=jlxmlimport.' . $task
@@ -155,11 +163,50 @@ final class JlxmlimportController extends BaseController
     }
 
     /**
+     * Execute the submitted project or standalone import after token and ACL
+     * validation. Consume the session's staged-source flag before writing so a
+     * repeated form submission cannot reuse that import. Redirect to a report
+     * page that performs no writes; do not retain raw form data in the session.
+     * @return bool Whether an import report was produced successfully.
+     */
+    public function insert(): bool
+    {
+        if ($this->checkToken() === false) {
+            return false;
+        }
+        $this->assertAdminAccess();
+        $app = $this->app;
+
+        if (!$app->getUserState('com_sportsmanagement.xmlImportReady', false)) {
+            return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_CANT_UPLOAD');
+        }
+
+        $app->setUserState('com_sportsmanagement.xmlImportReady', false);
+        $app->setUserState('com_sportsmanagement.xmlImportReport', []);
+        $model = $app->bootComponent('com_sportsmanagement')->getMVCFactory()
+            ->createModel('Jlxmlimport', 'Administrator', ['ignore_request' => true]);
+        if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel) {
+            throw new \RuntimeException('XML import model unavailable.', 500);
+        }
+
+        $started = microtime(true);
+        $report = $model->importData($app->getInput()->post->getArray());
+        $app->setUserState('com_sportsmanagement.xmlImportReport', [
+            'messages' => is_array($report) ? $report : [],
+            'duration' => microtime(true) - $started,
+        ]);
+        $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.info');
+
+        return $report !== false;
+    }
+
+    /**
      * Exit the XML import workflow and return to its overview.
      * @return bool True after setting the redirect.
      */
     public function cancel()
     {
+        $this->app->setUserState('com_sportsmanagement.xmlImportReady', false);
         $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.display');
 
         return true;

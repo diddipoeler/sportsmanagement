@@ -51,18 +51,6 @@ use Joomla\CMS\Component\ComponentHelper;
 		}
 
 
-		if (ComponentHelper::getParams($this->option)->get('show_debug_info_backend', 0))
-		{
-			?>
-            <fieldset>
-            <legend><?php echo Text::_('Post data from importform was:'); ?></legend>
-            <table class='adminlist'>
-                <tr>
-                    <td><?php echo TVarDumper::dump($this->postData, 10, true); ?></td>
-                </tr>
-            </table>
-            </fieldset><?php
-		}
 		?>
     </div>
     <p style='text-align:right;'><a href='#page_top'><?php echo Text::_('top'); ?></a></p>
@@ -73,11 +61,6 @@ if (ComponentHelper::getParams($this->option)->get('show_debug_info_backend', 0)
 	echo Text::sprintf('Memory Limit is %1$s', ini_get('memory_limit')) . '<br />';
 	echo Text::sprintf('Memory Peak Usage was %1$s Bytes', number_format(memory_get_peak_usage(true), 0, '', '.')) . '<br />';
 	echo Text::sprintf('Time Limit is %1$s seconds', ini_get('max_execution_time')) . '<br />';
-	$mtime     = microtime();
-	$mtime     = explode(" ", $mtime);
-	$mtime     = $mtime[1] + $mtime[0];
-	$endtime   = $mtime;
-	$totaltime = ($endtime - $this->starttime);
-	echo Text::sprintf('This page was created in %1$s seconds', $totaltime);
+	echo Text::sprintf('Import duration: %1$s seconds', number_format($this->importDuration, 3)) . '<br />';
 	echo '<hr></center>';
 }
