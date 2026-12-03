@@ -371,5 +371,65 @@ namespace {
     }
     $staging::discard($firstApp);
 
+    // Expiration applies only to dedicated staging files and respects live readers.
+    $expiredApp = new ImportApp();
+    $expired = $staging::allocate();
+    file_put_contents($expired, '<root/>');
+    if (!$staging::remember($expiredApp, $expired)) {
+        throw new \RuntimeException('Cannot stage expiration fixture.');
+    }
+    $old = time() - 49 * 3600;
+    touch($expired, $old);
+    if ($staging::readable($expiredApp) !== null || $staging::loadXml($expiredApp) !== false) {
+        throw new \RuntimeException('Expired import could be parsed.');
+    }
+    $locked = $staging::allocate();
+    // allocate() also runs cleanup; create an expired file again for this scan.
+    file_put_contents($locked, '<root/>');
+    $oldFile = $staging::allocate();
+    file_put_contents($oldFile, '<root/>');
+    $fresh = $staging::allocate();
+    file_put_contents($fresh, '<root/>');
+    $link = JPATH_SITE . '/tmp/jsm-xml-' . str_repeat('a', 48) . '.jlg';
+    $unrelated = JPATH_SITE . '/tmp/jsm-xml-invalid.jlg';
+    file_put_contents($unrelated, 'unrelated');
+    touch($legacy, $old);
+    touch($unrelated, $old);
+    touch($locked, $old);
+    touch($oldFile, $old);
+    $handle = fopen($locked, 'rb');
+    if (!flock($handle, LOCK_EX)) {
+        throw new \RuntimeException('Cannot lock expiration fixture.');
+    }
+    try {
+        $linked = function_exists('symlink') && @symlink($legacy, $link);
+        if ($staging::purgeExpired() !== 1 || file_exists($oldFile) || !file_exists($locked)
+            || !file_exists($fresh) || !file_exists($legacy) || !file_exists($unrelated)
+            || ($linked && !is_link($link))) {
+            throw new \RuntimeException('Expiration cleanup crossed staging or lock boundaries.');
+        }
+    } finally {
+        fclose($handle);
+    }
+    if ($staging::purgeExpired() !== 1 || file_exists($locked)) {
+        throw new \RuntimeException('Previously locked expired file was not reclaimed.');
+    }
+    $freshApp = new ImportApp();
+    if (!$staging::remember($freshApp, $fresh)) {
+        throw new \RuntimeException('Cannot stage renewal fixture.');
+    }
+    touch($fresh, time() - 47 * 3600);
+    if ($staging::loadXml($freshApp) === false) {
+        throw new \RuntimeException('Valid XML staging failed to parse.');
+    }
+    clearstatcache(true, $fresh);
+    if (filemtime($fresh) < time() - 10) {
+        throw new \RuntimeException('Reading valid XML did not renew its inactivity deadline.');
+    }
+    $staging::discard($freshApp);
+    if (file_exists($expired)) {
+        throw new \RuntimeException('Allocation did not reclaim the expired session file.');
+    }
+
     echo "Joomla 5/6 importer ACL, routing and remote payload guards OK\n";
 }

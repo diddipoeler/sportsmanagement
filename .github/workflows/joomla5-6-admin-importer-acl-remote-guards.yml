@@ -10,6 +10,7 @@ on:
       - 'admin/src/Controller/JlextprofleagimportController.php'
       - 'admin/src/Controller/JlextsisimportController.php'
       - 'admin/src/Controller/JlxmlimportController.php'
+      - 'admin/src/Service/XmlImportStagingFile.php'
       - '.github/tests/joomla56_admin_importer_acl_remote_bounds.php'
       - '.github/workflows/joomla5-6-admin-importer-acl-remote-guards.yml'
   pull_request:
@@ -21,6 +22,7 @@ on:
       - 'admin/src/Controller/JlextprofleagimportController.php'
       - 'admin/src/Controller/JlextsisimportController.php'
       - 'admin/src/Controller/JlxmlimportController.php'
+      - 'admin/src/Service/XmlImportStagingFile.php'
       - '.github/tests/joomla56_admin_importer_acl_remote_bounds.php'
       - '.github/workflows/joomla5-6-admin-importer-acl-remote-guards.yml'
 
@@ -39,6 +41,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
+          extensions: simplexml
           coverage: none
       - name: PHP lint and required metadata
         shell: bash
@@ -51,6 +54,7 @@ jobs:
             admin/src/Controller/JlextprofleagimportController.php
             admin/src/Controller/JlextsisimportController.php
             admin/src/Controller/JlxmlimportController.php
+            admin/src/Service/XmlImportStagingFile.php
             .github/tests/joomla56_admin_importer_acl_remote_bounds.php
           )
           for file in "${files[@]}"; do php -l "$file"; done

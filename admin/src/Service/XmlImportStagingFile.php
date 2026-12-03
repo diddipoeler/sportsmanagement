@@ -16,15 +16,19 @@ final class XmlImportStagingFile
 {
     private const STATE = 'com_sportsmanagement.xmlImportFile';
     private const MAX_BYTES = 25 * 1024 * 1024;
+    private const MAX_AGE_SECONDS = 48 * 60 * 60;
+    private const MAX_PURGE_FILES = 50;
 
     /**
      * Allocate an exclusive, private file in the Joomla temporary directory.
-     * The random name contains no request or user-controlled path segments.
+     * Reclaim expired staging files first. The random name contains no request
+     * or user-controlled path segments.
      * @return string Absolute reserved file path.
      * @throws \RuntimeException When the private file cannot be allocated.
      */
     public static function allocate(): string
     {
+        self::purgeExpired();
         $path = JPATH_SITE . '/tmp/jsm-xml-' . bin2hex(random_bytes(24)) . '.jlg';
         $handle = @fopen($path, 'xb');
         if ($handle === false) {
@@ -68,7 +72,7 @@ final class XmlImportStagingFile
             return false;
         }
         $size = filesize($path);
-        if ($size === false || $size < 1 || $size > self::MAX_BYTES || !@chmod($path, 0600)) {
+        if ($size === false || $size < 1 || $size > self::MAX_BYTES || !@chmod($path, 0600) || !@touch($path)) {
             return false;
         }
         $previous = self::path($app);
@@ -80,7 +84,7 @@ final class XmlImportStagingFile
     }
 
     /**
-     * Resolve a readable, bounded regular file from the current session.
+     * Resolve a readable, bounded, unexpired regular file from the current session.
      * @param object $app Joomla administrator application.
      * @return string|null Safe staged path or null when unavailable.
      */
@@ -90,8 +94,103 @@ final class XmlImportStagingFile
         if ($path === null || is_link($path) || !is_file($path) || !is_readable($path)) {
             return null;
         }
+        clearstatcache(true, $path);
         $size = filesize($path);
-        return $size !== false && $size > 0 && $size <= self::MAX_BYTES ? $path : null;
+        $modified = filemtime($path);
+        return $size !== false && $size > 0 && $size <= self::MAX_BYTES
+            && $modified !== false && $modified > time() - self::MAX_AGE_SECONDS ? $path : null;
+    }
+
+    /**
+     * Parse the current session's staged XML under an exclusive advisory lock.
+     * Renew its inactivity deadline only when it is still valid. Hold the lock
+     * during parsing so concurrent cleanup cannot remove the source.
+     * @param object $app Joomla administrator application.
+     * @return \SimpleXMLElement|false Parsed XML or false when unavailable.
+     */
+    public static function loadXml(object $app): \SimpleXMLElement|false
+    {
+        $path = self::readable($app);
+        if ($path === null || !function_exists('simplexml_load_file')) {
+            return false;
+        }
+        $handle = @fopen($path, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+
+        try {
+            if (!flock($handle, LOCK_EX)) {
+                return false;
+            }
+            $stat = fstat($handle);
+            if (!self::sameFile($path, $stat) || $stat['mtime'] <= time() - self::MAX_AGE_SECONDS
+                || $stat['size'] < 1 || $stat['size'] > self::MAX_BYTES || !@touch($path)) {
+                return false;
+            }
+
+            return @simplexml_load_file($path, \SimpleXMLElement::class, LIBXML_NOCDATA | LIBXML_NONET);
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    /**
+     * Opportunistically reclaim at most fifty expired regular XML staging
+     * files per invocation. Ignore unrelated files, symlinks, active locks
+     * and files replaced or refreshed while the scan was in progress.
+     * @return int Number of files successfully removed.
+     */
+    public static function purgeExpired(): int
+    {
+        $cutoff = time() - self::MAX_AGE_SECONDS;
+        $removed = 0;
+        foreach (glob(JPATH_SITE . '/tmp/jsm-xml-*.jlg', GLOB_NOSORT) ?: [] as $path) {
+            if ($removed >= self::MAX_PURGE_FILES) {
+                break;
+            }
+            clearstatcache(true, $path);
+            if (!self::validPath($path) || is_link($path) || !is_file($path)) {
+                continue;
+            }
+            $modified = @filemtime($path);
+            if ($modified === false || $modified > $cutoff) {
+                continue;
+            }
+            $handle = @fopen($path, 'rb');
+            if ($handle === false) {
+                continue;
+            }
+
+            try {
+                if (!flock($handle, LOCK_EX | LOCK_NB)) {
+                    continue;
+                }
+                $stat = fstat($handle);
+                if (self::sameFile($path, $stat) && $stat['mtime'] <= $cutoff && @unlink($path)) {
+                    ++$removed;
+                }
+            } finally {
+                fclose($handle);
+            }
+        }
+        return $removed;
+    }
+
+    /**
+     * Verify the locked handle still identifies the same regular directory
+     * entry, not a symlink or a file replaced during cleanup.
+     * @param string $path Expected staging filename.
+     * @param array|false $stat Metadata from the open handle.
+     * @return bool Whether device, inode and regular file type match.
+     */
+    private static function sameFile(string $path, array|false $stat): bool
+    {
+        clearstatcache(true, $path);
+        $entry = @lstat($path);
+        return $stat !== false && $entry !== false
+            && ($entry['mode'] & 0170000) === 0100000
+            && $entry['dev'] === $stat['dev'] && $entry['ino'] === $stat['ino'];
     }
 
     /**

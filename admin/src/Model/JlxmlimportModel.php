@@ -532,7 +532,7 @@ final class JlxmlimportModel extends BaseDatabaseModel
     /**
      * Load the staged XML document using SimpleXML without external network access.
      * Resolves the session-owned bounded regular file and checks the PHP XML
-     * extension, then parses the file with entity network access disabled.
+     * extension, then parses under a file lock with entity network access disabled.
      * @return \SimpleXMLElement|false Parsed XML root or false on validation or parsing failure.
      */
     private function loadXmlImport(): \SimpleXMLElement|false
@@ -558,11 +558,7 @@ final class JlxmlimportModel extends BaseDatabaseModel
             return false;
         }
 
-        return @simplexml_load_file(
-            $path,
-            \SimpleXMLElement::class,
-            LIBXML_NOCDATA | LIBXML_NONET
-        );
+        return XmlImportStagingFile::loadXml($app);
     }
 
     /**
