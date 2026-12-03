@@ -148,13 +148,11 @@ final class JlxmlimportController extends BaseController
 
         if ($importUpdate) {
             // Only the authorised, token-checked save action may write results.
-            $model = $app->bootComponent('com_sportsmanagement')->getMVCFactory()
-                ->createModel('Jlxmlimport', 'Administrator', ['ignore_request' => true]);
-            if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel) {
-                throw new \RuntimeException('XML import model unavailable.', 500);
-            }
             try {
+                $model = $this->createImportModel();
                 $app->setUserState('com_sportsmanagement.xmlResultUpdateReport', $model->getDataUpdate());
+            } catch (\Throwable $error) {
+                return $this->reportImportFailure($error);
             } finally {
                 XmlImportStagingFile::discard($app);
             }
@@ -197,15 +195,12 @@ final class JlxmlimportController extends BaseController
 
         $app->setUserState('com_sportsmanagement.xmlImportReady', false);
         $app->setUserState('com_sportsmanagement.xmlImportReport', []);
-        $model = $app->bootComponent('com_sportsmanagement')->getMVCFactory()
-            ->createModel('Jlxmlimport', 'Administrator', ['ignore_request' => true]);
-        if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel) {
-            throw new \RuntimeException('XML import model unavailable.', 500);
-        }
-
         $started = microtime(true);
         try {
+            $model = $this->createImportModel();
             $report = $model->importData($post);
+        } catch (\Throwable $error) {
+            return $this->reportImportFailure($error);
         } finally {
             XmlImportStagingFile::discard($app);
         }
@@ -239,6 +234,38 @@ final class JlxmlimportController extends BaseController
         $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.display');
 
         return true;
+    }
+
+    /**
+     * Resolve the native XML import model within the protected execution block.
+     * Reject an unavailable or unexpected model before invoking a writer.
+     * @return \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel Native import model.
+     * @throws \RuntimeException When the MVC factory cannot supply the model.
+     */
+    private function createImportModel(): \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel
+    {
+        $model = $this->app->bootComponent('com_sportsmanagement')->getMVCFactory()
+            ->createModel('Jlxmlimport', 'Administrator', ['ignore_request' => true]);
+        if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel) {
+            throw new \RuntimeException('XML import model unavailable.', 500);
+        }
+
+        return $model;
+    }
+
+    /**
+     * Redirect a failed import to the overview with a safe translated message.
+     * Log only the exception type, without SQL, credentials or uploaded data.
+     * Do not retry automatically because earlier database writes may exist.
+     * @param \Throwable $error Failure raised by the model or MVC factory.
+     * @return bool False to signal that the import did not complete.
+     */
+    private function reportImportFailure(\Throwable $error): bool
+    {
+        Log::add(__METHOD__ . ' failed (' . get_class($error) . ').', Log::WARNING, 'jsmerror');
+        $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.display');
+
+        return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_EXECUTION_FAILED');
     }
 
     /**
