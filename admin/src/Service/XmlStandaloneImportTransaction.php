@@ -26,6 +26,7 @@ final class XmlStandaloneImportTransaction
         'events' => ['eventtype', 'sports_type'],
         'positions' => ['position', 'sports_type'],
         'statistics' => ['statistic'],
+        'results' => ['match', 'round', 'project'],
     ];
 
     /**
