@@ -387,6 +387,8 @@ namespace {
         throw new \RuntimeException('Replacing one session source affected another session.');
     }
     $replacement = $staging::readable($secondApp);
+    $secondApp->state['com_sportsmanagement.xmlImportReady'] = true;
+    $secondApp->input->post->values = ['xmlImportToken' => $staging::formToken($secondApp)];
     $xml->validToken = false;
     try {
         $xml->cancel();
@@ -400,7 +402,17 @@ namespace {
         throw new \RuntimeException('Invalid cancellation removed the staged source.');
     }
     $xml->validToken = true;
-    $xml->cancel();
+    foreach ([null, [], hash('sha256', basename($secondPath))] as $staleToken) {
+        $secondApp->input->post->values = ['xmlImportToken' => $staleToken];
+        if ($xml->cancel() !== false || $staging::readable($secondApp) !== $replacement
+            || !$secondApp->state['com_sportsmanagement.xmlImportReady']) {
+            throw new \RuntimeException('Stale cancellation consumed the current source.');
+        }
+    }
+    $secondApp->input->post->values = ['xmlImportToken' => $staging::formToken($secondApp)];
+    if (!$xml->cancel() || $secondApp->state['com_sportsmanagement.xmlImportReady']) {
+        throw new \RuntimeException('Current cancellation did not clear the ready flag.');
+    }
     if ($staging::path($secondApp) !== null || file_exists($replacement) || !file_exists($firstPath)) {
         throw new \RuntimeException('Cancel removed a different session source.');
     }
