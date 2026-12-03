@@ -84,6 +84,11 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
     class JlextdfbnetplayerimportModel extends ImportModelStub {}
     class JlextprofleagimportModel extends ImportModelStub {}
     class JlextsisimportModel extends ImportModelStub {}
+    class JlxmlimportModel extends ImportModelStub {
+        public int $updates = 0;
+        /** Simulate the score update and return a report for the view. */
+        public function getDataUpdate(): array { ++$this->updates; return ['Update match data:' => 'updated']; }
+    }
 }
 namespace {
     define('_JEXEC', 1);
@@ -104,9 +109,11 @@ namespace {
         public object $post;
         public object $files;
         public array $sets = [];
+        public int $remoteProject = 0;
         public function __construct() {
             $this->post = new class {
-                public function getArray(): array { return []; }
+                public array $values = [];
+                public function getArray(): array { return $this->values; }
             };
             $this->files = new class {
                 public function get(string $name, mixed $fallback = []): mixed { return $fallback; }
@@ -115,7 +122,7 @@ namespace {
         public function getCmd(string $name, string $fallback = ''): string {
             return $name === 'option' ? 'com_content' : $fallback;
         }
-        public function getInt(string $name, int $default = 0): int { return $default; }
+        public function getInt(string $name, int $default = 0): int { return $name === 'projektfussballineuropa' ? $this->remoteProject : $default; }
         public function getString(string $name, string $default = ''): string { return $default; }
         public function set(string $name, mixed $value): void { $this->sets[$name] = $value; }
     }
@@ -123,6 +130,7 @@ namespace {
         public ImportInput $input;
         public object $identity;
         public int $stateWrites = 0;
+        public array $state = [];
         public int $modelCreates = 0;
         public array $models = [];
         public function __construct() {
@@ -138,7 +146,7 @@ namespace {
         }
         public function getIdentity(): object { return $this->identity; }
         public function getInput(): ImportInput { return $this->input; }
-        public function setUserState(string $key, mixed $value): void { ++$this->stateWrites; }
+        public function setUserState(string $key, mixed $value): void { ++$this->stateWrites; $this->state[$key] = $value; }
         public function enqueueMessage(string $message, string $level): void {}
         public function bootComponent(string $component): object {
             return new class($this) {
@@ -236,5 +244,36 @@ namespace {
         || \Joomla\Filesystem\File::$writes !== $written + 1) {
         throw new \RuntimeException('Small remote JLG imports stopped working.');
     }
+    // A result update requires a fresh source and executes in save only.
+    $xmlApp = new ImportApp();
+    $xmlApp->identity->admin = true;
+    $xmlApp->input->post->values = ['importupdate' => 1];
+    $xml->setTestApp($xmlApp);
+    if ($xml->save() !== false || $xmlApp->modelCreates !== 0) {
+        throw new \RuntimeException('Result update reused a stale import source.');
+    }
+    $xmlApp->input->remoteProject = 3;
+    \Joomla\Http\HttpFactory::$code = 500;
+    if ($xml->save() !== false || $xmlApp->modelCreates !== 0) {
+        throw new \RuntimeException('Failed download reached result writer.');
+    }
+    \Joomla\Http\HttpFactory::$code = 200;
+    if ($xml->save() !== true || $xmlApp->models['Jlxmlimport']->updates !== 1
+        || $xmlApp->state['com_sportsmanagement.xmlResultUpdateReport'] !== ['Update match data:' => 'updated']
+        || !str_contains($xml->redirect['url'], 'jlxmlimport.update')) {
+        throw new \RuntimeException('Authorised result update did not store its report before redirect.');
+    }
+    $xml->display();
+    $xml->display();
+    if ($xmlApp->models['Jlxmlimport']->updates !== 1) {
+        throw new \RuntimeException('Display repeated a result update.');
+    }
+    // Guard the native view itself against a future regression to write-on-render.
+    $view = file_get_contents($root . '/admin/src/View/Jlxmlimports/HtmlView.php');
+    if (!str_contains($view, "getUserState('com_sportsmanagement.xmlResultUpdateReport'")
+        || str_contains($view, '->getDataUpdate()')) {
+        throw new \RuntimeException('Result view no longer reads only the stored report.');
+    }
+
     echo "Joomla 5/6 importer ACL, routing and remote payload guards OK\n";
 }

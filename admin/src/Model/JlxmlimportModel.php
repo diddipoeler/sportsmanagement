@@ -397,13 +397,14 @@ final class JlxmlimportModel extends BaseDatabaseModel
      */
     public function getDataUpdate(): array
     {
+        $app = SportsManagementAdministratorApplicationResolver::resolve();
+        if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
         if ($this->parsedData === [] && !is_array($this->getData())) {
             return [];
         }
-
-        $app = SportsManagementAdministratorApplicationResolver::resolve();
-        $option = $app->getInput()->getCmd('option', 'com_sportsmanagement') ?: 'com_sportsmanagement';
-        $projectId = XmlImportIdentifier::positiveId($app->getUserState($option . '.pid', 0));
+        $projectId = XmlImportIdentifier::positiveId($app->getUserState('com_sportsmanagement.pid', 0));
 
         return (new XmlProjectResultUpdateService($this->getDatabase()))->update($projectId, $this->parsedData);
     }

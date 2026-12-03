@@ -62,6 +62,7 @@ final class JlxmlimportController extends BaseController
                 break;
 
             case 'update':
+                $this->assertAdminAccess();
                 $input->set('layout', 'update');
                 $input->set('view', 'jlxmlimports');
                 $input->set('edit', true);
@@ -97,7 +98,8 @@ final class JlxmlimportController extends BaseController
     /**
      * Start an XML import from a validated upload or remote project.
      * Checks Joomla POST token and component admin permission, records
-     * selected import settings and prepares the source for import.
+     * selected import settings and stages a fresh source. Result updates are
+     * executed here before redirecting to the read-only status view.
      * @return bool Whether the import step succeeded.
      */
     public function save()
@@ -110,6 +112,7 @@ final class JlxmlimportController extends BaseController
         $post = $input->post->getArray();
         $projectId = $input->getInt('projektfussballineuropa', 0);
         $importUpdate = !empty($post['importupdate']);
+        $app->setUserState('com_sportsmanagement.xmlResultUpdateReport', []);
 
         $app->setUserState('com_sportsmanagementimportelanska', $post['importelanska'] ?? 0);
         $app->setUserState('com_sportsmanagementcountry', $post['country'] ?? '');
@@ -127,6 +130,19 @@ final class JlxmlimportController extends BaseController
             if (!$this->prepareImportFile($upload)) {
                 return false;
             }
+        } elseif ($importUpdate) {
+            // A result update must stage a fresh source, never reuse an old file.
+            return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_CANT_UPLOAD');
+        }
+
+        if ($importUpdate) {
+            // Only the authorised, token-checked save action may write results.
+            $model = $app->bootComponent('com_sportsmanagement')->getMVCFactory()
+                ->createModel('Jlxmlimport', 'Administrator', ['ignore_request' => true]);
+            if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel) {
+                throw new \RuntimeException('XML import model unavailable.', 500);
+            }
+            $app->setUserState('com_sportsmanagement.xmlResultUpdateReport', $model->getDataUpdate());
         }
 
         $task = $importUpdate ? 'update' : 'edit';

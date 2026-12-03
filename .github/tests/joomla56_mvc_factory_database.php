@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Joomla\Database {
     interface DatabaseInterface {}
     interface DatabaseAwareInterface {
+        /** Bind the database driver to the fixture model. */
         public function setDatabase(DatabaseInterface $db): void;
     }
 }

@@ -283,19 +283,18 @@ final class HtmlView extends BaseHtmlView
     }
 
     /**
-     * Load parsed XML data and existing project update information, configure the update screen styling and provide navigation back to the control panel.
+     * Render the session report from the authorised result update action.
+     * Never parse a staged file or write scores during a page request.
      * @return void
      */
     private function displayUpdate(): void
     {
         $app = self::administratorApplication();
-        $post = $app->getInput()->post->getArray();
-        $model = $this->createAdminModel('Jlxmlimport');
-        $data = $model->getData($post);
-
-        $this->xml = $data;
-        $this->importData = $model->getDataUpdate();
-        $this->projektfussballineuropa = $model->getDataUpdateImportID();
+        if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        $this->xml = [];
+        $this->importData = (array) $app->getUserState('com_sportsmanagement.xmlResultUpdateReport', []);
         $this->getDocument()->addStyleSheet(
             Uri::root(true) . '/administrator/components/com_sportsmanagement/assets/css/jlextusericons.css'
         );
