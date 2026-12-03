@@ -20,6 +20,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlPlaygroundIm
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlPositionImportService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectImportService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportIdentifier;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectResultUpdateService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlStatisticImportService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlTeamImportService;
@@ -530,15 +531,16 @@ final class JlxmlimportModel extends BaseDatabaseModel
 
     /**
      * Load the staged XML document using SimpleXML without external network access.
-     * Checks that the temporary import file exists and the PHP XML extension is available, then parses the file with entity network access disabled.
+     * Resolves the session-owned bounded regular file and checks the PHP XML
+     * extension, then parses the file with entity network access disabled.
      * @return \SimpleXMLElement|false Parsed XML root or false on validation or parsing failure.
      */
     private function loadXmlImport(): \SimpleXMLElement|false
     {
         $app = SportsManagementAdministratorApplicationResolver::resolve();
-        $path = JPATH_SITE . '/tmp/sportsmanagement_import.jlg';
+        $path = XmlImportStagingFile::readable($app);
 
-        if (!is_file($path)) {
+        if ($path === null) {
             $app->enqueueMessage(
                 Text::sprintf('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_ERROR', 'Missing import file'),
                 'error'
@@ -565,16 +567,12 @@ final class JlxmlimportModel extends BaseDatabaseModel
 
     /**
      * Remove the temporary XML upload after an import has finished.
-     * Checks for the staged import file and deletes it when present, preserving the legacy cleanup contract.
+     * Clears the current session's staging reference and removes only its file.
      * @return void The temporary import file is removed where possible.
      */
     private function deleteImportFile(): void
     {
-        $path = JPATH_SITE . '/tmp/sportsmanagement_import.jlg';
-
-        if (is_file($path)) {
-            @unlink($path);
-        }
+        XmlImportStagingFile::discard(SportsManagementAdministratorApplicationResolver::resolve());
     }
 
     /**

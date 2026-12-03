@@ -80,6 +80,7 @@ namespace {
 
     $root = dirname(__DIR__, 2);
     require_once $root . '/admin/src/Service/LegacyImportZipService.php';
+    require_once $root . '/admin/src/Service/XmlImportStagingFile.php';
 
     foreach ([
         'JlextdbbimportController',
@@ -152,6 +153,11 @@ namespace {
 
     $app = new class {
         public array $messages = [];
+        public array $state = [];
+        /** Read the isolated XML staging state. */
+        public function getUserState(string $key, mixed $default = null): mixed { return $this->state[$key] ?? $default; }
+        /** Record the isolated XML staging state. */
+        public function setUserState(string $key, mixed $value): void { $this->state[$key] = $value; }
         public function getInput(): object { return new \stdClass(); }
         public function enqueueMessage(string $message, string $type): void {
             $this->messages[] = [$message, $type];
@@ -183,8 +189,11 @@ namespace {
                 ? [$upload, 'com_sportsmanagement']
                 : [$upload]);
 
-        if ($prepare->invokeArgs($controller, $args) !== true
-            || file_get_contents($target) !== 'raw ' . $ext) {
+        $prepared = $prepare->invokeArgs($controller, $args);
+        if ($ext === 'jlg') {
+            $target = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile::readable($app);
+        }
+        if ($prepared !== true || $target === null || file_get_contents($target) !== 'raw ' . $ext) {
             throw new \RuntimeException($controllerType . ' broke direct import staging.');
         }
         if (!str_contains((string) end(\Joomla\Filesystem\File::$uploads), '/jsm-upload-')
@@ -209,8 +218,15 @@ namespace {
         $zipArgs = $args;
         $zipArgs[0] = $zipUpload;
 
-        if ($prepare->invokeArgs($controller, $zipArgs) !== true
-            || file_get_contents($target) !== 'archive payload') {
+        $prepared = $prepare->invokeArgs($controller, $zipArgs);
+        if ($ext === 'jlg') {
+            $previous = $target;
+            $target = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile::readable($app);
+            if ($target === $previous || file_exists($previous)) {
+                throw new \RuntimeException('Successful ZIP did not replace only its session source.');
+            }
+        }
+        if ($prepared !== true || $target === null || file_get_contents($target) !== 'archive payload') {
             throw new \RuntimeException($controllerType . ' failed ZIP import staging.');
         }
 

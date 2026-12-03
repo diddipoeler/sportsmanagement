@@ -69,7 +69,7 @@ namespace Joomla\Filesystem {
         public static function exists(string $path): bool { return false; }
         public static function write(string $path, string $contents): bool {
             ++self::$writes;
-            return true;
+            return file_put_contents($path, $contents) !== false;
         }
         public static function makeSafe(string $value): string { return $value; }
     }
@@ -96,8 +96,15 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
 }
 namespace {
     define('_JEXEC', 1);
-    define('JPATH_SITE', sys_get_temp_dir() . '/jsm-import-fixture');
+    define('JPATH_SITE', sys_get_temp_dir() . '/jsm-import-fixture-' . bin2hex(random_bytes(8)));
+    mkdir(JPATH_SITE . '/tmp', 0700, true);
+    register_shutdown_function(static function (): void {
+        foreach (glob(JPATH_SITE . '/tmp/*') ?: [] as $file) { @unlink($file); }
+        @rmdir(JPATH_SITE . '/tmp');
+        @rmdir(JPATH_SITE);
+    });
     $root = dirname(__DIR__, 2);
+    require_once $root . '/admin/src/Service/XmlImportStagingFile.php';
     foreach ([
         'JlextdbbimportController',
         'JlextlmoimportsController',
@@ -325,6 +332,44 @@ namespace {
         || str_contains($view, '->importData(')) {
         throw new \RuntimeException('Full import view is not read-only.');
     }
+
+    // Independent administrator sessions must not overwrite each other's source.
+    $staging = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile::class;
+    $firstApp = new ImportApp();
+    $secondApp = new ImportApp();
+    $firstApp->identity->admin = $secondApp->identity->admin = true;
+    $xml->setTestApp($firstApp);
+    \Joomla\Http\HttpFactory::$body = 'first dataset';
+    if (!$fetch->invoke($xml, 3, false)) { throw new \RuntimeException('First session staging failed.'); }
+    $firstPath = $staging::readable($firstApp);
+    $xml->setTestApp($secondApp);
+    \Joomla\Http\HttpFactory::$body = 'second dataset';
+    if (!$fetch->invoke($xml, 4, false)) { throw new \RuntimeException('Second session staging failed.'); }
+    $secondPath = $staging::readable($secondApp);
+    if ($firstPath === null || $secondPath === null || $firstPath === $secondPath
+        || file_get_contents($firstPath) !== 'first dataset' || file_get_contents($secondPath) !== 'second dataset') {
+        throw new \RuntimeException('Concurrent session sources were not isolated.');
+    }
+    \Joomla\Http\HttpFactory::$body = 'replacement';
+    if (!$fetch->invoke($xml, 4, false) || file_exists($secondPath) || !file_exists($firstPath)) {
+        throw new \RuntimeException('Replacing one session source affected another session.');
+    }
+    $replacement = $staging::readable($secondApp);
+    $xml->cancel();
+    if ($staging::path($secondApp) !== null || file_exists($replacement) || !file_exists($firstPath)) {
+        throw new \RuntimeException('Cancel removed a different session source.');
+    }
+    $secondApp->state['com_sportsmanagement.xmlImportFile'] = '../' . basename($firstPath);
+    if ($staging::readable($secondApp) !== null) {
+        throw new \RuntimeException('Unsafe session filename was accepted.');
+    }
+    $staging::discard($secondApp);
+    $legacy = JPATH_SITE . '/tmp/sportsmanagement_import.jlg';
+    file_put_contents($legacy, 'legacy');
+    if ($staging::readable($secondApp) !== null || file_get_contents($legacy) !== 'legacy' || !file_exists($firstPath)) {
+        throw new \RuntimeException('Missing source fell back to the shared legacy file.');
+    }
+    $staging::discard($firstApp);
 
     echo "Joomla 5/6 importer ACL, routing and remote payload guards OK\n";
 }

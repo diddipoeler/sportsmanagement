@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Service\LegacyImportZipService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile;
 use Joomla\Filesystem\File;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -105,7 +106,9 @@ final class JlxmlimportController extends BaseController
      */
     public function save()
     {
-        $this->checkToken();
+        if ($this->checkToken() === false) {
+            return false;
+        }
         $this->assertAdminAccess();
 
         $app = $this->app;
@@ -116,6 +119,7 @@ final class JlxmlimportController extends BaseController
         $app->setUserState('com_sportsmanagement.xmlResultUpdateReport', []);
         $app->setUserState('com_sportsmanagement.xmlImportReport', []);
         $app->setUserState('com_sportsmanagement.xmlImportReady', false);
+        XmlImportStagingFile::discard($app);
         $app->setUserState('com_sportsmanagementprojectidimport', 0);
         $staged = false;
 
@@ -149,7 +153,11 @@ final class JlxmlimportController extends BaseController
             if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel) {
                 throw new \RuntimeException('XML import model unavailable.', 500);
             }
-            $app->setUserState('com_sportsmanagement.xmlResultUpdateReport', $model->getDataUpdate());
+            try {
+                $app->setUserState('com_sportsmanagement.xmlResultUpdateReport', $model->getDataUpdate());
+            } finally {
+                XmlImportStagingFile::discard($app);
+            }
         }
 
         $app->setUserState('com_sportsmanagement.xmlImportReady', $staged && !$importUpdate);
@@ -190,7 +198,11 @@ final class JlxmlimportController extends BaseController
         }
 
         $started = microtime(true);
-        $report = $model->importData($app->getInput()->post->getArray());
+        try {
+            $report = $model->importData($app->getInput()->post->getArray());
+        } finally {
+            XmlImportStagingFile::discard($app);
+        }
         $app->setUserState('com_sportsmanagement.xmlImportReport', [
             'messages' => is_array($report) ? $report : [],
             'duration' => microtime(true) - $started,
@@ -206,7 +218,9 @@ final class JlxmlimportController extends BaseController
      */
     public function cancel()
     {
+        $this->assertAdminAccess();
         $this->app->setUserState('com_sportsmanagement.xmlImportReady', false);
+        XmlImportStagingFile::discard($this->app);
         $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.display');
 
         return true;
@@ -241,7 +255,7 @@ final class JlxmlimportController extends BaseController
         $remoteUrl = 'https://www.fussballineuropa.de/index.php?option=com_sportsmanagement'
             . '&view=jlxmlexports&p=' . $projectId
             . '&update=' . ($update ? '1' : '0');
-        $importFile = JPATH_SITE . '/tmp/sportsmanagement_import.jlg';
+        $importFile = null;
 
         $app->enqueueMessage(Text::_('hole daten von -> ' . $remoteUrl), 'notice');
 
@@ -267,17 +281,22 @@ final class JlxmlimportController extends BaseController
             $remoteBody = method_exists($response, 'getBody')
                 ? (string) $response->getBody()
                 : (string) ($response->body ?? '');
-            $staged = $status >= 200 && $status < 300
-                && trim($remoteBody) !== ''
-                && strlen($remoteBody) <= 25 * 1024 * 1024
-                && !is_link($importFile)
-                && File::write($importFile, $remoteBody);
+            $staged = false;
+            if ($status >= 200 && $status < 300 && trim($remoteBody) !== ''
+                && strlen($remoteBody) <= 25 * 1024 * 1024) {
+                $importFile = XmlImportStagingFile::allocate();
+                $staged = File::write($importFile, $remoteBody)
+                    && XmlImportStagingFile::remember($app, $importFile);
+            }
         } catch (\Throwable $e) {
             Log::add(__METHOD__ . ' failed (' . get_class($e) . ').', Log::WARNING, 'jsmerror');
             $staged = false;
         }
 
         if (!$staged) {
+            if ($importFile !== null) {
+                XmlImportStagingFile::remove($importFile);
+            }
             $app->enqueueMessage(
                 Text::_('daten -> ' . $remoteUrl . ' konnten nicht kopiert werden!'),
                 'error'
@@ -295,7 +314,7 @@ final class JlxmlimportController extends BaseController
 
     /**
      * Validate and stage an uploaded XML or JLG document.
-     * Uses bounded uploads and safe temporary paths; ZIP files are staged
+     * Uses bounded uploads and session-owned temporary paths; ZIP files are staged
      * with a single supported entry instead of arbitrary extraction.
      * @param array $upload Joomla upload metadata.
      * @return bool Whether the source was staged.
@@ -319,34 +338,40 @@ final class JlxmlimportController extends BaseController
             return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_CANT_UPLOAD');
         }
 
-        $temporaryDirectory = JPATH_SITE . '/tmp';
-        // Never overwrite another upload with the same user-supplied name.
-        $destination = $temporaryDirectory . '/jsm-upload-' . bin2hex(random_bytes(12)) . '.' . $extension;
-        $importFile = $temporaryDirectory . '/sportsmanagement_import.jlg';
-
-        if (is_link($importFile)) {
-            return false;
-        }
-
-        if (!File::upload($temporaryPath, $destination)) {
-            return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_CANT_UPLOAD');
-        }
-
-        if ($extension === 'zip') {
-            return $this->prepareArchive($destination, $importFile);
-        }
-
-        if (!in_array($extension, ['jlg', 'xml'], true)) {
-            File::delete($destination);
-
+        if (!in_array($extension, ['jlg', 'xml', 'zip'], true)) {
             return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_WRONG_EXTENSION');
         }
 
-        if (!@rename($destination, $importFile)) {
-            return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_RENAME_FAILED');
-        }
+        $temporaryDirectory = JPATH_SITE . '/tmp';
+        $destination = $temporaryDirectory . '/jsm-upload-' . bin2hex(random_bytes(12)) . '.' . $extension;
+        $importFile = null;
+        $staged = false;
 
-        return true;
+        try {
+            if (!File::upload($temporaryPath, $destination)) {
+                return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_CANT_UPLOAD');
+            }
+            $importFile = XmlImportStagingFile::allocate();
+            $written = $extension === 'zip'
+                ? $this->prepareArchive($destination, $importFile)
+                : @rename($destination, $importFile);
+            $staged = $written && XmlImportStagingFile::remember($this->app, $importFile);
+            if (!$staged) {
+                return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_RENAME_FAILED');
+            }
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::add(__METHOD__ . ' failed (' . get_class($e) . ').', Log::WARNING, 'jsmerror');
+            return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_CANT_UPLOAD');
+        } finally {
+            if (is_file($destination) || is_link($destination)) {
+                @unlink($destination);
+            }
+            if (!$staged && $importFile !== null) {
+                XmlImportStagingFile::remove($importFile);
+            }
+        }
     }
 
     /**
