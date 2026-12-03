@@ -39,9 +39,6 @@ namespace Joomla\CMS\MVC\Factory {
         }
     }
 }
-namespace Joomla\CMS\MVC\Model {
-    class BaseDatabaseModel extends \Fixture\Model {}
-}
 namespace Fixture {
     use Joomla\Database\DatabaseInterface;
     class Driver implements DatabaseInterface {}
@@ -61,6 +58,9 @@ namespace Fixture {
             parent::setDatabase($this->selected);
         }
     }
+}
+namespace Joomla\CMS\MVC\Model {
+    class BaseDatabaseModel extends \Fixture\Model {}
 }
 namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
     class SportsManagementAdminModel extends \Fixture\NativeModel {}
