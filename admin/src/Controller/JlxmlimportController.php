@@ -204,13 +204,17 @@ final class JlxmlimportController extends BaseController
         } finally {
             XmlImportStagingFile::discard($app);
         }
+        if ($report === false) {
+            $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.display');
+            return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_EXECUTION_FAILED');
+        }
         $app->setUserState('com_sportsmanagement.xmlImportReport', [
             'messages' => is_array($report) ? $report : [],
             'duration' => microtime(true) - $started,
         ]);
         $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.info');
 
-        return $report !== false;
+        return true;
     }
 
     /**
