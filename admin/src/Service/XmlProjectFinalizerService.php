@@ -22,6 +22,8 @@ final class XmlProjectFinalizerService
 {
     /** @var array<string,int> Seasonal person IDs resolved during finalization. */
     private array $seasonPersonCache = [];
+    private array $seasonTeamCache = [];
+    private array $seasonTeamPersonCache = [];
 
     /** @var array<string,bool> Verified person/project-position assignments. */
     private array $projectPositionCache = [];
@@ -127,6 +129,8 @@ final class XmlProjectFinalizerService
     private function resetLookupCaches(): void
     {
         $this->seasonPersonCache = [];
+        $this->seasonTeamCache = [];
+        $this->seasonTeamPersonCache = [];
         $this->projectPositionCache = [];
         $this->tableColumnCache = [];
     }
@@ -235,6 +239,12 @@ final class XmlProjectFinalizerService
      */
     private function resolveTeamId(int $seasonTeamId, int $seasonId): int
     {
+        $key = $seasonId . ':' . $seasonTeamId;
+
+        if (array_key_exists($key, $this->seasonTeamCache)) {
+            return $this->seasonTeamCache[$key];
+        }
+
         $query = $this->database->createQuery()
             ->select($this->database->quoteName('team_id'))
             ->from($this->database->quoteName('#__sportsmanagement_season_team_id'))
@@ -244,7 +254,7 @@ final class XmlProjectFinalizerService
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
         $this->database->setQuery($query, 0, 1);
 
-        return XmlImportIdentifier::positiveId($this->database->loadResult());
+        return $this->seasonTeamCache[$key] = XmlImportIdentifier::positiveId($this->database->loadResult());
     }
 
     /**
@@ -407,6 +417,12 @@ final class XmlProjectFinalizerService
         int $positionId,
         int $projectPositionId
     ): int {
+        $key = $seasonId . ':' . $teamId . ':' . $personId . ':' . $personType;
+
+        if (isset($this->seasonTeamPersonCache[$key])) {
+            return $this->seasonTeamPersonCache[$key];
+        }
+
         $query = $this->database->createQuery()
             ->select($this->database->quoteName('id'))
             ->from($this->database->quoteName('#__sportsmanagement_season_team_person_id'))
@@ -423,7 +439,7 @@ final class XmlProjectFinalizerService
         $existing = XmlImportIdentifier::positiveId($this->database->loadResult());
 
         if ($existing > 0) {
-            return $existing;
+            return $this->seasonTeamPersonCache[$key] = $existing;
         }
 
         $source = (object) [
@@ -461,7 +477,7 @@ final class XmlProjectFinalizerService
             throw new RuntimeException('Imported seasonal assignment has no database ID.', 500);
         }
 
-        return $databaseId;
+        return $this->seasonTeamPersonCache[$key] = $databaseId;
     }
 
     /**
