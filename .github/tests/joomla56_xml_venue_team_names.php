@@ -59,6 +59,7 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlPersonLookupService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlSeasonPersonRelationService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlVenueTeamLookupService.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportFieldFilter.php';
     foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService', 'XmlPersonImportService', 'XmlProjectPersonImportService', 'XmlPlaygroundImportService', 'XmlPositionImportService', 'XmlEventImportService', 'XmlStatisticImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
@@ -155,6 +156,19 @@ namespace {
         verifyVenueName($lookup->{$method}(...$arguments) === null, 'Lookup reused stale identity: ' . $method);
     }
     verifyVenueName(count($lookupDb->lookups) === 12 && $lookupDb->writes === [] && $lookupDb->updates === [], 'Lookup performed unexpected writes or cached results');
+
+    // Source rows must discard foreign IDs, nested values and unknown columns.
+    $source = (object) ['id' => 17, 'name' => 'München', 'published' => true,
+        'ordering' => 3, 'nullable' => null, 'nested' => (object) ['id' => 1],
+        'list' => [1], 'unknown' => 'discard'];
+    $columns = array_fill_keys(['id', 'name', 'published', 'ordering', 'nullable', 'nested', 'list'], 'fixture');
+    $filtered = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportFieldFilter::filterSourceFields($source, $columns);
+    verifyVenueName(get_object_vars($filtered) === ['name' => 'München', 'published' => '1', 'ordering' => '3', 'nullable' => null], 'Source field filtering changed');
+    $prepared = (object) ['id' => 17, 'name' => 'München', 'published' => true, 'ordering' => 3, 'nullable' => null, 'unknown' => 'discard'];
+    $filtered = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportFieldFilter::filterTableFields($prepared, $columns);
+    verifyVenueName(get_object_vars($filtered) === ['id' => 17, 'name' => 'München', 'published' => true, 'ordering' => 3, 'nullable' => null], 'Prepared field filtering changed');
+    verifyVenueName(get_object_vars(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportFieldFilter::filterSourceFields($source, [])) === [], 'Empty schema accepted fields');
+    verifyVenueName(isset($source->unknown) && $source->id === 17, 'Filtering mutated source object');
 
     $name = str_repeat('界', 40);
     $club = ['club' => [(object) ['name' => $name, 'country' => 'DEU', 'logo_big' => 'images/com_joomleague/club.png', 'logo_middle' => 'images/custom.png', 'logo_small' => null]]];
