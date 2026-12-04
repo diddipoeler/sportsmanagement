@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/src/Service/XmlSeasonPersonRelationService.php'
+      - 'admin/src/Service/XmlPersonLookupService.php'
       - 'admin/src/Service/XmlPersonImportService.php'
       - 'admin/src/Service/XmlProjectPersonImportService.php'
       - 'admin/src/Service/XmlImportIdentifier.php'
@@ -13,6 +14,7 @@ on:
   pull_request:
     paths:
       - 'admin/src/Service/XmlSeasonPersonRelationService.php'
+      - 'admin/src/Service/XmlPersonLookupService.php'
       - 'admin/src/Service/XmlPersonImportService.php'
       - 'admin/src/Service/XmlProjectPersonImportService.php'
       - 'admin/src/Service/XmlImportIdentifier.php'
@@ -39,6 +41,7 @@ jobs:
       - name: Syntax checks
         run: |
           php -l admin/src/Service/XmlSeasonPersonRelationService.php
+          php -l admin/src/Service/XmlPersonLookupService.php
           php -l admin/src/Service/XmlPersonImportService.php
           php -l admin/src/Service/XmlProjectPersonImportService.php
           php -l .github/tests/joomla56_xml_season_person_relation.php
@@ -46,5 +49,5 @@ jobs:
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_season_person_relation.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/src/Service/XmlSeasonPersonRelationService.php .github/tests/joomla56_xml_season_person_relation.php
-          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlSeasonPersonRelationService.php .github/tests/joomla56_xml_season_person_relation.php
+          php .github/scripts/check-php-headers.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php .github/tests/joomla56_xml_season_person_relation.php
+          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php .github/tests/joomla56_xml_season_person_relation.php
