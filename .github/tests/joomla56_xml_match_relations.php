@@ -41,6 +41,7 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportPicturePath.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportFieldFilter.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportSuccessReport.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportPositionRoleValidator.php';
     foreach (['XmlProjectMemberImportService', 'XmlImportMatchTeamValidator', 'XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService', 'XmlProjectTournamentImportService', 'XmlProjectTemplateImportService', 'XmlPositionEventTypeImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
@@ -934,6 +935,32 @@ namespace {
             verifyRelation($db->queries === [] && $db->writes === [], 'Malformed source position event ID reached database');
         }
     }
+
+    // Large member collections retain all mappings and warnings while bounding success details.
+    $db = new RelationDatabase();
+    $service = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectMemberImportService($db);
+    $graph = ['teamplayer' => [], 'teamstaff' => []];
+    foreach (['teamplayer', 'teamstaff'] as $collection) {
+        for ($id = 1; $id <= 1002; ++$id) {
+            $graph[$collection][] = (object) ['id' => $id, 'projectteam_id' => 9, 'person_id' => 3];
+        }
+        $graph[$collection][] = (object) ['id' => 1003, 'projectteam_id' => 0, 'person_id' => 3];
+    }
+    $db->insertIds = range(2001, 4004);
+    $result = $service->import($graph, [9 => 209], [3 => 303], [], '22');
+    verifyRelation(count($db->writes) === 2004, 'Member report limit affected inserts');
+    foreach ([
+        ['team-player', '_convertTeamPlayerID', 2001],
+        ['team-staff', '_convertTeamStaffID', 3003],
+    ] as [$label, $mapKey, $firstId]) {
+        $message = $result['messages']['Importing ' . $label . ' data:'];
+        verifyRelation(substr_count($message, 'Created new ' . $label . ' data from source ID:') === 1000, 'Member report detail limit changed');
+        verifyRelation(str_contains($message, 'Additional created ' . $label . ': </span><strong>2</strong>'), 'Member summary count changed');
+        verifyRelation(str_contains($message, 'Skipping ' . $label . ' source ID: </span><strong>1003</strong>'), 'Member warning was lost');
+        verifyRelation($result['maps'][$mapKey] === array_combine(range(1, 1002), range($firstId, $firstId + 1001)), 'Member report limit affected mappings');
+    }
+    $result = $service->import(['teamplayer' => [$graph['teamplayer'][0]]], [9 => 209], [3 => 303], [], '21');
+    verifyRelation(substr_count($result['messages']['Importing team-player data:'], 'Created new team-player data') === 1 && !str_contains($result['messages']['Importing team-player data:'], 'Additional created'), 'Member report state leaked between imports');
 
     echo "XML project relation regression: OK\n";
 }
