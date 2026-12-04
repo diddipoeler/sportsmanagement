@@ -192,6 +192,12 @@ namespace {
         verifyVenueName($actual === $expected && strlen($actual) <= $limit && mb_check_encoding($actual, 'UTF-8'), 'UTF-8 name boundary changed');
     }
 
+    // The Joomla filter fixture returns its input, exposing the optional byte limit.
+    verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::alias('München') === 'München', 'Unlimited alias changed');
+    verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::alias(str_repeat('界', 40), 74) === str_repeat('界', 24), 'Venue alias byte boundary changed');
+    verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::alias('Aä', 2) === 'A', 'Alias split a multibyte character');
+    verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::alias('', 74) === '', 'Empty alias changed');
+
     $name = str_repeat('界', 40);
     $club = ['club' => [(object) ['name' => $name, 'country' => 'DEU', 'logo_big' => 'images/com_joomleague/club.png', 'logo_middle' => 'images/custom.png', 'logo_small' => null]]];
     $team = ['team' => [(object) ['name' => $name, 'picture' => 'images/com_joomleague/team.png']]];
