@@ -106,7 +106,8 @@ final class XmlProjectMatchStatisticImportService
     /**
      * Validate source match and member teams and finite numeric statistic values
      * before resolving final seasonal IDs. Preserve the publication state and
-     * numeric source value while excluding local audit metadata.
+     * numeric source value while excluding local audit metadata. Limit detailed
+     * successes to 1000 per collection, preserving all skipped-row warnings.
      * @param XmlImportMatchTeamValidator $teamValidator Source team relationship index.
      * @param array $teamCache Per-import seasonal master-team lookup cache.
      * @param array $memberCache Per-import final seasonal membership lookup cache.
@@ -135,6 +136,7 @@ final class XmlProjectMatchStatisticImportService
     ): string {
         $memberSources = $this->indexBySourceId($members);
         $message = '';
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values($statistics) as $source) {
             if (!is_object($source)) {
@@ -185,10 +187,12 @@ final class XmlProjectMatchStatisticImportService
                 throw new RuntimeException('Unable to store imported ' . $label . ' ID ' . $oldId . '.', 500);
             }
 
-            $message .= $this->createdMessage($label, $oldId, $finalMemberId);
+            if ($successReport->allowsDetail($label)) {
+                $message .= $this->createdMessage($label, $oldId, $finalMemberId);
+            }
         }
 
-        return $message;
+        return $message . $successReport->summary('created');
     }
 
     /**
