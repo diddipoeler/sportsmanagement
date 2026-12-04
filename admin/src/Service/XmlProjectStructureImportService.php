@@ -34,7 +34,7 @@ final class XmlProjectStructureImportService
     }
 
     /**
-     * Import the project structure for stages 16 through 19 in dependency order: divisions, positions, referees and teams. Collect source-to-target identifier maps and reports for subsequent import stages.
+     * Import the project structure for stages 16 through 19 in dependency order: divisions, positions, referees and teams. Collect complete source-to-target identifier maps and reports for subsequent import stages. Each stage retains the first 1000 detailed success entries and summarizes additional inserts without limiting existing-record notices or warnings.
      * @param array<string,mixed> $post Prepared entity selections.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param int $projectId Target project identifier.
@@ -123,6 +123,7 @@ final class XmlProjectStructureImportService
         $map = [];
         $parents = [];
         $message = '';
+        $successReport = new XmlImportSuccessReport();
 
         $columns = null;
 
@@ -161,7 +162,9 @@ final class XmlProjectStructureImportService
                 $parents[$oldId] = XmlImportIdentifier::positiveId($source->parent_id ?? null);
             }
 
-            $message .= $this->createdMessage('division', $name);
+            if ($successReport->allowsDetail('division')) {
+                $message .= $this->createdMessage('division', $name);
+            }
         }
 
         foreach ($parents as $oldId => $oldParentId) {
@@ -179,7 +182,7 @@ final class XmlProjectStructureImportService
             }
         }
 
-        return ['map' => $map, 'message' => $message];
+        return ['map' => $map, 'message' => $message . $successReport->summary('created')];
     }
 
     /**
@@ -195,6 +198,7 @@ final class XmlProjectStructureImportService
     {
         $map = [];
         $message = '';
+        $successReport = new XmlImportSuccessReport();
         $resolvedPositions = [];
 
         foreach (array_values((array) ($parsedData['projectposition'] ?? [])) as $source) {
@@ -231,7 +235,9 @@ final class XmlProjectStructureImportService
                     throw new RuntimeException('Imported project record has no database ID.', 500);
 
                 }
-                $message .= $this->createdMessage('project-position', (string) $positionId);
+                if ($successReport->allowsDetail('project-position')) {
+                    $message .= $this->createdMessage('project-position', (string) $positionId);
+                }
             } else {
                 $message .= $this->existingMessage('project-position', (string) $positionId);
             }
@@ -243,7 +249,7 @@ final class XmlProjectStructureImportService
             }
         }
 
-        return ['map' => $map, 'message' => $message];
+        return ['map' => $map, 'message' => $message . $successReport->summary('created')];
     }
 
     /**
@@ -262,6 +268,7 @@ final class XmlProjectStructureImportService
     ): array {
         $map = [];
         $message = '';
+        $successReport = new XmlImportSuccessReport();
         $positionValidator = new XmlImportPositionRoleValidator($this->database);
 
         $columns = null;
@@ -310,10 +317,12 @@ final class XmlProjectStructureImportService
                 $map[$oldId] = $databaseId;
             }
 
-            $message .= $this->createdMessage('project-referee', (string) $personId);
+            if ($successReport->allowsDetail('project-referee')) {
+                $message .= $this->createdMessage('project-referee', (string) $personId);
+            }
         }
 
-        return ['map' => $map, 'message' => $message];
+        return ['map' => $map, 'message' => $message . $successReport->summary('created')];
     }
 
     /**
@@ -343,6 +352,7 @@ final class XmlProjectStructureImportService
     ): array {
         $map = [];
         $message = '';
+        $successReport = new XmlImportSuccessReport();
 
         $columns = null;
         $seasonTeamIds = [];
@@ -407,10 +417,12 @@ final class XmlProjectStructureImportService
                 $map[$mapKey] = $databaseId;
             }
 
-            $message .= $this->createdMessage('project-team', (string) $teamId);
+            if ($successReport->allowsDetail('project-team')) {
+                $message .= $this->createdMessage('project-team', (string) $teamId);
+            }
         }
 
-        return ['map' => $map, 'message' => $message];
+        return ['map' => $map, 'message' => $message . $successReport->summary('created')];
     }
 
     /**
