@@ -266,8 +266,9 @@ namespace {
     $xmlApp->identity->admin = true;
     $xmlApp->input->post->values = ['importupdate' => 1];
     $xml->setTestApp($xmlApp);
-    if ($xml->save() !== false || $xmlApp->modelCreates !== 0) {
-        throw new \RuntimeException('Result update reused a stale import source.');
+    $xmlApp->state['com_sportsmanagementuploadArray'] = ['name' => 'stale.xml', 'tmp_name' => '/private/fixture'];
+    if ($xml->save() !== false || $xmlApp->modelCreates !== 0 || $xmlApp->state['com_sportsmanagementuploadArray'] !== []) {
+        throw new \RuntimeException('Result update reused a stale import source or metadata.');
     }
     $xmlApp->input->remoteProject = 3;
     \Joomla\Http\HttpFactory::$code = 500;
@@ -276,6 +277,7 @@ namespace {
     }
     \Joomla\Http\HttpFactory::$code = 200;
     if ($xml->save() !== true || $xmlApp->models['Jlxmlimport']->updates !== 1
+        || $xmlApp->state['com_sportsmanagementuploadArray'] !== []
         || $xmlApp->state['com_sportsmanagement.xmlResultUpdateReport'] !== ['Update match data:' => 'updated']
         || !str_contains($xml->redirect['url'], 'jlxmlimport.update')) {
         throw new \RuntimeException('Authorised result update did not store its report before redirect.');
@@ -324,6 +326,10 @@ namespace {
     if (!$xml->save()) {
         throw new \RuntimeException('Replacement staging failed.');
     }
+    $sourceDisplay = $xmlApp->state['com_sportsmanagementuploadArray'];
+    if (array_keys($sourceDisplay) !== ['name'] || !str_contains($sourceDisplay['name'], '&p=4&')) {
+        throw new \RuntimeException('Remote staging retained unexpected source metadata.');
+    }
     $newToken = $staging::formToken($xmlApp);
     $newPath = $staging::readable($xmlApp);
     if ($oldToken === null || $newToken === null || $oldToken === $newToken
@@ -334,7 +340,8 @@ namespace {
         $xmlApp->input->post->values = ['importProject' => 1, 'xmlImportToken' => $invalidToken];
         if ($xml->insert() !== false || $xmlApp->modelCreates !== 0
             || !$xmlApp->state['com_sportsmanagement.xmlImportReady']
-            || $staging::readable($xmlApp) !== $newPath) {
+            || $staging::readable($xmlApp) !== $newPath
+            || $xmlApp->state['com_sportsmanagementuploadArray'] !== $sourceDisplay) {
             throw new \RuntimeException('Stale or malformed form consumed a newer source.');
         }
     }
@@ -352,6 +359,7 @@ namespace {
         'xmlImportToken' => $staging::formToken($xmlApp)];
     if (!$xml->insert() || $xmlApp->models['Jlxmlimport']->imports !== 1
         || $xmlApp->state['com_sportsmanagement.xmlImportReady'] !== false
+        || $xmlApp->state['com_sportsmanagementuploadArray'] !== []
         || $xmlApp->state['com_sportsmanagement.xmlImportReport']['messages'] !== ['Import report' => 'imported']
         || str_contains(serialize($xmlApp->state), 'not persisted')
         || !str_contains($xml->redirect['url'], 'jlxmlimport.info')) {
@@ -399,6 +407,7 @@ namespace {
             $after = glob(JPATH_SITE . '/tmp/jsm-xml-*.jlg') ?: [];
             if ($result !== false || $staging::path($failureApp) !== null
                 || $failureApp->state['com_sportsmanagement.xmlImportReady'] !== false
+                || $failureApp->state['com_sportsmanagementuploadArray'] !== []
                 || $failureApp->state['com_sportsmanagement.xmlImportReport'] !== []
                 || $failureApp->state['com_sportsmanagement.xmlResultUpdateReport'] !== []
                 || $before !== $after
@@ -431,6 +440,7 @@ namespace {
     }
     $replacement = $staging::readable($secondApp);
     $secondApp->state['com_sportsmanagement.xmlImportReady'] = true;
+    $secondApp->state['com_sportsmanagementuploadArray'] = ['name' => 'replacement.xml'];
     $secondApp->input->post->values = ['xmlImportToken' => $staging::formToken($secondApp)];
     $xml->validToken = false;
     try {
@@ -448,12 +458,14 @@ namespace {
     foreach ([null, [], hash('sha256', basename($secondPath))] as $staleToken) {
         $secondApp->input->post->values = ['xmlImportToken' => $staleToken];
         if ($xml->cancel() !== false || $staging::readable($secondApp) !== $replacement
-            || !$secondApp->state['com_sportsmanagement.xmlImportReady']) {
+            || !$secondApp->state['com_sportsmanagement.xmlImportReady']
+            || $secondApp->state['com_sportsmanagementuploadArray'] !== ['name' => 'replacement.xml']) {
             throw new \RuntimeException('Stale cancellation consumed the current source.');
         }
     }
     $secondApp->input->post->values = ['xmlImportToken' => $staging::formToken($secondApp)];
-    if (!$xml->cancel() || $secondApp->state['com_sportsmanagement.xmlImportReady']) {
+    if (!$xml->cancel() || $secondApp->state['com_sportsmanagement.xmlImportReady']
+        || $secondApp->state['com_sportsmanagementuploadArray'] !== []) {
         throw new \RuntimeException('Current cancellation did not clear the ready flag.');
     }
     if ($staging::path($secondApp) !== null || file_exists($replacement) || !file_exists($firstPath)) {
