@@ -868,6 +868,47 @@ namespace {
     verifyVenueName($prepared['dbPositionID_0'] === 3 && $prepared['dbPositionID_1'] === 4
         && $db->schemaReads === ['#__sportsmanagement_position'] && !property_exists($db->writes[3][1], 'published'), 'Project child preparation did not refresh schema');
 
+    // Multiple source parents may map to the same verified destination.
+    $db = new VenueDatabase();
+    $service = new XmlPositionImportService($db);
+    $parentRows = ['parentposition' => [], 'position' => []];
+    $parentSelection = ['sportstype' => 42];
+    for ($i = 0; $i < 100; ++$i) {
+        $parentRows['parentposition'][] = (object) ['id' => 1000 + $i];
+        $parentSelection['dbParentPositionID_' . $i] = 17 + ($i % 5);
+    }
+    $db->objects = [(object) ['id' => 42, 'name' => 'Football']];
+    for ($i = 17; $i < 22; ++$i) {
+        $db->objects[] = (object) ['id' => $i];
+    }
+    $service->prepareProjectPositions($parentSelection, $parentRows);
+    verifyVenueName(count($db->lookups) === 6 && $db->schemaReads === [] && $db->writes === [], 'Repeated parent references caused extra queries or writes');
+    verifyVenueName(array_slice($db->lookups, 1) === array_map(static fn (int $id): array => [':criterion0' => $id], range(17, 21)), 'Distinct parent lookup IDs changed');
+
+    // Confirm that both source IDs still map to the shared destination.
+    $db->lookups = [];
+    $db->objects = [(object) ['id' => 42, 'name' => 'Football'], (object) ['id' => 17], null, null];
+    $sharedRows = [
+        'parentposition' => [(object) ['id' => 100], (object) ['id' => 101]],
+        'position' => [(object) ['name' => 'First', 'parent_id' => 100], (object) ['name' => 'Second', 'parent_id' => 101]],
+    ];
+    $sharedPost = ['sportstype' => 42, 'dbParentPositionID_0' => 17, 'dbParentPositionID_1' => 17, 'positionID_0' => 1, 'positionID_1' => 1];
+    $result = $service->prepareProjectPositions($sharedPost, $sharedRows);
+    verifyVenueName(count($db->lookups) === 4 && count($db->writes) === 2 && $result['dbPositionID_0'] === 1 && $result['dbPositionID_1'] === 2, 'Shared parent mapping failed');
+    verifyVenueName($db->writes[0][1]->parent_id === 17 && $db->writes[1][1]->parent_id === 17, 'Shared parent mapping lost source identity');
+
+    // The next invocation must verify the destination again.
+    $db->writes = [];
+    $db->lookups = [];
+    $db->objects = [(object) ['id' => 42, 'name' => 'Football'], null];
+    try {
+        $service->prepareProjectPositions($sharedPost, $sharedRows);
+        throw new LogicException('Expected missing prepared parent failure');
+    } catch (RuntimeException $exception) {
+        verifyVenueName($exception->getCode() === 404 && $exception->getMessage() === 'Prepared parent position was not found.', 'Missing parent error changed');
+    }
+    verifyVenueName(count($db->lookups) === 2 && $db->writes === [], 'Parent verification leaked across imports');
+
     $eventData = ['event' => [(object) ['name' => 'Tor', 'icon' => 'images/com_joomleague/goal.png']]];
     $db = new VenueDatabase();
     $db->objects = [(object) ['id' => 42, 'name' => 'Football'], null];
