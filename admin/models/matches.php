@@ -337,6 +337,7 @@ $orderCol = $this->getUserStateFromRequest($this->context . '.filter_order', 'fi
 		$jinput           = $app->input;
 		$option           = $jinput->getCmd('option');
 		$this->_season_id = $app->getUserState("$option.season_id", '0');
+        $this->project_id     = $app->getUserState("$option.pid", '0');
 
 		$this->_rid         = Factory::getApplication()->input->getvar('rid', 0);
 		$this->_projectteam = Factory::getApplication()->input->getvar('projectteam', 0);
@@ -351,10 +352,7 @@ $orderCol = $this->getUserStateFromRequest($this->context . '.filter_order', 'fi
 			$this->_rid = '';
 		}
 
-        if ( $this->getState('filter.match_number') == 1 )
-		{
-           $this->_rid = '';
-        }
+
 
 		// Create a new query object.
 		$db                 = sportsmanagementHelper::getDBConnection();
@@ -387,6 +385,15 @@ $orderCol = $this->getUserStateFromRequest($this->context . '.filter_order', 'fi
 		$query->join('LEFT', '#__sportsmanagement_division AS divaway ON divaway.id = ptaway.division_id');
 		$query->select('divhome.id as divhomeid');
 		$query->join('LEFT', '#__sportsmanagement_division AS divhome ON divhome.id = pthome.division_id');
+
+        if ( $this->getState('filter.match_number') )
+		{
+           $this->_rid = '';
+           $query->where(' r.project_id = ' . $this->project_id);
+           $query->where(' pthome.project_id = ' . $this->project_id);
+           $query->where(' ptaway.project_id = ' . $this->project_id);
+        }
+
 
 		if ($this->_rid)
 		{
