@@ -19,6 +19,7 @@ namespace {
     use Joomla\Database\DatabaseInterface;
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportSuccessReport.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectResultUpdateService.php';
 
     final class ResultQuery
@@ -157,6 +158,30 @@ namespace {
     (new XmlProjectResultUpdateService($db))->update(10, ['project' => $project, 'match' => $records]);
     verifyResultUpdate(count($db->queries) === 4 && count($db->writes) === 1000, 'Lookup batching or ambiguity protection failed');
     verifyResultUpdate(!in_array(10501, array_map(static fn (array $write): int => $write[1]->id, $db->writes), true), 'Ambiguous second-batch match was updated');
+
+    // Report limits must not reduce successful score updates or suppress warnings.
+    $db = new ResultDatabase();
+    $service = new XmlProjectResultUpdateService($db);
+    $records = [];
+    $db->targetRows = [];
+    for ($id = 1; $id <= 1003; ++$id) {
+        $records[] = (object) ['id' => $id, 'team1_result' => '2.75', 'team2_result' => '0'];
+        $db->targetRows[] = ['import_match_id' => $id, 'id' => 10000 + $id,
+            'team1_result' => $id === 1003 ? '2.750' : '1', 'team2_result' => '0'];
+    }
+    $records[] = (object) ['id' => 1004, 'team1_result' => 'bad', 'team2_result' => 0];
+    $records[] = (object) ['id' => 1005, 'team1_result' => 2, 'team2_result' => 1];
+    $report = $service->update(10, ['project' => $project, 'match' => $records]);
+    $message = $report['Update match data:'];
+    verifyResultUpdate(count($db->writes) === 1002 && count($db->queries) === 4, 'Result report limit affected writes or lookup batches');
+    verifyResultUpdate(substr_count($message, 'Updated match ') === 1000 && str_contains($message, 'Additional updated match: </span><strong>2</strong>'), 'Result report summary incorrect');
+    verifyResultUpdate(str_contains($message, 'Unchanged match 11003<br />'), 'Unchanged score notice lost');
+    verifyResultUpdate(str_contains($message, 'Missing or invalid result for match ID: 1004') && str_contains($message, 'Missing or ambiguous target match for source ID: 1005'), 'Result warnings lost');
+    foreach ($db->writes as $index => [$table, $row, $key]) {
+        verifyResultUpdate($table === '#__sportsmanagement_match' && $key === 'id' && get_object_vars($row) === ['id' => 10001 + $index, 'team1_result' => '2.75', 'team2_result' => '0'], 'Result report limit changed score data');
+    }
+    $report = $service->update(10, ['project' => $project, 'match' => [$records[0]]]);
+    verifyResultUpdate(substr_count($report['Update match data:'], 'Updated match ') === 1 && !str_contains($report['Update match data:'], 'Additional updated'), 'Result report state leaked');
 
     echo "XML result update regression: OK\n";
 }
