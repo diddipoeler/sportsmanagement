@@ -351,6 +351,11 @@ $orderCol = $this->getUserStateFromRequest($this->context . '.filter_order', 'fi
 			$this->_rid = '';
 		}
 
+        if ( $this->getState('filter.match_number') )
+		{
+           $this->_rid = '';
+        }
+
 		// Create a new query object.
 		$db                 = sportsmanagementHelper::getDBConnection();
 		$query              = $db->getQuery(true);
@@ -403,7 +408,7 @@ $orderCol = $this->getUserStateFromRequest($this->context . '.filter_order', 'fi
 			$query->where(' divhome.id = ' . $this->_db->Quote($this->getState('filter.division')));
 		}
 
-        if ( $this->getState('filter.match_number') == 1 )
+        if ( $this->getState('filter.match_number') == 0 )
 		{
 $query->where(' mc.match_number IS NULL '  );
         }
