@@ -33,7 +33,8 @@ final class XmlProjectPositionStatisticImportService
     /**
      * Import position/statistic relations using verified source and local IDs.
      *
-     * Preserves existing import messages and duplicate-link detection, reusing
+     * Preserves existing-link notices and warnings, limiting newly created
+     * link details to 1000 and summarizing additional inserts. Reuses
      * confirmed local associations only within the current import invocation.
      * Preserve ordering and publication state when creating new associations.
      * Rejects malformed XML IDs, nested values, partial decimal strings and
@@ -49,6 +50,7 @@ final class XmlProjectPositionStatisticImportService
     public function import(array $parsedData, array $positionMap, array $statisticMap): array
     {
         $message = '';
+        $successReport = new XmlImportSuccessReport();
         $resolvedLinks = [];
 
         foreach (array_values((array) ($parsedData['positionstatistic'] ?? [])) as $source) {
@@ -90,10 +92,12 @@ final class XmlProjectPositionStatisticImportService
             }
 
             $resolvedLinks[$linkKey] = true;
-            $message .= $this->message('Created new', $positionId, $statisticId);
+            if ($successReport->allowsDetail('position-statistic')) {
+                $message .= $this->message('Created new', $positionId, $statisticId);
+            }
         }
 
-        return ['messages' => ['Importing position statistic data:' => $message]];
+        return ['messages' => ['Importing position statistic data:' => $message . $successReport->summary('created')]];
     }
 
 
