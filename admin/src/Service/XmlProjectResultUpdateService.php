@@ -29,6 +29,7 @@ final class XmlProjectResultUpdateService
      * Verify the source project mapping, reject duplicate source and destination
      * match IDs, and update complete finite score pairs without truncating decimals.
      * Keep all other match properties unchanged and escape status messages.
+     * Skip already identical score pairs without issuing another SQL write.
      * Abort on database write failure so the caller can roll back prior scores.
      * @param int $projectId Selected local project identifier.
      * @param array<string,mixed> $parsedData Parsed XML project and match records.
@@ -90,9 +91,15 @@ final class XmlProjectResultUpdateService
                 continue;
             }
 
-            $id = $targets[$sourceId] ?? 0;
+            $target = $targets[$sourceId] ?? null;
+            $id = $target['id'] ?? 0;
             if (!$id) {
                 $message .= $this->warning('Missing or ambiguous target match for source ID: ' . $sourceId);
+                continue;
+            }
+
+            if ($this->sameScore($target['home'], $home) && $this->sameScore($target['away'], $away)) {
+                $message .= 'Unchanged match ' . $id . '<br />';
                 continue;
             }
 
@@ -116,7 +123,7 @@ final class XmlProjectResultUpdateService
      * The input IDs have already passed positive integer validation.
      * @param int $projectId Selected local project identifier.
      * @param list<int> $sourceIds Unique eligible source match identifiers.
-     * @return array<int,int> Source identifiers mapped to unique local IDs.
+     * @return array<int,array{id:int,home:mixed,away:mixed}|null> Local scores and IDs, or null for ambiguous matches.
      */
     private function loadTargets(int $projectId, array $sourceIds): array
     {
@@ -124,7 +131,8 @@ final class XmlProjectResultUpdateService
         $targets = [];
         foreach (array_chunk($sourceIds, 500) as $batch) {
             $query = $db->createQuery()
-                ->select($db->quoteName('m.import_match_id') . ', ' . $db->quoteName('m.id'))
+                ->select($db->quoteName('m.import_match_id') . ', ' . $db->quoteName('m.id')
+                    . ', ' . $db->quoteName('m.team1_result') . ', ' . $db->quoteName('m.team2_result'))
                 ->from($db->quoteName('#__sportsmanagement_match', 'm'))
                 ->join('INNER', $db->quoteName('#__sportsmanagement_round', 'r')
                     . ' ON ' . $db->quoteName('r.id') . ' = ' . $db->quoteName('m.round_id'))
@@ -138,7 +146,11 @@ final class XmlProjectResultUpdateService
                     continue;
                 }
                 $targets[$sourceId] = array_key_exists($sourceId, $targets)
-                    ? 0 : XmlImportIdentifier::positiveId($row['id'] ?? null);
+                    ? null : [
+                        'id' => XmlImportIdentifier::positiveId($row['id'] ?? null),
+                        'home' => $row['team1_result'] ?? null,
+                        'away' => $row['team2_result'] ?? null,
+                    ];
             }
         }
 
@@ -173,6 +185,34 @@ final class XmlProjectResultUpdateService
     private function isScore(mixed $value): bool
     {
         return is_numeric($value) && is_finite((float) $value);
+    }
+
+    /**
+     * Compare finite numeric scores conservatively without floating-point rounding.
+     * Ignore leading and trailing decimal zeroes, but do not equate missing scores
+     * with zero. Other representations are written rather than risking a false match.
+     * @param mixed $stored Existing database score.
+     * @param mixed $incoming Validated source score.
+     * @return bool Whether both scores have the same normalised decimal text.
+     */
+    private function sameScore(mixed $stored, mixed $incoming): bool
+    {
+        if (!$this->isScore($stored) || !$this->isScore($incoming)) {
+            return false;
+        }
+        $normalise = static function (mixed $value): ?string {
+            $text = trim((string) $value);
+            if (!preg_match('/^([+-]?)([0-9]+)(?:\\.([0-9]+))?$/D', $text, $parts)) {
+                return null;
+            }
+            $whole = ltrim($parts[2], '0');
+            $fraction = rtrim($parts[3] ?? '', '0');
+            $whole = $whole === '' ? '0' : $whole;
+            $sign = $parts[1] === '-' && ($whole !== '0' || $fraction !== '') ? '-' : '';
+            return $sign . $whole . ($fraction === '' ? '' : '.' . $fraction);
+        };
+        $left = $normalise($stored);
+        return $left !== null && $left === $normalise($incoming);
     }
 
     /**
