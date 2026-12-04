@@ -11,7 +11,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
 use RuntimeException;
 
@@ -119,7 +118,7 @@ final class XmlClubImportService
             $row = XmlImportFieldFilter::filterSourceFields($source, $columns);
             $row->name = $name;
             $row->country = $country;
-            $row->alias = OutputFilter::stringURLSafe($name);
+            $row->alias = XmlImportName::alias($name);
 
             // Foreign playground IDs are not valid for a standalone club
             // import. Project imports keep their explicit ID-conversion path.
