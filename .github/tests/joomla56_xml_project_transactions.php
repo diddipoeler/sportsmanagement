@@ -133,12 +133,18 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     class DatabaseEngineMigrationService {
         /** Store the connection used for readiness inspection. */
         public function __construct(private \Fixture\Driver $database) {}
-        /** Return the configured blockers or throw a metadata error. */
-        /** Return the configured standalone table engine metadata. */
+        /** Return the configured standalone table engine metadata and record the inspection. */
         public function inspect(): array {
             $this->database->record('inspect');
             return $this->database->engines;
         }
+        /**
+         * Return the fixture's configured project transaction blockers.
+         * Record the metadata inspection so tests can verify readiness checks
+         * occur before project writes and transaction startup.
+         *
+         * @return array Configured missing or nontransactional table identifiers.
+         */
         public function xmlProjectTransactionBlockers(): array {
             $this->database->record('inspect');
             return $this->database->blockers;
