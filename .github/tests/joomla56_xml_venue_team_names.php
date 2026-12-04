@@ -136,6 +136,26 @@ namespace {
         }
     }
 
+    // Exercise every shared lookup with an isolated target connection.
+    $lookupDb = new VenueDatabase();
+    $lookup = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlVenueTeamLookupService($lookupDb);
+    $identity = (object) ['id' => 17, 'name' => "Verein O'Connor"];
+    $cases = [
+        ['findClubById', [17], [':id' => 17]],
+        ['findClubByNameAndCountry', ["Verein O'Connor", 'DEU'], [':name' => "Verein O'Connor", ':country' => 'DEU']],
+        ['findTeamById', [17], [':id' => 17]],
+        ['findTeamByIdentity', ['München', 'MUC', "A'B"], [':name' => 'München', ':middleName' => 'MUC', ':info' => "A'B"]],
+        ['findPlaygroundById', [17], [':id' => 17]],
+        ['findPlaygroundByName', ['Stadion Süd'], [':name' => 'Stadion Süd']],
+    ];
+    foreach ($cases as [$method, $arguments, $expected]) {
+        $lookupDb->objects = [$identity, null];
+        verifyVenueName($lookup->{$method}(...$arguments) === $identity, 'Lookup lost existing identity: ' . $method);
+        verifyVenueName(end($lookupDb->lookups) === $expected, 'Lookup binding changed: ' . $method);
+        verifyVenueName($lookup->{$method}(...$arguments) === null, 'Lookup reused stale identity: ' . $method);
+    }
+    verifyVenueName(count($lookupDb->lookups) === 12 && $lookupDb->writes === [] && $lookupDb->updates === [], 'Lookup performed unexpected writes or cached results');
+
     $name = str_repeat('界', 40);
     $club = ['club' => [(object) ['name' => $name, 'country' => 'DEU', 'logo_big' => 'images/com_joomleague/club.png', 'logo_middle' => 'images/custom.png', 'logo_small' => null]]];
     $team = ['team' => [(object) ['name' => $name, 'picture' => 'images/com_joomleague/team.png']]];
