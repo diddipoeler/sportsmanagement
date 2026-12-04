@@ -139,7 +139,7 @@ final class XmlTeamImportService
 
             $rawName = ($post['teamName_' . $key] ?? ($source->name ?? ''));
             $name = is_scalar($rawName) ? trim((string) $rawName) : '';
-            $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 75, 'UTF-8') : '';
+            $name = XmlImportName::truncate($name, 75);
 
             if ($name === '') {
                 continue;
@@ -226,7 +226,7 @@ final class XmlTeamImportService
         $sourceClub = $this->findSourceClub($oldClubId, $parsedData);
         $rawName = $post['clubName_' . $key] ?? ($sourceClub->name ?? '');
         $name = is_scalar($rawName) ? trim((string) $rawName) : '';
-        $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 200, 'UTF-8') : '';
+        $name = XmlImportName::truncate($name, 200);
 
         if ($name === '') {
             return [0, ''];
@@ -359,7 +359,7 @@ final class XmlTeamImportService
 
             $rawName = ($post['playgroundName_' . $key] ?? ($source->name ?? ''));
             $name = is_scalar($rawName) ? trim((string) $rawName) : '';
-            $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 74, 'UTF-8') : '';
+            $name = XmlImportName::truncate($name, 74);
 
             if ($name === '') {
                 continue;
