@@ -21,6 +21,7 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportPicturePath.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportFieldFilter.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportName.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectCoreImportService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectReferenceImportService.php';
 
