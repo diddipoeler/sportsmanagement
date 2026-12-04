@@ -11,7 +11,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use RuntimeException;
@@ -100,7 +99,7 @@ final class XmlEventImportService
             $event = $this->copyTableFields($source, $columns);
             $event->name = $eventName;
             $event->sports_type_id = $sportTypeId;
-            $event->alias = OutputFilter::stringURLSafe($eventName);
+            $event->alias = XmlImportName::alias($eventName);
 
             XmlImportPicturePath::normaliseFields($event, ['icon']);
 
