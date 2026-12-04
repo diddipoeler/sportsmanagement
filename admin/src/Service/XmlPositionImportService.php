@@ -371,6 +371,7 @@ final class XmlPositionImportService
      */
     private function resolveSportType(array $post): object
     {
+        $lookup = new XmlSportTypeLookupService($this->database);
         $rawSportTypeId = $post['sportstype'] ?? null;
         $id = XmlImportIdentifier::positiveId($rawSportTypeId);
 
@@ -379,7 +380,7 @@ final class XmlPositionImportService
         }
 
         if ($id > 0) {
-            $sportType = $this->findSportTypeById($id);
+            $sportType = $lookup->findSportTypeById($id);
 
             if ($sportType === null) {
                 throw new RuntimeException('Selected sports type was not found.', 404);
@@ -401,7 +402,7 @@ final class XmlPositionImportService
             throw new RuntimeException('Missing sports type for position import.', 400);
         }
 
-        $sportType = $this->findSportTypeByName($name);
+        $sportType = $lookup->findSportTypeByName($name);
 
         if ($sportType !== null) {
             if (XmlImportIdentifier::positiveId($sportType->id ?? null) <= 0) {
@@ -429,29 +430,9 @@ final class XmlPositionImportService
         return $row;
     }
 
-    /**
-     * Find an existing sport type by its local numeric database ID.
-     * Delegates to the bound common lookup helper for the sports-type table.
-     *
-     * @param int $id Local sport-type identifier.
-     * @return object|null Matching sport type, or null.
-     */
-    private function findSportTypeById(int $id): ?object
-    {
-        return $this->findOne('#__sportsmanagement_sports_type', ['id' => $id]);
-    }
 
-    /**
-     * Find a stored sport type matching the imported name.
-     * Uses the common lookup helper to avoid creating a duplicate sports-type record.
-     *
-     * @param string $name Sport-type label from the submitted import.
-     * @return object|null Existing sport type with that name, or null.
-     */
-    private function findSportTypeByName(string $name): ?object
-    {
-        return $this->findOne('#__sportsmanagement_sports_type', ['name' => $name]);
-    }
+
+
 
     /**
      * Resolve an existing position using its local database identifier.
