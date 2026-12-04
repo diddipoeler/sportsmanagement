@@ -95,6 +95,8 @@ final class XmlProjectMemberImportService
      * Reads only complete positive identifiers, verifies mapped destinations
      * and excludes nested source column values from SQL inserts. A missing
      * post-insert ID aborts when a source ID must be mapped downstream.
+     * Keep the first 1000 success details per collection and summarize further
+     * successes without limiting warnings or the complete destination ID map.
      *
      * @param array<int|string,mixed> $collection Parsed player/staff rows.
      * @param string $table Trusted destination database table.
@@ -120,6 +122,7 @@ final class XmlProjectMemberImportService
         $map = [];
         $message = '';
         $columns = null;
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values($collection) as $source) {
             if (!is_object($source)) {
@@ -171,10 +174,12 @@ final class XmlProjectMemberImportService
                 $map[$oldId] = $databaseId;
             }
 
-            $message .= $this->createdMessage($label, $oldId);
+            if ($successReport->allowsDetail($label)) {
+                $message .= $this->createdMessage($label, $oldId);
+            }
         }
 
-        return ['map' => $map, 'message' => $message];
+        return ['map' => $map, 'message' => $message . $successReport->summary('created')];
     }
 
 
