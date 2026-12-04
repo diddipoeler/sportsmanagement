@@ -93,11 +93,13 @@ final class XmlProjectPersonImportService
             $names = [];
 
             foreach ($rawNames as $rawName) {
-                if (!is_scalar($rawName) || !mb_check_encoding((string) $rawName, 'UTF-8')) {
+                $name = XmlImportName::prepare($rawName, 45);
+
+                if ($name === null) {
                     throw new RuntimeException('Invalid person name for project XML import.', 400);
                 }
 
-                $names[] = mb_strcut(trim((string) $rawName), 0, 45, 'UTF-8');
+                $names[] = $name;
             }
 
             [$lastname, $firstname, $nickname] = $names;
