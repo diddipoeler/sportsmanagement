@@ -112,7 +112,7 @@ final class XmlStatisticImportService
             }
 
             $columns ??= $this->database->getTableColumns('#__sportsmanagement_statistic');
-            $row = $this->filterTableFields($row, $columns);
+            $row = XmlImportFieldFilter::filterTableFields($row, $columns);
 
             if (!$this->database->insertObject('#__sportsmanagement_statistic', $row)) {
                 throw new RuntimeException('Unable to store imported statistic: ' . $name, 500);
@@ -174,26 +174,7 @@ final class XmlStatisticImportService
         return $this->database->loadObject() ?: null;
     }
 
-    /**
-     * Keep only statistic properties supported by the current Joomla database schema.
-     * Reuses column metadata for the current import, copying only supported statistic fields.
-     *
-     * @param object $source Prepared imported statistic definition.
-     * @param array<string,mixed> $columns Installed statistic table columns.
-     * @return object Record containing valid statistic table columns.
-     */
-    private function filterTableFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
 
-        foreach ($source as $field => $value) {
-            if (array_key_exists((string) $field, $columns)) {
-                $row->{$field} = $value;
-            }
-        }
-
-        return $row;
-    }
 
     /**
      * Escape imported statistic labels for safe administrator status markup.
