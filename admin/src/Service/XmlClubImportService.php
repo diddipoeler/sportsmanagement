@@ -84,13 +84,14 @@ final class XmlClubImportService
             if (!is_string($rawName)) {
                 continue;
             }
-            $name = trim($rawName);
+            // Only a genuinely empty submitted string permits the XML fallback.
+            $name = XmlImportName::prepare($rawName);
 
             if ($name === '') {
-                $name = is_string($source->name ?? null) ? trim($source->name) : '';
+                $name = is_string($source->name ?? null) ? XmlImportName::prepare($source->name) : '';
             }
 
-            $name = XmlImportName::truncate($name, 100);
+            $name = XmlImportName::truncate($name ?? '', 100);
 
             if ($name === '') {
                 continue;
