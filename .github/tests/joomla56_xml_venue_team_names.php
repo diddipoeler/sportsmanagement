@@ -985,5 +985,59 @@ namespace {
     $report = $service->import(['personID_0' => 1], ['person' => [$graph['person'][0]]]);
     verifyVenueName(substr_count($report['Importing person data:'], 'Created new person data:') === 1 && !str_contains($report['Importing person data:'], 'Additional created'), 'Person report state leaked');
 
+    // Standalone club and venue reports retain all writes and existing-record notices.
+    foreach ([
+        [XmlClubImportService::class, 'club', 'Club'],
+        [XmlPlaygroundImportService::class, 'playground', 'Playground'],
+    ] as [$class, $collection, $field]) {
+        $db = new VenueDatabase();
+        $service = new $class($db);
+        $graph = [$collection => []];
+        $post = [];
+        for ($id = 1; $id <= 1002; ++$id) {
+            $graph[$collection][] = (object) ['id' => $id, 'name' => $field . ' ' . $id, 'country' => 'DEU'];
+            $post[$collection . 'ID_' . ($id - 1)] = $id;
+        }
+        $graph[$collection][] = (object) ['id' => 1003, 'name' => 'Existing'];
+        $post['db' . $field . 'ID_1002'] = 9999;
+        $db->objects = array_merge(array_fill(0, 1002, null), [(object) ['id' => 9999, 'name' => 'Existing']]);
+        $report = $service->import($post, $graph);
+        $message = $report['Importing ' . $collection . ' data:'];
+        verifyVenueName(count($db->writes) === 1002, 'Master report limit affected inserts');
+        verifyVenueName(substr_count($message, 'Created new ' . $collection . ' data:') === 1000 && str_contains($message, 'Additional created ' . $collection . ': </span><strong>2</strong>'), 'Master report summary incorrect');
+        verifyVenueName(str_contains($message, 'Using existing ' . $collection . ' data: </span><strong>Existing'), 'Existing master record notice lost');
+        verifyVenueName($db->writes[1001][0] === '#__sportsmanagement_' . $collection && $db->writes[1001][1]->name === $field . ' 1002', 'Late master record changed');
+        $report = $service->import([$collection . 'ID_0' => 1], [$collection => [$graph[$collection][0]]]);
+        verifyVenueName(substr_count(implode('', $report), 'Created new ') === 1 && !str_contains(implode('', $report), 'Additional created'), 'Master report state leaked');
+    }
+
+    // Combined team imports count new clubs and teams separately while keeping club IDs.
+    $db = new VenueDatabase();
+    $service = new XmlTeamImportService($db);
+    $graph = ['team' => [], 'club' => []];
+    $post = [];
+    for ($id = 1; $id <= 1002; ++$id) {
+        $graph['team'][] = (object) ['id' => $id, 'name' => 'Team ' . $id, 'club_id' => $id];
+        $post['teamID_' . ($id - 1)] = $id;
+        $post['clubName_' . ($id - 1)] = 'Club ' . $id;
+        $post['clubCountry_' . ($id - 1)] = 'DEU';
+    }
+    $graph['team'][] = (object) ['id' => 1003, 'name' => 'Existing team', 'club_id' => 1003];
+    $post['dbClubID_1002'] = 9998;
+    $post['dbTeamID_1002'] = 9999;
+    $db->objects = array_merge(array_fill(0, 2004, null), [(object) ['id' => 9998, 'name' => 'Existing club'], (object) ['id' => 9999, 'name' => 'Existing team', 'middle_name' => 'Existing team']]);
+    $report = $service->import($post, $graph);
+    verifyVenueName(count($db->writes) === 2004, 'Combined report limit affected inserts');
+    foreach (['club', 'team'] as $label) {
+        $message = $report['Importing ' . $label . ' data:'];
+        verifyVenueName(substr_count($message, 'Created new ' . $label . ' data:') === 1000 && str_contains($message, 'Additional created ' . $label . ': </span><strong>2</strong>'), 'Combined import summary incorrect');
+        verifyVenueName(str_contains($message, 'Using existing ' . $label . ' data:'), 'Combined existing-record notice lost');
+    }
+    for ($index = 0; $index < 1002; ++$index) {
+        verifyVenueName($db->writes[$index * 2][0] === '#__sportsmanagement_club' && $db->writes[$index * 2 + 1][0] === '#__sportsmanagement_team' && $db->writes[$index * 2 + 1][1]->club_id === $index * 2 + 1, 'Combined import club mapping changed');
+    }
+    $report = $service->import(['teamID_0' => 1, 'clubName_0' => 'Club 1'], ['team' => [$graph['team'][0]]]);
+    verifyVenueName(substr_count(implode('', $report), 'Created new ') === 2 && !str_contains(implode('', $report), 'Additional created'), 'Combined report state leaked');
+
     echo "XML import name and reference regression: OK\n";
 }
