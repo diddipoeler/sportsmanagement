@@ -361,6 +361,40 @@ namespace {
     $ensure->invoke($service, 7, 3, 4, 2);
     verifyFinalizer($database->resultReads === 4 && $database->schemaReads === 2, 'Project position or schema cache survived reset');
 
+    // Staged members are read in bounded pages without losing reference mappings.
+    $finalizeMembers = new ReflectionMethod(XmlProjectFinalizerService::class, 'finalizeMembers');
+    foreach ([1, 2] as $role) {
+        $database = new FinalizerDatabase();
+        $database->result = 42;
+        $firstPage = [];
+        foreach (range(1, 500) as $id) {
+            $firstPage[] = (object) ['id' => $id, 'person_id' => 7];
+        }
+        $database->scriptedLists = [$firstPage, [(object) ['id' => 501, 'person_id' => 7]]];
+        $map = [];
+        $table = $role === 1 ? '#__sportsmanagement_team_player' : '#__sportsmanagement_team_staff';
+        $args = [$table, 3, 4, 5, 9, $role, &$map];
+        $finalizeMembers->invokeArgs(new XmlProjectFinalizerService($database), $args);
+        verifyFinalizer($map === array_fill_keys(range(1, 501), 42), 'Paged finalization lost member mappings');
+        verifyFinalizer($database->listLimits === [500, 500] && $database->resultReads === 2 && $database->inserts === [], 'Member pages or seasonal caches changed');
+        foreach ([0, 500] as $index => $cursor) {
+            $query = $database->listQueries[$index];
+            verifyFinalizer($query->table === '[' . $table . '] AS s' && $query->conditions === ['[s.projectteam_id] = :projectTeamId', '[s.id] > :cursor'] && $query->ordering === ['[s.id] ASC'], 'Member page escaped team scope');
+            verifyFinalizer($query->bindings === [':projectTeamId' => [3, 'integer'], ':cursor' => [$cursor, 'integer']], 'Member page cursor changed');
+        }
+    }
+
+    $database = new FinalizerDatabase();
+    $database->result = 42;
+    $database->scriptedLists = [[(object) ['id' => 2, 'person_id' => 7], (object) ['id' => 1, 'person_id' => 7]]];
+    $map = [];
+    try {
+        $finalizeMembers->invokeArgs(new XmlProjectFinalizerService($database), ['#__sportsmanagement_team_player', 3, 4, 5, 9, 1, &$map]);
+        throw new LogicException('Expected invalid staged member cursor failure');
+    } catch (RuntimeException $error) {
+        verifyFinalizer($error->getCode() === 500 && $map === [2 => 42], 'Invalid member cursor accepted');
+    }
+
     // A single project-scoped aggregate read replaces per-round lookups.
     $roundDates = new ReflectionMethod(XmlProjectFinalizerService::class, 'updateRoundDates');
     $roundRows = [
