@@ -28,7 +28,7 @@ final class XmlProjectMatchDetailImportService
     }
 
     /**
-     * Execute the requested cumulative XML import stages 26 through 29 for match players, staff, referees and events using resolved source-to-target relation maps. Collect an HTML report for each executed stage. Load the installed columns lazily once per detail table and import invocation, after relation validation.
+     * Execute the requested cumulative XML import stages 26 through 29 for match players, staff, referees and events using resolved source-to-target relation maps. Collect an HTML report for each executed stage, retaining at most 1000 detailed successes per stage and summarizing additional successful writes while preserving every warning. Load the installed columns lazily once per detail table and import invocation, after relation validation.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param array<int,int> $matchMap Match identifier map.
      * @param array<int,int> $teamPlayerMap Team-player identifier map.
@@ -121,6 +121,7 @@ final class XmlProjectMatchDetailImportService
     ): string {
         $message = '';
         $columns = null;
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['matchplayer'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -170,10 +171,12 @@ final class XmlProjectMatchDetailImportService
                 : null;
 
             $this->insert('#__sportsmanagement_match_player', $row, 'match-player', $oldId);
-            $message .= $this->createdMessage('match-player', $oldId, $matchId);
+            if ($successReport->allowsDetail('match-player')) {
+                $message .= $this->createdMessage('match-player', $oldId, $matchId);
+            }
         }
 
-        return $message;
+        return $message . $successReport->summary('created');
     }
 
     /**
@@ -196,6 +199,7 @@ final class XmlProjectMatchDetailImportService
     ): string {
         $message = '';
         $columns = null;
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['matchstaff'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -234,10 +238,12 @@ final class XmlProjectMatchDetailImportService
             $row->project_position_id = $positionId ? $mappedPositionId : 0;
 
             $this->insert('#__sportsmanagement_match_staff', $row, 'match-staff', $oldId);
-            $message .= $this->createdMessage('match-staff', $oldId, $matchId);
+            if ($successReport->allowsDetail('match-staff')) {
+                $message .= $this->createdMessage('match-staff', $oldId, $matchId);
+            }
         }
 
-        return $message;
+        return $message . $successReport->summary('created');
     }
 
     /**
@@ -258,6 +264,7 @@ final class XmlProjectMatchDetailImportService
     ): string {
         $message = '';
         $columns = null;
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['matchreferee'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -291,10 +298,12 @@ final class XmlProjectMatchDetailImportService
             $row->project_position_id = $positionId ? $mappedPositionId : 0;
 
             $this->insert('#__sportsmanagement_match_referee', $row, 'match-referee', $oldId);
-            $message .= $this->createdMessage('match-referee', $oldId, $matchId);
+            if ($successReport->allowsDetail('match-referee')) {
+                $message .= $this->createdMessage('match-referee', $oldId, $matchId);
+            }
         }
 
-        return $message;
+        return $message . $successReport->summary('created');
     }
 
     /**
@@ -317,6 +326,7 @@ final class XmlProjectMatchDetailImportService
     ): string {
         $message = '';
         $columns = null;
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['matchevent'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -360,10 +370,12 @@ final class XmlProjectMatchDetailImportService
             $row->event_type_id = $eventId;
 
             $this->insert('#__sportsmanagement_match_event', $row, 'match-event', $oldId);
-            $message .= $this->createdMessage('match-event', $oldId, $matchId);
+            if ($successReport->allowsDetail('match-event')) {
+                $message .= $this->createdMessage('match-event', $oldId, $matchId);
+            }
         }
 
-        return $message;
+        return $message . $successReport->summary('created');
     }
 
 
