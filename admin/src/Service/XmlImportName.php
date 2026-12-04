@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Filter\OutputFilter;
+
 /** Apply historical byte limits without splitting UTF-8 characters. */
 final class XmlImportName
 {
@@ -26,5 +28,20 @@ final class XmlImportName
     public static function truncate(string $name, int $limit): string
     {
         return mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, $limit, 'UTF-8') : '';
+    }
+
+    /**
+     * Generate a Joomla URL-safe alias using the existing output filter.
+     * Apply the historical byte limit only where the calling importer requires
+     * one; preserve Joomla's alias generation and do not trim the input again.
+     * @param string $name Prepared import name.
+     * @param int|null $limit Optional maximum alias length in bytes.
+     * @return string Joomla-generated alias.
+     */
+    public static function alias(string $name, ?int $limit = null): string
+    {
+        $alias = OutputFilter::stringURLSafe($name);
+
+        return $limit === null ? $alias : mb_strcut($alias, 0, $limit, 'UTF-8');
     }
 }
