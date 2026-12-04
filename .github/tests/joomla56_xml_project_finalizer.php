@@ -438,6 +438,44 @@ namespace {
         }
     }
 
+    // Project team pages are lazy and remain safe when nested queries use the connection.
+    $loadTeams = new ReflectionMethod(XmlProjectFinalizerService::class, 'loadProjectTeams');
+    foreach ([0, 500, 501, 1001] as $count) {
+        $database = new FinalizerDatabase();
+        $rows = [];
+        for ($id = 1; $id <= $count; ++$id) {
+            $rows[] = (object) ['id' => $id, 'team_id' => 17];
+        }
+        $database->scriptedLists = array_chunk($rows, 500);
+        if ($count % 500 === 0) {
+            $database->scriptedLists[] = [];
+        }
+        $service = new XmlProjectFinalizerService($database);
+        $teams = $loadTeams->invoke($service, 3);
+        verifyFinalizer($teams instanceof Generator && $database->listQueries === [], 'Project team generator is not lazy');
+        $ids = [];
+        $database->result = 42;
+        foreach ($teams as $team) {
+            $ids[] = $team->id;
+            $resolveTeam->invoke($service, $team->team_id, 5);
+        }
+        verifyFinalizer($ids === ($count > 0 ? range(1, $count) : []), 'Project team pagination lost or repeated IDs');
+        verifyFinalizer($database->listLimits === array_fill(0, intdiv($count, 500) + 1, 500), 'Project team page size changed');
+        foreach ($database->listQueries as $index => $query) {
+            verifyFinalizer($query->table === '[#__sportsmanagement_project_team]' && $query->conditions === ['[project_id] = :projectId', '[id] > :cursor'] && $query->ordering === ['[id] ASC'], 'Project team page escaped project scope');
+            verifyFinalizer($query->bindings === [':projectId' => [3, 'integer'], ':cursor' => [$index * 500, 'integer']], 'Project team page cursor changed');
+        }
+        verifyFinalizer($database->resultReads === ($count > 0 ? 1 : 0) && $database->inserts === [] && $database->updates === [], 'Project team iterator caused unexpected database operations');
+    }
+    $database = new FinalizerDatabase();
+    $database->scriptedLists = [[(object) ['id' => 2, 'team_id' => 17], (object) ['id' => 2, 'team_id' => 17]]];
+    try {
+        iterator_to_array($loadTeams->invoke(new XmlProjectFinalizerService($database), 3));
+        throw new LogicException('Expected invalid project team cursor failure');
+    } catch (RuntimeException $error) {
+        verifyFinalizer($error->getCode() === 500 && count($database->listQueries) === 1, 'Invalid project team cursor accepted');
+    }
+
     // A single project-scoped aggregate read replaces per-round lookups.
     $roundDates = new ReflectionMethod(XmlProjectFinalizerService::class, 'updateRoundDates');
     $roundRows = [
