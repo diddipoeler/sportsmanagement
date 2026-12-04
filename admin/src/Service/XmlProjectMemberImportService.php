@@ -194,19 +194,7 @@ final class XmlProjectMemberImportService
      */
     private function filterSourceFields(object $source, array $columns): object
     {
-        $row = new \stdClass();
-
-        foreach ($source as $field => $value) {
-            if (in_array($field, ['id', 'projectteam_id', 'person_id', 'project_position_id', 'published', 'checked_out', 'checked_out_time', 'modified', 'modified_by', 'picture_blob', 'extendeduser', 'image_copy'], true)
-                || !array_key_exists((string) $field, $columns)
-                || (!is_scalar($value) && $value !== null)) {
-                continue;
-            }
-
-            $row->{$field} = $value;
-        }
-
-        return $row;
+        return XmlImportFieldFilter::filterSourceFields($source, $columns, ['id', 'projectteam_id', 'person_id', 'project_position_id', 'published', 'checked_out', 'checked_out_time', 'modified', 'modified_by', 'picture_blob', 'extendeduser', 'image_copy'], false);
     }
 
     /**
