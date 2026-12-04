@@ -12,7 +12,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use Joomla\Database\DatabaseInterface;
-use Joomla\Database\ParameterType;
 use RuntimeException;
 
 /** Resolve and create sport types on the active import target without caching mutable rows. */
@@ -33,17 +32,7 @@ final class XmlSportTypeLookupService
      */
     public function findSportTypeById(int $id): ?object
     {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_sports_type'))
-            ->where($this->database->quoteName('id') . ' = :id')
-            ->bind(':id', $id, ParameterType::INTEGER);
-        $this->database->setQuery($query, 0, 1);
-
-        return $this->database->loadObject() ?: null;
+        return (new XmlReferenceLookupService($this->database))->findById('#__sportsmanagement_sports_type', $id);
     }
 
     /**
@@ -53,17 +42,7 @@ final class XmlSportTypeLookupService
      */
     public function findSportTypeByName(string $name): ?object
     {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_sports_type'))
-            ->where($this->database->quoteName('name') . ' = :name')
-            ->bind(':name', $name, ParameterType::STRING);
-        $this->database->setQuery($query, 0, 1);
-
-        return $this->database->loadObject() ?: null;
+        return (new XmlReferenceLookupService($this->database))->findByName('#__sportsmanagement_sports_type', $name);
     }
 
     /**
