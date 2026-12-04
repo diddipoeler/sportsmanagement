@@ -348,9 +348,9 @@ final class XmlProjectReferenceImportService
             throw new RuntimeException('Missing ' . $label . ' for project XML import.', 400);
         }
 
-        $name = trim((string) $value);
+        $name = XmlImportName::prepare($value) ?? '';
 
-        if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
+        if ($name === '') {
             throw new RuntimeException('Missing or invalid ' . $label . ' for project XML import.', 400);
         }
 
@@ -388,9 +388,9 @@ final class XmlProjectReferenceImportService
             }
 
             $rawName = $post['eventName_' . $key] ?? ($source->name ?? '');
-            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
+            $name = XmlImportName::prepare($rawName) ?? '';
 
-            if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
+            if ($name === '') {
                 throw new RuntimeException('Missing event name for project XML import.', 400);
             }
 
@@ -442,10 +442,10 @@ final class XmlProjectReferenceImportService
             }
 
             $rawName = $post['statisticName_' . $key] ?? ($source->name ?? '');
-            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
+            $name = XmlImportName::prepare($rawName) ?? '';
             $class = trim((string) ($source->class ?? ''));
 
-            if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
+            if ($name === '') {
                 throw new RuntimeException('Missing statistic name for project XML import.', 400);
             }
 
