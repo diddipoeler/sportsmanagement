@@ -116,7 +116,7 @@ final class XmlClubImportService
             }
 
             $columns ??= $this->database->getTableColumns('#__sportsmanagement_club');
-            $row = $this->filterSourceFields($source, $columns);
+            $row = XmlImportFieldFilter::filterSourceFields($source, $columns);
             $row->name = $name;
             $row->country = $country;
             $row->alias = OutputFilter::stringURLSafe($name);
@@ -142,7 +142,7 @@ final class XmlClubImportService
                 }
             }
 
-            $row = $this->filterTableFields($row, $columns);
+            $row = XmlImportFieldFilter::filterTableFields($row, $columns);
 
             XmlImportPicturePath::normaliseFields($row, ['logo_big', 'logo_middle', 'logo_small']);
 
@@ -167,53 +167,9 @@ final class XmlClubImportService
 
 
 
-    /**
-     * Retain source XML values that map to writable club table columns.
-     * Reuses the current import's installed column metadata to strip unknown or nested
-     * XML fields and source primary keys, converting scalars to strings and preserving null.
-     *
-     * @param object $source Parsed external club row.
-     * @param array<string,mixed> $columns Installed table columns for the current import.
-     * @return object Column-compatible values excluding source IDs.
-     */
-    private function filterSourceFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
 
-        foreach ($source as $field => $value) {
-            $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
-                continue;
-            }
 
-            $row->{$field} = is_scalar($value) ? (string) $value : $value;
-        }
-
-        return $row;
-    }
-
-    /**
-     * Restrict the final club object to actual destination table columns.
-     * Reuses the initial column metadata to remove transient or geocoder-produced
-     * properties that are not part of the installed club table schema.
-     *
-     * @param object $source Prepared local club record.
-     * @param array<string,mixed> $columns Installed table columns for the current import.
-     * @return object Club object containing supported table columns only.
-     */
-    private function filterTableFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
-
-        foreach ($source as $field => $value) {
-            if (array_key_exists((string) $field, $columns)) {
-                $row->{$field} = $value;
-            }
-        }
-
-        return $row;
-    }
 
 
 
