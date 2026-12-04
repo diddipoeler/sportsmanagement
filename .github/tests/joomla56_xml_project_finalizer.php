@@ -106,6 +106,7 @@ namespace {
         public array $updates = [];
         public ?string $failUpdateTable = null;
         public bool $success = true;
+        public bool $insertSuccess = true;
         public ?Throwable $failure = null;
         private FinalizerQuery $query;
 
@@ -145,7 +146,7 @@ namespace {
         public function insertObject(string $table, object $row): bool
         {
             $this->inserts[] = [$table, clone $row];
-            return true;
+            return $this->insertSuccess;
         }
 
         /** Return a scripted generated identifier. */
@@ -288,6 +289,59 @@ namespace {
     $seasonPerson->invoke($service, 7, 5, 1, '', 0);
     $seasonPerson->invoke($service, 8, 5, 1, '', 0);
     verifyFinalizer(count($database->inserts) === 2 && $database->resultReads === 2 && $database->schemaReads === 1, 'Inserted person or schema lookup was not cached');
+
+    // Seasonal team lookups cache hits and misses separately by season and assignment.
+    $resolveTeam = new ReflectionMethod(XmlProjectFinalizerService::class, 'resolveTeamId');
+    $database = new FinalizerDatabase();
+    $service = new XmlProjectFinalizerService($database);
+    $database->result = '0017';
+    verifyFinalizer($resolveTeam->invoke($service, 9, 5) === 17, 'Season team lookup failed');
+    $database->result = 18;
+    verifyFinalizer($resolveTeam->invoke($service, 9, 5) === 17 && $database->resultReads === 1, 'Season team hit not cached');
+    verifyFinalizer($resolveTeam->invoke($service, 9, 6) === 18, 'Season team cache ignored season');
+    verifyFinalizer($resolveTeam->invoke($service, 10, 5) === 18, 'Season team cache ignored assignment');
+    $database->result = null;
+    verifyFinalizer($resolveTeam->invoke($service, 11, 5) === 0, 'Missing season team not detected');
+    $database->result = 19;
+    verifyFinalizer($resolveTeam->invoke($service, 11, 5) === 0 && $database->resultReads === 4, 'Season team miss not cached');
+    $reset->invoke($service);
+    verifyFinalizer($resolveTeam->invoke($service, 11, 5) === 19 && $database->resultReads === 5, 'Season team cache survived reset');
+
+    // Every component of the seasonal member identity must participate in its cache key.
+    $database = new FinalizerDatabase();
+    $service = new XmlProjectFinalizerService($database);
+    $member = (object) [];
+    $database->result = 42;
+    verifyFinalizer($seasonMember->invoke($service, $member, 7, 5, 9, 1, 0, 0) === 42, 'Season member lookup failed');
+    $database->result = 43;
+    for ($i = 0; $i < 100; ++$i) {
+        verifyFinalizer($seasonMember->invoke($service, $member, 7, 5, 9, 1, 0, 0) === 42, 'Repeated member lookup changed ID');
+    }
+    verifyFinalizer($database->resultReads === 1, 'Repeated member lookups reached SQL');
+    foreach ([[8, 5, 9, 1], [7, 6, 9, 1], [7, 5, 10, 1], [7, 5, 9, 2]] as [$person, $season, $team, $role]) {
+        verifyFinalizer($seasonMember->invoke($service, $member, $person, $season, $team, $role, 0, 0) === 43, 'Distinct member identity shared a cache entry');
+    }
+    verifyFinalizer($database->resultReads === 5 && $database->inserts === [], 'Member cache identity or write behavior changed');
+    $reset->invoke($service);
+    verifyFinalizer($seasonMember->invoke($service, $member, 7, 5, 9, 1, 0, 0) === 43 && $database->resultReads === 6, 'Member cache survived reset');
+
+    // Failed inserts and invalid generated IDs must never become cached successes.
+    foreach ([false, true] as $invalidId) {
+        $database = new FinalizerDatabase();
+        $service = new XmlProjectFinalizerService($database);
+        $database->insertSuccess = $invalidId;
+        $database->insertId = 0;
+        try {
+            $seasonMember->invoke($service, $member, 7, 5, 9, 1, 0, 0);
+            throw new LogicException('Expected member insert failure');
+        } catch (RuntimeException $error) {
+            verifyFinalizer($error->getCode() === 500, 'Wrong member insert failure status');
+        }
+        $database->insertSuccess = true;
+        $database->insertId = 73;
+        verifyFinalizer($seasonMember->invoke($service, $member, 7, 5, 9, 1, 0, 0) === 73, 'Failed member insert poisoned cache');
+        verifyFinalizer($seasonMember->invoke($service, $member, 7, 5, 9, 1, 0, 0) === 73 && $database->resultReads === 2 && count($database->inserts) === 2, 'Successful member insert was not cached');
+    }
 
     $ensure = new ReflectionMethod(XmlProjectFinalizerService::class, 'ensureProjectPosition');
     $database = new FinalizerDatabase();
