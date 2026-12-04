@@ -1,0 +1,30 @@
+<?php
+/**
+ * Shared UTF-8 name preparation for Joomla 5/6 XML imports.
+ *
+ * @version    5.6.0
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) 2026 SportsManagement contributors
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
+
+\defined('_JEXEC') or die;
+
+/** Apply historical byte limits without splitting UTF-8 characters. */
+final class XmlImportName
+{
+    /**
+     * Return a valid UTF-8 name limited to the requested number of bytes.
+     * Return an empty string for invalid encoding so existing caller-specific
+     * validation and error handling remain in control. Do not trim or otherwise
+     * change the supplied name.
+     * @param string $name Already prepared source name.
+     * @param int $limit Maximum number of bytes.
+     * @return string Valid truncated name or an empty string.
+     */
+    public static function truncate(string $name, int $limit): string
+    {
+        return mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, $limit, 'UTF-8') : '';
+    }
+}
