@@ -1002,5 +1002,56 @@ namespace {
         verifyRelation(substr_count($message, 'Created new ') === 1 && !str_contains($message, 'Additional created'), 'Match detail report leaked across imports');
     }
 
+    // Large statistic collections retain all writes and warnings with bounded success details.
+    $db = new RelationDatabase();
+    $db->results = [301, 501, 401];
+    $service = new XmlProjectMatchStatisticImportService($db);
+    $graph = [
+        'match' => [(object) ['id' => 7, 'projectteam1_id' => 9, 'projectteam2_id' => 10]],
+        'teamplayer' => [(object) ['id' => 2, 'projectteam_id' => 9, 'person_id' => 3]],
+        'teamstaff' => [(object) ['id' => 5, 'projectteam_id' => 9, 'person_id' => 3]],
+    ];
+    $cases = [
+        ['matchstaffstatistic', 'match-staff-statistic', 'team_staff_id', 5, 501, 'Importing match staff statistic data:'],
+        ['matchstatistic', 'match-statistic', 'teamplayer_id', 2, 401, 'Importing match statistic data:'],
+    ];
+    foreach ($cases as [$collection, $label, $field, $sourceId]) {
+        for ($id = 1; $id <= 1003; ++$id) {
+            $graph[$collection][] = (object) [
+                'id' => $id, 'match_id' => 7, 'projectteam_id' => 9, $field => $sourceId,
+                'statistic_id' => 8, 'value' => $id === 1003 ? 'invalid' : '2.5', 'published' => 0,
+            ];
+        }
+    }
+    $report = $service->import($graph, 5, [7 => 101], [9 => 209], [3 => 303], [8 => 208], '32');
+    verifyRelation(count($db->writes) === 2004 && count($db->queries) === 3, 'Statistic report limit affected inserts or cached lookups');
+    foreach ($cases as $index => [$collection, $label, $field, $sourceId, $targetId, $key]) {
+        $message = $report['messages'][$key];
+        verifyRelation(substr_count($message, 'Created new ' . $label . ' data:') === 1000, 'Statistic detail limit changed');
+        verifyRelation(str_contains($message, 'Additional created ' . $label . ': </span><strong>2</strong>'), 'Statistic summary count changed');
+        verifyRelation(str_contains($message, 'Skipping ' . $label . ' ID <strong>1003</strong>'), 'Statistic warning lost');
+        foreach (array_slice($db->writes, $index * 1002, 1002) as [$table, $row]) {
+            verifyRelation($row->{$field} === $targetId && $row->match_id === 101 && $row->statistic_id === 208 && $row->value === '2.5' && $row->published === 0, 'Statistic data changed');
+        }
+    }
+
+    $db = new RelationDatabase();
+    $service = new XmlProjectPositionStatisticImportService($db);
+    $links = ['positionstatistic' => []];
+    $positions = [];
+    for ($id = 1; $id <= 1002; ++$id) {
+        $positions[$id] = $id + 2000;
+        $links['positionstatistic'][] = (object) ['id' => $id, 'position_id' => $id, 'statistic_id' => 3];
+    }
+    $links['positionstatistic'][] = clone $links['positionstatistic'][0];
+    $links['positionstatistic'][] = (object) ['id' => 1004, 'position_id' => 0, 'statistic_id' => 3];
+    $report = $service->import($links, $positions, [3 => 303]);
+    $message = $report['messages']['Importing position statistic data:'];
+    verifyRelation(count($db->writes) === 1002 && count($db->queries) === 1002, 'Position statistic report limit affected inserts or duplicate detection');
+    verifyRelation(substr_count($message, 'Created new position-statistic data.') === 1000 && str_contains($message, 'Additional created position-statistic: </span><strong>2</strong>'), 'Position statistic summary incorrect');
+    verifyRelation(substr_count($message, 'Using existing') === 1 && str_contains($message, 'Skipping position-statistic ID <strong>1004</strong>'), 'Existing link notice or warning lost');
+    $report = $service->import(['positionstatistic' => [$links['positionstatistic'][0]]], $positions, [3 => 303]);
+    verifyRelation(substr_count(implode('', $report['messages']), 'Created new position-statistic data.') === 1 && !str_contains(implode('', $report['messages']), 'Additional created'), 'Position statistic report state leaked');
+
     echo "XML project relation regression: OK\n";
 }
