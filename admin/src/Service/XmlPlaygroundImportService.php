@@ -79,7 +79,7 @@ final class XmlPlaygroundImportService
 
             $rawName = $post['playgroundName_' . $key] ?? ($source->name ?? '');
             $name = is_scalar($rawName) ? trim((string) $rawName) : '';
-            $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 74, 'UTF-8') : '';
+            $name = XmlImportName::truncate($name, 74);
 
             if ($name === '') {
                 continue;
