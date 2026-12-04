@@ -11,7 +11,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
 use RuntimeException;
 
@@ -138,7 +137,7 @@ final class XmlProjectPersonImportService
                     : (string) ($source->knvbnr ?? '');
                 $row->agegroup_id = $ageGroupId;
                 $row->published = 1;
-                $row->alias = OutputFilter::stringURLSafe(trim($firstname . ' ' . $lastname));
+                $row->alias = XmlImportName::alias(trim($firstname . ' ' . $lastname));
 
                 $oldPositionId = XmlImportIdentifier::positiveId($source->position_id ?? null);
                 $row->position_id = $oldPositionId > 0
