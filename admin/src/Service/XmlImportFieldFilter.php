@@ -15,39 +15,48 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 final class XmlImportFieldFilter
 {
     /**
-     * Retain XML person properties that exist in the local Joomla database schema.
-     * Reuses the current import's schema metadata. Strips unknown fields, nested values
-     * and source IDs, converts scalars to strings and preserves null.
+     * Filter external XML properties against installed columns, excluding source
+     * identifiers and nested values. By default retain the historical string
+     * conversion; specialised project writers may preserve scalar types and
+     * supply additional field exclusions. Null values remain unchanged.
      *
-     * @param object $source Parsed external person record.
-     * @param array<string,mixed> $columns Installed person table columns.
-     * @return object Imported values that can be written to local columns.
+     * @param object $source Parsed external record.
+     * @param array<string,mixed> $columns Installed target table columns.
+     * @param list<string> $excluded Additional source fields to discard.
+     * @param bool $stringify Whether to convert non-null scalars to strings.
+     * @return object Filtered values compatible with the target schema.
      */
-    public static function filterSourceFields(object $source, array $columns): object
-    {
+    public static function filterSourceFields(
+        object $source,
+        array $columns,
+        array $excluded = [],
+        bool $stringify = true
+    ): object {
         $row = new \stdClass();
 
         foreach ($source as $field => $value) {
             $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
+            if ($field === 'id' || in_array($field, $excluded, true)
+                || !array_key_exists($field, $columns)
+                || (!is_scalar($value) && $value !== null)) {
                 continue;
             }
 
-            $row->{$field} = is_scalar($value) ? (string) $value : $value;
+            $row->{$field} = $stringify && $value !== null ? (string) $value : $value;
         }
 
         return $row;
     }
 
     /**
-     * Restrict a prepared person to columns supported by the installed schema.
+     * Restrict a prepared record to columns supported by the installed schema.
      * Reuses the initial column metadata to drop temporary importer and geocoder
-     * properties that are not defined on the destination person table.
+     * properties that are not defined on the destination target table.
      *
-     * @param object $source Prepared person row.
-     * @param array<string,mixed> $columns Installed person table columns.
-     * @return object Person data with supported database fields only.
+     * @param object $source Prepared database row.
+     * @param array<string,mixed> $columns Installed target table columns.
+     * @return object Prepared data with supported database fields only.
      */
     public static function filterTableFields(object $source, array $columns): object
     {
