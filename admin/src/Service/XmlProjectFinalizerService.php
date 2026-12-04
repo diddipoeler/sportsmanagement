@@ -258,7 +258,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Convert staged players or staff for one project team to seasonal person and team assignments, ensure project-position membership and collect dependent match reference mappings for simultaneous project-scoped updates.
+     * Convert staged players or staff for one project team to seasonal person and team assignments, ensure project-position membership and collect dependent match reference mappings for simultaneous project-scoped updates. Read at most 500 staging rows per query in ascending immutable staging ID order to bound the loaded member list.
      * @param string $stagingTable Player or staff staging table.
      * @param int $projectTeamId Project-team identifier.
      * @param int $projectId Project identifier.
@@ -277,58 +277,68 @@ final class XmlProjectFinalizerService
         int $personType,
         array &$referenceMap
     ): string {
-        $query = $this->database->createQuery()
-            ->select('s.*')
-            ->select($this->database->quoteName('p.position_id'))
-            ->from($this->database->quoteName($stagingTable, 's'))
-            ->join(
-                'INNER',
-                $this->database->quoteName('#__sportsmanagement_person', 'p')
-                . ' ON ' . $this->database->quoteName('p.id') . ' = ' . $this->database->quoteName('s.person_id')
-            )
-            ->where($this->database->quoteName('s.projectteam_id') . ' = :projectTeamId')
-            ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER);
-        $this->database->setQuery($query);
         $message = '';
+        $cursor = 0;
 
-        foreach ($this->database->loadObjectList() ?: [] as $member) {
-            $stagingId = XmlImportIdentifier::positiveId($member->id ?? null);
-            $personId = XmlImportIdentifier::positiveId($member->person_id ?? null);
-            $positionId = XmlImportIdentifier::positiveId($member->position_id ?? null);
-            $projectPositionId = XmlImportIdentifier::positiveId($member->project_position_id ?? null);
+        do {
+            $query = $this->database->createQuery()
+                ->select('s.*')
+                ->select($this->database->quoteName('p.position_id'))
+                ->from($this->database->quoteName($stagingTable, 's'))
+                ->join(
+                    'INNER',
+                    $this->database->quoteName('#__sportsmanagement_person', 'p')
+                    . ' ON ' . $this->database->quoteName('p.id') . ' = ' . $this->database->quoteName('s.person_id')
+                )
+                ->where($this->database->quoteName('s.projectteam_id') . ' = :projectTeamId')
+                ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER)
+                ->where($this->database->quoteName('s.id') . ' > :cursor')
+                ->order($this->database->quoteName('s.id') . ' ASC')
+                ->bind(':cursor', $cursor, ParameterType::INTEGER);
+            $this->database->setQuery($query, 0, 500);
+            $members = $this->database->loadObjectList() ?: [];
 
-            if ($stagingId <= 0 || $personId <= 0) {
-                throw new RuntimeException('Invalid staged member reference during finalization.', 500);
+            foreach ($members as $member) {
+                $stagingId = XmlImportIdentifier::positiveId($member->id ?? null);
+                $personId = XmlImportIdentifier::positiveId($member->person_id ?? null);
+                $positionId = XmlImportIdentifier::positiveId($member->position_id ?? null);
+                $projectPositionId = XmlImportIdentifier::positiveId($member->project_position_id ?? null);
+
+                if ($stagingId <= $cursor || $personId <= 0) {
+                    throw new RuntimeException('Invalid staged member reference during finalization.', 500);
+                }
+
+                $cursor = $stagingId;
+
+                $this->resolveSeasonPerson(
+                    $personId,
+                    $seasonId,
+                    $personType,
+                    (string) ($member->picture ?? ''),
+                    $positionId
+                );
+                $seasonTeamPersonId = $this->resolveSeasonTeamPerson(
+                    $member,
+                    $personId,
+                    $seasonId,
+                    $teamId,
+                    $personType,
+                    $positionId,
+                    $projectPositionId
+                );
+                $this->ensureProjectPosition($personId, $projectId, $projectPositionId, $personType);
+
+                if (isset($referenceMap[$stagingId]) && $referenceMap[$stagingId] !== $seasonTeamPersonId) {
+                    throw new RuntimeException('Ambiguous staged member mapping during finalization.', 500);
+                }
+                $referenceMap[$stagingId] = $seasonTeamPersonId;
+
+                $message .= $this->createdMessage(
+                    $personType === 1 ? 'player seasonal assignment' : 'staff seasonal assignment',
+                    $seasonTeamPersonId
+                );
             }
-
-            $this->resolveSeasonPerson(
-                $personId,
-                $seasonId,
-                $personType,
-                (string) ($member->picture ?? ''),
-                $positionId
-            );
-            $seasonTeamPersonId = $this->resolveSeasonTeamPerson(
-                $member,
-                $personId,
-                $seasonId,
-                $teamId,
-                $personType,
-                $positionId,
-                $projectPositionId
-            );
-            $this->ensureProjectPosition($personId, $projectId, $projectPositionId, $personType);
-
-            if (isset($referenceMap[$stagingId]) && $referenceMap[$stagingId] !== $seasonTeamPersonId) {
-                throw new RuntimeException('Ambiguous staged member mapping during finalization.', 500);
-            }
-            $referenceMap[$stagingId] = $seasonTeamPersonId;
-
-            $message .= $this->createdMessage(
-                $personType === 1 ? 'player seasonal assignment' : 'staff seasonal assignment',
-                $seasonTeamPersonId
-            );
-        }
+        } while (count($members) === 500);
 
         return $message;
     }
