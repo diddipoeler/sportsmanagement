@@ -40,6 +40,7 @@ namespace {
     define('JPATH_COMPONENT_SITE', __DIR__ . '/nonexistent-template-fixture');
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportPicturePath.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportFieldFilter.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportPositionRoleValidator.php';
     foreach (['XmlProjectMemberImportService', 'XmlImportMatchTeamValidator', 'XmlProjectMatchImportService', 'XmlProjectMatchDetailImportService', 'XmlProjectMatchStatisticImportService', 'XmlProjectStructureImportService', 'XmlProjectScheduleImportService', 'XmlProjectPositionStatisticImportService', 'XmlProjectTournamentImportService', 'XmlProjectTemplateImportService', 'XmlPositionEventTypeImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
