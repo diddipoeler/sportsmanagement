@@ -192,6 +192,26 @@ namespace {
         verifyVenueName($actual === $expected && strlen($actual) <= $limit && mb_check_encoding($actual, 'UTF-8'), 'UTF-8 name boundary changed');
     }
 
+    // Distinguish invalid values from valid optional empty names.
+    $prepareCases = [
+        [' München ', null, 'München'],
+        ['', null, ''],
+        ['   ', 45, ''],
+        [null, null, null],
+        [[], null, null],
+        [(object) ['name' => 'A'], null, null],
+        ["Invalid\xC3", 45, null],
+        [false, null, ''],
+        [0, null, '0'],
+        [123, null, '123'],
+        [' ä界 ', 4, 'ä'],
+        [str_repeat('界', 16), 45, str_repeat('界', 15)],
+        [str_repeat('ä', 13), 25, str_repeat('ä', 12)],
+    ];
+    foreach ($prepareCases as [$input, $limit, $expected]) {
+        verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::prepare($input, $limit) === $expected, 'Prepared name validation changed');
+    }
+
     // The Joomla filter fixture returns its input, exposing the optional byte limit.
     verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::alias('München') === 'München', 'Unlimited alias changed');
     verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::alias(str_repeat('界', 40), 74) === str_repeat('界', 24), 'Venue alias byte boundary changed');
