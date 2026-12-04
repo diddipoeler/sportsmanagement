@@ -1146,5 +1146,41 @@ namespace {
     $report = $service->import(['match' => [$graph['match'][0]]], [1 => 201], [9 => 209, 10 => 210], [], [], 'NEW');
     verifyRelation(substr_count($report['messages']['Importing match data:'], 'Created new match data:') === 1 && !str_contains($report['messages']['Importing match data:'], 'Additional created'), 'Match report state leaked');
 
+    // Tournament success limits must preserve every tree, node and match relation.
+    $db = new RelationDatabase();
+    $db->insertIds = range(2001, 5006);
+    $service = new XmlProjectTournamentImportService($db);
+    $graph = ['treeto' => [], 'treetonode' => [], 'treetomatch' => []];
+    $matchMap = [];
+    for ($id = 1; $id <= 1002; ++$id) {
+        $graph['treeto'][] = (object) ['id' => $id, 'division_id' => 4, 'name' => 'Cup ' . $id, 'global_bestof' => 3, 'published' => 0];
+        $graph['treetonode'][] = (object) ['id' => $id, 'treeto_id' => $id, 'team_id' => 9, 'roundcode' => 7];
+        $graph['treetomatch'][] = (object) ['id' => $id, 'node_id' => $id, 'match_id' => $id, 'published' => 0];
+        $matchMap[$id] = 6000 + $id;
+    }
+    $graph['treetonode'][] = (object) ['id' => 1003, 'treeto_id' => 9999];
+    $graph['treetomatch'][] = (object) ['id' => 1003, 'node_id' => 9999, 'match_id' => 1];
+    $graph['treetomatch'][] = (object) ['id' => 1004, 'node_id' => 1, 'match_id' => 9999];
+    $report = $service->import($graph, 10, [4 => 204], [9 => 209], $matchMap, '35');
+    verifyRelation(count($db->writes) === 3006 && $db->queries === [], 'Tournament report limit affected inserts');
+    foreach ([
+        ['treeto', '_convertTreetoID', 2001],
+        ['treetonode', '_convertTreetonodeID', 3003],
+        ['treetomatch', '_convertTreetomatchID', 4005],
+    ] as [$label, $mapKey, $firstId]) {
+        $message = $report['messages']['Importing ' . $label . ' data:'];
+        verifyRelation(substr_count($message, 'Created new ' . $label . ' data:') === 1000 && str_contains($message, 'Additional created ' . $label . ': </span><strong>2</strong>'), 'Tournament success summary incorrect');
+        verifyRelation($report['maps'][$mapKey] === array_combine(range(1, 1002), range($firstId, $firstId + 1001)), 'Tournament report limit affected conversion map');
+        if ($label !== 'treeto') {
+            verifyRelation(str_contains($message, 'Skipping ' . $label . ' ID <strong>1003</strong>'), 'Tournament warning lost');
+        }
+    }
+    verifyRelation(str_contains($report['messages']['Importing treetomatch data:'], 'Skipping treetomatch ID <strong>1004</strong>'), 'Missing match warning lost');
+    verifyRelation($db->writes[1001][1]->division_id === 204 && $db->writes[1001][1]->global_bestof === 3 && $db->writes[1001][1]->published === 0, 'Late tree settings changed');
+    verifyRelation($db->writes[2003][1]->treeto_id === 3002 && $db->writes[2003][1]->team_id === 209 && $db->writes[2003][1]->roundcode === 7, 'Late tournament node references changed');
+    verifyRelation($db->writes[3005][1]->node_id === 4004 && $db->writes[3005][1]->match_id === 7002 && $db->writes[3005][1]->published === 0, 'Late tournament match references changed');
+    $report = $service->import(['treeto' => [$graph['treeto'][0]]], 10, [4 => 204], [], [], '33');
+    verifyRelation(substr_count($report['messages']['Importing treeto data:'], 'Created new treeto data:') === 1 && !str_contains($report['messages']['Importing treeto data:'], 'Additional created'), 'Tournament report state leaked');
+
     echo "XML project relation regression: OK\n";
 }
