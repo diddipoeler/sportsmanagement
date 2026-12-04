@@ -53,7 +53,7 @@ final class XmlProjectPersonImportService
         $positionIdMap = $this->buildPositionIdMap($post, $parsedData);
 
         $columns = null;
-        $verifiedSeasonPersons = [];
+        $seasonRelations = new XmlSeasonPersonRelationService($this->database);
 
         foreach (array_values((array) ($parsedData['person'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -77,7 +77,7 @@ final class XmlProjectPersonImportService
 
                 $columns ??= $this->database->getTableColumns('#__sportsmanagement_person');
                 $this->updateExistingPerson($databaseId, $source, $ageGroupId, $columns);
-                $this->ensureSeasonPerson($databaseId, $seasonId, $verifiedSeasonPersons);
+                $seasonRelations->ensure($databaseId, $seasonId);
                 unset($post['personID_' . $key]);
                 continue;
             }
@@ -122,7 +122,7 @@ final class XmlProjectPersonImportService
                 }
                 $columns ??= $this->database->getTableColumns('#__sportsmanagement_person');
                 $this->updateExistingPerson($databaseId, $source, $ageGroupId, $columns);
-                $this->ensureSeasonPerson($databaseId, $seasonId, $verifiedSeasonPersons);
+                $seasonRelations->ensure($databaseId, $seasonId);
             } else {
                 $columns ??= $this->database->getTableColumns('#__sportsmanagement_person');
                 $row = $this->filterSourceFields($source, $columns);
@@ -197,7 +197,7 @@ final class XmlProjectPersonImportService
                 if ($databaseId <= 0) {
                     throw new RuntimeException('Imported person has no database ID.', 500);
                 }
-                $this->ensureSeasonPerson($databaseId, $seasonId, $verifiedSeasonPersons);
+                $seasonRelations->ensure($databaseId, $seasonId);
             }
 
             if ($databaseId <= 0) {
@@ -278,59 +278,6 @@ final class XmlProjectPersonImportService
         if (!$this->database->updateObject('#__sportsmanagement_person', $row, 'id')) {
             throw new RuntimeException('Unable to update existing project person.', 500);
         }
-    }
-
-    /**
-     * Ensure that a positive person and season have a seasonal assignment of player type with team identifier zero. Reuse an existing relation and insert one only when none exists.
-     * @param int $personId Person identifier.
-     * @param int $seasonId Season identifier.
-     * @param array<string,bool> $verified Successfully checked relations in this import only.
-     * @return void
-     * @throws RuntimeException If insertion fails.
-     */
-    private function ensureSeasonPerson(int $personId, int $seasonId, array &$verified): void
-    {
-        if ($personId <= 0 || $seasonId <= 0) {
-            return;
-        }
-
-        $key = $seasonId . ':' . $personId;
-        if (isset($verified[$key])) {
-            return;
-        }
-
-        $personType = 1;
-        $teamId = 0;
-        $query = $this->database->createQuery()
-            ->select('COUNT(*)')
-            ->from($this->database->quoteName('#__sportsmanagement_season_person_id'))
-            ->where($this->database->quoteName('person_id') . ' = :personId')
-            ->where($this->database->quoteName('season_id') . ' = :seasonId')
-            ->where($this->database->quoteName('team_id') . ' = :teamId')
-            ->where($this->database->quoteName('persontype') . ' = :personType')
-            ->bind(':personId', $personId, ParameterType::INTEGER)
-            ->bind(':seasonId', $seasonId, ParameterType::INTEGER)
-            ->bind(':teamId', $teamId, ParameterType::INTEGER)
-            ->bind(':personType', $personType, ParameterType::INTEGER);
-        $this->database->setQuery($query);
-
-        if (XmlImportIdentifier::positiveId($this->database->loadResult()) > 0) {
-            $verified[$key] = true;
-            return;
-        }
-
-        $relation = (object) [
-            'person_id' => $personId,
-            'season_id' => $seasonId,
-            'team_id' => $teamId,
-            'persontype' => $personType,
-        ];
-
-        if (!$this->database->insertObject('#__sportsmanagement_season_person_id', $relation)) {
-            throw new RuntimeException('Unable to store project person season relation.', 500);
-        }
-
-        $verified[$key] = true;
     }
 
     /**
