@@ -57,12 +57,11 @@ final class XmlProjectFinalizerService
             $message = '';
             $matchIds = $this->loadProjectMatchIds($projectId);
             $message .= $this->finalizeReferees($projectId, $seasonId);
-            $projectTeams = $this->loadProjectTeams($projectId);
             $projectTeamIds = [];
             $playerMap = [];
             $staffMap = [];
 
-            foreach ($projectTeams as $projectTeam) {
+            foreach ($this->loadProjectTeams($projectId) as $projectTeam) {
                 $projectTeamId = XmlImportIdentifier::positiveId($projectTeam->id ?? null);
                 $seasonTeamId = XmlImportIdentifier::positiveId($projectTeam->team_id ?? null);
 
@@ -160,23 +159,41 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Read the project-team identifiers and their seasonal team references for the supplied project.
+     * Yield project-team identifiers and seasonal references in ascending immutable ID order, loading at most 500 rows per query. Materialize each page before yielding so nested member queries can safely use the same connection.
      * @param int $projectId Project identifier.
-     * @return list<object> Project-team records.
+     * @return \Generator<int,object> Project-team records.
+     * @throws RuntimeException If the page cursor does not advance.
      */
-    private function loadProjectTeams(int $projectId): array
+    private function loadProjectTeams(int $projectId): \Generator
     {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('team_id'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_project_team'))
-            ->where($this->database->quoteName('project_id') . ' = :projectId')
-            ->bind(':projectId', $projectId, ParameterType::INTEGER);
-        $this->database->setQuery($query);
+        $cursor = 0;
 
-        return $this->database->loadObjectList() ?: [];
+        do {
+            $query = $this->database->createQuery()
+                ->select([
+                    $this->database->quoteName('id'),
+                    $this->database->quoteName('team_id'),
+                ])
+                ->from($this->database->quoteName('#__sportsmanagement_project_team'))
+                ->where($this->database->quoteName('project_id') . ' = :projectId')
+                ->where($this->database->quoteName('id') . ' > :cursor')
+                ->order($this->database->quoteName('id') . ' ASC')
+                ->bind(':projectId', $projectId, ParameterType::INTEGER)
+                ->bind(':cursor', $cursor, ParameterType::INTEGER);
+            $this->database->setQuery($query, 0, 500);
+            $teams = $this->database->loadObjectList() ?: [];
+
+            foreach ($teams as $team) {
+                $id = XmlImportIdentifier::positiveId($team->id ?? null);
+
+                if ($id <= $cursor) {
+                    throw new RuntimeException('Invalid project team cursor during finalization.', 500);
+                }
+
+                $cursor = $id;
+                yield $team;
+            }
+        } while (count($teams) === 500);
     }
 
     /**
