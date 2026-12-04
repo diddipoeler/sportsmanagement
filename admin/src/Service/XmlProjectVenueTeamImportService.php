@@ -512,16 +512,7 @@ final class XmlProjectVenueTeamImportService
      */
     private function requireById(string $table, int $id, string $label): object
     {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName($table))
-            ->where($this->database->quoteName('id') . ' = :id')
-            ->bind(':id', $id, ParameterType::INTEGER);
-        $this->database->setQuery($query, 0, 1);
-        $row = $this->database->loadObject();
+        $row = (new XmlReferenceLookupService($this->database))->findById($table, $id);
 
         if (!$row) {
             throw new RuntimeException('Selected ' . $label . ' was not found.', 404);
