@@ -519,20 +519,7 @@ final class XmlProjectStructureImportService
      */
     private function filterSourceFields(object $source, array $columns): object
     {
-        $row = new \stdClass();
-
-        foreach ($source as $field => $value) {
-            if (in_array((string) $field, ['id', 'checked_out', 'checked_out_time', 'modified', 'modified_by'], true)
-                || (!is_scalar($value) && $value !== null)) {
-                continue;
-            }
-
-            if (array_key_exists((string) $field, $columns)) {
-                $row->{$field} = $value;
-            }
-        }
-
-        return $row;
+        return XmlImportFieldFilter::filterSourceFields($source, $columns, ['id', 'checked_out', 'checked_out_time', 'modified', 'modified_by'], false);
     }
 
     /**
