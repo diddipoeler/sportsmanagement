@@ -155,7 +155,7 @@ final class XmlTeamImportService
             }
 
             $teamColumns ??= $this->database->getTableColumns('#__sportsmanagement_team');
-            $row = $this->filterSourceFields($source, $teamColumns);
+            $row = XmlImportFieldFilter::filterSourceFields($source, $teamColumns);
             $row->name = $name;
             $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
             $row->middle_name = $middleName;
@@ -170,7 +170,7 @@ final class XmlTeamImportService
                 ? XmlImportIdentifier::positiveId($playgroundIdMap[$oldPlaygroundId] ?? null)
                 : 0;
 
-            $row = $this->filterTableFields($row, $teamColumns);
+            $row = XmlImportFieldFilter::filterTableFields($row, $teamColumns);
 
             XmlImportPicturePath::normaliseFields($row, ['picture']);
 
@@ -252,7 +252,7 @@ final class XmlTeamImportService
 
         $clubColumns ??= $this->database->getTableColumns('#__sportsmanagement_club');
         $row = $sourceClub !== null
-            ? $this->filterSourceFields($sourceClub, $clubColumns)
+            ? XmlImportFieldFilter::filterSourceFields($sourceClub, $clubColumns)
             : new \stdClass();
         $row->name = $name;
         $row->country = $country;
@@ -280,7 +280,7 @@ final class XmlTeamImportService
             }
         }
 
-        $row = $this->filterTableFields($row, $clubColumns);
+        $row = XmlImportFieldFilter::filterTableFields($row, $clubColumns);
 
         XmlImportPicturePath::normaliseFields($row, ['logo_big', 'logo_middle', 'logo_small']);
 
@@ -411,53 +411,9 @@ final class XmlTeamImportService
 
 
 
-    /**
-     * Copy only supported imported team or club fields excluding external primary IDs.
-     * Reuses the current import's table-specific column metadata, discards nested
-     * values and converts scalar source values to strings while preserving null.
-     *
-     * @param object $source XML team or club data object.
-     * @param array<string,mixed> $columns Installed table columns for the current import.
-     * @return object Allowed imported values excluding external row identifiers.
-     */
-    private function filterSourceFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
 
-        foreach ($source as $field => $value) {
-            $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
-                continue;
-            }
 
-            $row->{$field} = is_scalar($value) ? (string) $value : $value;
-        }
-
-        return $row;
-    }
-
-    /**
-     * Strip unsupported database columns from a prepared team or club record.
-     * Reuses the initial table-specific metadata to avoid persisting transient XML
-     * or geocoding properties that are not installed.
-     *
-     * @param object $source Prepared team or club row.
-     * @param array<string,mixed> $columns Installed table columns for the current import.
-     * @return object Schema-compatible row for the importer.
-     */
-    private function filterTableFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
-
-        foreach ($source as $field => $value) {
-            if (array_key_exists((string) $field, $columns)) {
-                $row->{$field} = $value;
-            }
-        }
-
-        return $row;
-    }
 
 
 
