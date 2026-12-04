@@ -180,7 +180,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Resolve each imported project referee to a season-person assignment of referee type and update the referee's person reference.
+     * Resolve each imported project referee to a season-person assignment of referee type and update the referee's person reference. Read up to 500 project-scoped rows in ascending immutable referee ID order per query so updating person_id cannot affect pagination.
      * @param int $projectId Project identifier.
      * @param int $seasonId Season identifier.
      * @return string HTML report of prepared assignments.
@@ -188,45 +188,55 @@ final class XmlProjectFinalizerService
      */
     private function finalizeReferees(int $projectId, int $seasonId): string
     {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('person_id'),
-                $this->database->quoteName('picture'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_project_referee'))
-            ->where($this->database->quoteName('project_id') . ' = :projectId')
-            ->bind(':projectId', $projectId, ParameterType::INTEGER);
-        $this->database->setQuery($query);
         $message = '';
+        $cursor = 0;
 
-        foreach ($this->database->loadObjectList() ?: [] as $referee) {
-            $personId = XmlImportIdentifier::positiveId($referee->person_id ?? null);
-            $refereeId = XmlImportIdentifier::positiveId($referee->id ?? null);
+        do {
+            $query = $this->database->createQuery()
+                ->select([
+                    $this->database->quoteName('id'),
+                    $this->database->quoteName('person_id'),
+                    $this->database->quoteName('picture'),
+                ])
+                ->from($this->database->quoteName('#__sportsmanagement_project_referee'))
+                ->where($this->database->quoteName('project_id') . ' = :projectId')
+                ->bind(':projectId', $projectId, ParameterType::INTEGER)
+                ->where($this->database->quoteName('id') . ' > :cursor')
+                ->order($this->database->quoteName('id') . ' ASC')
+                ->bind(':cursor', $cursor, ParameterType::INTEGER);
+            $this->database->setQuery($query, 0, 500);
+            $referees = $this->database->loadObjectList() ?: [];
 
-            if ($personId <= 0 || $refereeId <= 0) {
-                throw new RuntimeException('Invalid imported referee reference during finalization.', 500);
+            foreach ($referees as $referee) {
+                $personId = XmlImportIdentifier::positiveId($referee->person_id ?? null);
+                $refereeId = XmlImportIdentifier::positiveId($referee->id ?? null);
+
+                if ($personId <= 0 || $refereeId <= $cursor) {
+                    throw new RuntimeException('Invalid imported referee reference during finalization.', 500);
+                }
+
+                $cursor = $refereeId;
+
+                $seasonPersonId = $this->resolveSeasonPerson(
+                    $personId,
+                    $seasonId,
+                    3,
+                    (string) ($referee->picture ?? ''),
+                    0
+                );
+
+                $row = (object) [
+                    'id' => $refereeId,
+                    'person_id' => $seasonPersonId,
+                ];
+
+                if (!$this->database->updateObject('#__sportsmanagement_project_referee', $row, 'id')) {
+                    throw new RuntimeException('Unable to finalize imported project referee.', 500);
+                }
+
+                $message .= $this->createdMessage('referee seasonal assignment', $seasonPersonId);
             }
-
-            $seasonPersonId = $this->resolveSeasonPerson(
-                $personId,
-                $seasonId,
-                3,
-                (string) ($referee->picture ?? ''),
-                0
-            );
-
-            $row = (object) [
-                'id' => $refereeId,
-                'person_id' => $seasonPersonId,
-            ];
-
-            if (!$this->database->updateObject('#__sportsmanagement_project_referee', $row, 'id')) {
-                throw new RuntimeException('Unable to finalize imported project referee.', 500);
-            }
-
-            $message .= $this->createdMessage('referee seasonal assignment', $seasonPersonId);
-        }
+        } while (count($referees) === 500);
 
         return $message;
     }
