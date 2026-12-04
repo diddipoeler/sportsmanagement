@@ -125,6 +125,25 @@ namespace {
         verifyResultUpdate($error->getCode() === 500, 'Failed write did not propagate');
     }
 
+    // Equal decimal values must not trigger writes; missing or changed scores must.
+    foreach ([
+        ['2.7500', '00', false],
+        ['+02.75', '-0.00', false],
+        ['2.7500000000000001', '0', true],
+        ['2.75', null, true],
+        ['2.75', '', true],
+        ['2.75', '1', true],
+        ['2.74', '0', true],
+    ] as [$home, $away, $expectWrite]) {
+        $db = new ResultDatabase();
+        $db->targetRows = [['import_match_id' => 7, 'id' => 101,
+            'team1_result' => $home, 'team2_result' => $away]];
+        $report = (new XmlProjectResultUpdateService($db))->update(10, $data);
+        verifyResultUpdate(count($db->queries) === 2, 'Score comparison added a lookup');
+        verifyResultUpdate(count($db->writes) === (int) $expectWrite, 'Incorrect unchanged-score detection');
+        verifyResultUpdate(str_contains(implode('', $report), $expectWrite ? 'Updated match' : 'Unchanged match'), 'Incorrect score status');
+    }
+
     // Exercise two full lookup batches and a final partial batch.
     $db = new ResultDatabase();
     $records = [];
