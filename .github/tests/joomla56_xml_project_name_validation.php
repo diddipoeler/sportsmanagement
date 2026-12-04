@@ -13,6 +13,20 @@ namespace Joomla\Database {
     interface DatabaseInterface {}
     final class ParameterType { public const STRING = 'string'; public const INTEGER = 'integer'; }
 }
+namespace Joomla\CMS\Component {
+    final class ComponentHelper {
+        /** Provide isolated component parameters. */
+        public static function getParams(string $component): self { return new self(); }
+        /** Return the supplied default without loading Joomla. */
+        public function get(string $key, mixed $default): mixed { return $default; }
+    }
+}
+namespace Joomla\CMS\Filter {
+    final class OutputFilter {
+        /** Preserve input for deterministic project alias tests. */
+        public static function stringURLSafe(string $value): string { return $value; }
+    }
+}
 namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectReferenceImportService;
     use Joomla\Database\DatabaseInterface;
@@ -60,6 +74,11 @@ namespace {
         public string $name = '';
         public array $referenceNames = [];
         public array $objects = [];
+        public array $scalarResults = [];
+        public array $schemaReads = [];
+        public array $inserted = [];
+        public array $columns = [];
+        public bool $allowWrites = false;
         /** Count queries to prove invalid input is rejected before database access. */
         public function createQuery(): NameQuery { ++$this->reads; return new NameQuery(); }
         /** Return the identifier unchanged for this isolated fixture. */
@@ -67,7 +86,7 @@ namespace {
         /** Capture the lookup value used by the production service. */
         public function setQuery(NameQuery $query, int $offset, int $limit): void { $this->name = $query->name; }
         /** Simulate a missing or existing project. */
-        public function loadResult(): ?int { return $this->existing; }
+        public function loadResult(): ?int { return $this->scalarResults === [] ? $this->existing : array_shift($this->scalarResults); }
         /** Simulate reuse of existing reference data and capture the lookup name. */
         public function loadObject(): object
         {
@@ -78,8 +97,20 @@ namespace {
         public function insertObject(string $table, object $row): bool
         {
             ++$this->writes;
-            throw new LogicException('Unexpected reference write');
+            if (!$this->allowWrites) {
+                throw new LogicException('Unexpected reference write');
+            }
+            $this->inserted[] = [$table, clone $row];
+            return true;
         }
+        /** Record the schema requested by the core writer. */
+        public function getTableColumns(string $table): array
+        {
+            $this->schemaReads[] = $table;
+            return $this->columns;
+        }
+        /** Return a deterministic new project identifier. */
+        public function insertid(): int { return 73; }
     }
 
     /** Assert a project-name validation invariant. */
@@ -196,6 +227,22 @@ namespace {
             verifyName($exception->getCode() === 500 && $db->writes === 0, 'Mismatched selected reference accepted');
         }
     }
+
+    // The core writer must reuse one schema snapshot per import, not across imports.
+    $db = new NameDatabase();
+    $db->allowWrites = true;
+    $core = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlProjectCoreImportService($db);
+    $corePost = ['name' => 'Project', 'league' => 1, 'season' => 2, 'sportstype' => 3];
+    $coreData = ['project' => (object) ['id' => 99, 'published' => 0, 'unknown' => 'discard']];
+    $db->scalarResults = [null, 1, 2, 3];
+    $db->columns = array_fill_keys(['id', 'name', 'league_id', 'season_id', 'sports_type_id', 'published'], 'fixture');
+    verifyName($core->import($corePost, $coreData) === 73, 'Core project insert ID changed');
+    verifyName($db->schemaReads === ['#__sportsmanagement_project'], 'Project schema read more than once');
+    verifyName($db->inserted[0][0] === '#__sportsmanagement_project' && get_object_vars($db->inserted[0][1]) == ['published' => '0', 'name' => 'Project', 'league_id' => 1, 'season_id' => 2, 'sports_type_id' => 3], 'Core project filter changed');
+    $db->scalarResults = [null, 1, 2, 3];
+    $db->columns = array_fill_keys(['name', 'alias'], 'fixture');
+    verifyName($core->import($corePost, $coreData) === 73, 'Repeated core import failed');
+    verifyName($db->schemaReads === ['#__sportsmanagement_project', '#__sportsmanagement_project'] && get_object_vars($db->inserted[1][1]) === ['name' => 'Project', 'alias' => 'Project'], 'Core import reused stale schema');
 
     echo "XML project name validation regression: OK\n";
 }
