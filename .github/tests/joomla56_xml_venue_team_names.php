@@ -61,6 +61,7 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlVenueTeamLookupService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportFieldFilter.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportName.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlSportTypeLookupService.php';
     foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService', 'XmlPersonImportService', 'XmlProjectPersonImportService', 'XmlPlaygroundImportService', 'XmlPositionImportService', 'XmlEventImportService', 'XmlStatisticImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
@@ -157,6 +158,18 @@ namespace {
         verifyVenueName($lookup->{$method}(...$arguments) === null, 'Lookup reused stale identity: ' . $method);
     }
     verifyVenueName(count($lookupDb->lookups) === 12 && $lookupDb->writes === [] && $lookupDb->updates === [], 'Lookup performed unexpected writes or cached results');
+
+    $sportDb = new VenueDatabase();
+    $sportLookup = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlSportTypeLookupService($sportDb);
+    $sportRow = (object) ['id' => 17, 'name' => "Fußball O'Connor"];
+    $sportDb->objects = [$sportRow, null, $sportRow, null];
+    verifyVenueName($sportLookup->findSportTypeById(17) === $sportRow, 'Sport ID lookup failed');
+    verifyVenueName(end($sportDb->lookups) === [':id' => 17], 'Sport ID binding changed');
+    verifyVenueName($sportLookup->findSportTypeById(17) === null, 'Sport ID lookup cached stale data');
+    verifyVenueName($sportLookup->findSportTypeByName($sportRow->name) === $sportRow, 'Sport name lookup failed');
+    verifyVenueName(end($sportDb->lookups) === [':name' => $sportRow->name], 'Sport name binding changed');
+    verifyVenueName($sportLookup->findSportTypeByName($sportRow->name) === null, 'Sport name lookup cached stale data');
+    verifyVenueName(count($sportDb->lookups) === 4 && $sportDb->writes === [] && $sportDb->updates === [], 'Sport lookup unexpectedly modified data');
 
     // Source rows must discard foreign IDs, nested values and unknown columns.
     $source = (object) ['id' => 17, 'name' => 'München', 'published' => true,
