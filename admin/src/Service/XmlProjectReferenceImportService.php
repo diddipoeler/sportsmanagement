@@ -185,40 +185,16 @@ final class XmlProjectReferenceImportService
      */
     private function resolveSportsType(array $post): object
     {
+        $lookup = new XmlSportTypeLookupService($this->database);
         $id = XmlImportIdentifier::positiveId($post['sportstype'] ?? null);
 
         if ($id > 0) {
-            return $this->requireById('#__sportsmanagement_sports_type', $id, 'sports type');
+            return $lookup->requireSportType($id, true);
         }
 
         $name = $this->normaliseReferenceName($post['sportstypeNew'] ?? null, 25, 'sports type');
 
-        $existing = $this->findByName('#__sportsmanagement_sports_type', $name);
-
-        if ($existing !== null) {
-            if (XmlImportIdentifier::positiveId($existing->id ?? null) <= 0) {
-                throw new RuntimeException('Existing project reference has no valid database ID.', 500);
-            }
-
-            $existing->created = false;
-
-            return $existing;
-        }
-
-        $row = (object) ['name' => $name];
-
-        if (!$this->database->insertObject('#__sportsmanagement_sports_type', $row)) {
-            throw new RuntimeException('Unable to store project sports type: ' . $name, 500);
-        }
-
-        $row->id = XmlImportIdentifier::positiveId($this->database->insertid());
-
-        if ($row->id <= 0) {
-            throw new RuntimeException('Imported project reference has no database ID.', 500);
-        }
-        $row->created = true;
-
-        return $row;
+        return $lookup->findOrCreate($name, true);
     }
 
     /**
