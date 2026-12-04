@@ -50,7 +50,7 @@ final class XmlTeamImportService
      * Import selected teams and their club/playground dependencies from XML.
      * Resets the external club mapping for every import. Skips malformed
      * explicit local team/club IDs and nonexistent selected clubs.
-     * Resolves imported venues and clubs first, maps external relation IDs to local values, reuses matching teams and inserts only selected new team rows with escaped messages.
+     * Resolves imported venues and clubs first, maps external relation IDs to local values, reuses matching teams and inserts only selected new team rows with escaped messages. Retain at most 1000 detailed successes each for teams and dependent clubs, without limiting existing-record notices.
      *
      * @param array<string,mixed> $post Administrator selections and team/club overrides.
      * @param array<string,mixed> $parsedData Parsed team, club and playground XML collections.
@@ -76,6 +76,8 @@ final class XmlTeamImportService
         $playgroundIdMap = $this->buildPlaygroundIdMap($post, $parsedData);
         $clubMessage = '';
         $teamMessage = '';
+        $successReport = new XmlImportSuccessReport();
+        $clubSuccessReport = new XmlImportSuccessReport();
         $teamColumns = null;
         $clubColumns = null;
 
@@ -111,7 +113,8 @@ final class XmlTeamImportService
                     $post,
                     $parsedData,
                     $playgroundIdMap,
-                    $clubColumns
+                    $clubColumns,
+                    $clubSuccessReport
                 );
                 $clubMessage .= $resolvedClubMessage;
             }
@@ -176,21 +179,24 @@ final class XmlTeamImportService
                 throw new RuntimeException('Unable to store imported team: ' . $name, 500);
             }
 
-            $teamMessage .= '<span style="color:green">Created new team data: </span><strong>'
-                . $this->escape($name) . '</strong>';
+            if ($successReport->allowsDetail('team')) {
+                $teamMessage .= '<span style="color:green">Created new team data: </span><strong>'
+                    . $this->escape($name) . '</strong>';
 
-            if ($row->club_id > 0) {
-                $teamMessage .= ' - club_id [<strong>' . (int) $row->club_id . '</strong>]';
+                if ($row->club_id > 0) {
+                    $teamMessage .= ' - club_id [<strong>' . (int) $row->club_id . '</strong>]';
+                }
+
+                $teamMessage .= '<br />';
             }
-
-            $teamMessage .= '<br />';
         }
 
+        $clubMessage .= $clubSuccessReport->summary('created');
         if ($clubMessage !== '') {
             $messages['Importing club data:'] = $clubMessage;
         }
 
-        $messages['Importing team data:'] = $teamMessage;
+        $messages['Importing team data:'] = $teamMessage . $successReport->summary('created');
 
         return $messages;
     }
@@ -205,6 +211,7 @@ final class XmlTeamImportService
      * @param array<string,mixed> $parsedData Source XML club records.
      * @param array<int,int> $playgroundIdMap Mapping of external venue IDs to local records.
      * @param array<string,mixed>|null $clubColumns Lazy club schema shared only within this import.
+     * @param XmlImportSuccessReport $clubSuccessReport Import-local counter for newly created clubs.
      * @return array{0:int,1:string} Resolved local club ID and an escaped status message.
      */
     private function resolveImportedClub(
@@ -213,7 +220,8 @@ final class XmlTeamImportService
         array $post,
         array $parsedData,
         array $playgroundIdMap,
-        ?array &$clubColumns
+        ?array &$clubColumns,
+        XmlImportSuccessReport $clubSuccessReport
     ): array {
         $oldClubId = XmlImportIdentifier::positiveId($post['clubID_' . $key] ?? ($team->club_id ?? null));
 
@@ -293,6 +301,10 @@ final class XmlTeamImportService
 
         if ($oldClubId > 0) {
             $this->clubIdMap[$oldClubId] = $clubId;
+        }
+
+        if (!$clubSuccessReport->allowsDetail('club')) {
+            return [$clubId, ''];
         }
 
         $message = '<span style="color:green">Created new club data: </span><strong>'
