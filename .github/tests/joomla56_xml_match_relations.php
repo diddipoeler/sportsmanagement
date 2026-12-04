@@ -1182,5 +1182,37 @@ namespace {
     $report = $service->import(['treeto' => [$graph['treeto'][0]]], 10, [4 => 204], [], [], '33');
     verifyRelation(substr_count($report['messages']['Importing treeto data:'], 'Created new treeto data:') === 1 && !str_contains($report['messages']['Importing treeto data:'], 'Additional created'), 'Tournament report state leaked');
 
+    // Large template imports retain every configuration and existing-template notice.
+    $db = new RelationDatabase();
+    $service = new XmlProjectTemplateImportService($db);
+    $graph = ['template' => []];
+    for ($id = 1; $id <= 1002; ++$id) {
+        $graph['template'][] = (object) [
+            'id' => $id, 'template' => 'fixture_' . $id, 'title' => 'Template ' . $id,
+            'params' => json_encode(['show' => $id]), 'note' => 'Imported',
+        ];
+    }
+    $graph['template'][] = (object) ['template' => 'existing_fixture'];
+    $graph['template'][] = (object) ['template' => 'prediction_fixture'];
+    $db->results = array_merge(array_fill(0, 1002, null), [77]);
+    $report = $service->import([], $graph, 10);
+    $message = $report['messages']['Importing template data:'];
+    verifyRelation(count($db->writes) === 1002 && count($db->queries) === 1003, 'Template report limit affected inserts or lookups');
+    verifyRelation(substr_count($message, 'Created new project template:') === 1000 && str_contains($message, 'Additional created project template: </span><strong>2</strong>'), 'Template report summary incorrect');
+    verifyRelation(str_contains($message, 'Using existing project template: </span><strong>existing_fixture'), 'Existing template notice lost');
+    verifyRelation(count($db->updates) === 1 && $db->updates[0][1]->master_template === 0, 'Local template master reset changed');
+    verifyRelation($db->schemaReads === ['#__sportsmanagement_template_config'], 'Template report limit affected schema cache');
+    foreach ($db->writes as $index => [$table, $row]) {
+        $id = $index + 1;
+        verifyRelation($table === '#__sportsmanagement_template_config' && $row->project_id === 10 && $row->template === 'fixture_' . $id && $row->title === 'Template ' . $id && json_decode($row->params, true) === ['show' => $id] && !property_exists($row, 'id'), 'Template configuration changed');
+    }
+    $report = $service->import([], ['template' => [$graph['template'][0]]], 10);
+    verifyRelation(substr_count($report['messages']['Importing template data:'], 'Created new project template:') === 1 && !str_contains($report['messages']['Importing template data:'], 'Additional created'), 'Template report state leaked');
+    $db->objects = [(object) ['id' => 7, 'master_template' => 42]];
+    $writeCount = count($db->writes);
+    $report = $service->import(['copyTemplate' => 7], $graph, 10);
+    verifyRelation(count($db->writes) === $writeCount && str_contains($report['messages']['Importing template data:'], 'Using master template project: </span><strong>42</strong>'), 'Master template path changed');
+    verifyRelation($db->updates[count($db->updates) - 1][1]->master_template === 42, 'Master template assignment changed');
+
     echo "XML project relation regression: OK\n";
 }
