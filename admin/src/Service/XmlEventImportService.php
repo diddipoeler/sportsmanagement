@@ -81,9 +81,9 @@ final class XmlEventImportService
             }
 
             $rawName = $post['eventName_' . $key] ?? ($source->name ?? '');
-            $eventName = is_scalar($rawName) ? trim((string) $rawName) : '';
+            $eventName = XmlImportName::prepare($rawName) ?? '';
 
-            if ($eventName === '' || !mb_check_encoding($eventName, 'UTF-8')) {
+            if ($eventName === '') {
                 continue;
             }
 
@@ -149,8 +149,7 @@ final class XmlEventImportService
         }
 
         $rawName = $post['sportstypeNew'] ?? '';
-        $sportTypeName = is_scalar($rawName) ? trim((string) $rawName) : '';
-        $sportTypeName = mb_check_encoding($sportTypeName, 'UTF-8') ? mb_strcut($sportTypeName, 0, 25, 'UTF-8') : '';
+        $sportTypeName = XmlImportName::prepare($rawName, 25) ?? '';
 
         if ($sportTypeName === '') {
             throw new RuntimeException('Missing sports type for event import.', 400);
