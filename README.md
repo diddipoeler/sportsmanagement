@@ -9,6 +9,16 @@ Auch im Extension zu finden: https://extensions.joomla.org/extension/sports-mana
 
 ![co2](https://github.com/diddipoeler/sportsmanagement/blob/master/media/com_sportsmanagement/jl_images/baumblatt.png) CO2-neutral seit 2016.
 
+## Installation unter Joomla 5 und 6 (Entwicklungsbranch)
+
+Das geprüfte Komponentenpaket wird unter [GitHub Actions – Joomla 5/6 installation package](https://github.com/diddipoeler/sportsmanagement/actions/workflows/joomla56-installation-package.yml) bereitgestellt. Einen erfolgreichen Lauf auswählen, das Artefakt herunterladen und **das äußere Artefakt-ZIP entpacken**. Nur die enthaltene Datei `com_sportsmanagement-joomla5-6.zip` über Joomla installieren. Die Datei `sportsmanagement.xml` liegt direkt in deren Stammverzeichnis.
+
+Das Paket ist derzeit rund 47 MiB groß. Für den Paketdatei-Upload müssen PHPs `upload_max_filesize` und `post_max_size` sowie das HTTP-Request-Limit des Webservers ausreichend groß sein. Beispielwerte: `upload_max_filesize=128M`, `post_max_size=160M`, `memory_limit=512M`. Maßgeblich sind die tatsächlich für Joomla wirksamen Serverwerte; auch freier Speicherplatz und Schreibrechte des konfigurierten temporären Verzeichnisses sind erforderlich.
+
+Alternativ das innere Komponenten-ZIP serverseitig entpacken und über **Aus Verzeichnis installieren** das Verzeichnis mit der Hauptmanifestdatei auswählen. Vor Aktualisierungen Dateien und SQL-Datenbank sichern; die bestehende Komponente nicht deinstallieren.
+
+Bei einem Installationsfehler bitte Joomla-Version, PHP-Version, verwendeten Paketnamen und die vollständige Meldungsfolge angeben. Ein erfolgreicher ZIP-Build ersetzt keinen Installationstest in Joomla.
+
 Das Team
 ================
 * Entwickler: diddipoeler
