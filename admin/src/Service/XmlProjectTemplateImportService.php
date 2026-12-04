@@ -47,7 +47,7 @@ final class XmlProjectTemplateImportService
     }
 
     /**
-     * Apply the selected master template project or import the project's own supported templates. Reuse existing template records, merge imported parameters with local defaults and collect the resulting status report.
+     * Apply the selected master template project or import the project's own supported templates. Reuse existing template records, merge imported parameters with local defaults and collect the resulting status report. Limit detailed new-template successes to 1000 per invocation, summarizing additional inserts while preserving existing-template and master-project notices.
      * @param array<string,mixed> $post Import form selections.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param int $projectId Target project identifier.
@@ -79,6 +79,7 @@ final class XmlProjectTemplateImportService
 
         $this->setProjectMasterTemplate($projectId, 0);
         $columns = null;
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['template'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -110,11 +111,13 @@ final class XmlProjectTemplateImportService
                 throw new RuntimeException('Unable to store imported project template: ' . $template, 500);
             }
 
-            $message .= '<span style="color:green">Created new project template: </span><strong>'
-                . $this->escape($template) . '</strong><br />';
+            if ($successReport->allowsDetail('project template')) {
+                $message .= '<span style="color:green">Created new project template: </span><strong>'
+                    . $this->escape($template) . '</strong><br />';
+            }
         }
 
-        return ['messages' => ['Importing template data:' => $message]];
+        return ['messages' => ['Importing template data:' => $message . $successReport->summary('created')]];
     }
 
     /**
