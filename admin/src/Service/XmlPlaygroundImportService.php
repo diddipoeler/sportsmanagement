@@ -35,7 +35,7 @@ final class XmlPlaygroundImportService
     }
 
     /**
-     * Process venue records selected in the XML import form. Reuse existing identifiers or name matches, prepare new venue names, aliases and fallback images, clear foreign club identifiers, enrich records with available geocoding results and insert schema-compatible rows.
+     * Process venue records selected in the XML import form. Reuse existing identifiers or name matches, prepare new venue names, aliases and fallback images, clear foreign club identifiers, enrich records with available geocoding results and insert schema-compatible rows. Limit new-record success details to 1000 and preserve existing-record notices.
      * @param array<string,mixed> $post Import form selections.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @return array<string,string> HTML venue import report.
@@ -47,6 +47,7 @@ final class XmlPlaygroundImportService
         $placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_stadium', '');
 
         $columns = null;
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['playground'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -127,17 +128,19 @@ final class XmlPlaygroundImportService
                 throw new RuntimeException('Unable to store imported playground: ' . $name, 500);
             }
 
-            $message .= '<span style="color:green">Created new playground data: </span><strong>'
-                . $this->escape($name) . '</strong>';
+            if ($successReport->allowsDetail('playground')) {
+                $message .= '<span style="color:green">Created new playground data: </span><strong>'
+                    . $this->escape($name) . '</strong>';
 
-            if ($row->country !== '') {
-                $message .= ' (<strong>' . $this->escape((string) $row->country) . '</strong>)';
+                if ($row->country !== '') {
+                    $message .= ' (<strong>' . $this->escape((string) $row->country) . '</strong>)';
+                }
+
+                $message .= '<br />';
             }
-
-            $message .= '<br />';
         }
 
-        return ['Importing playground data:' => $message];
+        return ['Importing playground data:' => $message . $successReport->summary('created')];
     }
 
 
