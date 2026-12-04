@@ -12,7 +12,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use RuntimeException;
@@ -131,7 +130,7 @@ final class XmlProjectVenueTeamImportService
                 $row = XmlImportFieldFilter::filterSourceFields($source, $columns);
                 $row->name = $name;
                 $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
-                $row->alias = mb_strcut(OutputFilter::stringURLSafe($name), 0, 74, 'UTF-8');
+                $row->alias = XmlImportName::alias($name, 74);
                 $row->country = trim((string) ($source->country ?? '')) ?: 'DEU';
                 $row->picture = trim((string) ($source->picture ?? '')) ?: $placeholder;
 
@@ -238,7 +237,7 @@ final class XmlProjectVenueTeamImportService
                         : new \stdClass();
                     $row->name = $name;
                     $row->country = $country;
-                    $row->alias = OutputFilter::stringURLSafe($name);
+                    $row->alias = XmlImportName::alias($name);
                     $row->admin = XmlImportIdentifier::positiveId($post['admin'] ?? null) ?: 62;
 
                     $oldPlaygroundId = XmlImportIdentifier::positiveId($sourceClub->standard_playground ?? null);
@@ -399,7 +398,7 @@ final class XmlProjectVenueTeamImportService
                 $row->club_id = $databaseClubId;
                 $row->sports_type_id = XmlImportIdentifier::positiveId($post['sportstype'] ?? null);
                 $row->agegroup_id = XmlImportIdentifier::positiveId($post['agegroup_id'] ?? null);
-                $row->alias = OutputFilter::stringURLSafe($name);
+                $row->alias = XmlImportName::alias($name);
 
                 $oldPlaygroundId = XmlImportIdentifier::positiveId($source->standard_playground ?? null);
                 $row->standard_playground = $oldPlaygroundId > 0
