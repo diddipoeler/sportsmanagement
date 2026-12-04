@@ -55,6 +55,10 @@ namespace {
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportPicturePath.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportCountry.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlPersonLookupService.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlSeasonPersonRelationService.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlVenueTeamLookupService.php';
     foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService', 'XmlPersonImportService', 'XmlProjectPersonImportService', 'XmlPlaygroundImportService', 'XmlPositionImportService', 'XmlEventImportService', 'XmlStatisticImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
