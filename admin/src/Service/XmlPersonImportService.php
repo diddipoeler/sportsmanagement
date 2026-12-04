@@ -58,6 +58,7 @@ final class XmlPersonImportService
         }
 
         $columns = null;
+        $verifiedSeasonPersons = [];
 
         foreach (array_values((array) ($parsedData['person'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -83,7 +84,7 @@ final class XmlPersonImportService
 
                 $columns ??= $this->database->getTableColumns('#__sportsmanagement_person');
                 $this->updateExistingPerson($databaseId, $source, $ageGroupId, $columns);
-                $this->ensureSeasonPerson($databaseId, $seasonId);
+                $this->ensureSeasonPerson($databaseId, $seasonId, $verifiedSeasonPersons);
                 $message .= $this->existingMessage($existing);
                 continue;
             }
@@ -199,7 +200,7 @@ final class XmlPersonImportService
             if ($personId <= 0) {
                 throw new RuntimeException('Imported person has no database ID.', 500);
             }
-            $this->ensureSeasonPerson($personId, $seasonId);
+            $this->ensureSeasonPerson($personId, $seasonId, $verifiedSeasonPersons);
             $message .= '<span style="color:green">Created new person data: </span><strong>'
                 . $this->escape($this->personLabel($row)) . '</strong><br />';
         }
@@ -244,11 +245,17 @@ final class XmlPersonImportService
      *
      * @param int $personId Existing or newly inserted person ID.
      * @param int $seasonId Target season identifier.
+     * @param array<string,bool> $verified Successfully checked relations in this import only.
      * @return void
      */
-    private function ensureSeasonPerson(int $personId, int $seasonId): void
+    private function ensureSeasonPerson(int $personId, int $seasonId, array &$verified): void
     {
         if ($personId <= 0 || $seasonId <= 0) {
+            return;
+        }
+
+        $key = $seasonId . ':' . $personId;
+        if (isset($verified[$key])) {
             return;
         }
 
@@ -268,6 +275,7 @@ final class XmlPersonImportService
         $this->database->setQuery($query);
 
         if (XmlImportIdentifier::positiveId($this->database->loadResult()) > 0) {
+            $verified[$key] = true;
             return;
         }
 
@@ -281,6 +289,8 @@ final class XmlPersonImportService
         if (!$this->database->insertObject('#__sportsmanagement_season_person_id', $relation)) {
             throw new RuntimeException('Unable to store imported person season relation.', 500);
         }
+
+        $verified[$key] = true;
     }
 
     /**
