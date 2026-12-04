@@ -40,7 +40,7 @@ final class XmlPersonImportService
      * malformed age-group or explicit local person IDs.
      * Reuses or creates person records, applies name and age-group overrides, avoids duplicate identities, normalises country/location data and ensures optional season-person relations.
      *
-     * Validate name encodings before identity lookup and preserve complete UTF-8 characters within the historical 45-byte limits.
+     * Validate name encodings before identity lookup and preserve complete UTF-8 characters within the historical 45-byte limits. Retain up to 1000 detailed new-person success entries, summarize further successful inserts and preserve all existing-person notices.
      * @param array<string,mixed> $post Administrator form selections, overrides and season.
      * @param array<string,mixed> $parsedData Parsed XML person records.
      * @return array<string,string> Escaped HTML import status messages.
@@ -56,6 +56,7 @@ final class XmlPersonImportService
         }
 
         $columns = null;
+        $successReport = new XmlImportSuccessReport();
         $seasonRelations = new XmlSeasonPersonRelationService($this->database);
         $personLookup = new XmlPersonLookupService($this->database);
 
@@ -202,11 +203,13 @@ final class XmlPersonImportService
                 throw new RuntimeException('Imported person has no database ID.', 500);
             }
             $seasonRelations->ensure($personId, $seasonId);
-            $message .= '<span style="color:green">Created new person data: </span><strong>'
-                . $this->escape($this->personLabel($row)) . '</strong><br />';
+            if ($successReport->allowsDetail('person')) {
+                $message .= '<span style="color:green">Created new person data: </span><strong>'
+                    . $this->escape($this->personLabel($row)) . '</strong><br />';
+            }
         }
 
-        return ['Importing person data:' => $message];
+        return ['Importing person data:' => $message . $successReport->summary('created')];
     }
 
     /**
