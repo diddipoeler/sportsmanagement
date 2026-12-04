@@ -9,6 +9,7 @@ on:
       - 'admin/src/Service/XmlImportCountry.php'
       - 'admin/src/Service/XmlImportFieldFilter.php'
       - 'admin/src/Service/XmlImportName.php'
+      - 'admin/src/Service/XmlImportSuccessReport.php'
       - 'admin/src/Service/XmlSportTypeLookupService.php'
       - 'admin/src/Service/XmlReferenceLookupService.php'
       - 'admin/src/Service/XmlProjectStructureImportService.php'
@@ -47,6 +48,7 @@ on:
       - '.github/tests/joomla56_xml_project_picture_paths.php'
       - '.github/tests/joomla56_xml_match_relations.php'
       - '.github/tests/joomla56_xml_project_finalizer.php'
+      - '.github/tests/joomla56_xml_import_success_report.php'
       - '.github/workflows/joomla56-xml-season-person-relation.yml'
   pull_request:
     paths:
@@ -55,6 +57,7 @@ on:
       - 'admin/src/Service/XmlImportCountry.php'
       - 'admin/src/Service/XmlImportFieldFilter.php'
       - 'admin/src/Service/XmlImportName.php'
+      - 'admin/src/Service/XmlImportSuccessReport.php'
       - 'admin/src/Service/XmlSportTypeLookupService.php'
       - 'admin/src/Service/XmlReferenceLookupService.php'
       - 'admin/src/Service/XmlProjectStructureImportService.php'
@@ -93,6 +96,7 @@ on:
       - '.github/tests/joomla56_xml_project_picture_paths.php'
       - '.github/tests/joomla56_xml_match_relations.php'
       - '.github/tests/joomla56_xml_project_finalizer.php'
+      - '.github/tests/joomla56_xml_import_success_report.php'
       - '.github/workflows/joomla56-xml-season-person-relation.yml'
   workflow_dispatch:
 
@@ -124,6 +128,8 @@ jobs:
           php -l admin/src/Service/XmlImportCountry.php
           php -l admin/src/Service/XmlImportFieldFilter.php
           php -l admin/src/Service/XmlImportName.php
+          php -l admin/src/Service/XmlImportSuccessReport.php
+          php -l .github/tests/joomla56_xml_import_success_report.php
           php -l admin/src/Service/XmlSportTypeLookupService.php
           php -l admin/src/Service/XmlReferenceLookupService.php
           php -l admin/src/Service/XmlEventImportService.php
@@ -163,9 +169,11 @@ jobs:
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_picture_paths.php
       - name: Project match relation regression
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_match_relations.php
+      - name: Import success report regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_xml_import_success_report.php
       - name: Project finalizer regression
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_finalizer.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php admin/src/Service/XmlImportCountry.php admin/src/Service/XmlVenueTeamLookupService.php admin/src/Service/XmlImportFieldFilter.php admin/src/Service/XmlImportName.php admin/src/Service/XmlSportTypeLookupService.php admin/src/Service/XmlReferenceLookupService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_season_person_relation.php .github/tests/joomla56_xml_person_lookup.php .github/tests/joomla56_xml_import_country.php .github/tests/joomla56_xml_venue_team_names.php
-          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php admin/src/Service/XmlImportCountry.php admin/src/Service/XmlVenueTeamLookupService.php admin/src/Service/XmlImportFieldFilter.php admin/src/Service/XmlImportName.php admin/src/Service/XmlSportTypeLookupService.php admin/src/Service/XmlReferenceLookupService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_season_person_relation.php .github/tests/joomla56_xml_person_lookup.php .github/tests/joomla56_xml_import_country.php .github/tests/joomla56_xml_venue_team_names.php
+          php .github/scripts/check-php-headers.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php admin/src/Service/XmlImportCountry.php admin/src/Service/XmlVenueTeamLookupService.php admin/src/Service/XmlImportFieldFilter.php admin/src/Service/XmlImportName.php admin/src/Service/XmlImportSuccessReport.php .github/tests/joomla56_xml_import_success_report.php admin/src/Service/XmlSportTypeLookupService.php admin/src/Service/XmlReferenceLookupService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_season_person_relation.php .github/tests/joomla56_xml_person_lookup.php .github/tests/joomla56_xml_import_country.php .github/tests/joomla56_xml_venue_team_names.php
+          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php admin/src/Service/XmlImportCountry.php admin/src/Service/XmlVenueTeamLookupService.php admin/src/Service/XmlImportFieldFilter.php admin/src/Service/XmlImportName.php admin/src/Service/XmlImportSuccessReport.php .github/tests/joomla56_xml_import_success_report.php admin/src/Service/XmlSportTypeLookupService.php admin/src/Service/XmlReferenceLookupService.php admin/src/Service/XmlProjectFinalizerService.php .github/tests/joomla56_xml_project_finalizer.php .github/tests/joomla56_xml_season_person_relation.php .github/tests/joomla56_xml_person_lookup.php .github/tests/joomla56_xml_import_country.php .github/tests/joomla56_xml_venue_team_names.php
