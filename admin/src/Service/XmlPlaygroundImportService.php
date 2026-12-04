@@ -12,7 +12,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
 use RuntimeException;
 
@@ -96,7 +95,7 @@ final class XmlPlaygroundImportService
             $row = XmlImportFieldFilter::filterSourceFields($source, $columns);
             $row->name = $name;
             $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
-            $row->alias = mb_strcut(OutputFilter::stringURLSafe($name), 0, 74, 'UTF-8');
+            $row->alias = XmlImportName::alias($name, 74);
             $row->country = trim((string) ($source->country ?? '')) ?: 'DEU';
             $row->picture = trim((string) ($source->picture ?? '')) ?: $placeholder;
 
