@@ -69,19 +69,25 @@ namespace {
 
     final class VenueQuery {
         public array $values = [];
+        public array $fields = [];
+        public string $table = '';
+        public array $conditions = [];
+        public array $types = [];
         /** Accept the requested fields. */
-        public function select(string|array $fields): self { return $this; }
+        public function select(string|array $fields): self { $this->fields = (array) $fields; return $this; }
         /** Accept the destination table. */
-        public function from(string $table): self { return $this; }
+        public function from(string $table): self { $this->table = $table; return $this; }
         /** Accept the lookup condition. */
-        public function where(string $condition): self { return $this; }
+        public function where(string $condition): self { $this->conditions[] = $condition; return $this; }
         /** Capture bound values for inspection of duplicate lookups. */
         public function bind(string|array $key, mixed $value, string|array $type): self
         {
             if (is_array($key)) {
                 $this->values += array_combine($key, $value);
+                $this->types += array_combine($key, is_array($type) ? $type : array_fill(0, count($key), $type));
             } else {
                 $this->values[$key] = $value;
+                $this->types[$key] = $type;
             }
             return $this;
         }
@@ -89,6 +95,7 @@ namespace {
 
     final class VenueDatabase implements DatabaseInterface {
         public array $lookups = [];
+        public array $queries = [];
         public array $writes = [];
         public ?int $missingIdAt = null;
         public bool $failInsert = false;
@@ -106,6 +113,7 @@ namespace {
         public function setQuery(VenueQuery $query, int $offset = 0, int $limit = 0): void
         {
             $this->lookups[] = $query->values;
+            $this->queries[] = [$query, $offset, $limit];
         }
         /** Return scripted existing records, defaulting to a missing duplicate. */
         public function loadObject(): ?object { return array_shift($this->objects); }
@@ -172,6 +180,36 @@ namespace {
     verifyVenueName(end($sportDb->lookups) === [':name' => $sportRow->name], 'Sport name binding changed');
     verifyVenueName($sportLookup->findSportTypeByName($sportRow->name) === null, 'Sport name lookup cached stale data');
     verifyVenueName(count($sportDb->lookups) === 4 && $sportDb->writes === [] && $sportDb->updates === [], 'Sport lookup unexpectedly modified data');
+
+    // Verify the exact query shape for every allowed reference table.
+    $referenceDb = new VenueDatabase();
+    $reference = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlReferenceLookupService($referenceDb);
+    $referenceRow = (object) ['id' => 17, 'name' => "Fußball O'Connor"];
+    foreach (['league', 'season', 'eventtype', 'statistic', 'playground', 'club', 'team', 'sports_type'] as $suffix) {
+        $table = '#__sportsmanagement_' . $suffix;
+        foreach ([
+            ['findById', 17, 'id', \Joomla\Database\ParameterType::INTEGER],
+            ['findByName', $referenceRow->name, 'name', \Joomla\Database\ParameterType::STRING],
+        ] as [$method, $value, $field, $type]) {
+            $referenceDb->objects = [$referenceRow, null];
+            verifyVenueName($reference->{$method}($table, $value) === $referenceRow, 'Reference lookup failed');
+            [$query, $offset, $limit] = end($referenceDb->queries);
+            verifyVenueName($query->table === $table && $query->fields === ['id', 'name'] && $query->conditions === [$field . ' = :' . $field], 'Reference SQL shape changed');
+            verifyVenueName($query->values === [':' . $field => $value] && $query->types === [':' . $field => $type] && $offset === 0 && $limit === 1, 'Reference binding or result limit changed');
+            verifyVenueName($reference->{$method}($table, $value) === null, 'Reference lookup returned stale data');
+        }
+    }
+    foreach (['', '#__users', '#__sportsmanagement_unknown', '#__sportsmanagement_team WHERE 1=1', '#__SPORTSMANAGEMENT_TEAM'] as $invalidTable) {
+        foreach (['findById' => 17, 'findByName' => 'Test'] as $method => $value) {
+            try {
+                $reference->{$method}($invalidTable, $value);
+                throw new LogicException('Expected unsupported reference table rejection');
+            } catch (InvalidArgumentException $exception) {
+                verifyVenueName($exception->getMessage() === 'Unsupported XML reference table.', 'Unexpected table rejection message');
+            }
+        }
+    }
+    verifyVenueName(count($referenceDb->queries) === 32 && $referenceDb->writes === [] && $referenceDb->updates === [], 'Rejected reference table reached database or lookup performed writes');
 
     // Exercise both resolver modes, including write failures and invalid database IDs.
     foreach ([false, true] as $projectMode) {
