@@ -409,6 +409,7 @@ CREATE  TABLE IF NOT EXISTS `#__sportsmanagement_match` (
   
   PRIMARY KEY (`id`),
   KEY `round_id` (`round_id`),
+  KEY `import_match_id` (`import_match_id`, `round_id`),
   KEY `projectteam1_id` (`projectteam1_id`),
   KEY `projectteam2_id` (`projectteam2_id`),
   KEY `playground_id` (`playground_id`),
