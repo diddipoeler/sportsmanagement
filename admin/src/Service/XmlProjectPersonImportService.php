@@ -125,7 +125,7 @@ final class XmlProjectPersonImportService
                 $seasonRelations->ensure($databaseId, $seasonId);
             } else {
                 $columns ??= $this->database->getTableColumns('#__sportsmanagement_person');
-                $row = $this->filterSourceFields($source, $columns);
+                $row = XmlImportFieldFilter::filterSourceFields($source, $columns);
                 $row->lastname = $lastname;
                 $row->firstname = $firstname;
                 $row->nickname = $nickname;
@@ -181,7 +181,7 @@ final class XmlProjectPersonImportService
                     }
                 }
 
-                $row = $this->filterTableFields($row, $columns);
+                $row = XmlImportFieldFilter::filterTableFields($row, $columns);
 
                 XmlImportPicturePath::normaliseFields($row, ['picture']);
 
@@ -280,49 +280,9 @@ final class XmlProjectPersonImportService
         }
     }
 
-    /**
-     * Copy supported XML person fields using the current import's column metadata.
-     * Exclude the source primary key and nested values; convert scalars to strings and preserve null.
-     * @param object $source Imported record.
-     * @param array<string,mixed> $columns Installed person table columns.
-     * @return object Filtered insert record.
-     */
-    private function filterSourceFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
 
-        foreach ($source as $field => $value) {
-            $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
-                continue;
-            }
 
-            $row->{$field} = is_scalar($value) ? (string) $value : $value;
-        }
-
-        return $row;
-    }
-
-    /**
-     * Retain only properties present in the installed person table schema, using the
-     * same column metadata as the source filter while preserving prepared values.
-     * @param object $source Proposed record.
-     * @param array<string,mixed> $columns Installed person table columns.
-     * @return object Schema-compatible record.
-     */
-    private function filterTableFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
-
-        foreach ($source as $field => $value) {
-            if (array_key_exists((string) $field, $columns)) {
-                $row->{$field} = $value;
-            }
-        }
-
-        return $row;
-    }
 
 
 }
