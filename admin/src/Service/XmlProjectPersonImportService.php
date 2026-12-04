@@ -13,7 +13,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
-use Joomla\Database\ParameterType;
 use RuntimeException;
 
 /**
@@ -54,6 +53,7 @@ final class XmlProjectPersonImportService
 
         $columns = null;
         $seasonRelations = new XmlSeasonPersonRelationService($this->database);
+        $personLookup = new XmlPersonLookupService($this->database);
 
         foreach (array_values((array) ($parsedData['person'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -71,7 +71,7 @@ final class XmlProjectPersonImportService
             }
 
             if ($databaseId > 0) {
-                if ($this->findById($databaseId) === null) {
+                if ($personLookup->findById($databaseId) === null) {
                     throw new RuntimeException('Selected person was not found.', 404);
                 }
 
@@ -112,7 +112,7 @@ final class XmlProjectPersonImportService
                 throw new RuntimeException('Missing person name for project XML import.', 400);
             }
 
-            $existing = $this->findByIdentity($lastname, $firstname, $nickname, $birthday);
+            $existing = $personLookup->findByIdentity($lastname, $firstname, $nickname, $birthday);
 
             if ($existing !== null) {
                 $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
@@ -278,53 +278,6 @@ final class XmlProjectPersonImportService
         if (!$this->database->updateObject('#__sportsmanagement_person', $row, 'id')) {
             throw new RuntimeException('Unable to update existing project person.', 500);
         }
-    }
-
-    /**
-     * Look up the target person identifier using a bound primary-key parameter to verify that a selected person exists.
-     * @param int $id Target person identifier.
-     * @return object|null Matching record or null.
-     */
-    private function findById(int $id): ?object
-    {
-        $query = $this->database->createQuery()
-            ->select($this->database->quoteName('id'))
-            ->from($this->database->quoteName('#__sportsmanagement_person'))
-            ->where($this->database->quoteName('id') . ' = :id')
-            ->bind(':id', $id, ParameterType::INTEGER);
-        $this->database->setQuery($query, 0, 1);
-
-        return $this->database->loadObject() ?: null;
-    }
-
-    /**
-     * Find a person matching the exact last name, first name, nickname and birthday to avoid creating duplicate person records during import.
-     * @param string $lastname Last name.
-     * @param string $firstname First name.
-     * @param string $nickname Nickname.
-     * @param string $birthday Birthday string.
-     * @return object|null Matching person or null.
-     */
-    private function findByIdentity(
-        string $lastname,
-        string $firstname,
-        string $nickname,
-        string $birthday
-    ): ?object {
-        $query = $this->database->createQuery()
-            ->select($this->database->quoteName('id'))
-            ->from($this->database->quoteName('#__sportsmanagement_person'))
-            ->where($this->database->quoteName('lastname') . ' = :lastname')
-            ->where($this->database->quoteName('firstname') . ' = :firstname')
-            ->where($this->database->quoteName('nickname') . ' = :nickname')
-            ->where($this->database->quoteName('birthday') . ' = :birthday')
-            ->bind(':lastname', $lastname, ParameterType::STRING)
-            ->bind(':firstname', $firstname, ParameterType::STRING)
-            ->bind(':nickname', $nickname, ParameterType::STRING)
-            ->bind(':birthday', $birthday, ParameterType::STRING);
-        $this->database->setQuery($query, 0, 1);
-
-        return $this->database->loadObject() ?: null;
     }
 
     /**
