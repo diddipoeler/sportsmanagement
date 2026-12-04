@@ -10,6 +10,7 @@ on:
       - 'admin/src/Service/XmlProjectPersonImportService.php'
       - 'admin/src/Service/XmlImportIdentifier.php'
       - '.github/tests/joomla56_xml_season_person_relation.php'
+      - '.github/tests/joomla56_xml_person_lookup.php'
       - '.github/workflows/joomla56-xml-season-person-relation.yml'
   pull_request:
     paths:
@@ -19,6 +20,7 @@ on:
       - 'admin/src/Service/XmlProjectPersonImportService.php'
       - 'admin/src/Service/XmlImportIdentifier.php'
       - '.github/tests/joomla56_xml_season_person_relation.php'
+      - '.github/tests/joomla56_xml_person_lookup.php'
       - '.github/workflows/joomla56-xml-season-person-relation.yml'
   workflow_dispatch:
 
@@ -45,9 +47,12 @@ jobs:
           php -l admin/src/Service/XmlPersonImportService.php
           php -l admin/src/Service/XmlProjectPersonImportService.php
           php -l .github/tests/joomla56_xml_season_person_relation.php
+          php -l .github/tests/joomla56_xml_person_lookup.php
       - name: Relation regression
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_season_person_relation.php
+      - name: Person lookup regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_xml_person_lookup.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php .github/tests/joomla56_xml_season_person_relation.php
-          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php .github/tests/joomla56_xml_season_person_relation.php
+          php .github/scripts/check-php-headers.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php .github/tests/joomla56_xml_season_person_relation.php .github/tests/joomla56_xml_person_lookup.php
+          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php .github/tests/joomla56_xml_season_person_relation.php .github/tests/joomla56_xml_person_lookup.php
