@@ -11,7 +11,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use RuntimeException;
@@ -189,7 +188,7 @@ final class XmlPositionImportService
                 'persontype' => max(1, (int) ($source->persontype ?? 1)),
                 'sports_type_id' => XmlImportIdentifier::positiveId($sportType->id ?? null),
                 'published' => 1,
-                'alias' => OutputFilter::stringURLSafe($name),
+                'alias' => XmlImportName::alias($name),
             ];
             $columns ??= $this->database->getTableColumns('#__sportsmanagement_position');
             $row = XmlImportFieldFilter::filterTableFields($row, $columns);
@@ -300,7 +299,7 @@ final class XmlPositionImportService
                 'persontype' => max(1, (int) ($source->persontype ?? 1)),
                 'sports_type_id' => XmlImportIdentifier::positiveId($sportType->id ?? null),
                 'published' => 1,
-                'alias' => OutputFilter::stringURLSafe($name),
+                'alias' => XmlImportName::alias($name),
             ];
             $columns ??= $this->database->getTableColumns('#__sportsmanagement_position');
             $row = XmlImportFieldFilter::filterTableFields($row, $columns);
