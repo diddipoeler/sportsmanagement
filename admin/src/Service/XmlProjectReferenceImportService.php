@@ -12,7 +12,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use RuntimeException;
@@ -253,7 +252,7 @@ final class XmlProjectReferenceImportService
             return $existing;
         }
 
-        $slug = OutputFilter::stringURLSafe($name);
+        $slug = XmlImportName::alias($name);
         $source = isset($parsedData['league']) && is_object($parsedData['league'])
             ? $parsedData['league']
             : null;
@@ -314,7 +313,7 @@ final class XmlProjectReferenceImportService
 
         $row = (object) [
             'name' => $name,
-            'alias' => OutputFilter::stringURLSafe($name),
+            'alias' => XmlImportName::alias($name),
         ];
         $row = $this->filterTableFields($row, '#__sportsmanagement_season');
 
