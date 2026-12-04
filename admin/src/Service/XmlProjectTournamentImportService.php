@@ -27,7 +27,7 @@ final class XmlProjectTournamentImportService
     }
 
     /**
-     * Import tournament trees, nodes and match links in dependency order, returning source-to-local identifier maps and reports.
+     * Import tournament trees, nodes and match links in dependency order, returning complete source-to-local identifier maps and reports. Retain the first 1000 detailed successes per stage and summarize further inserts without limiting warnings.
      *
      * @param array<string, mixed> $parsedData
      * @param array<int, int> $divisionMap
@@ -92,6 +92,7 @@ final class XmlProjectTournamentImportService
     {
         $map = [];
         $message = '';
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['treeto'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -127,10 +128,12 @@ final class XmlProjectTournamentImportService
                 $map[$oldId] = $databaseId;
             }
 
-            $message .= $this->createdMessage('treeto', $oldId, $databaseId);
+            if ($successReport->allowsDetail('treeto')) {
+                $message .= $this->createdMessage('treeto', $oldId, $databaseId);
+            }
         }
 
-        return ['map' => $map, 'message' => $message];
+        return ['map' => $map, 'message' => $message . $successReport->summary('created')];
     }
 
     /**
@@ -145,6 +148,7 @@ final class XmlProjectTournamentImportService
     {
         $map = [];
         $message = '';
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['treetonode'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -184,10 +188,12 @@ final class XmlProjectTournamentImportService
                 $map[$oldId] = $databaseId;
             }
 
-            $message .= $this->createdMessage('treetonode', $oldId, $databaseId);
+            if ($successReport->allowsDetail('treetonode')) {
+                $message .= $this->createdMessage('treetonode', $oldId, $databaseId);
+            }
         }
 
-        return ['map' => $map, 'message' => $message];
+        return ['map' => $map, 'message' => $message . $successReport->summary('created')];
     }
 
     /**
@@ -202,6 +208,7 @@ final class XmlProjectTournamentImportService
     {
         $map = [];
         $message = '';
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['treetomatch'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -230,10 +237,12 @@ final class XmlProjectTournamentImportService
                 $map[$oldId] = $databaseId;
             }
 
-            $message .= $this->createdMessage('treetomatch', $oldId, $databaseId);
+            if ($successReport->allowsDetail('treetomatch')) {
+                $message .= $this->createdMessage('treetomatch', $oldId, $databaseId);
+            }
         }
 
-        return ['map' => $map, 'message' => $message];
+        return ['map' => $map, 'message' => $message . $successReport->summary('created')];
     }
 
     /**
