@@ -476,6 +476,33 @@ namespace {
         verifyFinalizer($error->getCode() === 500 && count($database->listQueries) === 1, 'Invalid project team cursor accepted');
     }
 
+    // Large public finalizations retain all writes but summarize excess success messages.
+    $database = new FinalizerDatabase();
+    $database->result = 42;
+    $service = new XmlProjectFinalizerService($database);
+    $rows = [];
+    foreach (range(1, 1501) as $id) {
+        $rows[] = (object) ['id' => $id, 'person_id' => 7, 'picture' => ''];
+    }
+    $database->scriptedLists = array_merge(array_chunk($rows, 500), [[], []]);
+    $report = $service->finalize(3, 5)['messages']['Finalizing project member data:'];
+    verifyFinalizer(substr_count($report, '>Prepared referee seasonal assignment:') === 1000, 'Detailed success report exceeded limit');
+    verifyFinalizer(str_contains($report, 'Additional prepared referee seasonal assignment: </span><strong>501</strong>'), 'Omitted success count incorrect');
+    verifyFinalizer(count(array_filter($database->updates, static fn (array $update): bool => $update[0] === '#__sportsmanagement_project_referee')) === 1501, 'Report limit affected referee writes');
+
+    $database->scriptedLists = [[(object) ['id' => 1, 'person_id' => 7]], [], []];
+    $report = $service->finalize(3, 5)['messages']['Finalizing project member data:'];
+    verifyFinalizer(substr_count($report, '>Prepared referee seasonal assignment:') === 1 && !str_contains($report, 'Additional prepared'), 'Report counters leaked across finalizations');
+
+    $createMessage = new ReflectionMethod(XmlProjectFinalizerService::class, 'createdMessage');
+    $skipMessage = new ReflectionMethod(XmlProjectFinalizerService::class, 'skippedMessage');
+    $service = new XmlProjectFinalizerService(new FinalizerDatabase());
+    for ($i = 1; $i <= 1000; ++$i) {
+        verifyFinalizer($createMessage->invoke($service, 'player seasonal assignment', $i) !== '', 'Success report truncated too early');
+    }
+    verifyFinalizer($createMessage->invoke($service, 'staff seasonal assignment', 1001) === '', 'Excess success report was not summarized');
+    verifyFinalizer(str_contains($skipMessage->invoke($service, 'project-team finalization', 17), '<strong>17</strong>'), 'Warning lost after success report limit');
+
     // A single project-scoped aggregate read replaces per-round lookups.
     $roundDates = new ReflectionMethod(XmlProjectFinalizerService::class, 'updateRoundDates');
     $roundRows = [
