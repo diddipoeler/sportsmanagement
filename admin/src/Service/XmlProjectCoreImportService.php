@@ -61,7 +61,8 @@ final class XmlProjectCoreImportService
         $this->requireId('#__sportsmanagement_season', $seasonId, 'season');
         $this->requireId('#__sportsmanagement_sports_type', $sportTypeId, 'sports type');
 
-        $row = $this->filterSourceFields($source, '#__sportsmanagement_project');
+        $columns = $this->database->getTableColumns('#__sportsmanagement_project');
+        $row = XmlImportFieldFilter::filterSourceFields($source, $columns);
         $row->name = $name;
         $row->alias = mb_strcut(OutputFilter::stringURLSafe($name), 0, 99, 'UTF-8');
         $row->league_id = $leagueId;
@@ -93,7 +94,7 @@ final class XmlProjectCoreImportService
             $row->published = 1;
         }
 
-        $row = $this->filterTableFields($row, '#__sportsmanagement_project');
+        $row = XmlImportFieldFilter::filterTableFields($row, $columns);
 
         if (!$this->database->insertObject('#__sportsmanagement_project', $row)) {
             throw new RuntimeException('Unable to store imported project: ' . $name, 500);
@@ -220,25 +221,7 @@ final class XmlProjectCoreImportService
         }
     }
 
-    /**
-     * Copy source properties supported by the installed table, excluding the foreign primary key and converting scalar values to strings while retaining null and excluding nested values.
-     * @param object $source Imported project record.
-     * @param string $table Target table name.
-     * @return object Filtered project record.
-     */
-    private function filterSourceFields(object $source, string $table): object
-    {
-        return XmlImportFieldFilter::filterSourceFields($source, $this->database->getTableColumns($table));
-    }
 
-    /**
-     * Retain only properties whose names match installed target table columns, preserving the prepared values.
-     * @param object $source Prepared project record.
-     * @param string $table Target table name.
-     * @return object Schema-compatible record.
-     */
-    private function filterTableFields(object $source, string $table): object
-    {
-        return XmlImportFieldFilter::filterTableFields($source, $this->database->getTableColumns($table));
-    }
+
+
 }
