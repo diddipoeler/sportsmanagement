@@ -37,7 +37,7 @@ final class XmlStatisticImportService
 
     /**
      * Import selected statistic definitions from a legacy SportsManagement XML file.
-     * Reuses explicitly selected local statistics, matches existing entries by name and class, applies database-column filtering and inserts new definitions with escaped result messages.
+     * Reuses explicitly selected local statistics, matches existing entries by name and class, applies database-column filtering and inserts new definitions with escaped result messages. Limit new-record success details to 1000 while retaining existing-record notices.
      *
      * @param array<string,mixed> $post Administrator selections and field overrides.
      * @param array<string,mixed> $parsedData Parsed statistic definition objects.
@@ -46,6 +46,7 @@ final class XmlStatisticImportService
     public function import(array $post, array $parsedData): array
     {
         $message = '';
+        $successReport = new XmlImportSuccessReport();
         $columns = null;
         $statistics = array_values((array) ($parsedData['statistic'] ?? []));
 
@@ -117,11 +118,13 @@ final class XmlStatisticImportService
                 throw new RuntimeException('Unable to store imported statistic: ' . $name, 500);
             }
 
-            $message .= '<span style="color:green">Created new statistic data: </span><strong>'
-                . $this->escape($name) . '</strong><br />';
+            if ($successReport->allowsDetail('statistic')) {
+                $message .= '<span style="color:green">Created new statistic data: </span><strong>'
+                    . $this->escape($name) . '</strong><br />';
+            }
         }
 
-        return ['Importing statistic data:' => $message];
+        return ['Importing statistic data:' => $message . $successReport->summary('created')];
     }
 
     /**
