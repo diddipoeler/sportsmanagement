@@ -116,7 +116,7 @@ final class XmlProjectVenueTeamImportService
 
             $rawName = ($post['playgroundName_' . $key] ?? ($source->name ?? ''));
             $name = is_scalar($rawName) ? trim((string) $rawName) : '';
-            $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 74, 'UTF-8') : '';
+            $name = XmlImportName::truncate($name, 74);
 
             if ($name === '') {
                 throw new RuntimeException('Missing playground name for project XML import.', 400);
@@ -219,7 +219,7 @@ final class XmlProjectVenueTeamImportService
                 $sourceClub = $this->findSourceClub($oldClubId, $parsedData);
                 $rawName = ($post['clubName_' . $key] ?? ($sourceClub->name ?? ''));
                 $name = is_scalar($rawName) ? trim((string) $rawName) : '';
-                $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 100, 'UTF-8') : '';
+                $name = XmlImportName::truncate($name, 100);
 
                 if ($name === '') {
                     throw new RuntimeException('Missing club name for project XML import.', 400);
@@ -370,7 +370,7 @@ final class XmlProjectVenueTeamImportService
 
             $rawName = ($post['teamName_' . $key] ?? ($source->name ?? ''));
             $name = is_scalar($rawName) ? trim((string) $rawName) : '';
-            $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 75, 'UTF-8') : '';
+            $name = XmlImportName::truncate($name, 75);
 
             if ($name === '') {
                 throw new RuntimeException('Missing team name for project XML import.', 400);
