@@ -452,16 +452,7 @@ final class XmlProjectReferenceImportService
      */
     private function requireById(string $table, int $id, string $label): object
     {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName($table))
-            ->where($this->database->quoteName('id') . ' = :id')
-            ->bind(':id', $id, ParameterType::INTEGER);
-        $this->database->setQuery($query, 0, 1);
-        $row = $this->database->loadObject();
+        $row = (new XmlReferenceLookupService($this->database))->findById($table, $id);
 
         if (!$row) {
             throw new RuntimeException('Selected ' . $label . ' was not found.', 404);
@@ -484,17 +475,7 @@ final class XmlProjectReferenceImportService
      */
     private function findByName(string $table, string $name): ?object
     {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName($table))
-            ->where($this->database->quoteName('name') . ' = :name')
-            ->bind(':name', $name, ParameterType::STRING);
-        $this->database->setQuery($query, 0, 1);
-
-        return $this->database->loadObject() ?: null;
+        return (new XmlReferenceLookupService($this->database))->findByName($table, $name);
     }
 
     /**
