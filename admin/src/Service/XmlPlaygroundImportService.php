@@ -93,7 +93,7 @@ final class XmlPlaygroundImportService
             }
 
             $columns ??= $this->database->getTableColumns('#__sportsmanagement_playground');
-            $row = $this->filterSourceFields($source, $columns);
+            $row = XmlImportFieldFilter::filterSourceFields($source, $columns);
             $row->name = $name;
             $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
             $row->alias = mb_strcut(OutputFilter::stringURLSafe($name), 0, 74, 'UTF-8');
@@ -121,7 +121,7 @@ final class XmlPlaygroundImportService
                 }
             }
 
-            $row = $this->filterTableFields($row, $columns);
+            $row = XmlImportFieldFilter::filterTableFields($row, $columns);
 
             XmlImportPicturePath::normaliseFields($row, ['picture']);
 
@@ -146,49 +146,9 @@ final class XmlPlaygroundImportService
 
 
 
-    /**
-     * Copy supported XML venue properties using the current import's column metadata.
-     * Exclude foreign primary keys and nested values, convert scalars to strings and preserve null.
-     * @param object $source Imported XML record.
-     * @param array<string,mixed> $columns Installed table columns for the current import.
-     * @return object Filtered source record.
-     */
-    private function filterSourceFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
 
-        foreach ($source as $field => $value) {
-            $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
-                continue;
-            }
 
-            $row->{$field} = is_scalar($value) ? (string) $value : $value;
-        }
-
-        return $row;
-    }
-
-    /**
-     * Reuse the initial installed table metadata to retain only supported fields,
-     * preserving values prepared during import and geocoding.
-     * @param object $source Prepared venue record.
-     * @param array<string,mixed> $columns Installed table columns for the current import.
-     * @return object Schema-compatible insert record.
-     */
-    private function filterTableFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
-
-        foreach ($source as $field => $value) {
-            if (array_key_exists((string) $field, $columns)) {
-                $row->{$field} = $value;
-            }
-        }
-
-        return $row;
-    }
 
     /**
      * Build an informational HTML report entry for a reused venue, escaping its display name.
