@@ -65,4 +65,26 @@ final class XmlImportName
 
         return $limit === null ? $alias : mb_strcut($alias, 0, $limit, 'UTF-8');
     }
+
+    /**
+     * Derive the historical short display name from a prepared UTF-8 name.
+     * Preserve the existing 14-byte database limit without splitting characters.
+     * @param string $name Prepared full name.
+     * @return string Short display name.
+     */
+    public static function shortName(string $name): string
+    {
+        return self::truncate($name, 14);
+    }
+
+    /**
+     * Derive the historical middle display name from a prepared UTF-8 name.
+     * Preserve the existing 24-byte limit used in team identity comparisons.
+     * @param string $name Prepared full name.
+     * @return string Middle display name.
+     */
+    public static function middleName(string $name): string
+    {
+        return self::truncate($name, 24);
+    }
 }
