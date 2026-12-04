@@ -23,11 +23,7 @@ final class XmlProjectFinalizerService
     /** @var array<string,int> Seasonal person IDs resolved during finalization. */
     private array $seasonPersonCache = [];
 
-    /** Maximum detailed success entries in one finalization report. */
-    private const SUCCESS_DETAIL_LIMIT = 1000;
-
-    private int $successDetails = 0;
-    private array $omittedSuccesses = [];
+    private ?XmlImportSuccessReport $successReport = null;
     private array $seasonTeamCache = [];
     private array $seasonTeamPersonCache = [];
 
@@ -59,8 +55,7 @@ final class XmlProjectFinalizerService
         }
 
         $this->resetLookupCaches();
-        $this->successDetails = 0;
-        $this->omittedSuccesses = [];
+        $this->successReport = new XmlImportSuccessReport();
         try {
             $message = '';
             $matchIds = $this->loadProjectMatchIds($projectId);
@@ -121,16 +116,11 @@ final class XmlProjectFinalizerService
             $this->deleteProjectStagingRows('#__sportsmanagement_team_staff', $projectTeamIds);
             $this->updateRoundDates($projectId);
 
-            foreach ($this->omittedSuccesses as $label => $count) {
-                $message .= '<span style="color:green">Additional prepared '
-                    . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . ': </span><strong>'
-                    . $count . '</strong><br />';
-            }
+            $message .= $this->successReport->summary();
 
             return ['messages' => ['Finalizing project member data:' => $message]];
         } finally {
-            $this->successDetails = 0;
-            $this->omittedSuccesses = [];
+            $this->successReport = null;
             $this->resetLookupCaches();
         }
     }
@@ -859,13 +849,11 @@ final class XmlProjectFinalizerService
      */
     private function createdMessage(string $label, int $id): string
     {
-        if ($this->successDetails >= self::SUCCESS_DETAIL_LIMIT) {
-            $this->omittedSuccesses[$label] = ($this->omittedSuccesses[$label] ?? 0) + 1;
+        $this->successReport ??= new XmlImportSuccessReport();
 
+        if (!$this->successReport->allowsDetail($label)) {
             return '';
         }
-
-        ++$this->successDetails;
 
         return '<span style="color:green">Prepared ' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
             . ': </span><strong>' . htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') . '</strong><br />';
