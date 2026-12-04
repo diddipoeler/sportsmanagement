@@ -28,7 +28,7 @@ final class XmlProjectScheduleImportService
     }
 
     /**
-     * Execute the training import from stage 23 and the round import from stage 24. Collect the source-to-target round identifiers and the corresponding import reports.
+     * Execute the training import from stage 23 and the round import from stage 24. Collect all source-to-target round identifiers and reports, limiting detailed successes to 1000 per stage while retaining all existing-session notices and warnings.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param int $projectId Target project identifier.
      * @param array<int,int> $projectTeamMap Source project-team IDs mapped to target IDs.
@@ -75,6 +75,7 @@ final class XmlProjectScheduleImportService
     private function importTraining(array $parsedData, int $projectId, array $projectTeamMap): string
     {
         $message = '';
+        $successReport = new XmlImportSuccessReport();
         $teamIds = [];
 
         foreach (array_values((array) ($parsedData['teamtraining'] ?? [])) as $source) {
@@ -123,10 +124,12 @@ final class XmlProjectScheduleImportService
                 throw new RuntimeException('Unable to store imported team training.', 500);
             }
 
-            $message .= $this->createdMessage('team-training', (string) $projectTeamId);
+            if ($successReport->allowsDetail('team-training')) {
+                $message .= $this->createdMessage('team-training', (string) $projectTeamId);
+            }
         }
 
-        return $message;
+        return $message . $successReport->summary('created');
     }
 
     /**
@@ -140,6 +143,7 @@ final class XmlProjectScheduleImportService
     {
         $map = [];
         $message = '';
+        $successReport = new XmlImportSuccessReport();
         $columns = null;
 
         foreach (array_values((array) ($parsedData['round'] ?? [])) as $source) {
@@ -174,10 +178,12 @@ final class XmlProjectScheduleImportService
                 $map[$oldId] = $databaseId;
             }
 
-            $message .= $this->createdMessage('round', $name);
+            if ($successReport->allowsDetail('round')) {
+                $message .= $this->createdMessage('round', $name);
+            }
         }
 
-        return ['map' => $map, 'message' => $message];
+        return ['map' => $map, 'message' => $message . $successReport->summary('created')];
     }
 
     /**
