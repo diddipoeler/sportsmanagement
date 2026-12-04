@@ -169,6 +169,10 @@ namespace {
     verifyVenueName(get_object_vars($filtered) === ['id' => 17, 'name' => 'München', 'published' => true, 'ordering' => 3, 'nullable' => null], 'Prepared field filtering changed');
     verifyVenueName(get_object_vars(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportFieldFilter::filterSourceFields($source, [])) === [], 'Empty schema accepted fields');
     verifyVenueName(isset($source->unknown) && $source->id === 17, 'Filtering mutated source object');
+    $filtered = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportFieldFilter::filterSourceFields($source, $columns, ['name'], false);
+    verifyVenueName(get_object_vars($filtered) === ['published' => true, 'ordering' => 3, 'nullable' => null], 'Custom exclusion or scalar preservation failed');
+    $filtered = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportFieldFilter::filterSourceFields($source, $columns, ['published']);
+    verifyVenueName(get_object_vars($filtered) === ['name' => 'München', 'ordering' => '3', 'nullable' => null], 'Custom exclusion changed default string conversion');
 
     $name = str_repeat('界', 40);
     $club = ['club' => [(object) ['name' => $name, 'country' => 'DEU', 'logo_big' => 'images/com_joomleague/club.png', 'logo_middle' => 'images/custom.png', 'logo_small' => null]]];
