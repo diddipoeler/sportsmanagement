@@ -553,16 +553,7 @@ final class XmlProjectReferenceImportService
      */
     private function filterTableFields(object $source, string $table): object
     {
-        $columns = $this->database->getTableColumns($table);
-        $row = new \stdClass();
-
-        foreach ($source as $field => $value) {
-            if (array_key_exists((string) $field, $columns)) {
-                $row->{$field} = $value;
-            }
-        }
-
-        return $row;
+        return XmlImportFieldFilter::filterTableFields($source, $this->database->getTableColumns($table));
     }
 
     /**
