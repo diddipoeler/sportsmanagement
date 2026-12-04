@@ -31,6 +31,27 @@ final class XmlImportName
     }
 
     /**
+     * Validate a scalar import name before trimming and optionally limiting
+     * its UTF-8 byte length. Return null for malformed or nonscalar input,
+     * but retain an empty string for valid empty names. Callers decide whether
+     * empty names are permitted and whether invalid input should abort import.
+     *
+     * @param mixed $value Raw import field.
+     * @param int|null $limit Optional maximum byte length.
+     * @return string|null Valid prepared name or null for invalid input.
+     */
+    public static function prepare(mixed $value, ?int $limit = null): ?string
+    {
+        if (!is_scalar($value) || !mb_check_encoding((string) $value, 'UTF-8')) {
+            return null;
+        }
+
+        $name = trim((string) $value);
+
+        return $limit === null ? $name : mb_strcut($name, 0, $limit, 'UTF-8');
+    }
+
+    /**
      * Generate a Joomla URL-safe alias using the existing output filter.
      * Apply the historical byte limit only where the calling importer requires
      * one; preserve Joomla's alias generation and do not trim the input again.
