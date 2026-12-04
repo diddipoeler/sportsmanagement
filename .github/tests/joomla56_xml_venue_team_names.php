@@ -90,6 +90,7 @@ namespace {
         public array $lookups = [];
         public array $writes = [];
         public ?int $missingIdAt = null;
+        public bool $failInsert = false;
         public mixed $generatedId = null;
         public array $results = [];
         public array $objects = [];
@@ -123,7 +124,7 @@ namespace {
         public function insertObject(string $table, object $row): bool
         {
             $this->writes[] = [$table, clone $row];
-            return true;
+            return !$this->failInsert;
         }
         /** Supply a deterministic positive identifier after insertion. */
         public function insertid(): mixed { return count($this->writes) === $this->missingIdAt ? 0 : ($this->generatedId ?? count($this->writes)); }
@@ -170,6 +171,53 @@ namespace {
     verifyVenueName(end($sportDb->lookups) === [':name' => $sportRow->name], 'Sport name binding changed');
     verifyVenueName($sportLookup->findSportTypeByName($sportRow->name) === null, 'Sport name lookup cached stale data');
     verifyVenueName(count($sportDb->lookups) === 4 && $sportDb->writes === [] && $sportDb->updates === [], 'Sport lookup unexpectedly modified data');
+
+    // Exercise both resolver modes, including write failures and invalid database IDs.
+    foreach ([false, true] as $projectMode) {
+        $db = new VenueDatabase();
+        $resolver = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlSportTypeLookupService($db);
+        $db->objects = [(object) ['id' => 17, 'name' => 'Fußball'], (object) ['id' => 17, 'name' => 'Fußball']];
+        $selected = $resolver->requireSportType(17, $projectMode);
+        $existing = $resolver->findOrCreate('Fußball', $projectMode);
+        verifyVenueName($selected->id === 17 && $selected->created === false && $existing->id === 17 && $existing->created === false && $db->writes === [], 'Existing sport type was not reused');
+
+        $db->generatedId = '23';
+        $created = $resolver->findOrCreate("Fußball O'Connor", $projectMode);
+        verifyVenueName($created->id === 23 && $created->created === true && count($db->writes) === 1, 'New sport type ID or creation flag changed');
+        verifyVenueName($db->writes[0][0] === '#__sportsmanagement_sports_type' && get_object_vars($db->writes[0][1]) === ['name' => "Fußball O'Connor"], 'Unexpected sport insert payload');
+
+        foreach ([
+            ['requireSportType', [17, $projectMode], null, false, null, 404, 'Selected sports type was not found.', 0],
+            ['requireSportType', [17, $projectMode], (object) ['id' => 0], false, null, 500, $projectMode ? 'Selected project reference returned an invalid database ID.' : 'Existing sports type has no valid database ID.', 0],
+            ['findOrCreate', ['Fußball', $projectMode], (object) ['id' => '17bad'], false, null, 500, $projectMode ? 'Existing project reference has no valid database ID.' : 'Existing sports type has no valid database ID.', 0],
+            ['findOrCreate', ['Fußball', $projectMode], null, true, null, 500, $projectMode ? 'Unable to store project sports type: Fußball' : 'Unable to store sports type: Fußball', 1],
+            ['findOrCreate', ['Fußball', $projectMode], null, false, '0', 500, $projectMode ? 'Imported project reference has no database ID.' : 'Imported sports type has no database ID.', 1],
+        ] as [$method, $args, $record, $failInsert, $generatedId, $code, $message, $writes]) {
+            $db = new VenueDatabase();
+            $db->objects = [$record];
+            $db->failInsert = $failInsert;
+            $db->generatedId = $generatedId;
+            $resolver = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlSportTypeLookupService($db);
+            try {
+                $resolver->{$method}(...$args);
+                throw new LogicException('Expected sport resolution failure');
+            } catch (RuntimeException $exception) {
+                verifyVenueName($exception->getCode() === $code && $exception->getMessage() === $message, 'Sport resolution error changed');
+            }
+            verifyVenueName(count($db->writes) === $writes && $db->updates === [], 'Unexpected writes during sport resolution failure');
+        }
+    }
+
+    $db = new VenueDatabase();
+    $db->objects = [(object) ['id' => 18]];
+    $resolver = new \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlSportTypeLookupService($db);
+    try {
+        $resolver->requireSportType(17, true);
+        throw new LogicException('Expected mismatched project sport type ID failure');
+    } catch (RuntimeException $exception) {
+        verifyVenueName($exception->getCode() === 500 && $exception->getMessage() === 'Selected project reference returned an invalid database ID.', 'Project sport ID validation changed');
+    }
+    verifyVenueName($db->writes === [] && $db->updates === [], 'Mismatched sport ID caused a write');
 
     // Source rows must discard foreign IDs, nested values and unknown columns.
     $source = (object) ['id' => 17, 'name' => 'München', 'published' => true,
