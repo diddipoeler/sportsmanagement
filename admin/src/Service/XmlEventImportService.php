@@ -32,7 +32,7 @@ final class XmlEventImportService
     }
 
     /**
-     * Resolve the selected or newly requested sport type and process the imported event definitions. Reuse explicitly selected or name-matched existing records, create only rows selected in the import form and return escaped status reports.
+     * Resolve the selected or newly requested sport type and process the imported event definitions. Reuse explicitly selected or name-matched existing records, create only rows selected in the import form and return escaped status reports. Limit new-record success details to 1000 while retaining existing-record notices.
      * @param array<string,mixed> $post Import form selections.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @return array<string,string> Sport type and event import reports.
@@ -48,6 +48,7 @@ final class XmlEventImportService
             : '<span style="color:orange">Using existing sportstype data: </span><strong>' . $sportTypeName . '</strong><br />';
 
         $eventMessage = '';
+        $successReport = new XmlImportSuccessReport();
         $columns = null;
         $events = array_values((array) ($parsedData['event'] ?? []));
 
@@ -107,13 +108,15 @@ final class XmlEventImportService
                 throw new RuntimeException('Unable to store imported event type: ' . $eventName, 500);
             }
 
-            $eventMessage .= '<span style="color:green">Created new eventtype data: </span><strong>'
-                . $this->escape($eventName) . '</strong><br />';
+            if ($successReport->allowsDetail('eventtype')) {
+                $eventMessage .= '<span style="color:green">Created new eventtype data: </span><strong>'
+                    . $this->escape($eventName) . '</strong><br />';
+            }
         }
 
         return [
             'Importing sports type data:' => $sportTypeMessage,
-            'Importing event data:' => $eventMessage,
+            'Importing event data:' => $eventMessage . $successReport->summary('created'),
         ];
     }
 
