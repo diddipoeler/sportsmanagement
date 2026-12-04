@@ -11,7 +11,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
 use RuntimeException;
 
@@ -142,7 +141,7 @@ final class XmlPersonImportService
                 : (string) ($source->knvbnr ?? '');
             $row->agegroup_id = $ageGroupId;
             $row->published = 1;
-            $row->alias = OutputFilter::stringURLSafe(trim($firstname . ' ' . $lastname));
+            $row->alias = XmlImportName::alias(trim($firstname . ' ' . $lastname));
 
             // A standalone person XML file cannot safely preserve a position
             // ID from a different SportsManagement database.
