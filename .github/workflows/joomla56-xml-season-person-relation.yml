@@ -8,6 +8,20 @@ on:
       - 'admin/src/Service/XmlPersonLookupService.php'
       - 'admin/src/Service/XmlImportCountry.php'
       - 'admin/src/Service/XmlImportFieldFilter.php'
+      - 'admin/src/Service/XmlProjectStructureImportService.php'
+      - 'admin/src/Service/XmlProjectMemberImportService.php'
+      - 'admin/src/Service/XmlProjectMatchImportService.php'
+      - 'admin/src/Service/XmlProjectScheduleImportService.php'
+      - 'admin/src/Service/XmlProjectMatchDetailImportService.php'
+      - 'admin/src/Service/XmlProjectTemplateImportService.php'
+      - 'admin/src/Service/XmlProjectMatchStatisticImportService.php'
+      - 'admin/src/Service/XmlProjectPositionStatisticImportService.php'
+      - 'admin/src/Service/XmlProjectTournamentImportService.php'
+      - 'admin/src/Service/XmlProjectContinuationService.php'
+      - 'admin/src/Service/XmlProjectFinalizerService.php'
+      - 'admin/src/Service/XmlImportMatchTeamValidator.php'
+      - 'admin/src/Service/XmlImportPositionRoleValidator.php'
+      - 'admin/src/Service/XmlPositionEventTypeImportService.php'
       - 'admin/src/Service/XmlProjectCoreImportService.php'
       - 'admin/src/Service/XmlProjectReferenceImportService.php'
       - 'admin/src/Service/XmlVenueTeamLookupService.php'
@@ -27,6 +41,8 @@ on:
       - '.github/tests/joomla56_xml_import_country.php'
       - '.github/tests/joomla56_xml_venue_team_names.php'
       - '.github/tests/joomla56_xml_project_name_validation.php'
+      - '.github/tests/joomla56_xml_project_picture_paths.php'
+      - '.github/tests/joomla56_xml_match_relations.php'
       - '.github/workflows/joomla56-xml-season-person-relation.yml'
   pull_request:
     paths:
@@ -34,6 +50,20 @@ on:
       - 'admin/src/Service/XmlPersonLookupService.php'
       - 'admin/src/Service/XmlImportCountry.php'
       - 'admin/src/Service/XmlImportFieldFilter.php'
+      - 'admin/src/Service/XmlProjectStructureImportService.php'
+      - 'admin/src/Service/XmlProjectMemberImportService.php'
+      - 'admin/src/Service/XmlProjectMatchImportService.php'
+      - 'admin/src/Service/XmlProjectScheduleImportService.php'
+      - 'admin/src/Service/XmlProjectMatchDetailImportService.php'
+      - 'admin/src/Service/XmlProjectTemplateImportService.php'
+      - 'admin/src/Service/XmlProjectMatchStatisticImportService.php'
+      - 'admin/src/Service/XmlProjectPositionStatisticImportService.php'
+      - 'admin/src/Service/XmlProjectTournamentImportService.php'
+      - 'admin/src/Service/XmlProjectContinuationService.php'
+      - 'admin/src/Service/XmlProjectFinalizerService.php'
+      - 'admin/src/Service/XmlImportMatchTeamValidator.php'
+      - 'admin/src/Service/XmlImportPositionRoleValidator.php'
+      - 'admin/src/Service/XmlPositionEventTypeImportService.php'
       - 'admin/src/Service/XmlProjectCoreImportService.php'
       - 'admin/src/Service/XmlProjectReferenceImportService.php'
       - 'admin/src/Service/XmlVenueTeamLookupService.php'
@@ -53,6 +83,8 @@ on:
       - '.github/tests/joomla56_xml_import_country.php'
       - '.github/tests/joomla56_xml_venue_team_names.php'
       - '.github/tests/joomla56_xml_project_name_validation.php'
+      - '.github/tests/joomla56_xml_project_picture_paths.php'
+      - '.github/tests/joomla56_xml_match_relations.php'
       - '.github/workflows/joomla56-xml-season-person-relation.yml'
   workflow_dispatch:
 
@@ -83,6 +115,14 @@ jobs:
           php -l .github/tests/joomla56_xml_person_lookup.php
           php -l admin/src/Service/XmlImportCountry.php
           php -l admin/src/Service/XmlImportFieldFilter.php
+          php -l admin/src/Service/XmlProjectStructureImportService.php
+          php -l admin/src/Service/XmlProjectMemberImportService.php
+          php -l admin/src/Service/XmlProjectMatchImportService.php
+          php -l admin/src/Service/XmlProjectScheduleImportService.php
+          php -l admin/src/Service/XmlProjectMatchDetailImportService.php
+          php -l admin/src/Service/XmlProjectTemplateImportService.php
+          php -l .github/tests/joomla56_xml_project_picture_paths.php
+          php -l .github/tests/joomla56_xml_match_relations.php
           php -l admin/src/Service/XmlProjectCoreImportService.php
           php -l admin/src/Service/XmlProjectReferenceImportService.php
           php -l admin/src/Service/XmlPositionImportService.php
@@ -105,6 +145,10 @@ jobs:
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_venue_team_names.php
       - name: Project reference regression
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_name_validation.php
+      - name: Project picture path regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_picture_paths.php
+      - name: Project match relation regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_xml_match_relations.php
       - name: Documentation checks
         run: |
           php .github/scripts/check-php-headers.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php admin/src/Service/XmlImportCountry.php admin/src/Service/XmlVenueTeamLookupService.php admin/src/Service/XmlImportFieldFilter.php .github/tests/joomla56_xml_season_person_relation.php .github/tests/joomla56_xml_person_lookup.php .github/tests/joomla56_xml_import_country.php .github/tests/joomla56_xml_venue_team_names.php
