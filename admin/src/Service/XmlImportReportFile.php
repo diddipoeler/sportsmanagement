@@ -16,6 +16,7 @@ final class XmlImportReportFile
 {
     private const MAX_BYTES = 32 * 1024 * 1024;
     private const MAX_AGE = 48 * 3600;
+    private const MAX_PURGE_FILES = 50;
 
     /**
      * Resolve the system temporary directory only when it is outside the site.
@@ -83,6 +84,7 @@ final class XmlImportReportFile
         if ($path === null) {
             return null;
         }
+        self::purgeExpired();
         $mask = umask(0077);
         try {
             $handle = @fopen($path, 'xb');
@@ -158,4 +160,54 @@ final class XmlImportReportFile
             @unlink($path);
         }
     }
+    /**
+     * Reclaim at most fifty expired report files belonging to this installation.
+     * Skip active readers, symlinks and entries replaced after opening.
+     * @return int Number of expired reports removed.
+     */
+    public static function purgeExpired(): int
+    {
+        $directory = self::directory();
+        if ($directory === null) {
+            return 0;
+        }
+        $prefix = self::prefix();
+        $cutoff = time() - self::MAX_AGE;
+        $removed = 0;
+        foreach (glob($directory . DIRECTORY_SEPARATOR . $prefix . '*.json', GLOB_NOSORT) ?: [] as $path) {
+            if ($removed >= self::MAX_PURGE_FILES) {
+                break;
+            }
+            $name = basename($path);
+            if (preg_match('/^' . preg_quote($prefix, '/') . '[a-f0-9]{48}\\.json$/D', $name) !== 1) {
+                continue;
+            }
+            clearstatcache(true, $path);
+            $entry = @lstat($path);
+            if ($entry === false || ($entry['mode'] & 0170000) !== 0100000 || $entry['mtime'] > $cutoff) {
+                continue;
+            }
+            $handle = @fopen($path, 'rb');
+            if ($handle === false) {
+                continue;
+            }
+            try {
+                if (!flock($handle, LOCK_EX | LOCK_NB)) {
+                    continue;
+                }
+                $stat = fstat($handle);
+                clearstatcache(true, $path);
+                $entry = @lstat($path);
+                if ($stat !== false && $entry !== false && ($entry['mode'] & 0170000) === 0100000
+                    && $stat['dev'] === $entry['dev'] && $stat['ino'] === $entry['ino']
+                    && $stat['mtime'] <= $cutoff && @unlink($path)) {
+                    ++$removed;
+                }
+            } finally {
+                fclose($handle);
+            }
+        }
+        return $removed;
+    }
+
 }
