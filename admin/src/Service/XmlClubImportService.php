@@ -39,7 +39,7 @@ final class XmlClubImportService
     /**
      * Import standalone club records from a parsed XML document.
      * Rejects malformed explicit club IDs and structured form name/country values.
-     * Matches explicitly selected or existing clubs, validates names and countries, filters unknown database columns, resets foreign playground references and records created clubs with escaped status messages.
+     * Matches explicitly selected or existing clubs, validates names and countries, filters unknown database columns, resets foreign playground references and records created clubs with escaped status messages. Limit new-record success details to 1000 and preserve existing-record notices.
      *
      * @param array<string,mixed> $post Administrator form selections and club overrides.
      * @param array<string,mixed> $parsedData Parsed XML club data objects.
@@ -54,6 +54,7 @@ final class XmlClubImportService
         }
 
         $columns = null;
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['club'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -150,17 +151,19 @@ final class XmlClubImportService
                 throw new RuntimeException('Unable to store imported club: ' . $name, 500);
             }
 
-            $message .= '<span style="color:green">Created new club data: </span><strong>'
-                . $this->escape($name) . '</strong>';
+            if ($successReport->allowsDetail('club')) {
+                $message .= '<span style="color:green">Created new club data: </span><strong>'
+                    . $this->escape($name) . '</strong>';
 
-            if ($country !== '') {
-                $message .= ' (<strong>' . $this->escape($country) . '</strong>)';
+                if ($country !== '') {
+                    $message .= ' (<strong>' . $this->escape($country) . '</strong>)';
+                }
+
+                $message .= '<br />';
             }
-
-            $message .= '<br />';
         }
 
-        return ['Importing club data:' => $message];
+        return ['Importing club data:' => $message . $successReport->summary('created')];
     }
 
 
