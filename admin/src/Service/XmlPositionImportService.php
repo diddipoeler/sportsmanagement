@@ -159,9 +159,9 @@ final class XmlPositionImportService
             }
 
             $rawName = $post['parentPositionName_' . $key] ?? ($source->name ?? '');
-            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
+            $name = XmlImportName::prepare($rawName) ?? '';
 
-            if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
+            if ($name === '') {
                 continue;
             }
 
@@ -271,9 +271,9 @@ final class XmlPositionImportService
             }
 
             $rawName = $post['positionName_' . $key] ?? ($source->name ?? '');
-            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
+            $name = XmlImportName::prepare($rawName) ?? '';
 
-            if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
+            if ($name === '') {
                 continue;
             }
 
@@ -395,8 +395,7 @@ final class XmlPositionImportService
         }
 
         $rawName = $post['sportstypeNew'] ?? '';
-        $name = is_scalar($rawName) ? trim((string) $rawName) : '';
-        $name = mb_check_encoding($name, 'UTF-8') ? mb_strcut($name, 0, 25, 'UTF-8') : '';
+        $name = XmlImportName::prepare($rawName, 25) ?? '';
 
         if ($name === '') {
             throw new RuntimeException('Missing sports type for position import.', 400);
