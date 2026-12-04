@@ -11,7 +11,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use RuntimeException;
@@ -108,7 +107,7 @@ final class XmlStatisticImportService
             ];
 
             if ($row->alias === '') {
-                $row->alias = OutputFilter::stringURLSafe($name);
+                $row->alias = XmlImportName::alias($name);
             }
 
             $columns ??= $this->database->getTableColumns('#__sportsmanagement_statistic');
