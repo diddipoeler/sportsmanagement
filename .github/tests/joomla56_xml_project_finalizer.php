@@ -395,6 +395,49 @@ namespace {
         verifyFinalizer($error->getCode() === 500 && $map === [2 => 42], 'Invalid member cursor accepted');
     }
 
+    // Referee pagination uses immutable IDs even though person references are updated.
+    $finalizeReferees = new ReflectionMethod(XmlProjectFinalizerService::class, 'finalizeReferees');
+    foreach ([0, 500, 501] as $count) {
+        $database = new FinalizerDatabase();
+        $database->result = 42;
+        $rows = [];
+        for ($id = 1; $id <= $count; ++$id) {
+            $rows[] = (object) ['id' => $id, 'person_id' => 7, 'picture' => ''];
+        }
+        $database->scriptedLists = array_chunk($rows, 500);
+        if ($count % 500 === 0) {
+            $database->scriptedLists[] = [];
+        }
+        $finalizeReferees->invoke(new XmlProjectFinalizerService($database), 3, 5);
+        verifyFinalizer(count($database->updates) === $count && $database->resultReads === ($count > 0 ? 1 : 0), 'Referee pagination lost rows or repeated seasonal lookup');
+        verifyFinalizer($database->listLimits === array_fill(0, intdiv($count, 500) + 1, 500), 'Referee pagination limit changed');
+        foreach ($database->listQueries as $index => $query) {
+            verifyFinalizer($query->table === '[#__sportsmanagement_project_referee]' && $query->conditions === ['[project_id] = :projectId', '[id] > :cursor'] && $query->ordering === ['[id] ASC'], 'Referee page escaped project scope');
+            verifyFinalizer($query->bindings === [':projectId' => [3, 'integer'], ':cursor' => [$index * 500, 'integer']], 'Referee cursor changed');
+        }
+        foreach ($database->updates as $index => [$table, $row, $key]) {
+            verifyFinalizer($table === '#__sportsmanagement_project_referee' && $key === 'id' && $row->id === $index + 1 && $row->person_id === 42, 'Referee update changed identity or assignment');
+        }
+        if ($count > 0) {
+            verifyFinalizer($database->resultQueries[0]->bindings[':personType'] === [3, 'integer'], 'Referee role changed');
+        }
+    }
+
+    foreach (['cursor', 'person', 'write'] as $failureMode) {
+        $database = new FinalizerDatabase();
+        $database->result = 42;
+        $database->scriptedLists = [[(object) ['id' => 1, 'person_id' => 7], (object) ['id' => $failureMode === 'cursor' ? 1 : 2, 'person_id' => $failureMode === 'person' ? 0 : 7]]];
+        if ($failureMode === 'write') {
+            $database->failUpdateTable = '#__sportsmanagement_project_referee';
+        }
+        try {
+            $finalizeReferees->invoke(new XmlProjectFinalizerService($database), 3, 5);
+            throw new LogicException('Expected referee finalization failure');
+        } catch (RuntimeException $error) {
+            verifyFinalizer($error->getCode() === 500 && count($database->updates) === 1 && count($database->listQueries) === 1, 'Referee failure did not stop processing');
+        }
+    }
+
     // A single project-scoped aggregate read replaces per-round lookups.
     $roundDates = new ReflectionMethod(XmlProjectFinalizerService::class, 'updateRoundDates');
     $roundRows = [
