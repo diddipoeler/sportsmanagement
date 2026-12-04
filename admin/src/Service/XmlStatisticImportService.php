@@ -79,9 +79,9 @@ final class XmlStatisticImportService
             }
 
             $rawName = $post['statisticName_' . $key] ?? ($source->name ?? '');
-            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
+            $name = XmlImportName::prepare($rawName) ?? '';
 
-            if ($name === '' || !mb_check_encoding($name, 'UTF-8')) {
+            if ($name === '') {
                 continue;
             }
 
