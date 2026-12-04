@@ -60,6 +60,7 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlSeasonPersonRelationService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlVenueTeamLookupService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportFieldFilter.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportName.php';
     foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService', 'XmlPersonImportService', 'XmlProjectPersonImportService', 'XmlPlaygroundImportService', 'XmlPositionImportService', 'XmlEventImportService', 'XmlStatisticImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
     }
@@ -173,6 +174,23 @@ namespace {
     verifyVenueName(get_object_vars($filtered) === ['published' => true, 'ordering' => 3, 'nullable' => null], 'Custom exclusion or scalar preservation failed');
     $filtered = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportFieldFilter::filterSourceFields($source, $columns, ['published']);
     verifyVenueName(get_object_vars($filtered) === ['name' => 'München', 'ordering' => '3', 'nullable' => null], 'Custom exclusion changed default string conversion');
+
+    // Byte limits must never split UTF-8 characters or silently repair malformed names.
+    $nameCases = [
+        ['ABC', 3, 'ABC'], ['ABC', 2, 'AB'], ['', 10, ''],
+        [' A ', 3, ' A '], ['ä', 1, ''], ['ä', 2, 'ä'],
+        ['界', 2, ''], ['界', 3, '界'], ['😀', 3, ''], ['😀', 4, '😀'],
+        ['Aä界😀', 5, 'Aä'], ['Aä界😀', 6, 'Aä界'],
+        ["Invalid\xC3", 100, ''], ["A\xFF", 1, ''],
+        [str_repeat('界', 40), 74, str_repeat('界', 24)],
+        [str_repeat('界', 40), 75, str_repeat('界', 25)],
+        [str_repeat('界', 40), 100, str_repeat('界', 33)],
+        [str_repeat('ä', 101), 200, str_repeat('ä', 100)],
+    ];
+    foreach ($nameCases as [$input, $limit, $expected]) {
+        $actual = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::truncate($input, $limit);
+        verifyVenueName($actual === $expected && strlen($actual) <= $limit && mb_check_encoding($actual, 'UTF-8'), 'UTF-8 name boundary changed');
+    }
 
     $name = str_repeat('界', 40);
     $club = ['club' => [(object) ['name' => $name, 'country' => 'DEU', 'logo_big' => 'images/com_joomleague/club.png', 'logo_middle' => 'images/custom.png', 'logo_small' => null]]];
