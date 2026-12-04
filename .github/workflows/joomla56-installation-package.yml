@@ -1,0 +1,21 @@
+name: Joomla 5/6 installation package
+on:
+  push:
+    branches: [joomla5-6]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify Joomla ZIP
+        run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
+      - name: Upload verified installation package
+        uses: actions/upload-artifact@v4
+        with:
+          name: com_sportsmanagement-joomla5-6
+          path: dist/com_sportsmanagement-joomla5-6.zip
+          if-no-files-found: error
+          retention-days: 7
