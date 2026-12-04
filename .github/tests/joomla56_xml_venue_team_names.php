@@ -1039,5 +1039,67 @@ namespace {
     $report = $service->import(['teamID_0' => 1, 'clubName_0' => 'Club 1'], ['team' => [$graph['team'][0]]]);
     verifyVenueName(substr_count(implode('', $report), 'Created new ') === 2 && !str_contains(implode('', $report), 'Additional created'), 'Combined report state leaked');
 
+    // Large position hierarchies preserve all parent mappings after report truncation.
+    $db = new VenueDatabase();
+    $service = new XmlPositionImportService($db);
+    $graph = ['parentposition' => [], 'position' => []];
+    $post = ['sportstype' => 42];
+    for ($id = 1; $id <= 1002; ++$id) {
+        $graph['parentposition'][] = (object) ['id' => $id, 'name' => 'Parent ' . $id];
+        $graph['position'][] = (object) ['id' => $id, 'name' => 'Position ' . $id, 'parent_id' => $id];
+        $post['parentPositionID_' . ($id - 1)] = $id;
+        $post['positionID_' . ($id - 1)] = $id;
+    }
+    $graph['parentposition'][] = (object) ['id' => 1003, 'name' => 'Existing parent'];
+    $graph['position'][] = (object) ['id' => 1003, 'name' => 'Existing position'];
+    $post['dbParentPositionID_1002'] = 9998;
+    $post['dbPositionID_1002'] = 9999;
+    $db->objects = array_merge([(object) ['id' => 42, 'name' => 'Football']], array_fill(0, 1002, null), [(object) ['id' => 9998, 'name' => 'Existing parent']], array_fill(0, 1002, null), [(object) ['id' => 9999, 'name' => 'Existing position']]);
+    $report = $service->import($post, $graph);
+    verifyVenueName(count($db->writes) === 2004, 'Position report limit affected inserts');
+    foreach (['parent-position', 'position'] as $label) {
+        $message = $report['Importing ' . $label . ' data:'];
+        verifyVenueName(substr_count($message, 'Created new ' . $label . ' data:') === 1000 && str_contains($message, 'Additional created ' . $label . ': </span><strong>2</strong>'), 'Position report summary incorrect');
+        verifyVenueName(str_contains($message, 'Using existing ' . $label . ' data:'), 'Existing position notice lost');
+    }
+    for ($index = 0; $index < 1002; ++$index) {
+        verifyVenueName($db->writes[$index][1]->parent_id === 0 && $db->writes[1002 + $index][1]->parent_id === $index + 1 && $db->writes[1002 + $index][1]->sports_type_id === 42, 'Position hierarchy or sport changed');
+    }
+    $db->objects = [(object) ['id' => 42, 'name' => 'Football'], null];
+    $report = $service->import(['sportstype' => 42, 'parentPositionID_0' => 1], ['parentposition' => [$graph['parentposition'][0]]]);
+    verifyVenueName(substr_count($report['Importing parent-position data:'], 'Created new parent-position data:') === 1 && !str_contains($report['Importing parent-position data:'], 'Additional created'), 'Position report state leaked');
+
+    // Event and statistic definitions preserve all writes and existing notices.
+    foreach ([
+        [XmlEventImportService::class, 'event', 'Event', 'eventtype'],
+        [XmlStatisticImportService::class, 'statistic', 'Statistic', 'statistic'],
+    ] as [$class, $collection, $field, $label]) {
+        $db = new VenueDatabase();
+        $service = new $class($db);
+        $graph = [$collection => []];
+        $post = ['sportstype' => 42];
+        for ($id = 1; $id <= 1002; ++$id) {
+            $graph[$collection][] = (object) ['id' => $id, 'name' => $field . ' ' . $id, 'class' => 'fixture'];
+            $post[$collection . 'ID_' . ($id - 1)] = $id;
+        }
+        $graph[$collection][] = (object) ['id' => 1003, 'name' => 'Existing'];
+        $post['db' . $field . 'ID_1002'] = 9999;
+        $db->objects = array_merge($collection === 'event' ? [(object) ['id' => 42, 'name' => 'Football']] : [], array_fill(0, 1002, null), [(object) ['id' => 9999, 'name' => 'Existing']]);
+        $report = $service->import($post, $graph);
+        $message = $report['Importing ' . $collection . ' data:'];
+        verifyVenueName(count($db->writes) === 1002, 'Definition report limit affected inserts');
+        verifyVenueName(substr_count($message, 'Created new ' . $label . ' data:') === 1000 && str_contains($message, 'Additional created ' . $label . ': </span><strong>2</strong>'), 'Definition summary incorrect');
+        verifyVenueName(str_contains($message, 'Using existing ' . $collection . ' data:'), 'Existing definition notice lost');
+        verifyVenueName($db->writes[1001][0] === '#__sportsmanagement_' . $label && $db->writes[1001][1]->name === $field . ' 1002', 'Late definition changed');
+        if ($collection === 'event') {
+            verifyVenueName($db->writes[1001][1]->sports_type_id === 42, 'Event sport mapping changed');
+        } else {
+            verifyVenueName($db->writes[1001][1]->class === 'fixture', 'Statistic class changed');
+        }
+        $db->objects = $collection === 'event' ? [(object) ['id' => 42, 'name' => 'Football'], null] : [];
+        $report = $service->import(['sportstype' => 42, $collection . 'ID_0' => 1], [$collection => [$graph[$collection][0]]]);
+        verifyVenueName(substr_count($report['Importing ' . $collection . ' data:'], 'Created new ' . $label . ' data:') === 1 && !str_contains($report['Importing ' . $collection . ' data:'], 'Additional created'), 'Definition report state leaked');
+    }
+
     echo "XML import name and reference regression: OK\n";
 }
