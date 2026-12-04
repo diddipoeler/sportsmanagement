@@ -367,6 +367,7 @@ final class XmlProjectReferenceImportService
      */
     private function promoteEventIds(array $post, array $parsedData): array
     {
+        $verifiedIds = [];
         foreach (array_values((array) ($parsedData['event'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
                 continue;
@@ -376,7 +377,10 @@ final class XmlProjectReferenceImportService
             $databaseId = XmlImportIdentifier::positiveId($post[$field] ?? null);
 
             if ($databaseId > 0) {
-                $this->requireById('#__sportsmanagement_eventtype', $databaseId, 'event type');
+                if (!isset($verifiedIds[$databaseId])) {
+                    $this->requireById('#__sportsmanagement_eventtype', $databaseId, 'event type');
+                    $verifiedIds[$databaseId] = true;
+                }
                 continue;
             }
 
@@ -409,7 +413,7 @@ final class XmlProjectReferenceImportService
     }
 
     /**
-     * Validate selected statistic identifiers and resolve newly prepared statistics by name and class. Replace creation flags with the corresponding database identifiers.
+     * Validate selected statistic identifiers once per promotion pass and resolve newly prepared statistics by name and class. Replace creation flags with the corresponding database identifiers.
      * @param array<string,mixed> $post Import selections.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @return array<string,mixed> Updated import selections.
@@ -417,6 +421,7 @@ final class XmlProjectReferenceImportService
      */
     private function promoteStatisticIds(array $post, array $parsedData): array
     {
+        $verifiedIds = [];
         foreach (array_values((array) ($parsedData['statistic'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
                 continue;
@@ -426,7 +431,10 @@ final class XmlProjectReferenceImportService
             $databaseId = XmlImportIdentifier::positiveId($post[$field] ?? null);
 
             if ($databaseId > 0) {
-                $this->requireById('#__sportsmanagement_statistic', $databaseId, 'statistic');
+                if (!isset($verifiedIds[$databaseId])) {
+                    $this->requireById('#__sportsmanagement_statistic', $databaseId, 'statistic');
+                    $verifiedIds[$databaseId] = true;
+                }
                 continue;
             }
 
