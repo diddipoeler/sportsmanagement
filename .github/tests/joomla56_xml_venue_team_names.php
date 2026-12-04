@@ -61,6 +61,7 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlVenueTeamLookupService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportFieldFilter.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportName.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportSuccessReport.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlReferenceLookupService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlSportTypeLookupService.php';
     foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService', 'XmlPersonImportService', 'XmlProjectPersonImportService', 'XmlPlaygroundImportService', 'XmlPositionImportService', 'XmlEventImportService', 'XmlStatisticImportService'] as $service) {
@@ -956,6 +957,33 @@ namespace {
         verifyVenueName($map === ($found === '0042' ? [4 => 42] : []), 'Unverified playground ID entered mapping');
         verifyVenueName($db->lookups === [[':id' => 42]] && $db->writes === [], 'Playground existence lookup used wrong scope');
     }
+
+    // Large standalone person imports retain all seasonal assignments and existing-person notices.
+    $db = new VenueDatabase();
+    $service = new XmlPersonImportService($db);
+    $graph = ['person' => []];
+    $post = ['filter_season' => 5];
+    for ($id = 1; $id <= 1002; ++$id) {
+        $graph['person'][] = (object) ['id' => $id, 'firstname' => 'Max', 'lastname' => 'Person ' . $id];
+        $post['personID_' . ($id - 1)] = $id;
+    }
+    $graph['person'][] = (object) ['id' => 1003, 'firstname' => 'Existing', 'lastname' => 'Person'];
+    $post['dbPersonID_1002'] = 9999;
+    $db->objects = array_merge(array_fill(0, 1002, null), [(object) ['id' => 9999, 'firstname' => 'Existing', 'lastname' => 'Person']]);
+    $db->results = array_merge(array_fill(0, 1002, 0), [1]);
+    $report = $service->import($post, $graph);
+    $message = $report['Importing person data:'];
+    verifyVenueName(count($db->writes) === 2004 && count($db->updates) === 1, 'Person report limit affected inserts or existing updates');
+    verifyVenueName(substr_count($message, 'Created new person data:') === 1000 && str_contains($message, 'Additional created person: </span><strong>2</strong>'), 'Person report summary incorrect');
+    verifyVenueName(str_contains($message, 'Using existing person data: </span><strong>Person, Existing'), 'Existing person notice lost');
+    for ($index = 0; $index < 1002; ++$index) {
+        [$personTable, $personRow] = $db->writes[$index * 2];
+        [$seasonTable, $seasonRow] = $db->writes[$index * 2 + 1];
+        verifyVenueName($personTable === '#__sportsmanagement_person' && $personRow->lastname === 'Person ' . ($index + 1), 'Person record changed');
+        verifyVenueName($seasonTable === '#__sportsmanagement_season_person_id' && $seasonRow->person_id === $index * 2 + 1 && $seasonRow->season_id === 5, 'Person seasonal relation changed');
+    }
+    $report = $service->import(['personID_0' => 1], ['person' => [$graph['person'][0]]]);
+    verifyVenueName(substr_count($report['Importing person data:'], 'Created new person data:') === 1 && !str_contains($report['Importing person data:'], 'Additional created'), 'Person report state leaked');
 
     echo "XML import name and reference regression: OK\n";
 }
