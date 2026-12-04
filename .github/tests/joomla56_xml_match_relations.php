@@ -962,5 +962,45 @@ namespace {
     $result = $service->import(['teamplayer' => [$graph['teamplayer'][0]]], [9 => 209], [3 => 303], [], '21');
     verifyRelation(substr_count($result['messages']['Importing team-player data:'], 'Created new team-player data') === 1 && !str_contains($result['messages']['Importing team-player data:'], 'Additional created'), 'Member report state leaked between imports');
 
+    // Each match detail stage keeps its own success limit and all skipped-row warnings.
+    $db = new RelationDatabase();
+    $service = new XmlProjectMatchDetailImportService($db);
+    $graph = [
+        'match' => [(object) ['id' => 1, 'projectteam1_id' => 9, 'projectteam2_id' => 10]],
+        'teamplayer' => [(object) ['id' => 2, 'projectteam_id' => 9]],
+        'teamstaff' => [(object) ['id' => 3, 'projectteam_id' => 9]],
+    ];
+    $detailCases = [
+        ['matchplayer', 'match-player', ['teamplayer_id' => 2], 'teamplayer_id', 102],
+        ['matchstaff', 'match-staff', ['team_staff_id' => 3], 'team_staff_id', 103],
+        ['matchreferee', 'match-referee', ['project_referee_id' => 4], 'project_referee_id', 104],
+        ['matchevent', 'match-event', ['projectteam_id' => 9, 'event_type_id' => 5, 'teamplayer_id' => 2], 'event_type_id', 105],
+    ];
+    foreach ($detailCases as [$collection, $label, $fields]) {
+        $graph[$collection] = [];
+        for ($id = 1; $id <= 1002; ++$id) {
+            $graph[$collection][] = (object) (['id' => $id, 'match_id' => 1] + $fields);
+        }
+        $graph[$collection][] = (object) (['id' => 1003, 'match_id' => 999] + $fields);
+    }
+    $result = $service->import($graph, [1 => 101], [2 => 102], [3 => 103], [4 => 104], [], [9 => 109], [5 => 105], '29');
+    verifyRelation(count($db->writes) === 4008, 'Match detail report limit affected inserts');
+    foreach ($detailCases as $index => [$collection, $label, $fields, $targetField, $targetId]) {
+        $message = $result['messages']['Importing ' . $label . ' data:'];
+        verifyRelation(substr_count($message, 'Created new ' . $label . ' data:') === 1000, 'Match detail success limit changed');
+        verifyRelation(str_contains($message, 'Additional created ' . $label . ': </span><strong>2</strong>'), 'Match detail summary count changed');
+        verifyRelation(str_contains($message, 'Skipping ' . $label . ' ID <strong>1003</strong>'), 'Match detail warning was lost');
+        foreach (array_slice($db->writes, $index * 1002, 1002) as [$table, $row]) {
+            verifyRelation($table === '#__sportsmanagement_' . str_replace('-', '_', $label) && $row->match_id === 101 && $row->{$targetField} === $targetId, 'Match detail relation changed');
+        }
+    }
+    foreach ($detailCases as [$collection]) {
+        $graph[$collection] = [$graph[$collection][0]];
+    }
+    $result = $service->import($graph, [1 => 101], [2 => 102], [3 => 103], [4 => 104], [], [9 => 109], [5 => 105], '29');
+    foreach ($result['messages'] as $message) {
+        verifyRelation(substr_count($message, 'Created new ') === 1 && !str_contains($message, 'Additional created'), 'Match detail report leaked across imports');
+    }
+
     echo "XML project relation regression: OK\n";
 }
