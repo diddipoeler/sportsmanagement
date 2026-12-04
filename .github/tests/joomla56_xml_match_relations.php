@@ -1053,5 +1053,52 @@ namespace {
     $report = $service->import(['positionstatistic' => [$links['positionstatistic'][0]]], $positions, [3 => 303]);
     verifyRelation(substr_count(implode('', $report['messages']), 'Created new position-statistic data.') === 1 && !str_contains(implode('', $report['messages']), 'Additional created'), 'Position statistic report state leaked');
 
+    // Structure report limits must not truncate any conversion map or parent update.
+    $db = new RelationDatabase();
+    $service = new XmlProjectStructureImportService($db);
+    $graph = ['division' => [], 'position' => [], 'projectposition' => [], 'person' => [], 'projectreferee' => [], 'team' => [], 'projectteam' => []];
+    $post = [];
+    for ($id = 1; $id <= 1002; ++$id) {
+        $graph['division'][] = (object) ['id' => $id, 'name' => 'Division ' . $id, 'parent_id' => $id === 1 ? 0 : 1];
+        $graph['position'][] = (object) ['id' => $id];
+        $graph['projectposition'][] = (object) ['id' => $id, 'position_id' => $id];
+        $post['dbPositionID_' . ($id - 1)] = 10000 + $id;
+        $graph['projectreferee'][] = (object) ['id' => $id, 'person_id' => 1];
+        $graph['projectteam'][] = (object) ['id' => $id, 'team_id' => 1, 'division_id' => $id];
+    }
+    $graph['person'][] = (object) ['id' => 1];
+    $graph['team'][] = (object) ['id' => 1];
+    $post['dbPersonID_0'] = 303;
+    $post['dbTeamID_0'] = 404;
+    $graph['projectposition'][] = (object) ['id' => 1003, 'position_id' => 1];
+    $graph['projectposition'][] = (object) ['id' => 1004, 'position_id' => 0];
+    $graph['projectreferee'][] = (object) ['id' => 1003, 'person_id' => 0];
+    $graph['projectteam'][] = (object) ['id' => 1003, 'team_id' => 0];
+    $db->results = array_merge(array_fill(0, 1002, null), [505]);
+    $db->insertIds = range(2001, 6008);
+    $report = $service->import($post, $graph, 10, 5, 1, 'NEW', '19');
+    verifyRelation(count($db->writes) === 4008 && count($db->updates) === 1001, 'Structure report limit affected inserts or parent updates');
+    foreach ([
+        ['division', '_convertDivisionID', 2001],
+        ['project-position', '_convertProjectPositionID', 3003],
+        ['project-referee', '_convertProjectRefereeID', 4005],
+        ['project-team', '_convertProjectTeamID', 5007],
+    ] as [$label, $mapKey, $firstId]) {
+        $message = $report['messages']['Importing ' . $label . ' data:'];
+        verifyRelation(substr_count($message, 'Created new ' . $label . ' data:') === 1000, 'Structure detail limit changed');
+        verifyRelation(str_contains($message, 'Additional created ' . $label . ': </span><strong>2</strong>'), 'Structure summary count changed');
+        $expectedMap = array_combine(range(1, 1002), range($firstId, $firstId + 1001));
+        if ($label === 'project-position') {
+            $expectedMap[1003] = $firstId;
+            verifyRelation(str_contains($message, 'Using existing project-position data:') && str_contains($message, 'Skipping project-position source ID: </span><strong>1004</strong>'), 'Position reuse notice or warning lost');
+        } elseif ($label !== 'division') {
+            verifyRelation(str_contains($message, 'Skipping ' . $label . ' source ID: </span><strong>1003</strong>'), 'Structure warning lost');
+        }
+        verifyRelation($report['maps'][$mapKey] === $expectedMap, 'Structure report limit affected conversion map');
+    }
+    verifyRelation($db->updates[1000][1]->parent_id === 2001 && $db->writes[4007][1]->division_id === 3002 && $db->writes[4007][1]->team_id === 505, 'Structure hierarchy or seasonal relation changed');
+    $report = $service->import([], ['division' => [$graph['division'][0]]], 10, 5, 1, 'NEW', '16');
+    verifyRelation(substr_count($report['messages']['Importing division data:'], 'Created new division data:') === 1 && !str_contains($report['messages']['Importing division data:'], 'Additional created'), 'Structure report state leaked');
+
     echo "XML project relation regression: OK\n";
 }
