@@ -14,13 +14,13 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
-use Joomla\Database\ParameterType;
 use RuntimeException;
 
 /** Native writer for standalone playground XML imports. */
 final class XmlPlaygroundImportService
 {
     private readonly PlaygroundGeocoder $geocoder;
+    private readonly XmlVenueTeamLookupService $lookup;
 
     /**
      * Initialise the standalone venue importer with the target database and an optional geocoder, constructing the default geocoder when none is supplied.
@@ -32,6 +32,7 @@ final class XmlPlaygroundImportService
         ?PlaygroundGeocoder $geocoder = null
     ) {
         $this->geocoder = $geocoder ?? new PlaygroundGeocoder($database);
+        $this->lookup = new XmlVenueTeamLookupService($database);
     }
 
     /**
@@ -61,7 +62,7 @@ final class XmlPlaygroundImportService
             }
 
             if ($databaseId > 0) {
-                $existing = $this->findById($databaseId);
+                $existing = $this->lookup->findPlaygroundById($databaseId);
 
                 if ($existing !== null) {
                     $message .= $this->existingMessage((string) $existing->name);
@@ -84,7 +85,7 @@ final class XmlPlaygroundImportService
                 continue;
             }
 
-            $existing = $this->findByName($name);
+            $existing = $this->lookup->findPlaygroundByName($name);
 
             if ($existing !== null) {
                 $message .= $this->existingMessage((string) $existing->name);
@@ -141,45 +142,9 @@ final class XmlPlaygroundImportService
         return ['Importing playground data:' => $message];
     }
 
-    /**
-     * Find an existing venue by its bound primary key and return its identifier and name for reuse reporting.
-     * @param int $id Venue identifier.
-     * @return object|null Matching venue or null.
-     */
-    private function findById(int $id): ?object
-    {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_playground'))
-            ->where($this->database->quoteName('id') . ' = :id')
-            ->bind(':id', $id, ParameterType::INTEGER);
-        $this->database->setQuery($query, 0, 1);
 
-        return $this->database->loadObject() ?: null;
-    }
 
-    /**
-     * Find the first venue matching the supplied name using a bound query parameter.
-     * @param string $name Venue name.
-     * @return object|null Matching venue or null.
-     */
-    private function findByName(string $name): ?object
-    {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_playground'))
-            ->where($this->database->quoteName('name') . ' = :name')
-            ->bind(':name', $name, ParameterType::STRING);
-        $this->database->setQuery($query, 0, 1);
 
-        return $this->database->loadObject() ?: null;
-    }
 
     /**
      * Copy supported XML venue properties using the current import's column metadata.
