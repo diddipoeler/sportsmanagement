@@ -226,7 +226,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
      */
     private function syncReleaseFromManifest(InstallerAdapter $adapter): void
     {
-        $version = trim((string) ($adapter->getParent()->manifest->version ?? ''));
+        $version = trim((string) ($adapter->getManifest()->version ?? ''));
 
         if ($version !== '') {
             $this->release = $version;
@@ -242,7 +242,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
     private function installModules(InstallerAdapter $adapter): void
     {
         $source = $adapter->getParent()->getPath('source');
-        $manifest = $adapter->getParent()->manifest;
+        $manifest = $adapter->getManifest();
         $modules = $manifest->xpath('modules/module') ?: [];
         $db = $this->getDatabase();
 
@@ -301,7 +301,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
     private function installPlugins(InstallerAdapter $adapter): void
     {
         $source = $adapter->getParent()->getPath('source');
-        $manifest = $adapter->getParent()->manifest;
+        $manifest = $adapter->getManifest();
         $plugins = $manifest->xpath('plugins/plugin') ?: [];
 
         foreach ($plugins as $plugin) {
@@ -638,7 +638,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
         string $xpath,
         string $type
     ): void {
-        $manifest = $adapter->getParent()->manifest;
+        $manifest = $adapter->getManifest();
         $items = $manifest->xpath($xpath) ?: [];
         $db = $this->getDatabase();
         $installer = $this->getInstaller();
