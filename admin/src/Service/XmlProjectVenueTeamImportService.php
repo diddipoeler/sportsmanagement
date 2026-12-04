@@ -128,7 +128,7 @@ final class XmlProjectVenueTeamImportService
                 $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
             } else {
                 $columns ??= $this->database->getTableColumns('#__sportsmanagement_playground');
-                $row = $this->filterSourceFields($source, $columns);
+                $row = XmlImportFieldFilter::filterSourceFields($source, $columns);
                 $row->name = $name;
                 $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
                 $row->alias = mb_strcut(OutputFilter::stringURLSafe($name), 0, 74, 'UTF-8');
@@ -155,7 +155,7 @@ final class XmlProjectVenueTeamImportService
                     }
                 }
 
-                $row = $this->filterTableFields($row, $columns);
+                $row = XmlImportFieldFilter::filterTableFields($row, $columns);
 
                 XmlImportPicturePath::normaliseFields($row, ['picture']);
 
@@ -234,7 +234,7 @@ final class XmlProjectVenueTeamImportService
                 } else {
                     $columns ??= $this->database->getTableColumns('#__sportsmanagement_club');
                     $row = $sourceClub !== null
-                        ? $this->filterSourceFields($sourceClub, $columns)
+                        ? XmlImportFieldFilter::filterSourceFields($sourceClub, $columns)
                         : new \stdClass();
                     $row->name = $name;
                     $row->country = $country;
@@ -262,7 +262,7 @@ final class XmlProjectVenueTeamImportService
                         }
                     }
 
-                    $row = $this->filterTableFields($row, $columns);
+                    $row = XmlImportFieldFilter::filterTableFields($row, $columns);
 
                     XmlImportPicturePath::normaliseFields($row, ['logo_big', 'logo_middle', 'logo_small']);
 
@@ -391,7 +391,7 @@ final class XmlProjectVenueTeamImportService
                 }
 
                 $columns ??= $this->database->getTableColumns('#__sportsmanagement_team');
-                $row = $this->filterSourceFields($source, $columns);
+                $row = XmlImportFieldFilter::filterSourceFields($source, $columns);
                 $row->name = $name;
                 $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
                 $row->middle_name = $middleName;
@@ -406,7 +406,7 @@ final class XmlProjectVenueTeamImportService
                     ? XmlImportIdentifier::positiveId($playgroundIdMap[$oldPlaygroundId] ?? null)
                     : 0;
 
-                $row = $this->filterTableFields($row, $columns);
+                $row = XmlImportFieldFilter::filterTableFields($row, $columns);
 
                 XmlImportPicturePath::normaliseFields($row, ['picture']);
 
@@ -567,52 +567,9 @@ final class XmlProjectVenueTeamImportService
 
 
 
-    /**
-     * Copy XML source properties that exist in the installed target schema,
-     * excluding the source primary key. Convert scalar values to strings,
-     * preserve null and discard nested values. Reuse the column metadata loaded
-     * lazily for the current preparation stage instead of querying per record.
-     * @param object $source XML record.
-     * @param array<string,mixed> $columns Installed target table columns.
-     * @return object Filtered insert record.
-     */
-    private function filterSourceFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
 
-        foreach ($source as $field => $value) {
-            $field = (string) $field;
 
-            if ($field === 'id' || !array_key_exists($field, $columns) || (!is_scalar($value) && $value !== null)) {
-                continue;
-            }
 
-            $row->{$field} = is_scalar($value) ? (string) $value : $value;
-        }
-
-        return $row;
-    }
-
-    /**
-     * Retain only properties supported by the same installed schema used for
-     * the initial source filtering. Preserve generated values and mapped IDs
-     * without performing a second schema lookup after record preparation.
-     * @param object $source Proposed record.
-     * @param array<string,mixed> $columns Installed target table columns.
-     * @return object Schema-compatible record.
-     */
-    private function filterTableFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
-
-        foreach ($source as $field => $value) {
-            if (array_key_exists((string) $field, $columns)) {
-                $row->{$field} = $value;
-            }
-        }
-
-        return $row;
-    }
 
 
 }
