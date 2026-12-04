@@ -232,7 +232,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Find the underlying team identifier for a season-team assignment, requiring the assignment to belong to the supplied season.
+     * Find the underlying team identifier for a season-team assignment, requiring the assignment to belong to the supplied season. Cache hits and misses by season and assignment ID until finalization ends.
      * @param int $seasonTeamId Season-team assignment identifier.
      * @param int $seasonId Required season identifier.
      * @return int Team identifier or zero.
@@ -397,7 +397,7 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Reuse or create a seasonal team-person assignment for the specified person, season, team and role. Reuse only the explicit role and break ties by the lowest assignment ID. Leave historical role-zero assignments untouched. Preserve imported position, picture, publication, activity, notes, extended settings, ordering and portable player details when supported by the schema.
+     * Reuse or create a seasonal team-person assignment for the specified person, season, team and role. Reuse only the explicit role and break ties by the lowest assignment ID. Leave historical role-zero assignments untouched. Cache only confirmed or successfully inserted assignments by season, team, person and role during finalization. Preserve imported position, picture, publication, activity, notes, extended settings, ordering and portable player details when supported by the schema.
      * @param object $member Imported staging record.
      * @param int $personId Person identifier.
      * @param int $seasonId Season identifier.
