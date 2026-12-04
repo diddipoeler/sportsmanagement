@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Build a flat Joomla component ZIP and validate its declared package contents."""
+
+import argparse
+from pathlib import Path, PurePosixPath
+import xml.etree.ElementTree as ET
+import zipfile
+
+
+def require(condition, message):
+    """Stop packaging with a precise diagnostic when an invariant fails."""
+    if not condition:
+        raise ValueError(message)
+
+
+def relative_path(value):
+    """Accept only portable relative manifest paths without traversal."""
+    path = PurePosixPath(value.strip())
+    require(value.strip() and not path.is_absolute() and ".." not in path.parts
+            and "\\" not in value and ":" not in value, f"Unsafe path: {value}")
+    return path
+
+
+def validate_manifest(root, manifest):
+    """Validate extension identity and every declared source file or folder."""
+    require(manifest.tag == "extension" and manifest.get("type") == "component",
+            "sportsmanagement.xml is not a Joomla component manifest")
+    require(manifest.findtext("element") == "com_sportsmanagement", "Incorrect component element")
+    require(bool(manifest.findtext("version")), "Missing component version")
+    script = relative_path(manifest.findtext("scriptfile", ""))
+    require((root / script).is_file(), f"Missing installer script: {script}")
+    for section in manifest.iter():
+        if section.tag not in ("files", "media", "languages"):
+            continue
+        base = relative_path(section.get("folder", "."))
+        for child in section:
+            if child.tag not in ("filename", "folder", "language"):
+                continue
+            path = root / base / relative_path(child.text or "")
+            require(path.is_dir() if child.tag == "folder" else path.is_file(),
+                    f"Missing manifest source: {path.relative_to(root)}")
+    for section in ("install/sql/file", "uninstall/sql/file", "update/schemas/schemapath"):
+        for child in manifest.findall(section):
+            path = root / "admin" / relative_path(child.text or "")
+            require(path.is_dir() if child.tag == "schemapath" else path.is_file(),
+                    f"Missing SQL source: {path.relative_to(root)}")
+    for tag in manifest.findall("modules/module") + manifest.findall("plugins/plugin"):
+        if tag.tag == "module":
+            name = tag.get("module", "")
+            base = "admin/modules" if tag.get("client") == "administrator" else "modules"
+            element = name
+        else:
+            name = tag.get("plugin", "")
+            base = "plugins"
+            element = tag.get("element", name)
+        folder = root / base / relative_path(name)
+        file = folder / (str(relative_path(element)) + ".xml")
+        require(file.is_file(), f"Missing bundled manifest: {file.relative_to(root)}")
+        extension = ET.parse(file).getroot()
+        require(extension.tag == "extension" and extension.get("type") == tag.tag,
+                f"Incorrect bundled manifest type: {file.relative_to(root)}")
+
+
+def build(root, output):
+    """Create and verify a ZIP with no repository wrapper directory."""
+    manifest = ET.parse(root / "sportsmanagement.xml").getroot()
+    validate_manifest(root, manifest)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = output.with_suffix(".tmp")
+    try:
+        with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+            for name in ("sportsmanagement.xml", "script.joomla56.php", "LICENSE.txt",
+                         "changelog.xml", "index.html", "admin", "site", "media", "modules", "plugins", "plugins_cb"):
+                source = root / name
+                require(source.exists(), f"Missing package source: {name}")
+                files = sorted(source.rglob("*")) if source.is_dir() else [source]
+                for file in files:
+                    require(not file.is_symlink(), f"Unexpected symlink: {file}")
+                    if file.is_file():
+                        archive.write(file, file.relative_to(root).as_posix())
+        with zipfile.ZipFile(temporary) as archive:
+            names = archive.namelist()
+            require(len(names) == len(set(names)), "Duplicate ZIP entries")
+            require("sportsmanagement.xml" in names, "Missing root manifest")
+            require("script.joomla56.php" in names, "Missing root installer")
+            require(archive.testzip() is None, "ZIP integrity check failed")
+            require(ET.fromstring(archive.read("sportsmanagement.xml")).tag == "extension",
+                    "Invalid archived manifest")
+        temporary.replace(output)
+    finally:
+        temporary.unlink(missing_ok=True)
+    print(f"Verified Joomla installation archive: {output} ({output.stat().st_size} bytes)")
+
+
+def main():
+    """Read CLI arguments and package the checked-out repository."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    build(args.root.resolve(), args.output.resolve())
+
+
+if __name__ == "__main__":
+    main()
