@@ -29,6 +29,7 @@ use RuntimeException;
 final class XmlProjectVenueTeamImportService
 {
     private readonly PlaygroundGeocoder $geocoder;
+    private readonly XmlVenueTeamLookupService $lookup;
 
     /** @var array<int, int> */
     private array $clubIdMap = [];
@@ -43,6 +44,7 @@ final class XmlProjectVenueTeamImportService
         ?PlaygroundGeocoder $geocoder = null
     ) {
         $this->geocoder = $geocoder ?? new PlaygroundGeocoder($database);
+        $this->lookup = new XmlVenueTeamLookupService($database);
     }
 
     /**
@@ -120,7 +122,7 @@ final class XmlProjectVenueTeamImportService
                 throw new RuntimeException('Missing playground name for project XML import.', 400);
             }
 
-            $existing = $this->findPlaygroundByName($name);
+            $existing = $this->lookup->findPlaygroundByName($name);
 
             if ($existing !== null) {
                 $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
@@ -225,7 +227,7 @@ final class XmlProjectVenueTeamImportService
 
                 $country = trim((string) ($post['clubCountry_' . $key] ?? ($sourceClub->country ?? '')));
                 $country = XmlImportCountry::normalise($country);
-                $existing = $this->findClubByNameAndCountry($name, $country);
+                $existing = $this->lookup->findClubByNameAndCountry($name, $country);
 
                 if ($existing !== null) {
                     $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
@@ -376,7 +378,7 @@ final class XmlProjectVenueTeamImportService
 
             $info = (string) ($post['teamInfo_' . $key] ?? ($source->info ?? ''));
             $middleName = mb_strcut($name, 0, 24, 'UTF-8');
-            $existing = $this->findTeamByIdentity($name, $middleName, $info);
+            $existing = $this->lookup->findTeamByIdentity($name, $middleName, $info);
 
             if ($existing !== null) {
                 $databaseId = XmlImportIdentifier::positiveId($existing->id ?? null);
@@ -559,74 +561,11 @@ final class XmlProjectVenueTeamImportService
         return $row;
     }
 
-    /**
-     * Look up an existing playground by its exact name using a bound query parameter.
-     * @param string $name Playground name.
-     * @return object|null Matching playground or null.
-     */
-    private function findPlaygroundByName(string $name): ?object
-    {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_playground'))
-            ->where($this->database->quoteName('name') . ' = :name')
-            ->bind(':name', $name, ParameterType::STRING);
-        $this->database->setQuery($query, 0, 1);
 
-        return $this->database->loadObject() ?: null;
-    }
 
-    /**
-     * Look up an existing club by its exact name and country code using bound parameters.
-     * @param string $name Club name.
-     * @param string $country Country code.
-     * @return object|null Matching club or null.
-     */
-    private function findClubByNameAndCountry(string $name, string $country): ?object
-    {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_club'))
-            ->where($this->database->quoteName('name') . ' = :name')
-            ->where($this->database->quoteName('country') . ' = :country')
-            ->bind(':name', $name, ParameterType::STRING)
-            ->bind(':country', $country, ParameterType::STRING);
-        $this->database->setQuery($query, 0, 1);
 
-        return $this->database->loadObject() ?: null;
-    }
 
-    /**
-     * Look up an existing team by its name, middle name and information field to avoid creating duplicate import records.
-     * @param string $name Team name.
-     * @param string $middleName Intermediate team name.
-     * @param string $info Team information.
-     * @return object|null Matching team or null.
-     */
-    private function findTeamByIdentity(string $name, string $middleName, string $info): ?object
-    {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_team'))
-            ->where($this->database->quoteName('name') . ' = :name')
-            ->where($this->database->quoteName('middle_name') . ' = :middleName')
-            ->where($this->database->quoteName('info') . ' = :info')
-            ->bind(':name', $name, ParameterType::STRING)
-            ->bind(':middleName', $middleName, ParameterType::STRING)
-            ->bind(':info', $info, ParameterType::STRING);
-        $this->database->setQuery($query, 0, 1);
 
-        return $this->database->loadObject() ?: null;
-    }
 
     /**
      * Copy XML source properties that exist in the installed target schema,
