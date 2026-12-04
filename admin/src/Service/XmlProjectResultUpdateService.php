@@ -29,6 +29,8 @@ final class XmlProjectResultUpdateService
      * Verify the source project mapping, reject duplicate source and destination
      * match IDs, and update complete finite score pairs without truncating decimals.
      * Keep all other match properties unchanged and escape status messages.
+     * Retain at most 1000 detailed successful updates and summarize further
+     * writes; unchanged-score notices and warnings remain complete.
      * Skip already identical score pairs without issuing another SQL write.
      * Abort on database write failure so the caller can roll back prior scores.
      * @param int $projectId Selected local project identifier.
@@ -77,6 +79,7 @@ final class XmlProjectResultUpdateService
             }
         }
         $targets = $this->loadTargets($projectId, $eligible);
+        $successReport = new XmlImportSuccessReport();
 
         foreach ($records as $sourceId => $record) {
             if (isset($duplicates[$sourceId])) {
@@ -108,12 +111,14 @@ final class XmlProjectResultUpdateService
                 throw new \RuntimeException('Result update failed for match ID: ' . $id, 500);
             }
 
-            $message .= '<span style="color:green">Updated match ' . $id . ': '
-                . htmlspecialchars((string) $home, ENT_QUOTES, 'UTF-8') . ' - '
-                . htmlspecialchars((string) $away, ENT_QUOTES, 'UTF-8') . '</span><br />';
+            if ($successReport->allowsDetail('match')) {
+                $message .= '<span style="color:green">Updated match ' . $id . ': '
+                    . htmlspecialchars((string) $home, ENT_QUOTES, 'UTF-8') . ' - '
+                    . htmlspecialchars((string) $away, ENT_QUOTES, 'UTF-8') . '</span><br />';
+            }
         }
 
-        return ['Update match data:' => $message];
+        return ['Update match data:' => $message . $successReport->summary('updated')];
     }
 
     /**
