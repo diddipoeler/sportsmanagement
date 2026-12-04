@@ -22,6 +22,12 @@ final class XmlProjectFinalizerService
 {
     /** @var array<string,int> Seasonal person IDs resolved during finalization. */
     private array $seasonPersonCache = [];
+
+    /** Maximum detailed success entries in one finalization report. */
+    private const SUCCESS_DETAIL_LIMIT = 1000;
+
+    private int $successDetails = 0;
+    private array $omittedSuccesses = [];
     private array $seasonTeamCache = [];
     private array $seasonTeamPersonCache = [];
 
@@ -53,6 +59,8 @@ final class XmlProjectFinalizerService
         }
 
         $this->resetLookupCaches();
+        $this->successDetails = 0;
+        $this->omittedSuccesses = [];
         try {
             $message = '';
             $matchIds = $this->loadProjectMatchIds($projectId);
@@ -113,8 +121,16 @@ final class XmlProjectFinalizerService
             $this->deleteProjectStagingRows('#__sportsmanagement_team_staff', $projectTeamIds);
             $this->updateRoundDates($projectId);
 
+            foreach ($this->omittedSuccesses as $label => $count) {
+                $message .= '<span style="color:green">Additional prepared '
+                    . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . ': </span><strong>'
+                    . $count . '</strong><br />';
+            }
+
             return ['messages' => ['Finalizing project member data:' => $message]];
         } finally {
+            $this->successDetails = 0;
+            $this->omittedSuccesses = [];
             $this->resetLookupCaches();
         }
     }
@@ -836,13 +852,21 @@ final class XmlProjectFinalizerService
     }
 
     /**
-     * Render an escaped HTML status entry identifying a prepared seasonal assignment.
+     * Render the first 1000 escaped success entries per finalization. Count later entries by assignment type for the final summary; skipped records and exceptions remain unaffected.
      * @param string $label Assignment description.
      * @param int $id Assignment identifier.
-     * @return string HTML report entry.
+     * @return string HTML report entry or empty string when summarized.
      */
     private function createdMessage(string $label, int $id): string
     {
+        if ($this->successDetails >= self::SUCCESS_DETAIL_LIMIT) {
+            $this->omittedSuccesses[$label] = ($this->omittedSuccesses[$label] ?? 0) + 1;
+
+            return '';
+        }
+
+        ++$this->successDetails;
+
         return '<span style="color:green">Prepared ' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
             . ': </span><strong>' . htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') . '</strong><br />';
     }
