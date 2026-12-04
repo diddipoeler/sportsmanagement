@@ -35,7 +35,9 @@ final class XmlProjectMatchImportService
      * Import match records with remapped round, team, venue and division IDs.
      * Validate dates and required mappings, translate supported legacy results,
      * remap winner/loser IDs against the actual participants, and resolve
-     * match-to-match links in a second pass after inserts complete.
+     * match-to-match links in a second pass after inserts complete. Retain up to
+     * 1000 detailed successes and summarize further inserts without limiting
+     * warning messages or match conversion maps.
      * @param array<string,mixed> $parsedData Parsed XML records.
      * @param array<int,int> $roundMap Source round identifiers mapped to target identifiers.
      * @param array<int,int> $projectTeamMap Source project-team identifiers mapped to target identifiers.
@@ -56,6 +58,7 @@ final class XmlProjectMatchImportService
         $matchMap = [];
         $pendingLinks = [];
         $message = '';
+        $successReport = new XmlImportSuccessReport();
         $columns = null;
 
         foreach (array_values((array) ($parsedData['match'] ?? [])) as $source) {
@@ -138,15 +141,17 @@ final class XmlProjectMatchImportService
                 $pendingLinks[$databaseId] = $links;
             }
 
-            $message .= $this->createdMessage(
-                $oldId,
-                $databaseId,
-                $roundId,
-                $homeId,
-                $awayId,
-                $row->match_date,
-                $importVersion
-            );
+            if ($successReport->allowsDetail('match')) {
+                $message .= $this->createdMessage(
+                    $oldId,
+                    $databaseId,
+                    $roundId,
+                    $homeId,
+                    $awayId,
+                    $row->match_date,
+                    $importVersion
+                );
+            }
         }
 
         // Resolve forward and backward references only after all match IDs exist.
@@ -166,7 +171,7 @@ final class XmlProjectMatchImportService
 
         return [
             'maps' => ['_convertMatchID' => $matchMap],
-            'messages' => ['Importing match data:' => $message],
+            'messages' => ['Importing match data:' => $message . $successReport->summary('created')],
         ];
     }
 
