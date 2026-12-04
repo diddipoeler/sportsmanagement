@@ -300,20 +300,7 @@ final class XmlProjectTemplateImportService
      */
     private function filterSourceFields(object $source, array $columns): object
     {
-        $row = new \stdClass();
-
-        foreach ($source as $field => $value) {
-            $field = (string) $field;
-
-            if ((!is_scalar($value) && $value !== null)
-                || in_array($field, self::SOURCE_METADATA_FIELDS, true)
-                || !array_key_exists($field, $columns)
-            ) {
-                continue;
-            }
-
-            $row->{$field} = $value === null ? null : (string) $value;
-        }
+        $row = XmlImportFieldFilter::filterSourceFields($source, $columns, self::SOURCE_METADATA_FIELDS);
 
         if (array_key_exists('checked_out', $columns)) {
             $row->checked_out = 0;
