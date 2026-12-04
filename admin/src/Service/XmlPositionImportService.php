@@ -380,54 +380,16 @@ final class XmlPositionImportService
         }
 
         if ($id > 0) {
-            $sportType = $lookup->findSportTypeById($id);
-
-            if ($sportType === null) {
-                throw new RuntimeException('Selected sports type was not found.', 404);
-            }
-
-            if (XmlImportIdentifier::positiveId($sportType->id ?? null) <= 0) {
-                throw new RuntimeException('Existing sports type has no valid database ID.', 500);
-            }
-
-            $sportType->created = false;
-
-            return $sportType;
+            return $lookup->requireSportType($id);
         }
 
-        $rawName = $post['sportstypeNew'] ?? '';
-        $name = XmlImportName::prepare($rawName, 25) ?? '';
+        $name = XmlImportName::prepare($post['sportstypeNew'] ?? '', 25) ?? '';
 
         if ($name === '') {
             throw new RuntimeException('Missing sports type for position import.', 400);
         }
 
-        $sportType = $lookup->findSportTypeByName($name);
-
-        if ($sportType !== null) {
-            if (XmlImportIdentifier::positiveId($sportType->id ?? null) <= 0) {
-                throw new RuntimeException('Existing sports type has no valid database ID.', 500);
-            }
-
-            $sportType->created = false;
-
-            return $sportType;
-        }
-
-        $row = (object) ['name' => $name];
-
-        if (!$this->database->insertObject('#__sportsmanagement_sports_type', $row)) {
-            throw new RuntimeException('Unable to store sports type: ' . $name, 500);
-        }
-
-        $row->id = XmlImportIdentifier::positiveId($this->database->insertid());
-
-        if ($row->id <= 0) {
-            throw new RuntimeException('Imported sports type has no database ID.', 500);
-        }
-        $row->created = true;
-
-        return $row;
+        return $lookup->findOrCreate($name);
     }
 
 
