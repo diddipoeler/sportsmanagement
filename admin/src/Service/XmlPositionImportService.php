@@ -192,7 +192,7 @@ final class XmlPositionImportService
                 'alias' => OutputFilter::stringURLSafe($name),
             ];
             $columns ??= $this->database->getTableColumns('#__sportsmanagement_position');
-            $row = $this->filterTableFields($row, $columns);
+            $row = XmlImportFieldFilter::filterTableFields($row, $columns);
 
             if (!$this->database->insertObject('#__sportsmanagement_position', $row)) {
                 throw new RuntimeException('Unable to store imported parent position: ' . $name, 500);
@@ -303,7 +303,7 @@ final class XmlPositionImportService
                 'alias' => OutputFilter::stringURLSafe($name),
             ];
             $columns ??= $this->database->getTableColumns('#__sportsmanagement_position');
-            $row = $this->filterTableFields($row, $columns);
+            $row = XmlImportFieldFilter::filterTableFields($row, $columns);
 
             if (!$this->database->insertObject('#__sportsmanagement_position', $row)) {
                 throw new RuntimeException('Unable to store imported position: ' . $name, 500);
@@ -517,26 +517,7 @@ final class XmlPositionImportService
         return $this->database->loadObject() ?: null;
     }
 
-    /**
-     * Keep only source properties supported by the installed destination table.
-     * Reuses the installed position column metadata for the current import and strips unsupported properties.
-     *
-     * @param object $source Prepared import record.
-     * @param array<string,mixed> $columns Installed position table columns.
-     * @return object Data object containing only supported column names.
-     */
-    private function filterTableFields(object $source, array $columns): object
-    {
-        $row = new \stdClass();
 
-        foreach ($source as $field => $value) {
-            if (array_key_exists((string) $field, $columns)) {
-                $row->{$field} = $value;
-            }
-        }
-
-        return $row;
-    }
 
     /**
      * Format an administrator status line for a reused imported entity.
