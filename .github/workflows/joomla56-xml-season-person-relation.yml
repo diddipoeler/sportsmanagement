@@ -7,6 +7,9 @@ on:
       - 'admin/src/Service/XmlSeasonPersonRelationService.php'
       - 'admin/src/Service/XmlPersonLookupService.php'
       - 'admin/src/Service/XmlImportCountry.php'
+      - 'admin/src/Service/XmlImportFieldFilter.php'
+      - 'admin/src/Service/XmlProjectCoreImportService.php'
+      - 'admin/src/Service/XmlProjectReferenceImportService.php'
       - 'admin/src/Service/XmlVenueTeamLookupService.php'
       - 'admin/src/Service/XmlPlaygroundImportService.php'
       - 'admin/src/Service/XmlImportPicturePath.php'
@@ -23,12 +26,16 @@ on:
       - '.github/tests/joomla56_xml_person_lookup.php'
       - '.github/tests/joomla56_xml_import_country.php'
       - '.github/tests/joomla56_xml_venue_team_names.php'
+      - '.github/tests/joomla56_xml_project_name_validation.php'
       - '.github/workflows/joomla56-xml-season-person-relation.yml'
   pull_request:
     paths:
       - 'admin/src/Service/XmlSeasonPersonRelationService.php'
       - 'admin/src/Service/XmlPersonLookupService.php'
       - 'admin/src/Service/XmlImportCountry.php'
+      - 'admin/src/Service/XmlImportFieldFilter.php'
+      - 'admin/src/Service/XmlProjectCoreImportService.php'
+      - 'admin/src/Service/XmlProjectReferenceImportService.php'
       - 'admin/src/Service/XmlVenueTeamLookupService.php'
       - 'admin/src/Service/XmlPlaygroundImportService.php'
       - 'admin/src/Service/XmlImportPicturePath.php'
@@ -45,6 +52,7 @@ on:
       - '.github/tests/joomla56_xml_person_lookup.php'
       - '.github/tests/joomla56_xml_import_country.php'
       - '.github/tests/joomla56_xml_venue_team_names.php'
+      - '.github/tests/joomla56_xml_project_name_validation.php'
       - '.github/workflows/joomla56-xml-season-person-relation.yml'
   workflow_dispatch:
 
@@ -74,6 +82,12 @@ jobs:
           php -l .github/tests/joomla56_xml_season_person_relation.php
           php -l .github/tests/joomla56_xml_person_lookup.php
           php -l admin/src/Service/XmlImportCountry.php
+          php -l admin/src/Service/XmlImportFieldFilter.php
+          php -l admin/src/Service/XmlProjectCoreImportService.php
+          php -l admin/src/Service/XmlProjectReferenceImportService.php
+          php -l admin/src/Service/XmlPositionImportService.php
+          php -l admin/src/Service/XmlStatisticImportService.php
+          php -l .github/tests/joomla56_xml_project_name_validation.php
           php -l admin/src/Service/XmlClubImportService.php
           php -l admin/src/Service/XmlTeamImportService.php
           php -l admin/src/Service/XmlProjectVenueTeamImportService.php
@@ -89,7 +103,9 @@ jobs:
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_import_country.php
       - name: Venue team and person import regression
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_venue_team_names.php
+      - name: Project reference regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_xml_project_name_validation.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php admin/src/Service/XmlImportCountry.php admin/src/Service/XmlVenueTeamLookupService.php .github/tests/joomla56_xml_season_person_relation.php .github/tests/joomla56_xml_person_lookup.php .github/tests/joomla56_xml_import_country.php .github/tests/joomla56_xml_venue_team_names.php
-          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php admin/src/Service/XmlImportCountry.php admin/src/Service/XmlVenueTeamLookupService.php .github/tests/joomla56_xml_season_person_relation.php .github/tests/joomla56_xml_person_lookup.php .github/tests/joomla56_xml_import_country.php .github/tests/joomla56_xml_venue_team_names.php
+          php .github/scripts/check-php-headers.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php admin/src/Service/XmlImportCountry.php admin/src/Service/XmlVenueTeamLookupService.php admin/src/Service/XmlImportFieldFilter.php .github/tests/joomla56_xml_season_person_relation.php .github/tests/joomla56_xml_person_lookup.php .github/tests/joomla56_xml_import_country.php .github/tests/joomla56_xml_venue_team_names.php
+          php .github/scripts/check-php-function-docs.php admin/src/Service/XmlSeasonPersonRelationService.php admin/src/Service/XmlPersonLookupService.php admin/src/Service/XmlImportCountry.php admin/src/Service/XmlVenueTeamLookupService.php admin/src/Service/XmlImportFieldFilter.php .github/tests/joomla56_xml_season_person_relation.php .github/tests/joomla56_xml_person_lookup.php .github/tests/joomla56_xml_import_country.php .github/tests/joomla56_xml_venue_team_names.php
