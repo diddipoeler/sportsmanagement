@@ -11,7 +11,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use RuntimeException;
@@ -163,7 +162,7 @@ final class XmlTeamImportService
             $row->club_id = $clubId > 0 ? $clubId : 0;
             $row->sports_type_id = XmlImportIdentifier::positiveId($post['sportstype'] ?? null);
             $row->agegroup_id = XmlImportIdentifier::positiveId($post['agegroup_id'] ?? null);
-            $row->alias = OutputFilter::stringURLSafe($name);
+            $row->alias = XmlImportName::alias($name);
 
             $oldPlaygroundId = XmlImportIdentifier::positiveId($source->standard_playground ?? null);
             $row->standard_playground = $oldPlaygroundId > 0
@@ -256,7 +255,7 @@ final class XmlTeamImportService
             : new \stdClass();
         $row->name = $name;
         $row->country = $country;
-        $row->alias = OutputFilter::stringURLSafe($name);
+        $row->alias = XmlImportName::alias($name);
         $row->admin = XmlImportIdentifier::positiveId($post['admin'] ?? 62);
 
         $oldPlaygroundId = XmlImportIdentifier::positiveId($sourceClub->standard_playground ?? null);
