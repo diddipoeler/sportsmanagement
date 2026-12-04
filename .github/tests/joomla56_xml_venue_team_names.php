@@ -212,6 +212,22 @@ namespace {
         verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::prepare($input, $limit) === $expected, 'Prepared name validation changed');
     }
 
+    // Historical short and middle names must preserve complete UTF-8 characters.
+    $displayCases = [
+        ['', '', ''],
+        [' A ', ' A ', ' A '],
+        [str_repeat('A', 25), str_repeat('A', 14), str_repeat('A', 24)],
+        [str_repeat('ä', 13), str_repeat('ä', 7), str_repeat('ä', 12)],
+        [str_repeat('界', 9), str_repeat('界', 4), str_repeat('界', 8)],
+        [str_repeat('😀', 7), str_repeat('😀', 3), str_repeat('😀', 6)],
+        [str_repeat('A', 13) . 'ä' . str_repeat('B', 10), str_repeat('A', 13), str_repeat('A', 13) . 'ä' . str_repeat('B', 9)],
+        ["Invalid\xC3", '', ''],
+    ];
+    foreach ($displayCases as [$input, $short, $middle]) {
+        verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::shortName($input) === $short, 'Short name boundary changed');
+        verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::middleName($input) === $middle, 'Middle name boundary changed');
+    }
+
     // The Joomla filter fixture returns its input, exposing the optional byte limit.
     verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::alias('München') === 'München', 'Unlimited alias changed');
     verifyVenueName(\Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportName::alias(str_repeat('界', 40), 74) === str_repeat('界', 24), 'Venue alias byte boundary changed');
@@ -229,6 +245,30 @@ namespace {
     verifyVenueName($db->writes[0][1]->logo_big === 'images/com_sportsmanagement/club.png' && $db->writes[0][1]->logo_middle === 'images/custom.png', 'Standalone club image normalization failed');
     verifyVenueName($db->writes[0][1]->name === str_repeat('界', 33), 'Club name split at 100-byte boundary');
     verifyVenueName($db->lookups[0][':name'] === $db->writes[0][1]->name, 'Club lookup and write differ');
+
+    // Only valid empty form strings may reuse the original XML club name.
+    foreach (['', " \t\n "] as $emptyName) {
+        $db = new VenueDatabase();
+        (new XmlClubImportService($db))->import(['clubName_0' => $emptyName], $club);
+        verifyVenueName(count($db->writes) === 1 && $db->writes[0][1]->name === str_repeat('界', 33), 'Empty club form name did not reuse XML source');
+        verifyVenueName($db->lookups[0][':name'] === $db->writes[0][1]->name, 'Fallback club identity lookup differs from insert');
+    }
+
+    $db = new VenueDatabase();
+    (new XmlClubImportService($db))->import(['clubName_0' => '  Neuer Verein  '], $club);
+    verifyVenueName(count($db->writes) === 1 && $db->writes[0][1]->name === 'Neuer Verein', 'Explicit club name did not override XML source');
+
+    foreach ([false, 0, 123, [], "Invalid\xC3"] as $invalidName) {
+        $db = new VenueDatabase();
+        (new XmlClubImportService($db))->import(['clubName_0' => $invalidName], $club);
+        verifyVenueName($db->writes === [] && $db->lookups === [], 'Invalid club name unexpectedly reused XML source');
+    }
+
+    foreach (['', '   ', 123, [], "Invalid\xC3"] as $invalidSource) {
+        $db = new VenueDatabase();
+        (new XmlClubImportService($db))->import(['clubName_0' => ''], ['club' => [(object) ['name' => $invalidSource, 'country' => 'DEU']]]);
+        verifyVenueName($db->writes === [] && $db->lookups === [], 'Invalid XML fallback name reached database');
+    }
 
     $db = new VenueDatabase();
     (new XmlTeamImportService($db))->import(['teamID_0' => 1], $team);
