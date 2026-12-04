@@ -1100,5 +1100,51 @@ namespace {
     $report = $service->import([], ['division' => [$graph['division'][0]]], 10, 5, 1, 'NEW', '16');
     verifyRelation(substr_count($report['messages']['Importing division data:'], 'Created new division data:') === 1 && !str_contains($report['messages']['Importing division data:'], 'Additional created'), 'Structure report state leaked');
 
+    // Large schedule reports retain all round mappings and training writes.
+    $db = new RelationDatabase();
+    $service = new XmlProjectScheduleImportService($db);
+    $graph = ['teamtraining' => [], 'round' => []];
+    for ($id = 1; $id <= 1002; ++$id) {
+        $graph['teamtraining'][] = (object) ['id' => $id, 'project_team_id' => 9, 'dayofweek' => 1, 'time_start' => $id, 'time_end' => $id + 1];
+        $graph['round'][] = (object) ['id' => $id, 'name' => 'Round ' . $id, 'matchcode' => $id];
+    }
+    $graph['teamtraining'][] = (object) ['id' => 1003, 'project_team_id' => 9];
+    $graph['teamtraining'][] = (object) ['id' => 1004, 'project_team_id' => 0];
+    $db->results = array_merge([303], array_fill(0, 1002, null), [88]);
+    $db->insertIds = range(2001, 3002);
+    $report = $service->import($graph, 10, [9 => 209], '24');
+    verifyRelation(count($db->writes) === 2004 && count($db->queries) === 1004, 'Schedule report limit affected inserts or lookups');
+    verifyRelation($report['maps']['_convertRoundID'] === array_combine(range(1, 1002), range(2001, 3002)), 'Schedule report limit affected round mapping');
+    foreach (['team-training', 'round'] as $label) {
+        $message = $report['messages']['Importing ' . $label . ' data:'];
+        verifyRelation(substr_count($message, 'Created new ' . $label . ' data:') === 1000 && str_contains($message, 'Additional created ' . $label . ': </span><strong>2</strong>'), 'Schedule success summary incorrect');
+    }
+    $message = $report['messages']['Importing team-training data:'];
+    verifyRelation(str_contains($message, 'Using existing team-training data:') && str_contains($message, 'Skipping team-training source ID: </span><strong>1004</strong>'), 'Training notice or warning lost');
+    verifyRelation($db->writes[2003][1]->roundcode === 1002 && $db->writes[1001][1]->team_id === 303, 'Schedule data changed');
+    $report = $service->import(['round' => [$graph['round'][0]]], 10, [], '24');
+    verifyRelation(substr_count($report['messages']['Importing round data:'], 'Created new round data:') === 1 && !str_contains($report['messages']['Importing round data:'], 'Additional created'), 'Schedule report state leaked');
+
+    // Match success limits must preserve forward links and every conversion ID.
+    $db = new RelationDatabase();
+    $db->schemaColumns = ['id' => 'int', 'next_match_id' => 'int'];
+    $db->insertIds = range(4001, 5002);
+    $service = new XmlProjectMatchImportService($db);
+    $graph = ['match' => []];
+    for ($id = 1; $id <= 1002; ++$id) {
+        $graph['match'][] = (object) ['id' => $id, 'round_id' => 1, 'projectteam1_id' => 9, 'projectteam2_id' => 10, 'match_date' => '2026-01-01', 'next_match_id' => $id < 1002 ? $id + 1 : 0];
+    }
+    $graph['match'][] = (object) ['id' => 1003, 'round_id' => 999];
+    $graph['match'][] = (object) ['id' => 1004, 'match_date' => '2026-02-30'];
+    $report = $service->import($graph, [1 => 201], [9 => 209, 10 => 210], [], [], 'NEW');
+    $message = $report['messages']['Importing match data:'];
+    verifyRelation(count($db->writes) === 1002 && count($db->updates) === 1001, 'Match report limit affected writes or forward links');
+    verifyRelation($report['maps']['_convertMatchID'] === array_combine(range(1, 1002), range(4001, 5002)), 'Match report limit affected conversion map');
+    verifyRelation(substr_count($message, 'Created new match data:') === 1000 && str_contains($message, 'Additional created match: </span><strong>2</strong>'), 'Match success summary incorrect');
+    verifyRelation(str_contains($message, 'Skipping match ID <strong>1003</strong>') && str_contains($message, 'Skipping match ID <strong>1004</strong>; invalid match date.'), 'Match warning lost');
+    verifyRelation($db->updates[1000][1]->id === 5001 && $db->updates[1000][1]->next_match_id === 5002 && $db->writes[1001][1]->round_id === 201, 'Late match links or round mapping changed');
+    $report = $service->import(['match' => [$graph['match'][0]]], [1 => 201], [9 => 209, 10 => 210], [], [], 'NEW');
+    verifyRelation(substr_count($report['messages']['Importing match data:'], 'Created new match data:') === 1 && !str_contains($report['messages']['Importing match data:'], 'Additional created'), 'Match report state leaked');
+
     echo "XML project relation regression: OK\n";
 }
