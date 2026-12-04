@@ -125,6 +125,7 @@ final class XmlEventImportService
      */
     private function resolveSportType(array $post): object
     {
+        $lookup = new XmlSportTypeLookupService($this->database);
         $rawSportTypeId = $post['sportstype'] ?? null;
         $sportTypeId = XmlImportIdentifier::positiveId($rawSportTypeId);
 
@@ -133,7 +134,7 @@ final class XmlEventImportService
         }
 
         if ($sportTypeId > 0) {
-            $sportType = $this->findSportTypeById($sportTypeId);
+            $sportType = $lookup->findSportTypeById($sportTypeId);
 
             if ($sportType === null) {
                 throw new RuntimeException('Selected sports type was not found.', 404);
@@ -155,7 +156,7 @@ final class XmlEventImportService
             throw new RuntimeException('Missing sports type for event import.', 400);
         }
 
-        $sportType = $this->findSportTypeByName($sportTypeName);
+        $sportType = $lookup->findSportTypeByName($sportTypeName);
 
         if ($sportType !== null) {
             if (XmlImportIdentifier::positiveId($sportType->id ?? null) <= 0) {
@@ -183,45 +184,9 @@ final class XmlEventImportService
         return $row;
     }
 
-    /**
-     * Retrieve an existing sport type's identifier and name using its bound primary key.
-     * @param int $id Sport type identifier.
-     * @return object|null Matching sport type or null.
-     */
-    private function findSportTypeById(int $id): ?object
-    {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_sports_type'))
-            ->where($this->database->quoteName('id') . ' = :id')
-            ->bind(':id', $id, ParameterType::INTEGER);
-        $this->database->setQuery($query, 0, 1);
 
-        return $this->database->loadObject() ?: null;
-    }
 
-    /**
-     * Retrieve the first sport type matching the supplied name using a bound query parameter.
-     * @param string $name Sport type name.
-     * @return object|null Matching sport type or null.
-     */
-    private function findSportTypeByName(string $name): ?object
-    {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_sports_type'))
-            ->where($this->database->quoteName('name') . ' = :name')
-            ->bind(':name', $name, ParameterType::STRING);
-        $this->database->setQuery($query, 0, 1);
 
-        return $this->database->loadObject() ?: null;
-    }
 
     /**
      * Retrieve an existing event type's identifier and name using its bound primary key.
