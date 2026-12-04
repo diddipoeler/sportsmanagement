@@ -137,15 +137,14 @@ final class XmlTeamImportService
             }
 
             $rawName = ($post['teamName_' . $key] ?? ($source->name ?? ''));
-            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
-            $name = XmlImportName::truncate($name, 75);
+            $name = XmlImportName::prepare($rawName, 75) ?? '';
 
             if ($name === '') {
                 continue;
             }
 
             $info = (string) ($post['teamInfo_' . $key] ?? ($source->info ?? ''));
-            $middleName = mb_strcut($name, 0, 24, 'UTF-8');
+            $middleName = XmlImportName::middleName($name);
             $existingTeam = $this->lookup->findTeamByIdentity($name, $middleName, $info);
 
             if ($existingTeam !== null) {
@@ -156,7 +155,7 @@ final class XmlTeamImportService
             $teamColumns ??= $this->database->getTableColumns('#__sportsmanagement_team');
             $row = XmlImportFieldFilter::filterSourceFields($source, $teamColumns);
             $row->name = $name;
-            $row->short_name = mb_strcut($name, 0, 14, 'UTF-8');
+            $row->short_name = XmlImportName::shortName($name);
             $row->middle_name = $middleName;
             $row->info = $info;
             $row->club_id = $clubId > 0 ? $clubId : 0;
@@ -224,8 +223,7 @@ final class XmlTeamImportService
 
         $sourceClub = $this->findSourceClub($oldClubId, $parsedData);
         $rawName = $post['clubName_' . $key] ?? ($sourceClub->name ?? '');
-        $name = is_scalar($rawName) ? trim((string) $rawName) : '';
-        $name = XmlImportName::truncate($name, 200);
+        $name = XmlImportName::prepare($rawName, 200) ?? '';
 
         if ($name === '') {
             return [0, ''];
@@ -357,8 +355,7 @@ final class XmlTeamImportService
             }
 
             $rawName = ($post['playgroundName_' . $key] ?? ($source->name ?? ''));
-            $name = is_scalar($rawName) ? trim((string) $rawName) : '';
-            $name = XmlImportName::truncate($name, 74);
+            $name = XmlImportName::prepare($rawName, 74) ?? '';
 
             if ($name === '') {
                 continue;
