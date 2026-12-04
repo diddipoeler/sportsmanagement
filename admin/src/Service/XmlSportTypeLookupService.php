@@ -13,8 +13,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use RuntimeException;
 
-/** Read sport types from the active import target without caching mutable rows. */
+/** Resolve and create sport types on the active import target without caching mutable rows. */
 final class XmlSportTypeLookupService
 {
     /**
@@ -63,5 +64,81 @@ final class XmlSportTypeLookupService
         $this->database->setQuery($query, 0, 1);
 
         return $this->database->loadObject() ?: null;
+    }
+
+    /**
+     * Resolve an explicitly selected sport type and mark it as existing.
+     * Project imports additionally require the returned identifier to match
+     * the requested identifier exactly, preserving their stricter validation.
+     * @param int $id Selected target identifier.
+     * @param bool $project Whether project-specific validation applies.
+     * @return object Existing sport type with created set to false.
+     * @throws RuntimeException If the selected record is missing or invalid.
+     */
+    public function requireSportType(int $id, bool $project = false): object
+    {
+        $row = $this->findSportTypeById($id);
+
+        if ($row === null) {
+            throw new RuntimeException('Selected sports type was not found.', 404);
+        }
+
+        $actualId = XmlImportIdentifier::positiveId($row->id ?? null);
+
+        if ($project ? $actualId !== $id : $actualId <= 0) {
+            throw new RuntimeException($project
+                ? 'Selected project reference returned an invalid database ID.'
+                : 'Existing sports type has no valid database ID.', 500);
+        }
+
+        $row->created = false;
+
+        return $row;
+    }
+
+    /**
+     * Reuse a sport type with the prepared name or insert a new record.
+     * Validate the generated identifier and propagate database failures to
+     * the enclosing import transaction. The caller validates the input name.
+     * @param string $name Prepared sport type name.
+     * @param bool $project Whether project-specific error messages apply.
+     * @return object Sport type with its database ID and creation flag.
+     * @throws RuntimeException If a required identifier or write is invalid.
+     */
+    public function findOrCreate(string $name, bool $project = false): object
+    {
+        $row = $this->findSportTypeByName($name);
+
+        if ($row !== null) {
+            if (XmlImportIdentifier::positiveId($row->id ?? null) <= 0) {
+                throw new RuntimeException($project
+                    ? 'Existing project reference has no valid database ID.'
+                    : 'Existing sports type has no valid database ID.', 500);
+            }
+
+            $row->created = false;
+
+            return $row;
+        }
+
+        $row = (object) ['name' => $name];
+
+        if (!$this->database->insertObject('#__sportsmanagement_sports_type', $row)) {
+            throw new RuntimeException(($project
+                ? 'Unable to store project sports type: '
+                : 'Unable to store sports type: ') . $name, 500);
+        }
+
+        $row->id = XmlImportIdentifier::positiveId($this->database->insertid());
+
+        if ($row->id <= 0) {
+            throw new RuntimeException($project
+                ? 'Imported project reference has no database ID.'
+                : 'Imported sports type has no database ID.', 500);
+        }
+
+        $row->created = true;
+
+        return $row;
     }
 }
