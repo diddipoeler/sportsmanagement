@@ -100,7 +100,8 @@ final class JlxmlimportController extends BaseController
     /**
      * Start an XML import from a validated upload or remote project.
      * Checks Joomla POST token and component admin permission, records
-     * selected import settings and stages a fresh source. Result updates are
+     * selected import settings and stages a fresh source, retaining only its display
+     * name rather than the upload metadata in session state. Result updates are
      * executed here before redirecting to the read-only status view.
      * @return bool Whether the import step succeeded.
      */
@@ -121,6 +122,7 @@ final class JlxmlimportController extends BaseController
         $app->setUserState('com_sportsmanagement.xmlImportReady', false);
         XmlImportStagingFile::discard($app);
         $app->setUserState('com_sportsmanagementprojectidimport', 0);
+        $app->setUserState('com_sportsmanagementuploadArray', []);
         $staged = false;
 
         $app->setUserState('com_sportsmanagementimportelanska', $post['importelanska'] ?? 0);
@@ -135,11 +137,13 @@ final class JlxmlimportController extends BaseController
             $staged = true;
         } elseif ((int) ($post['sent'] ?? 0) === 1) {
             $upload = (array) $input->files->get('import_package', []);
-            $app->setUserState('com_sportsmanagementuploadArray', $upload);
-
             if (!$this->prepareImportFile($upload)) {
                 return false;
             }
+            // Only the display name is needed by the selection form.
+            $app->setUserState('com_sportsmanagementuploadArray', [
+                'name' => File::makeSafe((string) ($upload['name'] ?? '')),
+            ]);
             $staged = true;
         } elseif ($importUpdate) {
             // A result update must stage a fresh source, never reuse an old file.
@@ -155,6 +159,7 @@ final class JlxmlimportController extends BaseController
                 return $this->reportImportFailure($error);
             } finally {
                 XmlImportStagingFile::discard($app);
+                $app->setUserState('com_sportsmanagementuploadArray', []);
             }
         }
 
@@ -173,7 +178,7 @@ final class JlxmlimportController extends BaseController
      * validation. Verify that the form belongs to the current staged source.
      * Consume the session's staged-source flag before writing so a
      * repeated form submission cannot reuse that import. Redirect to a report
-     * page that performs no writes; do not retain raw form data in the session.
+     * page that performs no writes; clear source display metadata and do not retain raw form data in the session.
      * @return bool Whether an import report was produced successfully.
      */
     public function insert(): bool
@@ -203,6 +208,7 @@ final class JlxmlimportController extends BaseController
             return $this->reportImportFailure($error);
         } finally {
             XmlImportStagingFile::discard($app);
+            $app->setUserState('com_sportsmanagementuploadArray', []);
         }
         if ($report === false) {
             $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.display');
@@ -219,7 +225,8 @@ final class JlxmlimportController extends BaseController
 
     /**
      * Exit the XML import workflow after validating the Joomla form token.
-     * Reject forged requests and stale forms before discarding the staged source.
+     * Reject forged requests and stale forms before discarding the staged source
+     * and clearing its display metadata.
      * @return bool True after redirecting, false when token or source validation fails.
      */
     public function cancel()
@@ -235,6 +242,7 @@ final class JlxmlimportController extends BaseController
         }
         $this->app->setUserState('com_sportsmanagement.xmlImportReady', false);
         XmlImportStagingFile::discard($this->app);
+        $this->app->setUserState('com_sportsmanagementuploadArray', []);
         $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.display');
 
         return true;
