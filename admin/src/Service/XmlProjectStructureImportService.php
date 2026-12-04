@@ -345,6 +345,7 @@ final class XmlProjectStructureImportService
         $message = '';
 
         $columns = null;
+        $seasonTeamIds = [];
 
         foreach (array_values((array) ($parsedData['projectteam'] ?? [])) as $source) {
             if (!is_object($source)) {
@@ -360,7 +361,9 @@ final class XmlProjectStructureImportService
                 continue;
             }
 
-            $seasonTeamId = $this->resolveSeasonTeam(
+            // The season is fixed for this import. Reuse successfully resolved
+            // relations when several source entries map to the same local team.
+            $seasonTeamId = $seasonTeamIds[$teamId] ??= $this->resolveSeasonTeam(
                 $teamId,
                 $seasonId,
                 (string) ($source->picture ?? '')
