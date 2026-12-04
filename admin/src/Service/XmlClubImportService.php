@@ -13,13 +13,13 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
-use Joomla\Database\ParameterType;
 use RuntimeException;
 
 /** Native writer for standalone club XML imports. */
 final class XmlClubImportService
 {
     private readonly PlaygroundGeocoder $geocoder;
+    private readonly XmlVenueTeamLookupService $lookup;
 
     /**
      * Initialise standalone club XML import with Joomla's database and a geocoder.
@@ -34,6 +34,7 @@ final class XmlClubImportService
         ?PlaygroundGeocoder $geocoder = null
     ) {
         $this->geocoder = $geocoder ?? new PlaygroundGeocoder($database);
+        $this->lookup = new XmlVenueTeamLookupService($database);
     }
 
     /**
@@ -68,7 +69,7 @@ final class XmlClubImportService
             }
 
             if ($databaseId > 0) {
-                $existing = $this->findById($databaseId);
+                $existing = $this->lookup->findClubById($databaseId);
 
                 if ($existing !== null) {
                     $message .= $this->existingMessage((string) $existing->name);
@@ -107,7 +108,7 @@ final class XmlClubImportService
             }
 
             $country = XmlImportCountry::normalise($country);
-            $existing = $this->findByNameAndCountry($name, $country);
+            $existing = $this->lookup->findClubByNameAndCountry($name, $country);
 
             if ($existing !== null) {
                 $message .= $this->existingMessage((string) $existing->name);
@@ -162,54 +163,9 @@ final class XmlClubImportService
         return ['Importing club data:' => $message];
     }
 
-    /**
-     * Look up an existing club with the specified database record identifier.
-     * Uses a bound numeric ID and a single-record query to avoid inadvertently selecting a different club.
-     *
-     * @param int $id Existing club identifier.
-     * @return object|null Club record with name and country, or null.
-     */
-    private function findById(int $id): ?object
-    {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-                $this->database->quoteName('country'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_club'))
-            ->where($this->database->quoteName('id') . ' = :id')
-            ->bind(':id', $id, ParameterType::INTEGER);
-        $this->database->setQuery($query, 0, 1);
 
-        return $this->database->loadObject() ?: null;
-    }
 
-    /**
-     * Look up a club matching both its submitted name and country code.
-     * Binds both match fields to the Joomla database query to detect duplicates before creating new records.
-     *
-     * @param string $name Club name from XML or the administrator form.
-     * @param string $country Normalised country code.
-     * @return object|null Matching existing club row, or null.
-     */
-    private function findByNameAndCountry(string $name, string $country): ?object
-    {
-        $query = $this->database->createQuery()
-            ->select([
-                $this->database->quoteName('id'),
-                $this->database->quoteName('name'),
-                $this->database->quoteName('country'),
-            ])
-            ->from($this->database->quoteName('#__sportsmanagement_club'))
-            ->where($this->database->quoteName('name') . ' = :name')
-            ->where($this->database->quoteName('country') . ' = :country')
-            ->bind(':name', $name, ParameterType::STRING)
-            ->bind(':country', $country, ParameterType::STRING);
-        $this->database->setQuery($query, 0, 1);
 
-        return $this->database->loadObject() ?: null;
-    }
 
     /**
      * Retain source XML values that map to writable club table columns.
