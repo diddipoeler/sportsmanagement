@@ -325,7 +325,7 @@ final class XmlPositionImportService
 
     /**
      * Build a verified parent-position ID mapping from an already prepared import form.
-     * Checks that each old XML parent ID has a positive selected local ID and that the destination position still exists before mapping it.
+     * Checks that each old XML parent ID has a positive selected local ID and verifies each distinct destination once during this mapping pass.
      *
      * @param array<string,mixed> $post Prepared administrator import form values.
      * @param array<string,mixed> $parsedData XML parent-position collection.
@@ -334,6 +334,7 @@ final class XmlPositionImportService
     private function buildParentMapFromPost(array $post, array $parsedData): array
     {
         $map = [];
+        $verifiedIds = [];
 
         foreach (array_values((array) ($parsedData['parentposition'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -352,8 +353,12 @@ final class XmlPositionImportService
                 continue;
             }
 
-            if ($this->findPositionById($databaseId) === null) {
-                throw new RuntimeException('Prepared parent position was not found.', 404);
+            if (!isset($verifiedIds[$databaseId])) {
+                if ($this->findPositionById($databaseId) === null) {
+                    throw new RuntimeException('Prepared parent position was not found.', 404);
+                }
+
+                $verifiedIds[$databaseId] = true;
             }
 
             $map[$oldId] = $databaseId;
