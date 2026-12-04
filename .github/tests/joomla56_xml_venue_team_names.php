@@ -61,6 +61,7 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlVenueTeamLookupService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportFieldFilter.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportName.php';
+    require dirname(__DIR__, 2) . '/admin/src/Service/XmlReferenceLookupService.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlSportTypeLookupService.php';
     foreach (['XmlClubImportService', 'XmlTeamImportService', 'XmlProjectVenueTeamImportService', 'XmlPersonImportService', 'XmlProjectPersonImportService', 'XmlPlaygroundImportService', 'XmlPositionImportService', 'XmlEventImportService', 'XmlStatisticImportService'] as $service) {
         require dirname(__DIR__, 2) . '/admin/src/Service/' . $service . '.php';
