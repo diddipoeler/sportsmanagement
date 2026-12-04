@@ -36,7 +36,7 @@ final class XmlPositionImportService
 
     /**
      * Import a hierarchy of sport types, parent positions and child positions from XML.
-     * Resolves or creates the sport type, maps original parent-position IDs to local rows and imports selected positions using that mapping, reporting reused and newly created entities.
+     * Resolves or creates the sport type, maps original parent-position IDs to local rows and imports selected positions using that mapping, reporting reused and newly created entities. Retain at most 1000 detailed new-position successes per collection while preserving all existing-record notices and ID maps.
      *
      * @param array<string,mixed> $post Administrator selection and override values.
      * @param array<string,mixed> $parsedData Parsed sport and position XML collections.
@@ -121,6 +121,7 @@ final class XmlPositionImportService
         $oldIdMap = [];
         $keyIds = [];
         $message = '';
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['parentposition'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -208,13 +209,15 @@ final class XmlPositionImportService
             }
 
             $keyIds[$key] = $databaseId;
-            $message .= $this->createdMessage('parent-position', $name);
+            if ($successReport->allowsDetail('parent-position')) {
+                $message .= $this->createdMessage('parent-position', $name);
+            }
         }
 
         return [
             'oldIdMap' => $oldIdMap,
             'keyIds' => $keyIds,
-            'message' => $message,
+            'message' => $message . $successReport->summary('created'),
         ];
     }
 
@@ -238,6 +241,7 @@ final class XmlPositionImportService
     ): array {
         $keyIds = [];
         $message = '';
+        $successReport = new XmlImportSuccessReport();
 
         foreach (array_values((array) ($parsedData['position'] ?? [])) as $key => $source) {
             if (!is_object($source)) {
@@ -314,12 +318,14 @@ final class XmlPositionImportService
                 throw new RuntimeException('Imported position has no database ID.', 500);
             }
             $keyIds[$key] = $databaseId;
-            $message .= $this->createdMessage('position', $name);
+            if ($successReport->allowsDetail('position')) {
+                $message .= $this->createdMessage('position', $name);
+            }
         }
 
         return [
             'keyIds' => $keyIds,
-            'message' => $message,
+            'message' => $message . $successReport->summary('created'),
         ];
     }
 
