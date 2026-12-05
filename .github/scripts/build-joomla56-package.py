@@ -61,7 +61,25 @@ def validate_manifest(root, manifest):
                 f"Incorrect bundled manifest type: {file.relative_to(root)}")
 
 
-def build(root, output):
+def package_sources(manifest, declared_only=False):
+    """Select package roots; optional compact mode omits only undeclared companion packages.
+
+    Keep the complete component trees because legacy runtime dependencies may
+    not be represented by the manifest. The default retains all companions.
+    """
+    sources = ["sportsmanagement.xml", "script.joomla56.php", "LICENSE.txt",
+               "changelog.xml", "index.html", "admin", "site", "media"]
+    if not declared_only:
+        return sources + ["modules", "plugins", "plugins_cb"]
+    for tag in manifest.findall("modules/module"):
+        if tag.get("client") != "administrator":
+            sources.append("modules/" + str(relative_path(tag.get("module", ""))))
+    for tag in manifest.findall("plugins/plugin"):
+        sources.append("plugins/" + str(relative_path(tag.get("plugin", ""))))
+    return list(dict.fromkeys(sources))
+
+
+def build(root, output, declared_only=False):
     """Create and verify a ZIP with no repository wrapper directory."""
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
@@ -69,8 +87,7 @@ def build(root, output):
     temporary = output.with_suffix(".tmp")
     try:
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-            for name in ("sportsmanagement.xml", "script.joomla56.php", "LICENSE.txt",
-                         "changelog.xml", "index.html", "admin", "site", "media", "modules", "plugins", "plugins_cb"):
+            for name in package_sources(manifest, declared_only):
                 source = root / name
                 require(source.exists(), f"Missing package source: {name}")
                 files = sorted(source.rglob("*")) if source.is_dir() else [source]
@@ -112,8 +129,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--declared-only", action="store_true",
+                        help="Omit undeclared standalone modules and Community Builder plugins; experimental")
     args = parser.parse_args()
-    build(args.root.resolve(), args.output.resolve())
+    build(args.root.resolve(), args.output.resolve(), args.declared_only)
 
 
 if __name__ == "__main__":
