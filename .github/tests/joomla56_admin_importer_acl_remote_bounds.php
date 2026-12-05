@@ -44,6 +44,30 @@ namespace Joomla\CMS\MVC\Controller {
         public function display($cacheable = false, $urlparams = []) { return true; }
     }
 }
+namespace Joomla\CMS\Component {
+    class ComponentHelper {
+        public static string $reportFiles = '0';
+
+        /**
+         * Supply component configuration without booting the real Joomla application.
+         * @param string $component Component option.
+         * @return object Registry-like configuration fixture.
+         */
+        public static function getParams(string $component): object {
+            return new class {
+                /**
+                 * Resolve the optional XML report storage setting.
+                 * @param string $name Parameter name.
+                 * @param mixed $default Default parameter value.
+                 * @return mixed Configured value or default.
+                 */
+                public function get(string $name, mixed $default = null): mixed {
+                    return $name === 'backend_xmlimport_report_files' ? ComponentHelper::$reportFiles : $default;
+                }
+            };
+        }
+    }
+}
 namespace Joomla\Registry {
     class Registry {
         public function __construct(array $values = []) {}
@@ -554,6 +578,38 @@ namespace {
     if (str_contains($legacyView, '->getDataUpdate()') || str_contains($legacyView, '->importData(')
         || !str_contains($legacyView, 'XmlImportStagingFile::matchesForm')) {
         throw new \RuntimeException('Legacy import view bypassed the controller or source identity.');
+    }
+
+    // Exercise both configured file-backed report paths through the actual controller.
+    $reportState = \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportReportState::class;
+    $fileApp = new ImportApp();
+    $fileApp->identity->admin = true;
+    $fileApp->input->remoteProject = 3;
+    $xml->setTestApp($fileApp);
+    \Joomla\CMS\Component\ComponentHelper::$reportFiles = '1';
+    try {
+        $fileApp->input->post->values = ['importupdate' => 1];
+        if (!$xml->save()
+            || !isset($fileApp->state['com_sportsmanagement.xmlResultUpdateReport']['__jsm_report_file'])
+            || $reportState::read($fileApp, 'update') !== ['Update match data:' => 'updated']) {
+            throw new \RuntimeException('Configured result report file storage failed.');
+        }
+        $fileApp->input->post->values = [];
+        if (!$xml->save()) {
+            throw new \RuntimeException('Configured file report import staging failed.');
+        }
+        $fileApp->input->post->values = ['importProject' => 1, 'xmlImportToken' => $staging::formToken($fileApp)];
+        if (!$xml->insert()
+            || !isset($fileApp->state['com_sportsmanagement.xmlImportReport']['__jsm_report_file'])
+            || ($reportState::read($fileApp, 'import')['messages'] ?? []) !== ['Import report' => 'imported']
+            || $reportState::read($fileApp, 'update') !== []) {
+            throw new \RuntimeException('Configured full import report file storage failed.');
+        }
+    } finally {
+        $reportState::clear($fileApp, 'import');
+        $reportState::clear($fileApp, 'update');
+        $staging::discard($fileApp);
+        \Joomla\CMS\Component\ComponentHelper::$reportFiles = '0';
     }
 
     echo "Joomla 5/6 importer ACL, routing and remote payload guards OK\n";
