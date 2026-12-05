@@ -16,6 +16,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagin
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportReportState;
 use Joomla\Filesystem\File;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\Http\HttpFactory;
@@ -155,7 +156,7 @@ final class JlxmlimportController extends BaseController
             // Only the authorised, token-checked save action may write results.
             try {
                 $model = $this->createImportModel();
-                XmlImportReportState::store($app, 'update', $model->getDataUpdate());
+                XmlImportReportState::store($app, 'update', $model->getDataUpdate(), $this->useReportFiles());
             } catch (\Throwable $error) {
                 return $this->reportImportFailure($error);
             } finally {
@@ -218,10 +219,26 @@ final class JlxmlimportController extends BaseController
         XmlImportReportState::store($app, 'import', [
             'messages' => is_array($report) ? $report : [],
             'duration' => microtime(true) - $started,
-        ]);
+        ], $this->useReportFiles());
         $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.info');
 
         return true;
+    }
+
+    /**
+     * Resolve the administrator's opt-in setting for private XML report storage.
+     * Keep reports in Joomla user state unless file storage is explicitly enabled.
+     * If component configuration cannot be read, preserve the session fallback.
+     * @return bool Whether private report storage is enabled.
+     */
+    private function useReportFiles(): bool
+    {
+        try {
+            return (string) ComponentHelper::getParams('com_sportsmanagement')
+                ->get('backend_xmlimport_report_files', '0') === '1';
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**
