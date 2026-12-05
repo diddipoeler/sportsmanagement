@@ -28,11 +28,13 @@ use Joomla\CMS\HTML\HTMLHelper;
 $app = Factory::getContainer()->get(SiteApplication::class);
 $input = $app->getInput();
 $identity = $app->getIdentity();
-$componentParams = ComponentHelper::getParams($input->getCmd('option', 'com_sportsmanagement'));
+$componentParams = ComponentHelper::getParams('com_sportsmanagement');
 
 if (
     $componentParams->get('show_jsm_errors', 0)
     && $componentParams->get('show_jsm_errors_foruser', 0)
+    && $identity !== null
+    && (int) $identity->id > 0
     && (int) $componentParams->get('show_jsm_errors_foruser', 0) === (int) $identity->id
 ) {
     ini_set('display_errors', $componentParams->get('show_jsm_errors_front', 0));
@@ -216,8 +218,8 @@ class sportsmanagementView extends HtmlView
 		$this->document           = $this->app->getDocument();
 		$this->option             = $this->jinput->getCmd('option');
 		$this->user               = $this->app->getIdentity();
-		$this->view               = $this->jinput->getVar("view");
-		$this->cfg_which_database = $this->jinput->getVar('cfg_which_database', '0');
+		$this->view               = $this->jinput->getCmd("view");
+		$this->cfg_which_database = $this->jinput->get('cfg_which_database', '0', 'raw');
 
 		if (isset($_SERVER['HTTP_REFERER']))
 		{
@@ -230,7 +232,7 @@ class sportsmanagementView extends HtmlView
 
 		$this->model = $this->getModel();
 		$headData    = $this->document->getHeadData();
-		$scripts     = $headData['scripts'];
+		$scripts     = $headData['scripts'] ?? [];
 		$this->document->addStyleSheet(Uri::base() . 'components/' . $this->option . '/assets/css/modalwithoutjs.css');
 
 		$this->document->addStyleSheet(Uri::base() . 'components/' . $this->option . '/assets/css/jcemediabox.css');
@@ -352,9 +354,11 @@ window.jsPDF = window.jspdf.jsPDF;
 window.html2canvas = html2canvas;
 function downpdf(tableid) {
 
-let table2 = document.querySelector('#' + tableid);
-
 var table = document.getElementById(tableid);
+if (!table || !table.tHead || typeof window.jsPDF !== 'function') {
+    return;
+}
+let table2 = table;
 console.log('table: ' + table );
 
 //alert(document.getElementById(tableid).tHead.innerHTML);
@@ -548,6 +552,9 @@ $js .= "
 function downexcel(tableid, fn, dl) {
 var type = 'xlsx';
 var elt = document.getElementById(tableid);
+if (!elt || typeof XLSX === 'undefined' || !XLSX.utils) {
+    return;
+}
 var wb = XLSX.utils.table_to_book(elt, {sheet:'Sheet JS'});
 return dl ?
 XLSX.write(wb, {bookType:type, bookSST:true, type: 'base64'}) :
@@ -594,7 +601,8 @@ $this->document->addScriptDeclaration($js);
     }
 
 	/**
-	 * sportsmanagementView::init()
+	 * Initialize optional view-specific state before rendering.
+	 * The base hook does not change state; subclasses may override it.
 	 *
 	 * @return void
 	 */
