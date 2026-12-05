@@ -65,11 +65,11 @@ jobs:
           done
           test "$ready" = 1
           docker cp dist/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
-      - name: Install JSM using Joomla CLI
+      - name: Install JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
-          docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm.zip --no-interaction 2>&1 | tee install.txt
-          if grep -E '\\[ERROR\\]|Manifest file not found|Could not find XML setup file' install.txt; then exit 1; fi
+          docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm.zip --no-interaction 2>&1 | tee install.txt
+          if grep -E '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' install.txt; then exit 1; fi
       - name: Verify component registry and SQL tables
         run: |
           set -euo pipefail
@@ -95,12 +95,12 @@ jobs:
           db "SELECT extension_id FROM ${prefix}extensions WHERE type='component' AND element='com_sportsmanagement'" > component-before.txt
           test "$(wc -l < project-before.txt)" = 1
           test "$(wc -l < component-before.txt)" = 1
-      - name: Reinstall JSM over existing installation
+      - name: Reinstall JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
           docker cp dist/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm-update.zip
-          docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-update.zip --no-interaction 2>&1 | tee update.txt
-          if grep -Ei '\\[ERROR\\]|Manifest file not found|Could not find XML setup file' update.txt; then exit 1; fi
+          docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-update.zip --no-interaction 2>&1 | tee update.txt
+          if grep -Ei '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' update.txt; then exit 1; fi
       - name: Verify existing project and component identity survived
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
