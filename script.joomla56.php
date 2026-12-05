@@ -94,7 +94,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
      * Prevents downgrading from a newer installed release, and displays the source version, target version and operation type.
      * @param string $type Installer operation such as install or update.
      * @param InstallerAdapter $adapter Incoming component installation adapter.
-     * @return bool False only for a forbidden downgrade.
+     * @return bool False for a forbidden downgrade or an invalid installation package.
      */
     public function preflight(string $type, InstallerAdapter $adapter): bool
     {
@@ -117,7 +117,72 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
             'message'
         );
 
+        if (in_array($type, ['install', 'update'], true)) {
+            if ($currentVersion !== '' && !is_file(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/sportsmanagement.xml')) {
+                $app->enqueueMessage(
+                    'SportsManagement: database registration exists but the installed administrator manifest is missing. Existing data will not be deleted by this check.',
+                    'warning'
+                );
+            }
+
+            try {
+                $this->validateCopySources($adapter);
+            } catch (\Throwable $exception) {
+                $app->enqueueMessage('SportsManagement preflight: ' . $exception->getMessage(), 'error');
+
+                return false;
+            }
+        }
+
         return true;
+    }
+
+    /**
+     * Validate the source entries that Joomla copies from the extracted package.
+     * Checks each declared file and directory for existence and readability before the component copy stage.
+     * Checks language entries separately because their paths are relative to the language block's source folder.
+     * Does not modify files, remove extension registrations or touch SportsManagement database tables.
+     *
+     * @param InstallerAdapter $adapter Component adapter providing the manifest and extracted package root.
+     * @return void
+     * @throws \RuntimeException If the source root or any declared copy entry is missing or unreadable.
+     */
+    private function validateCopySources(InstallerAdapter $adapter): void
+    {
+        $source = (string) $adapter->getParent()->getPath('source');
+
+        if ($source === '' || !is_dir($source) || !is_readable($source)) {
+            throw new \RuntimeException('Extracted installation package is missing or unreadable.');
+        }
+
+        $manifest = $adapter->getManifest();
+        $blocks = $manifest->xpath('files | languages | media | administration/files | administration/languages') ?: [];
+        $errors = [];
+
+        foreach ($blocks as $block) {
+            $folder = trim((string) $block['folder'], '/');
+            $base = rtrim($source, '/\\') . ($folder !== '' ? '/' . $folder : '');
+
+            foreach ($block->children() as $entry) {
+                $kind = $entry->getName();
+
+                if (!in_array($kind, ['filename', 'folder', 'language'], true)) {
+                    continue;
+                }
+
+                $relative = trim((string) $entry);
+                $path = $base . '/' . $relative;
+                $exists = $kind === 'folder' ? is_dir($path) : is_file($path);
+
+                if (!$exists || !is_readable($path)) {
+                    $errors[] = ($folder !== '' ? $folder . '/' : '') . $relative;
+                }
+            }
+        }
+
+        if ($errors !== []) {
+            throw new \RuntimeException('Missing or unreadable package entries: ' . implode(', ', $errors));
+        }
     }
 
     /**
