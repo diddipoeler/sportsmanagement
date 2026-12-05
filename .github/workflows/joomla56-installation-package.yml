@@ -22,6 +22,7 @@ jobs:
           php -l site/libraries/sportsmanagement/arrayhelper.php
           php -l site/lib/xshv2.lib.core.php
           php -l admin/libraries/sportsmanagement/controller.php
+          php -l admin/libraries/sportsmanagement/view.php
           php -l admin/libraries/sportsmanagement/formbehavior2.php
           php -l script.joomla56.php
       - name: Build and verify Joomla ZIP
