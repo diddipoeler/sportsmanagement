@@ -84,12 +84,27 @@ def build(root, output):
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
             require(archive.testzip() is None, "ZIP integrity check failed")
+            infos = archive.infolist()
+            directories = {
+                parent.as_posix()
+                for info in infos
+                for parent in PurePosixPath(info.filename).parents
+                if parent != PurePosixPath(".")
+            }
+            file_count = sum(not info.is_dir() for info in infos)
+            unpacked_bytes = sum(info.file_size for info in infos)
+            require(not any(PurePosixPath(name).parts[0] in (".github", "docs")
+                            for name in names), "Development files leaked into package")
             require(ET.fromstring(archive.read("sportsmanagement.xml")).tag == "extension",
                     "Invalid archived manifest")
         temporary.replace(output)
     finally:
         temporary.unlink(missing_ok=True)
     print(f"Verified Joomla installation archive: {output} ({output.stat().st_size} bytes)")
+    print(f"Extracted footprint: {file_count} files, {len(directories)} directories, "
+          f"{unpacked_bytes / 1048576:.1f} MiB")
+    print("Allow additional space and file entries for installed copies and bundled extensions; "
+          "hosting account quotas are not measured by this build.")
 
 
 def main():
