@@ -619,7 +619,8 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
         $db->setQuery($query);
 
         if ((int) $db->loadResult() === 0) {
-            $db->insertObject('#__modules_menu', (object) ['moduleid' => $moduleId, 'menuid' => 0]);
+            $assignment = (object) ['moduleid' => $moduleId, 'menuid' => 0];
+            $db->insertObject('#__modules_menu', $assignment);
         }
     }
 
@@ -709,7 +710,8 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
         $db->setQuery($query);
 
         if ((int) $db->loadResult() === 0) {
-            $db->insertObject('#__action_logs_extensions', (object) ['extension' => $extension]);
+            $registration = (object) ['extension' => $extension];
+            $db->insertObject('#__action_logs_extensions', $registration);
         }
 
         foreach ([
@@ -727,7 +729,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
                 continue;
             }
 
-            $db->insertObject('#__action_log_config', (object) [
+            $configuration = (object) [
                 'id' => 0,
                 'type_title' => $title,
                 'type_alias' => $extension,
@@ -735,7 +737,8 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
                 'title_holder' => $title,
                 'table_name' => $table,
                 'text_prefix' => 'COM_SPORTSMANAGEMENT_TRANSACTION',
-            ]);
+            ];
+            $db->insertObject('#__action_log_config', $configuration);
         }
     }
 
