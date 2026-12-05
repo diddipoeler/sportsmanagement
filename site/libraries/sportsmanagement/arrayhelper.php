@@ -4,7 +4,7 @@
  *
  * @version    5.6.0
  * @author     diddipoeler
-  * @copyright    Copyright (C) 2005 - 2017 Open Source Matters, Inc. All rights reserved
+ * @copyright    Copyright (C) 2005 - 2017 Open Source Matters, Inc. All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE
  */
 
@@ -16,7 +16,7 @@
  * @license     GNU General Public License version 2 or later; see LICENSE
  */
 
-defined('JPATH_PLATFORM') or die;
+defined('_JEXEC') or die;
 
 use Joomla\CMS\Log\Log;
 use Joomla\String\StringHelper;
@@ -330,7 +330,9 @@ abstract class JArrayHelper
 	}
 
 	/**
-	 * Utility function to sort an array of objects on a given field
+	 * Utility function to sort an array of objects on one or more fields.
+	 * Preserves legacy comparison settings and clears temporary sorting state
+	 * even if a comparator throws an exception.
 	 *
 	 * @param   array  &$a              An array of objects
 	 * @param   mixed   $k              The key (string) or an array of keys to sort on
@@ -345,7 +347,7 @@ abstract class JArrayHelper
 	 */
 	public static function sortObjects(&$a, $k, $direction = 1, $caseSensitive = true, $locale = false)
 	{
-		if (!is_array($locale) || !is_array($locale[0]))
+		if (!is_array($locale) || !is_array($locale[0] ?? null))
 		{
 			$locale = array($locale);
 		}
@@ -355,12 +357,17 @@ abstract class JArrayHelper
 		self::$sortKey       = (array) $k;
 		self::$sortLocale    = $locale;
 
-		usort($a, array(__CLASS__, '_sortObjects'));
-
-		self::$sortCase      = null;
-		self::$sortDirection = null;
-		self::$sortKey       = null;
-		self::$sortLocale    = null;
+		try
+		{
+			usort($a, array(__CLASS__, '_sortObjects'));
+		}
+		finally
+		{
+			self::$sortCase      = null;
+			self::$sortDirection = null;
+			self::$sortKey       = null;
+			self::$sortLocale    = null;
+		}
 
 		return $a;
 	}
@@ -384,17 +391,21 @@ abstract class JArrayHelper
 	/**
 	 * Callback function for sorting an array of objects on a key
 	 *
-	 * @param   array  &$a  An array of objects
-	 * @param   array  &$b  An array of objects
+	 * Receives the two objects by value as required by PHP's usort callback.
+	 * @param   object  $a  First object to compare.
+	 * @param   object  $b  Second object to compare.
 	 *
 	 * @return  integer  Comparison status
 	 *
 	 * @see     JArrayHelper::sortObjects()
 	 * @since   11.1
 	 */
-	protected static function _sortObjects(&$a, &$b)
+	protected static function _sortObjects($a, $b)
 	{
 		$key = self::$sortKey;
+		$direction = 1;
+		$caseSensitive = true;
+		$locale = false;
 
 		for ($i = 0, $count = count($key); $i < $count; $i++)
 		{
