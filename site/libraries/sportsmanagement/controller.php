@@ -31,7 +31,8 @@ class JSMControllerAdmin extends AdminController
 	public $jinput;
 
 	/**
-	 * Constructor.
+	 * Initialize the legacy site controller using Joomla's MVC base and retain
+	 * the request input alias expected by existing child controllers.
 	 *
 	 * @param array $config An optional associative array of configuration settings.
 	 *
@@ -44,13 +45,14 @@ class JSMControllerAdmin extends AdminController
 
 		$this->app    = $this->getApplication();
 		$this->jinput = $this->app->getInput();
-		$this->option = $this->jinput->getCmd('option');
+		$this->option = $this->jinput->getCmd('option', 'com_sportsmanagement');
 	}
 
 	/**
-	 * JSMControllerAdmin::cancel()
+	 * Redirect the legacy frontend cancellation action to the component close view.
+	 * This action preserves the existing redirect and does not modify records.
 	 *
-	 * @param mixed $key
+	 * @param mixed $key Optional legacy record key; unused by this redirect.
 	 *
 	 * @return void
 	 */
