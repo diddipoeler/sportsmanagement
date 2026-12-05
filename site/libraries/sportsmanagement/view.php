@@ -146,37 +146,37 @@ class sportsmanagementView extends HtmlView
 
 	
 	/**
-	 * sportsmanagementView::getStartzeit()
-	 * 
-	 * @return
+	 * Capture the starting timestamp for legacy page rendering diagnostics.
+	 * Stores a floating-point Unix timestamp including fractional seconds.
+	 *
+	 * @return float Start timestamp.
 	 */
 	public function getStartzeit()
 	{
-	$startzeit = explode(" ", microtime());
-	$this->jsmstartzeit = $startzeit[0]+$startzeit[1];	
+		$this->jsmstartzeit = microtime(true);
 		return $this->jsmstartzeit;
 	}
 	
 	/**
-	 * sportsmanagementView::getEndzeit()
-	 * 
-	 * @return
+	 * Capture the ending timestamp for legacy page rendering diagnostics.
+	 * Retains the same timestamp format as getStartzeit() for elapsed time calculations.
+	 *
+	 * @return float End timestamp.
 	 */
 	public function getEndzeit()
 	{
-	$endzeit = explode(" ", microtime());
-	$this->jsmendzeit = $endzeit[0]+$endzeit[1];	
+		$this->jsmendzeit = microtime(true);
 		return $this->jsmendzeit;
-	//$this->jsmseitenaufbau = round($this->jsmendzeit - $this->jsmstartzeit,6);	
+
 	}
 	
 	
 	/**
-	 * sportsmanagementView::display()
+	 * Prepare legacy frontend rendering context, project configuration and assets.
+	 * Initializes request and model references and configures the selected view
+	 * before delegating rendering through the existing view lifecycle.
 	 *
-	 * @param   mixed  $tpl
-	 *
-	 * @return
+	 * @param mixed $tpl Optional template name.
 	 */
 	public function display($tpl = null)
 	{
