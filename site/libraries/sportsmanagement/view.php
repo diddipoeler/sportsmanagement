@@ -61,6 +61,7 @@ HTMLHelper::_('behavior.keepalive');
 HTMLHelper::_('jquery.framework');
 
 $document = $app->getDocument();
+$wa = $document->getWebAssetManager();
 
 $params_com     = ComponentHelper::getParams('com_sportsmanagement');
 $jsmgrid        = $params_com->get('use_jsmgrid');
@@ -70,40 +71,40 @@ $usefontawesome = $params_com->get('use_fontawesome');
 $addfontawesome = $params_com->get('add_fontawesome');
 
 /** css für die nachrichten */
-$document->addStyleSheet(Uri::root() . 'administrator/components/com_sportsmanagement/assets/css/extended-1.1.css');
-$document->addStyleSheet(Uri::root() . 'administrator/components/com_sportsmanagement/assets/css/style.css');
-$document->addStyleSheet(Uri::root() . 'administrator/components/com_sportsmanagement/assets/css/stylebox.css');
-$document->addStyleSheet(Uri::root() . 'administrator/components/com_sportsmanagement/assets/css/extended_4.css');
-$document->addStyleSheet(Uri::root() . 'administrator/components/com_sportsmanagement/assets/css/stylebox_4.css');
+$wa->registerAndUseStyle('com_sportsmanagement.legacy.extended', Uri::root() . 'administrator/components/com_sportsmanagement/assets/css/extended-1.1.css');
+$wa->registerAndUseStyle('com_sportsmanagement.legacy.style', Uri::root() . 'administrator/components/com_sportsmanagement/assets/css/style.css');
+$wa->registerAndUseStyle('com_sportsmanagement.legacy.stylebox', Uri::root() . 'administrator/components/com_sportsmanagement/assets/css/stylebox.css');
+$wa->registerAndUseStyle('com_sportsmanagement.legacy.extended4', Uri::root() . 'administrator/components/com_sportsmanagement/assets/css/extended_4.css');
+$wa->registerAndUseStyle('com_sportsmanagement.legacy.stylebox4', Uri::root() . 'administrator/components/com_sportsmanagement/assets/css/stylebox_4.css');
 
 if ($cssflags)
 {
     $stylelink = Uri::root() . 'components/com_sportsmanagement/libraries/flag-icon/css/flag-icon.css';
-    $document->addStyleSheet($stylelink);
+    $wa->registerAndUseStyle('com_sportsmanagement.legacy.flags', $stylelink);
 }
 
 if ($jsmflex)
 {
     $stylelink = Uri::root() . 'components/com_sportsmanagement/assets/css/flex.css';
-    $document->addStyleSheet($stylelink);
+    $wa->registerAndUseStyle('com_sportsmanagement.legacy.flex', $stylelink);
 }
 
 if ($jsmgrid)
 {
     $stylelink = Uri::root() . 'components/com_sportsmanagement/assets/css/grid.css';
-    $document->addStyleSheet($stylelink);
+    $wa->registerAndUseStyle('com_sportsmanagement.legacy.grid', $stylelink);
 }
 
 if ($usefontawesome)
 {
     $stylelink = Uri::root() . 'components/com_sportsmanagement/assets/css/fontawesome_extend.css';
-    $document->addStyleSheet($stylelink);
+    $wa->registerAndUseStyle('com_sportsmanagement.legacy.fontawesome-extend', $stylelink);
 }
 
 if ($addfontawesome)
 {
     $stylelink = Uri::root() . 'components/com_sportsmanagement/libraries/fontawesome/css/font-awesome.min.css';
-    $document->addStyleSheet($stylelink);
+    $wa->registerAndUseStyle('com_sportsmanagement.legacy.fontawesome', $stylelink);
 }
 
 /**
