@@ -13,11 +13,20 @@
 defined('_JEXEC') or die('Restricted access');
 
 
+/**
+ * Render the attribution footer for the legacy SIS Handball integration.
+ *
+ * Returns the existing HTML credit and external project link without performing
+ * network requests or changing application state. The new browser tab cannot
+ * access the originating Joomla page through window.opener.
+ *
+ * @return string HTML attribution footer.
+ */
 function xshv2Footer()
 {
 
 	$html = '<div class="clr"/></div><div style="text-align:center;"><span class="small">
-		<a href="http://www.maetzokopter.at/cms/index.php?option=com_content&view=article&id=61&Itemid=47" target="_blank">XML SIS-Handball v2</a></span>
+		<a href="http://www.maetzokopter.at/cms/index.php?option=com_content&view=article&id=61&Itemid=47" target="_blank" rel="noopener noreferrer">XML SIS-Handball v2</a></span>
 	</div>';
 
 	return $html;
