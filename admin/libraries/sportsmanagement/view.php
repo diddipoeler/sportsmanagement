@@ -98,11 +98,11 @@ class sportsmanagementView extends BaseHtmlView
 	public $jsmseitenaufbau = 0;
 	
 	/**
-	 * sportsmanagementView::display()
+	 * Prepare the administrator view, register shared assets and configure
+	 * navigation before handing rendering to the Joomla HTML view.
 	 *
-	 * @param   mixed  $tpl
-	 *
-	 * @return
+	 * @param mixed $tpl Optional template name.
+	 * @return void
 	 */
 	public function display($tpl = null)
 	{
@@ -710,7 +710,8 @@ break;
 	}
 
 	/**
-	 * sportsmanagementView::init()
+	 * Provide an optional initialization hook for administrator subclasses.
+	 * The base implementation intentionally performs no additional work.
 	 *
 	 * @return void
 	 */
@@ -719,7 +720,8 @@ break;
 	}
 
 	/**
-	 * sportsmanagementView::addToolbar()
+	 * Configure administrator toolbar and sidebar actions for the active view.
+	 * Uses the component permission helper to determine available actions.
 	 *
 	 * @return void
 	 */
