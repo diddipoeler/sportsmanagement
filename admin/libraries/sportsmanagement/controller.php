@@ -35,6 +35,12 @@ if (!class_exists('JSMControllerAdmin', false)) {
         /** @var string */
         public $jsmoption = 'com_sportsmanagement';
 
+        /**
+         * Initialize the native administrator controller and expose the legacy
+         * application, input and component aliases used by existing subclasses.
+         *
+         * @param array $config Joomla MVC controller configuration.
+         */
         public function __construct($config = [])
         {
             parent::__construct($config);
