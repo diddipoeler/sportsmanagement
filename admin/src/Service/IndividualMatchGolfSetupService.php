@@ -67,7 +67,7 @@ final class IndividualMatchGolfSetupService
                     continue;
                 }
 
-                $db->insertObject('#__sportsmanagement_match_single', (object) [
+                $row = (object) [
                     'match_id' => $matchId,
                     'round_id' => $roundId,
                     'match_number' => (string) $number,
@@ -78,7 +78,8 @@ final class IndividualMatchGolfSetupService
                     'published' => 1,
                     'modified' => $modified,
                     'modified_by' => $userId,
-                ]);
+                ];
+                $db->insertObject('#__sportsmanagement_match_single', $row);
             }
 
             $db->transactionCommit();
