@@ -128,6 +128,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
             try {
                 $this->validateCopySources($adapter);
                 $this->enableCopyDiagnostics();
+                $this->reportFilesystemCapacity($adapter);
             } catch (\Throwable $exception) {
                 $app->enqueueMessage('SportsManagement preflight: ' . $exception->getMessage(), 'error');
 
@@ -139,11 +140,11 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
     }
 
     /**
-     * Capture PHP copy warnings suppressed by Joomla's recursive filesystem copy.
-     * Joomla can throw a generic "Copy file failed" exception after an @copy()
-     * warning. Report the original warning for this administrator request only,
-     * without changing the existing error handler's return value or Joomla core.
-     * Other warnings are delegated unchanged. No files or database rows are modified.
+     * Capture suppressed PHP filesystem warnings during the installer request.
+     * Reports failed copy and directory creation operations from Joomla's
+     * filesystem library while preserving delegation to the previous handler.
+     * Paths under the Joomla root are masked for administrator output.
+     * No files or database rows are modified by this diagnostic.
      *
      * @return void
      */
@@ -155,17 +156,17 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
                 $normalized = str_replace('\\', '/', $file);
 
                 if ($severity === E_WARNING
-                    && str_starts_with($message, 'copy(')
-                    && preg_match('~/(?:filesystem/src|Filesystem)/(?:Folder|File)\\.php$~i', $normalized)
+                    && preg_match('~^(copy|mkdir)\(~i', $message)
+                    && preg_match('~/(?:filesystem/src|Filesystem)/(?:Folder|File)\.php$~i', $normalized)
                 ) {
                     try {
                         $detail = str_replace(JPATH_ROOT, '[ROOT]', $message);
                         Factory::getApplication()->enqueueMessage(
-                            'SportsManagement copy diagnostic: ' . $detail,
+                            'SportsManagement filesystem diagnostic: ' . htmlspecialchars($detail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
                             'warning'
                         );
                     } catch (\Throwable $exception) {
-                        // Diagnostic reporting must not change the original copy failure.
+                        // Diagnostic reporting must not change the original failure.
                     }
                 }
 
@@ -175,6 +176,57 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
             },
             E_ALL
         );
+    }
+
+    /**
+     * Report extracted package size and filesystem capacity for diagnosis.
+     * Counts regular files and directories without following directory symlinks.
+     * Free space is only an indicator: hosting account quotas and inode limits
+     * may differ from the filesystem-wide values returned by PHP.
+     * A failed capacity measurement must not prevent installation.
+     *
+     * @param InstallerAdapter $adapter Adapter supplying the extracted package root.
+     * @return void
+     */
+    private function reportFilesystemCapacity(InstallerAdapter $adapter): void
+    {
+        try {
+            $source = (string) $adapter->getParent()->getPath('source');
+            $files = 0;
+            $folders = 0;
+            $bytes = 0;
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($source, \FilesystemIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::SELF_FIRST
+            );
+
+            foreach ($iterator as $entry) {
+                if ($entry->isLink()) {
+                    continue;
+                }
+
+                if ($entry->isDir()) {
+                    ++$folders;
+                } elseif ($entry->isFile()) {
+                    ++$files;
+                    $bytes += $entry->getSize();
+                }
+            }
+
+            $free = @disk_free_space(JPATH_ROOT);
+            Factory::getApplication()->enqueueMessage(
+                sprintf(
+                    'SportsManagement package: %d files, %d directories, %.1f MiB extracted; filesystem free space: %s (hosting quotas may differ).',
+                    $files,
+                    $folders,
+                    $bytes / 1048576,
+                    $free === false ? 'unavailable' : sprintf('%.1f MiB', $free / 1048576)
+                ),
+                'message'
+            );
+        } catch (\Throwable $exception) {
+            // Capacity reporting is optional and must not interrupt installation.
+        }
     }
 
     /**
