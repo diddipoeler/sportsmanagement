@@ -173,7 +173,7 @@ jobs:
             exit 1
           fi
 
-          legacy_file_read_hits="$(grep -R -n --include='*.php' -F 'File::read(' "${runtime_roots[@]}" || true)"
+          legacy_file_read_hits="$(grep -R -n --include='*.php' -E '(^|[^[:alnum:]_])File::read[[:space:]]*\(' "${runtime_roots[@]}" || true)"
           if [[ -n "$legacy_file_read_hits" ]]; then
             printf '%s\n' "$legacy_file_read_hits" >&2
             echo 'An active runtime path still calls unsupported static File::read().' >&2
