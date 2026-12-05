@@ -19,6 +19,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportReportState;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -311,7 +312,7 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
         $this->xml = [];
-        $this->importData = (array) $app->getUserState('com_sportsmanagement.xmlResultUpdateReport', []);
+        $this->importData = XmlImportReportState::read($app, 'update') ?? [];
         $this->getDocument()->addStyleSheet(
             Uri::root(true) . '/administrator/components/com_sportsmanagement/assets/css/jlextusericons.css'
         );
@@ -331,7 +332,7 @@ final class HtmlView extends BaseHtmlView
         if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
             throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
-        $report = (array) $app->getUserState('com_sportsmanagement.xmlImportReport', []);
+        $report = XmlImportReportState::read($app, 'import') ?? [];
         $this->title = Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_TITLE_3_3');
         $this->icon = 'xmlimport';
         $this->importData = (array) ($report['messages'] ?? []);
