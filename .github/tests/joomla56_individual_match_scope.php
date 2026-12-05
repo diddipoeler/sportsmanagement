@@ -60,6 +60,7 @@ namespace {
             50 => ['project' => 8, 'projectteam1_id' => 401, 'projectteam2_id' => 402],
             60 => ['project' => 9, 'projectteam1_id' => 601, 'projectteam2_id' => 602],
         ];
+        public array $golfRows = [];
         public int $updateCalls = 0;
         public int $transactions = 0;
         public int $commits = 0;
@@ -94,6 +95,10 @@ namespace {
         public function loadResult(): mixed {
             $q = $this->query;
             if ($q->table === '#__sportsmanagement_match_single') {
+                if (isset($q->bindings[':matchId'])) {
+                    return count(array_filter($this->golfRows, static fn (object $row): bool =>
+                        $row->match_id === $q->bindings[':matchId']));
+                }
                 if ($this->failSelection) {
                     throw new \RuntimeException('Query failure');
                 }
@@ -115,6 +120,18 @@ namespace {
         }
         public function loadObjectList(): array {
             $q = $this->query;
+            if ($q->table === '#__sportsmanagement_match_player') {
+                if (($q->bindings[':matchId'] ?? 0) !== 70
+                    || !in_array('mp.came_in = 0', $q->conditions, true)
+                    || !in_array('mp.trikot_number BETWEEN 1 AND 5', $q->conditions, true)) {
+                    throw new \RuntimeException('Missing golf starter scope.');
+                }
+                $team = $q->bindings[':projectTeamId'] ?? 0;
+                $numbers = match ($team) { 701 => [1, 2, 5], 702 => [1, 3, 5], default => [] };
+                return array_map(static fn (int $number): object => (object) [
+                    'trikot_number' => $number, 'teamplayer_id' => $team * 10 + $number,
+                ], $numbers);
+            }
             if ($q->table !== '#__sportsmanagement_match_single') {
                 return [];
             }
@@ -150,6 +167,20 @@ namespace {
                 $this->singleMatches[$id] = array_merge($this->singleMatches[$id], (array) $row);
             }
         }
+        /**
+         * Capture golf single inserts using the actual Joomla reference contract.
+         * @param string $table Target database table.
+         * @param object $row Individual game record passed by reference.
+         * @return bool Whether insertion succeeded.
+         */
+        public function insertObject(string $table, object &$row): bool {
+            if ($table !== '#__sportsmanagement_match_single') {
+                throw new \RuntimeException('Unexpected golf insert table.');
+            }
+            $this->golfRows[] = clone $row;
+            return true;
+        }
+
         public function transactionStart(): void { $this->transactions++; }
         public function transactionCommit(): void { $this->commits++; }
         public function transactionRollback(): void { $this->rollbacks++; }
@@ -232,6 +263,33 @@ namespace {
     }
     if ($db->updateCalls !== 2) {
         throw new \RuntimeException('A failed lookup performed an unauthorized write.');
+    }
+
+    require_once $root . '/admin/src/Service/IndividualMatchGolfSetupService.php';
+    $golfDb = new DbStub();
+    $golf = new \Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchGolfSetupService($golfDb);
+    if ($golf->ensureSingles(0, 7, 701, 702, 9, '2026-12-05 10:00:00')
+        || $golfDb->transactions !== 0) {
+        throw new \RuntimeException('Invalid golf fixture started a write.');
+    }
+    if (!$golf->ensureSingles(70, 7, 701, 702, 9, '2026-12-05 10:00:00')
+        || $golfDb->transactions !== 1 || $golfDb->commits !== 1
+        || count($golfDb->golfRows) !== 2) {
+        throw new \RuntimeException('Golf starter pairing failed.');
+    }
+    foreach ($golfDb->golfRows as $index => $row) {
+        $number = [1, 5][$index];
+        if ($row->match_id !== 70 || $row->round_id !== 7
+            || $row->match_number !== (string) $number
+            || $row->projectteam1_id !== 701 || $row->projectteam2_id !== 702
+            || $row->teamplayer1_id !== 7010 + $number || $row->teamplayer2_id !== 7020 + $number
+            || $row->modified_by !== 9) {
+            throw new \RuntimeException('Golf individual game contains incorrect assignments.');
+        }
+    }
+    if (!$golf->ensureSingles(70, 7, 701, 702, 9, '2026-12-05 10:00:00')
+        || count($golfDb->golfRows) !== 2 || $golfDb->transactions !== 1) {
+        throw new \RuntimeException('Repeated golf setup created duplicate games.');
     }
 
     echo "Joomla 5/6 individual-match child scope, project scope and transaction integrity OK\n";
