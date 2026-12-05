@@ -46,6 +46,15 @@ jobs:
               print(f"| {label} | {x:,} | {y:,} | {x-y:,} |")
           print("\nCompact mode is experimental. Hosting quotas and installed footprint are not measured.")
           PY
+      - name: Inventory identical package files
+        run: python3 .github/scripts/audit-joomla56-duplicates.py dist/com_sportsmanagement-joomla5-6.zip --output dist/duplicate-inventory.md
+      - name: Upload duplicate inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: joomla56-duplicate-inventory
+          path: dist/duplicate-inventory.md
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload experimental compact package
         uses: actions/upload-artifact@v4
         with:
