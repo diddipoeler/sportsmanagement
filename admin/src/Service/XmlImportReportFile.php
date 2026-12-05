@@ -19,8 +19,9 @@ final class XmlImportReportFile
     private const MAX_PURGE_FILES = 50;
 
     /**
-     * Resolve the system temporary directory only when it is outside the site.
-     * Refuse storage if the deployment paths cannot be verified.
+     * Resolve the system temporary directory outside Joomla and the known HTTP document root.
+     * Refuse storage if the deployment paths cannot be verified. Web aliases and shared
+     * hosting access must still be checked by the administrator before opting in.
      * @return string|null Canonical private temporary directory.
      */
     private static function directory(): ?string
@@ -31,7 +32,17 @@ final class XmlImportReportFile
         if ($directory === false || $site === false || $root === false) {
             return null;
         }
-        foreach ([$site, $root] as $base) {
+        $bases = [$site, $root];
+        // Joomla may be installed below the actual HTTP document root.
+        $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+        if (is_string($documentRoot) && $documentRoot !== '') {
+            $webRoot = realpath($documentRoot);
+            if ($webRoot === false) {
+                return null;
+            }
+            $bases[] = $webRoot;
+        }
+        foreach ($bases as $base) {
             if ($directory === $base || str_starts_with($directory, rtrim($base, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
                 return null;
             }
