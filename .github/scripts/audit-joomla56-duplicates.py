@@ -48,6 +48,37 @@ def audit(archive_path, output):
         "No archive or source files were changed.",
         "",
     ]
+    # Attribute each group once, even when it spans several roots or suffixes.
+    # Mixed groups remain separate rather than assigning an arbitrary retained copy.
+    categories = defaultdict(lambda: [0, 0, 0])
+    locations = defaultdict(lambda: [0, 0, 0])
+    for size, _, names in duplicates:
+        suffixes = {PurePosixPath(name).suffix.lower() or "(none)" for name in names}
+        roots = {"/".join(PurePosixPath(name).parts[:2])
+                 if len(PurePosixPath(name).parts) > 2
+                 else PurePosixPath(name).parts[0] for name in names}
+        if all(PurePosixPath(name).name.lower() == "index.html" for name in names):
+            category = "index.html (review separately; directory protection)"
+        else:
+            category = next(iter(suffixes)) if len(suffixes) == 1 else "(mixed extensions)"
+        location = next(iter(roots)) if len(roots) == 1 else "(cross-directory)"
+        for stats in (categories[category], locations[location]):
+            stats[0] += 1
+            stats[1] += len(names) - 1
+            stats[2] += size * (len(names) - 1)
+
+    for heading, breakdown in (("By file type", categories), ("By directory", locations)):
+        lines.extend([
+            f"## {heading}",
+            "",
+            "| Category | Groups | Additional entries | Additional bytes |",
+            "|---|---:|---:|---:|",
+        ])
+        for label, (count, files, byte_count) in sorted(
+                breakdown.items(), key=lambda item: (-item[1][1], -item[1][2], item[0])):
+            lines.append(f"| {label.replace(chr(124), chr(92) + chr(124))} | {count:,} | {files:,} | {byte_count:,} |")
+        lines.append("")
+    lines.extend(["## Detailed groups", ""])
     for size, digest, names in duplicates:
         roots = sorted({PurePosixPath(name).parts[0] for name in names})
         lines.extend([
