@@ -1,0 +1,45 @@
+name: Joomla 5/6 publish development package
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - '.github/workflows/joomla56-publish-installation-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: joomla56-publish-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/joomla5-6'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify Joomla ZIP
+        run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
+      - name: Generate SHA-256 checksum
+        working-directory: dist
+        run: sha256sum com_sportsmanagement-joomla5-6.zip > com_sportsmanagement-joomla5-6.zip.sha256
+      - name: Publish development prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="joomla5-6-dev-${COMMIT_SHA}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/com_sportsmanagement-joomla5-6.zip dist/com_sportsmanagement-joomla5-6.zip.sha256 --clobber
+          else
+            gh release create "$tag" \
+              dist/com_sportsmanagement-joomla5-6.zip \
+              dist/com_sportsmanagement-joomla5-6.zip.sha256 \
+              --target "$COMMIT_SHA" \
+              --title "Joomla 5/6 development package (${COMMIT_SHA:0:7})" \
+              --notes "Development build from commit $COMMIT_SHA. ZIP structure and manifests verified; full Joomla installation not yet certified. Back up files and SQL data before upgrading. Upload the component ZIP directly." \
+              --prerelease --latest=false
+          fi
