@@ -337,6 +337,11 @@ switch ( $this->view )
 
 }
 $this->columnwidth = implode(", ", $columnStyles);
+$projectName = (string) ($this->project->name ?? '');
+$viewName = (string) $this->view;
+$pdfHeader = self::encodeExportString($projectName);
+$pdfView = self::encodeExportString($viewName);
+$pdfFilename = self::encodeExportString($viewName . '-' . $projectName . '.pdf');
 // $this->app->enqueueMessage('<pre>'.print_r($this->columnwidth,true).'</pre>', 'notice');  
   
   
@@ -412,8 +417,8 @@ var doc = new jsPDF('l', 'pt', 'a4');
 //doc.autoTable({ html: '#' + tableid })
 
 // Header
-const header = '".$this->project->name."';
-const view = '".$this->view."';
+const header = ".$pdfHeader.";
+const view = ".$pdfView.";
 
 doc.text(header, 40, 15, { baseline: 'top' });
 
@@ -524,7 +529,7 @@ doc.autoTable({
   });
 
 
-doc.save('".$this->view.'-'.$this->project->name.".pdf');
+doc.save(".$pdfFilename.");
 }
 ";
             
@@ -571,6 +576,23 @@ $this->document->addScriptDeclaration($js);
 		parent::display($tpl);
 	}
 
+    /**
+     * Encode export text for safe inclusion as a JavaScript string literal.
+     * Escapes HTML-sensitive characters, quotes and control characters and
+     * replaces invalid UTF-8 so project names cannot break inline scripts.
+     *
+     * @param string $value Export title, view name or filename.
+     * @return string JSON-encoded JavaScript string literal.
+     */
+    private static function encodeExportString(string $value): string
+    {
+        return json_encode(
+            $value,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+            | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+        );
+    }
+
 	/**
 	 * sportsmanagementView::init()
 	 *
@@ -581,6 +603,13 @@ $this->document->addScriptDeclaration($js);
 
 	}
 
+    /**
+     * Provide the optional toolbar hook for legacy frontend views.
+     * The base implementation intentionally adds no actions; subclasses
+     * may override this method to supply view-specific controls.
+     *
+     * @return void
+     */
 	protected function addToolbar()
 	{
 
