@@ -4,6 +4,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/src/Service/IndividualMatchWriteService.php'
+      - 'admin/src/Service/IndividualMatchGolfSetupService.php'
       - 'admin/src/Service/IndividualMatchAdminService.php'
       - '.github/tests/joomla56_individual_match_admin_ids.php'
       - 'site/src/Controller/EditmatchController.php'
@@ -20,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4']
+        php: ['8.2', '8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -30,6 +31,7 @@ jobs:
       - name: PHP syntax
         run: |
           php -l admin/src/Service/IndividualMatchWriteService.php
+          php -l admin/src/Service/IndividualMatchGolfSetupService.php
           php -l admin/src/Service/IndividualMatchAdminService.php
           php -l .github/tests/joomla56_individual_match_admin_ids.php
           php -l site/src/Controller/EditmatchController.php
