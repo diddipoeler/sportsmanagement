@@ -19,3 +19,37 @@ jobs:
           path: dist/com_sportsmanagement-joomla5-6.zip
           if-no-files-found: error
           retention-days: 7
+      - name: Build and verify experimental compact ZIP
+        run: python3 .github/scripts/build-joomla56-package.py --declared-only --output dist/com_sportsmanagement-compact.zip
+      - name: Compare package footprints
+        shell: bash
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          def metrics(path):
+              with ZipFile(path) as archive:
+                  files = {i.filename: i for i in archive.infolist() if not i.is_dir()}
+                  dirs = {p for name in files for p in PurePosixPath(name).parents if p != PurePosixPath(".")}
+                  return files, (len(files), len(dirs), sum(i.file_size for i in files.values()), path.stat().st_size)
+          full, a = metrics(Path("dist/com_sportsmanagement-joomla5-6.zip"))
+          compact, b = metrics(Path("dist/com_sportsmanagement-compact.zip"))
+          assert compact.keys() <= full.keys(), "Compact archive contains unexpected files"
+          for name, info in compact.items():
+              assert (info.CRC, info.file_size) == (full[name].CRC, full[name].file_size), name
+          removed = full.keys() - compact.keys()
+          assert all(n.startswith(("modules/", "plugins/", "plugins_cb/")) for n in removed), "Component files removed"
+          print("## Installation package footprint")
+          print("| Metric | Full | Compact | Saved |")
+          print("|---|---:|---:|---:|")
+          for label, x, y in zip(("Files", "Directories", "Extracted bytes", "ZIP bytes"), a, b):
+              print(f"| {label} | {x:,} | {y:,} | {x-y:,} |")
+          print("\nCompact mode is experimental. Hosting quotas and installed footprint are not measured.")
+          PY
+      - name: Upload experimental compact package
+        uses: actions/upload-artifact@v4
+        with:
+          name: com_sportsmanagement-compact
+          path: dist/com_sportsmanagement-compact.zip
+          if-no-files-found: error
+          retention-days: 7
