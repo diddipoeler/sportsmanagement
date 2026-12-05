@@ -410,8 +410,8 @@ namespace {
             if ($result !== false || $staging::path($failureApp) !== null
                 || $failureApp->state['com_sportsmanagement.xmlImportReady'] !== false
                 || $failureApp->state['com_sportsmanagementuploadArray'] !== []
-                || $failureApp->state['com_sportsmanagement.xmlImportReport'] !== []
-                || $failureApp->state['com_sportsmanagement.xmlResultUpdateReport'] !== []
+                || \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportReportState::read($failureApp, 'import') !== []
+                || \Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportReportState::read($failureApp, 'update') !== []
                 || $before !== $after
                 || !str_contains($xml->redirect['url'], 'jlxmlimport.display')) {
                 throw new \RuntimeException('Failed import retained staging or reported success.');
