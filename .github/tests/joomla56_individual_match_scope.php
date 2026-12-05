@@ -61,6 +61,8 @@ namespace {
             60 => ['project' => 9, 'projectteam1_id' => 601, 'projectteam2_id' => 602],
         ];
         public array $golfRows = [];
+        public ?string $golfFailure = null;
+        private array $golfSnapshot = [];
         public int $updateCalls = 0;
         public int $transactions = 0;
         public int $commits = 0;
@@ -177,13 +179,27 @@ namespace {
             if ($table !== '#__sportsmanagement_match_single') {
                 throw new \RuntimeException('Unexpected golf insert table.');
             }
+            if ($row->match_number === '5' && $this->golfFailure !== null) {
+                if ($this->golfFailure === 'exception') {
+                    throw new \RuntimeException('Simulated golf insert exception.');
+                }
+                return false;
+            }
             $this->golfRows[] = clone $row;
             return true;
         }
 
-        public function transactionStart(): void { $this->transactions++; }
+        /** Start a fixture transaction and retain the prior golf records for rollback. */
+        public function transactionStart(): void {
+            $this->transactions++;
+            $this->golfSnapshot = $this->golfRows;
+        }
         public function transactionCommit(): void { $this->commits++; }
-        public function transactionRollback(): void { $this->rollbacks++; }
+        /** Restore the fixture golf records when an insertion fails. */
+        public function transactionRollback(): void {
+            $this->rollbacks++;
+            $this->golfRows = $this->golfSnapshot;
+        }
     }
 
     $root = dirname(__DIR__, 2);
@@ -290,6 +306,34 @@ namespace {
     if (!$golf->ensureSingles(70, 7, 701, 702, 9, '2026-12-05 10:00:00')
         || count($golfDb->golfRows) !== 2 || $golfDb->transactions !== 1) {
         throw new \RuntimeException('Repeated golf setup created duplicate games.');
+    }
+
+    // The second insert must roll back the first for both driver failure modes.
+    foreach (['false', 'exception'] as $failureMode) {
+        $failureDb = new DbStub();
+        $failureDb->golfFailure = $failureMode;
+        $failureGolf = new \Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchGolfSetupService($failureDb);
+        $expectedError = $failureMode === 'false'
+            ? 'Unable to create individual golf match 5.'
+            : 'Simulated golf insert exception.';
+        try {
+            $failureGolf->ensureSingles(70, 7, 701, 702, 9, '2026-12-05 10:00:00');
+            throw new \LogicException('Golf insert failure was reported as success.');
+        } catch (\RuntimeException $error) {
+            if ($error->getMessage() !== $expectedError) {
+                throw $error;
+            }
+        }
+        if ($failureDb->transactions !== 1 || $failureDb->commits !== 0
+            || $failureDb->rollbacks !== 1 || $failureDb->golfRows !== []) {
+            throw new \RuntimeException('Failed golf setup did not roll back its partial writes.');
+        }
+        $failureDb->golfFailure = null;
+        if (!$failureGolf->ensureSingles(70, 7, 701, 702, 9, '2026-12-05 10:00:00')
+            || count($failureDb->golfRows) !== 2 || $failureDb->commits !== 1
+            || $failureDb->transactions !== 2) {
+            throw new \RuntimeException('Golf setup could not retry after rollback.');
+        }
     }
 
     echo "Joomla 5/6 individual-match child scope, project scope and transaction integrity OK\n";
