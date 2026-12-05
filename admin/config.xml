@@ -903,6 +903,14 @@ layout="joomla.form.field.radio.switcher"
       
       
       	
+<field name="backend_xmlimport_report_files" type="radio" default="0"
+    layout="joomla.form.field.radio.switcher"
+    label="COM_SPORTSMANAGEMENT_SETTINGS_XMLIMPORT_REPORT_FILES"
+    description="COM_SPORTSMANAGEMENT_SETTINGS_XMLIMPORT_REPORT_FILES_DESC">
+    <option value="0">JNO</option>
+    <option value="1">JYES</option>
+</field>
+
 <field name="backend_xmlimport_step" type="list" default="1000"
 			label="COM_SPORTSMANAGEMENT_SETTINGS_XMLIMPORT_STEPS" description="COM_SPORTSMANAGEMENT_SETTINGS_XMLIMPORT_STEPS_DESC">
 			<option value="1">sports-type</option>
