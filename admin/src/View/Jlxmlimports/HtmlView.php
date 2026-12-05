@@ -312,7 +312,11 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
         $this->xml = [];
-        $this->importData = XmlImportReportState::read($app, 'update') ?? [];
+        $report = XmlImportReportState::read($app, 'update');
+        if ($report === null) {
+            $app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_REPORT_UNAVAILABLE'), 'warning');
+        }
+        $this->importData = $report ?? [];
         $this->getDocument()->addStyleSheet(
             Uri::root(true) . '/administrator/components/com_sportsmanagement/assets/css/jlextusericons.css'
         );
@@ -332,7 +336,11 @@ final class HtmlView extends BaseHtmlView
         if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
             throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
-        $report = XmlImportReportState::read($app, 'import') ?? [];
+        $report = XmlImportReportState::read($app, 'import');
+        if ($report === null) {
+            $app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_REPORT_UNAVAILABLE'), 'warning');
+        }
+        $report = $report ?? [];
         $this->title = Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_TITLE_3_3');
         $this->icon = 'xmlimport';
         $this->importData = (array) ($report['messages'] ?? []);
