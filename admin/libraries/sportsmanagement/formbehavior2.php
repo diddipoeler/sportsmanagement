@@ -7,7 +7,7 @@
  * @copyright  Copyright (C) diddipoeler
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
-defined('JPATH_PLATFORM') or die;
+defined('_JEXEC') or die;
 
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
@@ -24,10 +24,13 @@ abstract class JHtmlFormbehavior2
     protected static $loaded = [];
 
     /**
-     * Load the Select2 JavaScript framework and supporting CSS.
+     * Register and load Select2 assets through Joomla's Web Asset Manager.
+     * Encode the selector as a JavaScript string rather than interpolating it
+     * into a quoted expression. The legacy options fragment must be trusted
+     * JavaScript supplied by component code, not raw request input.
      *
      * @param string      $selector Selector for Select2 elements.
-     * @param string      $option   JavaScript options for Select2.
+     * @param string      $option   Trusted JavaScript options fragment for Select2.
      * @param mixed       $debug    Legacy compatibility argument; retained for callers.
      *
      * @return void
@@ -37,6 +40,8 @@ abstract class JHtmlFormbehavior2
         if (isset(static::$loaded[__METHOD__][$selector])) {
             return;
         }
+
+        $encodedSelector = json_encode((string) $selector, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR);
 
         /** @var AdministratorApplication $app */
         $app = Factory::getContainer()->get(AdministratorApplication::class);
@@ -78,7 +83,7 @@ abstract class JHtmlFormbehavior2
             ->useStyle($styleAsset)
             ->addInlineScript(
                 "jQuery(document).ready(function () {\n"
-                . "    jQuery('" . $selector . "').select2({\n"
+                . "    jQuery(" . $encodedSelector . ").select2({\n"
                 . "        " . $option . "\n"
                 . "    });\n"
                 . "});",
