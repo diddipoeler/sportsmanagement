@@ -105,6 +105,8 @@ namespace {
     });
     $root = dirname(__DIR__, 2);
     require_once $root . '/admin/src/Service/XmlImportStagingFile.php';
+    require_once $root . '/admin/src/Service/XmlImportReportFile.php';
+    require_once $root . '/admin/src/Service/XmlImportReportState.php';
     foreach ([
         'JlextdbbimportController',
         'JlextlmoimportsController',
@@ -289,7 +291,7 @@ namespace {
     }
     // Guard the native view itself against a future regression to write-on-render.
     $view = file_get_contents($root . '/admin/src/View/Jlxmlimports/HtmlView.php');
-    if (!str_contains($view, "getUserState('com_sportsmanagement.xmlResultUpdateReport'")
+    if (!str_contains($view, "XmlImportReportState::read(\$app, 'update'")
         || str_contains($view, '->getDataUpdate()')) {
         throw new \RuntimeException('Result view no longer reads only the stored report.');
     }
@@ -372,7 +374,7 @@ namespace {
         || $xmlApp->input->sets['layout'] !== 'info') {
         throw new \RuntimeException('Import replay or report display repeated a write.');
     }
-    if (!str_contains($view, "getUserState('com_sportsmanagement.xmlImportReport'")
+    if (!str_contains($view, "XmlImportReportState::read(\$app, 'import'")
         || str_contains($view, '->importData(')) {
         throw new \RuntimeException('Full import view is not read-only.');
     }
