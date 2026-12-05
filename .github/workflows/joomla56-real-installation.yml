@@ -82,6 +82,38 @@ jobs:
           grep -E '_sportsmanagement_project$' tables.txt
           grep -E '_sportsmanagement_match$' tables.txt
           grep -E '_sportsmanagement_person$' tables.txt
+      - name: Seed existing project and capture component identity
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          db "INSERT INTO ${prefix}sportsmanagement_project (name, alias, start_date, checked_out_time, published, hits, projectinfo) VALUES ('JSM CI preservation project', 'jsm-ci-preservation', '2026-01-01', '2026-01-01 00:00:00', 1, 37, 'Existing project data');"
+          db "SELECT id, name, alias, published, hits, projectinfo FROM ${prefix}sportsmanagement_project WHERE alias='jsm-ci-preservation'" > project-before.txt
+          db "SELECT extension_id FROM ${prefix}extensions WHERE type='component' AND element='com_sportsmanagement'" > component-before.txt
+          test "$(wc -l < project-before.txt)" = 1
+          test "$(wc -l < component-before.txt)" = 1
+      - name: Reinstall JSM over existing installation
+        run: |
+          set -euo pipefail
+          docker cp dist/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm-update.zip
+          docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-update.zip --no-interaction 2>&1 | tee update.txt
+          if grep -Ei '\\[ERROR\\]|Manifest file not found|Could not find XML setup file' update.txt; then exit 1; fi
+      - name: Verify existing project and component identity survived
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          db "SELECT id, name, alias, published, hits, projectinfo FROM ${prefix}sportsmanagement_project WHERE alias='jsm-ci-preservation'" > project-after.txt
+          db "SELECT extension_id FROM ${prefix}extensions WHERE type='component' AND element='com_sportsmanagement'" > component-after.txt
+          diff -u project-before.txt project-after.txt
+          diff -u component-before.txt component-after.txt
+          echo 'Existing project data and component identity preserved.'
       - name: Collect Joomla logs
         if: always()
         run: |
