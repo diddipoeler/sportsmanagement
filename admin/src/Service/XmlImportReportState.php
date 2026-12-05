@@ -14,6 +14,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 /** Keep report references in administrator user state with an inline fallback. */
 final class XmlImportReportState
 {
+    private const FILE_KEY = '__jsm_report_file';
+    private const EMPTY_KEY = '__jsm_report_empty';
+
     private const KEYS = [
         'import' => 'com_sportsmanagement.xmlImportReport',
         'update' => 'com_sportsmanagement.xmlResultUpdateReport',
@@ -47,7 +50,9 @@ final class XmlImportReportState
     public static function store(object $app, string $kind, array $report, bool $useFiles = false): void
     {
         $key = self::key($kind);
-        $previous = $app->getUserState($key . '.file', '');
+        $previous = $app->getUserState($key, []);
+        $previousReference = is_array($previous) ? ($previous[self::FILE_KEY] ?? null) : null;
+        $legacyReference = $app->getUserState($key . '.file', '');
         $reference = null;
         if ($useFiles && $report !== []) {
             try {
@@ -58,8 +63,7 @@ final class XmlImportReportState
         }
 
         try {
-            $app->setUserState($key, $reference === null ? $report : []);
-            $app->setUserState($key . '.file', $reference ?? '');
+            $app->setUserState($key, $reference === null ? ($report === [] ? [self::EMPTY_KEY => true] : $report) : [self::FILE_KEY => $reference]);
         } catch (\Throwable $error) {
             if ($reference !== null) {
                 XmlImportReportFile::remove($reference);
@@ -67,8 +71,16 @@ final class XmlImportReportState
             throw $error;
         }
 
-        if (is_string($previous) && $previous !== $reference) {
-            XmlImportReportFile::remove($previous);
+        // The primary state is committed; legacy cleanup must not invalidate it.
+        try {
+            $app->setUserState($key . '.file', '');
+        } catch (\Throwable) {
+            // Legacy state is ignored whenever the primary state contains a report.
+        }
+        foreach ([$previousReference, $legacyReference] as $oldReference) {
+            if (is_string($oldReference) && $oldReference !== $reference) {
+                XmlImportReportFile::remove($oldReference);
+            }
         }
     }
 
@@ -83,11 +95,20 @@ final class XmlImportReportState
     public static function read(object $app, string $kind): ?array
     {
         $key = self::key($kind);
-        $reference = $app->getUserState($key . '.file', '');
-        if (is_string($reference) && $reference !== '') {
-            return XmlImportReportFile::read($reference);
-        }
         $report = $app->getUserState($key, []);
+        if (is_array($report) && array_key_exists(self::FILE_KEY, $report)) {
+            $reference = $report[self::FILE_KEY];
+            return is_string($reference) ? XmlImportReportFile::read($reference) : null;
+        }
+        if (is_array($report) && ($report[self::EMPTY_KEY] ?? false) === true) {
+            return [];
+        }
+        if ($report === []) {
+            $reference = $app->getUserState($key . '.file', '');
+            if (is_string($reference) && $reference !== '') {
+                return XmlImportReportFile::read($reference);
+            }
+        }
         return is_array($report) ? $report : [];
     }
 
