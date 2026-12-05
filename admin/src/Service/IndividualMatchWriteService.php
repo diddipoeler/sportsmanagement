@@ -151,12 +151,8 @@ final class IndividualMatchWriteService
             $away += (int) ($row->team2_result ?? 0);
         }
 
-        $this->db->updateObject(
-            '#__sportsmanagement_match',
-            (object) ['id' => $matchId, 'team1_result' => $home, 'team2_result' => $away],
-            'id',
-            true
-        );
+        $summary = (object) ['id' => $matchId, 'team1_result' => $home, 'team2_result' => $away];
+        $this->db->updateObject('#__sportsmanagement_match', $summary, 'id', true);
 
         return true;
     }
@@ -205,18 +201,14 @@ final class IndividualMatchWriteService
             }
         }
 
-        $this->db->updateObject(
-            '#__sportsmanagement_match',
-            (object) [
-                'id' => $matchId,
-                'team1_result' => $ringTotal,
-                'ringetotal' => $ringTotal,
-                'modified' => $modified,
-                'modified_by' => $modifiedBy,
-            ],
-            'id',
-            true
-        );
+        $summary = (object) [
+            'id' => $matchId,
+            'team1_result' => $ringTotal,
+            'ringetotal' => $ringTotal,
+            'modified' => $modified,
+            'modified_by' => $modifiedBy,
+        ];
+        $this->db->updateObject('#__sportsmanagement_match', $summary, 'id', true);
 
         return true;
     }
@@ -519,13 +511,14 @@ final class IndividualMatchWriteService
             ->where($this->db->quoteName('event_type_id') . ' = ' . $currentId);
         $this->db->setQuery($query)->execute();
 
-        $this->db->insertObject('#__sportsmanagement_match_event', (object) [
+        $event = (object) [
             'match_id' => $matchId,
             'projectteam_id' => $projectTeamId,
             'teamplayer_id' => $teamPlayerId,
             'event_type_id' => $currentId,
             'event_sum' => 1,
-        ]);
+        ];
+        $this->db->insertObject('#__sportsmanagement_match_event', $event);
     }
 
     /**
@@ -553,13 +546,14 @@ final class IndividualMatchWriteService
             return;
         }
 
-        $this->db->insertObject('#__sportsmanagement_match_event', (object) [
+        $event = (object) [
             'match_id' => $matchId,
             'projectteam_id' => $projectTeamId,
             'teamplayer_id' => $teamPlayerId,
             'event_type_id' => $eventTypeId,
             'event_sum' => $value,
-        ]);
+        ];
+        $this->db->insertObject('#__sportsmanagement_match_event', $event);
     }
 
     /**
