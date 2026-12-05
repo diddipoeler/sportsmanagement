@@ -115,6 +115,31 @@ try {
     reportCheck(XmlImportReportState::read($app, 'import') === [], 'Cleared report is empty');
     reportCheck(XmlImportReportState::read($app, 'update') === ['messages' => ['update']], 'Other report category preserved');
 
+    // Simulate Joomla running below a broader HTTP document root.
+    $originalDocumentRoot = $_SERVER['DOCUMENT_ROOT'] ?? null;
+    try {
+        $_SERVER['DOCUMENT_ROOT'] = realpath(sys_get_temp_dir());
+        reportCheck(XmlImportReportFile::store($report) === null, 'HTTP document root storage rejected');
+        XmlImportReportState::store($app, 'import', $report, true);
+        reportCheck($app->state[$key] === $report, 'Unsafe HTTP directory falls back to inline state');
+        reportCheck(count(glob($prefix . '*.json') ?: []) === 0, 'Unsafe directory receives no report file');
+
+        $_SERVER['DOCUMENT_ROOT'] = $site . '/missing-web-root';
+        reportCheck(XmlImportReportFile::store($report) === null, 'Unresolvable HTTP root rejected');
+
+        $_SERVER['DOCUMENT_ROOT'] = $site;
+        XmlImportReportState::store($app, 'import', $report, true);
+        reportCheck(isset($app->state[$key]['__jsm_report_file']), 'Private directory outside HTTP root accepted');
+        reportCheck(XmlImportReportState::read($app, 'import') === $report, 'Private report remains readable');
+        XmlImportReportState::clear($app, 'import');
+    } finally {
+        if ($originalDocumentRoot === null) {
+            unset($_SERVER['DOCUMENT_ROOT']);
+        } else {
+            $_SERVER['DOCUMENT_ROOT'] = $originalDocumentRoot;
+        }
+    }
+
     $legacy = XmlImportReportFile::store($report);
     $app->state[$key] = [];
     $app->state[$key . '.file'] = $legacy;
