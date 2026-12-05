@@ -1,0 +1,91 @@
+name: Joomla 5/6 real installation smoke test
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - '.github/workflows/joomla56-real-installation.yml'
+      - '.github/scripts/build-joomla56-package.py'
+      - 'sportsmanagement.xml'
+      - 'script.joomla56.php'
+      - 'admin/sql/**'
+      - 'admin/services/**'
+      - 'plugins/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        joomla: ['5', '6']
+    services:
+      db:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-only
+          MARIADB_DATABASE: joomla
+          MARIADB_USER: joomla
+          MARIADB_PASSWORD: ci-database-only
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build verified component package
+        run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
+      - name: Start clean Joomla installation
+        shell: bash
+        env:
+          NETWORK: ${{ job.container.network }}
+          DB_CONTAINER: ${{ job.services.db.id }}
+          JOOMLA_MAJOR: ${{ matrix.joomla }}
+        run: |
+          set -euo pipefail
+          network="$(docker inspect "$DB_CONTAINER" --format '{{range $name, $network := .NetworkSettings.Networks}}{{$name}}{{end}}')"
+          docker run -d --name jsm-joomla --network "$network" \
+            -e JOOMLA_DB_HOST=db -e JOOMLA_DB_NAME=joomla \
+            -e JOOMLA_DB_USER=joomla -e JOOMLA_DB_PASSWORD=ci-database-only \
+            -e JOOMLA_SITE_NAME="JSM CI" -e JOOMLA_ADMIN_USER="CI Administrator" \
+            -e JOOMLA_ADMIN_USERNAME=jsmci -e JOOMLA_ADMIN_PASSWORD='CI-Test-Only-2026!' \
+            -e JOOMLA_ADMIN_EMAIL=ci@example.invalid \
+            -e JOOMLA_INSTALLATION_DISABLE_LOCALHOST_CHECK=1 \
+            "joomla:${JOOMLA_MAJOR}-apache"
+          ready=0
+          for attempt in $(seq 1 90); do
+            if docker exec jsm-joomla test -s /var/www/html/configuration.php &&
+               docker exec jsm-joomla test ! -d /var/www/html/installation &&
+               docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:list --type=component --no-interaction >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 5
+          done
+          test "$ready" = 1
+          docker cp dist/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
+      - name: Install JSM using Joomla CLI
+        run: |
+          set -euo pipefail
+          docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm.zip --no-interaction
+      - name: Verify component registry and SQL tables
+        run: |
+          set -euo pipefail
+          docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:list --type=component --no-interaction | tee components.txt
+          grep -F 'com_sportsmanagement' components.txt
+          docker exec jsm-joomla test -f /var/www/html/administrator/components/com_sportsmanagement/sportsmanagement.xml
+          docker exec jsm-joomla test -f /var/www/html/administrator/components/com_sportsmanagement/services/provider.php
+          docker exec jsm-joomla test -f /var/www/html/components/com_sportsmanagement/src/Extension/SportsManagementComponent.php || docker exec jsm-joomla test -d /var/www/html/components/com_sportsmanagement/src
+          docker exec "${{ job.services.db.id }}" mariadb -ujoomla -pci-database-only joomla -N -e 'SHOW TABLES' | tee tables.txt
+          grep -E '_sportsmanagement_project$' tables.txt
+          grep -E '_sportsmanagement_match$' tables.txt
+          grep -E '_sportsmanagement_person$' tables.txt
+      - name: Collect Joomla logs
+        if: always()
+        run: |
+          docker logs jsm-joomla || true
+          docker exec jsm-joomla sh -c 'find /var/www/html/administrator/logs -maxdepth 1 -type f -name "*.php" -print -exec tail -n 100 {} \;' || true
+      - name: Remove disposable Joomla container
+        if: always()
+        run: docker rm -f -v jsm-joomla || true
