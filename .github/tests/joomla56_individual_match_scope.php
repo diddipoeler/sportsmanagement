@@ -128,7 +128,15 @@ namespace {
                 array_filter($this->singleMatches,
                     static fn (array $value): bool => $value['match_id'] === $matchId)));
         }
-        public function updateObject(string $table, object $row, string $key, bool $nulls = false): void {
+        /**
+         * Mirror Joomla's by-reference record argument and capture scoped updates.
+         * @param string $table Target database table.
+         * @param object $row Record passed by reference as in the Joomla driver.
+         * @param string $key Primary key column.
+         * @param bool $nulls Whether null columns are written.
+         * @return void
+         */
+        public function updateObject(string $table, object &$row, string $key, bool $nulls = false): void {
             if ($key !== 'id') {
                 throw new \RuntimeException('Invalid update key.');
             }
