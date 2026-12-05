@@ -39,6 +39,7 @@ final class IndividualMatchGolfSetupService
      * @param int $userId Administrator creating the rows.
      * @param string $modified SQL modification date for inserted games.
      * @return bool Whether existing rows are sufficient or setup completed successfully.
+     * @throws \RuntimeException When a database insert returns failure; the transaction is rolled back.
      */
     public function ensureSingles(
         int $matchId,
@@ -79,7 +80,9 @@ final class IndividualMatchGolfSetupService
                     'modified' => $modified,
                     'modified_by' => $userId,
                 ];
-                $db->insertObject('#__sportsmanagement_match_single', $row);
+                if (!$db->insertObject('#__sportsmanagement_match_single', $row)) {
+                    throw new \RuntimeException('Unable to create individual golf match ' . $number . '.');
+                }
             }
 
             $db->transactionCommit();
