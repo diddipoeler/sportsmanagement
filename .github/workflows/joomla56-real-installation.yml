@@ -68,12 +68,13 @@ jobs:
       - name: Install JSM using Joomla CLI
         run: |
           set -euo pipefail
-          docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm.zip --no-interaction
+          docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm.zip --no-interaction 2>&1 | tee install.txt
+          if grep -E '\\[ERROR\\]|Manifest file not found|Could not find XML setup file' install.txt; then exit 1; fi
       - name: Verify component registry and SQL tables
         run: |
           set -euo pipefail
           docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:list --type=component --no-interaction | tee components.txt
-          grep -F 'com_sportsmanagement' components.txt
+          grep -iF 'com_sportsmanagement' components.txt
           docker exec jsm-joomla test -f /var/www/html/administrator/components/com_sportsmanagement/sportsmanagement.xml
           docker exec jsm-joomla test -f /var/www/html/administrator/components/com_sportsmanagement/services/provider.php
           docker exec jsm-joomla test -f /var/www/html/components/com_sportsmanagement/src/Extension/SportsManagementComponent.php || docker exec jsm-joomla test -d /var/www/html/components/com_sportsmanagement/src
