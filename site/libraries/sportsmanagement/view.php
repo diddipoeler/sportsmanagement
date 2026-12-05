@@ -232,15 +232,10 @@ class sportsmanagementView extends HtmlView
 		}
 
 		$this->model = $this->getModel();
-		$headData    = $this->document->getHeadData();
-		$scripts     = $headData['scripts'] ?? [];
-		$this->document->addStyleSheet(Uri::base() . 'components/' . $this->option . '/assets/css/modalwithoutjs.css');
-
-		$this->document->addStyleSheet(Uri::base() . 'components/' . $this->option . '/assets/css/jcemediabox.css');
-		$this->document->addScript(Uri::root(true) . '/components/' . $this->option . '/assets/js/jcemediabox.js');
-
-		$headData['scripts'] = $scripts;
-		$this->document->setHeadData($headData);
+		$wa = $this->document->getWebAssetManager();
+		$wa->registerAndUseStyle('com_sportsmanagement.legacy.modal', Uri::root() . 'components/com_sportsmanagement/assets/css/modalwithoutjs.css');
+		$wa->registerAndUseStyle('com_sportsmanagement.legacy.jcemediabox', Uri::root() . 'components/com_sportsmanagement/assets/css/jcemediabox.css');
+		// Preserve the legacy effective script set: the previous head reset discarded the JCE script.
 
 		switch ($this->view)
 		{
@@ -294,10 +289,10 @@ class sportsmanagementView extends HtmlView
 if ( array_key_exists('show_button_download_pdf', $this->config) )
 {
 /** 2.5.2 funktioniert */
-$this->document->addScript('https://unpkg.com/jspdf@3.0.3/dist/jspdf.umd.min.js'); // path to js script
+$wa->registerAndUseScript('com_sportsmanagement.export.jspdf', 'https://unpkg.com/jspdf@3.0.3/dist/jspdf.umd.min.js');
 /** 3.8.3 funktioniert */
-$this->document->addScript('https://unpkg.com/jspdf-autotable@5.0.2/dist/jspdf.plugin.autotable.js'); // path to js script
-$this->document->addScript('https://html2canvas.hertzen.com/dist/html2canvas.min.js'); // path to js script
+$wa->registerAndUseScript('com_sportsmanagement.export.autotable', 'https://unpkg.com/jspdf-autotable@5.0.2/dist/jspdf.plugin.autotable.js', [], [], ['com_sportsmanagement.export.jspdf']);
+$wa->registerAndUseScript('com_sportsmanagement.export.html2canvas', 'https://html2canvas.hertzen.com/dist/html2canvas.min.js');
   
 $dom = new DOMDocument;
 
@@ -351,8 +346,7 @@ $pdfFilename = self::encodeExportString($viewName . '-' . $projectName . '.pdf')
   
 $js = "\n";
 $js .= "
-window.jsPDF = window.jspdf.jsPDF;
-window.html2canvas = html2canvas;
+if (window.jspdf) { window.jsPDF = window.jspdf.jsPDF; }
 function downpdf(tableid) {
 
 var table = document.getElementById(tableid);
@@ -538,16 +532,16 @@ doc.save(".$pdfFilename.");
 }
 ";
             
-$this->document->addScriptDeclaration($js);
+$wa->addInlineScript($js, [], [], ['com_sportsmanagement.export.autotable', 'com_sportsmanagement.export.html2canvas']);
 }
 
 /** excel download */
 if ( array_key_exists('show_button_download_excel', $this->config) )
 {
-$this->document->addScript("https://unpkg.com/xlsx/dist/shim.min.js");
-$this->document->addScript("https://unpkg.com/xlsx/dist/xlsx.full.min.js");
-$this->document->addScript("https://unpkg.com/blob.js@1.0.1/Blob.js");
-$this->document->addScript("https://unpkg.com/file-saver@1.3.3/FileSaver.js");
+$wa->registerAndUseScript('com_sportsmanagement.export.xlsx-shim', 'https://unpkg.com/xlsx/dist/shim.min.js');
+$wa->registerAndUseScript('com_sportsmanagement.export.xlsx', 'https://unpkg.com/xlsx/dist/xlsx.full.min.js', [], [], ['com_sportsmanagement.export.xlsx-shim']);
+$wa->registerAndUseScript('com_sportsmanagement.export.blob', 'https://unpkg.com/blob.js@1.0.1/Blob.js');
+$wa->registerAndUseScript('com_sportsmanagement.export.filesaver', 'https://unpkg.com/file-saver@1.3.3/FileSaver.js', [], [], ['com_sportsmanagement.export.blob']);
 $js = "\n";
 $js .= "
 function downexcel(tableid, fn, dl) {
@@ -563,7 +557,7 @@ XLSX.writeFile(wb, fn || ('SheetJSTableExport.' + (type || 'xlsx')));
 }
 ";
 
-$this->document->addScriptDeclaration($js);    
+$wa->addInlineScript($js, [], [], ['com_sportsmanagement.export.xlsx', 'com_sportsmanagement.export.filesaver']);    
 }
 
 		/**
