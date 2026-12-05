@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Service\LegacyImportZipService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportReportState;
 use Joomla\Filesystem\File;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -117,8 +118,8 @@ final class JlxmlimportController extends BaseController
         $post = $input->post->getArray();
         $projectId = $input->getInt('projektfussballineuropa', 0);
         $importUpdate = !empty($post['importupdate']);
-        $app->setUserState('com_sportsmanagement.xmlResultUpdateReport', []);
-        $app->setUserState('com_sportsmanagement.xmlImportReport', []);
+        XmlImportReportState::clear($app, 'update');
+        XmlImportReportState::clear($app, 'import');
         $app->setUserState('com_sportsmanagement.xmlImportReady', false);
         XmlImportStagingFile::discard($app);
         $app->setUserState('com_sportsmanagementprojectidimport', 0);
@@ -154,7 +155,7 @@ final class JlxmlimportController extends BaseController
             // Only the authorised, token-checked save action may write results.
             try {
                 $model = $this->createImportModel();
-                $app->setUserState('com_sportsmanagement.xmlResultUpdateReport', $model->getDataUpdate());
+                XmlImportReportState::store($app, 'update', $model->getDataUpdate());
             } catch (\Throwable $error) {
                 return $this->reportImportFailure($error);
             } finally {
@@ -199,7 +200,7 @@ final class JlxmlimportController extends BaseController
         }
 
         $app->setUserState('com_sportsmanagement.xmlImportReady', false);
-        $app->setUserState('com_sportsmanagement.xmlImportReport', []);
+        XmlImportReportState::clear($app, 'import');
         $started = microtime(true);
         try {
             $model = $this->createImportModel();
@@ -214,7 +215,7 @@ final class JlxmlimportController extends BaseController
             $this->setRedirect('index.php?option=com_sportsmanagement&task=jlxmlimport.display');
             return $this->reportUploadError('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_EXECUTION_FAILED');
         }
-        $app->setUserState('com_sportsmanagement.xmlImportReport', [
+        XmlImportReportState::store($app, 'import', [
             'messages' => is_array($report) ? $report : [],
             'duration' => microtime(true) - $started,
         ]);
