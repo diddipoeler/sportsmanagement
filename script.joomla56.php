@@ -127,6 +127,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
 
             try {
                 $this->validateCopySources($adapter);
+                $this->enableCopyDiagnostics();
             } catch (\Throwable $exception) {
                 $app->enqueueMessage('SportsManagement preflight: ' . $exception->getMessage(), 'error');
 
@@ -135,6 +136,45 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
         }
 
         return true;
+    }
+
+    /**
+     * Capture PHP copy warnings suppressed by Joomla's recursive filesystem copy.
+     * Joomla can throw a generic "Copy file failed" exception after an @copy()
+     * warning. Report the original warning for this administrator request only,
+     * without changing the existing error handler's return value or Joomla core.
+     * Other warnings are delegated unchanged. No files or database rows are modified.
+     *
+     * @return void
+     */
+    private function enableCopyDiagnostics(): void
+    {
+        $previous = null;
+        $previous = set_error_handler(
+            static function (int $severity, string $message, string $file, int $line) use (&$previous): bool {
+                $normalized = str_replace('\\', '/', $file);
+
+                if ($severity === E_WARNING
+                    && str_starts_with($message, 'copy(')
+                    && preg_match('~/(?:filesystem/src|Filesystem)/(?:Folder|File)\\.php$~i', $normalized)
+                ) {
+                    try {
+                        $detail = str_replace(JPATH_ROOT, '[ROOT]', $message);
+                        Factory::getApplication()->enqueueMessage(
+                            'SportsManagement copy diagnostic: ' . $detail,
+                            'warning'
+                        );
+                    } catch (\Throwable $exception) {
+                        // Diagnostic reporting must not change the original copy failure.
+                    }
+                }
+
+                return $previous !== null
+                    ? (bool) $previous($severity, $message, $file, $line)
+                    : false;
+            },
+            E_ALL
+        );
     }
 
     /**
