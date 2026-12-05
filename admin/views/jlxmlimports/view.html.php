@@ -18,6 +18,7 @@ use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportReportState;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
@@ -278,7 +279,7 @@ class sportsmanagementViewJLXMLImports extends sportsmanagementView
         }
         $option = $app->getInput()->getCmd('option', 'com_sportsmanagement');
         $this->xml = [];
-        $this->importData = (array) $app->getUserState('com_sportsmanagement.xmlResultUpdateReport', []);
+        $this->importData = XmlImportReportState::read($app, 'update') ?? [];
         $this->option = $option;
 
         $stylelink = '<link rel="stylesheet" href="'
@@ -305,7 +306,7 @@ class sportsmanagementViewJLXMLImports extends sportsmanagementView
         if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
-        $report = (array) $app->getUserState('com_sportsmanagement.xmlImportReport', []);
+        $report = XmlImportReportState::read($app, 'import') ?? [];
         $this->title = Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_TITLE_3_3');
         $this->icon = 'xmlimport';
         $this->starttime = microtime(true) - (float) ($report['duration'] ?? 0);
