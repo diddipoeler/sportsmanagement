@@ -255,6 +255,8 @@ namespace {
     foreach ([
         ['projectid' => '7garbage'],
         ['roundcode' => ['1', '2garbage']],
+        ['roundcode' => ['1', '1']],
+        ['round_date_first' => ["2026-10-16\0", '2026-10-19']],
         ['roundcode' => array_fill(0, 501, '1')],
         ['name' => ['Only one name']],
         ['round_date_first' => ['2026-02-31', '2026-10-19']],
@@ -292,6 +294,12 @@ namespace {
         ['match_number' => ['1junk']],
         ['projectteam1_id' => ['12']],
         ['match_date' => ['2026-02-31']],
+        ['match_date' => ["2026-10-16\0"]],
+        [
+            'round_id' => ['8', '8'], 'match_number' => ['1', '1'],
+            'projectteam1_id' => ['11', '13'], 'projectteam2_id' => ['12', '14'],
+            'match_date' => ['2026-10-16', '2026-10-16'],
+        ],
         ['round_id' => array_fill(0, 5001, '8')],
         ['projectteam2_id' => []],
     ] as $change) {
