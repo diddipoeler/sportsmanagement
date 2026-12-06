@@ -34,13 +34,39 @@ request() {
   local name="$1" query="$2" marker="$3"
   local status=0
   docker exec jsm-joomla php -r '
-    $url = "http://127.0.0.1/index.php?" . $argv[1];
-    $context = stream_context_create(["http" => ["timeout" => 45, "ignore_errors" => true, "follow_location" => 0]]);
-    $body = file_get_contents($url, false, $context);
-    if ($body === false) { exit(2); }
-    fwrite(STDERR, ($http_response_header[0] ?? "missing status") . PHP_EOL);
-    echo $body;
-    if (!preg_match("~^HTTP/\\S+ 200(?: |$)~", $http_response_header[0] ?? "")) { exit(3); }
+    $origin = "http://127.0.0.1";
+    $url = $origin . "/index.php?" . $argv[1];
+    $context = stream_context_create(["http" => ["timeout" => 15, "ignore_errors" => true, "follow_location" => 0]]);
+    $visited = [];
+    for ($hop = 0; $hop <= 5; $hop++) {
+        if (isset($visited[$url])) { fwrite(STDERR, "Redirect loop: " . $url . PHP_EOL); exit(4); }
+        $visited[$url] = true;
+        $body = file_get_contents($url, false, $context);
+        if ($body === false) { exit(2); }
+        $status = $http_response_header[0] ?? "missing status";
+        fwrite(STDERR, $status . " " . $url . PHP_EOL);
+        if (preg_match("~^HTTP/\\S+ 200(?: |$)~", $status)) { echo $body; exit(0); }
+        if (!preg_match("~^HTTP/\\S+ (301|302|303|307|308)(?: |$)~", $status)) { echo $body; exit(3); }
+        $location = null;
+        foreach ($http_response_header as $header) {
+            if (stripos($header, "Location:") === 0) { $location = trim(substr($header, 9)); break; }
+        }
+        if ($location === null || $location === "" || preg_match("~[\\x00-\\x20\\x7f\\\\\\\\]~", $location)) {
+            fwrite(STDERR, "Invalid redirect Location" . PHP_EOL); echo $body; exit(4);
+        }
+        if (str_starts_with($location, "/") && !str_starts_with($location, "//")) {
+            $url = $origin . $location;
+        } elseif (str_starts_with($location, "?")) {
+            $url = $origin . (parse_url($url, PHP_URL_PATH) ?: "/") . $location;
+        } elseif (str_starts_with($location, $origin . "/")) {
+            $url = $location;
+        } elseif (!str_contains($location, ":") && !str_starts_with($location, "//")) {
+            $url = $origin . rtrim(dirname(parse_url($url, PHP_URL_PATH) ?: "/"), "/") . "/" . $location;
+        } else {
+            fwrite(STDERR, "External redirect refused: " . $location . PHP_EOL); echo $body; exit(4);
+        }
+    }
+    fwrite(STDERR, "Too many redirects" . PHP_EOL); echo $body; exit(4);
   ' "$query" > "frontend-reports/$name.html" 2> "frontend-reports/$name.status" || status=$?
   if (( status != 0 )); then
     echo "$name: $(cat "frontend-reports/$name.status")" >&2
@@ -62,7 +88,7 @@ p=TextOnly(); p.feed(open(sys.argv[1]).read()); print("\n".join(p.parts)[:12000]
   if ! grep -Fiq "$marker" "frontend-reports/$name.html"; then
     echo "Expected content missing in $name: $marker" >&2; return 1
   fi
-  echo "HTTP 200 and expected content: $name"
+  echo "HTTP 200 and expected content after local redirects: $name"
 }
 base="option=com_sportsmanagement&cfg_which_database=0&s=$sid&p=$p"
 failed=0
