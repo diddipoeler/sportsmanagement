@@ -12,7 +12,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Log\Log;
-use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 
 /**
@@ -30,7 +29,7 @@ final class RemoteImageDownloadHelper
      * Rejects disallowed URLs and destination paths before requesting remote
      * content, validates the response as an image, and writes only within the
      * SportsManagement database image directory. Caps the request budget
-     * at ten MiB and logs only exception types, not remote connection data.
+     * at ten MiB and never overwrites an existing destination file.
      *
      * @param string $url Remote HTTP(S) image URL.
      * @param string $absolutePath Destination within the component image folder.
@@ -41,29 +40,13 @@ final class RemoteImageDownloadHelper
     {
         $maxBytes = min(self::MAX_IMAGE_BYTES, max(1, $maxBytes));
 
-        if (!$this->isAllowedTargetPath($absolutePath) || $this->validateRemoteUrl($url) === null) {
+        if (!$this->isAllowedTargetPath($absolutePath)) {
             return false;
         }
 
-        $body = $this->fetch($url, $maxBytes);
+        $body = $this->downloadBytes($url, $maxBytes);
 
-        if ($body === null || !$this->isAllowedImageData($body)) {
-            return false;
-        }
-
-        $directory = dirname($absolutePath);
-
-        try {
-            if (!is_dir($directory) && !Folder::create($directory)) {
-                return false;
-            }
-
-            return (bool) File::write($absolutePath, $body);
-        } catch (\Throwable $e) {
-            Log::add(__METHOD__ . ': image operation failed (' . get_class($e) . ').', Log::WARNING, 'jsmerror');
-
-            return false;
-        }
+        return $body !== null && $this->storeNewImage($absolutePath, $body);
     }
 
     /**
@@ -71,11 +54,12 @@ final class RemoteImageDownloadHelper
      * from the detected image format rather than the remote URL.
      *
      * @param string $url Remote HTTP(S) image URL.
+     * @param int $maxBytes Maximum accepted response size, capped at ten MiB.
      * @return string|null Validated image bytes, or null on failure.
      */
-    public function downloadBytes(string $url): ?string
+    public function downloadBytes(string $url, int $maxBytes = self::MAX_IMAGE_BYTES): ?string
     {
-        $body = $this->fetch($url, self::MAX_IMAGE_BYTES);
+        $body = $this->fetch($url, min(self::MAX_IMAGE_BYTES, max(1, $maxBytes)));
 
         return $body !== null && $this->isAllowedImageData($body) ? $body : null;
     }
