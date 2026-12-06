@@ -38,7 +38,7 @@ class JGoogleEmbedMaps extends JGoogleEmbed
 	 *
 	 * @since   3.1.4
 	 */
-	public function __construct(Registry $options = null, Uri $uri = null, Http $http = null)
+	public function __construct(?Registry $options = null, ?Uri $uri = null, ?Http $http = null)
 	{
 		parent::__construct($options, $uri);
 		$this->http = $http ? $http : new Http($this->options);
