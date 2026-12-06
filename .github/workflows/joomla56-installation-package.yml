@@ -57,6 +57,10 @@ jobs:
         run: |
           php -l admin/src/Model/TeamModel.php
           php .github/tests/joomla56_admin_team_season_write_boundaries.php
+      - name: Verify playground history persistence
+        run: |
+          php -l admin/src/Model/PlaygroundModel.php
+          php .github/tests/joomla56_admin_playground_history.php
       - name: Verify native prediction model inheritance
         run: |
           php -l admin/src/Model/SportsManagementListModel.php
