@@ -49,19 +49,7 @@ case "${1:-}" in
   snapshot > upgrade-before.txt
   test "$(grep -Fc 'ci-upgrade-match' upgrade-before.txt)" = 1
   for kind in season images event ranking prediction; do
-    test "$(grep -c "^$kind"
-  ;;
- verify)
-  expected="$(python3 -c 'import xml.etree.ElementTree as E; print(E.parse("sportsmanagement.xml").findtext("version"))')"
-  test "$expected" != 4.24.03
-  test "$(version com_sportsmanagement component)" = "$expected"
-  test "$(version pkg_sportsmanagement_modules package)" = "$(cat package/modules/version.txt)"
-  snapshot > upgrade-after.txt
-  diff -u upgrade-before.txt upgrade-after.txt
-  ;;
- *) exit 2 ;;
-esac
-\t' upgrade-before.txt)" = 1
+    test "$(awk -F '\t' -v kind="$kind" '$1 == kind { count++ } END { print count+0 }' upgrade-before.txt)" = 1
   done
   ;;
  verify)
