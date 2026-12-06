@@ -47,6 +47,26 @@ jobs:
           php -l admin/src/Model/SportsManagementListModel.php
           php -l admin/src/Model/PredictiongamesModel.php
           php .github/tests/joomla56_admin_predictiongames_inheritance.php
+      - name: Set up PHP 8.4 for bundled GitHub compatibility
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Reject PHP 8.4 deprecations in bundled GitHub library
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            output=$(php -d error_reporting=32767 -d display_errors=1 -d log_errors=0 -l "$file" 2>&1) || {
+              printf '%s\n' "$output"
+              exit 1
+            }
+            printf '%s\n' "$output"
+            if grep -qi 'deprecated' <<< "$output"; then
+              echo "PHP 8.4 deprecation in $file" >&2
+              exit 1
+            fi
+          done < <(find admin/libraries/github -type f -name '*.php' -print0)
       - name: Build and verify Joomla ZIP
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Upload verified installation package
