@@ -63,6 +63,23 @@ trait JSMJoomlaServices
 
         return $database;
     }
+    /**
+     * Resolve the database for legacy frontend models through the shared selector policy.
+     * Only the integer 1 or a bounded decimal string representing 1 selects
+     * the external database. Other input retains the Joomla database.
+     *
+     * @param object $input Joomla request input.
+     * @return DatabaseInterface Selected database connection.
+     */
+    private static function resolveLegacyDatabase($input): DatabaseInterface
+    {
+        $raw = $input->get('cfg_which_database', 0, 'raw');
+        $selector = $raw === 1 || (is_string($raw) && strlen($raw) <= 64
+            && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
+
+        return SportsManagementDatabaseResolver::resolve(self::joomlaDatabase(), $selector);
+    }
+
 }
 
 /**
@@ -151,11 +168,7 @@ class JSMModelList extends ListModel
      */
     private function resolveDatabase(): DatabaseInterface
     {
-        $raw = $this->jsmjinput->get('cfg_which_database', 0, 'raw');
-        $selector = $raw === 1 || (is_string($raw) && strlen($raw) <= 64
-            && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
-
-        return SportsManagementDatabaseResolver::resolve(self::joomlaDatabase(), $selector);
+        return self::resolveLegacyDatabase($this->jsmjinput);
     }
 }
 
@@ -213,10 +226,6 @@ class JSMModelLegacy extends BaseDatabaseModel
      */
     private function resolveDatabase(): DatabaseInterface
     {
-        $raw = $this->jsmjinput->get('cfg_which_database', 0, 'raw');
-        $selector = $raw === 1 || (is_string($raw) && strlen($raw) <= 64
-            && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
-
-        return SportsManagementDatabaseResolver::resolve(self::joomlaDatabase(), $selector);
+        return self::resolveLegacyDatabase($this->jsmjinput);
     }
 }
