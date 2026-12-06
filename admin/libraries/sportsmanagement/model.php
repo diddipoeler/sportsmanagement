@@ -2160,7 +2160,8 @@ $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' jsmjinput id '.$
                 throw new \RuntimeException('Missing local image filename.');
             }
 
-            $content = (new RemoteImageDownloadHelper())->downloadBytes($url);
+            $helper = new RemoteImageDownloadHelper();
+            $content = $helper->downloadBytes($url);
             if ($content === null)
             {
                 throw new \RuntimeException('Remote image validation or transfer failed.');
@@ -2182,13 +2183,9 @@ $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' jsmjinput id '.$
 
             $relative = $directory . $filename;
             $target = JPATH_ROOT . '/' . $relative;
-            if (file_exists($target) || is_link($target))
+            if (!$helper->storeNewImage($target, $content))
             {
-                throw new \RuntimeException('Remote image target already exists.');
-            }
-            if (file_put_contents($target, $content, LOCK_EX) !== strlen($content))
-            {
-                throw new \RuntimeException('Could not write remote image.');
+                throw new \RuntimeException('Could not safely store remote image.');
             }
             return $relative;
         }
