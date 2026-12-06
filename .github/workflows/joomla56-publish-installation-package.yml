@@ -1,5 +1,9 @@
 name: Joomla 5/6 publish development package
 on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - '.github/workflows/joomla56-publish-installation-package.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,7 +40,7 @@ jobs:
         working-directory: dist
         run: |
           sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > split-packages.sha256
-      - name: Publish development prerelease
+      - name: Prepare development release draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -75,5 +79,5 @@ jobs:
               --target "$COMMIT_SHA" \
               --title "Joomla 5/6 split development packages (${COMMIT_SHA:0:7})" \
               --notes-file dist/release-notes.md \
-              --prerelease --latest=false
+              --draft --prerelease --latest=false
           fi
