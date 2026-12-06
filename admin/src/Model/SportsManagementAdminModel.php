@@ -207,7 +207,9 @@ abstract class SportsManagementAdminModel extends AdminModel
      * Persist a SportsManagement administrator record with audit fields.
      * Rejects non-array submissions before preparing persistence metadata.
      * Requires an authenticated administrator identity, supports copying
-     * an existing record and invokes preparation and post-save hooks.
+     * an existing record only after its source ID and row are verified, and
+     * invokes preparation and post-save hooks. Failed source lookups never
+     * fall through to an update of the original record.
      * @param array $data Submitted form model values.
      * @return bool Whether the record was saved.
      */
@@ -236,16 +238,44 @@ abstract class SportsManagementAdminModel extends AdminModel
         $data['checked_out'] = 0;
         $data['checked_out_time'] = $db->getNullDate();
 
-        $task = strtolower($input->getCmd('task', ''));
+        $rawTask = $input->getCmd('task', '');
+        $task = is_string($rawTask) ? strtolower($rawTask) : '';
 
         if ($task === 'save2copy' || str_ends_with($task, '.save2copy')) {
-            $table = $this->getTable();
-            $sourceId = (int) ($data['id'] ?? $input->getInt('id'));
+            $sourceId = self::copySourceId($data['id'] ?? $input->get('id', 0, 'raw'));
 
-            if ($sourceId > 0 && $table->load($sourceId)) {
-                $data['id'] = 0;
+            if ($sourceId === null) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
 
-                if (isset($data['name']) && isset($table->name) && (string) $data['name'] === (string) $table->name) {
+                return false;
+            }
+
+            // Explicit zero also occurs when an internal caller creates a new
+            // dependent record during a save-as-copy request.
+            $data['id'] = 0;
+
+            if ($sourceId > 0) {
+                try {
+                    $table = $this->getTable();
+
+                    if (!$table || !$table->load($sourceId)) {
+                        $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+
+                        return false;
+                    }
+                } catch (\Throwable) {
+                    $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+
+                    return false;
+                }
+
+                if (isset($data['name']) && !is_string($data['name'])) {
+                    $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+
+                    return false;
+                }
+
+                if (isset($data['name']) && is_string($table->name ?? null) && $data['name'] === $table->name) {
                     $data['name'] .= ' ' . Text::_('JGLOBAL_COPY');
 
                     if (array_key_exists('alias', $data)) {
@@ -287,6 +317,38 @@ abstract class SportsManagementAdminModel extends AdminModel
         }
 
         return true;
+    }
+
+    /**
+     * Validate the source record ID before attempting a save-as-copy.
+     *
+     * Zero is reserved for a new record; positive integer IDs may be supplied
+     * as bounded decimal strings, including legacy zero padding. Reject
+     * malformed input and integer overflow rather than loading another row.
+     *
+     * @param mixed $value Raw form or request record identifier.
+     * @return int|null Valid non-negative identifier or null for malformed input.
+     */
+    private static function copySourceId(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value >= 0 ? $value : null;
+        }
+
+        if (!is_string($value) || strlen($value) > 64
+            || preg_match('/^[0-9]+$/D', $value) !== 1) {
+            return null;
+        }
+
+        $digits = ltrim($value, '0');
+
+        if ($digits === '') {
+            return 0;
+        }
+
+        $id = filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return $id === false ? null : $id;
     }
 
     /**
