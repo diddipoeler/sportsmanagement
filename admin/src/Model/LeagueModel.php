@@ -175,13 +175,15 @@ final class LeagueModel extends SportsManagementAdminModel
     /**
      * Prepare league form values for the native Joomla save pipeline.
      * Merges legacy form group fields, validates dates into stored format
-     * and sanitises league media paths before persistence.
+     * and sanitises league media paths before persistence. Validates the
+     * complete seasonal logo request before the main record is stored.
      * @param array $data Submitted Joomla league form values.
      * @return array Normalised league data ready for validation.
      */
     protected function prepareSportsManagementData(array $data): array
     {
         $post = $this->administratorApplication()->getInput()->post->getArray();
+        self::prepareLogoHistory($post);
         $request = isset($data['request']) && is_array($data['request']) ? $data['request'] : [];
 
         if ($request !== []) {
@@ -325,31 +327,106 @@ final class LeagueModel extends SportsManagementAdminModel
     }
 
     /**
-     * Upsert historical league logos for selected competition seasons.
-     * Validates the posted season identifiers, sanitises the chosen logo
-     * and inserts or updates league-logo rows with bound league/season
-     * IDs, reporting individual database errors to administrators.
+     * Validate the complete seasonal league logo request before persistence.
+     *
+     * Preserve decimal identifiers and the legacy ID:alias selection format.
+     * Ignore empty checkbox placeholders, reject malformed or overflowing
+     * identifiers, and deduplicate selected seasons. A selected season requires
+     * an explicit logo value; an empty string intentionally clears its image.
+     *
+     * @param array $post Additional submitted form fields.
+     * @return array{seasons: array<int,int>, logo: string} Validated request.
+     * @throws \InvalidArgumentException If a season or media value is invalid.
+     */
+    private static function prepareLogoHistory(array $post): array
+    {
+        $raw = $post['season_history'] ?? [];
+
+        if (!is_array($raw) || count($raw) > 500) {
+            throw new \InvalidArgumentException('Invalid league logo season list.');
+        }
+
+        $ids = [];
+
+        foreach ($raw as $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            if ((!is_int($value) && !is_string($value))
+                || strlen((string) $value) > 255
+                || preg_match('/^([0-9]+)(?::[^:\\s,;]+)?$/D', trim((string) $value), $matches) !== 1) {
+                throw new \InvalidArgumentException('Invalid league logo season identifier.');
+            }
+
+            $digits = ltrim($matches[1], '0');
+
+            if ($digits === '') {
+                continue;
+            }
+
+            $id = filter_var($digits, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1, 'max_range' => 2147483647],
+            ]);
+
+            if ($id === false) {
+                throw new \InvalidArgumentException('League logo season identifier out of range.');
+            }
+
+            $ids[$id] = $id;
+        }
+
+        if (!$ids) {
+            return ['seasons' => [], 'logo' => ''];
+        }
+
+        $logo = $post['league_logo_history'] ?? null;
+
+        if (!is_string($logo) || strlen($logo) > 8192
+            || preg_match('/[\\x00-\\x1F\\x7F]/', $logo) === 1 || preg_match('//u', $logo) !== 1) {
+            throw new \InvalidArgumentException('Invalid league logo field.');
+        }
+
+        $logo = $logo === '' ? '' : MediaHelper::getCleanMediaFieldValue($logo);
+
+        if (!is_string($logo) || mb_strlen($logo, 'UTF-8') > 255) {
+            throw new \InvalidArgumentException('League logo exceeds the database field length.');
+        }
+
+        return ['seasons' => array_values($ids), 'logo' => $logo];
+    }
+
+    /**
+     * Upsert validated historical league logos in a single transaction.
+     *
+     * Keep existing row ownership, set audit metadata on each write and
+     * roll back every selected season if a database operation fails.
+     * The primary league record is saved separately by the base model.
+     *
      * @param array $post Additional league form submission fields.
-     * @param int $leagueId Saved league ID.
+     * @param int $leagueId Saved positive league ID.
      * @return void
+     * @throws \Throwable When validation or history persistence fails.
      */
     private function storeLogoHistory(array $post, int $leagueId): void
     {
-        if ($leagueId <= 0 || empty($post['season_history'])) {
+        $history = self::prepareLogoHistory($post);
+
+        if (!$history['seasons']) {
             return;
         }
 
-        $logo = MediaHelper::getCleanMediaFieldValue((string) ($post['league_logo_history'] ?? ''));
-        $seasonIds = self::normaliseSelectionIds($post['season_history']);
-
-        if ($seasonIds === []) {
-            return;
+        if ($leagueId <= 0) {
+            throw new \InvalidArgumentException('Invalid league logo owner.');
         }
 
         $db = $this->getDatabase();
+        $modified = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+        $modifiedBy = (int) ($this->administratorApplication()->getIdentity()?->id ?? 0);
+        $db->transactionStart(true);
 
-        foreach ($seasonIds as $seasonId) {
-            try {
+        try {
+            foreach ($history['seasons'] as $seasonId) {
                 $query = $db->createQuery()
                     ->select($db->quoteName('id'))
                     ->from($db->quoteName('#__sportsmanagement_league_logos'))
@@ -360,32 +437,45 @@ final class LeagueModel extends SportsManagementAdminModel
                 $db->setQuery($query, 0, 1);
                 $existingId = (int) $db->loadResult();
 
-                if ($existingId > 0) {
-                    $logoUpdate = (object) [
-                        'id' => $existingId,
-                        'logo_big' => $logo,
-                    ];
-                    $db->updateObject('#__sportsmanagement_league_logos', $logoUpdate, 'id', true);
-                    continue;
-                }
-
-                $logoHistory = (object) [
-                    'league_id' => $leagueId,
-                    'season_id' => $seasonId,
-                    'logo_big' => $logo,
+                $record = (object) [
+                    'logo_big' => $history['logo'],
+                    'modified' => $modified,
+                    'modified_by' => $modifiedBy,
                 ];
-                $db->insertObject('#__sportsmanagement_league_logos', $logoHistory);
-            } catch (\Throwable $e) {
-                \Joomla\CMS\Log\Log::add(
-                    'SportsManagement league logo history update failed: ' . $e->getMessage(),
-                    \Joomla\CMS\Log\Log::ERROR,
-                    'com_sportsmanagement'
-                );
-                $this->administratorApplication()->enqueueMessage(
-                    \Joomla\CMS\Language\Text::_('JERROR_AN_ERROR_HAS_OCCURRED'),
-                    'warning'
-                );
+
+                if ($existingId > 0) {
+                    $record->id = $existingId;
+
+                    if (!$db->updateObject('#__sportsmanagement_league_logos', $record, 'id', true)) {
+                        throw new \RuntimeException('League logo update failed.');
+                    }
+                } else {
+                    $record->league_id = $leagueId;
+                    $record->season_id = $seasonId;
+
+                    if (!$db->insertObject('#__sportsmanagement_league_logos', $record)) {
+                        throw new \RuntimeException('League logo insert failed.');
+                    }
+                }
             }
+
+            $db->transactionCommit(true);
+        } catch (\Throwable $exception) {
+            try {
+                $db->transactionRollback(true);
+            } catch (\Throwable $rollbackException) {
+                try {
+                    \Joomla\CMS\Log\Log::add(
+                        __METHOD__ . ' rollback failed (' . get_class($rollbackException) . ').',
+                        \Joomla\CMS\Log\Log::ERROR,
+                        'com_sportsmanagement'
+                    );
+                } catch (\Throwable) {
+                    // Preserve the original transaction failure.
+                }
+            }
+
+            throw $exception;
         }
     }
 }
