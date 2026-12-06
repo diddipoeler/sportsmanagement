@@ -58,8 +58,37 @@ try {
         }
     }
 
+    // A small valid PNG fixture exercises exclusive image storage without networking.
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=', true);
+    $target = $images . '/fixture.png';
+    if (!$helper->storeNewImage($target, $png) || file_get_contents($target) !== $png) {
+        throw new RuntimeException('Valid image could not be stored.');
+    }
+    if ($helper->storeNewImage($target, $png) || file_get_contents($target) !== $png) {
+        throw new RuntimeException('Existing image was not protected.');
+    }
+    foreach ([$images . '/wrong.jpg', $images . '/linked/escape.png', $outside . '/escape.png'] as $unsafe) {
+        if ($helper->storeNewImage($unsafe, $png)) {
+            throw new RuntimeException('Unsafe image destination accepted.');
+        }
+    }
+    if ($helper->storeNewImage($images . '/invalid.png', 'not an image')) {
+        throw new RuntimeException('Invalid image bytes accepted.');
+    }
+    $public = new ReflectionMethod($helper, 'isPublicIp');
+    foreach (['127.0.0.1', '10.0.0.1', '169.254.169.254', '100.64.0.1', '::1', '::ffff:127.0.0.1', 'fc00::1', 'ff02::1'] as $address) {
+        if ($public->invoke($helper, $address)) {
+            throw new RuntimeException('Non-public address accepted.');
+        }
+    }
+    foreach (['8.8.8.8', '2606:4700:4700::1111'] as $address) {
+        if (!$public->invoke($helper, $address)) {
+            throw new RuntimeException('Public address rejected.');
+        }
+    }
     echo "Joomla 5/6 image download destination checks passed.\n";
 } finally {
+    @unlink($images . '/fixture.png');
     @unlink($images . '/linked-image.jpg');
     @unlink($images . '/linked');
     @rmdir($images);
