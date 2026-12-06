@@ -27,7 +27,7 @@ $maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory',
 ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
 
 require_once __DIR__ . '/seasons.php';
-require_once __DIR__ . '/../../site/helpers/countries.php';
+require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
 
 
 // Derive the class name from the driver.
