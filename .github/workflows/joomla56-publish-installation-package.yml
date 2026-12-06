@@ -44,6 +44,8 @@ jobs:
         working-directory: dist
         run: |
           sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > split-packages.sha256
+      - name: Generate update feeds from exact release assets
+        run: python3 .github/scripts/build-joomla56-update-feeds.py --dist dist --tag "joomla5-6-split-dev-${{ github.sha }}"
       - name: Prepare development release draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,6 +59,8 @@ jobs:
             dist/com_sportsmanagement-component-only-joomla5-6.zip
             dist/pkg_sportsmanagement_modules-joomla5-6.zip
             dist/split-packages.sha256
+            dist/update-feed-candidates/component.xml
+            dist/update-feed-candidates/modules.xml
           )
           cat > dist/release-notes.md <<'EOF'
           ## SportsManagement – Joomla 5 & 6
@@ -75,9 +79,17 @@ jobs:
           ZIP structure and manifests are checked; practical split installation
           and upgrade compatibility must be confirmed before production use.
 
+          The component.xml and modules.xml files are inactive Joomla update-feed
+          candidates, not installers. Activate only after release approval and
+          verification of the exact public asset URLs and checksums.
+
           Do not install GitHub's automatic Source code archives.
           EOF
           if gh release view "$tag" >/dev/null 2>&1; then
+            if [[ "$(gh release view "$tag" --json isDraft --jq '.isDraft')" != "true" ]]; then
+              echo "Release already published; refusing to replace its assets." >&2
+              exit 1
+            fi
             gh release upload "$tag" "${assets[@]}" --clobber
           else
             gh release create "$tag" "${assets[@]}" \
