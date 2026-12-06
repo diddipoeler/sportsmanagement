@@ -31,7 +31,7 @@ $sourceLink = $sourceLabel !== '' && in_array(strtolower($sourceParts['scheme'] 
     ? '<a href="' . $escape(strtolower($sourceParts['scheme']) . '://' . $sourceLabel) . '" target="_blank" rel="noopener noreferrer">' . $escape($sourceLabel) . '</a>'
     : 'SIS';
 
-echo HTMLHelper::image('components/com_sportsmanagement/assets/images/sislogo.png', $this->params->get('page_title'), array('title' => $this->params->get('page_title')));
+echo HTMLHelper::image('components/com_sportsmanagement/assets/images/sislogo.png', (string) $this->params->get('page_title', ''), ['title' => (string) $this->params->get('page_title', '')]);
 
 // Anzeige Titel
 if ($this->params->get('show_page_title', 1) && $this->params->get('page_title') != $this->article->title) : ?>
@@ -219,7 +219,7 @@ if ($this->spielplan)
 					echo '<span class="contentpaneopen"><b>Termin:</b> ' . $wtagsp . ', ' . $matchDate->format('j.') . ' ' . $monatsp . ' ' . $matchDate->format('Y') . ' <br />';
 					echo '<b>Zeit:</b> ' . SisPresentationHelper::time((string) $spiel->vonUhrzeit) . ' Uhr <br />';
 					echo '<b>Mannschaften:</b> ' . $escape($spiel->Heim) . ' - ' . $escape($spiel->Gast) . ' <br />';
-					echo '<b>Spielort:</b> ' . $escape($spiel->HallenName) . SisPresentationHelper::mapLink((string) $escape($spiel->HallenStrasse), (string) $escape($spiel->HallenOrt)) . '<br />';
+					echo '<b>Spielort:</b> ' . $escape($spiel->HallenName) . SisPresentationHelper::mapLink((string) $spiel->HallenStrasse, (string) $spiel->HallenOrt) . '<br />';
 					echo SisPresentationHelper::link($this->params->get('sis_link1'), $this->params->get('sis_link1name'));
 					echo ($this->params->get('sis_link1') && $this->params->get('sis_link2')) ? ' | ' : '';
 					echo SisPresentationHelper::link($this->params->get('sis_link2'), $this->params->get('sis_link2name'));
@@ -363,7 +363,7 @@ if ($this->spielplan)
 				{
 					echo '<tr class="' . $row_color . '">';
 					echo '<td>';
-					echo $escape($spielplan->Datum) . ' (' . ($wtag[SisPresentationHelper::date((string) $escape($spielplan->Datum))?->format('D') ?? ''] ?? '') . ')';
+					echo $escape($spielplan->Datum) . ' (' . ($wtag[SisPresentationHelper::date((string) $spielplan->Datum)?->format('D') ?? ''] ?? '') . ')';
 					echo '</td>';
 					echo '<td>';
 					echo SisPresentationHelper::time((string) $spielplan->vonUhrzeit) . ' Uhr';
@@ -383,7 +383,7 @@ if ($this->spielplan)
 					{
 						echo '<td>' . $escape($spielplan->HallenName) . '<br>' . $escape($spielplan->HallenStrasse) . ', ' . $escape($spielplan->HallenOrt);
 
-						echo SisPresentationHelper::mapLink((string) $escape($spielplan->HallenStrasse), (string) $escape($spielplan->HallenOrt));
+						echo SisPresentationHelper::mapLink((string) $spielplan->HallenStrasse, (string) $spielplan->HallenOrt);
 						echo '</td>';
 					}
 					echo '</tr>';
@@ -394,7 +394,7 @@ if ($this->spielplan)
 			{
 				echo '<tr class="' . $row_color . '">';
 				echo '<td>';
-				echo $escape($spielplan->Datum) . ' (' . ($wtag[SisPresentationHelper::date((string) $escape($spielplan->Datum))?->format('D') ?? ''] ?? '') . ')';
+				echo $escape($spielplan->Datum) . ' (' . ($wtag[SisPresentationHelper::date((string) $spielplan->Datum)?->format('D') ?? ''] ?? '') . ')';
 				echo '</td>';
 				echo '<td>';
 				echo SisPresentationHelper::time((string) $spielplan->vonUhrzeit) . ' Uhr';
@@ -420,7 +420,7 @@ if ($this->spielplan)
 				{
 					echo '<td>' . $escape($spielplan->HallenName) . '<br>' . $escape($spielplan->HallenStrasse) . ', ' . $escape($spielplan->HallenOrt);
 
-					echo SisPresentationHelper::mapLink((string) $escape($spielplan->HallenStrasse), (string) $escape($spielplan->HallenOrt));
+					echo SisPresentationHelper::mapLink((string) $spielplan->HallenStrasse, (string) $spielplan->HallenOrt);
 					echo '</td>';
 				}
 				echo '</tr>';
