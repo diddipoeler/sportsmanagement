@@ -211,7 +211,9 @@ abstract class SportsManagementAdminModel extends AdminModel
      * an existing record only after its source ID and row are verified, and
      * invokes preparation and post-save hooks. Failed source lookups never
      * fall through to an update of the original record. Preparation failures
-     * abort before Joomla's primary record persistence.
+     * abort before Joomla's primary record persistence. After a successful
+     * primary save, validate the returned ID before related writes and report
+     * incomplete related saves without implying that the main row rolled back.
      * @param array $data Submitted form model values.
      * @return bool Whether the record was saved.
      */
@@ -311,15 +313,7 @@ abstract class SportsManagementAdminModel extends AdminModel
             // Do not expose paths, credentials or other raw exception details.
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
 
-            try {
-                \Joomla\CMS\Log\Log::add(
-                    static::class . ' save preparation failed (' . get_class($exception) . ').',
-                    \Joomla\CMS\Log\Log::ERROR,
-                    'com_sportsmanagement'
-                );
-            } catch (\Throwable) {
-                // A failed logger must not prevent the model reporting failure.
-            }
+            $this->logSaveFailure('preparation', $exception);
 
             return false;
         }
@@ -328,7 +322,18 @@ abstract class SportsManagementAdminModel extends AdminModel
             return false;
         }
 
-        $id = (int) $this->getState($this->getName() . '.id');
+        $id = self::normaliseRecordId($this->getState($this->getName() . '.id'));
+
+        if ($id === null || $id === 0) {
+            // The parent reported success, but no reliable record ID is known.
+            // Never run relationship writes with an invalid or stale ID.
+            $input->set('insert_id', 0);
+            $this->setError(Text::_('COM_SPORTSMANAGEMENT_ADMIN_SAVE_RESULT_ID_INVALID'));
+            $this->logSaveFailure('result identifier', new \UnexpectedValueException());
+
+            return false;
+        }
+
         $isNew = (bool) $this->getState($this->getName() . '.new');
         $data['id'] = $id;
 
@@ -336,8 +341,11 @@ abstract class SportsManagementAdminModel extends AdminModel
 
         try {
             $this->afterSportsManagementSave($data, $id, $isNew);
-        } catch (\Throwable $e) {
-            $this->setError($e->getMessage());
+        } catch (\Throwable $exception) {
+            // The main record was already saved. Preserve its ID so the
+            // controller can return to that record instead of creating a copy.
+            $this->setError(Text::_('COM_SPORTSMANAGEMENT_ADMIN_SAVE_RELATED_FAILED'));
+            $this->logSaveFailure('related data', $exception);
 
             return false;
         }
@@ -354,6 +362,30 @@ abstract class SportsManagementAdminModel extends AdminModel
         }
 
         return true;
+    }
+
+    /**
+     * Record a safe diagnostic for a failed phase of administrator saving.
+     *
+     * Internal callers supply a fixed phase label. Log only the model and
+     * exception class, not raw database errors or other private details.
+     * Failure of the logging service must not replace the original result.
+     *
+     * @param string $phase Internal save phase label.
+     * @param \Throwable $exception Failure being reported.
+     * @return void
+     */
+    private function logSaveFailure(string $phase, \Throwable $exception): void
+    {
+        try {
+            \Joomla\CMS\Log\Log::add(
+                static::class . ' save ' . $phase . ' failed (' . get_class($exception) . ').',
+                \Joomla\CMS\Log\Log::ERROR,
+                'com_sportsmanagement'
+            );
+        } catch (\Throwable) {
+            // Logging is best effort, not part of record persistence.
+        }
     }
 
     /**
