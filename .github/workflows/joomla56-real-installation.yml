@@ -9,6 +9,10 @@ on:
       - 'script.joomla56.php'
       - 'admin/sql/**'
       - 'admin/services/**'
+      - 'admin/libraries/sportsmanagement/**'
+      - 'site/libraries/sportsmanagement/**'
+      - 'modules/**'
+      - 'admin/modules/**'
       - 'plugins/**'
   workflow_dispatch:
 permissions:
@@ -77,7 +81,10 @@ jobs:
           grep -iF 'com_sportsmanagement' components.txt
           docker exec jsm-joomla test -f /var/www/html/administrator/components/com_sportsmanagement/sportsmanagement.xml
           docker exec jsm-joomla test -f /var/www/html/administrator/components/com_sportsmanagement/services/provider.php
-          docker exec jsm-joomla test -f /var/www/html/components/com_sportsmanagement/src/Extension/SportsManagementComponent.php || docker exec jsm-joomla test -d /var/www/html/components/com_sportsmanagement/src
+          docker exec jsm-joomla test -d /var/www/html/components/com_sportsmanagement/src
+          docker exec jsm-joomla test -f /var/www/html/administrator/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.xml
+          docker exec jsm-joomla test -f /var/www/html/modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.xml
+          docker exec jsm-joomla test -f /var/www/html/modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.xml
           docker exec "${{ job.services.db.id }}" mariadb -ujoomla -pci-database-only joomla -N -e 'SHOW TABLES' | tee tables.txt
           grep -E '_sportsmanagement_project$' tables.txt
           grep -E '_sportsmanagement_match$' tables.txt
