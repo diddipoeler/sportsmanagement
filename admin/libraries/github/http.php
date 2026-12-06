@@ -49,7 +49,7 @@ class JGithubHttp extends Http
 	 *
 	 * @since   11.3
 	 */
-	public function __construct(Registry $options = null, TransportInterface $transport = null)
+	public function __construct(?Registry $options = null, ?TransportInterface $transport = null)
 	{
 		// Call the JHttp constructor to setup the object.
 		parent::__construct($options, $transport);
