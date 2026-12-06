@@ -34,6 +34,14 @@ final class HtmlView extends BaseHtmlView
     public mixed $success = [];
     public string $request_url = '';
 
+    /**
+     * Prepare the JoomLeague import wizard and its sport and age group filters.
+     * Check the source database only on the initial step and configure toolbar
+     * actions for the selected layout before rendering the administrator form.
+     *
+     * @param string|null $tpl Optional template name.
+     * @return void
+     */
     public function display($tpl = null)
     {
         $app = self::administratorApplication();
@@ -114,6 +122,14 @@ final class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /**
+     * Create an administrator lookup model using the component MVC factory.
+     * Ignore request state so lookup models do not reuse the import filters.
+     *
+     * @param string $name Native model name.
+     * @return object Resolved administrator model.
+     * @throws \RuntimeException If the requested model is unavailable.
+     */
     private function createAdminModel(string $name): object
     {
         $model = self::administratorApplication()
@@ -127,6 +143,13 @@ final class HtmlView extends BaseHtmlView
 
         return $model;
     }
+    /**
+     * Obtain the administrator application from Joomla's DI container.
+     * Ensure that the active client is the administrator before using its state.
+     *
+     * @return AdministratorApplication Active backend application.
+     * @throws \RuntimeException If the application belongs to another client.
+     */
     private static function administratorApplication(): AdministratorApplication
     {
         /** @var AdministratorApplication $app */
