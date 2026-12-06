@@ -3,7 +3,7 @@
  *
  * SportsManagement ein Programm zur Verwaltung für alle Sportarten
  *
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage sishandball
  * @file       default.php
@@ -16,11 +16,14 @@ defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
+use Diddipoeler\Component\SportsManagement\Site\Helper\SisPresentationHelper;
 
 // Presentation assets are registered by the native view.
 $lastmodify = $this->cacheTimestamp ?? null;
 $updated = $lastmodify === null ? 'unbekannt' : date('d.m.Y H:i:s', $lastmodify);
-$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$escape = [SisPresentationHelper::class, 'escape'];
+$calendarEnd = SisPresentationHelper::yearEnd($this->params->get('sis_jahr'));
+$today = new DateTimeImmutable('today');
 $sourceUrl = (string) $this->paramscomponent->get('sis_xmllink', '');
 $sourceParts = parse_url($sourceUrl);
 $sourceLabel = is_array($sourceParts) ? (string) ($sourceParts['host'] ?? '') : '';
@@ -57,7 +60,7 @@ if ($this->tabelle)
 		echo $escape($klasse->Name);
 		if ($this->params->get('sis_ueberschrift'))
 		{
-			echo ' ' . $this->params->get('sis_ueberschrift');
+			echo ' ' . $escape($this->params->get('sis_ueberschrift'));
 		}
 		echo '</th>';
 		echo '</tr>';
@@ -99,7 +102,7 @@ if ($this->tabelle)
 		echo $escape($platz->Name);
 		echo '</td>';
 		echo '<td align="center">';
-		echo $platz->Spiele . '/' . $platz->SpieleInsgesamt;
+		echo $escape($platz->Spiele) . '/' . $escape($platz->SpieleInsgesamt);
 		echo '</td>';
 		echo '<td align="center">';
 		echo $escape($platz->Gewonnen);
@@ -111,14 +114,14 @@ if ($this->tabelle)
 		echo $escape($platz->Verloren);
 		echo '</td>';
 		echo '<td align="center">';
-		echo $platz->TorePlus . ':' . $platz->ToreMinus;
+		echo $escape($platz->TorePlus) . ':' . $escape($platz->ToreMinus);
 		echo '</td>';
 
 		echo '<td align="center">';
 		echo $escape($platz->D);
 		echo '</td>';
 		echo '<td align="center">';
-		echo $platz->PunktePlus . ':' . $platz->PunkteMinus;
+		echo $escape($platz->PunktePlus) . ':' . $escape($platz->PunkteMinus);
 		echo '</td>';
 
 		echo '</tr>';
@@ -145,8 +148,8 @@ if ($this->spielplan)
 		$heutetest_f = explode('.', $heutetest);
 		$heute = mktime(0, 0, 0, $heutetest_f[1], $heutetest_f[0], $heutetest_f[2]);*/
 		//Ablauftest end
-		$heute      = mktime(0, 0, 0, date("m"), date("d"), date("Y"));
-		$futuredate = mktime(0, 0, 0, 1, 1, $this->params->get('sis_jahr'));
+		$heute      = $today;
+		$futuredate = $calendarEnd;
 		$zaehler    = 1;
 		$colspan    = 9;
 
@@ -193,7 +196,7 @@ if ($this->spielplan)
 		{
 			echo '<div class="liganame">';
 			echo 'Liganame: ';
-			echo $this->spielplan->Spielklasse->Name;
+			echo $escape($this->spielplan->Spielklasse->Name);
 			echo '</div>';
 		}
 
@@ -202,25 +205,27 @@ if ($this->spielplan)
 
 			if ((string) $spiel->Mannschaft1 === $this->params->get('sis_clubnummer') || (string) $spiel->Mannschaft2 === $this->params->get('sis_clubnummer') || (string) $spiel->Mannschaft1 === $this->params->get('sis_clubnummer1') || (string) $spiel->Mannschaft2 === $this->params->get('sis_clubnummer1'))
 			{
-				$wtagsp  = $wtag[date('D', strtotime($spiel->Datum))];
-				$monatsp = $monat[date('M', strtotime($spiel->Datum))];
-				$sdatum  = mktime(0, 0, 0, date('m', strtotime($spiel->Datum)), date('d', strtotime($spiel->Datum)), date('Y', strtotime($spiel->Datum)));
+				$matchDate = SisPresentationHelper::date((string) $spiel->Datum);
+                if ($matchDate === null) { continue; }
+                $wtagsp = $wtag[$matchDate->format('D')];
+				$monatsp = $monat[$matchDate->format('M')];
+				$sdatum = $matchDate;
 				//echo 'Datum: '.$sdatum.' - heute: '.$heute;
-				if ($heute <= $sdatum && $sdatum < $futuredate)
+				if ($futuredate !== null && $heute <= $sdatum && $sdatum < $futuredate)
 				{
-					echo '<span class="contentheading">' . $spiel->LigaName . ' ';
-					echo ((string) $spiel->Mannschaft1 === $this->params->get('sis_clubnummer') || (string) $spiel->Mannschaft1 === $this->params->get('sis_clubnummer1')) ? '' . $spiel->Heim . ' ' : '' . $spiel->Gast . ' ';
-					echo 'Spiel: ' . $wtagsp . ', ' . $spiel->Datum . '</span><br><br>';
-					echo '<span class="contentpaneopen"><b>Termin:</b> ' . $wtagsp . ', ' . date('j.', strtotime($spiel->Datum)) . ' ' . $monatsp . ' ' . date('Y', strtotime($spiel->Datum)) . ' <br />';
-					echo '<b>Zeit:</b> ' . substr($spiel->vonUhrzeit, 0, -3) . ' Uhr <br />';
-					echo '<b>Mannschaften:</b> ' . $spiel->Heim . ' - ' . $spiel->Gast . ' <br />';
-					echo '<b>Spielort:</b> ' . $spiel->HallenName . ' (<a href="http://maps.google.com/maps?hl=de&ie=UTF8&q=' . $spiel->HallenStrasse . ', ' . $spiel->HallenOrt . '&t=m&z=70" target="_blank">Karte</a>)<br />';
-					echo ($this->params->get('sis_link1')) ? '<a href="' . $this->params->get('sis_link1') . '" target="_top">' . $this->params->get('sis_link1name') . '</a>' : '';
+					echo '<span class="contentheading">' . $escape($spiel->LigaName) . ' ';
+					echo ((string) $spiel->Mannschaft1 === $this->params->get('sis_clubnummer') || (string) $spiel->Mannschaft1 === $this->params->get('sis_clubnummer1')) ? '' . $escape($spiel->Heim) . ' ' : '' . $escape($spiel->Gast) . ' ';
+					echo 'Spiel: ' . $wtagsp . ', ' . $escape($spiel->Datum) . '</span><br><br>';
+					echo '<span class="contentpaneopen"><b>Termin:</b> ' . $wtagsp . ', ' . $matchDate->format('j.') . ' ' . $monatsp . ' ' . $matchDate->format('Y') . ' <br />';
+					echo '<b>Zeit:</b> ' . SisPresentationHelper::time((string) $spiel->vonUhrzeit) . ' Uhr <br />';
+					echo '<b>Mannschaften:</b> ' . $escape($spiel->Heim) . ' - ' . $escape($spiel->Gast) . ' <br />';
+					echo '<b>Spielort:</b> ' . $escape($spiel->HallenName) . SisPresentationHelper::mapLink((string) $escape($spiel->HallenStrasse), (string) $escape($spiel->HallenOrt)) . '<br />';
+					echo SisPresentationHelper::link($this->params->get('sis_link1'), $this->params->get('sis_link1name'));
 					echo ($this->params->get('sis_link1') && $this->params->get('sis_link2')) ? ' | ' : '';
-					echo ($this->params->get('sis_link2')) ? '<a href="' . $this->params->get('sis_link2') . '" target="_top">' . $this->params->get('sis_link2name') . '</a>' : '';
+					echo SisPresentationHelper::link($this->params->get('sis_link2'), $this->params->get('sis_link2name'));
 					echo ($this->params->get('sis_link2') && $this->params->get('sis_linkhilfeics') || $this->params->get('sis_link1') && $this->params->get('sis_linkhilfeics')) ? ' | ' : '';
-					echo ($this->params->get('sis_ics_dir') && $this->params->get('sis_ics_vereinsnameshort') && $this->params->get('sis_ics')) ? '<a href="' . Uri::root() . $this->params->get('sis_ics_dir') . '/' . $this->params->get('sis_ics_vereinsnameshort') . '-spiele_' . $this->params->get('sis_ics') . '.ics" title="Bitte den Link kopieren, und in iCal oder Outlook f&uuml;r Kalender abonnieren verwenden" target="_blank">Spielplan abonnieren</a>' : '';
-					echo ($this->params->get('sis_linkhilfeics')) ? ' (<a href="' . $this->params->get('sis_linkhilfeics') . '" target="_top">Hilfe</a>)' : '';
+					echo SisPresentationHelper::calendarLink(Uri::root(), $this->params->get('sis_ics_dir'), $this->params->get('sis_ics_vereinsnameshort'), $this->params->get('sis_ics'));
+					echo SisPresentationHelper::link($this->params->get('sis_linkhilfeics'), 'Hilfe');
 					echo '</span><span class="article_seperator">&nbsp;</span><br><br>';
 				}
 			}
@@ -298,7 +303,7 @@ if ($this->spielplan)
 		if ($this->params->get('sis_getliganummer'))
 		{
 			echo '<div class="liganame">';
-			echo 'Liganame: ' . $this->spielplan->Spielklasse->Name;
+			echo 'Liganame: ' . $escape($this->spielplan->Spielklasse->Name);
 			echo '</div>';
 		}
 
@@ -325,10 +330,10 @@ if ($this->spielplan)
 		}
 		echo '</tr>';
 
-		$heute = mktime(0, 0, 0, date("m"), date("d"), date("Y"));
+		$heute = $today;
 		if ($this->params->get('sis_art') == "1a")
 		{
-			$futuredate = mktime(0, 0, 0, 1, 1, $this->params->get('sis_jahr'));
+			$futuredate = $calendarEnd;
 		}
 		foreach ($this->spielplan->Spiel as $spielplan)
 		{
@@ -349,17 +354,19 @@ if ($this->spielplan)
 
 			if ($this->params->get('sis_art') == "1a")
 			{
-				$wtagsp  = $wtag[date('D', strtotime($spielplan->Datum))];
+				$matchDate = SisPresentationHelper::date((string) $spielplan->Datum);
+                if ($matchDate === null) { continue; }
+                $wtagsp = $wtag[$matchDate->format('D')];
 				// No month label is used in this table layout.
-				$sdatum  = mktime(0, 0, 0, date('m', strtotime($spielplan->Datum)), date('d', strtotime($spielplan->Datum)), date('Y', strtotime($spielplan->Datum)));
-				if ($heute <= $sdatum && $sdatum < $futuredate)
+				$sdatum = $matchDate;
+				if ($futuredate !== null && $heute <= $sdatum && $sdatum < $futuredate)
 				{
 					echo '<tr class="' . $row_color . '">';
 					echo '<td>';
-					echo $spielplan->Datum . ' (' . $wtag[date('D', strtotime($spielplan->Datum))] . ')';
+					echo $escape($spielplan->Datum) . ' (' . ($wtag[SisPresentationHelper::date((string) $escape($spielplan->Datum))?->format('D') ?? ''] ?? '') . ')';
 					echo '</td>';
 					echo '<td>';
-					echo substr($spielplan->vonUhrzeit, 0, -3) . ' Uhr';
+					echo SisPresentationHelper::time((string) $spielplan->vonUhrzeit) . ' Uhr';
 					echo '</td>';
 					echo '<td align="right">';
 					echo $escape($spielplan->Heim);
@@ -370,13 +377,13 @@ if ($this->spielplan)
 					echo '</td>';
 					if ($this->params->get('sis_getschiedsrichter'))
 					{
-						echo '<td>' . $spielplan->GespannName . '</td>';
+						echo '<td>' . $escape($spielplan->GespannName) . '</td>';
 					}
 					if ($this->params->get('sis_getspielort'))
 					{
-						echo '<td>' . $spielplan->HallenName . '<br>' . $spielplan->HallenStrasse . ', ' . $spielplan->HallenOrt;
-						//echo ' (<a href="http://maps.google.com/maps?hl=de&ie=UTF8&q='.$spielplan->HallenStrasse.', '.$spielplan->HallenOrt.'&t=m&z=70" target="_blank">Karte</a>)';
-						echo ' (<a class="modal" rel="{handler: \'iframe\', size: {x: 570, y: 200} }"  href="http://maps.google.com/maps?hl=de&ie=UTF8&q=' . $spielplan->HallenStrasse . ', ' . $spielplan->HallenOrt . '&t=m&z=70" target="_blank">Karte</a>)';
+						echo '<td>' . $escape($spielplan->HallenName) . '<br>' . $escape($spielplan->HallenStrasse) . ', ' . $escape($spielplan->HallenOrt);
+
+						echo SisPresentationHelper::mapLink((string) $escape($spielplan->HallenStrasse), (string) $escape($spielplan->HallenOrt));
 						echo '</td>';
 					}
 					echo '</tr>';
@@ -387,10 +394,10 @@ if ($this->spielplan)
 			{
 				echo '<tr class="' . $row_color . '">';
 				echo '<td>';
-				echo $spielplan->Datum . ' (' . $wtag[date('D', strtotime($spielplan->Datum))] . ')';
+				echo $escape($spielplan->Datum) . ' (' . ($wtag[SisPresentationHelper::date((string) $escape($spielplan->Datum))?->format('D') ?? ''] ?? '') . ')';
 				echo '</td>';
 				echo '<td>';
-				echo substr($spielplan->vonUhrzeit, 0, -3) . ' Uhr';
+				echo SisPresentationHelper::time((string) $spielplan->vonUhrzeit) . ' Uhr';
 				echo '</td>';
 				echo '<td align="right">';
 				echo $escape($spielplan->Heim);
@@ -400,20 +407,20 @@ if ($this->spielplan)
 				echo $escape($spielplan->Gast);
 				echo '</td>';
 				echo '<td align="center">';
-				echo $spielplan->Tore1 . ':' . $spielplan->Tore2;
+				echo $escape($spielplan->Tore1) . ':' . $escape($spielplan->Tore2);
 				echo '</td>';
 				echo '<td align="center">';
-				echo $spielplan->Punkte1 . ':' . $spielplan->Punkte2;
+				echo $escape($spielplan->Punkte1) . ':' . $escape($spielplan->Punkte2);
 				echo '</td>';
 				if ($this->params->get('sis_getschiedsrichter'))
 				{
-					echo '<td>' . $spielplan->GespannName . '</td>';
+					echo '<td>' . $escape($spielplan->GespannName) . '</td>';
 				}
 				if ($this->params->get('sis_getspielort'))
 				{
-					echo '<td>' . $spielplan->HallenName . '<br>' . $spielplan->HallenStrasse . ', ' . $spielplan->HallenOrt;
-					//echo ' (<a href="http://maps.google.com/maps?hl=de&ie=UTF8&q='.$spielplan->HallenStrasse.', '.$spielplan->HallenOrt.'&t=m&z=70" target="_blank">Karte</a>)';
-					echo ' (<a class="modal" rel="{handler: \'iframe\' , size: {x: 570, y: 200} }"  href="http://maps.google.com/maps?hl=de&ie=UTF8&q=' . $spielplan->HallenStrasse . ', ' . $spielplan->HallenOrt . '&t=m&z=70" target="_blank">Karte</a>)';
+					echo '<td>' . $escape($spielplan->HallenName) . '<br>' . $escape($spielplan->HallenStrasse) . ', ' . $escape($spielplan->HallenOrt);
+
+					echo SisPresentationHelper::mapLink((string) $escape($spielplan->HallenStrasse), (string) $escape($spielplan->HallenOrt));
 					echo '</td>';
 				}
 				echo '</tr>';
@@ -452,7 +459,7 @@ if ($this->statistik)
 		echo $escape($klasse->Name);
 		if ($this->params->get('sis_ueberschrift'))
 		{
-			echo ' ' . $this->params->get('sis_ueberschrift');
+			echo ' ' . $escape($this->params->get('sis_ueberschrift'));
 		}
 		echo '</th>';
 		echo '</tr>';
@@ -469,7 +476,8 @@ if ($this->statistik)
 
 	$i = 1;
 	foreach ($this->statistik->Spieler as $spl)
-	{
+    {
+        if ($this->params->get('sis_art') !== '12a' && $this->params->get('sis_clubnummer') !== (string) $spl->Mannschaft) { continue; }
 		if ($i % 2 != 0)
 		{
 			echo '<tr class="odd">';
@@ -487,7 +495,7 @@ if ($this->statistik)
 			echo $escape($spl->AnzTore);
 			echo '</td>';
 			echo '<td align="center">';
-			echo $spl->SiebenMeterVersuche . '/' . $spl->SiebenMeterGetroffen;
+			echo $escape($spl->SiebenMeterVersuche) . '/' . $escape($spl->SiebenMeterGetroffen);
 			echo '</td>';
 			echo '<td align="center">';
 			echo $escape($spl->AnzahlSpiele);
@@ -509,7 +517,7 @@ if ($this->statistik)
 				echo $escape($spl->AnzTore);
 				echo '</td>';
 				echo '<td align="center">';
-				echo $spl->SiebenMeterVersuche . '/' . $spl->SiebenMeterGetroffen;
+				echo $escape($spl->SiebenMeterVersuche) . '/' . $escape($spl->SiebenMeterGetroffen);
 				echo '</td>';
 				echo '<td align="center">';
 				echo $escape($spl->AnzahlSpiele);
