@@ -38,6 +38,7 @@ namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Model\PlaygroundModel;
 
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Helper/SeasonReferenceHelper.php';
     require dirname(__DIR__, 2) . '/admin/src/Helper/SportsManagementDateHelper.php';
     require dirname(__DIR__, 2) . '/admin/src/Model/PlaygroundModel.php';
 
@@ -57,6 +58,8 @@ namespace {
             20 => ['playground_id' => 15, 'season_id' => 2, 'logo_big' => 'foreign.png']];
         public array $events = [];
         public string $fail = '';
+        public array $existingSeasons = [1, 2];
+        private array $requestedSeasons = [];
         private array $snapshot = [];
         private array $logoSnapshot = [];
         private string $table = '';
@@ -91,6 +94,25 @@ namespace {
         public function select(string $column): self { return $this; }
         /** Accept the fixed source table. */
         public function from(string $table): self { $this->table = $table; return $this; }
+        /** Capture the bounded season-reference lookup. */
+        public function whereIn(string $field, array $ids, mixed $type): self {
+            if ($field !== 'id' || $type !== 'integer' || count($ids) > 250) {
+                throw new \LogicException('Unexpected season lookup');
+            }
+            $this->requestedSeasons = $ids;
+            return $this;
+        }
+
+        /** Return the existing selected IDs as SQL-style numeric strings. */
+        public function loadColumn(): array {
+            $this->events[] = 'season-check';
+            if ($this->fail === 'season-query') {
+                throw new \RuntimeException('Fixture season lookup failed');
+            }
+
+            return array_map('strval', array_values(array_intersect($this->requestedSeasons, $this->existingSeasons)));
+        }
+
         /** Accept a bound predicate. */
         public function where(string $predicate): self { return $this; }
         /** Capture bound record and owner identifiers. */
@@ -267,7 +289,7 @@ namespace {
 
     $model->fixtureDatabase = $db = new HistoryDatabase();
     $store->invoke($model, $combined, 14, $data);
-    historyAssert(['start', 'check:1', 'check:2', 'insert', 'update:1', 'update:2',
+    historyAssert(['start', 'season-check', 'check:1', 'check:2', 'insert', 'update:1', 'update:2',
         'logo-check:1', 'logo-update:10', 'logo-check:2', 'logo-insert', 'commit'],
         $db->events, 'Combined history transaction order');
     historyAssert('images/new.png', $db->logos[10]['logo_big'], 'Existing logo not updated');
@@ -275,6 +297,26 @@ namespace {
     historyAssert(14, $db->logos[30]['playground_id'], 'New logo owner');
     historyAssert(2, $db->logos[30]['season_id'], 'New logo season');
     historyAssert('First row', $db->rows[1]['notes'], 'Combined history lost details');
+
+    // An absent season or failed lookup must prevent every related write.
+    foreach (['missing-season', 'season-query'] as $failure) {
+        $model->fixtureDatabase = $db = new HistoryDatabase();
+        $before = [$db->rows, $db->logos];
+        $request = $combined;
+        if ($failure === 'missing-season') {
+            $request['season_history'] = [1, 99];
+        } else {
+            $db->fail = $failure;
+        }
+
+        try {
+            $store->invoke($model, $request, 14, $data);
+            throw new \LogicException('Invalid season reference accepted');
+        } catch (\InvalidArgumentException | \RuntimeException) {
+            historyAssert($before, [$db->rows, $db->logos], 'Invalid season changed related records');
+            historyAssert(['start', 'season-check', 'rollback'], $db->events, 'Season check did not stop all writes');
+        }
+    }
 
     echo "Native playground detail and logo history validation and rollback checks passed.\n";
 }

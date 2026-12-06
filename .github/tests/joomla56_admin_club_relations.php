@@ -10,6 +10,7 @@
 declare(strict_types=1);
 
 namespace Joomla\Database {
+    interface DatabaseInterface {}
     final class ParameterType {
         public const INTEGER = 'integer';
     }
@@ -54,6 +55,7 @@ namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Model\ClubModel;
 
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Helper/SeasonReferenceHelper.php';
     require dirname(__DIR__, 2) . '/admin/src/Model/ClubModel.php';
 
     /** Compare expected and actual fixture results. */
@@ -64,13 +66,15 @@ namespace {
     }
 
     /** In-memory club relation tables with owner lookups and rollback. */
-    final class ClubRelationDatabase {
+    final class ClubRelationDatabase implements \Joomla\Database\DatabaseInterface {
         public array $teams = [1 => ['club_id' => 14, 'name' => 'Original'],
             2 => ['club_id' => 14, 'name' => 'Second'],
             3 => ['club_id' => 15, 'name' => 'Foreign']];
         public array $logos = [10 => ['club_id' => 14, 'season_id' => 1, 'logo_big' => 'old.png']];
         public array $events = [];
         public string $fail = '';
+        public array $existingSeasons = [1, 2];
+        private array $requestedSeasons = [];
         private array $snapshot = [];
         private string $table = '';
         private array $bindings = [];
@@ -103,6 +107,25 @@ namespace {
         public function select(string $column): self { return $this; }
         /** Record the selected table. */
         public function from(string $table): self { $this->table = $table; return $this; }
+        /** Capture the bounded season-reference lookup. */
+        public function whereIn(string $field, array $ids, mixed $type): self {
+            if ($field !== 'id' || $type !== 'integer' || count($ids) > 250) {
+                throw new \LogicException('Unexpected season lookup');
+            }
+            $this->requestedSeasons = $ids;
+            return $this;
+        }
+
+        /** Return the existing selected IDs as SQL-style numeric strings. */
+        public function loadColumn(): array {
+            $this->events[] = 'season-check';
+            if ($this->fail === 'season-query') {
+                throw new \RuntimeException('Fixture season lookup failed');
+            }
+
+            return array_map('strval', array_values(array_intersect($this->requestedSeasons, $this->existingSeasons)));
+        }
+
         /** Accept a bound predicate. */
         public function where(string $predicate): self { return $this; }
         /** Capture bound parameters. */
@@ -225,7 +248,7 @@ namespace {
     }
     $model->fixtureDatabase = $db = new ClubRelationDatabase();
     $store->invoke($model, $post, 14, false);
-    clubRelationAssert(['start', 'team-check:1', 'team-check:2', 'destination:15',
+    clubRelationAssert(['start', 'season-check', 'team-check:1', 'team-check:2', 'destination:15',
         'team-update:1', 'team-update:2', 'logo-check:1', 'logo-update:10',
         'logo-check:2', 'logo-insert', 'commit'], $db->events, 'Combined transaction order');
     clubRelationAssert(15, $db->teams[1]['club_id'], 'Valid club transfer');
@@ -238,5 +261,25 @@ namespace {
     $store->invoke($model, $post, 16, true);
     clubRelationAssert($before, $db->teams, 'Save as copy changed source teams');
     clubRelationAssert(16, $db->logos[20]['club_id'], 'New club logo assigned to wrong owner');
+    // An absent season or failed lookup must prevent every related write.
+    foreach (['missing-season', 'season-query'] as $failure) {
+        $model->fixtureDatabase = $db = new ClubRelationDatabase();
+        $before = [$db->teams, $db->logos];
+        $request = $post;
+        if ($failure === 'missing-season') {
+            $request['season_history'] = [1, 99];
+        } else {
+            $db->fail = $failure;
+        }
+
+        try {
+            $store->invoke($model, $request, 14, false);
+            throw new \LogicException('Invalid season reference accepted');
+        } catch (\InvalidArgumentException | \RuntimeException) {
+            clubRelationAssert($before, [$db->teams, $db->logos], 'Invalid season changed related records');
+            clubRelationAssert(['start', 'season-check', 'rollback'], $db->events, 'Season check did not stop all writes');
+        }
+    }
+
     echo "Native club team and seasonal logo relation checks passed.\n";
 }

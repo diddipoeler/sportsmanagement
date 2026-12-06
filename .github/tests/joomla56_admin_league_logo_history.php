@@ -10,6 +10,7 @@
 declare(strict_types=1);
 
 namespace Joomla\Database {
+    interface DatabaseInterface {}
     final class ParameterType {
         public const INTEGER = 'integer';
     }
@@ -45,6 +46,7 @@ namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Model\LeagueModel;
 
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Helper/SeasonReferenceHelper.php';
     require dirname(__DIR__, 2) . '/admin/src/Model/LeagueModel.php';
 
     /** Compare expected and actual results independently of assert settings. */
@@ -55,11 +57,13 @@ namespace {
     }
 
     /** In-memory league logo history with bound ownership and rollback. */
-    final class LeagueHistoryDatabase {
+    final class LeagueHistoryDatabase implements \Joomla\Database\DatabaseInterface {
         public array $rows = [10 => ['league_id' => 14, 'season_id' => 1, 'logo_big' => 'old.png'],
             20 => ['league_id' => 15, 'season_id' => 2, 'logo_big' => 'foreign.png']];
         public array $events = [];
         public string $fail = '';
+        public array $existingSeasons = [1, 2];
+        private array $requestedSeasons = [];
         private array $snapshot = [];
         private int $owner = 0;
         private int $season = 0;
@@ -89,6 +93,25 @@ namespace {
         public function select(string $column): self { return $this; }
         /** Accept the fixed source table. */
         public function from(string $table): self { return $this; }
+        /** Capture the bounded season-reference lookup. */
+        public function whereIn(string $field, array $ids, mixed $type): self {
+            if ($field !== 'id' || $type !== 'integer' || count($ids) > 250) {
+                throw new \LogicException('Unexpected season lookup');
+            }
+            $this->requestedSeasons = $ids;
+            return $this;
+        }
+
+        /** Return the existing selected IDs as SQL-style numeric strings. */
+        public function loadColumn(): array {
+            $this->events[] = 'season-check';
+            if ($this->fail === 'season-query') {
+                throw new \RuntimeException('Fixture season lookup failed');
+            }
+
+            return array_map('strval', array_values(array_intersect($this->requestedSeasons, $this->existingSeasons)));
+        }
+
         /** Accept a bound predicate. */
         public function where(string $predicate): self { return $this; }
         /** Capture bound league and season IDs. */
@@ -178,12 +201,32 @@ namespace {
 
     $model->fixtureDatabase = $db = new LeagueHistoryDatabase();
     $store->invoke($model, $post, 14);
-    leagueHistoryAssert(['start', 'check:1', 'update:10', 'check:2', 'insert', 'commit'],
+    leagueHistoryAssert(['start', 'season-check', 'check:1', 'update:10', 'check:2', 'insert', 'commit'],
         $db->events, 'Single logo transaction');
     leagueHistoryAssert('images/new.png', $db->rows[10]['logo_big'], 'Existing logo not updated');
     leagueHistoryAssert('foreign.png', $db->rows[20]['logo_big'], 'Foreign logo overwritten');
     leagueHistoryAssert(14, $db->rows[30]['league_id'], 'New logo owner');
     leagueHistoryAssert(2, $db->rows[30]['season_id'], 'New logo season');
     leagueHistoryAssert(7, $db->rows[30]['modified_by'], 'Audit metadata');
+    // An absent season or failed lookup must prevent every related write.
+    foreach (['missing-season', 'season-query'] as $failure) {
+        $model->fixtureDatabase = $db = new LeagueHistoryDatabase();
+        $before = $db->rows;
+        $request = $post;
+        if ($failure === 'missing-season') {
+            $request['season_history'] = [1, 99];
+        } else {
+            $db->fail = $failure;
+        }
+
+        try {
+            $store->invoke($model, $request, 14);
+            throw new \LogicException('Invalid season reference accepted');
+        } catch (\InvalidArgumentException | \RuntimeException) {
+            leagueHistoryAssert($before, $db->rows, 'Invalid season changed related records');
+            leagueHistoryAssert(['start', 'season-check', 'rollback'], $db->events, 'Season check did not stop all writes');
+        }
+    }
+
     echo "Native league logo history validation and rollback checks passed.\n";
 }

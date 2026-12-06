@@ -10,6 +10,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsSaveHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SeasonReferenceHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
@@ -425,7 +426,10 @@ final class PlaygroundModel extends SportsManagementAdminModel
         $post = $this->administratorApplication()->getInput()->post->getArray();
 
         $this->prepareDetailRecords($post);
-        self::prepareLogoHistory($post);
+        $logoRequest = self::prepareLogoHistory($post);
+        if ($logoRequest['seasons']) {
+            SeasonReferenceHelper::assertExisting($this->getDatabase(), $logoRequest['seasons']);
+        }
 
         $data = $this->prepareOptionalPicture($data, $post);
 
@@ -501,6 +505,10 @@ final class PlaygroundModel extends SportsManagementAdminModel
         $db->transactionStart(true);
 
         try {
+            if ($logos['seasons']) {
+                SeasonReferenceHelper::assertExisting($db, $logos['seasons']);
+            }
+
             // Validate ownership of every existing history row before writes.
             foreach ($records as $record) {
                 if (!isset($record->id)) {

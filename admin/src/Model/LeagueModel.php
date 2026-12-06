@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsSaveHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SeasonReferenceHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\LeagueTable;
 use Joomla\CMS\Helper\MediaHelper;
@@ -183,7 +184,10 @@ final class LeagueModel extends SportsManagementAdminModel
     protected function prepareSportsManagementData(array $data): array
     {
         $post = $this->administratorApplication()->getInput()->post->getArray();
-        self::prepareLogoHistory($post);
+        $logoRequest = self::prepareLogoHistory($post);
+        if ($logoRequest['seasons']) {
+            SeasonReferenceHelper::assertExisting($this->getDatabase(), $logoRequest['seasons']);
+        }
         $request = isset($data['request']) && is_array($data['request']) ? $data['request'] : [];
 
         if ($request !== []) {
@@ -426,6 +430,10 @@ final class LeagueModel extends SportsManagementAdminModel
         $db->transactionStart(true);
 
         try {
+            if ($history['seasons']) {
+                SeasonReferenceHelper::assertExisting($db, $history['seasons']);
+            }
+
             foreach ($history['seasons'] as $seasonId) {
                 $query = $db->createQuery()
                     ->select($db->quoteName('id'))

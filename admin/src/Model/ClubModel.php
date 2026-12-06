@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsSaveHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SeasonReferenceHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LocationHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\RemoteImageDownloadHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
@@ -321,7 +322,10 @@ final class ClubModel extends SportsManagementAdminModel
         $app = $this->administratorApplication();
         $post = $app->getInput()->post->getArray();
         self::prepareTeamAssignments($post);
-        self::prepareClubLogoHistory($post);
+        $logoRequest = self::prepareClubLogoHistory($post);
+        if ($logoRequest['seasons']) {
+            SeasonReferenceHelper::assertExisting($this->getDatabase(), $logoRequest['seasons']);
+        }
 
         $params = ComponentHelper::getParams('com_sportsmanagement');
 
@@ -721,6 +725,10 @@ final class ClubModel extends SportsManagementAdminModel
         $db->transactionStart(true);
 
         try {
+            if ($logos['seasons']) {
+                SeasonReferenceHelper::assertExisting($db, $logos['seasons']);
+            }
+
             $destinations = [];
 
             foreach ($teams as $team) {
