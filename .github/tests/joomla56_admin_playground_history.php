@@ -10,6 +10,7 @@
 declare(strict_types=1);
 
 namespace Joomla\Database {
+    interface DatabaseInterface {}
     final class ParameterType {
         public const INTEGER = 'integer';
     }
@@ -48,19 +49,25 @@ namespace {
     }
 
     /** Simulate the detail table and its transaction without any live database. */
-    final class HistoryDatabase {
+    final class HistoryDatabase implements \Joomla\Database\DatabaseInterface {
         public array $rows = [1 => ['playground_id' => 14, 'notes' => 'Original'],
             2 => ['playground_id' => 14, 'notes' => 'Second'],
             3 => ['playground_id' => 15, 'notes' => 'Foreign']];
+        public array $logos = [10 => ['playground_id' => 14, 'season_id' => 1, 'logo_big' => 'old.png'],
+            20 => ['playground_id' => 15, 'season_id' => 2, 'logo_big' => 'foreign.png']];
         public array $events = [];
         public string $fail = '';
         private array $snapshot = [];
+        private array $logoSnapshot = [];
+        private string $table = '';
+        private int $season = 0;
         private int $id = 0;
         private int $owner = 0;
 
         /** Snapshot fixture records when the transaction starts. */
         public function transactionStart(bool $savepoint): void {
             $this->snapshot = $this->rows;
+            $this->logoSnapshot = $this->logos;
             $this->events[] = 'start';
         }
         /** Commit unless a failure is requested. */
@@ -73,6 +80,7 @@ namespace {
         /** Restore all fixture records on rollback. */
         public function transactionRollback(bool $savepoint): void {
             $this->rows = $this->snapshot;
+            $this->logos = $this->logoSnapshot;
             $this->events[] = 'rollback';
         }
         /** Provide the fluent query fixture. */
@@ -82,7 +90,7 @@ namespace {
         /** Accept the selected column. */
         public function select(string $column): self { return $this; }
         /** Accept the fixed source table. */
-        public function from(string $table): self { return $this; }
+        public function from(string $table): self { $this->table = $table; return $this; }
         /** Accept a bound predicate. */
         public function where(string $predicate): self { return $this; }
         /** Capture bound record and owner identifiers. */
@@ -91,6 +99,8 @@ namespace {
                 $this->id = $value;
             } elseif ($key === ':playgroundId') {
                 $this->owner = $value;
+            } elseif ($key === ':seasonId') {
+                $this->season = $value;
             }
             return $this;
         }
@@ -98,11 +108,28 @@ namespace {
         public function setQuery(object $query, int $offset = 0, int $limit = 0): self { return $this; }
         /** Return a detail ID only for the correct owner. */
         public function loadResult(): ?int {
+            if ($this->table === '#__sportsmanagement_playground_logos') {
+                $this->events[] = 'logo-check:' . $this->season;
+                foreach ($this->logos as $id => $row) {
+                    if ($row['playground_id'] === $this->owner && $row['season_id'] === $this->season) {
+                        return $id;
+                    }
+                }
+                return null;
+            }
             $this->events[] = 'check:' . $this->id;
             return ($this->rows[$this->id]['playground_id'] ?? null) === $this->owner ? $this->id : null;
         }
         /** Add a new fixture history row. */
         public function insertObject(string $table, object $record): bool {
+            if ($table === '#__sportsmanagement_playground_logos') {
+                $this->events[] = 'logo-insert';
+                if ($this->fail === 'logo-insert') {
+                    return false;
+                }
+                $this->logos[30] = (array) $record;
+                return true;
+            }
             $this->events[] = 'insert';
             if ($this->fail === 'insert') {
                 return false;
@@ -112,6 +139,17 @@ namespace {
         }
         /** Update an existing fixture history row without changing its owner. */
         public function updateObject(string $table, object $record, string $key, bool $nulls): bool {
+            if ($table === '#__sportsmanagement_playground_logos') {
+                $this->events[] = 'logo-update:' . $record->id;
+                if ($this->fail === 'logo-update') {
+                    return false;
+                }
+                if (isset($record->playground_id) || isset($record->season_id)) {
+                    throw new \LogicException('Logo owner or season must not be rewritten');
+                }
+                $this->logos[$record->id] = array_replace($this->logos[$record->id], (array) $record);
+                return true;
+            }
             $this->events[] = 'update:' . $record->id;
             if ($this->fail === 'update') {
                 return false;
@@ -126,7 +164,7 @@ namespace {
 
     $model = (new \ReflectionClass(PlaygroundModel::class))->newInstanceWithoutConstructor();
     $prepare = new \ReflectionMethod($model, 'prepareDetailRecords');
-    $store = new \ReflectionMethod($model, 'storePlaygroundDetails');
+    $store = new \ReflectionMethod($model, 'storePlaygroundHistory');
     $post = [
         'date_von' => ['01-01-2024'], 'date_bis' => ['2024-12-31'],
         'name_visitors' => ['VISITORS'], 'notes' => ['New'], 'max_visitors' => ['000100'],
@@ -191,5 +229,52 @@ namespace {
     historyAssert('First row', $db->rows[1]['notes'], 'Existing detail update');
     historyAssert('Foreign', $db->rows[3]['notes'], 'Foreign detail unchanged');
     historyAssert(14, $db->rows[4]['playground_id'], 'New history owner');
-    echo "Native playground history validation, ownership and rollback checks passed.\n";
+    $logoPrepare = new \ReflectionMethod($model, 'prepareLogoHistory');
+    historyAssert(['seasons' => [], 'logo' => ''], $logoPrepare->invoke(null, []), 'Absent logo selection');
+    historyAssert(['seasons' => [1, 2], 'logo' => ''], $logoPrepare->invoke(null, [
+        'season_history' => ['', '0001', 1, '2', 0], 'playground_logo_history' => '',
+    ]), 'Legacy logo selection or explicit clearing');
+    foreach ([
+        ['season_history' => '1'], ['season_history' => [[1]]], ['season_history' => ['1junk']],
+        ['season_history' => [-1]], ['season_history' => [2147483648]],
+        ['season_history' => [1]], ['season_history' => [1], 'playground_logo_history' => []],
+        ['season_history' => [1], 'playground_logo_history' => 'bad' . chr(0)],
+        ['season_history' => [1], 'playground_logo_history' => str_repeat('ä', 256)],
+    ] as $invalid) {
+        try {
+            $logoPrepare->invoke(null, $invalid);
+            throw new \LogicException('Malformed logo request accepted');
+        } catch (\InvalidArgumentException) {
+            // Expected: malformed values cannot reach history persistence.
+        }
+    }
+
+    $combined = $post + ['season_history' => [1, 2], 'playground_logo_history' => 'images/new.png'];
+    foreach (['logo-update', 'logo-insert', 'commit'] as $failure) {
+        $model->fixtureDatabase = $db = new HistoryDatabase();
+        $before = $db->rows;
+        $beforeLogos = $db->logos;
+        $db->fail = $failure;
+        try {
+            $store->invoke($model, $combined, 14, $data);
+            throw new \LogicException('Failed combined history batch reported success');
+        } catch (\RuntimeException) {
+            historyAssert($before, $db->rows, 'Detail changes survived logo failure');
+            historyAssert($beforeLogos, $db->logos, 'Logo changes survived rollback');
+            historyAssert('rollback', end($db->events), 'Combined history rollback missing');
+        }
+    }
+
+    $model->fixtureDatabase = $db = new HistoryDatabase();
+    $store->invoke($model, $combined, 14, $data);
+    historyAssert(['start', 'check:1', 'check:2', 'insert', 'update:1', 'update:2',
+        'logo-check:1', 'logo-update:10', 'logo-check:2', 'logo-insert', 'commit'],
+        $db->events, 'Combined history transaction order');
+    historyAssert('images/new.png', $db->logos[10]['logo_big'], 'Existing logo not updated');
+    historyAssert('foreign.png', $db->logos[20]['logo_big'], 'Foreign logo overwritten');
+    historyAssert(14, $db->logos[30]['playground_id'], 'New logo owner');
+    historyAssert(2, $db->logos[30]['season_id'], 'New logo season');
+    historyAssert('First row', $db->rows[1]['notes'], 'Combined history lost details');
+
+    echo "Native playground detail and logo history validation and rollback checks passed.\n";
 }
