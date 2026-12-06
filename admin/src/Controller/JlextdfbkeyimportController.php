@@ -114,7 +114,7 @@ final class JlextdfbkeyimportController extends BaseController
             $last = $lastDates[$index] ?? '';
 
             if ($code <= 0 || isset($seenRoundCodes[$code]) || !is_string($name)
-                || trim($name) === '' || strlen($name) > 255
+                || trim($name) === '' || mb_strlen($name, 'UTF-8') > 75
                 || !self::validDateInput($first) || !self::validDateInput($last)) {
                 throw new \UnexpectedValueException('Invalid DFB import round record.', 400);
             }
@@ -416,7 +416,7 @@ final class JlextdfbkeyimportController extends BaseController
     }
 
     /**
-     * Validate a submitted ISO calendar date or an empty value.
+     * Validate a submitted ISO or legacy day-month-year calendar date.
      * Rejects malformed and nonexistent dates without PHP's date rollover.
      * @param mixed $value Submitted date value.
      * @return bool Whether the date is valid or omitted.
@@ -431,20 +431,35 @@ final class JlextdfbkeyimportController extends BaseController
             return false;
         }
 
-        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', trim($value));
+        $value = trim($value);
 
-        return $date instanceof \DateTimeImmutable
-            && $date->format('Y-m-d') === trim($value);
+        foreach (['Y-m-d', 'd-m-Y'] as $format) {
+            $date = \DateTimeImmutable::createFromFormat('!' . $format, $value);
+            if ($date instanceof \DateTimeImmutable && $date->format($format) === $value
+                && (int) $date->format('Y') >= 1000) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
-     * Use the submitted nonempty date or its configured fallback.
+     * Normalise a validated ISO or legacy calendar date for SQL storage.
      * @param mixed $value Submitted date value.
      * @param string|null $fallback Optional default date.
      * @return string|null Normalised date value.
      */
     private function normaliseDate($value, ?string $fallback): ?string
     {
-        return is_string($value) && trim($value) !== '' ? trim($value) : $fallback;
+        if (!is_string($value) || trim($value) === '') {
+            return $fallback;
+        }
+
+        $value = trim($value);
+        $format = preg_match('/^\d{2}-\d{2}-\d{4}$/D', $value) === 1 ? 'd-m-Y' : 'Y-m-d';
+        $date = \DateTimeImmutable::createFromFormat('!' . $format, $value);
+
+        return $date instanceof \DateTimeImmutable ? $date->format('Y-m-d') : $fallback;
     }
 }
