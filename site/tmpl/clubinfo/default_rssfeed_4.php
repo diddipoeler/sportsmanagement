@@ -14,13 +14,13 @@ use Joomla\CMS\HTML\HTMLHelper;
 
 $feed = $this->rssfeeditems;
 
-if (!$feed || !is_countable($feed)) {
+if (!$feed || !is_countable($feed) || !is_iterable($feed)) {
     return;
 }
 
-$escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$escape = static fn (mixed $value): string => htmlspecialchars(is_scalar($value) ? (string) $value : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $validHttpUrl = static function (mixed $value): string {
-    $url = trim((string) $value);
+    $url = is_string($value) ? trim($value) : '';
 
     if ($url === '' || filter_var($url, FILTER_VALIDATE_URL) === false) {
         return '';
@@ -28,12 +28,15 @@ $validHttpUrl = static function (mixed $value): string {
 
     $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
 
-    return in_array($scheme, ['http', 'https'], true) ? $url : '';
+    $parts = parse_url($url);
+    return in_array($scheme, ['http', 'https'], true) && is_array($parts)
+        && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass']) ? $url : '';
 };
 
-$description = trim((string) ($feed->description ?? ''));
+$plain = static fn (mixed $value): string => is_scalar($value) ? trim(strip_tags((string) $value)) : '';
+$description = $plain($feed->description ?? '');
 $imageUrl = $validHttpUrl($feed->image ?? '');
-$imageTitle = trim((string) ($feed->imagetitle ?? $feed->title ?? ''));
+$imageTitle = $plain($feed->imagetitle ?? $feed->title ?? '');
 ?>
 <?php if ($description !== '') : ?>
     <div class="feed-description">
@@ -51,7 +54,7 @@ $imageTitle = trim((string) ($feed->imagetitle ?? $feed->title ?? ''));
     <ol class="feed-items">
         <?php foreach ($feed as $item) : ?>
             <?php
-            if (!$item) {
+            if (!is_object($item)) {
                 continue;
             }
 
@@ -60,8 +63,9 @@ $imageTitle = trim((string) ($feed->imagetitle ?? $feed->title ?? ''));
                 $uri = $validHttpUrl($item->uri ?? '');
             }
 
-            $title = trim((string) ($item->title ?? ''));
-            $text = trim((string) ($item->content ?? $item->description ?? ''));
+            $title = $plain($item->title ?? '');
+            $rawText = $item->content ?? $item->description ?? '';
+            $text = is_scalar($rawText) ? trim((string) $rawText) : '';
             $text = OutputFilter::stripImages($text);
             $text = trim(strip_tags($text));
             $text = HTMLHelper::_('string.truncate', $text, 200);
