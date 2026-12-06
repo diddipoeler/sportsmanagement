@@ -806,7 +806,7 @@ class iCalUtilityFunctions
 		{
 			if ('tz' != $dkey)
 			{
-				$dvalue = (integer) $dvalue;
+				$dvalue = (int) $dvalue;
 			}
 		}
 		$output = date('Ymd', mktime(0, 0, 0, $datetime['month'], $datetime['day'], $datetime['year']));
@@ -1492,7 +1492,7 @@ class iCalUtilityFunctions
 		{
 			if ('tz' != $dkey)
 			{
-				$datetime[$dkey] = (integer) $dvalue;
+				$datetime[$dkey] = (int) $dvalue;
 			}
 		}
 		if ($tz)
