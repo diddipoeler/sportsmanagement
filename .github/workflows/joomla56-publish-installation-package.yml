@@ -11,7 +11,13 @@ concurrency:
   group: joomla56-publish-${{ github.sha }}
   cancel-in-progress: false
 jobs:
+  verify-installation:
+    if: github.ref == 'refs/heads/joomla5-6'
+    uses: ./.github/workflows/joomla56-real-installation.yml
+    permissions:
+      contents: read
   publish:
+    needs: verify-installation
     if: github.ref == 'refs/heads/joomla5-6'
     runs-on: ubuntu-latest
     permissions:
@@ -42,6 +48,24 @@ jobs:
         run: |
           php -l package/modules/script.php
           php .github/tests/joomla56_module_package_dependency.php
+      - name: Retrieve successful installation checksums
+        uses: actions/download-artifact@v4
+        with:
+          pattern: tested-packages-*
+          path: tested-installations
+      - name: Match release ZIPs against all four installation tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for joomla in 5 6; do
+            for mode in full split; do
+              report="$GITHUB_WORKSPACE/tested-installations/tested-packages-$joomla-$mode/tested-packages.sha256"
+              test -s "$report"
+              (cd dist && sha256sum --strict --check "$report")
+              echo "Release matches Joomla $joomla ($mode) tested archives."
+            done
+          done
+          cp tested-installations/tested-packages-5-split/tested-packages.sha256 dist/tested-packages.sha256
       - name: Generate SHA-256 checksums
         working-directory: dist
         run: |
@@ -61,6 +85,7 @@ jobs:
             dist/com_sportsmanagement-component-only-joomla5-6.zip
             dist/pkg_sportsmanagement_modules-joomla5-6.zip
             dist/split-packages.sha256
+            dist/tested-packages.sha256
             dist/update-feed-candidates/component.xml
             dist/update-feed-candidates/modules.xml
           )
@@ -79,12 +104,16 @@ jobs:
           The module package is optional and contains the 30 declared modules.
           It requires the enabled SportsManagement component version 4.24.03 or newer.
           The component and module package have independently tracked release versions.
-          ZIP structure and manifests are checked; practical split installation
-          and upgrade compatibility must be confirmed before production use.
+          The release archives match the SHA-256 checksums of all four successful
+          Joomla 5/6 installation, reinstall and split-migration test jobs.
+          These tests do not certify every extension view or older-version migration.
 
           The component.xml and modules.xml files are inactive Joomla update-feed
           candidates, not installers. Activate only after release approval and
           verification of the exact public asset URLs and checksums.
+
+          tested-packages.sha256 also records the tested full archive, which is not
+          distributed in this release. split-packages.sha256 covers both downloads.
 
           Do not install GitHub's automatic Source code archives.
           EOF
