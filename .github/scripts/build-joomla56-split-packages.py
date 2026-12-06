@@ -84,7 +84,11 @@ def module_zip(full, element, client):
 
 def build(full_path, output_dir):
     """Produce a component without bundled modules and a Joomla modules package."""
-    dependency_script = Path(__file__).resolve().parents[2] / "package/modules/script.php"
+    package_source = Path(__file__).resolve().parents[2] / "package/modules"
+    dependency_script = package_source / "script.php"
+    module_version = (package_source / "version.txt").read_text(encoding="utf-8").strip()
+    require(re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}", module_version),
+            "Invalid independent module package version")
     require(dependency_script.is_file(), "Missing modules package dependency script")
     output_dir.mkdir(parents=True, exist_ok=True)
     component = output_dir / "com_sportsmanagement-component-only-joomla5-6.zip"
@@ -124,7 +128,7 @@ def build(full_path, output_dir):
             for tag, value in (
                 ("name", "SportsManagement Modules"),
                 ("packagename", "sportsmanagement_modules"),
-                ("version", version),
+                ("version", module_version),
                 ("author", manifest.findtext("author", "SportsManagement Team")),
                 ("license", manifest.findtext("license", "GNU GPL v2 or later")),
                 ("description", "Optional SportsManagement modules. Install the component first."),
@@ -158,6 +162,7 @@ def build(full_path, output_dir):
 
     print(f"Component without modules: {component} ({component.stat().st_size:,} bytes)")
     print(f"Modules package: {modules} ({modules.stat().st_size:,} bytes)")
+    print(f"Component version: {version}; module package version: {module_version}")
     print(f"Declared modules: {sum(client == 'site' for _, client in entries)} site, "
           f"{sum(client == 'administrator' for _, client in entries)} administrator")
 
