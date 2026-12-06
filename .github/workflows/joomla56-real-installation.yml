@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/joomla56-real-installation.yml'
       - '.github/tests/joomla56_upgrade_fixture.sh'
+      - '.github/tests/joomla56_frontend_http.sh'
       - '.github/scripts/build-joomla56-package.py'
       - '.github/scripts/build-joomla56-split-packages.py'
       - 'package/modules/**'
@@ -303,6 +304,19 @@ jobs:
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
         run: bash .github/tests/joomla56_upgrade_fixture.sh verify
+      - name: Verify native frontend HTTP responses after upgrade
+        if: matrix.scenario == 'upgrade'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: bash .github/tests/joomla56_frontend_http.sh
+      - name: Archive frontend HTTP diagnostics
+        if: always() && matrix.scenario == 'upgrade'
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-http-${{ matrix.joomla }}-${{ matrix.package_mode }}
+          path: frontend-reports/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Record checksums of the tested installer archives
         working-directory: dist
         run: |
