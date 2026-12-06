@@ -154,12 +154,15 @@ final class JlextdfbkeyimportModel extends SportsManagementListModel
      * Retrieve a DFB schedule key for country and matchday settings.
      *
      * @param mixed $number number value.
-     * @param mixed $matchdays matchdays value.
+     * @param mixed $matchdays Requested key mode (FIRST or ALL).
+     * @param mixed $project_id Explicit project ID, or null for legacy session-based callers.
      * @return array
      */
-    public function getDFBKey($number, $matchdays): array
+    public function getDFBKey($number, $matchdays, $project_id = null): array
     {
-        $projectId = (int) $this->administratorApplication()->getUserState('com_sportsmanagement.pid', 0);
+        $projectId = self::positiveDatabaseId(
+            $project_id ?? $this->administratorApplication()->getUserState('com_sportsmanagement.pid', 0)
+        );
         $country = (string) $this->getCountry($projectId);
 
         if ($country === 'ENG') {
