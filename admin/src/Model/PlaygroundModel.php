@@ -425,6 +425,7 @@ final class PlaygroundModel extends SportsManagementAdminModel
         $post = $this->administratorApplication()->getInput()->post->getArray();
 
         $this->prepareDetailRecords($post);
+        self::prepareLogoHistory($post);
 
         $data = $this->prepareOptionalPicture($data, $post);
 
@@ -462,8 +463,7 @@ final class PlaygroundModel extends SportsManagementAdminModel
         $app = $this->administratorApplication();
         $post = $app->getInput()->post->getArray();
 
-        $this->storePlaygroundDetails($post, $id, $data);
-        $this->storeLogoHistory($post, $id, $data);
+        $this->storePlaygroundHistory($post, $id, $data);
 
         try {
             (new ExtraFieldsSaveHelper())->save($post, $id, $this->getDatabase());
@@ -475,20 +475,22 @@ final class PlaygroundModel extends SportsManagementAdminModel
     }
 
     /**
-     * Store date-scoped playground notes and capacity information.
-     * Validate ownership before any history write and commit the detail batch
-     * atomically on InnoDB. The main playground and logos remain separate.
+     * Store date-scoped playground details and seasonal logos together.
+     * Validate both submissions before writing and verify existing detail
+     * ownership. Commit both InnoDB history tables in one transaction.
+     * The main playground and optional extra fields remain separate.
      *
      * @param array $post post value.
      * @param int $playgroundId playgroundId value.
      * @param array $data data value.
      * @return void
      */
-    private function storePlaygroundDetails(array $post, int $playgroundId, array $data): void
+    private function storePlaygroundHistory(array $post, int $playgroundId, array $data): void
     {
         $records = $this->prepareDetailRecords($post);
+        $logos = self::prepareLogoHistory($post);
 
-        if (!$records) {
+        if (!$records && !$logos['seasons']) {
             return;
         }
 
@@ -537,6 +539,8 @@ final class PlaygroundModel extends SportsManagementAdminModel
                     }
                 }
             }
+
+            $this->storeLogoHistory($db, $logos, $playgroundId, $modified, $modifiedBy);
 
             $db->transactionCommit(true);
         } catch (\Throwable $exception) {
@@ -648,34 +652,69 @@ final class PlaygroundModel extends SportsManagementAdminModel
     }
 
     /**
-     * Store seasonal playground logo history.
+     * Validate the optional seasonal logo submission without coercing IDs.
      *
-     * @param array $post post value.
-     * @param int $playgroundId playgroundId value.
-     * @param array $data data value.
-     * @return void
+     * Legacy checkbox placeholders are ignored and duplicates normalised.
+     * With no selected season, preserve the existing no-op behaviour.
+     * With a selection, require an explicit textual logo value; an empty
+     * string intentionally clears that season's image. The database column
+     * holds at most 255 characters.
+     *
+     * @param array $post Submitted playground history fields.
+     * @return array{seasons: array<int,int>, logo: string} Validated logo request.
+     * @throws \InvalidArgumentException If a season or logo is malformed.
      */
-    private function storeLogoHistory(array $post, int $playgroundId, array $data): void
+    private static function prepareLogoHistory(array $post): array
     {
-        $seasonIds = array_values(
-            array_unique(
-                array_filter(
-                    array_map('intval', (array) ($post['season_history'] ?? [])),
-                    static fn(int $id): bool => $id > 0
-                )
-            )
-        );
+        $raw = $post['season_history'] ?? [];
 
-        if (!$seasonIds) {
-            return;
+        if (!is_array($raw) || count($raw) > 500) {
+            throw new \InvalidArgumentException('Invalid playground logo season list.');
         }
 
-        $db = $this->getDatabase();
-        $logo = (string) ($post['playground_logo_history'] ?? '');
-        $modified = (string) ($data['modified'] ?? (new Date('now', new \DateTimeZone('UTC')))->toSql());
-        $modifiedBy = (int) ($data['modified_by'] ?? ($this->administratorApplication()->getIdentity()?->id ?? 0));
+        $ids = [];
 
-        foreach ($seasonIds as $seasonId) {
+        foreach ($raw as $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            $id = self::historyInteger($value);
+            if ($id > 0) {
+                $ids[$id] = $id;
+            }
+        }
+
+        if (!$ids) {
+            return ['seasons' => [], 'logo' => ''];
+        }
+
+        $logo = $post['playground_logo_history'] ?? null;
+
+        if (!is_string($logo) || preg_match('/[\x00-\x1F\x7F]/', $logo) === 1
+            || preg_match('//u', $logo) !== 1 || mb_strlen($logo, 'UTF-8') > 255) {
+            throw new \InvalidArgumentException('Invalid playground history logo.');
+        }
+
+        return ['seasons' => array_values($ids), 'logo' => $logo];
+    }
+
+    /**
+     * Write validated seasonal playground logos within the history transaction.
+     *
+     * Look up the season and playground pair and retain ownership on existing
+     * rows. Database failures propagate to the caller's transaction rollback.
+     *
+     * @param DatabaseInterface $db Active history transaction connection.
+     * @param array{seasons: array<int,int>, logo: string} $logos Validated request.
+     * @param int $playgroundId Persisted owning playground.
+     * @param string $modified Audit timestamp.
+     * @param int $modifiedBy Audit user ID.
+     * @return void
+     */
+    private function storeLogoHistory(DatabaseInterface $db, array $logos, int $playgroundId, string $modified, int $modifiedBy): void
+    {
+        foreach ($logos['seasons'] as $seasonId) {
             $query = $db->createQuery()
                 ->select($db->quoteName('id'))
                 ->from($db->quoteName('#__sportsmanagement_playground_logos'))
@@ -686,24 +725,23 @@ final class PlaygroundModel extends SportsManagementAdminModel
             $db->setQuery($query, 0, 1);
             $existingId = (int) $db->loadResult();
 
-            $profile = new \stdClass();
+            $profile = (object) [
+                'logo_big' => $logos['logo'],
+                'modified' => $modified,
+                'modified_by' => $modifiedBy,
+            ];
+
             if ($existingId > 0) {
                 $profile->id = $existingId;
-            }
-            $profile->playground_id = $playgroundId;
-            $profile->season_id = $seasonId;
-            $profile->logo_big = $logo;
-            $profile->modified = $modified;
-            $profile->modified_by = $modifiedBy;
-
-            try {
-                if ($existingId > 0) {
-                    $db->updateObject('#__sportsmanagement_playground_logos', $profile, 'id', true);
-                } else {
-                    $db->insertObject('#__sportsmanagement_playground_logos', $profile);
+                if (!$db->updateObject('#__sportsmanagement_playground_logos', $profile, 'id', true)) {
+                    throw new \RuntimeException('Playground logo update failed.');
                 }
-            } catch (\Throwable) {
-                // Optional history must not invalidate the main playground save.
+            } else {
+                $profile->playground_id = $playgroundId;
+                $profile->season_id = $seasonId;
+                if (!$db->insertObject('#__sportsmanagement_playground_logos', $profile)) {
+                    throw new \RuntimeException('Playground logo insert failed.');
+                }
             }
         }
     }
