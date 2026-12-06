@@ -453,10 +453,12 @@ final class ClubModel extends SportsManagementAdminModel
     }
 
     /**
-     * Retrieve a remote logo into the component image directory.
+     * Retrieve a validated remote logo under a new unique filename.
+     * Preserve existing media shared by other clubs and apply the configured
+     * size limit, capped at the shared downloader maximum.
      *
-     * @param string $url url value.
-     * @return string
+     * @param string $url Remote logo URL.
+     * @return string Relative image path, or an empty string on failure.
      */
     private function downloadClubLogo(string $url): string
     {
@@ -479,18 +481,33 @@ final class ClubModel extends SportsManagementAdminModel
             return '';
         }
 
-        $relativePath = 'images/com_sportsmanagement/database/clubs/large/' . $basename;
-        $absolutePath = JPATH_ROOT . '/' . $relativePath;
-        $maxBytes = max(
+        $directory = 'images/com_sportsmanagement/database/clubs/large/';
+        $maxBytes = min(10240, max(
             1,
             (int) ComponentHelper::getParams('com_sportsmanagement')->get('image_max_size', 120)
-        ) * 1024;
+        )) * 1024;
 
-        if (!(new RemoteImageDownloadHelper())->download($url, $absolutePath, $maxBytes)) {
+        $helper = new RemoteImageDownloadHelper();
+        $body = $helper->downloadBytes($url, $maxBytes);
+
+        if ($body === null) {
             return '';
         }
 
-        return $relativePath;
+        // A unique filename avoids replacing logos shared by other clubs.
+        $info = @getimagesizefromstring($body);
+        $extensions = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif', IMAGETYPE_WEBP => 'webp'];
+        $extension = $extensions[$info[2] ?? 0] ?? null;
+
+        if ($extension === null) {
+            return '';
+        }
+
+        $stem = substr(pathinfo($basename, PATHINFO_FILENAME), 0, 100);
+        $relativePath = $directory . $stem . '-' . bin2hex(random_bytes(12)) . '.' . $extension;
+
+        return $helper->storeNewImage(JPATH_ROOT . '/' . $relativePath, $body)
+            ? $relativePath : '';
     }
 
     /**
