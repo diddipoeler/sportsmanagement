@@ -43,7 +43,7 @@ abstract class JGithubObject
 	 *
 	 * @since   11.3
 	 */
-	public function __construct(Registry $options = null, JGithubHttp $client = null)
+	public function __construct(?Registry $options = null, ?JGithubHttp $client = null)
 	{
 		$this->options = isset($options) ? $options : new Registry;
 		$this->client  = isset($client) ? $client : new JGithubHttp($this->options);
