@@ -17,6 +17,7 @@ mkdir -p frontend-reports
 # PHP runs inside Joomla's Apache container; use its HTTP endpoint, not CLI MVC mocks.
 request() {
   local name="$1" query="$2" marker="$3"
+  local status=0
   docker exec jsm-joomla php -r '
     $url = "http://127.0.0.1/index.php?" . $argv[1];
     $context = stream_context_create(["http" => ["timeout" => 45, "ignore_errors" => true, "follow_location" => 0]]);
@@ -25,16 +26,26 @@ request() {
     fwrite(STDERR, ($http_response_header[0] ?? "missing status") . PHP_EOL);
     echo $body;
     if (!preg_match("~^HTTP/\\S+ 200(?: |$)~", $http_response_header[0] ?? "")) { exit(3); }
-  ' "$query" > "frontend-reports/$name.html" 2> "frontend-reports/$name.status"
+  ' "$query" > "frontend-reports/$name.html" 2> "frontend-reports/$name.status" || status=$?
+  if (( status != 0 )); then
+    echo "$name: $(cat "frontend-reports/$name.status")" >&2
+    # Print the Joomla error heading from the disposable CI response only.
+    python3 -c 'import re,html,sys; s=open(sys.argv[1]).read(); print("\n".join(html.unescape(re.sub("<[^>]+>","",x)).strip()[:500] for x in re.findall(r"<(?:title|h1|h2)[^>]*>(.*?)</(?:title|h1|h2)>",s,re.I|re.S)[:8]))' "frontend-reports/$name.html" >&2
+    return 1
+  fi
   if grep -Eiq 'Fatal error:|Parse error:|Uncaught (Error|Exception|TypeError)|Call to undefined method|Cannot assign .* to property|Class .* not found|Error: ProjectID was not submitted' "frontend-reports/$name.html"; then
     echo "PHP or project error in $name" >&2; return 1
   fi
-  grep -Fiq "$marker" "frontend-reports/$name.html"
+  if ! grep -Fiq "$marker" "frontend-reports/$name.html"; then
+    echo "Expected content missing in $name: $marker" >&2; return 1
+  fi
   echo "HTTP 200 and expected content: $name"
 }
 base="option=com_sportsmanagement&cfg_which_database=0&s=$sid&p=$p"
-request ranking "$base&view=ranking&r=$r" 'CI Historical Home'
-request results "$base&view=results&r=$r" 'CI Away'
-request teaminfo "$base&view=teaminfo&tid=$tid&ptid=$ptid" 'CI Home'
-request player "$base&view=player&tid=$tid&pid=$pid" 'Player'
-request nextmatch "$base&view=nextmatch&mid=$mid" 'CI Away'
+failed=0
+request ranking "$base&view=ranking&r=$r" 'CI Historical Home' || failed=1
+request results "$base&view=results&r=$r" 'CI Away' || failed=1
+request teaminfo "$base&view=teaminfo&tid=$tid&ptid=$ptid" 'CI Home' || failed=1
+request player "$base&view=player&tid=$tid&pid=$pid" 'Player' || failed=1
+request nextmatch "$base&view=nextmatch&mid=$mid" 'CI Away' || failed=1
+exit "$failed"
