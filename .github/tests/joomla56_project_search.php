@@ -50,7 +50,7 @@ namespace {
         'filter.season' => 13, 'filter.sports_type' => 3, 'filter.search_agegroup' => 5,
         'filter.userfields' => 9, 'filter.state' => '1'];
     $query = $class->getMethod('getListQuery')->invoke($model);
-    $expected = [':projectSearch' => "%O'Neil 100!%!_!!%", ':filterLeagueId' => 7,
+    $expected = [':projectSearch' => "O'Neil 100%_!", ':filterLeagueId' => 7,
         ':filterSeasonId' => 13, ':filterSportsTypeId' => 3, ':filterAgegroupId' => 5,
         ':userFieldTemplate' => 'project', ':userFieldId' => 9, ':projectPublished' => 1];
     foreach ($expected as $key => $value) {
@@ -58,8 +58,8 @@ namespace {
             throw new RuntimeException('Unexpected project parameter: ' . $key);
         }
     }
-    if (!str_contains(implode(' ', $query->conditions), "LIKE LOWER(:projectSearch) ESCAPE '!'")) {
-        throw new RuntimeException('Literal search escape clause missing');
+    if (!str_contains(implode(' ', $query->conditions), "LOCATE(LOWER(:projectSearch), LOWER(p.name)) > 0")) {
+        throw new RuntimeException('Literal substring search clause missing');
     }
     $model->values = ['filter.search' => ''];
     $query = $class->getMethod('getListQuery')->invoke($model);
