@@ -147,16 +147,25 @@ final class ProjectsModel extends SportsManagementListModel
             'show_notassign' => ['filter_show_notassign', 'int'],
         ];
 
+        // Native search tools submit filter[search], whereas old layouts use
+        // filter_search. An explicitly submitted native value (including an
+        // empty string when clearing filters) must win over legacy input.
+        $submitted = $input->get('filter', [], 'array');
+        $submitted = is_array($submitted) ? $submitted : [];
         foreach ($filters as $state => [$request, $type]) {
-            $value = $type === 'int' ? $input->getInt($request, 0) : $input->getString($request, '');
-
-            if ($type === 'int') {
-                if ($value !== 0 || $input->exists($request)) {
-                    $this->setState('filter.' . $state, $value);
-                }
-            } elseif ($value !== '') {
-                $this->setState('filter.' . $state, $value);
+            if (array_key_exists($state, $submitted)) {
+                $raw = $submitted[$state];
+            } elseif ($input->exists($request)) {
+                $raw = $input->get($request, null, 'raw');
+            } else {
+                continue;
             }
+
+            $value = $type === 'int'
+                ? (is_scalar($raw) && preg_match('/^[0-9]+$/D', (string) $raw) ? (int) $raw : 0)
+                : (is_string($raw) || is_int($raw) ? trim((string) $raw) : '');
+            $this->setState('filter.' . $state, $value);
+            $app->setUserState($this->context . '.filter.' . $state, $value);
         }
 
         // populateState() is still running here. Read the registry directly so
@@ -314,10 +323,14 @@ final class ProjectsModel extends SportsManagementListModel
                 ->bind(':userFieldTemplate', 'project', ParameterType::STRING);
         }
 
-        $search = trim((string) $this->getState('filter.search', ''));
+        $rawSearch = $this->getState('filter.search', '');
+        $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
         if ($search !== '') {
-            $token = '%' . $db->escape($search, true) . '%';
-            $query->where('LOWER(' . $db->quoteName('p.name') . ') LIKE LOWER(:projectSearch)')
+            // Bind the literal search text once; SQL escaping before binding
+            // would double-escape apostrophes and backslashes. Escape LIKE
+            // wildcards explicitly with a portable, non-backslash character.
+            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $query->where('LOWER(' . $db->quoteName('p.name') . ") LIKE LOWER(:projectSearch) ESCAPE '!'")
                 ->bind(':projectSearch', $token, ParameterType::STRING);
         }
 
