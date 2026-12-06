@@ -74,7 +74,7 @@ final class JlextdfbkeyimportController extends BaseController
 
     /**
      * Validate and persist imported DFB project round records.
-     * Validates project, division, row length and round/date fields before
+     * Validates project, division, unique round codes, row length and dates before
      * the native import model receives any records for persistence.
      * @return mixed Import-save result from the controller workflow.
      * @throws \UnexpectedValueException For malformed import rows.
@@ -104,18 +104,20 @@ final class JlextdfbkeyimportController extends BaseController
         $records = [];
 
         // Validate all rows before writing any of them.
+        $seenRoundCodes = [];
         foreach ($roundCodes as $index => $roundCode) {
             $code = self::positiveId($roundCode);
             $name = $names[$index];
             $first = $firstDates[$index] ?? '';
             $last = $lastDates[$index] ?? '';
 
-            if ($code <= 0 || !is_string($name)
+            if ($code <= 0 || isset($seenRoundCodes[$code]) || !is_string($name)
                 || trim($name) === '' || strlen($name) > 255
                 || !self::validDateInput($first) || !self::validDateInput($last)) {
                 throw new \UnexpectedValueException('Invalid DFB import round record.', 400);
             }
 
+            $seenRoundCodes[$code] = true;
             $records[] = (object) [
                 'roundcode' => $code,
                 'project_id' => $projectId,
@@ -149,7 +151,7 @@ final class JlextdfbkeyimportController extends BaseController
 
     /**
      * Validate and insert DFB match records into selected project rounds.
-     * Checks the requested match numbers, teams and optional dates against
+     * Checks unique round/match-number pairs, teams and optional dates against
      * bounded input arrays before creating imported match records.
      * @return mixed Import-insert operation result.
      * @throws \UnexpectedValueException If the match input is malformed.
@@ -177,6 +179,7 @@ final class JlextdfbkeyimportController extends BaseController
         $userId = (int) $app->getIdentity()->id;
         $records = [];
 
+        $seenMatches = [];
         foreach ($roundIds as $index => $roundId) {
             $round = self::positiveId($roundId);
             $number = self::positiveId($matchNumbers[$index]);
@@ -184,11 +187,13 @@ final class JlextdfbkeyimportController extends BaseController
             $away = self::positiveId($team2Ids[$index]);
             $date = $matchDates[$index] ?? '';
 
-            if ($round <= 0 || $number <= 0 || $home <= 0 || $away <= 0
+            $matchKey = $round . ':' . $number;
+            if ($round <= 0 || $number <= 0 || isset($seenMatches[$matchKey]) || $home <= 0 || $away <= 0
                 || $home === $away || !self::validDateInput($date)) {
                 throw new \UnexpectedValueException('Invalid DFB import match record.', 400);
             }
 
+            $seenMatches[$matchKey] = true;
             $records[] = (object) [
                 'round_id' => $round,
                 'match_number' => $number,
@@ -370,7 +375,7 @@ final class JlextdfbkeyimportController extends BaseController
             return true;
         }
 
-        if (!is_string($value)) {
+        if (!is_string($value) || str_contains($value, chr(0)) || strlen($value) > 32) {
             return false;
         }
 
