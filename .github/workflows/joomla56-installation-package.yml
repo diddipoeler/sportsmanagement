@@ -65,6 +65,10 @@ jobs:
         run: |
           php -l admin/src/Model/ClubModel.php
           php .github/tests/joomla56_admin_club_relations.php
+      - name: Verify league logo history transactions
+        run: |
+          php -l admin/src/Model/LeagueModel.php
+          php .github/tests/joomla56_admin_league_logo_history.php
       - name: Verify native prediction model inheritance
         run: |
           php -l admin/src/Model/SportsManagementListModel.php
