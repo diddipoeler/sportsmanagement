@@ -170,6 +170,10 @@ jobs:
           prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
           [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
           db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          if [[ "${{ matrix.scenario }}" == "upgrade" ]]; then
+            db "UPDATE ${prefix}modules SET title='JSM CI upgrade ranking',params=JSON_OBJECT('limit',7,'ci_upgrade','yes') WHERE module='mod_sportsmanagement_ranking' AND client_id=0"
+            test "$(db "SELECT COUNT(*) FROM ${prefix}modules WHERE title='JSM CI upgrade ranking'")" -ge 1
+          fi
           db "SELECT extension_id,element,client_id,package_id FROM ${prefix}extensions WHERE type='module' AND element LIKE 'mod_sportsmanagement_%' ORDER BY extension_id" > module-extensions-before.txt
           test "$(wc -l < module-extensions-before.txt)" = 30
           db "SELECT extension_id FROM ${prefix}extensions WHERE type='package' AND element='pkg_sportsmanagement_modules'" > modules-package-id.txt
