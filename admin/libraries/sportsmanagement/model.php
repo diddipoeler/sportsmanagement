@@ -84,9 +84,9 @@ class JSMModelAdmin extends AdminModel
 	static $_notes = array();
 	
 	 /**
-     * sportsmanagementHelper::getTips()
-     * 
-     * @return
+     * Retrieve accumulated informational tips for the current model request.
+     *
+     * @return array Collected tips.
      */
     public static function getTips()
 	{
@@ -94,9 +94,9 @@ class JSMModelAdmin extends AdminModel
 	}
     
     /**
-     * sportsmanagementHelper::getWarnings()
-     * 
-     * @return
+     * Retrieve accumulated warning messages for the current model request.
+     *
+     * @return array Collected warnings.
      */
     public static function getWarnings()
 	{
@@ -104,9 +104,9 @@ class JSMModelAdmin extends AdminModel
 	}
     
     /**
-     * sportsmanagementHelper::getNotes()
-     * 
-     * @return
+     * Retrieve accumulated notes for the current model request.
+     *
+     * @return array Collected notes.
      */
     public static function getNotes()
 	{
@@ -177,7 +177,7 @@ class JSMModelAdmin extends AdminModel
 		$this->jsmmessagetype = 'notice';
         $this->joomlaconfig = $this->jsmapp->getConfig();
 
-		$this->project_id = $this->jsmjinput->getint('pid');
+		$this->project_id = $this->jsmjinput->getInt('pid', 0);
 
 		if (!$this->project_id)
 		{
@@ -185,15 +185,16 @@ class JSMModelAdmin extends AdminModel
 
 			if (isset($post['pid']))
 			{
-				$this->project_id = $post['pid'];
+				$this->project_id = $this->jsmjinput->post->getInt('pid', 0);
 			}
 
 			if (!$this->project_id)
 			{
-				$this->project_id = $this->jsmapp->getUserState("$this->jsmoption.pid", '0');
+				$this->project_id = filter_var($this->jsmapp->getUserState("$this->jsmoption.pid", 0), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
 			}
 		}
 
+		$this->project_id = max(0, $this->project_id);
 		$this->jsmjinput->set('pid', $this->project_id);
 		$this->jsmapp->setUserState("$this->jsmoption.pid", $this->project_id);
 
@@ -210,7 +211,7 @@ class JSMModelAdmin extends AdminModel
 		
 if ( $this->jsmapp->getConfig()->get('debug') )
 {  
-Log::add(Text::_(__METHOD__ . ' ' . __LINE__ . ' layout ' . $this->jsmjinput->getVar('layout')), Log::NOTICE, 'jsmerror');
+Log::add(Text::_(__METHOD__ . ' ' . __LINE__ . ' layout ' . $this->jsmjinput->getCmd('layout', '')), Log::NOTICE, 'jsmerror');
 }		
 		
 	}
@@ -254,7 +255,7 @@ if ( $config->get('debug') )
 			)
 		);
 
-		$postData = new Input($this->jsmjinput->get('jform', '', 'array'), array('filter' => $input_options));
+		$postData = new Input($this->jsmjinput->get('jform', array(), 'array'), array('filter' => $input_options));
 
 		if (array_key_exists('notes', $data))
 		{
@@ -2396,13 +2397,14 @@ class JSMModelList extends ListModel
 		$this->jsmpost        = $this->jsmjinput->post->getArray(array());
 		$this->jsmmessage     = '';
 		$this->jsmmessagetype = 'notice';
-		$this->project_id     = $this->jsmjinput->getint('pid');
+		$this->project_id     = $this->jsmjinput->getInt('pid', 0);
 
 		if (!$this->project_id)
 		{
-			$this->project_id = $this->jsmapp->getUserState("$this->jsmoption.pid", '0');
+			$this->project_id = filter_var($this->jsmapp->getUserState("$this->jsmoption.pid", 0), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
 		}
 
+		$this->project_id = max(0, $this->project_id);
 		$this->jsmjinput->set('pid', $this->project_id);
 		$this->jsmapp->setUserState("$this->jsmoption.pid", $this->project_id);
 
@@ -2427,7 +2429,7 @@ class JSMModelList extends ListModel
 		
 if ( $this->jsmapp->getConfig()->get('debug') )
 {  
-Log::add(Text::_(__METHOD__ . ' ' . __LINE__ . ' layout ' . $this->jsmjinput->getVar('layout')), Log::NOTICE, 'jsmerror');
+Log::add(Text::_(__METHOD__ . ' ' . __LINE__ . ' layout ' . $this->jsmjinput->getCmd('layout', '')), Log::NOTICE, 'jsmerror');
 }		
 
 	}
