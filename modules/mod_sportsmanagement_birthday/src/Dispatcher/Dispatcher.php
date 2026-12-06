@@ -55,7 +55,9 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
         $language = $app->getLanguage();
         $tag = $language->getTag();
 
-        $language->load('mod_sportsmanagement_birthday', JPATH_SITE, $tag, true);
+        // Support both globally installed and module-local language files.
+        $language->load('mod_sportsmanagement_birthday', JPATH_SITE, $tag, true)
+            || $language->load('mod_sportsmanagement_birthday', JPATH_SITE . '/modules/mod_sportsmanagement_birthday', $tag, true);
         $language->load('com_sportsmanagement', JPATH_ADMINISTRATOR, $tag, true);
         $language->load('com_sportsmanagement', JPATH_SITE, $tag, true);
         $language->load('com_sportsmanagement_countries', JPATH_ADMINISTRATOR, $tag, true);
@@ -103,7 +105,11 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
      */
     private function joomlaDatabase(): DatabaseInterface
     {
-        $database = Factory::getContainer()->get(DatabaseInterface::class);
+        try {
+            $database = Factory::getContainer()->get(DatabaseInterface::class);
+        } catch (\Throwable $exception) {
+            throw new \RuntimeException('SportsManagement Birthday database service could not be resolved.', 500, $exception);
+        }
 
         if (!$database instanceof DatabaseInterface) {
             throw new \RuntimeException('SportsManagement Birthday database service is unavailable.', 500);
