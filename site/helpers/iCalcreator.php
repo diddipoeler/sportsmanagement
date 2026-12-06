@@ -11298,7 +11298,7 @@ class iCalUtilityFunctions
 		{
 			if ('tz' != $dkey)
 			{
-				$dvalue = (integer) $dvalue;
+				$dvalue = (int) $dvalue;
 			}
 		}
 		$output = sprintf('%04d%02d%02d', $datetime['year'], $datetime['month'], $datetime['day']);
