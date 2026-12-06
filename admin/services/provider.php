@@ -30,6 +30,21 @@ use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Joomla\Event\DispatcherInterface;
 
+// Joomla normally registers these PSR-4 roots from the component manifest.
+// Recover a missing or stale namespace mapping before constructing services.
+// Only the two fixed, installed SportsManagement directories are registered.
+$loader = require JPATH_LIBRARIES . '/vendor/autoload.php';
+foreach ([
+    'Diddipoeler\\Component\\SportsManagement\\Administrator\\' => dirname(__DIR__) . '/src',
+    'Diddipoeler\\Component\\SportsManagement\\Site\\' => JPATH_SITE . '/components/com_sportsmanagement/src',
+] as $prefix => $directory) {
+    if (!is_dir($directory)) {
+        throw new \RuntimeException('SportsManagement namespace directory missing: ' . $prefix, 500);
+    }
+
+    $loader->addPsr4($prefix, $directory, true);
+}
+
 return new class implements ServiceProviderInterface
 {
     /**
