@@ -308,6 +308,7 @@ namespace {
         ['round_date_first' => ["2026-10-16\0", '2026-10-19']],
         ['roundcode' => array_fill(0, 501, '1')],
         ['name' => ['Only one name']],
+        ['name' => [str_repeat('A', 76), 'Round 2']],
         ['round_date_first' => ['2026-02-31', '2026-10-19']],
         ['roundcode' => '1'],
         ['divisionid' => '2garbage'],
@@ -351,6 +352,11 @@ namespace {
         ],
         ['round_id' => array_fill(0, 5001, '8')],
         ['projectteam2_id' => []],
+        [
+            'round_id' => ['8', '8'], 'match_number' => ['1', '2'],
+            'projectteam1_id' => ['11', '11'], 'projectteam2_id' => ['12', '12'],
+            'match_date' => ['2026-10-16', '2026-10-16'],
+        ],
     ] as $change) {
         $post->values = array_replace([
             'round_id' => ['8'], 'match_number' => ['1'],
