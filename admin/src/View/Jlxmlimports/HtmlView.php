@@ -16,7 +16,8 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\CountryOptionsHe
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Factory;
+use Joomla\CMS\Document\HtmlDocument;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportReportState;
@@ -112,9 +113,16 @@ final class HtmlView extends BaseHtmlView
         $this->filter_season = $input->getInt('filter_season', 0);
 
         $model = $this->createAdminModel('Jlxmlimport');
-        $this->getDocument()->addScript(
-            Uri::root(true) . '/administrator/components/' . $this->option . '/assets/js/jlxmlimports.js'
-        );
+        $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->registerAndUseScript(
+                'com_sportsmanagement.admin.xmlimport',
+                Uri::root(true) . '/administrator/components/com_sportsmanagement/assets/js/jlxmlimports.js',
+                ['version' => 'auto'],
+                [],
+                ['core']
+            );
+        }
 
         $this->title = Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_TITLE_1_3');
         $this->icon = 'xmlimports';
@@ -211,7 +219,6 @@ final class HtmlView extends BaseHtmlView
 
         $timezone = isset($data['project']->timezone) ? $data['project']->timezone : 321;
         $zones = DateTimeZone::listIdentifiers();
-        $projectId = $input->getInt('project_id', 0);
         $lists['timezone'] = HTMLHelper::_(
             'select.genericList',
             $zones,
@@ -291,13 +298,8 @@ final class HtmlView extends BaseHtmlView
         );
         ToolbarHelper::cancel('jlxmlimport.cancel', 'JCANCEL');
 
-        $this->getDocument()->addScript(
-            Uri::root(true) . '/administrator/components/com_sportsmanagement/assets/js/sm_functions.js'
-        );
-        $siteName = (string) $app->get('sitename', '');
-        $this->getDocument()->addScriptDeclaration(
-            "registerproject('" . Uri::base() . "','" . $projectId . "','" . addslashes($siteName) . "','1');\n"
-        );
+        // Preparing an import must not automatically transmit the site name,
+        // URL or project identifier to an external registration endpoint.
     }
 
     /**
@@ -317,9 +319,14 @@ final class HtmlView extends BaseHtmlView
             $app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_REPORT_UNAVAILABLE'), 'warning');
         }
         $this->importData = $report ?? [];
-        $this->getDocument()->addStyleSheet(
-            Uri::root(true) . '/administrator/components/com_sportsmanagement/assets/css/jlextusericons.css'
-        );
+        $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->registerAndUseStyle(
+                'com_sportsmanagement.admin.xmlimport.report',
+                Uri::root(true) . '/administrator/components/com_sportsmanagement/assets/css/jlextusericons.css',
+                ['version' => 'auto']
+            );
+        }
         $this->title = Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_TITLE_1_4');
         $this->icon = 'xmlimport';
         ToolbarHelper::back('JPREV', 'index.php?option=com_sportsmanagement&view=cpanel');
@@ -525,20 +532,13 @@ final class HtmlView extends BaseHtmlView
         return $model;
     }
     /**
-     * Resolve the administrator application from Joomla's dependency injection container and ensure that it belongs to the administrator client.
+     * Resolve the administrator application through the shared client-aware service.
      * @return AdministratorApplication Active administrator application.
      * @throws \RuntimeException If the resolved application is not the administrator client.
      */
     private static function administratorApplication(): AdministratorApplication
     {
-        /** @var AdministratorApplication $app */
-        $app = Factory::getContainer()->get(AdministratorApplication::class);
-
-        if (!$app->isClient('administrator')) {
-            throw new \RuntimeException('SportsManagement XML imports view requires the Joomla administrator application.', 500);
-        }
-
-        return $app;
+        return SportsManagementAdministratorApplicationResolver::resolve();
     }
 
 }
