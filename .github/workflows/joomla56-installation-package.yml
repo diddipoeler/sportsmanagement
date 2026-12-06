@@ -39,6 +39,7 @@ jobs:
           php .github/tests/joomla56_sis_presentation.php
           php .github/tests/joomla56_club_rss_presentation.php
           php .github/tests/joomla56_admin_footer.php
+          php .github/tests/joomla56_project_search.php
           node --check admin/assets/js/jlxmlimports.js
           node --check admin/assets/js/jlxmlimport-selector.js
           node .github/tests/joomla56_xml_import_selector.cjs
