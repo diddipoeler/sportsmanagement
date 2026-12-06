@@ -55,6 +55,14 @@ Die Komponentenversion wird in `sportsmanagement.xml` gepflegt, die Version des 
 
 Ein veröffentlichter Release darf nicht durch einen erneuten Build mit abweichenden Bytes überschrieben werden. Der Release-Workflow verweigert deshalb das Ersetzen von Assets eines bereits veröffentlichten Releases.
 
+## Release-Freigabe mit praktischen Installationstests
+
+Der Release-Workflow ruft die vollständige praktische Joomla-5/6-Testmatrix für denselben Commit auf. Die vier Testjobs (Joomla 5 und 6, jeweils Komplett- und getrennte Installation) müssen erfolgreich sein. Jeder Job archiviert danach die SHA-256-Prüfsummen seiner drei geprüften Installer-ZIPs.
+
+Der anschließende Release-Job baut die Pakete erneut und vergleicht ihre Prüfsummen mit allen vier Testberichten. Bei einer Abweichung oder einem fehlgeschlagenen Installationstest wird kein neuer Release-Entwurf erstellt. Die Datei `tested-packages.sha256` im Entwurf dokumentiert die getesteten ZIPs einschließlich des nicht mitveröffentlichten Komplettpakets. `split-packages.sha256` enthält nur die beiden angebotenen Installationsdateien.
+
+Die manuelle öffentliche Freigabe durch den Maintainer bleibt notwendig. Die Tests bestätigen Installations- und Wiederinstallationsabläufe sowie den Wechsel von einer Komplettinstallation derselben Version. Sie bestätigen noch nicht die Darstellung aller Frontend-Module, sämtliche Backend-Funktionen, den Joomla-Update-Server-Ablauf oder den Wechsel von jeder älteren Version.
+
 ## Hosting
 
 Getrennte Archive reduzieren den Platzbedarf eines einzelnen Installationsvorgangs. Die endgültige Anzahl installierter Dateien hängt davon ab, welche Erweiterungen installiert werden. Eine bestehende Hosting-Dateiquote wird dadurch nicht automatisch erhöht.
