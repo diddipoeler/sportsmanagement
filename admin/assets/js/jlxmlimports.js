@@ -1,3 +1,25 @@
+/**
+ * Resolve a named import form control without evaluating executable strings.
+ * Missing optional controls are ignored, including on partial import layouts.
+ */
+function jsmImportField(name, form = document.forms.namedItem('adminForm')) {
+    return form ? form.elements.namedItem(String(name)) : null;
+}
+
+/** Change only the supported boolean control properties. */
+function jsmImportSet(name, property, value) {
+    const field = jsmImportField(name);
+    if (field && (property === 'checked' || property === 'disabled') && property in field) {
+        field[property] = Boolean(value);
+    }
+}
+
+/** Check whether a selectable record already has a value. */
+function jsmImportHasValue(name) {
+    const field = jsmImportField(name);
+    return field !== null && String(field.value ?? '') !== '';
+}
+
 function stripslashes(str)
 {
 	str = str.replace(/\\'/g, '\'');
@@ -15,12 +37,15 @@ function trim(stringToTrim)
 // TODO: When deselecting the checkbox, revert to the previous state or determine automatically which radiobutton to select
 function checkAllNewClubTeam(n)
 {
-	var f=document.adminForm;
-	var c=f.toggleTeamsClubs.checked;
-	selectionType = 10;
-	for (i=0; i < n; i++)
+	const f = document.forms.namedItem('adminForm');
+	if (!f) { return; }
+	const toggle = jsmImportField('toggleTeamsClubs', f);
+	if (!toggle) { return; }
+	const c = toggle.checked;
+	const selectionType = 10;
+	for (let i = 0; i < n; i++)
 	{
-		nct=eval('f.ncnt_' + i);
+		const nct = jsmImportField('ncnt_' + i, f);
 		if (nct)
 		{
 			nct.checked=c;
@@ -41,7 +66,7 @@ function alertAndRestore(key, selectionType, msg)
 	{
 		case 10:
 			alert(msg);
-			eval('document.adminForm.ncnt_' + key + '.checked = true;');
+			jsmImportSet('ncnt_' + key, 'checked', true);
 			break;
 	}
 }
@@ -50,13 +75,16 @@ function checkAllPlaygrounds(n,fldName)
 {
 	if (!fldName) { fldName='pl'; }
 
-	var f=document.adminForm;
-	var c=f.togglePlaygrounds.checked;
+	const f = document.forms.namedItem('adminForm');
+	if (!f) { return; }
+	const toggle = jsmImportField('togglePlaygrounds', f);
+	if (!toggle) { return; }
+	const c = toggle.checked;
 	var n5=0;
 
-	for (i=0; i < n; i++)
+	for (let i = 0; i < n; i++)
 	{
-		pl=eval('f.' + fldName + '' + i);
+		const pl = jsmImportField(fldName + i, f);
 		if (pl)
 		{
 			pl.checked=c;
@@ -68,30 +96,31 @@ function checkAllPlaygrounds(n,fldName)
 
 function testPlaygroundData(box,id)
 {
+	if (!box) { return; }
 	if (box.checked)
 	{
-		eval("document.adminForm.choosePlayground_"+id+".disabled=true");
-		eval("document.adminForm.choosePlayground_"+id+".checked=false");
-		eval("document.adminForm.selectPlayground_"+id+".disabled=true");
-		eval("document.adminForm.selectPlayground_"+id+".checked=false");
-		eval("document.adminForm.createPlayground_"+id+".disabled=false");
-		eval("document.adminForm.createPlayground_"+id+".checked=true");
-		eval("document.adminForm.playgroundName_"+id+".disabled=false");
-		eval("document.adminForm.playgroundShortname_"+id+".disabled=false");
-		eval("document.adminForm.playgroundID_"+id+".disabled=false");
+		jsmImportSet('choosePlayground_' + id, 'disabled', true);
+		jsmImportSet('choosePlayground_' + id, 'checked', false);
+		jsmImportSet('selectPlayground_' + id, 'disabled', true);
+		jsmImportSet('selectPlayground_' + id, 'checked', false);
+		jsmImportSet('createPlayground_' + id, 'disabled', false);
+		jsmImportSet('createPlayground_' + id, 'checked', true);
+		jsmImportSet('playgroundName_' + id, 'disabled', false);
+		jsmImportSet('playgroundShortname_' + id, 'disabled', false);
+		jsmImportSet('playgroundID_' + id, 'disabled', false);
 	}
 	else
 	{
-		if (eval("document.adminForm.selectPlayground_"+id+".value!=''"))
+		if (jsmImportHasValue('selectPlayground_' + id))
 		{
-			eval("document.adminForm.choosePlayground_"+id+".disabled=false");
+			jsmImportSet('choosePlayground_' + id, 'disabled', false);
 		}
-		eval("document.adminForm.selectPlayground_"+id+".disabled=false");
-		eval("document.adminForm.selectPlayground_"+id+".checked=false");
-		eval("document.adminForm.createPlayground_"+id+".checked=false");
-		eval("document.adminForm.playgroundName_"+id+".disabled=true");
-		eval("document.adminForm.playgroundShortname_"+id+".disabled=true");
-		eval("document.adminForm.playgroundID_"+id+".disabled=true");
+		jsmImportSet('selectPlayground_' + id, 'disabled', false);
+		jsmImportSet('selectPlayground_' + id, 'checked', false);
+		jsmImportSet('createPlayground_' + id, 'checked', false);
+		jsmImportSet('playgroundName_' + id, 'disabled', true);
+		jsmImportSet('playgroundShortname_' + id, 'disabled', true);
+		jsmImportSet('playgroundID_' + id, 'disabled', true);
 	}
 }
 
@@ -99,13 +128,16 @@ function checkAllEvents(n,fldName)
 {
 	if (!fldName) { fldName='ev'; }
 
-	var f=document.adminForm;
-	var c=f.toggleEvents.checked;
+	const f = document.forms.namedItem('adminForm');
+	if (!f) { return; }
+	const toggle = jsmImportField('toggleEvents', f);
+	if (!toggle) { return; }
+	const c = toggle.checked;
 	var n5=0;
 
-	for (i=0; i < n; i++)
+	for (let i = 0; i < n; i++)
 	{
-		ev=eval('f.' + fldName + '' + i);
+		const ev = jsmImportField(fldName + i, f);
 		if (ev)
 		{
 			ev.checked=c;
@@ -117,28 +149,29 @@ function checkAllEvents(n,fldName)
 
 function testEventsData(box,id)
 {
+	if (!box) { return; }
 	if (box.checked)
 	{
-		eval("document.adminForm.chooseEvent_"+id+".disabled=true");
-		eval("document.adminForm.chooseEvent_"+id+".checked=false");
-		eval("document.adminForm.selectEvent_"+id+".disabled=true");
-		eval("document.adminForm.selectEvent_"+id+".checked=false");
-		eval("document.adminForm.createEvent_"+id+".disabled=false");
-		eval("document.adminForm.createEvent_"+id+".checked=true");
-		eval("document.adminForm.eventName_"+id+".disabled=false");
-		eval("document.adminForm.eventID_"+id+".disabled=false");
+		jsmImportSet('chooseEvent_' + id, 'disabled', true);
+		jsmImportSet('chooseEvent_' + id, 'checked', false);
+		jsmImportSet('selectEvent_' + id, 'disabled', true);
+		jsmImportSet('selectEvent_' + id, 'checked', false);
+		jsmImportSet('createEvent_' + id, 'disabled', false);
+		jsmImportSet('createEvent_' + id, 'checked', true);
+		jsmImportSet('eventName_' + id, 'disabled', false);
+		jsmImportSet('eventID_' + id, 'disabled', false);
 	}
 	else
 	{
-		if (eval("document.adminForm.selectEvent_"+id+".value!=''"))
+		if (jsmImportHasValue('selectEvent_' + id))
 		{
-			eval("document.adminForm.chooseEvent_"+id+".disabled=false");
+			jsmImportSet('chooseEvent_' + id, 'disabled', false);
 		}
-		eval("document.adminForm.selectEvent_"+id+".disabled=false");
-		eval("document.adminForm.selectEvent_"+id+".checked=false");
-		eval("document.adminForm.createEvent_"+id+".checked=false");
-		eval("document.adminForm.eventName_"+id+".disabled=true");
-		eval("document.adminForm.eventID_"+id+".disabled=true");
+		jsmImportSet('selectEvent_' + id, 'disabled', false);
+		jsmImportSet('selectEvent_' + id, 'checked', false);
+		jsmImportSet('createEvent_' + id, 'checked', false);
+		jsmImportSet('eventName_' + id, 'disabled', true);
+		jsmImportSet('eventID_' + id, 'disabled', true);
 	}
 }
 
@@ -146,13 +179,16 @@ function checkAllParentPositions(n,fldName)
 {
 	if (!fldName) { fldName='pp'; }
 
-	var f=document.adminForm;
-	var c=f.toggleParentPositions.checked;
+	const f = document.forms.namedItem('adminForm');
+	if (!f) { return; }
+	const toggle = jsmImportField('toggleParentPositions', f);
+	if (!toggle) { return; }
+	const c = toggle.checked;
 	var n5=0;
 
-	for (i=0; i < n; i++)
+	for (let i = 0; i < n; i++)
 	{
-		pp=eval('f.' + fldName + '' + i);
+		const pp = jsmImportField(fldName + i, f);
 		if (pp) {
 			pp.checked=c;
 			testParentPositionsData(pp,pp.value);
@@ -163,28 +199,29 @@ function checkAllParentPositions(n,fldName)
 
 function testParentPositionsData(box,id)
 {
+	if (!box) { return; }
 	if (box.checked)
 	{
-		eval("document.adminForm.chooseParentPosition_"+id+".disabled=true");
-		eval("document.adminForm.chooseParentPosition_"+id+".checked=false");
-		eval("document.adminForm.selectParentPosition_"+id+".disabled=true");
-		eval("document.adminForm.selectParentPosition_"+id+".checked=false");
-		eval("document.adminForm.createParentPosition_"+id+".disabled=false");
-		eval("document.adminForm.createParentPosition_"+id+".checked=true");
-		eval("document.adminForm.parentPositionName_"+id+".disabled=false");
-		eval("document.adminForm.parentPositionID_"+id+".disabled=false");
+		jsmImportSet('chooseParentPosition_' + id, 'disabled', true);
+		jsmImportSet('chooseParentPosition_' + id, 'checked', false);
+		jsmImportSet('selectParentPosition_' + id, 'disabled', true);
+		jsmImportSet('selectParentPosition_' + id, 'checked', false);
+		jsmImportSet('createParentPosition_' + id, 'disabled', false);
+		jsmImportSet('createParentPosition_' + id, 'checked', true);
+		jsmImportSet('parentPositionName_' + id, 'disabled', false);
+		jsmImportSet('parentPositionID_' + id, 'disabled', false);
 	}
 	else
 	{
-		if (eval("document.adminForm.selectParentPosition_"+id+".value!=''"))
+		if (jsmImportHasValue('selectParentPosition_' + id))
 		{
-			eval("document.adminForm.chooseParentPosition_"+id+".disabled=false");
+			jsmImportSet('chooseParentPosition_' + id, 'disabled', false);
 		}
-		eval("document.adminForm.selectParentPosition_"+id+".disabled=false");
-		eval("document.adminForm.selectParentPosition_"+id+".checked=false");
-		eval("document.adminForm.createParentPosition_"+id+".checked=false");
-		eval("document.adminForm.parentPositionName_"+id+".disabled=true");
-		eval("document.adminForm.parentPositionID_"+id+".disabled=true");
+		jsmImportSet('selectParentPosition_' + id, 'disabled', false);
+		jsmImportSet('selectParentPosition_' + id, 'checked', false);
+		jsmImportSet('createParentPosition_' + id, 'checked', false);
+		jsmImportSet('parentPositionName_' + id, 'disabled', true);
+		jsmImportSet('parentPositionID_' + id, 'disabled', true);
 	}
 }
 
@@ -192,13 +229,16 @@ function checkAllPositions(n,fldName)
 {
 	if (!fldName) { fldName='po'; }
 
-	var f=document.adminForm;
-	var c=f.togglePositions.checked;
+	const f = document.forms.namedItem('adminForm');
+	if (!f) { return; }
+	const toggle = jsmImportField('togglePositions', f);
+	if (!toggle) { return; }
+	const c = toggle.checked;
 	var n5=0;
 
-	for (i=0; i < n; i++)
+	for (let i = 0; i < n; i++)
 	{
-		po=eval('f.' + fldName + '' + i);
+		const po = jsmImportField(fldName + i, f);
 		if (po)
 		{
 			po.checked=c;
@@ -210,28 +250,29 @@ function checkAllPositions(n,fldName)
 
 function testPositionsData(box,id)
 {
+	if (!box) { return; }
 	if (box.checked)
 	{
-		eval("document.adminForm.choosePosition_"+id+".disabled=true");
-		eval("document.adminForm.choosePosition_"+id+".checked=false");
-		eval("document.adminForm.selectPosition_"+id+".disabled=true");
-		eval("document.adminForm.selectPosition_"+id+".checked=false");
-		eval("document.adminForm.createPosition_"+id+".disabled=false");
-		eval("document.adminForm.createPosition_"+id+".checked=true");
-		eval("document.adminForm.positionName_"+id+".disabled=false");
-		eval("document.adminForm.positionID_"+id+".disabled=false");
+		jsmImportSet('choosePosition_' + id, 'disabled', true);
+		jsmImportSet('choosePosition_' + id, 'checked', false);
+		jsmImportSet('selectPosition_' + id, 'disabled', true);
+		jsmImportSet('selectPosition_' + id, 'checked', false);
+		jsmImportSet('createPosition_' + id, 'disabled', false);
+		jsmImportSet('createPosition_' + id, 'checked', true);
+		jsmImportSet('positionName_' + id, 'disabled', false);
+		jsmImportSet('positionID_' + id, 'disabled', false);
 	}
 	else
 	{
-		if (eval("document.adminForm.selectPosition_"+id+".value!=''"))
+		if (jsmImportHasValue('selectPosition_' + id))
 		{
-			eval("document.adminForm.choosePosition_"+id+".disabled=false");
+			jsmImportSet('choosePosition_' + id, 'disabled', false);
 		}
-		eval("document.adminForm.selectPosition_"+id+".disabled=false");
-		eval("document.adminForm.selectPosition_"+id+".checked=false");
-		eval("document.adminForm.createPosition_"+id+".checked=false");
-		eval("document.adminForm.positionName_"+id+".disabled=true");
-		eval("document.adminForm.positionID_"+id+".disabled=true");
+		jsmImportSet('selectPosition_' + id, 'disabled', false);
+		jsmImportSet('selectPosition_' + id, 'checked', false);
+		jsmImportSet('createPosition_' + id, 'checked', false);
+		jsmImportSet('positionName_' + id, 'disabled', true);
+		jsmImportSet('positionID_' + id, 'disabled', true);
 	}
 }
 
@@ -239,13 +280,16 @@ function checkAllStatistics(n,fldName)
 {
 	if (!fldName) { fldName='st'; }
 
-	var f=document.adminForm;
-	var c=f.toggleStatistics.checked;
+	const f = document.forms.namedItem('adminForm');
+	if (!f) { return; }
+	const toggle = jsmImportField('toggleStatistics', f);
+	if (!toggle) { return; }
+	const c = toggle.checked;
 	var n5=0;
 
-	for (i=0; i < n; i++)
+	for (let i = 0; i < n; i++)
 	{
-		st=eval('f.' + fldName + '' + i);
+		const st = jsmImportField(fldName + i, f);
 		if (st)
 		{
 			st.checked=c;
@@ -257,28 +301,29 @@ function checkAllStatistics(n,fldName)
 
 function testStatisticsData(box,id)
 {
+	if (!box) { return; }
 	if (box.checked)
 	{
-		eval("document.adminForm.chooseStatistic_"+id+".disabled=true");
-		eval("document.adminForm.chooseStatistic_"+id+".checked=false");
-		eval("document.adminForm.selectStatistic_"+id+".disabled=true");
-		eval("document.adminForm.selectStatistic_"+id+".checked=false");
-		eval("document.adminForm.createStatistic_"+id+".disabled=false");
-		eval("document.adminForm.createStatistic_"+id+".checked=true");
-		eval("document.adminForm.statisticName_"+id+".disabled=false");
-		eval("document.adminForm.statisticID_"+id+".disabled=false");
+		jsmImportSet('chooseStatistic_' + id, 'disabled', true);
+		jsmImportSet('chooseStatistic_' + id, 'checked', false);
+		jsmImportSet('selectStatistic_' + id, 'disabled', true);
+		jsmImportSet('selectStatistic_' + id, 'checked', false);
+		jsmImportSet('createStatistic_' + id, 'disabled', false);
+		jsmImportSet('createStatistic_' + id, 'checked', true);
+		jsmImportSet('statisticName_' + id, 'disabled', false);
+		jsmImportSet('statisticID_' + id, 'disabled', false);
 	}
 	else
 	{
-		if (eval("document.adminForm.selectStatistic_"+id+".value!=''"))
+		if (jsmImportHasValue('selectStatistic_' + id))
 		{
-			eval("document.adminForm.chooseStatistic_"+id+".disabled=false");
+			jsmImportSet('chooseStatistic_' + id, 'disabled', false);
 		}
-		eval("document.adminForm.selectStatistic_"+id+".disabled=false");
-		eval("document.adminForm.selectStatistic_"+id+".checked=false");
-		eval("document.adminForm.createStatistic_"+id+".checked=false");
-		eval("document.adminForm.statisticName_"+id+".disabled=true");
-		eval("document.adminForm.statisticID_"+id+".disabled=true");
+		jsmImportSet('selectStatistic_' + id, 'disabled', false);
+		jsmImportSet('selectStatistic_' + id, 'checked', false);
+		jsmImportSet('createStatistic_' + id, 'checked', false);
+		jsmImportSet('statisticName_' + id, 'disabled', true);
+		jsmImportSet('statisticID_' + id, 'disabled', true);
 	}
 }
 
@@ -286,13 +331,16 @@ function checkAllPersons(n,fldName)
 {
 	if (!fldName) { fldName='pe'; }
 
-	var f=document.adminForm;
-	var c=f.togglePersons.checked;
+	const f = document.forms.namedItem('adminForm');
+	if (!f) { return; }
+	const toggle = jsmImportField('togglePersons', f);
+	if (!toggle) { return; }
+	const c = toggle.checked;
 	var n5=0;
 
-	for (i=0; i < n; i++)
+	for (let i = 0; i < n; i++)
 	{
-		pe=eval('f.' + fldName + '' + i);
+		const pe = jsmImportField(fldName + i, f);
 		if (pe)
 		{
 			pe.checked=c;
@@ -304,35 +352,36 @@ function checkAllPersons(n,fldName)
 
 function testPersonsData(box,id)
 {
+	if (!box) { return; }
 	if (box.checked)
 	{
-		eval("document.adminForm.choosePerson_"+id+".disabled=true");
-		eval("document.adminForm.choosePerson_"+id+".checked=false");
-		eval("document.adminForm.selectPerson_"+id+".disabled=true");
-		eval("document.adminForm.selectPerson_"+id+".checked=false");
-		eval("document.adminForm.createPerson_"+id+".disabled=false");
-		eval("document.adminForm.createPerson_"+id+".checked=true");
+		jsmImportSet('choosePerson_' + id, 'disabled', true);
+		jsmImportSet('choosePerson_' + id, 'checked', false);
+		jsmImportSet('selectPerson_' + id, 'disabled', true);
+		jsmImportSet('selectPerson_' + id, 'checked', false);
+		jsmImportSet('createPerson_' + id, 'disabled', false);
+		jsmImportSet('createPerson_' + id, 'checked', true);
 
-		eval("document.adminForm.personLastname_"+id+".disabled=false");
-		eval("document.adminForm.personFirstname_"+id+".disabled=false");
-		eval("document.adminForm.personNickname_"+id+".disabled=false");
-		eval("document.adminForm.personBirthday_"+id+".disabled=false");
-		eval("document.adminForm.personID_"+id+".disabled=false");
+		jsmImportSet('personLastname_' + id, 'disabled', false);
+		jsmImportSet('personFirstname_' + id, 'disabled', false);
+		jsmImportSet('personNickname_' + id, 'disabled', false);
+		jsmImportSet('personBirthday_' + id, 'disabled', false);
+		jsmImportSet('personID_' + id, 'disabled', false);
 	}
 	else
 	{
-		if (eval("document.adminForm.selectPerson_"+id+".value!=''"))
+		if (jsmImportHasValue('selectPerson_' + id))
 		{
-			eval("document.adminForm.choosePerson_"+id+".disabled=false");
+			jsmImportSet('choosePerson_' + id, 'disabled', false);
 		}
-		eval("document.adminForm.selectPerson_"+id+".disabled=false");
-		eval("document.adminForm.selectPerson_"+id+".checked=false");
-		eval("document.adminForm.createPerson_"+id+".checked=false");
-		eval("document.adminForm.personLastname_"+id+".disabled=true");
-		eval("document.adminForm.personFirstname_"+id+".disabled=true");
-		eval("document.adminForm.personNickname_"+id+".disabled=true");
-		eval("document.adminForm.personBirthday_"+id+".disabled=true");
-		eval("document.adminForm.personID_"+id+".disabled=true");
+		jsmImportSet('selectPerson_' + id, 'disabled', false);
+		jsmImportSet('selectPerson_' + id, 'checked', false);
+		jsmImportSet('createPerson_' + id, 'checked', false);
+		jsmImportSet('personLastname_' + id, 'disabled', true);
+		jsmImportSet('personFirstname_' + id, 'disabled', true);
+		jsmImportSet('personNickname_' + id, 'disabled', true);
+		jsmImportSet('personBirthday_' + id, 'disabled', true);
+		jsmImportSet('personID_' + id, 'disabled', true);
 	}
 }
 
@@ -343,44 +392,44 @@ function openSelectWindow(recordid,key,selector,box,datatype)
 	else if (datatype==2){ // Club-Selector
 	}
 	else if (datatype==3){ // Person-Selector
-		eval("document.adminForm.choosePerson_"+key+".checked=false");
-		eval("document.adminForm.selectPerson_"+key+".checked=false");
-		eval("document.adminForm.createPerson_"+key+".checked=false");
-		eval("document.adminForm.personLastname_"+key+".disabled=true");
-		eval("document.adminForm.personFirstname_"+key+".disabled=true");
-		eval("document.adminForm.personNickname_"+key+".disabled=true");
-		eval("document.adminForm.personBirthday_"+key+".disabled=true");
+		jsmImportSet('choosePerson_' + key, 'checked', false);
+		jsmImportSet('selectPerson_' + key, 'checked', false);
+		jsmImportSet('createPerson_' + key, 'checked', false);
+		jsmImportSet('personLastname_' + key, 'disabled', true);
+		jsmImportSet('personFirstname_' + key, 'disabled', true);
+		jsmImportSet('personNickname_' + key, 'disabled', true);
+		jsmImportSet('personBirthday_' + key, 'disabled', true);
 	}
 	else if (datatype==4){ // Playground-Selector
-		eval("document.adminForm.choosePlayground_"+key+".checked=false");
-		eval("document.adminForm.selectPlayground_"+key+".checked=false");
-		eval("document.adminForm.createPlayground_"+key+".checked=false");
-		eval("document.adminForm.playgroundName_"+key+".disabled=true");
-		eval("document.adminForm.playgroundShortname_"+key+".disabled=true");
+		jsmImportSet('choosePlayground_' + key, 'checked', false);
+		jsmImportSet('selectPlayground_' + key, 'checked', false);
+		jsmImportSet('createPlayground_' + key, 'checked', false);
+		jsmImportSet('playgroundName_' + key, 'disabled', true);
+		jsmImportSet('playgroundShortname_' + key, 'disabled', true);
 	}
 	else if (datatype==5){ // Event-Selector
-		eval("document.adminForm.chooseEvent_"+key+".checked=false");
-		eval("document.adminForm.selectEvent_"+key+".checked=false");
-		eval("document.adminForm.createEvent_"+key+".checked=false");
-		eval("document.adminForm.eventName_"+key+".disabled=true");
+		jsmImportSet('chooseEvent_' + key, 'checked', false);
+		jsmImportSet('selectEvent_' + key, 'checked', false);
+		jsmImportSet('createEvent_' + key, 'checked', false);
+		jsmImportSet('eventName_' + key, 'disabled', true);
 	}
 	else if (datatype==6){ // Position-Selector
-		eval("document.adminForm.choosePosition_"+key+".checked=false");
-		eval("document.adminForm.selectPosition_"+key+".checked=false");
-		eval("document.adminForm.createPosition_"+key+".checked=false");
-		eval("document.adminForm.positionName_"+key+".disabled=true");
+		jsmImportSet('choosePosition_' + key, 'checked', false);
+		jsmImportSet('selectPosition_' + key, 'checked', false);
+		jsmImportSet('createPosition_' + key, 'checked', false);
+		jsmImportSet('positionName_' + key, 'disabled', true);
 	}
 	else if (datatype==7){ // ParentPosition-Selector
-		eval("document.adminForm.chooseParentPosition_"+key+".checked=false");
-		eval("document.adminForm.selectParentPosition_"+key+".checked=false");
-		eval("document.adminForm.createParentPosition_"+key+".checked=false");
-		eval("document.adminForm.parentPositionName_"+key+".disabled=true");
+		jsmImportSet('chooseParentPosition_' + key, 'checked', false);
+		jsmImportSet('selectParentPosition_' + key, 'checked', false);
+		jsmImportSet('createParentPosition_' + key, 'checked', false);
+		jsmImportSet('parentPositionName_' + key, 'disabled', true);
 	}
 	else if (datatype==8){ // Statistic-Selector
-		eval("document.adminForm.chooseStatistic_"+key+".checked=false");
-		eval("document.adminForm.selectStatistic_"+key+".checked=false");
-		eval("document.adminForm.createStatistic_"+key+".checked=false");
-		eval("document.adminForm.statisticName_"+key+".disabled=true");
+		jsmImportSet('chooseStatistic_' + key, 'checked', false);
+		jsmImportSet('selectStatistic_' + key, 'checked', false);
+		jsmImportSet('createStatistic_' + key, 'checked', false);
+		jsmImportSet('statisticName_' + key, 'disabled', true);
 	}
 	else if (datatype==9){ // Club&Team-Selector
 		// For now do nothing
@@ -389,19 +438,20 @@ function openSelectWindow(recordid,key,selector,box,datatype)
 		// For now do nothing
 	}
 	//alert(datatype + "-" + recordid + "-" + key + "-" + selector + "-" + box);
-	query='index.php?option=com_sportsmanagement'
+	const query='index.php?option=com_sportsmanagement'
 		+ '&tmpl=component'
 		+ '&view=jlxmlimports'
 		+ '&task=jlxmlimport.select'
-		+ '&type=' + datatype
-		+ '&id=' + key;
+		+ '&type=' + encodeURIComponent(datatype)
+		+ '&id=' + encodeURIComponent(key);
 
 	// Center the popup on the screen
-	popupWidth = 400;
-	popupHeight = 400;
-	screenWidth = screen.availWidth;
-	screenHeight = screen.availHeight;
-	selectWindow=window.open(query,'teamSelectWindow','width='+popupWidth+',height='+popupHeight+',scrollbars=yes,resizable=yes');
+	const popupWidth = 400;
+	const popupHeight = 400;
+	const screenWidth = screen.availWidth;
+	const screenHeight = screen.availHeight;
+	const selectWindow=window.open(query,'teamSelectWindow','width='+popupWidth+',height='+popupHeight+',scrollbars=yes,resizable=yes');
+	if (!selectWindow) { return false; }
 	selectWindow.moveTo((screenWidth-popupWidth)/2, (screenHeight-popupHeight)/2);
 	selectWindow.focus();
 
