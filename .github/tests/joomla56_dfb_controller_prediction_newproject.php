@@ -106,11 +106,48 @@ namespace {
     require_once $root . '/site/src/Model/PredictiontipModel.php';
     require_once $root . '/modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php';
 
-    class DfbDatabase {
+    class DfbDatabase implements \Joomla\Database\DatabaseInterface {
         public array $writes = [];
         public bool $fail = false;
+        public ?int $failAfter = null;
+        public bool $failCommit = false;
+        public int $commits = 0;
+        public int $rollbacks = 0;
+        private ?array $snapshot = null;
+
+        /** Capture the pre-import state to simulate a transactional database. */
+        public function transactionStart(): void {
+            if ($this->snapshot !== null) {
+                throw new \RuntimeException('Unexpected nested transaction.');
+            }
+            $this->snapshot = $this->writes;
+        }
+
+        /** Commit successful records or simulate a failed commit. */
+        public function transactionCommit(): void {
+            if ($this->failCommit) {
+                throw new \RuntimeException('Simulated commit failure.');
+            }
+            $this->snapshot = null;
+            ++$this->commits;
+        }
+
+        /** Restore the pre-import state after a failed batch. */
+        public function transactionRollback(): void {
+            if ($this->snapshot === null) {
+                throw new \RuntimeException('No active transaction.');
+            }
+            $this->writes = $this->snapshot;
+            $this->snapshot = null;
+            ++$this->rollbacks;
+        }
+
+        /** Insert a fixture record, optionally failing partway through a batch. */
         public function insertObject(string $table, object $record, string $pk): bool {
-            if ($this->fail) { return false; }
+            if ($this->fail || ($this->failAfter !== null
+                && count($this->writes) >= $this->failAfter)) {
+                return false;
+            }
             $this->writes[] = [$table, clone $record];
             return true;
         }
@@ -283,6 +320,38 @@ namespace {
     if ($controller->insert() !== false || ($controller->redirect['type'] ?? '') !== 'error') {
         throw new \RuntimeException('Failed DFB insertion was reported successful.');
     }
+
+    // A failed second insertion must roll back only the current batch.
+    $db->fail = false;
+    $before = $db->writes;
+    $db->failAfter = count($before) + 1;
+    $post->values = [
+        'projectid' => '7', 'divisionid' => '0',
+        'roundcode' => ['3', '4'], 'name' => ['Round 3', 'Round 4'],
+        'round_date_first' => ['2026-10-22', '2026-10-23'],
+        'round_date_last' => ['2026-10-22', '2026-10-23'],
+    ];
+    $rollbacks = $db->rollbacks;
+    if ($controller->save() !== false || $db->writes !== $before
+        || $db->rollbacks !== $rollbacks + 1) {
+        throw new RuntimeException('Failed second round insertion retained partial records.');
+    }
+    $post->values = [
+        'round_id' => ['8', '9'], 'match_number' => ['2', '3'],
+        'projectteam1_id' => ['11', '12'], 'projectteam2_id' => ['12', '11'],
+        'match_date' => ['2026-10-22', '2026-10-23'],
+    ];
+    if ($controller->insert() !== false || $db->writes !== $before
+        || $db->rollbacks !== $rollbacks + 2) {
+        throw new RuntimeException('Failed second match insertion retained partial records.');
+    }
+    $db->failAfter = null;
+    $db->failCommit = true;
+    if ($controller->insert() !== false || $db->writes !== $before
+        || $db->rollbacks !== $rollbacks + 3 || $db->commits !== 2) {
+        throw new RuntimeException('Failed commit did not restore existing records.');
+    }
+    $db->failCommit = false;
 
     $GLOBALS['tipTestApp'] = new class {
         public function getIdentity(): object { return (object) ['id' => 3]; }
