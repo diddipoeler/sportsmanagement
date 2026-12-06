@@ -11,11 +11,22 @@ Auch im Extension zu finden: https://extensions.joomla.org/extension/sports-mana
 
 ## Installation unter Joomla 5 und 6 (Entwicklungsbranch)
 
-Das direkt installierbare Entwicklungs-ZIP und die SHA-256-Prüfsumme stehen unter [GitHub Releases](https://github.com/diddipoeler/sportsmanagement/releases) bereit. Dort eine Joomla-5/6-Entwicklungsversion auswählen und die Datei `com_sportsmanagement-joomla5-6.zip` herunterladen (nicht das automatisch erzeugte Source-code-Archiv). Diese Datei ohne weiteres Entpacken über Joomla installieren.
+Fertige Installationspakete werden unter **[GitHub Releases – SportsManagement](https://github.com/diddipoeler/sportsmanagement/releases)** angeboten. Eine veröffentlichte Joomla-5/6-Entwicklungsversion auswählen und unter **Assets** die benötigten ZIP-Dateien herunterladen.
 
-Alternativ: Das geprüfte Komponentenpaket wird unter [GitHub Actions – Joomla 5/6 installation package](https://github.com/diddipoeler/sportsmanagement/actions/workflows/joomla56-installation-package.yml) bereitgestellt. Einen erfolgreichen Lauf auswählen, das Artefakt herunterladen und **das äußere Artefakt-ZIP entpacken**. Nur die enthaltene Datei `com_sportsmanagement-joomla5-6.zip` über Joomla installieren. Die Datei `sportsmanagement.xml` liegt direkt in deren Stammverzeichnis.
+| Installationspaket | Inhalt |
+| --- | --- |
+| `com_sportsmanagement-component-only-joomla5-6.zip` | Hauptkomponente mit SQL, Backend, Frontend, Medien und Plugins |
+| `pkg_sportsmanagement_modules-joomla5-6.zip` | Optionales Joomla-Paket mit 29 Website-Modulen und einem Administrator-Modul |
+| `split-packages.sha256` | SHA-256-Prüfsummen für beide Pakete |
+| `com_sportsmanagement-joomla5-6.zip` | Bisheriges Komplettpaket als Übergangsvariante |
 
-Das Paket ist derzeit rund 47 MiB groß. Für den Paketdatei-Upload müssen PHPs `upload_max_filesize` und `post_max_size` sowie das HTTP-Request-Limit des Webservers ausreichend groß sein. Beispielwerte: `upload_max_filesize=128M`, `post_max_size=160M`, `memory_limit=512M`. Maßgeblich sind die tatsächlich für Joomla wirksamen Serverwerte; auch freier Speicherplatz und Schreibrechte des konfigurierten temporären Verzeichnisses sind erforderlich.
+Zuerst die Komponente installieren, anschließend bei Bedarf das Modulpaket. Beide Pakete sollten aus derselben Veröffentlichung stammen. Die getrennten Pakete werden zunächst als Entwicklungsversionen getestet; eine Freigabe erfolgt nach Prüfung der Installation und Aktualisierung. GitHubs automatisch erzeugte Source-code-Archive sind keine empfohlenen Installationspakete.
+
+Alternativ können angemeldete GitHub-Benutzer die ZIPs aus einem erfolgreichen Lauf unter [GitHub Actions – Joomla 5/6 installation package](https://github.com/diddipoeler/sportsmanagement/actions/workflows/joomla56-installation-package.yml) herunterladen. **Das äußere Artefakt-ZIP entpacken**, dann nur die enthaltene Joomla-ZIP installieren.
+
+Weitere Hinweise: [Getrennte Installationspakete und Aktualisierungen](docs/joomla56-split-installation.md).
+
+Das getrennte Komponentenpaket ist derzeit rund 44 MiB groß, das Modulpaket rund 3 MiB. Für den Paketdatei-Upload müssen PHPs `upload_max_filesize` und `post_max_size` sowie das HTTP-Request-Limit des Webservers ausreichend groß sein. Beispielwerte: `upload_max_filesize=128M`, `post_max_size=160M`, `memory_limit=512M`. Maßgeblich sind die tatsächlich für Joomla wirksamen Serverwerte; auch freier Speicherplatz und Schreibrechte des konfigurierten temporären Verzeichnisses sind erforderlich.
 
 Alternativ das innere Komponenten-ZIP serverseitig entpacken und über **Aus Verzeichnis installieren** das Verzeichnis mit der Hauptmanifestdatei auswählen. Vor Aktualisierungen Dateien und SQL-Datenbank sichern; die bestehende Komponente nicht deinstallieren.
 
