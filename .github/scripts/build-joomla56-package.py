@@ -94,7 +94,14 @@ def build(root, output, declared_only=False):
                 for file in files:
                     require(not file.is_symlink(), f"Unexpected symlink: {file}")
                     if file.is_file():
-                        archive.write(file, file.relative_to(root).as_posix())
+                        # Normalise ZIP metadata so checkout times and local
+                        # umask do not change the checksum of unchanged files.
+                        info = zipfile.ZipInfo(file.relative_to(root).as_posix(), (1980, 1, 1, 0, 0, 0))
+                        info.create_system = 3
+                        mode = 0o100755 if file.stat().st_mode & 0o111 else 0o100644
+                        info.external_attr = mode << 16
+                        archive.writestr(info, file.read_bytes(),
+                                         compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
         with zipfile.ZipFile(temporary) as archive:
             names = archive.namelist()
             require(len(names) == len(set(names)), "Duplicate ZIP entries")
