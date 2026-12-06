@@ -392,7 +392,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
 
     /**
      * Install bundled Joomla site and administrator modules.
-     * Iterates the component manifest's module entries, installs extracted module packages and applies necessary administrator module assignments.
+     * Iterates the component manifest's module entries and installs or upgrades extracted module packages. Applies default positions, publishing and administrator menu assignments only on first installation.
      * @param InstallerAdapter $adapter Component manifest and extracted source location.
      * @return void
      */
@@ -419,6 +419,9 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
             }
 
             try {
+                // Apply initial defaults only when neither a registration nor an
+                // existing configured instance is present before installation.
+                $isNewModule = !$this->hasInstalledModule($name, $clientId);
                 $installer = $this->getInstaller();
 
                 if (!$installer->install($path)) {
@@ -432,7 +435,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
                 continue;
             }
 
-            if ($position !== '') {
+            if ($isNewModule && $position !== '') {
                 $query = $db->createQuery()
                     ->update($db->quoteName('#__modules'))
                     ->set($db->quoteName('position') . ' = ' . $db->quote($position))
@@ -443,10 +446,44 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
                 $db->setQuery($query)->execute();
             }
 
-            if ($clientId === 1) {
+            if ($isNewModule && $clientId === 1) {
                 $this->ensureAdministratorModuleAssignment($name);
             }
         }
+    }
+
+    /**
+     * Determine whether a module already has a registration or configured instance.
+     * Preserve administrator-defined settings on updates, including disabled modules
+     * and modules whose extension registry needs to be restored.
+     *
+     * @param string $name Module element from the component manifest.
+     * @param int $clientId Joomla client identifier (site or administrator).
+     * @return bool Whether an existing registration or instance was found.
+     */
+    private function hasInstalledModule(string $name, int $clientId): bool
+    {
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName('extension_id'))
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('module'))
+            ->where($db->quoteName('element') . ' = ' . $db->quote($name))
+            ->where($db->quoteName('client_id') . ' = ' . $clientId);
+        $db->setQuery($query, 0, 1);
+
+        if ((int) $db->loadResult() > 0) {
+            return true;
+        }
+
+        $query = $db->createQuery()
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__modules'))
+            ->where($db->quoteName('module') . ' = ' . $db->quote($name))
+            ->where($db->quoteName('client_id') . ' = ' . $clientId);
+        $db->setQuery($query, 0, 1);
+
+        return (int) $db->loadResult() > 0;
     }
 
     /**
