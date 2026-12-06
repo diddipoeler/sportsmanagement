@@ -29,6 +29,14 @@ def verify_zip(path):
         require(archive.testzip() is None, f"Corrupt archive: {path}")
 
 
+def write_entry(archive, name, data, executable=False):
+    """Write deterministic ZIP metadata and preserve only executable permissions."""
+    info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+    info.create_system = 3
+    info.external_attr = (0o100755 if executable else 0o100644) << 16
+    archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+
+
 def module_zip(full, element, client):
     """Build a flat native module ZIP from its complete existing source tree."""
     require(re.fullmatch(r"mod_sportsmanagement_[a-z0-9_]+", element),
@@ -65,7 +73,8 @@ def module_zip(full, element, client):
     data = BytesIO()
     with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for info in entries:
-            archive.writestr(info.filename[len(prefix):], full.read(info))
+            write_entry(archive, info.filename[len(prefix):], full.read(info),
+                        bool((info.external_attr >> 16) & 0o111))
     data.seek(0)
     with zipfile.ZipFile(data) as archive:
         require(manifest_name in archive.namelist() and archive.testzip() is None,
@@ -108,7 +117,8 @@ def build(full_path, output_dir):
                     name = info.filename
                     if info.is_dir() or name.startswith(("modules/", "admin/modules/", "plugins_cb/")):
                         continue
-                    out.writestr(name, xml_bytes(manifest) if name == "sportsmanagement.xml" else full.read(info))
+                    write_entry(out, name, xml_bytes(manifest) if name == "sportsmanagement.xml" else full.read(info),
+                                bool((info.external_attr >> 16) & 0o111))
 
             package = ET.Element("extension", {"type": "package", "method": "upgrade"})
             for tag, value in (
@@ -127,9 +137,9 @@ def build(full_path, output_dir):
                 for element, client in entries:
                     filename = element + ".zip"
                     ET.SubElement(files, "file", {"type": "module", "id": element, "client": client}).text = filename
-                    out.writestr("packages/" + filename, module_zip(full, element, client))
-                out.write(dependency_script, "script.php")
-                out.writestr("pkg_sportsmanagement_modules.xml", xml_bytes(package))
+                    write_entry(out, "packages/" + filename, module_zip(full, element, client))
+                write_entry(out, "script.php", dependency_script.read_bytes())
+                write_entry(out, "pkg_sportsmanagement_modules.xml", xml_bytes(package))
 
         verify_zip(component_tmp)
         verify_zip(modules_tmp)
