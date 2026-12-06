@@ -210,7 +210,8 @@ abstract class SportsManagementAdminModel extends AdminModel
      * Requires an authenticated administrator identity, supports copying
      * an existing record only after its source ID and row are verified, and
      * invokes preparation and post-save hooks. Failed source lookups never
-     * fall through to an update of the original record.
+     * fall through to an update of the original record. Preparation failures
+     * abort before Joomla's primary record persistence.
      * @param array $data Submitted form model values.
      * @return bool Whether the record was saved.
      */
@@ -303,7 +304,25 @@ abstract class SportsManagementAdminModel extends AdminModel
             }
         }
 
-        $data = $this->prepareSportsManagementData($data);
+        try {
+            $data = $this->prepareSportsManagementData($data);
+        } catch (\Throwable $exception) {
+            // Preparation has failed before Joomla's primary record save.
+            // Do not expose paths, credentials or other raw exception details.
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+
+            try {
+                \Joomla\CMS\Log\Log::add(
+                    static::class . ' save preparation failed (' . get_class($exception) . ').',
+                    \Joomla\CMS\Log\Log::ERROR,
+                    'com_sportsmanagement'
+                );
+            } catch (\Throwable) {
+                // A failed logger must not prevent the model reporting failure.
+            }
+
+            return false;
+        }
 
         if (!parent::save($data)) {
             return false;
@@ -367,6 +386,42 @@ abstract class SportsManagementAdminModel extends AdminModel
         $id = filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
         return $id === false ? null : $id;
+    }
+
+    /**
+     * Normalise an optional Joomla media field without coercing invalid input.
+     *
+     * A textual copy selection overrides the submitted image, as in the
+     * historical editor. Absent and null values preserve the existing form
+     * contract, and an empty string allows a deliberate removal. Reject
+     * structured or non-text values instead of persisting an array label.
+     *
+     * @param array $data Submitted record fields.
+     * @param array $post Raw administrator POST values.
+     * @return array Record fields with a cleaned optional picture.
+     * @throws \InvalidArgumentException If a submitted picture is not text.
+     */
+    protected function prepareOptionalPicture(array $data, array $post): array
+    {
+        $copy = $post['copy_jform'] ?? null;
+
+        if (is_array($copy) && isset($copy['picture'])) {
+            $data['picture'] = $copy['picture'];
+        }
+
+        if (!isset($data['picture'])) {
+            return $data;
+        }
+
+        if (!is_string($data['picture'])) {
+            throw new \InvalidArgumentException('Invalid SportsManagement picture field.');
+        }
+
+        if ($data['picture'] !== '') {
+            $data['picture'] = \Joomla\CMS\Helper\MediaHelper::getCleanMediaFieldValue($data['picture']);
+        }
+
+        return $data;
     }
 
     /**

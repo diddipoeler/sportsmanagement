@@ -18,7 +18,6 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormFactoryInterface;
-use Joomla\CMS\Helper\MediaHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -416,6 +415,7 @@ final class PlaygroundModel extends SportsManagementAdminModel
 
     /**
      * Normalise submitted playground media and other save fields.
+     * Validate the optional picture as text and retain deliberate empty selections.
      *
      * @param array $data data value.
      * @return array
@@ -424,13 +424,7 @@ final class PlaygroundModel extends SportsManagementAdminModel
     {
         $post = $this->administratorApplication()->getInput()->post->getArray();
 
-        if (isset($post['copy_jform']['picture'])) {
-            $data['picture'] = $post['copy_jform']['picture'];
-        }
-
-        if (!empty($data['picture'])) {
-            $data['picture'] = MediaHelper::getCleanMediaFieldValue((string) $data['picture']);
-        }
+        $data = $this->prepareOptionalPicture($data, $post);
 
         $data['max_visitors'] = max(0, (int) ($data['max_visitors'] ?? 0));
         $data['max_visitors_int'] = max(0, (int) ($data['max_visitors_int'] ?? 0));

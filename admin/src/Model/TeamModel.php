@@ -16,7 +16,6 @@ use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagemen
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Helper\MediaHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -449,6 +448,7 @@ final class TeamModel extends SportsManagementAdminModel
 
     /**
      * Normalise submitted team fields before saving.
+     * Validate the optional picture as text and retain deliberate empty selections.
      *
      * @param array $data data value.
      * @return array
@@ -464,13 +464,7 @@ final class TeamModel extends SportsManagementAdminModel
             $data['extended'] = (string) $registry;
         }
 
-        if (isset($post['copy_jform']['picture'])) {
-            $data['picture'] = (string) $post['copy_jform']['picture'];
-        }
-
-        if (!empty($data['picture'])) {
-            $data['picture'] = MediaHelper::getCleanMediaFieldValue((string) $data['picture']);
-        }
+        $data = $this->prepareOptionalPicture($data, $post);
 
         return parent::prepareSportsManagementData($data);
     }
