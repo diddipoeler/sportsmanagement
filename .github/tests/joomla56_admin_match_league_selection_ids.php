@@ -31,6 +31,30 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
         {
             return new class {
                 /**
+                 * Provide an authenticated editor for the existing ACL guard.
+                 *
+                 * @return object Test identity with component edit permission.
+                 */
+                public function getIdentity(): object
+                {
+                    return new class {
+                        public int $id = 7;
+
+                        /**
+                         * Permit only the expected component edit permission.
+                         *
+                         * @param string $action Requested Joomla permission.
+                         * @param string $asset Component asset.
+                         * @return bool Whether the fixture grants the permission.
+                         */
+                        public function authorise(string $action, string $asset): bool
+                        {
+                            return $action === 'core.edit' && $asset === 'com_sportsmanagement';
+                        }
+                    };
+                }
+
+                /**
                  * Provide test input and posted league selectors.
                  *
                  * @return object Simulated Joomla input.
