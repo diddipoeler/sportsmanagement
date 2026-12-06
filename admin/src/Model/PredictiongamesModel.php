@@ -69,7 +69,7 @@ final class PredictiongamesModel extends SportsManagementListModel
             return false;
         }
 
-        $db = self::getSportsManagementDatabase();
+        $db = self::resolveStaticPredictionDatabase();
         $query = $db->createQuery()
             ->select($list ? $db->quoteName('user_id', 'value') : $db->quoteName('user_id'))
             ->from($db->quoteName('#__sportsmanagement_prediction_admin'))
@@ -552,10 +552,12 @@ final class PredictiongamesModel extends SportsManagementListModel
     }
 
     /**
-     * Resolve the database connection used for prediction games.
+     * Resolve the database for the static legacy getAdmins() entry point.
+     * Keeps the inherited instance database accessor intact and preserves
+     * the existing database selection for callers without a model instance.
      * @return DatabaseInterface
      */
-    private static function getSportsManagementDatabase(): DatabaseInterface
+    private static function resolveStaticPredictionDatabase(): DatabaseInterface
     {
         return (new SportsManagementDatabaseResolver())->resolve(
             0,
