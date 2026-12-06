@@ -110,12 +110,18 @@ namespace {
     class DfbLookupQuery {
         public string $table = '';
         public array $bindings = [];
+        public array $ids = [];
         /** Accept the selected identifier column. */
         public function select(string $column): self { return $this; }
         /** Capture the destination table. */
         public function from(string $table): self { $this->table = $table; return $this; }
         /** Accept a bound lookup condition. */
         public function where(string $condition): self { return $this; }
+        /** Capture a bounded group of requested identifiers. */
+        public function whereIn(string $column, array $ids, string $type): self {
+            $this->ids = $ids;
+            return $this;
+        }
         /** Capture the lookup value without SQL interpolation. */
         public function bind(string $key, mixed $value, string $type): self {
             $this->bindings[$key] = $value;
@@ -143,8 +149,18 @@ namespace {
             $this->query = $query;
         }
         /** Find an existing round or exact ordered pairing in the stored fixture rows. */
-        public function loadResult(): ?int {
+        public function loadResult(): mixed {
             $b = $this->query->bindings;
+            if ($this->query->table === '#__sportsmanagement_project') {
+                return match ($b[':projectId'] ?? null) {
+                    7 => 'LEAGUE',
+                    17 => 'DIVISIONS_LEAGUE',
+                    default => null,
+                };
+            }
+            if ($this->query->table === '#__sportsmanagement_division') {
+                return ($b[':projectId'] ?? null) === 17 && ($b[':divisionId'] ?? null) === 3 ? 3 : null;
+            }
             foreach ($this->writes as [$table, $record]) {
                 if ($table !== $this->query->table) { continue; }
                 if ($table === '#__sportsmanagement_round'
@@ -162,6 +178,20 @@ namespace {
             return null;
         }
 
+
+        /** Return only IDs belonging to the selected fixture project and division. */
+        public function loadColumn(): array {
+            $b = $this->query->bindings;
+            $project = $b[':projectId'] ?? null;
+            $allowed = match ($this->query->table) {
+                '#__sportsmanagement_round' => $project === 7 ? [8, 9] : ($project === 17 ? [18] : []),
+                '#__sportsmanagement_project_team' => $project === 7 ? [11, 12, 13, 14]
+                    : ($project === 17 && ($b[':divisionId'] ?? null) === 3 ? [21, 22] : []),
+                default => [],
+            };
+
+            return array_values(array_intersect($this->query->ids, $allowed));
+        }
 
         /** Capture the pre-import state to simulate a transactional database. */
         public function transactionStart(): void {
@@ -331,6 +361,7 @@ namespace {
         }
     }
     $post->values = [
+        'projectid' => '7', 'divisionid' => '0',
         'round_id' => ['8'], 'match_number' => ['1'],
         'projectteam1_id' => ['11'], 'projectteam2_id' => ['12'],
         'match_date' => ['2026-10-16'],
@@ -359,6 +390,7 @@ namespace {
         ],
     ] as $change) {
         $post->values = array_replace([
+            'projectid' => '7', 'divisionid' => '0',
             'round_id' => ['8'], 'match_number' => ['1'],
             'projectteam1_id' => ['11'], 'projectteam2_id' => ['12'],
             'match_date' => ['2026-10-16'],
@@ -376,12 +408,37 @@ namespace {
     }
     $db->fail = true;
     $post->values = [
+        'projectid' => '7', 'divisionid' => '0',
         'round_id' => ['8'], 'match_number' => ['1'],
         'projectteam1_id' => ['11'], 'projectteam2_id' => ['12'],
         'match_date' => ['2026-10-16'],
     ];
     if ($controller->insert() !== false || ($controller->redirect['type'] ?? '') !== 'error') {
         throw new \RuntimeException('Failed DFB insertion was reported successful.');
+    }
+
+    // Reject foreign or missing records before the first insert attempt.
+    $db->fail = false;
+    $before = $db->writes;
+    $attempts = $db->insertAttempts;
+    $validMatch = [
+        'projectid' => '7', 'divisionid' => '0',
+        'round_id' => ['9'], 'match_number' => ['2'],
+        'projectteam1_id' => ['13'], 'projectteam2_id' => ['14'],
+        'match_date' => ['2026-10-22'],
+    ];
+    foreach ([
+        ['projectid' => '999'],
+        ['divisionid' => '3'],
+        ['round_id' => ['18']],
+        ['projectteam2_id' => ['21']],
+        ['projectid' => '17', 'divisionid' => '0'],
+        ['projectid' => '17', 'divisionid' => '3', 'round_id' => ['18'], 'projectteam1_id' => ['21'], 'projectteam2_id' => ['14']],
+    ] as $invalid) {
+        $post->values = array_replace($validMatch, $invalid);
+        if ($controller->insert() !== false || $db->writes !== $before || $db->insertAttempts !== $attempts) {
+            throw new RuntimeException('Foreign DFB import context reached the write phase.');
+        }
     }
 
     // A repeated import must leave the entire existing schedule untouched.
@@ -397,6 +454,7 @@ namespace {
         throw new RuntimeException('An existing round did not prevent the entire repeated batch.');
     }
     $post->values = [
+        'projectid' => '7', 'divisionid' => '0',
         'round_id' => ['9', '8'], 'match_number' => ['2', '99'],
         'projectteam1_id' => ['13', '11'], 'projectteam2_id' => ['14', '12'],
         'match_date' => ['22-10-2026', '23-10-2026'],
@@ -422,6 +480,7 @@ namespace {
         throw new RuntimeException('Failed second round insertion retained partial records.');
     }
     $post->values = [
+        'projectid' => '7', 'divisionid' => '0',
         'round_id' => ['8', '9'], 'match_number' => ['2', '3'],
         'projectteam1_id' => ['13', '14'], 'projectteam2_id' => ['14', '13'],
         'match_date' => ['2026-10-22', '2026-10-23'],
@@ -438,12 +497,23 @@ namespace {
     }
     $db->failCommit = false;
     $post->values = [
+        'projectid' => '7', 'divisionid' => '0',
         'round_id' => ['9'], 'match_number' => ['3'],
         'projectteam1_id' => ['14'], 'projectteam2_id' => ['13'],
         'match_date' => ['23-10-2026'],
     ];
     if ($controller->insert() !== true || end($db->writes)[1]->match_date !== '2026-10-23') {
         throw new RuntimeException('Legacy calendar date was not normalised to ISO format.');
+    }
+
+    $post->values = [
+        'projectid' => '17', 'divisionid' => '3',
+        'round_id' => ['18'], 'match_number' => ['1'],
+        'projectteam1_id' => ['21'], 'projectteam2_id' => ['22'],
+        'match_date' => ['2026-10-24'],
+    ];
+    if ($controller->insert() !== true || end($db->writes)[1]->round_id !== 18) {
+        throw new RuntimeException('Valid division-scoped import was rejected.');
     }
 
     $GLOBALS['tipTestApp'] = new class {
