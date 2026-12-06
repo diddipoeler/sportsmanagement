@@ -138,14 +138,15 @@ final class LeaguesModel extends SportsManagementListModel
                 . ' ON ' . $db->quoteName('fed.id') . ' = ' . $db->quoteName('obj.associations')
             );
 
-        $search = trim((string) $this->getState('filter.search'));
+        $rawSearch = $this->getState('filter.search', '');
+        $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
 
         if ($search !== '') {
-            $searchName = '%' . $db->escape($search, true) . '%';
+            $searchName = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
             $searchShortName = $searchName;
             $query->where(
-                '(' . $db->quoteName('obj.name') . ' LIKE :leagueSearchName'
-                . ' OR ' . $db->quoteName('obj.short_name') . ' LIKE :leagueSearchShortName)'
+                '(' . $db->quoteName('obj.name') . " LIKE :leagueSearchName ESCAPE '!'"
+                . ' OR ' . $db->quoteName('obj.short_name') . " LIKE :leagueSearchShortName ESCAPE '!')"
             )
                 ->bind(':leagueSearchName', $searchName, ParameterType::STRING)
                 ->bind(':leagueSearchShortName', $searchShortName, ParameterType::STRING);
