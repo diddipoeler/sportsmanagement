@@ -155,6 +155,7 @@ final class ProjectsModel extends SportsManagementListModel
         $savedFilters = $app->getUserState($this->context . '.filter', []);
         $savedFilters = is_array($savedFilters) ? $savedFilters : [];
         $changed = false;
+        $explicitSearch = array_key_exists('search', $submitted) || $input->exists('filter_search');
         foreach ($filters as $state => [$request, $type]) {
             if (array_key_exists($state, $submitted)) {
                 $raw = $submitted[$state];
@@ -169,11 +170,16 @@ final class ProjectsModel extends SportsManagementListModel
                 : (is_string($raw) || is_int($raw) ? trim((string) $raw) : '');
             $this->setState('filter.' . $state, $value);
             $savedFilters[$state] = $value;
-            $app->setUserState($this->context . '.filter.' . $state, $value);
             $changed = true;
         }
         if ($changed) {
             $app->setUserState($this->context . '.filter', $savedFilters);
+        }
+
+        if ($explicitSearch) {
+            // A submitted search starts on the first page, even after legacy pagination.
+            $this->setState('list.start', 0);
+            $app->setUserState($this->context . '.limitstart', 0);
         }
 
         // populateState() is still running here. Read the registry directly so
@@ -310,6 +316,7 @@ final class ProjectsModel extends SportsManagementListModel
 
         $userFieldId = (int) $this->getState('filter.userfields', 0);
         if ($userFieldId > 0) {
+            $userFieldTemplate = 'project';
             $query
                 ->select([
                     $db->quoteName('ev.fieldvalue', 'user_fieldvalue'),
@@ -328,7 +335,7 @@ final class ProjectsModel extends SportsManagementListModel
                 ->where($db->quoteName('ef.id') . ' = :userFieldId')
                 ->where($db->quoteName('ef.template_backend') . ' = :userFieldTemplate')
                 ->bind(':userFieldId', $userFieldId, ParameterType::INTEGER)
-                ->bind(':userFieldTemplate', 'project', ParameterType::STRING);
+                ->bind(':userFieldTemplate', $userFieldTemplate, ParameterType::STRING);
         }
 
         $rawSearch = $this->getState('filter.search', '');
@@ -342,6 +349,8 @@ final class ProjectsModel extends SportsManagementListModel
                 ->bind(':projectSearch', $token, ParameterType::STRING);
         }
 
+        // Joomla query parameters are bound by reference. Keep one stable value per placeholder.
+        $filterValues = [];
         foreach ([
             'search_league' => ['p.league_id', ':filterLeagueId'],
             'sports_type' => ['p.sports_type_id', ':filterSportsTypeId'],
@@ -350,10 +359,10 @@ final class ProjectsModel extends SportsManagementListModel
             'search_association' => ['l.associations', ':filterAssociationId'],
             'search_associations_leagues' => ['l.associations', ':filterAssociationLeagueId'],
         ] as $state => [$column, $placeholder]) {
-            $value = (int) $this->getState('filter.' . $state, 0);
-            if ($value > 0) {
+            $filterValues[$placeholder] = (int) $this->getState('filter.' . $state, 0);
+            if ($filterValues[$placeholder] > 0) {
                 $query->where($db->quoteName($column) . ' = ' . $placeholder)
-                    ->bind($placeholder, $value, ParameterType::INTEGER);
+                    ->bind($placeholder, $filterValues[$placeholder], ParameterType::INTEGER);
             }
         }
 
