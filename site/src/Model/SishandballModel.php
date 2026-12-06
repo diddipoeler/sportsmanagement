@@ -27,6 +27,17 @@ use Throwable;
 final class SishandballModel extends BaseDatabaseModel
 {
     private const CACHE_TTL = 1800;
+    private const MAX_XML_BYTES = 8388608;
+    private ?int $cacheTimestamp = null;
+
+    /**
+     * Return the timestamp of the last successfully loaded cache document.
+     * @return int|null Cache modification time, or null when no document was loaded.
+     */
+    public function getCacheTimestamp(): ?int
+    {
+        return $this->cacheTimestamp;
+    }
 
     /**
      * Resolve the Joomla site application used for SIS integration feedback.
@@ -55,7 +66,10 @@ final class SishandballModel extends BaseDatabaseModel
     public function getLink($clubNumber, $clubPassword, $leagueNumber, $sisType, $xmlBaseUrl): string
     {
         $baseUrl = rtrim((string) $xmlBaseUrl, '/');
-        if ($baseUrl === '') {
+        $parts = parse_url($baseUrl);
+        if (!is_array($parts) || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            || empty($parts['host']) || isset($parts['user'], $parts['pass'])
+            || isset($parts['user']) || isset($parts['query']) || isset($parts['fragment'])) {
             return '';
         }
 
@@ -151,8 +165,13 @@ final class SishandballModel extends BaseDatabaseModel
      */
     private function loadXml(string $url, string $fileName)
     {
-        $cacheDirectory = JPATH_SITE . '/components/com_sportsmanagement/data';
-        $cacheFile = $cacheDirectory . '/' . $fileName;
+        $this->cacheTimestamp = null;
+        if ($url === '') {
+            return false;
+        }
+        $cacheDirectory = JPATH_CACHE . '/com_sportsmanagement_sis';
+        // Scope caches to the exact endpoint, credentials and export type.
+        $cacheFile = $cacheDirectory . '/' . hash('sha256', $url) . '-' . $fileName;
 
         if (!is_dir($cacheDirectory) && !Folder::create($cacheDirectory)) {
             $this->reportError(Text::_('COM_SPORTSMANAGEMENT_ADMIN_GLOBAL_ERROR_FOLDER_NOT_FOUND'));
@@ -171,25 +190,31 @@ final class SishandballModel extends BaseDatabaseModel
                     try {
                         File::write($cacheFile, $normalisedXml);
                     } catch (Throwable $e) {
-                        $this->reportError($e->getMessage());
+                        $this->reportError('SIS cache could not be written.');
                     }
                 }
             }
         }
 
-        if (!is_file($cacheFile)) {
+        if (!is_file($cacheFile) || filesize($cacheFile) > self::MAX_XML_BYTES) {
             return false;
         }
 
         $previous = libxml_use_internal_errors(true);
         try {
-            $xml = simplexml_load_file($cacheFile, \SimpleXMLElement::class, LIBXML_NONET);
+            $content = file_get_contents($cacheFile, false, null, 0, self::MAX_XML_BYTES + 1);
+            $safeXml = is_string($content) ? $this->validateXml($content) : null;
+            $xml = $safeXml === null ? false : simplexml_load_string($safeXml, \SimpleXMLElement::class, LIBXML_NONET);
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
         }
 
-        return $xml ?: false;
+        if ($xml !== false) {
+            $modified = filemtime($cacheFile);
+            $this->cacheTimestamp = $modified === false ? null : $modified;
+        }
+        return $xml;
     }
 
     /**
@@ -215,8 +240,8 @@ final class SishandballModel extends BaseDatabaseModel
             }
 
             $body = (string) $response->getBody();
-            if ($body === '') {
-                $this->reportError('SIS returned an empty response.');
+            if ($body === '' || strlen($body) > self::MAX_XML_BYTES) {
+                $this->reportError('SIS returned an empty or oversized response.');
                 return null;
             }
 
@@ -240,11 +265,14 @@ final class SishandballModel extends BaseDatabaseModel
      */
     private function validateXml(string $content): ?string
     {
+        if ($content === '' || strlen($content) > self::MAX_XML_BYTES) {
+            return null;
+        }
         $previous = libxml_use_internal_errors(true);
         $document = new DOMDocument();
 
         try {
-            if (!$document->loadXML($content, LIBXML_NONET)) {
+            if (!$document->loadXML($content, LIBXML_NONET) || $document->doctype !== null) {
                 $this->reportError('SIS returned invalid XML.');
                 return null;
             }
@@ -268,7 +296,7 @@ final class SishandballModel extends BaseDatabaseModel
     private function safeToken($value): string
     {
         $token = preg_replace('/[^A-Za-z0-9_.-]/', '_', (string) $value);
-        return $token !== null && $token !== '' ? $token : '0';
+        return $token !== null && $token !== '' ? substr($token, 0, 64) : '0';
     }
 
     /**
