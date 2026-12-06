@@ -391,7 +391,7 @@ final class HtmlView extends BaseHtmlView
                     $this->clubs,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_CLUB',
                     'clubID',
-                    'class="form-select select-club" onchange="javascript:insertNewClub(\'' . $this->recordID . '\')"'
+                    'class="form-select select-club"'
                 );
                 break;
             case '9':
@@ -400,7 +400,7 @@ final class HtmlView extends BaseHtmlView
                     $this->clubsteams,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_CLUB_AND_TEAM',
                     'teamID',
-                    'class="form-select select-team" onchange="javascript:insertClubAndTeam(\'' . $this->recordID . '\')"'
+                    'class="form-select select-team"'
                 );
                 break;
             case '8':
@@ -409,7 +409,7 @@ final class HtmlView extends BaseHtmlView
                     $this->statistics,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_STATISTIC',
                     'statisticID',
-                    'class="form-select select-statistic" onchange="javascript:insertStatistic(\'' . $this->recordID . '\')"'
+                    'class="form-select select-statistic"'
                 );
                 break;
             case '7':
@@ -418,7 +418,7 @@ final class HtmlView extends BaseHtmlView
                     $this->parentpositions,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_PARENT_POSITION',
                     'parentPositionID',
-                    'class="form-select select-parentposition" onchange="javascript:insertParentPosition(\'' . $this->recordID . '\')"'
+                    'class="form-select select-parentposition"'
                 );
                 break;
             case '6':
@@ -427,7 +427,7 @@ final class HtmlView extends BaseHtmlView
                     $this->positions,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_POSITION',
                     'positionID',
-                    'class="form-select select-position" onchange="javascript:insertPosition(\'' . $this->recordID . '\')"'
+                    'class="form-select select-position"'
                 );
                 break;
             case '5':
@@ -436,7 +436,7 @@ final class HtmlView extends BaseHtmlView
                     $this->events,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_EVENT',
                     'eventID',
-                    'class="form-select select-event" onchange="javascript:insertEvent(\'' . $this->recordID . '\')"'
+                    'class="form-select select-event"'
                 );
                 break;
             case '4':
@@ -445,7 +445,7 @@ final class HtmlView extends BaseHtmlView
                     $this->playgrounds,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_PLAYGROUND',
                     'playgroundID',
-                    'class="form-select select-playground" onchange="javascript:insertPlayground(\'' . $this->recordID . '\')"'
+                    'class="form-select select-playground"'
                 );
                 break;
             case '3':
@@ -454,7 +454,7 @@ final class HtmlView extends BaseHtmlView
                     $this->persons,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_PERSON',
                     'personID',
-                    'class="form-select select-person" onchange="javascript:insertPerson(\'' . $this->recordID . '\')"'
+                    'class="form-select select-person"'
                 );
                 break;
             case '2':
@@ -463,7 +463,7 @@ final class HtmlView extends BaseHtmlView
                     $this->clubs,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_CLUB',
                     'clubID',
-                    'class="form-select select-club" onchange="javascript:insertClub(\'' . $this->recordID . '\')"'
+                    'class="form-select select-club"'
                 );
                 break;
             case '1':
@@ -474,13 +474,23 @@ final class HtmlView extends BaseHtmlView
                     $this->teams,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_TEAM',
                     'teamID',
-                    'class="form-select select-team" onchange="javascript:insertTeam(\'' . $this->recordID . '\')"'
+                    'class="form-select select-team"'
                 );
                 break;
         }
 
         $this->lists = $lists;
         $this->getDocument()->setTitle(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_ASSIGN_TITLE'));
+        $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->registerAndUseScript(
+                'com_sportsmanagement.admin.xmlimport.selector',
+                Uri::root(true) . '/administrator/components/com_sportsmanagement/assets/js/jlxmlimport-selector.js',
+                ['version' => 'auto'],
+                ['defer' => true],
+                ['core']
+            );
+        }
     }
 
     /**
