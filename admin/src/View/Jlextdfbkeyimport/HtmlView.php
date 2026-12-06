@@ -50,7 +50,7 @@ final class HtmlView extends BaseHtmlView
     }
 
     /**
-     * Resolve the selected project and division from the request and stored context, normalise the legacy layout suffix and dispatch to the corresponding import preparation method. Render the parent layout only when preparation permits it.
+     * Resolve the selected project and division from the request and stored context, default omitted division IDs to zero, normalise the legacy layout suffix and dispatch to the corresponding import preparation method. Render the parent layout only when preparation permits it.
      * @param string|null $tpl Optional template name.
      * @return mixed False when rendering is suppressed, otherwise the method completes without an explicit return value.
      * @throws \RuntimeException If the assigned model is not the DFB-key import model.
@@ -64,8 +64,8 @@ final class HtmlView extends BaseHtmlView
             (int) $app->getUserState('com_sportsmanagement.project_id', 0)
         );
 
-        $this->project_id = $input->getInt('pid', $input->getInt('projectid', $storedProjectId));
-        $this->division_id = $input->getInt('divisionid');
+        $this->project_id = (int) ($input->getInt('pid', $input->getInt('projectid', $storedProjectId) ?? $storedProjectId) ?? $storedProjectId);
+        $this->division_id = $input->getInt('divisionid', 0) ?? 0;
         $this->request_url = Uri::getInstance()->toString();
 
         $layout = preg_replace('/_(?:3|4|5)$/', '', (string) $this->getLayout()) ?: 'default';
@@ -224,7 +224,7 @@ final class HtmlView extends BaseHtmlView
         $this->division_id = $app->getInput()->getInt(
             'divisionid',
             (int) ($post['divisionid'] ?? 0)
-        );
+        ) ?? 0;
         $this->project_id = $this->project_id ?: (int) ($post['projectid'] ?? 0);
         $this->import = (array) ($model->getSchedule($post, $this->project_id, $this->division_id) ?: []);
 
