@@ -60,22 +60,26 @@ class AgegroupsModel extends SportsManagementListModel
 
         $app = $this->administratorApplication();
 
-        $this->setState(
-            'filter.search',
-            $app->getUserStateFromRequest($this->context . '.filter.search', 'filter_search', '', 'string')
-        );
-        $this->setState(
-            'filter.state',
-            $app->getUserStateFromRequest($this->context . '.filter.state', 'filter_state', '', 'string')
-        );
-        $this->setState(
-            'filter.sports_type',
-            $app->getUserStateFromRequest($this->context . '.filter.sports_type', 'filter_sports_type', '', 'int')
-        );
-        $this->setState(
-            'filter.search_nation',
-            $app->getUserStateFromRequest($this->context . '.filter.search_nation', 'filter_search_nation', '', 'cmd')
-        );
+        // Native search tools take precedence over explicitly submitted legacy filters.
+        $input = $app->getInput();
+        $native = $input->get('filter', [], 'array');
+        $native = is_array($native) ? $native : [];
+        $saved = $app->getUserState($this->context . '.filter', []);
+        $saved = is_array($saved) ? $saved : [];
+        foreach (['search', 'state', 'sports_type', 'search_nation'] as $filter) {
+            $legacy = 'filter_' . $filter;
+            if (array_key_exists($filter, $native)) {
+                $raw = $native[$filter];
+            } elseif ($input->exists($legacy)) {
+                $raw = $input->get($legacy, '', 'raw');
+            } else {
+                continue;
+            }
+            $value = is_string($raw) || is_int($raw) ? trim((string) $raw) : '';
+            $this->setState('filter.' . $filter, $value);
+            $saved[$filter] = $value;
+        }
+        $app->setUserState($this->context . '.filter', $saved);
 
         $order = $app->getUserStateFromRequest(
             $this->context . '.filter_order',
@@ -130,11 +134,12 @@ class AgegroupsModel extends SportsManagementListModel
             ->join('LEFT', $db->quoteName('#__sportsmanagement_sports_type', 'st') . ' ON ' . $db->quoteName('st.id') . ' = ' . $db->quoteName('obj.sportstype_id'))
             ->join('LEFT', $db->quoteName('#__users', 'uc') . ' ON ' . $db->quoteName('uc.id') . ' = ' . $db->quoteName('obj.checked_out'));
 
-        $search = trim((string) $this->getState('filter.search'));
+        $rawSearch = $this->getState('filter.search', '');
+        $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
 
         if ($search !== '') {
-            $token = '%' . $db->escape($search, true) . '%';
-            $query->where('LOWER(' . $db->quoteName('obj.name') . ') LIKE LOWER(:ageGroupSearch)')
+            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $query->where('LOWER(' . $db->quoteName('obj.name') . ') LIKE LOWER(:ageGroupSearch) ESCAPE \'!\'')
                 ->bind(':ageGroupSearch', $token, ParameterType::STRING);
         }
 
