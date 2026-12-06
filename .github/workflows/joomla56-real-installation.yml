@@ -6,6 +6,7 @@ on:
       - '.github/workflows/joomla56-real-installation.yml'
       - '.github/scripts/build-joomla56-package.py'
       - '.github/scripts/build-joomla56-split-packages.py'
+      - 'package/modules/**'
       - 'sportsmanagement.xml'
       - 'script.joomla56.php'
       - 'admin/sql/**'
@@ -25,6 +26,7 @@ on:
       - 'admin/modules/**'
       - 'plugins/**'
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -263,6 +265,17 @@ jobs:
           db "SELECT extension_id FROM ${prefix}extensions WHERE type='component' AND element='com_sportsmanagement'" > component-after-migration.txt
           diff -u component-before.txt component-after-migration.txt
           echo 'Existing configured modules and project survived conversion to split packages.'
+      - name: Record checksums of the tested installer archives
+        working-directory: dist
+        run: |
+          sha256sum com_sportsmanagement-joomla5-6.zip com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > tested-packages.sha256
+      - name: Archive successful installation test checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested-packages-${{ matrix.joomla }}-${{ matrix.package_mode }}
+          path: dist/tested-packages.sha256
+          if-no-files-found: error
+          retention-days: 7
       - name: Collect Joomla logs
         if: always()
         run: |
