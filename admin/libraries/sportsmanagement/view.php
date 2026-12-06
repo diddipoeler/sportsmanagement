@@ -415,8 +415,8 @@ if (preg_match("/ordering/i", $this->sortColumn)) {
 
 		switch ($this->view)
 		{
-			case 'predictions';
-			case 'extensions';
+			case 'predictions':
+			case 'extensions':
 			break;
 			default:
 			$this->model = $this->getModel();
@@ -425,8 +425,8 @@ if (preg_match("/ordering/i", $this->sortColumn)) {
         
         switch ($this->view)
 		{
-			case 'seasons';
-            case 'leagues';
+			case 'seasons':
+            case 'leagues':
             case 'sportstypes':
             case 'jlextfederations':
             case 'jlextcountries':
@@ -508,8 +508,8 @@ $('.js-stools-btn-clear').removeClass('disabled');
 		{
 			switch ($this->view)
 			{
-				case 'match';
-				case 'predictionproject';
+				case 'match':
+				case 'predictionproject':
 
 					// Case 'jsmgcalendar':
 					break;
@@ -543,32 +543,32 @@ $('.js-stools-btn-clear').removeClass('disabled');
 /** hier wird der name für den button des bilderuploads gesetzt */			
 switch ($this->view)
 {
-case 'club';
-case 'playground';
-case 'league';
-case 'person';
-case 'position';
-case 'agegroup';
-case 'sportstype';		
-case 'eventtype';
-case 'project';		
-case 'jlextassociation';			
+case 'club':
+case 'playground':
+case 'league':
+case 'person':
+case 'position':
+case 'agegroup':
+case 'sportstype':		
+case 'eventtype':
+case 'project':		
+case 'jlextassociation':			
 $this->app->setUserState('com_sportsmanagement.itemname', Text::_($this->item->name) );
 break;
-case 'teamplayer';
-case 'projectreferee';
+case 'teamplayer':
+case 'projectreferee':
 $mdlPerson = BaseDatabaseModel::getInstance("player", "sportsmanagementModel");
 $project_person = $mdlPerson->getPerson($this->item->person_id);
 $this->app->setUserState('com_sportsmanagement.itemname', $project_person->lastname . ' - ' . $project_person->firstname);
 break;
-case 'player';
+case 'player':
 $this->app->setUserState('com_sportsmanagement.itemname', $this->item->lastname.' '.$this->item->firstname);
 break;
-case 'smquote';
+case 'smquote':
 $this->app->setUserState('com_sportsmanagement.itemname', $this->item->author);		
 break;
 
-case 'projectteam';
+case 'projectteam':
 $team_id = $this->item->team_id;
 $season_team = Table::getInstance('seasonteam', 'sportsmanagementTable');
 $season_team->load($team_id);
@@ -595,13 +595,13 @@ break;
 
 			switch ($this->view)
 			{
-				case 'predictions';
-				case 'extensions';
-				case 'jlxmlexports';
-				case 'treeto';
-				case 'jlextdfbkeyimport';
-				case 'transifex';
-                case 'imagelist';
+				case 'predictions':
+				case 'extensions':
+				case 'jlxmlexports':
+				case 'treeto':
+				case 'jlextdfbkeyimport':
+				case 'transifex':
+                case 'imagelist':
 				break;
 				default:
 				$this->items      = $this->get('Items');
@@ -629,36 +629,36 @@ break;
 		// Hier wird gesteuert, welcher menüeintrag aktiv ist.
 		switch ($this->view)
 		{
-			case 'projects';
-			case 'projectteams';
-			case 'rounds';
-			case 'teamplayers';
-			case 'templates';
-			case 'projectreferees';
-			case 'projectpositions';
-			case 'treetos';
-			case 'divisions';
-			case 'githubinstall';
+			case 'projects':
+			case 'projectteams':
+			case 'rounds':
+			case 'teamplayers':
+			case 'templates':
+			case 'projectreferees':
+			case 'projectpositions':
+			case 'treetos':
+			case 'divisions':
+			case 'githubinstall':
 				sportsmanagementHelper::addSubmenu('projects');
 				break;
-			case 'predictions';
-			case 'predictiongames';
-			case 'predictiongroups';
-			case 'predictionmembers';
-			case 'predictiontemplates';
-			case 'predictionrounds';
+			case 'predictions':
+			case 'predictiongames':
+			case 'predictiongroups':
+			case 'predictionmembers':
+			case 'predictiontemplates':
+			case 'predictionrounds':
 				sportsmanagementHelper::addSubmenu('predictions');
 				break;
-			case 'currentseasons';
+			case 'currentseasons':
 				sportsmanagementHelper::addSubmenu('currentseasons');
 				break;
-			case 'jsmgcalendars';
+			case 'jsmgcalendars':
 				sportsmanagementHelper::addSubmenu('googlecalendar');
 				break;
-			case 'extensions';
+			case 'extensions':
 				sportsmanagementHelper::addSubmenu('extensions');
 				break;
-			case 'specialextensions';
+			case 'specialextensions':
 				sportsmanagementHelper::addSubmenu('specialextensions');
 				break;
 			default:
@@ -1028,19 +1028,19 @@ break;
 				case 'predictiongroups':
 				case 'predictionrounds':
 				case 'jlextdfbkeyimport':
-				case 'transifex';
-				case 'predictions';
-				case 'specialextensions';
-				case 'jlxmlexports';
-				case 'treetonodes';
-				case 'treetos';
-				case 'treetomatchs';
-				case 'smextxmleditors';
-				case 'smextxmleditor';
-					case 'jsmopenligadb';
-                case 'smimageimports';
-					case 'smquotestxt';
-                    case 'installhelper';
+				case 'transifex':
+				case 'predictions':
+				case 'specialextensions':
+				case 'jlxmlexports':
+				case 'treetonodes':
+				case 'treetos':
+				case 'treetomatchs':
+				case 'smextxmleditors':
+				case 'smextxmleditor':
+					case 'jsmopenligadb':
+                case 'smimageimports':
+					case 'smquotestxt':
+                    case 'installhelper':
 				break;
 				default:
 					/**
@@ -1073,7 +1073,7 @@ break;
         
         switch ($this->view)
 		{
-		case 'rosterpositions';
+		case 'rosterpositions':
         $title  = Text::_('JTOOLBAR_BATCH');
 		$layout = new FileLayout('rosterpositions', JPATH_ROOT . '/components/com_sportsmanagement/layouts');
 		$html   = $layout->render();
