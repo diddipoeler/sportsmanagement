@@ -162,6 +162,22 @@ jobs:
           [[ "$package_id" =~ ^[1-9][0-9]*$ ]]
           test "$(db "SELECT COUNT(*) FROM ${prefix}extensions WHERE type='module' AND package_id=$package_id AND element LIKE 'mod_sportsmanagement_%'")" = 30
           db "SELECT id,module,client_id,title,position,published,ordering,params FROM ${prefix}modules WHERE module LIKE 'mod_sportsmanagement_%' ORDER BY id" > module-settings-before.txt
+      - name: Configure existing modules before full package update
+        if: matrix.package_mode == 'full'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          # Seed non-default module settings on the disposable full installation.
+          db "UPDATE ${prefix}modules SET title='JSM CI configured quickicon', position='ci-custom-icon', published=0, ordering=17, params=JSON_OBJECT('ci_preservation','quickicon') WHERE module='mod_sportsmanagement_quickicon' AND client_id=1"
+          test "$(db "SELECT COUNT(*) FROM ${prefix}modules WHERE module='mod_sportsmanagement_quickicon' AND title='JSM CI configured quickicon'")" -ge 1
+          db "UPDATE ${prefix}modules SET title='JSM CI configured ranking', position='ci-custom-ranking', published=1, ordering=19, params=JSON_OBJECT('limit',7,'ci_preservation','ranking') WHERE module='mod_sportsmanagement_ranking' AND client_id=0"
+          test "$(db "SELECT COUNT(*) FROM ${prefix}modules WHERE module='mod_sportsmanagement_ranking' AND title='JSM CI configured ranking'")" -ge 1
+          db "SELECT id,module,client_id,title,position,published,ordering,params FROM ${prefix}modules WHERE module LIKE 'mod_sportsmanagement_%' ORDER BY id" > full-module-settings-before.txt
+          db "SELECT mm.moduleid,mm.menuid FROM ${prefix}modules_menu AS mm INNER JOIN ${prefix}modules AS m ON m.id=mm.moduleid WHERE m.module LIKE 'mod_sportsmanagement_%' ORDER BY mm.moduleid,mm.menuid" > full-module-menu-before.txt
       - name: Reinstall JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
@@ -213,11 +229,6 @@ jobs:
           prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
           [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
           db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
-          # Seed non-default module settings on the disposable full installation.
-          db "UPDATE ${prefix}modules SET title='JSM CI configured quickicon', position='ci-custom-icon', published=0, ordering=17, params=JSON_OBJECT('ci_preservation','quickicon') WHERE module='mod_sportsmanagement_quickicon' AND client_id=1"
-          test "$(db "SELECT COUNT(*) FROM ${prefix}modules WHERE module='mod_sportsmanagement_quickicon' AND title='JSM CI configured quickicon'")" -ge 1
-          db "UPDATE ${prefix}modules SET title='JSM CI configured ranking', position='ci-custom-ranking', published=1, ordering=19, params=JSON_OBJECT('limit',7,'ci_preservation','ranking') WHERE module='mod_sportsmanagement_ranking' AND client_id=0"
-          test "$(db "SELECT COUNT(*) FROM ${prefix}modules WHERE module='mod_sportsmanagement_ranking' AND title='JSM CI configured ranking'")" -ge 1
           snapshot_modules() {
             local suffix="$1"
             db "SELECT extension_id,element,client_id FROM ${prefix}extensions WHERE type='module' AND element LIKE 'mod_sportsmanagement_%' ORDER BY extension_id" > "migration-extensions-$suffix.txt"
@@ -225,6 +236,8 @@ jobs:
             db "SELECT mm.moduleid,mm.menuid FROM ${prefix}modules_menu AS mm INNER JOIN ${prefix}modules AS m ON m.id=mm.moduleid WHERE m.module LIKE 'mod_sportsmanagement_%' ORDER BY mm.moduleid,mm.menuid" > "migration-menu-$suffix.txt"
           }
           snapshot_modules before
+          diff -u full-module-settings-before.txt migration-settings-before.txt
+          diff -u full-module-menu-before.txt migration-menu-before.txt
           test "$(wc -l < migration-extensions-before.txt)" = 30
           docker cp dist/com_sportsmanagement-component-only-joomla5-6.zip jsm-joomla:/tmp/jsm-component-only.zip
           docker cp dist/pkg_sportsmanagement_modules-joomla5-6.zip jsm-joomla:/tmp/jsm-modules.zip
