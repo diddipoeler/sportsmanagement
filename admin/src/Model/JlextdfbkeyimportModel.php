@@ -329,6 +329,8 @@ final class JlextdfbkeyimportModel extends SportsManagementListModel
 
     /**
      * Build the DFB-key schedule from selected team slots.
+     * Restrict every selected team and schedule key to the requested project,
+     * division and league country; reject duplicate or malformed assignments.
      *
      * @param array $post post value.
      * @param int $project_id project id value.
@@ -338,9 +340,20 @@ final class JlextdfbkeyimportModel extends SportsManagementListModel
     public function getSchedule($post = [], $project_id = 0, $division_id = 0): array
     {
         $post = is_array($post) ? $post : [];
-        $projectId = (int) $project_id;
-        $divisionId = (int) $division_id;
+        $this->savedfb = [];
+        $projectId = self::positiveDatabaseId($project_id);
+        $divisionId = self::positiveDatabaseId($division_id);
+        if ($projectId <= 0 || ($divisionId === 0 && !in_array($division_id, [0, '0', ''], true))) {
+            return [];
+        }
+
+        $country = $this->getCountry($projectId);
+        if (!is_string($country) || preg_match('/^[A-Z]{3}$/D', $country) !== 1) {
+            return [];
+        }
+        $country = $country === 'ENG' ? 'DEU' : $country;
         $chosenTeams = [];
+        $usedTeams = [];
         $db = $this->getDatabase();
 
         foreach ($post as $key => $element) {
@@ -350,12 +363,13 @@ final class JlextdfbkeyimportModel extends SportsManagementListModel
 
             $parts = explode('_', (string) $key, 2);
 
-            if (!isset($parts[1]) || !is_numeric($parts[1])) {
-                continue;
+            $slot = self::positiveDatabaseId($parts[1] ?? null);
+            $projectTeamId = self::positiveDatabaseId($element);
+            if ($slot <= 0 || $slot > 500 || isset($chosenTeams[$slot])
+                || ($projectTeamId === 0 && !in_array($element, [0, '0', ''], true))
+                || ($projectTeamId > 0 && isset($usedTeams[$projectTeamId]))) {
+                return [];
             }
-
-            $slot = (int) $parts[1];
-            $projectTeamId = (int) $element;
             $teamName = '';
 
             if ($projectTeamId > 0) {
@@ -373,7 +387,9 @@ final class JlextdfbkeyimportModel extends SportsManagementListModel
                         . ' ON ' . $db->quoteName('pt.team_id') . ' = ' . $db->quoteName('st.id')
                     )
                     ->where($db->quoteName('pt.id') . ' = :projectTeamId')
-                    ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER);
+                    ->where($db->quoteName('pt.project_id') . ' = :teamProjectId')
+                    ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER)
+                    ->bind(':teamProjectId', $projectId, ParameterType::INTEGER);
 
                 if ($divisionId > 0) {
                     $query
@@ -382,7 +398,11 @@ final class JlextdfbkeyimportModel extends SportsManagementListModel
                 }
 
                 $db->setQuery($query, 0, 1);
-                $teamName = (string) $db->loadResult();
+                $teamName = $db->loadResult();
+                if (!is_string($teamName) || trim($teamName) === '') {
+                    return [];
+                }
+                $usedTeams[$projectTeamId] = true;
             }
 
             $chosenTeams[$slot] = [
@@ -413,7 +433,9 @@ final class JlextdfbkeyimportModel extends SportsManagementListModel
                 . ' ON ' . $db->quoteName('dfb.spieltag') . ' = ' . $db->quoteName('jr.roundcode')
             )
             ->where($db->quoteName('dfb.schluessel') . ' = :keyNumber')
+            ->where($db->quoteName('dfb.country') . ' = :scheduleCountry')
             ->where($db->quoteName('jr.project_id') . ' = :projectId')
+            ->bind(':scheduleCountry', $country, ParameterType::STRING)
             ->bind(':keyNumber', $number, ParameterType::INTEGER)
             ->bind(':projectId', $projectId, ParameterType::INTEGER)
             ->order($db->quoteName('dfb.spielnummer') . ' ASC');
