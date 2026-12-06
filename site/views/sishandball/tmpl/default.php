@@ -14,19 +14,19 @@
 
 defined('_JEXEC') or die('Restricted access');
 
-use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Uri\Uri;
 
-HTMLHelper::_('behavior.modal');
-require_once 'components' . DIRECTORY_SEPARATOR . 'com_sportsmanagement' . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'xshv2.lib.core.php';
-$modal_popup_width  = ComponentHelper::getParams('com_sportsmanagement')->get('modal_popup_width', 0);
-$modal_popup_height = ComponentHelper::getParams('com_sportsmanagement')->get('modal_popup_height', 0);
-
-$document = Factory::getDocument();
-$cssHTML  = '<link href="components/com_sportsmanagement/assets/css/sis.css" rel="stylesheet" type="text/css" />' . "\n";
-//$app->addCustomHeadTag( $cssHTML );
-$document->addCustomTag($cssHTML);
+// Presentation assets are registered by the native view.
+$lastmodify = $this->cacheTimestamp ?? null;
+$updated = $lastmodify === null ? 'unbekannt' : date('d.m.Y H:i:s', $lastmodify);
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$sourceUrl = (string) $this->paramscomponent->get('sis_xmllink', '');
+$sourceParts = parse_url($sourceUrl);
+$sourceLabel = is_array($sourceParts) ? (string) ($sourceParts['host'] ?? '') : '';
+$sourceLink = $sourceLabel !== '' && in_array(strtolower($sourceParts['scheme'] ?? ''), ['http', 'https'], true)
+    ? '<a href="' . $escape(strtolower($sourceParts['scheme']) . '://' . $sourceLabel) . '" target="_blank" rel="noopener noreferrer">' . $escape($sourceLabel) . '</a>'
+    : 'SIS';
 
 echo HTMLHelper::image('components/com_sportsmanagement/assets/images/sislogo.png', $this->params->get('page_title'), array('title' => $this->params->get('page_title')));
 
@@ -54,7 +54,7 @@ if ($this->tabelle)
 	{
 		echo '<tr>';
 		echo '<th align="left" colspan="' . $colspan . '">';
-		echo $klasse->Name;
+		echo $escape($klasse->Name);
 		if ($this->params->get('sis_ueberschrift'))
 		{
 			echo ' ' . $this->params->get('sis_ueberschrift');
@@ -63,17 +63,6 @@ if ($this->tabelle)
 		echo '</tr>';
 	}
 
-	$lnr = (string) $klasse->Liga;
-	//echo $lnr;
-	// XML File
-	$filepath = 'components/com_sportsmanagement/data/';
-	//File laden
-
-	$datei = ($filepath . 'tab_sis_art_' . $this->params->get('sis_art') . '_ln_' . $lnr . '.xml');
-	if (file_exists($datei))
-	{
-		$lastmodify = filemtime($datei);
-	}
 
 	echo '<tr class="sisdesc">';
 	echo '<td style="text-align:left;">Platz</td>';
@@ -104,29 +93,29 @@ if ($this->tabelle)
 		}
 
 		echo '<td>';
-		echo $platz->Nr;
+		echo $escape($platz->Nr);
 		echo '</td>';
 		echo '<td>';
-		echo $platz->Name;
+		echo $escape($platz->Name);
 		echo '</td>';
 		echo '<td align="center">';
 		echo $platz->Spiele . '/' . $platz->SpieleInsgesamt;
 		echo '</td>';
 		echo '<td align="center">';
-		echo $platz->Gewonnen;
+		echo $escape($platz->Gewonnen);
 		echo '</td>';
 		echo '<td align="center">';
-		echo $platz->Unentschieden;
+		echo $escape($platz->Unentschieden);
 		echo '</td>';
 		echo '<td align="center">';
-		echo $platz->Verloren;
+		echo $escape($platz->Verloren);
 		echo '</td>';
 		echo '<td align="center">';
 		echo $platz->TorePlus . ':' . $platz->ToreMinus;
 		echo '</td>';
 
 		echo '<td align="center">';
-		echo $platz->D;
+		echo $escape($platz->D);
 		echo '</td>';
 		echo '<td align="center">';
 		echo $platz->PunktePlus . ':' . $platz->PunkteMinus;
@@ -137,7 +126,7 @@ if ($this->tabelle)
 	}
 	echo '<tr>';
 	echo '<td class="small" colspan="' . $colspan . '">';
-	echo '© <a href="' . $this->paramscomponent->get('sis_xmllink') . '" target="_blank">' . substr($this->paramscomponent->get('sis_xmllink'), 7) . '</a> - Letzte Aktualisierung: ' . date("d.m.Y H:i:s", $lastmodify);
+	echo '© ' . $sourceLink . ' - Letzte Aktualisierung: ' . $escape($updated);
 	echo "</td>";
 	echo "</tr>";
 	echo '</table>';
@@ -150,7 +139,7 @@ if ($this->spielplan)
 {
 	if ($this->params->get('sis_art') == "x")
 	{
-		date_default_timezone_set('Europe/Vienna');
+		// Keep Joomla's configured timezone unchanged.
 		//Ablauftest
 		/*$heutetest="10.10.2011";
 		$heutetest_f = explode('.', $heutetest);
@@ -187,15 +176,6 @@ if ($this->spielplan)
 		);
 
 
-		$lnr      = $this->spielplan->Spielklasse->Liga;
-		$filepath = 'components/com_sportsmanagement/data/';
-		//File laden
-		$datei = ($filepath . 'sp_sis_art_1_ln_' . $lnr . '.xml');
-		if (file_exists($datei))
-		{
-			$lastmodify = filemtime($datei);
-		}
-
 		if ($this->params->get('sis_getxmldatei'))
 		{
 
@@ -205,7 +185,7 @@ if ($this->spielplan)
 		if ($this->params->get('sis_ueberschrift'))
 		{
 			echo '<div class="ueberschrift">';
-			echo $this->params->get('sis_ueberschrift');
+			echo $escape($this->params->get('sis_ueberschrift'));
 			echo '</div>';
 		}
 
@@ -239,7 +219,7 @@ if ($this->spielplan)
 					echo ($this->params->get('sis_link1') && $this->params->get('sis_link2')) ? ' | ' : '';
 					echo ($this->params->get('sis_link2')) ? '<a href="' . $this->params->get('sis_link2') . '" target="_top">' . $this->params->get('sis_link2name') . '</a>' : '';
 					echo ($this->params->get('sis_link2') && $this->params->get('sis_linkhilfeics') || $this->params->get('sis_link1') && $this->params->get('sis_linkhilfeics')) ? ' | ' : '';
-					echo ($this->params->get('sis_ics_dir') && $this->params->get('sis_ics_vereinsnameshort') && $this->params->get('sis_ics')) ? '<a href="' . $SERVER['SERVER_NAME'] . DIRECTORY_SEPARATOR . $this->params->get('sis_ics_dir') . '/' . $this->params->get('sis_ics_vereinsnameshort') . '-spiele_' . $this->params->get('sis_ics') . '.ics" title="Bitte den Link kopieren, und in iCal oder Outlook f&uuml;r Kalender abonnieren verwenden" target="_blank">Spielplan abonnieren</a>' : '';
+					echo ($this->params->get('sis_ics_dir') && $this->params->get('sis_ics_vereinsnameshort') && $this->params->get('sis_ics')) ? '<a href="' . Uri::root() . $this->params->get('sis_ics_dir') . '/' . $this->params->get('sis_ics_vereinsnameshort') . '-spiele_' . $this->params->get('sis_ics') . '.ics" title="Bitte den Link kopieren, und in iCal oder Outlook f&uuml;r Kalender abonnieren verwenden" target="_blank">Spielplan abonnieren</a>' : '';
 					echo ($this->params->get('sis_linkhilfeics')) ? ' (<a href="' . $this->params->get('sis_linkhilfeics') . '" target="_top">Hilfe</a>)' : '';
 					echo '</span><span class="article_seperator">&nbsp;</span><br><br>';
 				}
@@ -248,7 +228,7 @@ if ($this->spielplan)
 		}
 
 		echo '<div class="small">';
-		echo '© <a href="' . $this->paramscomponent->get('sis_xmllink') . '" target="_blank">' . substr($this->paramscomponent->get('sis_xmllink'), 7) . '</a> - Letzte Aktualisierung: ' . date("d.m.Y H:i:s", $lastmodify);
+		echo '© ' . $sourceLink . ' - Letzte Aktualisierung: ' . $escape($updated);
 		echo "</div>";
 		//echo '</table>';
 		//echo xshv2Footer();
@@ -257,7 +237,7 @@ if ($this->spielplan)
 	else
 	{
 
-		date_default_timezone_set('Europe/Vienna');
+		// Keep Joomla's configured timezone unchanged.
 
 		$wtag = Array(
 			"Mon" => "Mo.",
@@ -311,7 +291,7 @@ if ($this->spielplan)
 		if ($this->params->get('sis_ueberschrift'))
 		{
 			echo '<div class="ueberschrift">';
-			echo $this->params->get('sis_ueberschrift');
+			echo $escape($this->params->get('sis_ueberschrift'));
 			echo '</div>';
 		}
 
@@ -370,7 +350,7 @@ if ($this->spielplan)
 			if ($this->params->get('sis_art') == "1a")
 			{
 				$wtagsp  = $wtag[date('D', strtotime($spielplan->Datum))];
-				$monatsp = $monat[date('M', strtotime($spielplan->Datum))];
+				// No month label is used in this table layout.
 				$sdatum  = mktime(0, 0, 0, date('m', strtotime($spielplan->Datum)), date('d', strtotime($spielplan->Datum)), date('Y', strtotime($spielplan->Datum)));
 				if ($heute <= $sdatum && $sdatum < $futuredate)
 				{
@@ -382,11 +362,11 @@ if ($this->spielplan)
 					echo substr($spielplan->vonUhrzeit, 0, -3) . ' Uhr';
 					echo '</td>';
 					echo '<td align="right">';
-					echo $spielplan->Heim;
+					echo $escape($spielplan->Heim);
 					echo '</td>';
 					echo '<td align="center"> : </td>';
 					echo '<td align="left">';
-					echo $spielplan->Gast;
+					echo $escape($spielplan->Gast);
 					echo '</td>';
 					if ($this->params->get('sis_getschiedsrichter'))
 					{
@@ -413,11 +393,11 @@ if ($this->spielplan)
 				echo substr($spielplan->vonUhrzeit, 0, -3) . ' Uhr';
 				echo '</td>';
 				echo '<td align="right">';
-				echo $spielplan->Heim;
+				echo $escape($spielplan->Heim);
 				echo '</td>';
 				echo '<td align="center"> : </td>';
 				echo '<td align="left">';
-				echo $spielplan->Gast;
+				echo $escape($spielplan->Gast);
 				echo '</td>';
 				echo '<td align="center">';
 				echo $spielplan->Tore1 . ':' . $spielplan->Tore2;
@@ -442,17 +422,10 @@ if ($this->spielplan)
 		}
 
 		//}
-		$lnr      = $this->spielplan->Spielklasse->Liga;
-		$filepath = 'components/com_sportsmanagement/data/';
-		//File laden
-		$datei = ($filepath . 'sp_sis_art_' . ($this->params->get('sis_art') == "1a" ? "1" : $this->params->get('sis_art')) . '_ln_' . $lnr . '.xml');
-		if (file_exists($datei))
-		{
-			$lastmodify = filemtime($datei);
-		}
+
 
 		echo '<tr class="small">';
-		echo '<td colspan="' . $colspan . '">© <a href="' . $this->paramscomponent->get('sis_xmllink') . '" target="_blank">' . substr($this->paramscomponent->get('sis_xmllink'), 7) . '</a> - Letzte Aktualisierung: ' . date("d.m.Y H:i:s", $lastmodify) . '</td>';
+		echo '<td colspan="' . $colspan . '">© ' . $sourceLink . ' - Letzte Aktualisierung: ' . $escape($updated) . '</td>';
 		echo "</tr>";
 		echo '</table>';
 		//echo xshv2Footer();
@@ -476,7 +449,7 @@ if ($this->statistik)
 	{
 		echo '<tr>';
 		echo '<th align="left" colspan="' . $colspan . '">';
-		echo $klasse->Name;
+		echo $escape($klasse->Name);
 		if ($this->params->get('sis_ueberschrift'))
 		{
 			echo ' ' . $this->params->get('sis_ueberschrift');
@@ -485,17 +458,6 @@ if ($this->statistik)
 		echo '</tr>';
 	}
 
-	$lnr = (string) $klasse->Liga;
-	//echo $lnr;
-	// XML File
-	$filepath = 'components/com_sportsmanagement/data/';
-	//File laden
-
-	$datei = ($filepath . 'stat_' . $lnr . '.xml');
-	if (file_exists($datei))
-	{
-		$lastmodify = filemtime($datei);
-	}
 
 	echo '<tr class="sisdesc">';
 	echo '<td>Name</td>';
@@ -519,19 +481,19 @@ if ($this->statistik)
 		if ($this->params->get('sis_art') == "12a")
 		{
 			echo '<td>';
-			echo $spl->Name;
+			echo $escape($spl->Name);
 			echo '</td>';
 			echo '<td align="center">';
-			echo $spl->AnzTore;
+			echo $escape($spl->AnzTore);
 			echo '</td>';
 			echo '<td align="center">';
 			echo $spl->SiebenMeterVersuche . '/' . $spl->SiebenMeterGetroffen;
 			echo '</td>';
 			echo '<td align="center">';
-			echo $spl->AnzahlSpiele;
+			echo $escape($spl->AnzahlSpiele);
 			echo '</td>';
 			echo '<td>';
-			echo $spl->MannschaftsName;
+			echo $escape($spl->MannschaftsName);
 			echo '</td>';
 			echo '</tr>';
 			$i++;
@@ -541,19 +503,19 @@ if ($this->statistik)
 			if ($this->params->get('sis_clubnummer') === (string) $spl->Mannschaft)
 			{
 				echo '<td>';
-				echo $spl->Name;
+				echo $escape($spl->Name);
 				echo '</td>';
 				echo '<td align="center">';
-				echo $spl->AnzTore;
+				echo $escape($spl->AnzTore);
 				echo '</td>';
 				echo '<td align="center">';
 				echo $spl->SiebenMeterVersuche . '/' . $spl->SiebenMeterGetroffen;
 				echo '</td>';
 				echo '<td align="center">';
-				echo $spl->AnzahlSpiele;
+				echo $escape($spl->AnzahlSpiele);
 				echo '</td>';
 				echo '<td>';
-				echo $spl->MannschaftsName;
+				echo $escape($spl->MannschaftsName);
 				echo '</td>';
 				echo '</tr>';
 				$i++;
@@ -562,7 +524,7 @@ if ($this->statistik)
 	}
 	echo '<tr>';
 	echo '<td class="small" colspan="' . $colspan . '">';
-	echo '© <a href="' . $this->paramscomponent->get('sis_xmllink') . '" target="_blank">' . substr($this->paramscomponent->get('sis_xmllink'), 7) . '</a> - Letzte Aktualisierung: ' . date("d.m.Y H:i:s", $lastmodify);
+	echo '© ' . $sourceLink . ' - Letzte Aktualisierung: ' . $escape($updated);
 	echo "</td>";
 	echo "</tr>";
 	echo '</table>';
