@@ -4,6 +4,9 @@ on:
     branches: [joomla5-6]
     paths:
       - '.github/workflows/joomla56-publish-installation-package.yml'
+      - '.github/workflows/joomla56-real-installation.yml'
+      - '.github/tests/joomla56_upgrade_fixture.sh'
+      - '.github/tests/joomla56_frontend_http.sh'
   workflow_dispatch:
 permissions:
   contents: read
