@@ -182,6 +182,7 @@ final class JlextdfbkeyimportController extends BaseController
         $records = [];
 
         $seenMatches = [];
+        $seenPairings = [];
         foreach ($roundIds as $index => $roundId) {
             $round = self::positiveId($roundId);
             $number = self::positiveId($matchNumbers[$index]);
@@ -190,12 +191,14 @@ final class JlextdfbkeyimportController extends BaseController
             $date = $matchDates[$index] ?? '';
 
             $matchKey = $round . ':' . $number;
-            if ($round <= 0 || $number <= 0 || isset($seenMatches[$matchKey]) || $home <= 0 || $away <= 0
+            $pairingKey = $round . ':' . $home . ':' . $away;
+            if ($round <= 0 || $number <= 0 || isset($seenMatches[$matchKey]) || isset($seenPairings[$pairingKey]) || $home <= 0 || $away <= 0
                 || $home === $away || !self::validDateInput($date)) {
                 throw new \UnexpectedValueException('Invalid DFB import match record.', 400);
             }
 
             $seenMatches[$matchKey] = true;
+            $seenPairings[$pairingKey] = true;
             $records[] = (object) [
                 'round_id' => $round,
                 'match_number' => $number,
