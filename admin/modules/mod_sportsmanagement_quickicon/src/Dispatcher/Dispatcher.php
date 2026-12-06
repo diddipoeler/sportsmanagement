@@ -45,7 +45,9 @@ final class Dispatcher extends AbstractModuleDispatcher
         $language = $app->getLanguage();
         $tag = $language->getTag();
 
-        $language->load('mod_sportsmanagement_quickicon', JPATH_ADMINISTRATOR, $tag, true);
+        // Joomla installations may keep module translations locally or globally.
+        $language->load('mod_sportsmanagement_quickicon', JPATH_ADMINISTRATOR, $tag, true)
+            || $language->load('mod_sportsmanagement_quickicon', JPATH_ADMINISTRATOR . '/modules/mod_sportsmanagement_quickicon', $tag, true);
         $language->load('com_sportsmanagement', JPATH_SITE, $tag, true);
         $language->load('com_sportsmanagement', JPATH_ADMINISTRATOR, $tag, true);
         $language->load('com_sportsmanagement_countries', JPATH_ADMINISTRATOR, $tag, true);
