@@ -1,0 +1,209 @@
+<?php
+/**
+ * Verify the native administrator base model never updates a failed copy source.
+ *
+ * @version    5.6.0
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) 2026 SportsManagement contributors
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+declare(strict_types=1);
+
+namespace Joomla\Database {
+    interface DatabaseInterface {}
+}
+
+namespace Joomla\CMS\Language {
+    final class Text {
+        /** Return the translation key so assertions remain language-independent. */
+        public static function _(string $key): string { return $key; }
+    }
+}
+
+namespace Joomla\CMS\Filter {
+    final class OutputFilter {
+        /** Produce a predictable alias for the copy name fixture. */
+        public static function stringURLSafe(string $value): string {
+            return strtolower(str_replace(' ', '-', $value));
+        }
+    }
+}
+
+namespace Joomla\CMS\Application {
+    class AdministratorApplication {
+        /** Store the simulated administrator input. */
+        public function __construct(private object $input) {}
+
+        /** Provide the request used by the base model. */
+        public function getInput(): object { return $this->input; }
+
+        /** Provide a logged-in administrator identity. */
+        public function getIdentity(): object { return (object) ['id' => 7]; }
+    }
+}
+
+namespace Joomla\CMS\MVC\Model {
+    class AdminModel {
+        public array $saved = [];
+        public array $errors = [];
+        public object $table;
+        public int $tableRequests = 0;
+
+        /** Accept optional Joomla model dependencies. */
+        public function __construct($config = [], $factory = null, $formFactory = null) {}
+
+        /** Return the fixture database with the configured null date. */
+        protected function getDatabase(): object {
+            return new class {
+                /** Return a database null date for the audit metadata. */
+                public function getNullDate(): string { return '0000-00-00 00:00:00'; }
+            };
+        }
+
+        /** Observe calls to the native parent persistence method. */
+        public function save($data) {
+            $this->saved[] = $data;
+            return true;
+        }
+
+        /** Record a model error without triggering a real Joomla application. */
+        public function setError($error): void { $this->errors[] = $error; }
+
+        /** Return the configured copy-source table. */
+        public function getTable() {
+            ++$this->tableRequests;
+            return $this->table;
+        }
+
+        /** Supply the model name used by the state lookup. */
+        public function getName(): string { return 'fixture'; }
+
+        /** Supply the ID assigned by the parent save implementation. */
+        public function getState($key = null, $default = null): mixed {
+            return $key === 'fixture.id' ? 99 : ($key === 'fixture.new' ? true : $default);
+        }
+    }
+}
+
+namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
+    final class SportsManagementAdministratorApplicationResolver {
+        public static \Joomla\CMS\Application\AdministratorApplication $app;
+
+        /** Return the administrator fixture without a global Joomla bootstrap. */
+        public static function resolve(): \Joomla\CMS\Application\AdministratorApplication {
+            return self::$app;
+        }
+    }
+}
+
+namespace {
+    use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementAdminModel;
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
+    use Joomla\CMS\Application\AdministratorApplication;
+
+    define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Model/SportsManagementAdminModel.php';
+
+    final class CopyTestModel extends SportsManagementAdminModel {
+        /** Avoid unrelated extra field processing in this isolated save test. */
+        protected function prepareSportsManagementData(array $data): array { return $data; }
+    }
+
+    final class CopyTestInput {
+        public mixed $task = 'fixture.save2copy';
+        public mixed $id = 0;
+        public array $values = [];
+
+        /** Return the requested Joomla task or its optional default. */
+        public function getCmd(string $key, mixed $default = null): mixed {
+            return $key === 'task' ? $this->task : $default;
+        }
+
+        /** Return the raw copy-source ID without coercion. */
+        public function get(string $key, mixed $default = null, string $filter = 'cmd'): mixed {
+            if ($key !== 'id' || $filter !== 'raw') {
+                throw new \RuntimeException('Unexpected copy-source input access');
+            }
+            return $this->id;
+        }
+
+        /** Record the newly saved record identifier. */
+        public function set(string $key, mixed $value): void { $this->values[$key] = $value; }
+    }
+
+    final class CopyTestTable {
+        public string $name = 'Original';
+        public array $loads = [];
+        public bool $exists = true;
+        public bool $fails = false;
+
+        /** Load the requested fixture or simulate a missing row or driver error. */
+        public function load(int $id): bool {
+            $this->loads[] = $id;
+            if ($this->fails) {
+                throw new \RuntimeException('private driver details');
+            }
+            return $this->exists;
+        }
+    }
+
+    /** Create a fresh model and input pair with no previous save attempts. */
+    function copyFixture(): array {
+        $input = new CopyTestInput();
+        SportsManagementAdministratorApplicationResolver::$app = new AdministratorApplication($input);
+        $model = new CopyTestModel();
+        $model->table = new CopyTestTable();
+        return [$model, $input];
+    }
+
+    /** Fail explicitly if a copy test expectation does not hold. */
+    function copyAssert(bool $condition, string $message): void {
+        if (!$condition) {
+            throw new \RuntimeException($message);
+        }
+    }
+
+    foreach ([true, false, -1, 1.0, [], ['5'], new \stdClass(), '', '5junk', ' 5', PHP_INT_MAX . '0'] as $bad) {
+        [$model, $input] = copyFixture();
+        copyAssert(!$model->save(['id' => $bad, 'name' => 'Original']), 'Malformed source ID accepted');
+        copyAssert($model->saved === [] && $model->tableRequests === 0, 'Invalid source reached table or persistence');
+    }
+
+    foreach ([false, true] as $driverFailure) {
+        [$model, $input] = copyFixture();
+        $model->table->exists = false;
+        $model->table->fails = $driverFailure;
+        copyAssert(!$model->save(['id' => 5, 'name' => 'Original']), 'Failed source lookup accepted');
+        copyAssert($model->saved === [] && $model->table->loads === [5], 'Failed source reached persistence');
+        copyAssert($model->errors === ['JLIB_APPLICATION_ERROR_SAVE_FAILED'], 'Unexpected or private save error');
+    }
+
+    [$model, $input] = copyFixture();
+    copyAssert(!$model->save(['id' => 5, 'name' => ['invalid']]), 'Structured name accepted');
+    copyAssert($model->saved === [], 'Malformed name reached persistence');
+
+    [$model, $input] = copyFixture();
+    copyAssert($model->save(['id' => '0005', 'name' => 'Original', 'alias' => 'original']), 'Valid copy rejected');
+    copyAssert($model->table->loads === [5] && count($model->saved) === 1, 'Valid copy source not loaded');
+    $saved = $model->saved[0];
+    copyAssert($saved['id'] === 0 && $saved['name'] === 'Original JGLOBAL_COPY'
+        && $saved['alias'] === 'original-jglobal_copy' && $input->values['insert_id'] === 99,
+        'Valid copy did not receive a new ID and name');
+
+    [$model, $input] = copyFixture();
+    $input->id = '0005';
+    copyAssert($model->save(['name' => 'New name']), 'Request-source copy rejected');
+    copyAssert($model->table->loads === [5] && $model->saved[0]['id'] === 0
+        && $model->saved[0]['name'] === 'New name', 'Copy source fallback or custom name lost');
+
+    [$model, $input] = copyFixture();
+    copyAssert($model->save(['id' => 0, 'name' => 'New dependent row']), 'Explicit new record rejected');
+    copyAssert($model->tableRequests === 0 && $model->saved[0]['id'] === 0, 'New record incorrectly loaded source');
+
+    [$model, $input] = copyFixture();
+    $input->task = null;
+    copyAssert($model->save(['id' => 5, 'name' => 'Original']), 'Ordinary save without task rejected');
+    copyAssert($model->tableRequests === 0 && $model->saved[0]['id'] === 5, 'Ordinary save converted to copy');
+
+    echo "Native administrator save-as-copy source and persistence checks passed.\n";
+}
