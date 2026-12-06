@@ -12,9 +12,10 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Sishandball;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\SishandballModel;
-use Joomla\CMS\Application\SiteApplication;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Factory;
+use Joomla\CMS\Document\HtmlDocument;
+use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 
 /** Native Joomla 5/6 frontend SIS handball view. */
@@ -33,6 +34,7 @@ final class HtmlView extends BaseHtmlView
     public $spielplan = null;
     public $statistik = null;
     public $article;
+    public ?int $cacheTimestamp = null;
 
     /**
      * Prepare and render the configured SIS handball XML display.
@@ -47,7 +49,7 @@ final class HtmlView extends BaseHtmlView
      */
     public function display($tpl = null): void
     {
-        $app = Factory::getContainer()->get(SiteApplication::class);
+        $app = SportsManagementSiteApplicationResolver::resolve();
         $params = $app->getParams();
         $paramsComponent = ComponentHelper::getParams('com_sportsmanagement');
         $model = $this->getModel();
@@ -74,7 +76,8 @@ final class HtmlView extends BaseHtmlView
         $this->sis_getxmldatei = (int) $params->get('sis_getxmldatei', 0);
         $this->sis_getschiedsrichter = (int) $params->get('sis_getschiedsrichter', 1);
         $this->sis_getspielort = (int) $params->get('sis_getspielort', 1);
-        $this->linkresults = $linkResults;
+        // The request URL contains the SIS password and must stay server-side.
+        $this->linkresults = '';
         $this->params = $params;
         $this->paramscomponent = $paramsComponent;
         $this->sis_art = $sisType;
@@ -92,6 +95,15 @@ final class HtmlView extends BaseHtmlView
 
         if (in_array($sisType, ['12', '12a'], true)) {
             $this->statistik = $model->getStatistik($linkResults, $leagueNumber);
+        }
+
+        $this->cacheTimestamp = $model->getCacheTimestamp();
+        $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->registerAndUseStyle(
+                'com_sportsmanagement.sis',
+                Uri::root(true) . '/components/com_sportsmanagement/assets/css/sis.css'
+            );
         }
 
         parent::display($tpl);
