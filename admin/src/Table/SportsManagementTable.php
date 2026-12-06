@@ -52,6 +52,7 @@ abstract class SportsManagementTable extends Table
     /**
      * Preserve SportsManagement's array-to-registry conversion behaviour while
      * accepting the array|object input supported by Joomla's Table API.
+     * Leaves fields excluded by the caller untouched, matching Joomla's bind contract.
      * Rejects structured season identifiers before serialising the list to
      * avoid PHP conversion warnings and accidentally persisted array labels.
      * @param array|object $src Submitted record fields.
@@ -68,15 +69,19 @@ abstract class SportsManagementTable extends Table
             return parent::bind($src, $ignore);
         }
 
+        // Match Joomla's space-separated string or array ignore argument.
+        $ignoredFields = is_string($ignore) ? explode(' ', $ignore) : $ignore;
+        $ignoredFields = is_array($ignoredFields) ? $ignoredFields : [];
+
         foreach (['extended', 'extendeduser', 'params', 'comp_params'] as $field) {
-            if (array_key_exists($field, $src) && is_array($src[$field])) {
+            if (!in_array($field, $ignoredFields, true) && array_key_exists($field, $src) && is_array($src[$field])) {
                 $registry = new Registry();
                 $registry->loadArray($src[$field]);
                 $src[$field] = $registry->toString();
             }
         }
 
-        if (isset($src['season_ids']) && is_array($src['season_ids'])) {
+        if (!in_array('season_ids', $ignoredFields, true) && isset($src['season_ids']) && is_array($src['season_ids'])) {
             foreach ($src['season_ids'] as $seasonId) {
                 if (!is_int($seasonId) && !is_string($seasonId)) {
                     $this->setError('Invalid season identifier list.');
