@@ -1,0 +1,66 @@
+name: Joomla 5/6 PHP 8.4 and 8.5 deprecation inventory
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'admin/**/*.php'
+      - 'site/**/*.php'
+      - 'modules/**/*.php'
+      - 'plugins/**/*.php'
+      - 'plugins_cb/**/*.php'
+      - 'script.joomla56.php'
+      - '.github/workflows/joomla56-php-deprecation-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Inventory compile-time warnings in distributed PHP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          report=reports/php-deprecations.txt
+          : > "$report"
+          count=0
+          affected=0
+          errors=0
+          while IFS= read -r -d '' file; do
+            count=$((count+1))
+            status=0
+            output=$(php -d error_reporting=32767 -d display_errors=1 -d log_errors=0 -l "$file" 2>&1) || status=$?
+            if [[ "$status" != 0 ]] || grep -qiE 'Deprecated:|Warning:|Fatal error:|Parse error:' <<< "$output"; then
+              affected=$((affected+1))
+              printf '\n--- %s ---\n%s\n' "$file" "$output" >> "$report"
+            fi
+            if [[ "$status" != 0 ]]; then
+              errors=$((errors+1))
+            fi
+          done < <(git ls-files -z -- admin site modules plugins plugins_cb script.joomla56.php | grep -zE '\.php$')
+          {
+            echo "PHP version: $(php -r 'echo PHP_VERSION;')"
+            echo "Files checked: $count"
+            echo "Files with diagnostics: $affected"
+            echo "Files with lint errors: $errors"
+          } | tee reports/summary.txt >> "$GITHUB_STEP_SUMMARY"
+          cat "$report"
+          test "$count" -gt 0
+      - name: Upload PHP diagnostic inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-deprecations-${{ matrix.php }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 14
