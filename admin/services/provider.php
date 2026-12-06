@@ -33,7 +33,9 @@ use Joomla\Event\DispatcherInterface;
 // Joomla normally registers these PSR-4 roots from the component manifest.
 // Recover a missing or stale namespace mapping before constructing services.
 // Only the two fixed, installed SportsManagement directories are registered.
-$loader = require JPATH_LIBRARIES . '/vendor/autoload.php';
+// Use a dedicated loader so Joomla's existing negative class lookup cache
+// and authoritative Composer classmap cannot block newly installed classes.
+$loader = new \Composer\Autoload\ClassLoader();
 foreach ([
     'Diddipoeler\\Component\\SportsManagement\\Administrator\\' => dirname(__DIR__) . '/src',
     'Diddipoeler\\Component\\SportsManagement\\Site\\' => JPATH_SITE . '/components/com_sportsmanagement/src',
@@ -44,6 +46,7 @@ foreach ([
 
     $loader->addPsr4($prefix, $directory, true);
 }
+$loader->register(true);
 
 return new class implements ServiceProviderInterface
 {
