@@ -10,6 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate installation test shell syntax
+        run: |
+          bash -n .github/tests/joomla56_upgrade_fixture.sh
+          bash -n .github/tests/joomla56_frontend_http.sh
       - name: Set up PHP 8.3
         uses: shivammathur/setup-php@v2
         with:
