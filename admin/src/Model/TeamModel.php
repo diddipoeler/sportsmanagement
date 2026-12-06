@@ -286,19 +286,24 @@ final class TeamModel extends SportsManagementAdminModel
             ->bind(':trainingOwner', $teamId, ParameterType::INTEGER);
 
         try {
-            $db->setQuery($query)->execute();
+            if (!$db->setQuery($query)->execute()) {
+                throw new \RuntimeException('Team training delete failed.');
+            }
             self::$change_training_date = true;
             $this->rememberTrainingChange();
             return true;
         } catch (\Throwable $e) {
-            $this->setError($e->getMessage());
+            self::logTrainingFailure('delete', $e);
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
             return false;
         }
     }
 
     /**
      * Apply submitted changes to existing training entries.
-     * Rejects malformed or oversized identifier lists before writing any rows.
+     * Rejects malformed identifiers and field values before writing any rows.
+     * Uses one transaction for the update batch and publishes the change flag
+     * only after commit. Missing or foreign rows remain untouched.
      *
      * @param mixed $post Submitted training rows.
      * @param int|null $teamId Persisted owning team; required for writes.
@@ -318,9 +323,15 @@ final class TeamModel extends SportsManagementAdminModel
             return true;
         }
 
-        $db = $this->getDatabase();
+        $started = false;
+        $changed = false;
 
         try {
+            $values = self::trainingUpdateValues($post, $ids);
+            $db = $this->getDatabase();
+            $db->transactionStart(true);
+            $started = true;
+
             foreach ($ids as $id) {
                 $query = $db->createQuery()
                     ->select([
@@ -342,15 +353,16 @@ final class TeamModel extends SportsManagementAdminModel
                     continue;
                 }
 
-                $object = new \stdClass();
-                $object->id = $id;
-                $object->time_start = self::timeToSeconds((string) (($post['time_start'][$id] ?? '00:00')));
-                $object->time_end = self::timeToSeconds((string) (($post['time_end'][$id] ?? '00:00')));
-                $object->place = (string) ($post['place'][$id] ?? '');
-                $object->notes = (string) ($post['notes'][$id] ?? '');
-                $object->dayofweek = (int) ($post['dayofweek'][$id] ?? 0);
+                $object = (object) (['id' => $id] + $values[$id]);
+                foreach (['time_start', 'time_end', 'place', 'notes', 'dayofweek'] as $field) {
+                    if (!property_exists($object, $field)) {
+                        $object->$field = $current->$field;
+                    }
+                }
 
-                $db->updateObject('#__sportsmanagement_team_trainingdata', $object, 'id', true);
+                if (!$db->updateObject('#__sportsmanagement_team_trainingdata', $object, 'id', true)) {
+                    throw new \RuntimeException('Team training update failed.');
+                }
 
                 if (
                     (int) $current->time_start !== $object->time_start
@@ -359,16 +371,109 @@ final class TeamModel extends SportsManagementAdminModel
                     || (string) $current->notes !== $object->notes
                     || (int) $current->dayofweek !== $object->dayofweek
                 ) {
-                    self::$change_training_date = true;
+                    $changed = true;
                 }
             }
-        } catch (\Throwable $e) {
-            $this->setError($e->getMessage());
+
+            $db->transactionCommit(true);
+            $started = false;
+        } catch (\Throwable $exception) {
+            if ($started) {
+                try {
+                    $db->transactionRollback(true);
+                } catch (\Throwable $rollbackException) {
+                    self::logTrainingFailure('rollback', $rollbackException);
+                }
+            }
+
+            self::logTrainingFailure('update', $exception);
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+
             return false;
         }
 
+        self::$change_training_date = self::$change_training_date || $changed;
         $this->rememberTrainingChange();
+
         return true;
+    }
+
+    /**
+     * Validate every submitted training row before changing any association.
+     *
+     * Missing fields retain their stored values. Empty times retain the
+     * historical midnight representation, but invalid clocks cannot silently
+     * become midnight. Enforce weekday and schema text limits for selected rows.
+     *
+     * @param array $post Training form field maps keyed by record identifier.
+     * @param array<int,int> $ids Validated training record identifiers.
+     * @return array<int,array<string,mixed>> Validated partial record updates.
+     * @throws \InvalidArgumentException If a submitted field is malformed.
+     */
+    private static function trainingUpdateValues(array $post, array $ids): array
+    {
+        $values = array_fill_keys($ids, []);
+
+        foreach (['time_start', 'time_end', 'place', 'notes', 'dayofweek'] as $field) {
+            if (!array_key_exists($field, $post)) {
+                continue;
+            }
+
+            if (!is_array($post[$field])) {
+                throw new \InvalidArgumentException('Invalid training field map.');
+            }
+
+            foreach ($ids as $id) {
+                if (!array_key_exists($id, $post[$field])) {
+                    continue;
+                }
+
+                $value = $post[$field][$id];
+
+                if ($field === 'dayofweek') {
+                    if ((!is_int($value) && (!is_string($value) || preg_match('/^[0-7]$/D', $value) !== 1))
+                        || (int) $value < 0 || (int) $value > 7) {
+                        throw new \InvalidArgumentException('Invalid training weekday.');
+                    }
+                    $value = (int) $value;
+                } elseif ($field === 'time_start' || $field === 'time_end') {
+                    if (!is_string($value) || ($value !== ''
+                        && preg_match('/^([01]?[0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?$/D', trim($value)) !== 1)) {
+                        throw new \InvalidArgumentException('Invalid training time.');
+                    }
+                    $value = self::timeToSeconds($value);
+                } elseif (!is_string($value) || str_contains($value, chr(0))
+                    || preg_match('//u', $value) !== 1
+                    || ($field === 'place' && mb_strlen($value, 'UTF-8') > 255)
+                    || ($field === 'notes' && strlen($value) > 65535)) {
+                    throw new \InvalidArgumentException('Invalid training text.');
+                }
+
+                $values[$id][$field] = $value;
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Log the class of a training persistence failure without raw SQL details.
+     *
+     * @param string $phase Internal persistence phase.
+     * @param \Throwable $exception Original exception.
+     * @return void
+     */
+    private static function logTrainingFailure(string $phase, \Throwable $exception): void
+    {
+        try {
+            \Joomla\CMS\Log\Log::add(
+                self::class . ' training ' . $phase . ' failed (' . get_class($exception) . ').',
+                \Joomla\CMS\Log\Log::ERROR,
+                'com_sportsmanagement'
+            );
+        } catch (\Throwable) {
+            // Diagnostics must not replace the persistence error.
+        }
     }
 
     /**
@@ -432,16 +537,19 @@ final class TeamModel extends SportsManagementAdminModel
         $db = $this->getDatabase();
 
         try {
-            $db->insertObject(
+            if (!$db->insertObject(
                 '#__sportsmanagement_team_trainingdata',
                 (object) ['team_id' => $teamId, 'notes' => '-']
-            );
+            )) {
+                throw new \RuntimeException('Team training insert failed.');
+            }
             self::$change_training_date = true;
             $this->rememberTrainingChange();
             $this->administratorApplication()->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_P_TEAM_TITLE_INSERT_TRAINING'), 'notice');
             return true;
         } catch (\Throwable $e) {
-            $this->setError($e->getMessage());
+            self::logTrainingFailure('insert', $e);
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
             return false;
         }
     }
@@ -615,16 +723,18 @@ final class TeamModel extends SportsManagementAdminModel
 
         $this->syncSeasons($data, $id);
 
-        if (!empty($post['delete']) && is_array($post['delete'])) {
-            $this->DeleteTrainigData(reset($post['delete']), $id);
+        if (!empty($post['delete'])) {
+            if (!is_array($post['delete']) || !$this->DeleteTrainigData(reset($post['delete']), $id)) {
+                throw new \RuntimeException('Team training deletion failed.');
+            }
         }
 
-        if (!empty($post['tdids']) && is_array($post['tdids'])) {
-            $this->UpdateTrainigData($post, $id);
+        if (!empty($post['tdids']) && !$this->UpdateTrainigData($post, $id)) {
+            throw new \RuntimeException('Team training update failed.');
         }
 
-        if (!empty($post['add_trainingData'])) {
-            $this->addNewTrainigData($id);
+        if (!empty($post['add_trainingData']) && !$this->addNewTrainigData($id)) {
+            throw new \RuntimeException('Team training insert failed.');
         }
 
         try {
