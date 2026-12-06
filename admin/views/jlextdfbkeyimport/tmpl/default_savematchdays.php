@@ -75,6 +75,7 @@ echo $this->loadTemplate('jsm_tips');
     </div>
     <input type="hidden" name="sent" value="3" />
     <input type="hidden" name="projectid" value="<?php echo (int) $this->project_id; ?>" />
+    <input type="hidden" name="divisionid" value="<?php echo (int) $this->division_id; ?>" />
     <input type="hidden" name="task" value="" />
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
