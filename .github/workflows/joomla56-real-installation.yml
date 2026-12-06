@@ -10,6 +10,8 @@ on:
       - 'admin/sql/**'
       - 'admin/services/**'
       - 'admin/libraries/sportsmanagement/**'
+      - 'admin/libraries/github/**'
+      - 'admin/src/Helper/**'
       - 'admin/src/Table/**'
       - 'admin/src/Model/**'
       - 'admin/src/Service/**'
