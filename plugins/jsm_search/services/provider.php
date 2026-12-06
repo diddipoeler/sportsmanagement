@@ -19,8 +19,20 @@ use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Joomla\Event\DispatcherInterface;
 
+// Support plugin boot before a newly installed namespace is available.
+if (!class_exists(Sportsmanagement::class)) {
+    require_once dirname(__DIR__) . '/src/Extension/Sportsmanagement.php';
+}
+
 return new class () implements ServiceProviderInterface
 {
+    /**
+     * Bind the plugin factory to the Joomla extension container, preserving
+     * the configured plugin parameters and runtime service dependencies.
+     *
+     * @param Container $container Joomla dependency injection container.
+     * @return void
+     */
     public function register(Container $container): void
     {
         $container->set(
