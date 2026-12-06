@@ -119,6 +119,10 @@ namespace {
     $post = new class {
         public array $values = [];
         public function getArray(): array { return $this->values; }
+        /** Return the raw submitted fixture field without integer coercion. */
+        public function get(string $key, mixed $default = null, string $filter = 'raw'): mixed {
+            return $this->values[$key] ?? $default;
+        }
         public function getInt(string $key, int $default = 0): int {
             return (int) ($this->values[$key] ?? $default);
         }
@@ -149,7 +153,8 @@ namespace {
     $controller->setTestApp($app);
     $controller->model = new class($db) {
         public function __construct(private DfbDatabase $db) {}
-        public function getDatabase(): DfbDatabase { return $this->db; }
+        /** Expose the database through the actual public model contract. */
+        public function getSportsManagementDatabase(): DfbDatabase { return $this->db; }
     };
     foreach (['getdivisionfirst', 'apply', 'save', 'insert'] as $method) {
         try {
@@ -171,6 +176,34 @@ namespace {
         if ($e->getCode() !== 403) { throw $e; }
     }
     $controller->validToken = true;
+    $post->values = ['projectid' => '7', 'divisionid' => '3'];
+    if ($controller->getdivisionfirst() !== true
+        || !str_contains($controller->redirect['url'], 'pid=7&divisionid=3')) {
+        throw new \RuntimeException('Valid DFB division selection was rejected.');
+    }
+    foreach ([[], ['projectid' => '7', 'divisionid' => '0'], ['projectid' => '7', 'divisionid' => ['3']]] as $invalid) {
+        $post->values = $invalid;
+        try {
+            $controller->getdivisionfirst();
+            throw new \RuntimeException('Invalid DFB division selection was accepted.');
+        } catch (\UnexpectedValueException $e) {
+            if ($e->getCode() !== 400) { throw $e; }
+        }
+    }
+    $post->values = ['projectid' => '7', 'divisionid' => '0'];
+    if ($controller->apply() !== true
+        || !str_contains($controller->redirect['url'], 'pid=7&divisionid=0')) {
+        throw new \RuntimeException('Valid DFB preview without division was rejected.');
+    }
+    foreach ([['projectid' => '7garbage'], ['projectid' => '7', 'divisionid' => ['3']]] as $invalid) {
+        $post->values = $invalid;
+        try {
+            $controller->apply();
+            throw new \RuntimeException('Invalid DFB preview selection was accepted.');
+        } catch (\UnexpectedValueException $e) {
+            if ($e->getCode() !== 400) { throw $e; }
+        }
+    }
     $post->values = [
         'projectid' => '7', 'divisionid' => '0',
         'roundcode' => ['1', '2'], 'name' => ['Round 1', 'Round 2'],
