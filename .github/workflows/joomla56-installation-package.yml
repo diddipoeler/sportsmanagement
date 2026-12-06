@@ -42,6 +42,12 @@ jobs:
             php -l "plugins/$plugin/services/provider.php"
             find "plugins/$plugin/src/Extension" -type f -name '*.php' -print0 | xargs -0 -r -n 1 php -l
           done
+      - name: Verify native module dispatcher syntax and shared assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          find modules admin/modules -path '*/src/Dispatcher/Dispatcher.php' -type f -print0 | xargs -0 -r -n 1 php -l
+          php .github/tests/joomla56_match_modules_asset_reuse.php
       - name: Verify native prediction model inheritance
         run: |
           php -l admin/src/Model/SportsManagementListModel.php
