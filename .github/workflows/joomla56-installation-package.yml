@@ -111,6 +111,15 @@ jobs:
           path: dist/split-packages.sha256
           if-no-files-found: error
           retention-days: 7
+      - name: Generate candidate component and module update feeds
+        run: python3 .github/scripts/build-joomla56-update-feeds.py --dist dist --tag "joomla5-6-split-dev-${{ github.sha }}"
+      - name: Upload inactive update feed candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: joomla56-update-feed-candidates
+          path: dist/update-feed-candidates/
+          if-no-files-found: error
+          retention-days: 7
       - name: Build and verify experimental compact ZIP
         run: python3 .github/scripts/build-joomla56-package.py --declared-only --output dist/com_sportsmanagement-compact.zip
       - name: Compare package footprints
