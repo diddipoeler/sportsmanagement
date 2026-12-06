@@ -18,6 +18,11 @@ use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Joomla\Event\DispatcherInterface;
 
+// A fresh installation can dispatch extension events before Joomla rebuilds its namespace map.
+if (!class_exists(SportsmanagementSportbootstrap::class)) {
+    require_once dirname(__DIR__) . '/src/Extension/SportsmanagementSportbootstrap.php';
+}
+
 return new class implements ServiceProviderInterface
 {
     /**
