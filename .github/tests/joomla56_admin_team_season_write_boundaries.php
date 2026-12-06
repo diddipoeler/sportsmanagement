@@ -39,6 +39,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
         public array $savedData = [];
         public string $error = '';
         public ?object $database = null;
+        public array $post = [];
 
         /**
          * Simulate successful Joomla persistence for a valid team selection.
@@ -83,7 +84,21 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
         /** Provide the authenticated administrator for association audit fields. */
         protected function administratorApplication(): object
         {
-            return new class {
+            return new class($this->post) {
+                /** Store the submitted form fields. */
+                public function __construct(private array $post) {}
+
+                /** Expose the submitted POST data through the Joomla input fixture. */
+                public function getInput(): object {
+                    return (object) ['post' => new class($this->post) {
+                        /** Store the submitted POST array. */
+                        public function __construct(private array $values) {}
+
+                        /** Return the raw submitted fields. */
+                        public function getArray(): array { return $this->values; }
+                    }];
+                }
+
                 /** Return a fixed administrator identity. */
                 public function getIdentity(): object {
                     return new class {
@@ -461,5 +476,49 @@ namespace {
     teamSeasonAssert('Foreign', $db->rows[3]['place'], 'Foreign team training record was changed');
     teamSeasonAssert(true, TeamModel::$change_training_date, 'Committed change not recorded');
 
-    echo "Joomla 5/6 team season and training transaction checks: OK\n";
+    // Validate the combined request before any primary or related write.
+    $plan = new \ReflectionMethod(TeamModel::class, 'trainingRequest');
+    teamSeasonAssert(['delete' => null, 'updates' => [], 'add' => false],
+        $plan->invoke(null, ['notes' => 'Unrelated form value']), 'Unrelated field blocked ordinary save');
+    teamSeasonAssert(['delete' => 1, 'updates' => [1, 2], 'add' => true],
+        $plan->invoke(null, ['delete' => ['0001'], 'tdids' => [1, '0002', 2], 'add_trainingData' => '1']),
+        'Valid training operation plan changed');
+
+    foreach ([
+        ['delete' => '1'], ['delete' => [1, 2]], ['delete' => [['1']]],
+        ['tdids' => '2'], ['tdids' => [2], 'time_start' => [2 => '29:00']],
+        ['add_trainingData' => ['1']], ['add_trainingData' => 'yes'],
+        ['delete' => [1], 'tdids' => [2], 'dayofweek' => [2 => 9]],
+    ] as $invalid) {
+        $model = new TeamModel();
+        $model->post = $invalid;
+        foreach (['prepareSportsManagementData', 'afterSportsManagementSave'] as $phase) {
+            try {
+                $method = new \ReflectionMethod($model, $phase);
+                $phase === 'prepareSportsManagementData'
+                    ? $method->invoke($model, ['id' => 14])
+                    : $method->invoke($model, ['id' => 14], 14, false);
+                throw new \LogicException('Invalid training request passed ' . $phase);
+            } catch (\InvalidArgumentException) {
+                teamSeasonAssert(0, $model->databaseCalls, 'Invalid combined request reached SQL');
+            }
+        }
+    }
+
+    // No-op submissions, including numeric strings returned by SQL drivers,
+    // must not write unchanged values or trigger a training change notice.
+    $model = new TeamModel();
+    $model->database = $db = new TeamTrainingFixtureDatabase();
+    $db->rows[1]['time_start'] = '3600';
+    $db->rows[1]['dayofweek'] = '1';
+    $before = $db->rows;
+    TeamModel::$change_training_date = false;
+    teamSeasonAssert(true, $model->UpdateTrainigData([
+        'tdids' => [1, 2], 'time_start' => [1 => '01:00'], 'dayofweek' => [1 => '1'],
+    ], 14), 'Unchanged training request failed');
+    teamSeasonAssert(['start', 'commit'], $db->events, 'Unchanged training rows were written');
+    teamSeasonAssert($before, $db->rows, 'Unchanged values were overwritten');
+    teamSeasonAssert(false, TeamModel::$change_training_date, 'Unchanged training flagged as changed');
+
+    echo "Joomla 5/6 team season, training preflight and transaction checks: OK\n";
 }
