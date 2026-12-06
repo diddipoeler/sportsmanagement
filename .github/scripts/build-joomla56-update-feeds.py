@@ -75,9 +75,12 @@ def write_feed(path, title, element, kind, version, tag, asset, php_minimum):
 
 
 def build(directory, tag, php_minimum):
-    """Verify matching installer identities and create separate update feeds."""
+    """Verify installer identities and independent versions, then create update feeds."""
+    version_pattern = r"[0-9]+(?:\.[0-9]+){1,3}"
+    paired = re.fullmatch(rf"joomla5-6-c({version_pattern})-m({version_pattern})", tag)
     require(re.fullmatch(r"joomla5-6-split-dev-[0-9a-f]{40}", tag)
-            or re.fullmatch(r"joomla5-6-v[0-9]+(?:\.[0-9]+){1,3}", tag),
+            or re.fullmatch(rf"joomla5-6-v{version_pattern}", tag)
+            or paired,
             "Use an explicit Joomla 5/6 split release tag, never latest or a branch")
     require(re.fullmatch(r"8\.[0-9]+(?:\.[0-9]+)?", php_minimum), "Invalid PHP minimum")
     component_path = directory / COMPONENT
@@ -88,9 +91,12 @@ def build(directory, tag, php_minimum):
             and component.find("modules") is None, "Not a component-only installer")
     require(modules.findtext("packagename") == "sportsmanagement_modules",
             "Wrong module package identity")
-    require(component_version == modules_version, "Package versions differ")
     if tag.startswith("joomla5-6-v"):
-        require(tag.removeprefix("joomla5-6-v") == component_version, "Version tag mismatch")
+        require(tag.removeprefix("joomla5-6-v") == component_version == modules_version,
+                "Shared version tag requires matching component and module versions")
+    elif paired:
+        require(paired.groups() == (component_version, modules_version),
+                "Paired release tag does not match the two installer versions")
     output = directory / "update-feed-candidates"
     output.mkdir(exist_ok=True)
     write_feed(output / "component.xml", "SportsManagement", "com_sportsmanagement",
