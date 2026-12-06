@@ -43,6 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           php -l script.joomla56.php
+          php .github/tests/joomla56_installer_schema_replay.php
           for plugin in jsm_registercomp jsm_sportbootstrap jsm_bootstrap jsm_ishupdate jsm_jcomments jsm_search jsm_siscron jsm_userprofile; do
             php -l "plugins/$plugin/services/provider.php"
             find "plugins/$plugin/src/Extension" -type f -name '*.php' -print0 | xargs -0 -r -n 1 php -l

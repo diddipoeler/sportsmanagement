@@ -129,6 +129,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
                 $this->validateCopySources($adapter);
                 $this->enableCopyDiagnostics();
                 $this->reportFilesystemCapacity($adapter);
+                $this->ensureRoundAndSeasonColumns();
             } catch (\Throwable $exception) {
                 $app->enqueueMessage('SportsManagement preflight: ' . $exception->getMessage(), 'error');
 
@@ -334,6 +335,56 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
         }
 
         return $database;
+    }
+
+    /**
+     * Reconcile the additive 4.24.03 schema before Joomla replays SQL updates.
+     *
+     * Inspect actual column names rather than trusting the manifest version or
+     * Joomla's schema registry. An interrupted update may already have added
+     * some columns. Preserve existing columns, types and data; add only missing
+     * nullable fields. Fresh installations create absent tables via install SQL.
+     * Compatible with MySQL and MariaDB without ADD COLUMN IF NOT EXISTS.
+     *
+     * @return void
+     * @throws \RuntimeException If a required column cannot be added.
+     */
+    private function ensureRoundAndSeasonColumns(): void
+    {
+        $db = $this->getDatabase();
+        $tables = $db->getTableList();
+        $definitions = [
+            'sportsmanagement_round' => ['notes' => 'TEXT NULL DEFAULT NULL'],
+            'sportsmanagement_season' => [
+                'picture_blob' => 'MEDIUMBLOB NULL DEFAULT NULL',
+                'picture' => 'VARCHAR(250) NULL DEFAULT NULL',
+            ],
+        ];
+
+        foreach ($definitions as $suffix => $fields) {
+            $table = $db->getPrefix() . $suffix;
+
+            if (!in_array($table, $tables, true)) {
+                continue;
+            }
+
+            $columns = array_change_key_case($db->getTableColumns($table), CASE_LOWER);
+
+            foreach ($fields as $column => $definition) {
+                if (array_key_exists($column, $columns)) {
+                    continue;
+                }
+
+                $db->setQuery(
+                    'ALTER TABLE ' . $db->quoteName($table)
+                    . ' ADD COLUMN ' . $db->quoteName($column) . ' ' . $definition
+                );
+
+                if (!$db->execute()) {
+                    throw new \RuntimeException('Could not add SportsManagement schema column: ' . $suffix . '.' . $column);
+                }
+            }
+        }
     }
 
     /**

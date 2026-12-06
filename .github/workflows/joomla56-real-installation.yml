@@ -214,12 +214,38 @@ jobs:
           else
             docker cp dist/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
           fi
+      - name: Simulate stale Joomla schema registry with existing image columns
+        if: matrix.scenario == 'reinstall'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          db "INSERT INTO ${prefix}sportsmanagement_season (name,alias,picture,picture_blob) VALUES ('CI replay season','ci-replay-season','images/ci.gif',UNHEX('474946383961'))"
+          db "SELECT id,picture,HEX(picture_blob) FROM ${prefix}sportsmanagement_season WHERE alias='ci-replay-season'" > replay-before.txt
+          test "$(wc -l < replay-before.txt)" = 1
+          db "UPDATE ${prefix}schemas SET version_id='4.24.02' WHERE extension_id=(SELECT extension_id FROM ${prefix}extensions WHERE element='com_sportsmanagement' AND type='component')"
+          test "$(db "SELECT version_id FROM ${prefix}schemas WHERE extension_id=(SELECT extension_id FROM ${prefix}extensions WHERE element='com_sportsmanagement' AND type='component')")" = 4.24.02
       - name: Reinstall or upgrade JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
           docker exec jsm-joomla cp /tmp/jsm.zip /tmp/jsm-update.zip
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-update.zip --no-interaction 2>&1 | tee update.txt
           if grep -Ei '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' update.txt; then exit 1; fi
+      - name: Confirm replay preserved existing season image and schema version
+        if: matrix.scenario == 'reinstall'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          db "SELECT id,picture,HEX(picture_blob) FROM ${prefix}sportsmanagement_season WHERE alias='ci-replay-season'" > replay-after.txt
+          diff -u replay-before.txt replay-after.txt
+          test "$(db "SELECT version_id FROM ${prefix}schemas WHERE extension_id=(SELECT extension_id FROM ${prefix}extensions WHERE element='com_sportsmanagement' AND type='component')")" = 4.25.00
       - name: Verify existing project and component identity survived
         env:
           DB_CONTAINER: ${{ job.services.db.id }}

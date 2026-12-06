@@ -3,6 +3,9 @@
         <element>com_sportsmanagement</element>
         <type>component</type>
         <version>4.25.00</version>
+        <fix>
+            <item>Prevent duplicate round notes and season image columns when Joomla replays an interrupted SQL update.</item>
+        </fix>
         <change>
             <item>Prepare the Joomla 5 and 6 development release with independently versioned component and module packages.</item>
             <item>Include the existing season reference validation and administrator persistence improvements.</item>
