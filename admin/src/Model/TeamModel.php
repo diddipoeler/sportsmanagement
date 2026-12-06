@@ -428,7 +428,9 @@ final class TeamModel extends SportsManagementAdminModel
             throw new \InvalidArgumentException('Invalid team training request.');
         }
 
-        self::trainingUpdateValues($post, $updates);
+        if ($updates) {
+            self::trainingUpdateValues($post, $updates);
+        }
 
         return ['delete' => $delete[0] ?? null, 'updates' => $updates, 'add' => $add === 1 || $add === '1'];
     }
