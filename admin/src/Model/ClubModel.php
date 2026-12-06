@@ -310,7 +310,8 @@ final class ClubModel extends SportsManagementAdminModel
     /**
      * Normalise club fields, media and extended data before saving.
      * Accepts string media paths and uses configured placeholder logos when
-     * submitted values are empty or malformed.
+     * submitted values are empty or malformed. Validate related team and logo
+     * requests before the main record or remote image is saved.
      *
      * @param array $data data value.
      * @return array
@@ -319,6 +320,9 @@ final class ClubModel extends SportsManagementAdminModel
     {
         $app = $this->administratorApplication();
         $post = $app->getInput()->post->getArray();
+        self::prepareTeamAssignments($post);
+        self::prepareClubLogoHistory($post);
+
         $params = ComponentHelper::getParams('com_sportsmanagement');
 
         if (isset($post['copy_jform']) && is_array($post['copy_jform'])) {
@@ -369,6 +373,7 @@ final class ClubModel extends SportsManagementAdminModel
 
     /**
      * Synchronise submitted club teams, logo history and extra fields.
+     * Team assignments and logo history are one InnoDB transaction.
      *
      * @param array $data data value.
      * @param int $id id value.
@@ -380,8 +385,7 @@ final class ClubModel extends SportsManagementAdminModel
         $app = $this->administratorApplication();
         $post = $app->getInput()->post->getArray();
 
-        $this->updateSubmittedTeams($post);
-        $this->storeLogoHistory($post, $id);
+        $this->storeClubRelations($post, $id, $isNew);
 
         try {
             (new ExtraFieldsSaveHelper())->save($post, $id, $this->getDatabase());
@@ -552,96 +556,260 @@ final class ClubModel extends SportsManagementAdminModel
     }
 
     /**
-     * Apply edited team assignments from the club form.
+     * Validate the signed SQL identifier range used by club relations.
      *
-     * @param array $post post value.
-     * @return void
+     * @param mixed $value Raw form identifier.
+     * @return int Nonnegative integer without lossy conversion.
+     * @throws \InvalidArgumentException For malformed identifiers.
      */
-    private function updateSubmittedTeams(array $post): void
+    private static function relationId(mixed $value): int
     {
-        if (!isset($post['team_id']) || !is_array($post['team_id'])) {
-            return;
+        if (is_string($value) && strlen($value) <= 64 && preg_match('/^[0-9]+$/D', $value) === 1) {
+            $value = filter_var(ltrim($value, '0') ?: '0', FILTER_VALIDATE_INT);
         }
 
-        $db = $this->getDatabase();
-
-        foreach ($post['team_id'] as $key => $value) {
-            $teamId = (int) $value;
-
-            if ($teamId <= 0) {
-                continue;
-            }
-
-            $teamName = trim((string) ($post['team_value_id'][$key] ?? ''));
-            $shortName = trim((string) ($post['team_short_name'][$key] ?? ''));
-            $clubId = (int) ($post['club_value_id'][$key] ?? 0);
-
-            $object = (object) [
-                'id' => $teamId,
-                'name' => $teamName,
-                'short_name' => $shortName,
-                'club_id' => $clubId,
-                'alias' => OutputFilter::stringURLSafe($teamName),
-            ];
-
-            $db->updateObject('#__sportsmanagement_team', $object, 'id', true);
+        if (!is_int($value) || $value < 0 || $value > 2147483647) {
+            throw new \InvalidArgumentException('Invalid club relation identifier.');
         }
+
+        return $value;
     }
 
     /**
-     * Persist configured season-specific club logos.
+     * Validate the parallel team form arrays before any database write.
      *
-     * @param array $post post value.
-     * @param int $clubId clubId value.
-     * @return void
+     * Preserve deliberate transfers to another club or to club zero.
+     * Require complete fields for each selected row and reject duplicate
+     * identifiers and values exceeding the actual team table column lengths.
+     *
+     * @param array $post Raw administrator POST values.
+     * @return array<int,object> Prepared team changes indexed by team ID.
+     * @throws \InvalidArgumentException For malformed team rows.
      */
-    private function storeLogoHistory(array $post, int $clubId): void
+    private static function prepareTeamAssignments(array $post): array
     {
-        if ($clubId <= 0 || !isset($post['season_history']) || !is_array($post['season_history'])) {
+        $ids = $post['team_id'] ?? [];
+        if (!is_array($ids) || count($ids) > 500) {
+            throw new \InvalidArgumentException('Invalid club team list.');
+        }
+
+        if (!$ids) {
+            return [];
+        }
+
+        foreach (['team_value_id', 'team_short_name', 'club_value_id'] as $field) {
+            if (!isset($post[$field]) || !is_array($post[$field])
+                || count($post[$field]) !== count($ids)
+                || array_diff_key($ids, $post[$field])) {
+                throw new \InvalidArgumentException('Incomplete club team fields.');
+            }
+        }
+
+        $records = [];
+
+        foreach ($ids as $key => $raw) {
+            $id = self::relationId($raw);
+            if ($id === 0 || isset($records[$id])) {
+                throw new \InvalidArgumentException('Invalid or duplicate club team.');
+            }
+
+            $names = [];
+            foreach (['team_value_id' => 75, 'team_short_name' => 15] as $field => $limit) {
+                $value = $post[$field][$key];
+                if (!is_string($value) || preg_match('/[\\x00-\\x1F\\x7F]/', $value) === 1
+                    || preg_match('//u', $value) !== 1 || mb_strlen(trim($value), 'UTF-8') > $limit) {
+                    throw new \InvalidArgumentException('Invalid club team name.');
+                }
+                $names[$field] = trim($value);
+            }
+
+            $alias = OutputFilter::stringURLSafe($names['team_value_id']);
+            if (mb_strlen($alias, 'UTF-8') > 75) {
+                throw new \InvalidArgumentException('Invalid club team alias length.');
+            }
+
+            $records[$id] = (object) [
+                'id' => $id,
+                'name' => $names['team_value_id'],
+                'short_name' => $names['team_short_name'],
+                'club_id' => self::relationId($post['club_value_id'][$key]),
+                'alias' => $alias,
+            ];
+        }
+
+        return $records;
+    }
+
+    /**
+     * Validate selected seasons and the seasonal club logo.
+     *
+     * Unselected season fields are a no-op. Explicit empty logos clear a
+     * selected season's logo; absent or malformed values must not erase it.
+     * Strip Joomla media metadata before checking the SQL field length.
+     *
+     * @param array $post Raw administrator POST values.
+     * @return array{seasons: array<int,int>, logo: string} Validated request.
+     * @throws \InvalidArgumentException For invalid season IDs or image text.
+     */
+    private static function prepareClubLogoHistory(array $post): array
+    {
+        $raw = $post['season_history'] ?? [];
+        if (!is_array($raw) || count($raw) > 500) {
+            throw new \InvalidArgumentException('Invalid club logo season list.');
+        }
+
+        $ids = [];
+        foreach ($raw as $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            $id = self::relationId($value);
+            if ($id > 0) {
+                $ids[$id] = $id;
+            }
+        }
+
+        if (!$ids) {
+            return ['seasons' => [], 'logo' => ''];
+        }
+
+        $logo = $post['logo_big_history'] ?? null;
+        if (!is_string($logo) || strlen($logo) > 8192
+            || preg_match('/[\\x00-\\x1F\\x7F]/', $logo) === 1 || preg_match('//u', $logo) !== 1) {
+            throw new \InvalidArgumentException('Invalid seasonal club logo.');
+        }
+
+        $logo = $logo === '' ? '' : MediaHelper::getCleanMediaFieldValue($logo);
+        if (!is_string($logo) || mb_strlen($logo, 'UTF-8') > 255) {
+            throw new \InvalidArgumentException('Invalid seasonal club logo length.');
+        }
+
+        return ['seasons' => array_values($ids), 'logo' => $logo];
+    }
+
+    /**
+     * Store the club's team changes and seasonal logos in a single transaction.
+     *
+     * Before writing, verify that each edited team belongs to this club and
+     * each nonzero transfer destination exists. A newly inserted club must
+     * not modify the source club's teams when using Save as Copy.
+     * The primary club row and optional extra fields remain separate.
+     *
+     * @param array $post Raw administrator POST values.
+     * @param int $clubId Saved club identifier.
+     * @param bool $isNew Whether the primary save inserted a new row.
+     * @return void
+     * @throws \Throwable When validation or relation persistence fails.
+     */
+    private function storeClubRelations(array $post, int $clubId, bool $isNew): void
+    {
+        $teams = self::prepareTeamAssignments($post);
+        $logos = self::prepareClubLogoHistory($post);
+
+        if ($isNew) {
+            $teams = [];
+        }
+
+        if (!$teams && !$logos['seasons']) {
             return;
         }
 
-        $logo = (string) ($post['logo_big_history'] ?? '');
+        $db = $this->getDatabase();
         $modified = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
         $modifiedBy = (int) $this->administratorApplication()->getIdentity()->id;
-        $db = $this->getDatabase();
+        $db->transactionStart(true);
 
-        foreach ($post['season_history'] as $seasonId) {
-            $seasonId = (int) $seasonId;
+        try {
+            $destinations = [];
 
-            if ($seasonId <= 0) {
-                continue;
+            foreach ($teams as $team) {
+                $teamId = $team->id;
+                $query = $db->createQuery()
+                    ->select($db->quoteName('id'))
+                    ->from($db->quoteName('#__sportsmanagement_team'))
+                    ->where($db->quoteName('id') . ' = :relationTeamId')
+                    ->bind(':relationTeamId', $teamId, ParameterType::INTEGER)
+                    ->where($db->quoteName('club_id') . ' = :relationClubId')
+                    ->bind(':relationClubId', $clubId, ParameterType::INTEGER);
+                $db->setQuery($query, 0, 1);
+
+                if ((int) $db->loadResult() !== $teamId) {
+                    throw new \RuntimeException('Team is not assigned to the edited club.');
+                }
+
+                if ($team->club_id > 0 && $team->club_id !== $clubId) {
+                    $destinations[$team->club_id] = $team->club_id;
+                }
             }
 
-            $query = $db->createQuery()
-                ->select($db->quoteName('id'))
-                ->from($db->quoteName('#__sportsmanagement_club_logos'))
-                ->where($db->quoteName('club_id') . ' = :historyClubId')
-                ->bind(':historyClubId', $clubId, ParameterType::INTEGER)
-                ->where($db->quoteName('season_id') . ' = :historySeasonId')
-                ->bind(':historySeasonId', $seasonId, ParameterType::INTEGER);
-            $db->setQuery($query);
-            $existingId = (int) $db->loadResult();
+            foreach ($destinations as $destination) {
+                $query = $db->createQuery()
+                    ->select($db->quoteName('id'))
+                    ->from($db->quoteName('#__sportsmanagement_club'))
+                    ->where($db->quoteName('id') . ' = :destinationClubId')
+                    ->bind(':destinationClubId', $destination, ParameterType::INTEGER);
+                $db->setQuery($query, 0, 1);
 
-            if ($existingId > 0) {
+                if ((int) $db->loadResult() !== $destination) {
+                    throw new \RuntimeException('Destination club does not exist.');
+                }
+            }
+
+            foreach ($teams as $team) {
+                if (!$db->updateObject('#__sportsmanagement_team', $team, 'id', true)) {
+                    throw new \RuntimeException('Club team update failed.');
+                }
+            }
+
+            foreach ($logos['seasons'] as $seasonId) {
+                $query = $db->createQuery()
+                    ->select($db->quoteName('id'))
+                    ->from($db->quoteName('#__sportsmanagement_club_logos'))
+                    ->where($db->quoteName('club_id') . ' = :historyClubId')
+                    ->bind(':historyClubId', $clubId, ParameterType::INTEGER)
+                    ->where($db->quoteName('season_id') . ' = :historySeasonId')
+                    ->bind(':historySeasonId', $seasonId, ParameterType::INTEGER);
+                $db->setQuery($query, 0, 1);
+                $existingId = (int) $db->loadResult();
+
                 $object = (object) [
-                    'id' => $existingId,
-                    'logo_big' => $logo,
+                    'logo_big' => $logos['logo'],
                     'modified' => $modified,
                     'modified_by' => $modifiedBy,
                 ];
-                $db->updateObject('#__sportsmanagement_club_logos', $object, 'id', true);
-                continue;
+
+                if ($existingId > 0) {
+                    $object->id = $existingId;
+                    if (!$db->updateObject('#__sportsmanagement_club_logos', $object, 'id', true)) {
+                        throw new \RuntimeException('Club logo update failed.');
+                    }
+                } else {
+                    $object->club_id = $clubId;
+                    $object->season_id = $seasonId;
+                    if (!$db->insertObject('#__sportsmanagement_club_logos', $object)) {
+                        throw new \RuntimeException('Club logo insert failed.');
+                    }
+                }
             }
 
-            $object = (object) [
-                'club_id' => $clubId,
-                'season_id' => $seasonId,
-                'logo_big' => $logo,
-                'modified' => $modified,
-                'modified_by' => $modifiedBy,
-            ];
-            $db->insertObject('#__sportsmanagement_club_logos', $object);
+            $db->transactionCommit(true);
+        } catch (\Throwable $exception) {
+            try {
+                $db->transactionRollback(true);
+            } catch (\Throwable $rollbackException) {
+                try {
+                    \Joomla\CMS\Log\Log::add(
+                        __METHOD__ . ' rollback failed (' . get_class($rollbackException) . ').',
+                        \Joomla\CMS\Log\Log::ERROR,
+                        'com_sportsmanagement'
+                    );
+                } catch (\Throwable) {
+                    // Preserve the original transaction failure.
+                }
+            }
+
+            throw $exception;
         }
     }
 }

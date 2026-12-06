@@ -80,13 +80,13 @@ $activeTab = $firstFieldset ? $tabId((string) $firstFieldset->name) : 'club-deta
                                     <tr>
                                         <td>
                                             <input type="hidden" name="team_id[]" value="<?php echo (int) $team->id; ?>">
-                                            <input class="form-control" type="text" name="team_value_id[]" maxlength="100" value="<?php echo $escape($team->name ?? ''); ?>">
+                                            <input class="form-control" type="text" name="team_value_id[]" maxlength="75" value="<?php echo $escape($team->name ?? ''); ?>">
                                         </td>
                                         <td>
-                                            <input class="form-control" type="text" name="team_short_name[]" maxlength="100" value="<?php echo $escape($team->short_name ?? ''); ?>">
+                                            <input class="form-control" type="text" name="team_short_name[]" maxlength="15" value="<?php echo $escape($team->short_name ?? ''); ?>">
                                         </td>
                                         <td>
-                                            <input class="form-control" type="number" name="club_value_id[]" value="<?php echo (int) ($team->club_id ?? $clubId); ?>">
+                                            <input class="form-control" type="number" min="0" max="2147483647" name="club_value_id[]" value="<?php echo (int) ($team->club_id ?? $clubId); ?>">
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
