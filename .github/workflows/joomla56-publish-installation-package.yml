@@ -70,17 +70,42 @@ jobs:
         working-directory: dist
         run: |
           sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > split-packages.sha256
+      - name: Determine release identity from verified archives
+        id: identity
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from zipfile import ZipFile
+          with ZipFile("dist/com_sportsmanagement-component-only-joomla5-6.zip") as archive:
+              component = ET.fromstring(archive.read("sportsmanagement.xml")).findtext("version")
+          with ZipFile("dist/pkg_sportsmanagement_modules-joomla5-6.zip") as archive:
+              modules = ET.fromstring(archive.read("pkg_sportsmanagement_modules.xml")).findtext("version")
+          import re
+          for version in (component, modules):
+              assert re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}", version), version
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"tag=joomla5-6-c{component}-m{modules}", file=output)
+              print(f"component={component}", file=output)
+              print(f"modules={modules}", file=output)
+          PY
       - name: Generate update feeds from exact release assets
-        run: python3 .github/scripts/build-joomla56-update-feeds.py --dist dist --tag "joomla5-6-split-dev-${{ github.sha }}"
+        env:
+          RELEASE_TAG: ${{ steps.identity.outputs.tag }}
+        run: python3 .github/scripts/build-joomla56-update-feeds.py --dist dist --tag "$RELEASE_TAG"
       - name: Prepare development release draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           COMMIT_SHA: ${{ github.sha }}
+          RELEASE_TAG: ${{ steps.identity.outputs.tag }}
+          COMPONENT_VERSION: ${{ steps.identity.outputs.component }}
+          MODULE_VERSION: ${{ steps.identity.outputs.modules }}
         shell: bash
         run: |
           set -euo pipefail
-          tag="joomla5-6-split-dev-${COMMIT_SHA}"
+          tag="$RELEASE_TAG"
           assets=(
             dist/com_sportsmanagement-component-only-joomla5-6.zip
             dist/pkg_sportsmanagement_modules-joomla5-6.zip
@@ -122,11 +147,12 @@ jobs:
               echo "Release already published; refusing to replace its assets." >&2
               exit 1
             fi
-            gh release upload "$tag" "${assets[@]}" --clobber
+            echo "Versioned draft already exists; refusing to replace assets or change its target. Increment the relevant package version for a different source revision." >&2
+            exit 1
           else
             gh release create "$tag" "${assets[@]}" \
               --target "$COMMIT_SHA" \
-              --title "Joomla 5/6 split development packages (${COMMIT_SHA:0:7})" \
+              --title "SportsManagement Joomla 5/6 – component ${COMPONENT_VERSION}, modules ${MODULE_VERSION}" \
               --notes-file dist/release-notes.md \
               --draft --prerelease --latest=false
           fi
