@@ -81,6 +81,32 @@ jobs:
           path: dist/com_sportsmanagement-joomla5-6.zip
           if-no-files-found: error
           retention-days: 7
+      - name: Build separate component and module packages
+        run: |
+          python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist
+          cd dist
+          sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > split-packages.sha256
+      - name: Upload component-only installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: com_sportsmanagement-component-only-joomla5-6
+          path: dist/com_sportsmanagement-component-only-joomla5-6.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload separate module installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkg_sportsmanagement_modules-joomla5-6
+          path: dist/pkg_sportsmanagement_modules-joomla5-6.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload split package checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: joomla56-split-packages-checksums
+          path: dist/split-packages.sha256
+          if-no-files-found: error
+          retention-days: 7
       - name: Build and verify experimental compact ZIP
         run: python3 .github/scripts/build-joomla56-package.py --declared-only --output dist/com_sportsmanagement-compact.zip
       - name: Compare package footprints
