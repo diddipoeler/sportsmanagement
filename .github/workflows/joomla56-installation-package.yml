@@ -28,6 +28,14 @@ jobs:
           php -l modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
           php -l modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
           php -l modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
+      - name: Lint bundled plugin providers and extension classes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for plugin in jsm_registercomp jsm_sportbootstrap jsm_bootstrap jsm_ishupdate jsm_jcomments jsm_search jsm_siscron jsm_userprofile; do
+            php -l "plugins/$plugin/services/provider.php"
+            find "plugins/$plugin/src/Extension" -type f -name '*.php' -print0 | xargs -0 -r -n 1 php -l
+          done
       - name: Build and verify Joomla ZIP
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Upload verified installation package
