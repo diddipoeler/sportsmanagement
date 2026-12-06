@@ -1,6 +1,6 @@
 <?php
 /**
- * Verify repeatable Joomla WebAssetManager use by Matches and Matches Slider.
+ * Verify repeatable Joomla WebAssetManager use by Matches, Matches Slider and First League Overview.
  *
  * Exercises the native module dispatchers against one fake HTML document,
  * including multiple layouts, absent optional CSS and repeated slider assets.
@@ -135,13 +135,17 @@ namespace {
 
     require dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_matches/src/Dispatcher/Dispatcher.php';
     require dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php';
+    require dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php';
 
     $shared = new \SportsManagement\MatchModuleTests\FakeAssets();
+    $shared->registerScript('bootstrap.tab', 'media/vendor/bootstrap/js/tab.min.js');
     $document = new \Joomla\CMS\Document\HtmlDocument($shared);
     $matches = new \Diddipoeler\Module\SportsManagementMatches\Site\Dispatcher\Dispatcher();
     $slider = new \Diddipoeler\Module\SportsManagementMatchesSlider\Site\Dispatcher\Dispatcher();
     $matchesStyle = new \ReflectionMethod($matches, 'useMatchesStyles');
     $sliderAssets = new \ReflectionMethod($slider, 'useSliderAssets');
+    $overview = new \Diddipoeler\Module\SportsManagementFirstLeagueOverview\Site\Dispatcher\Dispatcher();
+    $overviewAssets = new \ReflectionMethod($overview, 'useOverviewAssets');
 
     $layouts = ['default_tableless', 'compact'];
     foreach ($layouts as $layout) {
@@ -162,12 +166,15 @@ namespace {
         $matchesStyle->invoke($matches, $document, 'missing');
         $sliderAssets->invoke($slider, $document);
         $sliderAssets->invoke($slider, $document);
+        $overviewAssets->invoke($overview, $document);
+        $overviewAssets->invoke($overview, $document);
 
         $native = 'mod_sportsmanagement_matches.native';
         $prefix = 'mod_sportsmanagement_matches.template.';
         $sliderName = 'mod_sportsmanagement_matchesslider';
 
         $expected = [
+            'script:bootstrap.tab' => ['media/vendor/bootstrap/js/tab.min.js', [], []],
             'style:' . $native => ['modules/mod_sportsmanagement_matches/assets/css/native.css', []],
             'style:' . $prefix . 'default_tableless' => [
                 'modules/mod_sportsmanagement_matches/tmpl/default_tableless/mod_sportsmanagement_matches.css',
@@ -185,6 +192,10 @@ namespace {
                 'modules/mod_sportsmanagement_matchesslider/assets/css/mod_sportsmanagement_matchesslider.css',
                 ['version' => 'auto'],
             ],
+            'style:mod_sportsmanagement_firstleagueoverview' => [
+                'modules/mod_sportsmanagement_firstleagueoverview/css/mod_sportsmanagement_firstleagueoverview.css',
+                ['version' => 'auto'],
+            ],
         ];
 
         if ($shared->registered !== $expected) {
@@ -198,6 +209,8 @@ namespace {
             'style:' . $native,
             'script:' . $sliderName, 'style:' . $sliderName,
             'script:' . $sliderName, 'style:' . $sliderName,
+            'script:bootstrap.tab', 'style:mod_sportsmanagement_firstleagueoverview',
+            'script:bootstrap.tab', 'style:mod_sportsmanagement_firstleagueoverview',
         ];
 
         if ($shared->used !== $expectedUses) {
@@ -225,5 +238,5 @@ namespace {
         }
     }
 
-    echo "Matches and Matches Slider: shared HTML assets and two optional templates OK.\n";
+    echo "Matches, Matches Slider and First League Overview: shared HTML assets OK.\n";
 }
