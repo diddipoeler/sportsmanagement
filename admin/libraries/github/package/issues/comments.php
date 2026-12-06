@@ -65,7 +65,7 @@ class JGithubPackageIssuesComments extends JGithubPackage
 	 * @since   11.3
 	 *
 	 */
-	public function getRepositoryList($owner, $repo, $sort = 'created', $direction = 'asc', Date $since = null)
+	public function getRepositoryList($owner, $repo, $sort = 'created', $direction = 'asc', ?Date $since = null)
 	{
 		// Build the request path.
 		$path = '/repos/' . $owner . '/' . $repo . '/issues/comments';
