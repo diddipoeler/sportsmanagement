@@ -48,6 +48,7 @@ jobs:
           set -euo pipefail
           find modules admin/modules -path '*/src/Dispatcher/Dispatcher.php' -type f -print0 | xargs -0 -r -n 1 php -l
           php .github/tests/joomla56_match_modules_asset_reuse.php
+          php .github/tests/joomla56_module_dispatcher_failure_isolation.php
       - name: Verify native prediction model inheritance
         run: |
           php -l admin/src/Model/SportsManagementListModel.php
