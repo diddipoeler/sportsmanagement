@@ -152,6 +152,9 @@ final class ProjectsModel extends SportsManagementListModel
         // empty string when clearing filters) must win over legacy input.
         $submitted = $input->get('filter', [], 'array');
         $submitted = is_array($submitted) ? $submitted : [];
+        $savedFilters = $app->getUserState($this->context . '.filter', []);
+        $savedFilters = is_array($savedFilters) ? $savedFilters : [];
+        $changed = false;
         foreach ($filters as $state => [$request, $type]) {
             if (array_key_exists($state, $submitted)) {
                 $raw = $submitted[$state];
@@ -165,7 +168,12 @@ final class ProjectsModel extends SportsManagementListModel
                 ? (is_scalar($raw) && preg_match('/^[0-9]+$/D', (string) $raw) ? (int) $raw : 0)
                 : (is_string($raw) || is_int($raw) ? trim((string) $raw) : '');
             $this->setState('filter.' . $state, $value);
+            $savedFilters[$state] = $value;
             $app->setUserState($this->context . '.filter.' . $state, $value);
+            $changed = true;
+        }
+        if ($changed) {
+            $app->setUserState($this->context . '.filter', $savedFilters);
         }
 
         // populateState() is still running here. Read the registry directly so
@@ -393,6 +401,22 @@ final class ProjectsModel extends SportsManagementListModel
         $query->order(($map[$ordering] ?? $map['p.name']) . ' ' . $direction);
 
         return $query;
+    }
+
+    /**
+     * Include project-specific filters in the list cache key so changing
+     * the search or another selection cannot reuse an unrelated result.
+     * @param string $id Additional Joomla cache-key discriminator.
+     * @return string List cache identifier.
+     */
+    protected function getStoreId($id = '')
+    {
+        foreach (['search', 'state', 'search_nation', 'search_league', 'sports_type',
+            'season', 'search_agegroup', 'search_association', 'search_associations_leagues',
+            'project_type', 'userfields', 'unique_id', 'show_notassign'] as $filter) {
+            $id .= ':' . json_encode($this->getState('filter.' . $filter), JSON_INVALID_UTF8_SUBSTITUTE);
+        }
+        return parent::getStoreId($id);
     }
 
     /**
