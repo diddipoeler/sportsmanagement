@@ -424,6 +424,8 @@ final class PlaygroundModel extends SportsManagementAdminModel
     {
         $post = $this->administratorApplication()->getInput()->post->getArray();
 
+        $this->prepareDetailRecords($post);
+
         $data = $this->prepareOptionalPicture($data, $post);
 
         $data['max_visitors'] = max(0, (int) ($data['max_visitors'] ?? 0));
@@ -473,7 +475,9 @@ final class PlaygroundModel extends SportsManagementAdminModel
     }
 
     /**
-     * Store date-scoped playground notes and opening information.
+     * Store date-scoped playground notes and capacity information.
+     * Validate ownership before any history write and commit the detail batch
+     * atomically on InnoDB. The main playground and logos remain separate.
      *
      * @param array $post post value.
      * @param int $playgroundId playgroundId value.
@@ -482,87 +486,165 @@ final class PlaygroundModel extends SportsManagementAdminModel
      */
     private function storePlaygroundDetails(array $post, int $playgroundId, array $data): void
     {
+        $records = $this->prepareDetailRecords($post);
+
+        if (!$records) {
+            return;
+        }
+
         $db = $this->getDatabase();
         $modified = (string) ($data['modified'] ?? (new Date('now', new \DateTimeZone('UTC')))->toSql());
         $modifiedBy = (int) ($data['modified_by'] ?? ($this->administratorApplication()->getIdentity()?->id ?? 0));
 
-        foreach ((array) ($post['date_von'] ?? []) as $key => $dateFrom) {
-            $profile = new \stdClass();
-            $profile->playground_id = $playgroundId;
-            $profile->date_von = $this->normaliseLegacyDate($dateFrom);
-            $profile->date_bis = $this->normaliseLegacyDate($post['date_bis'][$key] ?? '');
-            $profile->name_visitors = (string) ($post['name_visitors'][$key] ?? '');
-            $profile->notes = (string) ($post['notes'][$key] ?? '');
-            $profile->max_visitors = max(0, (int) ($post['max_visitors'][$key] ?? 0));
-            $profile->max_visitors_int = max(0, (int) ($post['max_visitors_int'][$key] ?? 0));
-            $profile->timestamp_von = $this->legacyTimestamp($profile->date_von);
-            $profile->timestamp_bis = $this->legacyTimestamp($profile->date_bis);
-            $profile->modified = $modified;
-            $profile->modified_by = $modifiedBy;
+        $db->transactionStart(true);
 
+        try {
+            // Validate ownership of every existing history row before writes.
+            foreach ($records as $record) {
+                if (!isset($record->id)) {
+                    continue;
+                }
+
+                $detailId = $record->id;
+                $query = $db->createQuery()
+                    ->select($db->quoteName('id'))
+                    ->from($db->quoteName('#__sportsmanagement_playground_details'))
+                    ->where($db->quoteName('id') . ' = :detailId')
+                    ->bind(':detailId', $detailId, ParameterType::INTEGER)
+                    ->where($db->quoteName('playground_id') . ' = :playgroundId')
+                    ->bind(':playgroundId', $playgroundId, ParameterType::INTEGER);
+                $db->setQuery($query, 0, 1);
+
+                if ((int) $db->loadResult() !== $detailId) {
+                    throw new \RuntimeException('Playground detail does not belong to this playground.');
+                }
+            }
+
+            foreach ($records as $record) {
+                $record->modified = $modified;
+                $record->modified_by = $modifiedBy;
+
+                if (isset($record->id)) {
+                    // Do not change the owner of an existing history row.
+                    if (!$db->updateObject('#__sportsmanagement_playground_details', $record, 'id', true)) {
+                        throw new \RuntimeException('Playground detail update failed.');
+                    }
+                } else {
+                    $record->playground_id = $playgroundId;
+
+                    if (!$db->insertObject('#__sportsmanagement_playground_details', $record)) {
+                        throw new \RuntimeException('Playground detail insert failed.');
+                    }
+                }
+            }
+
+            $db->transactionCommit(true);
+        } catch (\Throwable $exception) {
             try {
-                $db->insertObject('#__sportsmanagement_playground_details', $profile);
-            } catch (\Throwable) {
-                // Preserve the successful main save if an optional history row is invalid.
+                $db->transactionRollback(true);
+            } catch (\Throwable $rollbackException) {
+                try {
+                    \Joomla\CMS\Log\Log::add(
+                        __METHOD__ . ' rollback failed (' . get_class($rollbackException) . ').',
+                        \Joomla\CMS\Log\Log::ERROR,
+                        'com_sportsmanagement'
+                    );
+                } catch (\Throwable) {
+                    // Preserve the original failure if diagnostics are unavailable.
+                }
+            }
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * Prepare bounded history rows before saving the main playground.
+     *
+     * The native editor submits parallel arrays in row order. Existing
+     * historical callers may use detail IDs as field keys. Reject malformed
+     * records and duplicate IDs rather than coercing input into another row.
+     *
+     * @param array $post Submitted playground history fields.
+     * @return array<int,object> Validated detail records.
+     * @throws \InvalidArgumentException If a row or field map is invalid.
+     */
+    private function prepareDetailRecords(array $post): array
+    {
+        $fields = ['date_von', 'date_bis', 'name_visitors', 'notes', 'max_visitors', 'max_visitors_int'];
+        $records = [];
+        $seen = [];
+
+        foreach (array_merge(['change_id'], $fields, array_map(static fn(string $field): string => 'change_' . $field, $fields)) as $field) {
+            if (isset($post[$field]) && (!is_array($post[$field]) || count($post[$field]) > 500)) {
+                throw new \InvalidArgumentException('Invalid playground history field list.');
             }
         }
 
-        foreach ((array) ($post['change_id'] ?? []) as $key => $rawId) {
-            $detailId = max(0, (int) $rawId);
-            if ($detailId <= 0) {
-                continue;
-            }
+        foreach ([false, true] as $existing) {
+            $rows = $existing ? ($post['change_id'] ?? []) : ($post['date_von'] ?? []);
 
-            $profile = new \stdClass();
-            $profile->id = $detailId;
-            $profile->playground_id = $playgroundId;
-            $profile->date_von = $this->normaliseLegacyDate(
-                $this->postArrayValue((array) ($post['change_date_von'] ?? []), $key, $detailId)
-            );
-            $profile->date_bis = $this->normaliseLegacyDate(
-                $this->postArrayValue((array) ($post['change_date_bis'] ?? []), $key, $detailId)
-            );
-            $profile->name_visitors = (string) $this->postArrayValue(
-                (array) ($post['change_name_visitors'] ?? []),
-                $key,
-                $detailId,
-                ''
-            );
-            $profile->notes = (string) $this->postArrayValue(
-                (array) ($post['change_notes'] ?? []),
-                $key,
-                $detailId,
-                ''
-            );
-            $profile->max_visitors = max(
-                0,
-                (int) $this->postArrayValue(
-                    (array) ($post['change_max_visitors'] ?? []),
-                    $key,
-                    $detailId,
-                    0
-                )
-            );
-            $profile->max_visitors_int = max(
-                0,
-                (int) $this->postArrayValue(
-                    (array) ($post['change_max_visitors_int'] ?? []),
-                    $key,
-                    $detailId,
-                    0
-                )
-            );
-            $profile->timestamp_von = $this->legacyTimestamp($profile->date_von);
-            $profile->timestamp_bis = $this->legacyTimestamp($profile->date_bis);
-            $profile->modified = $modified;
-            $profile->modified_by = $modifiedBy;
+            // Native form arrays are positional, even when an ID happens to
+            // equal another row's index. Only use ID keys for associative maps.
+            foreach ($rows as $key => $raw) {
+                $record = new \stdClass();
 
-            try {
-                $db->updateObject('#__sportsmanagement_playground_details', $profile, 'id', true);
-            } catch (\Throwable) {
-                // Preserve the successful main save if an optional detail update fails.
+                if ($existing) {
+                    $id = self::historyInteger($raw);
+                    if ($id === 0 || isset($seen[$id])) {
+                        throw new \InvalidArgumentException('Invalid or duplicate playground detail ID.');
+                    }
+                    $seen[$id] = true;
+                    $record->id = $id;
+                }
+
+                foreach ($fields as $field) {
+                    $map = $post[($existing ? 'change_' : '') . $field] ?? [];
+                    $default = $field === 'name_visitors' ? 'VISITORS' : '';
+                    $value = $existing && !array_is_list($map)
+                        ? $this->postArrayValue($map, $key, $id, $default)
+                        : ($map[$key] ?? $default);
+
+                    if (str_starts_with($field, 'date_')) {
+                        $record->$field = $this->normaliseLegacyDate($value);
+                    } elseif (str_starts_with($field, 'max_visitors')) {
+                        $record->$field = self::historyInteger($value === '' ? 0 : $value);
+                    } elseif (!is_string($value) || str_contains($value, chr(0))
+                        || preg_match('//u', $value) !== 1 || mb_strlen($value, 'UTF-8') > 255
+                        || ($field === 'name_visitors' && !in_array($value, ['NAME', 'VISITORS'], true))) {
+                        throw new \InvalidArgumentException('Invalid playground history text.');
+                    } else {
+                        $record->$field = $value;
+                    }
+                }
+
+                $record->timestamp_von = $this->legacyTimestamp($record->date_von);
+                $record->timestamp_bis = $this->legacyTimestamp($record->date_bis);
+                $records[] = $record;
             }
         }
+
+        return $records;
+    }
+
+    /**
+     * Validate a non-negative signed SQL integer without lossy coercion.
+     *
+     * @param mixed $value Submitted history identifier or visitor count.
+     * @return int Normalised integer within the schema range.
+     * @throws \InvalidArgumentException For malformed or overflowing values.
+     */
+    private static function historyInteger(mixed $value): int
+    {
+        if (is_string($value) && strlen($value) <= 64 && preg_match('/^[0-9]+$/D', $value) === 1) {
+            $value = filter_var(ltrim($value, '0') ?: '0', FILTER_VALIDATE_INT);
+        }
+
+        if (!is_int($value) || $value < 0 || $value > 2147483647) {
+            throw new \InvalidArgumentException('Invalid playground history integer.');
+        }
+
+        return $value;
     }
 
     /**
@@ -627,21 +709,32 @@ final class PlaygroundModel extends SportsManagementAdminModel
     }
 
     /**
-     * Convert legacy date values into a database-friendly representation.
+     * Convert valid legacy dates to SQL format while retaining empty dates.
+     * Reject invalid calendar values before database persistence.
      *
      * @param mixed $value value value.
      * @return string
      */
     private function normaliseLegacyDate($value): string
     {
-        $value = trim((string) $value);
+        if (!is_string($value) || strlen($value) > 32 || str_contains($value, chr(0))) {
+            throw new \InvalidArgumentException('Invalid playground history date.');
+        }
+
+        $value = trim($value);
         if ($value === '' || $value === '00-00-0000' || $value === '0000-00-00') {
             return '0000-00-00';
         }
 
         $converted = SportsManagementDateHelper::convertDate($value, 0);
+        $date = $converted !== '' ? $converted : $value;
 
-        return $converted !== '' ? $converted : $value;
+        if (preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $date, $parts) !== 1
+            || (int) $parts[1] < 1000 || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+            throw new \InvalidArgumentException('Invalid playground history date.');
+        }
+
+        return $date;
     }
 
     /**
