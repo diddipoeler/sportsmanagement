@@ -55,14 +55,28 @@ final class PlaygroundsModel extends SportsManagementListModel
         parent::populateState($ordering, $direction);
         $app = $this->administratorApplication();
 
-        // populateState() is still running here, so read the state bag directly
-        // instead of re-entering Joomla's lazy getState() initialisation.
-        if ((string) $this->state->get('filter.search_nation', '') === '') {
-            $legacyNation = $app->getInput()->getString('filter_search_nation', '');
-            if ($legacyNation !== '') {
-                $this->setState('filter.search_nation', $legacyNation);
+        // Native search tools take precedence over explicitly submitted legacy filters.
+        $input = $app->getInput();
+        $native = $input->get('filter', [], 'array');
+        $native = is_array($native) ? $native : [];
+        $saved = $app->getUserState($this->context . '.filter', []);
+        $saved = is_array($saved) ? $saved : [];
+        foreach (['search', 'state', 'search_nation'] as $filter) {
+            $legacy = 'filter_' . $filter;
+            if (array_key_exists($filter, $native)) {
+                $raw = $native[$filter];
+            } elseif ($input->exists($legacy)) {
+                $raw = $input->get($legacy, '', 'raw');
+            } else {
+                continue;
             }
+            $value = is_string($raw) || is_int($raw) ? trim((string) $raw) : '';
+            $this->setState('filter.' . $filter, $value);
+            $saved[$filter] = $value;
         }
+        $app->setUserState($this->context . '.filter', $saved);
+
+
     }
 
     /**
@@ -90,18 +104,17 @@ final class PlaygroundsModel extends SportsManagementListModel
             ->join('LEFT', $db->quoteName('#__sportsmanagement_club', 'c') . ' ON ' . $db->quoteName('c.id') . ' = ' . $db->quoteName('v.club_id'))
             ->join('LEFT', $db->quoteName('#__users', 'uc') . ' ON ' . $db->quoteName('uc.id') . ' = ' . $db->quoteName('v.checked_out'));
 
-        $search = trim((string) $this->getState('filter.search'));
+        $rawSearch = $this->getState('filter.search', '');
+        $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
         if ($search !== '') {
-            $token = '%' . $db->escape($search, true) . '%';
+            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
             $query->where(
-                '(' . $db->quoteName('v.name') . ' LIKE :playgroundNameSearch'
-                . ' OR ' . $db->quoteName('v.short_name') . ' LIKE :playgroundShortSearch'
-                . ' OR ' . $db->quoteName('v.city') . ' LIKE :playgroundCitySearch)'
-            )->bind(
-                [':playgroundNameSearch', ':playgroundShortSearch', ':playgroundCitySearch'],
-                $token,
-                ParameterType::STRING
-            );
+                '(' . $db->quoteName('v.name') . ' LIKE :playgroundNameSearch ESCAPE \'!\''
+                . ' OR ' . $db->quoteName('v.short_name') . ' LIKE :playgroundShortSearch ESCAPE \'!\''
+                . ' OR ' . $db->quoteName('v.city') . ' LIKE :playgroundCitySearch ESCAPE \'!\')'
+            )->bind(':playgroundNameSearch', $token, ParameterType::STRING)
+                ->bind(':playgroundShortSearch', $token, ParameterType::STRING)
+                ->bind(':playgroundCitySearch', $token, ParameterType::STRING);
         }
 
         $country = trim((string) $this->getState('filter.search_nation'));
