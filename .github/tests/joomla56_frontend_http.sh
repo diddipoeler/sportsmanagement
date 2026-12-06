@@ -14,6 +14,21 @@ sid="$(db "SELECT season_id FROM ${t}project WHERE id=$p")"
 ptid="$(db "SELECT projectteam1_id FROM ${t}match WHERE id=$mid")"
 for id in "$p" "$r" "$mid" "$tid" "$pid" "$sid" "$ptid"; do [[ "$id" =~ ^[1-9][0-9]*$ ]]; done
 mkdir -p frontend-reports
+# Enable detailed Joomla exceptions ONLY in the disposable CI installation.
+# Write configuration through PHP token-safe property replacement and verify it.
+docker exec jsm-joomla php -r '
+    $path = "/var/www/html/configuration.php";
+    $source = file_get_contents($path);
+    foreach (["debug" => "true", "error_reporting" => var_export("maximum", true)] as $key => $value) {
+        $pattern = "~(public\\s+\\$" . $key . "\\s*=\\s*)[^;]*;~";
+        $source = preg_replace_callback($pattern, static fn($m) => $m[1] . $value . ";", $source, 1, $count);
+        if ($count !== 1) { throw new RuntimeException("Missing CI config field: " . $key); }
+    }
+    if (file_put_contents($path, $source) === false) { exit(1); }
+    require $path;
+    if (!(new JConfig())->debug) { exit(1); }
+'
+
 # PHP runs inside Joomla's Apache container; use its HTTP endpoint, not CLI MVC mocks.
 request() {
   local name="$1" query="$2" marker="$3"
@@ -31,6 +46,14 @@ request() {
     echo "$name: $(cat "frontend-reports/$name.status")" >&2
     # Print the Joomla error heading from the disposable CI response only.
     python3 -c 'import re,html,sys; s=open(sys.argv[1]).read(); print("\n".join(html.unescape(re.sub("<[^>]+>","",x)).strip()[:500] for x in re.findall(r"<(?:title|h1|h2)[^>]*>(.*?)</(?:title|h1|h2)>",s,re.I|re.S)[:8]))' "frontend-reports/$name.html" >&2
+    python3 -c 'import re,html,sys; from html.parser import HTMLParser
+class TextOnly(HTMLParser):
+ def __init__(self): super().__init__(); self.skip=0; self.parts=[]
+ def handle_starttag(self,t,a): self.skip += int(t in ("script","style"))
+ def handle_endtag(self,t): self.skip=max(0,self.skip-int(t in ("script","style")))
+ def handle_data(self,d):
+  if not self.skip and d.strip(): self.parts.append(d.strip())
+p=TextOnly(); p.feed(open(sys.argv[1]).read()); print("\n".join(p.parts)[:12000])' "frontend-reports/$name.html" >&2
     return 1
   fi
   if grep -Eiq 'Fatal error:|Parse error:|Uncaught (Error|Exception|TypeError)|Call to undefined method|Cannot assign .* to property|Class .* not found|Error: ProjectID was not submitted' "frontend-reports/$name.html"; then
