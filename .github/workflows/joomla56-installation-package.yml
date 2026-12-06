@@ -52,6 +52,10 @@ jobs:
           php -l admin/src/View/Jlextdfbkeyimport/HtmlView.php
           php -l admin/src/View/Joomleagueimports/HtmlView.php
           php .github/tests/joomla56_dfb_key_view_nullable_input.php
+      - name: Verify separate module package prerequisites
+        run: |
+          php -l package/modules/script.php
+          php .github/tests/joomla56_module_package_dependency.php
       - name: Set up PHP 8.4 for bundled GitHub compatibility
         uses: shivammathur/setup-php@v2
         with:
