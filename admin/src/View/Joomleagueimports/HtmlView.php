@@ -49,8 +49,8 @@ final class HtmlView extends BaseHtmlView
         $this->setLayout($layout);
 
         $this->cfg_jl_import = (int) ComponentHelper::getParams('com_sportsmanagement')->get('cfg_jl_import', 1);
-        $this->jl_table_import_step = $input->getString('jl_table_import_step', '0');
-        $this->selectedSportstype = $input->getInt('filter_sports_type', 0);
+        $this->jl_table_import_step = $input->getString('jl_table_import_step', '0') ?? '0';
+        $this->selectedSportstype = $input->getInt('filter_sports_type', 0) ?? 0;
         $this->request_url = Uri::getInstance()->toString();
         $this->success = $app->getUserState('com_sportsmanagement.jl_table_import_success', []);
 
