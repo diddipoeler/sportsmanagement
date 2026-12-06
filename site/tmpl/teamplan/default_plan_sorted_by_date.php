@@ -555,7 +555,7 @@ if (!empty($this->matches))
 						}
 						break;
 
-					default;
+					default:
 					case 0 :
 						{
 							if ($this->config['switch_home_guest'])
