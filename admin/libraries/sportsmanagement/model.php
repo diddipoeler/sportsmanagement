@@ -669,7 +669,7 @@ $row_sports_type = $this->jsmdb->loadResult();
 
 switch ( $row_sports_type )
 {
-    case 'COM_SPORTSMANAGEMENT_ST_TABLETENNIS';
+    case 'COM_SPORTSMANAGEMENT_ST_TABLETENNIS':
     /** vor- und nachname nicht setzen*/
     break;
     default:
