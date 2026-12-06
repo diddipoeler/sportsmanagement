@@ -25,6 +25,9 @@ jobs:
           php -l admin/libraries/sportsmanagement/view.php
           php -l admin/libraries/sportsmanagement/formbehavior2.php
           php -l script.joomla56.php
+          php -l modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
+          php -l modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
+          php -l modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
       - name: Build and verify Joomla ZIP
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Upload verified installation package
