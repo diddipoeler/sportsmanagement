@@ -76,18 +76,26 @@ final class SeasonsModel extends SportsManagementListModel
 
         parent::populateState($defaultOrdering, $defaultDirection);
 
-        $this->setState(
-            'filter.search',
-            $app->getUserStateFromRequest($this->context . '.filter.search', 'filter_search', '', 'string')
-        );
-        $this->setState(
-            'filter.state',
-            $app->getUserStateFromRequest($this->context . '.filter.state', 'filter_state', '', 'string')
-        );
-        $this->setState(
-            'filter.search_nation',
-            $app->getUserStateFromRequest($this->context . '.filter.search_nation', 'filter_search_nation', '', 'string')
-        );
+        // Native search tools take precedence over explicitly submitted legacy filters.
+        $input = $app->getInput();
+        $native = $input->get('filter', [], 'array');
+        $native = is_array($native) ? $native : [];
+        $saved = $app->getUserState($this->context . '.filter', []);
+        $saved = is_array($saved) ? $saved : [];
+        foreach (['search', 'state', 'search_nation'] as $filter) {
+            $legacy = 'filter_' . $filter;
+            if (array_key_exists($filter, $native)) {
+                $raw = $native[$filter];
+            } elseif ($input->exists($legacy)) {
+                $raw = $input->get($legacy, '', 'raw');
+            } else {
+                continue;
+            }
+            $value = is_string($raw) || is_int($raw) ? trim((string) $raw) : '';
+            $this->setState('filter.' . $filter, $value);
+            $saved[$filter] = $value;
+        }
+        $app->setUserState($this->context . '.filter', $saved);
 
         $seasonId = $input->getInt('id');
 
@@ -152,11 +160,12 @@ final class SeasonsModel extends SportsManagementListModel
                 . ' ON ' . $db->quoteName('uc.id') . ' = ' . $db->quoteName('s.checked_out')
             );
 
-        $search = trim((string) $this->getState('filter.search'));
+        $rawSearch = $this->getState('filter.search', '');
+        $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
 
         if ($search !== '') {
-            $token = '%' . $db->escape($search, true) . '%';
-            $query->where('LOWER(' . $db->quoteName('s.name') . ') LIKE LOWER(:seasonSearch)')
+            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $query->where('LOWER(' . $db->quoteName('s.name') . ') LIKE LOWER(:seasonSearch) ESCAPE \'!\'')
                 ->bind(':seasonSearch', $token, ParameterType::STRING);
         }
 
@@ -227,11 +236,12 @@ final class SeasonsModel extends SportsManagementListModel
                 ->bind(':assignedTeamCountry', $country, ParameterType::STRING);
         }
 
-        $search = trim((string) $this->getState('filter.search'));
+        $rawSearch = $this->getState('filter.search', '');
+        $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
 
         if ($search !== '') {
-            $token = '%' . $db->escape($search, true) . '%';
-            $query->where('LOWER(' . $db->quoteName('t.name') . ') LIKE LOWER(:assignedTeamSearch)')
+            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $query->where('LOWER(' . $db->quoteName('t.name') . ') LIKE LOWER(:assignedTeamSearch) ESCAPE \'!\'')
                 ->bind(':assignedTeamSearch', $token, ParameterType::STRING);
         }
 
@@ -279,16 +289,17 @@ final class SeasonsModel extends SportsManagementListModel
                 ->bind(':assignedPersonCountry', $country, ParameterType::STRING);
         }
 
-        $search = trim((string) $this->getState('filter.search'));
+        $rawSearch = $this->getState('filter.search', '');
+        $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
 
         if ($search !== '') {
-            $token = '%' . $db->escape($search, true) . '%';
+            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
             $query->where(
                 '('
-                . 'LOWER(' . $db->quoteName('p.lastname') . ') LIKE LOWER(:personLastSearch)'
-                . ' OR LOWER(' . $db->quoteName('p.firstname') . ') LIKE LOWER(:personFirstSearch)'
-                . ' OR LOWER(' . $db->quoteName('p.nickname') . ') LIKE LOWER(:personNickSearch)'
-                . ' OR LOWER(' . $db->quoteName('p.info') . ') LIKE LOWER(:personInfoSearch)'
+                . 'LOWER(' . $db->quoteName('p.lastname') . ') LIKE LOWER(:personLastSearch) ESCAPE \'!\''
+                . ' OR LOWER(' . $db->quoteName('p.firstname') . ') LIKE LOWER(:personFirstSearch) ESCAPE \'!\''
+                . ' OR LOWER(' . $db->quoteName('p.nickname') . ') LIKE LOWER(:personNickSearch) ESCAPE \'!\''
+                . ' OR LOWER(' . $db->quoteName('p.info') . ') LIKE LOWER(:personInfoSearch) ESCAPE \'!\''
                 . ')'
             )
                 ->bind(':personLastSearch', $token, ParameterType::STRING)
