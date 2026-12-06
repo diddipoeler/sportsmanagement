@@ -303,7 +303,8 @@ final class TeamModel extends SportsManagementAdminModel
      * Apply submitted changes to existing training entries.
      * Rejects malformed identifiers and field values before writing any rows.
      * Uses one transaction for the update batch and publishes the change flag
-     * only after commit. Missing or foreign rows remain untouched.
+     * only after commit. Missing or foreign rows remain untouched. Unchanged
+     * rows and unsubmitted columns are not written.
      *
      * @param mixed $post Submitted training rows.
      * @param int|null $teamId Persisted owning team; required for writes.
@@ -353,26 +354,32 @@ final class TeamModel extends SportsManagementAdminModel
                     continue;
                 }
 
-                $object = (object) (['id' => $id] + $values[$id]);
-                foreach (['time_start', 'time_end', 'place', 'notes', 'dayofweek'] as $field) {
-                    if (!property_exists($object, $field)) {
-                        $object->$field = $current->$field;
+                // Only write explicitly submitted, changed fields. Database
+                // drivers can return integer columns as decimal strings.
+                $changes = [];
+
+                foreach ($values[$id] as $field => $value) {
+                    $previous = $current->$field;
+                    if (is_int($value) && $previous !== null) {
+                        $previous = (int) $previous;
+                    }
+
+                    if ($previous !== $value) {
+                        $changes[$field] = $value;
                     }
                 }
+
+                if (!$changes) {
+                    continue;
+                }
+
+                $object = (object) (['id' => $id] + $changes);
 
                 if (!$db->updateObject('#__sportsmanagement_team_trainingdata', $object, 'id', true)) {
                     throw new \RuntimeException('Team training update failed.');
                 }
 
-                if (
-                    (int) $current->time_start !== $object->time_start
-                    || (int) $current->time_end !== $object->time_end
-                    || (string) $current->place !== $object->place
-                    || (string) $current->notes !== $object->notes
-                    || (int) $current->dayofweek !== $object->dayofweek
-                ) {
-                    $changed = true;
-                }
+                $changed = true;
             }
 
             $db->transactionCommit(true);
@@ -396,6 +403,34 @@ final class TeamModel extends SportsManagementAdminModel
         $this->rememberTrainingChange();
 
         return true;
+    }
+
+    /**
+     * Validate the complete training request before the main team save.
+     *
+     * The editor automatically submits a single deletion checkbox or a
+     * request to add a training row. Reject ambiguous deletion selections,
+     * malformed operation flags and invalid update fields before any write.
+     * Preserve the existing empty selection and absent-field behaviour.
+     *
+     * @param array $post Raw administrator POST values.
+     * @return array{delete: int|null, updates: array<int,int>, add: bool}
+     * @throws \InvalidArgumentException If a training operation is invalid.
+     */
+    private static function trainingRequest(array $post): array
+    {
+        $delete = self::normaliseSeasonIds($post['delete'] ?? []);
+        $updates = self::normaliseSeasonIds($post['tdids'] ?? []);
+        $add = $post['add_trainingData'] ?? 0;
+
+        if ($delete === null || count($delete) > 1 || $updates === null
+            || !in_array($add, [0, '0', '', 1, '1'], true)) {
+            throw new \InvalidArgumentException('Invalid team training request.');
+        }
+
+        self::trainingUpdateValues($post, $updates);
+
+        return ['delete' => $delete[0] ?? null, 'updates' => $updates, 'add' => $add === 1 || $add === '1'];
     }
 
     /**
@@ -557,6 +592,7 @@ final class TeamModel extends SportsManagementAdminModel
     /**
      * Normalise submitted team fields before saving.
      * Validate the optional picture as text and retain deliberate empty selections.
+     * Check the complete training request before Joomla persists the main row.
      *
      * @param array $data data value.
      * @return array
@@ -565,6 +601,10 @@ final class TeamModel extends SportsManagementAdminModel
     {
         $app = $this->administratorApplication();
         $post = $app->getInput()->post->getArray();
+
+        // Validate every requested training operation before the main row
+        // is saved, not after deleting or updating another training record.
+        self::trainingRequest($post);
 
         if (isset($post['extended']) && is_array($post['extended'])) {
             $registry = new Registry();
@@ -721,19 +761,19 @@ final class TeamModel extends SportsManagementAdminModel
         $app = $this->administratorApplication();
         $post = $app->getInput()->post->getArray();
 
+        $training = self::trainingRequest($post);
+
         $this->syncSeasons($data, $id);
 
-        if (!empty($post['delete'])) {
-            if (!is_array($post['delete']) || !$this->DeleteTrainigData(reset($post['delete']), $id)) {
-                throw new \RuntimeException('Team training deletion failed.');
-            }
+        if ($training['delete'] !== null && !$this->DeleteTrainigData($training['delete'], $id)) {
+            throw new \RuntimeException('Team training deletion failed.');
         }
 
-        if (!empty($post['tdids']) && !$this->UpdateTrainigData($post, $id)) {
+        if ($training['updates'] && !$this->UpdateTrainigData($post, $id)) {
             throw new \RuntimeException('Team training update failed.');
         }
 
-        if (!empty($post['add_trainingData']) && !$this->addNewTrainigData($id)) {
+        if ($training['add'] && !$this->addNewTrainigData($id)) {
             throw new \RuntimeException('Team training insert failed.');
         }
 
