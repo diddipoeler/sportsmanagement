@@ -61,38 +61,26 @@ class ClubsModel extends SportsManagementListModel
 
         $app = $this->administratorApplication();
 
-        $this->setState(
-            'filter.search',
-            $app->getUserStateFromRequest($this->context . '.filter.search', 'filter_search', '', 'string')
-        );
-        $this->setState(
-            'filter.state',
-            $app->getUserStateFromRequest($this->context . '.filter.state', 'filter_state', '', 'string')
-        );
-        $this->setState(
-            'filter.search_nation',
-            $app->getUserStateFromRequest($this->context . '.filter.search_nation', 'filter_search_nation', '', 'cmd')
-        );
-        $this->setState(
-            'filter.association',
-            $app->getUserStateFromRequest($this->context . '.filter.association', 'filter_association', '', 'int')
-        );
-        $this->setState(
-            'filter.season',
-            $app->getUserStateFromRequest($this->context . '.filter.season', 'filter_season', '', 'int')
-        );
-        $this->setState(
-            'filter.geo_daten',
-            $app->getUserStateFromRequest($this->context . '.filter.geo_daten', 'filter_geo_daten', '', 'string')
-        );
-        $this->setState(
-            'filter.standard_picture',
-            $app->getUserStateFromRequest($this->context . '.filter.standard_picture', 'filter_standard_picture', '', 'int')
-        );
-        $this->setState(
-            'filter.search_association',
-            $app->getUserStateFromRequest($this->context . '.filter.search_association', 'filter_search_association', '', 'int')
-        );
+        $input = $app->getInput();
+        $native = $input->get('filter', [], 'array');
+        $native = is_array($native) ? $native : [];
+        $saved = $app->getUserState($this->context . '.filter', []);
+        $saved = is_array($saved) ? $saved : [];
+        foreach (['search', 'state', 'search_nation', 'association', 'season',
+            'geo_daten', 'standard_picture', 'search_association'] as $name) {
+            $legacy = 'filter_' . $name;
+            if (array_key_exists($name, $native)) {
+                $raw = $native[$name];
+            } elseif ($input->exists($legacy)) {
+                $raw = $input->get($legacy, '', 'raw');
+            } else {
+                continue;
+            }
+            $value = is_string($raw) || is_int($raw) ? trim((string) $raw) : '';
+            $this->setState('filter.' . $name, $value);
+            $saved[$name] = $value;
+        }
+        $app->setUserState($this->context . '.filter', $saved);
 
         $order = $app->getUserStateFromRequest(
             $this->context . '.filter_order',
@@ -176,14 +164,15 @@ class ClubsModel extends SportsManagementListModel
             $query->where($db->quoteName('a.latitude') . ' <> 0');
         }
 
-        $search = trim((string) $this->getState('filter.search'));
+        $rawSearch = $this->getState('filter.search', '');
+        $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
 
         if ($search !== '') {
-            $token = '%' . $db->escape($search, true) . '%';
+            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
             $conditions = [
-                'LOWER(' . $db->quoteName('a.name') . ') LIKE LOWER(:clubNameSearch)',
-                'LOWER(' . $db->quoteName('a.unique_id') . ') LIKE LOWER(:clubUniqueSearch)',
-                'LOWER(' . $db->quoteName('a.state') . ') LIKE LOWER(:clubStateSearch)',
+                'LOWER(' . $db->quoteName('a.name') . ') LIKE LOWER(:clubNameSearch) ESCAPE \'!\'',
+                'LOWER(' . $db->quoteName('a.unique_id') . ') LIKE LOWER(:clubUniqueSearch) ESCAPE \'!\'',
+                'LOWER(' . $db->quoteName('a.state') . ') LIKE LOWER(:clubStateSearch) ESCAPE \'!\'',
             ];
             $query->bind(':clubNameSearch', $token, ParameterType::STRING)
                 ->bind(':clubUniqueSearch', $token, ParameterType::STRING)
