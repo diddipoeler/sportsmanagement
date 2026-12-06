@@ -20,7 +20,8 @@ final class JlextdfbkeyimportController extends BaseController
 {
     /**
      * Select the project and division for a DFB key import.
-     * Requires a valid POST token and component administration access.
+     * Requires a valid POST token, component administration access and
+     * strictly positive project and division identifiers.
      * @return bool True after redirecting to the selection form.
      */
     public function getdivisionfirst()
@@ -28,8 +29,12 @@ final class JlextdfbkeyimportController extends BaseController
         $this->assertImportPermission();
 
         $post = $this->app->getInput()->post;
-        $divisionId = $post->getInt('divisionid');
-        $projectId = $post->getInt('projectid');
+        $divisionId = self::positiveId($post->get('divisionid', null, 'raw'));
+        $projectId = self::positiveId($post->get('projectid', null, 'raw'));
+
+        if ($projectId <= 0 || $divisionId <= 0) {
+            throw new \UnexpectedValueException('Invalid DFB import project or division selection.', 400);
+        }
         $this->setRedirect(
             'index.php?option=com_sportsmanagement&view=jlextdfbkeyimport&layout=default'
             . '&pid=' . $projectId . '&divisionid=' . $divisionId
@@ -40,7 +45,8 @@ final class JlextdfbkeyimportController extends BaseController
 
     /**
      * Store selected DFB import options and open matchday editing.
-     * Validates the Joomla session token and administrator access.
+     * Validates the Joomla session token, administrator access and submitted
+     * project and optional division identifiers before changing user state.
      * @return bool True after preparing the next importer layout.
      */
     public function apply()
@@ -49,11 +55,18 @@ final class JlextdfbkeyimportController extends BaseController
 
         $app = $this->app;
         $post = $app->getInput()->post->getArray();
+        $projectId = self::positiveId($post['projectid'] ?? null);
+        $divisionId = self::optionalId($post['divisionid'] ?? 0);
+
+        if ($projectId <= 0 || $divisionId === null) {
+            throw new \UnexpectedValueException('Invalid DFB import preview selection.', 400);
+        }
+
         $app->setUserState('com_sportsmanagement.first_post', $post);
         $this->setRedirect(
             'index.php?option=com_sportsmanagement&view=jlextdfbkeyimport&layout=default_savematchdays'
-            . '&pid=' . (int) ($post['projectid'] ?? 0)
-            . '&divisionid=' . (int) ($post['divisionid'] ?? 0)
+            . '&pid=' . $projectId
+            . '&divisionid=' . $divisionId
         );
 
         return true;
@@ -116,11 +129,11 @@ final class JlextdfbkeyimportController extends BaseController
 
         $model = $this->getModel();
 
-        if ($model === false) {
+        if (!$model) {
             throw new \RuntimeException('DFB import model is unavailable.', 500);
         }
 
-        $db = $model->getDatabase();
+        $db = $model->getSportsManagementDatabase();
 
         foreach ($records as $record) {
             try {
@@ -202,11 +215,11 @@ final class JlextdfbkeyimportController extends BaseController
 
         $model = $this->getModel();
 
-        if ($model === false) {
+        if (!$model) {
             throw new \RuntimeException('DFB import model is unavailable.', 500);
         }
 
-        $db = $model->getDatabase();
+        $db = $model->getSportsManagementDatabase();
 
         foreach ($records as $record) {
             try {
