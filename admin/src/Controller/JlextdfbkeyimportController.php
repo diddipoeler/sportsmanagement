@@ -14,6 +14,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 
 /** Native Joomla 5/6 controller for the DFB-key schedule importer. */
 final class JlextdfbkeyimportController extends BaseController
@@ -230,7 +232,8 @@ final class JlextdfbkeyimportController extends BaseController
      * Persist a complete set of validated import records in one transaction.
      * Roll back this batch on any failed insertion or commit. This requires
      * transactional storage engines, as used by the current installation schema.
-     * Existing records are not modified by the import.
+     * Existing round codes and pairings are checked before the first insert;
+     * existing records are not modified by the import.
      *
      * @param \Joomla\Database\DatabaseInterface $db Active model database.
      * @param string $table Internal destination table name.
@@ -244,6 +247,12 @@ final class JlextdfbkeyimportController extends BaseController
         try {
             $db->transactionStart();
             $started = true;
+
+            foreach ($records as $record) {
+                if ($this->importRecordExists($db, $table, $record)) {
+                    throw new \RuntimeException('DFB import record already exists.');
+                }
+            }
 
             foreach ($records as $record) {
                 if (!$db->insertObject($table, $record, 'id')) {
@@ -275,6 +284,49 @@ final class JlextdfbkeyimportController extends BaseController
 
             return false;
         }
+    }
+
+    /**
+     * Check whether a proposed round or home/away pairing is already stored.
+     * Match numbers may be reused by separate divisions, so compare the round
+     * and actual project teams rather than the match number alone.
+     * The check is performed before any records in the batch are inserted.
+     *
+     * @param DatabaseInterface $db Active database connection.
+     * @param string $table Internal import destination table.
+     * @param object $record Validated proposed round or match.
+     * @return bool Whether a corresponding record already exists.
+     */
+    private function importRecordExists(DatabaseInterface $db, string $table, object $record): bool
+    {
+        $query = $db->createQuery()
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName($table));
+
+        if ($table === '#__sportsmanagement_round') {
+            $projectId = (int) $record->project_id;
+            $roundCode = (int) $record->roundcode;
+            $query->where($db->quoteName('project_id') . ' = :projectId')
+                ->where($db->quoteName('roundcode') . ' = :roundCode')
+                ->bind(':projectId', $projectId, ParameterType::INTEGER)
+                ->bind(':roundCode', $roundCode, ParameterType::INTEGER);
+        } elseif ($table === '#__sportsmanagement_match') {
+            $roundId = (int) $record->round_id;
+            $homeId = (int) $record->projectteam1_id;
+            $awayId = (int) $record->projectteam2_id;
+            $query->where($db->quoteName('round_id') . ' = :roundId')
+                ->where($db->quoteName('projectteam1_id') . ' = :homeId')
+                ->where($db->quoteName('projectteam2_id') . ' = :awayId')
+                ->bind(':roundId', $roundId, ParameterType::INTEGER)
+                ->bind(':homeId', $homeId, ParameterType::INTEGER)
+                ->bind(':awayId', $awayId, ParameterType::INTEGER);
+        } else {
+            throw new \InvalidArgumentException('Unsupported DFB import destination.');
+        }
+
+        $db->setQuery($query, 0, 1);
+
+        return (int) $db->loadResult() > 0;
     }
 
     /**
