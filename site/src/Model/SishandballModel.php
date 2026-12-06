@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 \defined('_JEXEC') or die;
 
 use DOMDocument;
+use Diddipoeler\Component\SportsManagement\Site\Helper\SisPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Language\Text;
@@ -142,8 +143,7 @@ final class SishandballModel extends BaseDatabaseModel
 
         foreach ($result->Spiel as $match) {
             $date = substr((string) ($match->SpielVon ?? ''), 0, 10);
-            $timestamp = strtotime($date);
-            $match->Datum = $timestamp !== false ? date('d.m.Y', $timestamp) : $date;
+            $match->Datum = SisPresentationHelper::date($date)?->format('d.m.Y') ?? '';
             $match->vonUhrzeit = substr((string) ($match->SpielVon ?? ''), 11, 8);
             $match->bisUhrzeit = substr((string) ($match->SpielBis ?? ''), 11, 8);
         }
@@ -188,7 +188,9 @@ final class SishandballModel extends BaseDatabaseModel
                 $normalisedXml = $this->validateXml($content);
                 if ($normalisedXml !== null) {
                     try {
-                        File::write($cacheFile, $normalisedXml);
+                        if (!File::write($cacheFile, $normalisedXml)) {
+                            $this->reportError('SIS cache could not be written.');
+                        }
                     } catch (Throwable $e) {
                         $this->reportError('SIS cache could not be written.');
                     }
