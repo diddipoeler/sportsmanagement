@@ -68,6 +68,7 @@ jobs:
             sleep 5
           done
           test "$ready" = 1
+          docker exec jsm-joomla php -v
           docker cp dist/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
       - name: Install JSM as the Apache/PHP service user
         run: |
@@ -85,6 +86,11 @@ jobs:
           docker exec jsm-joomla test -f /var/www/html/administrator/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.xml
           docker exec jsm-joomla test -f /var/www/html/modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.xml
           docker exec jsm-joomla test -f /var/www/html/modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.xml
+          for plugin in system/jsm_registercomp system/jsm_bootstrap system/jsm_ishupdate system/jsm_siscron extension/jsm_sportbootstrap content/sportsmanagement_comments finder/jsm_search user/jsmprofile; do
+            echo "Checking installed plugin provider: $plugin"
+            docker exec jsm-joomla test -f "/var/www/html/plugins/$plugin/services/provider.php"
+            docker exec jsm-joomla php -l "/var/www/html/plugins/$plugin/services/provider.php"
+          done
           docker exec "${{ job.services.db.id }}" mariadb -ujoomla -pci-database-only joomla -N -e 'SHOW TABLES' | tee tables.txt
           grep -E '_sportsmanagement_project$' tables.txt
           grep -E '_sportsmanagement_match$' tables.txt
@@ -121,6 +127,8 @@ jobs:
           diff -u project-before.txt project-after.txt
           diff -u component-before.txt component-after.txt
           echo 'Existing project data and component identity preserved.'
+          docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:list --type=component --no-interaction | tee components-after.txt
+          grep -iF 'com_sportsmanagement' components-after.txt
       - name: Collect Joomla logs
         if: always()
         run: |
