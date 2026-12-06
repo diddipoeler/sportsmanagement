@@ -21,6 +21,10 @@ on:
       - 'admin/models/**'
       - 'site/helpers/**'
       - 'admin/src/Service/**'
+      - 'admin/src/Extension/**'
+      - 'site/src/Controller/**'
+      - 'site/src/View/**'
+      - 'site/tmpl/**'
       - 'site/src/Model/**'
       - 'site/src/Service/**'
       - 'site/libraries/sportsmanagement/**'
@@ -337,6 +341,17 @@ jobs:
       - name: Verify installed namespace roots and provider autoload recovery
         run: |
           set -euo pipefail
+          # Verify the exact deployed bytes, not just file existence.
+          for source in admin/services/provider.php admin/src/Extension/SportsManagementComponent.php admin/src/Service/SportsManagementMVCFactory.php site/src/Controller/DisplayController.php; do
+            case "$source" in
+              admin/*) target="/var/www/html/administrator/components/com_sportsmanagement/${source#admin/}" ;;
+              site/*) target="/var/www/html/components/com_sportsmanagement/${source#site/}" ;;
+            esac
+            expected="$(sha256sum "$source" | cut -d' ' -f1)"
+            actual="$(docker exec --user www-data jsm-joomla sha256sum "$target" | cut -d' ' -f1)"
+            echo "$source: expected=$expected installed=$actual"
+            test "$expected" = "$actual"
+          done
           docker exec --user www-data jsm-joomla php -r '
             define("_JEXEC", 1);
             define("JPATH_SITE", "/var/www/html");
