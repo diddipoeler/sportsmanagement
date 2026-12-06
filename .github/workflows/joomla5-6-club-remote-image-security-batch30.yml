@@ -8,6 +8,7 @@ on:
       - 'admin/models/club.php'
       - 'admin/src/Model/ClubModel.php'
       - 'admin/src/Helper/RemoteImageDownloadHelper.php'
+      - '.github/tests/joomla56_remote_image_target_symlinks.php'
       - '.github/workflows/joomla5-6-club-remote-image-security-batch30.yml'
   pull_request:
     branches:
@@ -16,6 +17,7 @@ on:
       - 'admin/models/club.php'
       - 'admin/src/Model/ClubModel.php'
       - 'admin/src/Helper/RemoteImageDownloadHelper.php'
+      - '.github/tests/joomla56_remote_image_target_symlinks.php'
       - '.github/workflows/joomla5-6-club-remote-image-security-batch30.yml'
 
 jobs:
@@ -70,3 +72,6 @@ jobs:
             echo 'Unsafe automatic redirect following enabled.' >&2
             exit 1
           fi
+
+      - name: Run offline image storage and address regression tests
+        run: php .github/tests/joomla56_remote_image_target_symlinks.php
