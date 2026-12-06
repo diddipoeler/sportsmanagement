@@ -53,6 +53,10 @@ jobs:
         run: |
           php -l admin/src/Model/SportsManagementAdminModel.php
           php .github/tests/joomla56_admin_base_save_copy.php
+      - name: Verify team season assignment transactions
+        run: |
+          php -l admin/src/Model/TeamModel.php
+          php .github/tests/joomla56_admin_team_season_write_boundaries.php
       - name: Verify native prediction model inheritance
         run: |
           php -l admin/src/Model/SportsManagementListModel.php
