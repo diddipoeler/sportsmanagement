@@ -364,12 +364,25 @@ final class HtmlView extends BaseHtmlView
     private function displaySelectpage(): void
     {
         $app = self::administratorApplication();
+        if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
+            throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
         $model = $this->createAdminModel('Jlxmlimport');
         $lists = [];
 
         $this->request_url = Uri::getInstance()->toString();
         $this->selectType = $app->getUserState($this->option . 'selectType');
-        $this->recordID = $app->getUserState($this->option . 'recordID');
+        $recordId = $app->getUserState($this->option . 'recordID');
+        if ((!is_string($recordId) && !is_int($recordId))
+            || preg_match('/^[0-9]{1,10}$/D', (string) $recordId) !== 1) {
+            throw new RuntimeException('Invalid XML import record identifier.', 400);
+        }
+        $this->recordID = (string) $recordId;
+        if ((!is_string($this->selectType) && !is_int($this->selectType))
+            || !in_array((string) $this->selectType, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], true)) {
+            throw new RuntimeException('Invalid XML import selection type.', 400);
+        }
+        $this->selectType = (string) $this->selectType;
 
         switch ((string) $this->selectType) {
             case '10':
@@ -481,7 +494,7 @@ final class HtmlView extends BaseHtmlView
     private function selectionList($items, string $label, string $name, string $attributes): string
     {
         $options = [HTMLHelper::_('select.option', 0, Text::_($label))];
-        $options = array_merge($options, $items ?: []);
+        $options = array_merge($options, is_array($items) ? $items : []);
 
         return HTMLHelper::_(
             'select.genericlist',
