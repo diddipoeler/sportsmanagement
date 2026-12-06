@@ -38,6 +38,21 @@ Der zweite Builder erzeugt aus dem geprüften vollständigen Archiv die bereinig
 
 Die praktische Joomla-5/6-Testmatrix prüft beide Installationsvarianten. Für die getrennte Variante werden eine Neuinstallation ohne Module, die nachträgliche Modulinstallation, die Registrierung aller 30 Module sowie getrennte Wiederinstallationen mit Vergleich von Modulkonfiguration und Testprojektdaten geprüft. Die Neuinstallation, getrennte Wiederinstallation und Umstellung einer Komplettinstallation derselben Version 4.24.03 wurden unter Joomla 5 und 6 erfolgreich geprüft ([Testlauf](https://github.com/diddipoeler/sportsmanagement/actions/runs/47631142235)). Die neu hinzugefügte Abhängigkeitsprüfung muss separat bestätigt werden. Migrationen von älteren produktiv eingesetzten Komponentenversionen und die Darstellung sämtlicher Module bleiben zusätzliche Freigabeprüfungen. Die regulären Update-URLs werden erst nach Freigabe umgestellt.
 
+## Getrennte Joomla-Update-Server (Vorbereitung)
+
+Bei den bisherigen 30 Modulmanifesten verweist die individuelle Update-Adresse noch auf den Branch `master`. Auch der bisherige Komponenten-Update-Server verweist auf ein Quellcodearchiv. Diese Adressen bleiben in dieser Entwicklungsrunde unverändert; eine automatische Aktualisierung darüber ist für die getrennte Testversion nicht empfohlen. Aktualisierungen bis zur Umstellung manuell mit den getesteten Release-ZIPs durchführen.
+
+Die Paketerstellung erzeugt zusätzlich zwei **inaktive** Update-XML-Kandidaten:
+
+- `component.xml`: Typ `component`, Element `com_sportsmanagement`.
+- `modules.xml`: Typ `package`, Element `pkg_sportsmanagement_modules`.
+
+Beide Dateien enthalten die Version aus dem tatsächlichen Paketmanifest, eine Joomla-5/6-Plattformbedingung, die für diese Kandidaten gewählte PHP-Mindestversion 8.3 und die SHA-256-Prüfsumme der jeweils erzeugten ZIP-Datei. Der Download verweist auf einen konkreten Release-Tag, nicht auf den Branch oder `latest`.
+
+Zur Aktivierung ausschließlich die XML-Dateien verwenden, die im selben Release-Build wie die veröffentlichten ZIPs erzeugt wurden. Die separat in Actions erzeugten XML-Kandidaten können abweichende ZIP-Prüfsummen haben, selbst wenn der Quellcode-Commit gleich ist. Vor der Aktivierung beide öffentliche Download-Adressen und Prüfsummen kontrollieren, Versionsnummern und Versionspolitik prüfen, die neuen Update-Adressen in den Installationsmanifesten registrieren und alte Modul-Update-Zuordnungen gezielt migrieren. Der Joomla-Updatevorgang muss anschließend praktisch geprüft werden.
+
+Ein veröffentlichter Release darf nicht durch einen erneuten Build mit abweichenden Bytes überschrieben werden. Der Release-Workflow verweigert deshalb das Ersetzen von Assets eines bereits veröffentlichten Releases.
+
 ## Hosting
 
 Getrennte Archive reduzieren den Platzbedarf eines einzelnen Installationsvorgangs. Die endgültige Anzahl installierter Dateien hängt davon ab, welche Erweiterungen installiert werden. Eine bestehende Hosting-Dateiquote wird dadurch nicht automatisch erhöht.
