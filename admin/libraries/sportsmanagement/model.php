@@ -23,7 +23,7 @@ use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Input\Input;
 use Joomla\CMS\Log\Log;
-use Joomla\CMS\Http\HttpFactory;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\RemoteImageDownloadHelper;
 use Joomla\CMS\Helper\MediaHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
@@ -379,7 +379,7 @@ if ( $config->get('debug') )
                     $post['copy_jform']['picture'] = $filepath;
                 }
 
-				if (array_key_exists('copy_jform', $post))
+				if (is_array($post['copy_jform'] ?? null))
 				{
                     foreach (['picture', 'logo_big', 'trikot_home', 'trikot_away'] as $field)
                     {
@@ -458,9 +458,9 @@ $result = $this->jsmdb->execute();
 				break;
 			/** liga */
 			case 'league':
-				if (array_key_exists('copy_jform', $post))
+				if (is_array($post['copy_jform'] ?? null))
 				{
-					$data['picture'] = $post['copy_jform']['picture'];
+					$data['picture'] = $post['copy_jform']['picture'] ?? ($data['picture'] ?? '');
 				}
 
 				if (!empty($data['picture']))
@@ -510,9 +510,9 @@ catch (Exception $e)
                 
 				break;
 			case 'teamplayer':
-                if (array_key_exists('copy_jform', $post))
+                if (is_array($post['copy_jform'] ?? null))
 				{
-					$data['picture'] = $post['copy_jform']['picture'];
+					$data['picture'] = $post['copy_jform']['picture'] ?? ($data['picture'] ?? '');
 				}
 
 				if (!empty($data['picture']))
@@ -605,9 +605,9 @@ catch (Exception $e)
 				$data['position_id']    = $data['request']['position_id'];
 				$data['agegroup_id']    = $data['request']['agegroup_id'];
 
-				if (array_key_exists('copy_jform', $post))
+				if (is_array($post['copy_jform'] ?? null))
 				{
-					$data['picture'] = $post['copy_jform']['picture'];
+					$data['picture'] = $post['copy_jform']['picture'] ?? ($data['picture'] ?? '');
 				}
 
 				if (!empty($data['picture']))
@@ -805,13 +805,15 @@ switch ( $row_sports_type )
 				}
 
 				/** hat der user die bildfelder geleert, werden die standards gesichert. */
-				if (array_key_exists('copy_jform', $post))
+				if (is_array($post['copy_jform'] ?? null))
 				{
-					$data['logo_big']    = $post['copy_jform']['logo_big'];
-					$data['logo_middle'] = $post['copy_jform']['logo_middle'];
-					$data['logo_small']  = $post['copy_jform']['logo_small'];
-					$data['trikot_home'] = $post['copy_jform']['trikot_home'];
-					$data['trikot_away'] = $post['copy_jform']['trikot_away'];
+                    foreach (['logo_big', 'logo_middle', 'logo_small', 'trikot_home', 'trikot_away'] as $field)
+                    {
+                        if (isset($post['copy_jform'][$field]) && is_string($post['copy_jform'][$field]))
+                        {
+                            $data[$field] = $post['copy_jform'][$field];
+                        }
+                    }
 				}
 
 				if (empty($data['logo_big']))
@@ -1019,9 +1021,9 @@ catch (Exception $e)
                 break;
 			/** mannschaft */
 			case 'team':
-				if (array_key_exists('copy_jform', $post))
+				if (is_array($post['copy_jform'] ?? null))
 				{
-					$data['picture'] = $post['copy_jform']['picture'];
+					$data['picture'] = $post['copy_jform']['picture'] ?? ($data['picture'] ?? '');
 				}
 				if (!empty($data['picture']))
 				{
@@ -1036,9 +1038,9 @@ catch (Exception $e)
 
 			/** playground */
 			case 'playground':
-				if (array_key_exists('copy_jform', $post))
+				if (is_array($post['copy_jform'] ?? null))
 				{
-					$data['picture'] = $post['copy_jform']['picture'];
+					$data['picture'] = $post['copy_jform']['picture'] ?? ($data['picture'] ?? '');
 				}
 
 				if (!empty($data['picture']))
@@ -1126,9 +1128,9 @@ catch (Exception $e)
 
 			/** projekt */
 			case 'project':
-				if (array_key_exists('copy_jform', $post))
+				if (is_array($post['copy_jform'] ?? null))
 				{
-					$data['picture'] = $post['copy_jform']['picture'];
+					$data['picture'] = $post['copy_jform']['picture'] ?? ($data['picture'] ?? '');
 				}
 
 				if (!empty($data['picture']))
@@ -2140,7 +2142,8 @@ $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' jsmjinput id '.$
     /**
      * Retrieve a remote raster image once and store it only after validation.
      * Rejects unsupported schemes, embedded credentials and non-image responses.
-     * Uses the existing Joomla HTTP client and image filename sanitiser.
+     * Uses the shared remote image helper for URL and redirect validation,
+     * then derives the local extension from the detected image format.
      * A failed transfer does not change the stored image reference.
      *
      * @param string $url Remote image URL.
@@ -2152,21 +2155,15 @@ $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' jsmjinput id '.$
     {
         try
         {
-            $parts = parse_url($url);
-            if (!filter_var($url, FILTER_VALIDATE_URL) || !is_array($parts)
-                || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
-                || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
-                || $filename === '')
+            if ($filename === '')
             {
-                throw new \RuntimeException('Invalid remote image URL or filename.');
+                throw new \RuntimeException('Missing local image filename.');
             }
 
-            $response = HttpFactory::getHttp(new Registry(), ['curl', 'stream'])->get($url, [], 15);
-            $content = $response->body ?? null;
-            if ((int) $response->code !== 200 || !is_string($content)
-                || $content === '' || strlen($content) > 10 * 1024 * 1024)
+            $content = (new RemoteImageDownloadHelper())->downloadBytes($url);
+            if ($content === null)
             {
-                throw new \RuntimeException('Remote image transfer failed or exceeded the size limit.');
+                throw new \RuntimeException('Remote image validation or transfer failed.');
             }
 
             $image = @getimagesizefromstring($content);
