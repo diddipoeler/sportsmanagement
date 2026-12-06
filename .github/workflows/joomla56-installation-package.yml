@@ -111,6 +111,15 @@ jobs:
           path: dist/split-packages.sha256
           if-no-files-found: error
           retention-days: 7
+      - name: Verify reproducible installer ZIPs
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/build-joomla56-package.py --output dist/rebuild/com_sportsmanagement-joomla5-6.zip
+          python3 .github/scripts/build-joomla56-split-packages.py --full dist/rebuild/com_sportsmanagement-joomla5-6.zip --output-dir dist/rebuild
+          for package in com_sportsmanagement-joomla5-6.zip com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip; do
+            cmp "dist/$package" "dist/rebuild/$package"
+            echo "Reproducible: $package"
+          done
       - name: Generate candidate component and module update feeds
         run: python3 .github/scripts/build-joomla56-update-feeds.py --dist dist --tag "joomla5-6-split-dev-${{ github.sha }}"
       - name: Upload inactive update feed candidates
