@@ -360,59 +360,34 @@ if ( $config->get('debug') )
 			/** projektteam */
 			case 'projectteam':
 
-if (!empty($data['link_teampicture_big']) && is_string($data['link_teampicture_big']))
-{
-                            $link_logo_big = $data['link_teampicture_big'];
-//                            $filename = basename($link_logo_big);
-                            $filename = $data['id'];
-                            $filename = ImageSelectSM::sanitize('images/com_sportsmanagement/database/projectteams/', $filename);
-                            $path = 'images/com_sportsmanagement/database/projectteams/';
-                            $filepath = 'images/com_sportsmanagement/database/projectteams/' . $filename;
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' post <pre>'.print_r($post,true).'</pre>'  ), '');
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' data <pre>'.print_r($data,true).'</pre>'  ), '');
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' bild '.$link_logo_big), '');
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' name '.$filename), '');
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' pfad '.$filepath), '');
-
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' pfad '.JPATH_ROOT ), '');
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' pfad '.is_writable(JPATH_ROOT.'/'.($path)) ), '');
-
-
-                            /**
-try {
-        file_get_contents($link_logo_big);
-}
-catch (Exception $e) {
-        //echo $e->getMessage();
-    $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' getMessage '.$e->getMessage()), '');
-}
-                            */
-
-
-$options = new Registry;
-$http = HttpFactory::getHttp($options, ['curl', 'stream']);
-$resulttabelle  = $http->get($link_logo_big );
-
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' data <pre>'.print_r($resulttabelle,true).'</pre>'  ), '');
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' headers <pre>'.print_r($resulttabelle->headers,true).'</pre>'  ), '');
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' body <pre>'.print_r($resulttabelle->body,true).'</pre>'  ), '');
-
-
-$content = file_get_contents($link_logo_big);
-file_put_contents(JPATH_ROOT.'/'.$filepath, $content);
-$data['picture']    = $filepath;
-$post['copy_jform']['picture']  = $filepath;
-
-
-
-}
+                if (!empty($data['link_teampicture_big']) && is_string($data['link_teampicture_big']))
+                {
+                    $filepath = $this->saveRemoteImage(
+                        $data['link_teampicture_big'],
+                        'images/com_sportsmanagement/database/projectteams/',
+                        (string) ($data['id'] ?? '')
+                    );
+                    if ($filepath === null)
+                    {
+                        return false;
+                    }
+                    $data['picture'] = $filepath;
+                    if (!is_array($post['copy_jform'] ?? null))
+                    {
+                        $post['copy_jform'] = [];
+                    }
+                    $post['copy_jform']['picture'] = $filepath;
+                }
 
 				if (array_key_exists('copy_jform', $post))
 				{
-					$data['picture']     = $post['copy_jform']['picture'];
-                    $data['logo_big']     = $post['copy_jform']['logo_big'];
-					$data['trikot_home'] = $post['copy_jform']['trikot_home'];
-					$data['trikot_away'] = $post['copy_jform']['trikot_away'];
+                    foreach (['picture', 'logo_big', 'trikot_home', 'trikot_away'] as $field)
+                    {
+                        if (isset($post['copy_jform'][$field]))
+                        {
+                            $data[$field] = $post['copy_jform'][$field];
+                        }
+                    }
 				}
 
 				if (!empty($data['picture']))
@@ -791,70 +766,24 @@ switch ( $row_sports_type )
 			/** verein */
 			case 'club':
 
-if ( ($data['link_logo_big'])  )
-				{
-              $link_logo_big = $data['link_logo_big'];
-              $filename = basename($link_logo_big);
-              $filename = ImageSelectSM::sanitize('images/com_sportsmanagement/database/clubs/large/', $filename);
-              $path = 'images/com_sportsmanagement/database/clubs/large/';
-              $filepath = 'images/com_sportsmanagement/database/clubs/large/' . $filename;
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' post <pre>'.print_r($post,true).'</pre>'  ), '');
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' data <pre>'.print_r($data,true).'</pre>'  ), '');                  
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' bild '.$link_logo_big), '');
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' name '.$filename), '');              
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' pfad '.$filepath), '');  
-  
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' pfad '.JPATH_ROOT ), '');
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' pfad '.is_writable(JPATH_ROOT.'/'.($path)) ), '');
-
-              
-              /**
-try {
-    file_get_contents($link_logo_big);
-}
-catch (Exception $e) {
-    //echo $e->getMessage();
-  $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' getMessage '.$e->getMessage()), '');
-}
-              */
-          
-              
-$options = new Registry;      
-$http = HttpFactory::getHttp($options, ['curl', 'stream']);
-$resulttabelle  = $http->get($link_logo_big );
-
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' data <pre>'.print_r($resulttabelle,true).'</pre>'  ), '');
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' headers <pre>'.print_r($resulttabelle->headers,true).'</pre>'  ), '');           
-//$this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' body <pre>'.print_r($resulttabelle->body,true).'</pre>'  ), '');
+                if (!empty($data['link_logo_big']) && is_string($data['link_logo_big']))
+                {
+                    $url = $data['link_logo_big'];
+                    $filename = basename((string) parse_url($url, PHP_URL_PATH));
+                    $filepath = $this->saveRemoteImage($url, 'images/com_sportsmanagement/database/clubs/large/', $filename);
+                    if ($filepath === null)
+                    {
+                        return false;
+                    }
+                    $data['logo_big'] = $filepath;
+                    if (!is_array($post['copy_jform'] ?? null))
+                    {
+                        $post['copy_jform'] = [];
+                    }
+                    $post['copy_jform']['logo_big'] = $filepath;
+                }
 
 
-$content = file_get_contents($link_logo_big);              
-file_put_contents(JPATH_ROOT.'/'.$filepath, $content);
-$data['logo_big']    = $filepath;
-$post['copy_jform']['logo_big']  = $filepath;
-
-
-
-            }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-			
 				/** gibt es vereinsnamen zum ändern ? */
 				if (isset($post['team_id']) && is_array($post['team_id']))
 				{
@@ -2207,6 +2136,71 @@ $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' jsmjinput id '.$
 
 		return Text::_('JGLOBAL_SAVE_SORT_YES');
 	}
+
+    /**
+     * Retrieve a remote raster image once and store it only after validation.
+     * Rejects unsupported schemes, embedded credentials and non-image responses.
+     * Uses the existing Joomla HTTP client and image filename sanitiser.
+     * A failed transfer does not change the stored image reference.
+     *
+     * @param string $url Remote image URL.
+     * @param string $directory Component-owned relative image directory.
+     * @param string $filename Suggested local filename.
+     * @return string|null Stored relative path, or null on failure.
+     */
+    private function saveRemoteImage(string $url, string $directory, string $filename): ?string
+    {
+        try
+        {
+            $parts = parse_url($url);
+            if (!filter_var($url, FILTER_VALIDATE_URL) || !is_array($parts)
+                || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+                || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
+                || $filename === '')
+            {
+                throw new \RuntimeException('Invalid remote image URL or filename.');
+            }
+
+            $response = HttpFactory::getHttp(new Registry(), ['curl', 'stream'])->get($url, [], 15);
+            $content = $response->body ?? null;
+            if ((int) $response->code !== 200 || !is_string($content)
+                || $content === '' || strlen($content) > 10 * 1024 * 1024)
+            {
+                throw new \RuntimeException('Remote image transfer failed or exceeded the size limit.');
+            }
+
+            $image = @getimagesizefromstring($content);
+            $extensions = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif', IMAGETYPE_WEBP => 'webp'];
+            $extension = $extensions[$image[2] ?? 0] ?? null;
+            if ($extension === null)
+            {
+                throw new \RuntimeException('Unsupported remote image format.');
+            }
+
+            $filename = ImageSelectSM::sanitize($directory, pathinfo($filename, PATHINFO_FILENAME) . '.' . $extension);
+            if (!is_string($filename) || $filename === '' || basename($filename) !== $filename)
+            {
+                throw new \RuntimeException('Invalid local image filename.');
+            }
+
+            $relative = $directory . $filename;
+            $target = JPATH_ROOT . '/' . $relative;
+            if (file_exists($target) || is_link($target))
+            {
+                throw new \RuntimeException('Remote image target already exists.');
+            }
+            if (file_put_contents($target, $content, LOCK_EX) !== strlen($content))
+            {
+                throw new \RuntimeException('Could not write remote image.');
+            }
+            return $relative;
+        }
+        catch (\Throwable $exception)
+        {
+            $this->jsmapp->enqueueMessage('SportsManagement: remote image could not be saved.', 'warning');
+            return null;
+        }
+    }
 
     /**
      * Validate a persisted team or project-team identifier without coercion.
