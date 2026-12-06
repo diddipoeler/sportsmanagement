@@ -106,6 +106,23 @@ namespace {
     require_once $root . '/site/src/Model/PredictiontipModel.php';
     require_once $root . '/modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php';
 
+    /** Minimal bound query fixture for existing round and pairing lookups. */
+    class DfbLookupQuery {
+        public string $table = '';
+        public array $bindings = [];
+        /** Accept the selected identifier column. */
+        public function select(string $column): self { return $this; }
+        /** Capture the destination table. */
+        public function from(string $table): self { $this->table = $table; return $this; }
+        /** Accept a bound lookup condition. */
+        public function where(string $condition): self { return $this; }
+        /** Capture the lookup value without SQL interpolation. */
+        public function bind(string $key, mixed $value, string $type): self {
+            $this->bindings[$key] = $value;
+            return $this;
+        }
+    }
+
     class DfbDatabase implements \Joomla\Database\DatabaseInterface {
         public array $writes = [];
         public bool $fail = false;
@@ -114,6 +131,37 @@ namespace {
         public int $commits = 0;
         public int $rollbacks = 0;
         private ?array $snapshot = null;
+        private DfbLookupQuery $query;
+        public int $insertAttempts = 0;
+
+        /** Create a lookup query with independently captured bindings. */
+        public function createQuery(): DfbLookupQuery { return new DfbLookupQuery(); }
+        /** Retain the supplied identifier in the fixture. */
+        public function quoteName(string $name): string { return $name; }
+        /** Record the pending lookup. */
+        public function setQuery(DfbLookupQuery $query, int $offset = 0, int $limit = 0): void {
+            $this->query = $query;
+        }
+        /** Find an existing round or exact ordered pairing in the stored fixture rows. */
+        public function loadResult(): ?int {
+            $b = $this->query->bindings;
+            foreach ($this->writes as [$table, $record]) {
+                if ($table !== $this->query->table) { continue; }
+                if ($table === '#__sportsmanagement_round'
+                    && $record->project_id === ($b[':projectId'] ?? null)
+                    && $record->roundcode === ($b[':roundCode'] ?? null)) {
+                    return 1;
+                }
+                if ($table === '#__sportsmanagement_match'
+                    && $record->round_id === ($b[':roundId'] ?? null)
+                    && $record->projectteam1_id === ($b[':homeId'] ?? null)
+                    && $record->projectteam2_id === ($b[':awayId'] ?? null)) {
+                    return 1;
+                }
+            }
+            return null;
+        }
+
 
         /** Capture the pre-import state to simulate a transactional database. */
         public function transactionStart(): void {
@@ -144,6 +192,7 @@ namespace {
 
         /** Insert a fixture record, optionally failing partway through a batch. */
         public function insertObject(string $table, object $record, string $pk): bool {
+            ++$this->insertAttempts;
             if ($this->fail || ($this->failAfter !== null
                 && count($this->writes) >= $this->failAfter)) {
                 return false;
@@ -329,6 +378,28 @@ namespace {
         throw new \RuntimeException('Failed DFB insertion was reported successful.');
     }
 
+    // A repeated import must leave the entire existing schedule untouched.
+    $db->fail = false;
+    $before = $db->writes;
+    $attempts = $db->insertAttempts;
+    $post->values = [
+        'projectid' => '7', 'divisionid' => '0',
+        'roundcode' => ['3', '1'], 'name' => ['New round', 'Existing round'],
+    ];
+    if ($controller->save() !== false || $db->writes !== $before
+        || $db->insertAttempts !== $attempts) {
+        throw new RuntimeException('An existing round did not prevent the entire repeated batch.');
+    }
+    $post->values = [
+        'round_id' => ['9', '8'], 'match_number' => ['2', '99'],
+        'projectteam1_id' => ['13', '11'], 'projectteam2_id' => ['14', '12'],
+        'match_date' => ['22-10-2026', '23-10-2026'],
+    ];
+    if ($controller->insert() !== false || $db->writes !== $before
+        || $db->insertAttempts !== $attempts) {
+        throw new RuntimeException('An existing pairing did not prevent the entire repeated batch.');
+    }
+
     // A failed second insertion must roll back only the current batch.
     $db->fail = false;
     $before = $db->writes;
@@ -346,7 +417,7 @@ namespace {
     }
     $post->values = [
         'round_id' => ['8', '9'], 'match_number' => ['2', '3'],
-        'projectteam1_id' => ['11', '12'], 'projectteam2_id' => ['12', '11'],
+        'projectteam1_id' => ['13', '14'], 'projectteam2_id' => ['14', '13'],
         'match_date' => ['2026-10-22', '2026-10-23'],
     ];
     if ($controller->insert() !== false || $db->writes !== $before
@@ -360,6 +431,14 @@ namespace {
         throw new RuntimeException('Failed commit did not restore existing records.');
     }
     $db->failCommit = false;
+    $post->values = [
+        'round_id' => ['9'], 'match_number' => ['3'],
+        'projectteam1_id' => ['14'], 'projectteam2_id' => ['13'],
+        'match_date' => ['23-10-2026'],
+    ];
+    if ($controller->insert() !== true || end($db->writes)[1]->match_date !== '2026-10-23') {
+        throw new RuntimeException('Legacy calendar date was not normalised to ISO format.');
+    }
 
     $GLOBALS['tipTestApp'] = new class {
         public function getIdentity(): object { return (object) ['id' => 3]; }
