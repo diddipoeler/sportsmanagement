@@ -143,15 +143,16 @@ final class TeamsModel extends SportsManagementListModel
                 . ' ON ' . $db->quoteName('uc.id') . ' = ' . $db->quoteName('t.checked_out')
             );
 
-        $search = trim((string) $this->getState('filter.search'));
+        $rawSearch = $this->getState('filter.search', '');
+        $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
 
         if ($search !== '') {
-            $token = '%' . $db->escape($search, true) . '%';
+            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
             $query->where(
                 '('
-                . 'LOWER(' . $db->quoteName('t.name') . ') LIKE LOWER(:teamNameSearch)'
-                . ' OR LOWER(' . $db->quoteName('t.short_name') . ') LIKE LOWER(:teamShortSearch)'
-                . ' OR LOWER(' . $db->quoteName('t.middle_name') . ') LIKE LOWER(:teamMiddleSearch)'
+                . 'LOWER(' . $db->quoteName('t.name') . ') LIKE LOWER(:teamNameSearch) ESCAPE \'!\''
+                . ' OR LOWER(' . $db->quoteName('t.short_name') . ') LIKE LOWER(:teamShortSearch) ESCAPE \'!\''
+                . ' OR LOWER(' . $db->quoteName('t.middle_name') . ') LIKE LOWER(:teamMiddleSearch) ESCAPE \'!\''
                 . ')'
             )
                 ->bind(':teamNameSearch', $token, ParameterType::STRING)
