@@ -26,10 +26,10 @@ namespace Joomla\CMS {
 
 namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
     class SportsManagementAdminModel {
-        public object $database;
+        public object $fixtureDatabase;
 
         /** Return the in-memory history database. */
-        protected function getDatabase(): object { return $this->database; }
+        protected function getDatabase(): object { return $this->fixtureDatabase; }
     }
 }
 
@@ -164,7 +164,7 @@ namespace {
     }
 
     foreach (['insert', 'update', 'commit', 'foreign'] as $failure) {
-        $model->database = $db = new HistoryDatabase();
+        $model->fixtureDatabase = $db = new HistoryDatabase();
         $before = $db->rows;
         $db->fail = $failure;
         $request = $post;
@@ -184,7 +184,7 @@ namespace {
         }
     }
 
-    $model->database = $db = new HistoryDatabase();
+    $model->fixtureDatabase = $db = new HistoryDatabase();
     $store->invoke($model, $post, 14, $data);
     historyAssert(['start', 'check:1', 'check:2', 'insert', 'update:1', 'update:2', 'commit'],
         $db->events, 'History transaction order');
