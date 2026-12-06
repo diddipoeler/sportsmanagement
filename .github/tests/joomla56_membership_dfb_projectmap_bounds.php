@@ -108,7 +108,8 @@ namespace {
         public function setQuery(QueryStub $query, int $offset = 0, int $limit = 0): void {
             $this->limits[] = $limit;
         }
-        public function loadResult(): int { return 0; }
+        /** Return the fixture scalar query result. */
+        public function loadResult(): mixed { return 0; }
         public function loadColumn(): array {
             return array_merge(
                 array_fill(0, 5, 'duplicate@example.org'),
@@ -175,6 +176,60 @@ namespace {
     $importer->getProjectteams('12', '3');
     if ($GLOBALS['testImportDb']->limits[array_key_last($GLOBALS['testImportDb']->limits)] !== 1000) {
         throw new \RuntimeException('DFB importer team query was unbounded.');
+    }
+
+    // Exercise the real schedule query builder with an isolated database fixture.
+    $GLOBALS['testImportDb'] = new class extends StubDatabase {
+        public QueryStub $lastQuery;
+        public array $queries = [];
+
+        /** Record queries so project, division and country bindings can be checked. */
+        public function setQuery(QueryStub $query, int $offset = 0, int $limit = 0): void {
+            parent::setQuery($query, $offset, $limit);
+            $this->lastQuery = $query;
+            $this->queries[] = $query;
+        }
+
+        /** Simulate a league country and two teams in the selected project. */
+        public function loadResult(): mixed {
+            $bindings = $this->lastQuery->bindings;
+            if (isset($bindings[':teamProjectId'])) {
+                return ($bindings[':teamProjectId'] === 12
+                    && ($bindings[':divisionId'] ?? null) === 3
+                    && in_array($bindings[':projectTeamId'], [11, 12], true))
+                    ? 'Team ' . $bindings[':projectTeamId'] : null;
+            }
+            return ($bindings[':projectId'] ?? null) === 12 ? 'ENG' : null;
+        }
+
+        /** Return a matchday only when the country-specific key is selected. */
+        public function loadObjectList(): array {
+            $bindings = $this->lastQuery->bindings;
+            if (($bindings[':scheduleCountry'] ?? null) !== 'DEU'
+                || ($bindings[':projectId'] ?? null) !== 12
+                || ($bindings[':keyNumber'] ?? null) !== 2) {
+                throw new RuntimeException('Schedule query lost its country or project restriction.');
+            }
+            return [(object) [
+                'paarung' => '1,2', 'spieltag' => 1, 'spielnummer' => 1,
+                'id' => 8, 'round_date_first' => '2026-10-16',
+            ]];
+        }
+    };
+    $schedule = $importer->getSchedule(['chooseteam_1' => '11', 'chooseteam_2' => '12'], 12, 3);
+    if (count($schedule) !== 1 || $schedule[0]->projectteam1_id !== 11
+        || $schedule[0]->projectteam2_id !== 12 || $schedule[0]->division_id !== 3) {
+        throw new RuntimeException('Valid country-specific DFB schedule was not built.');
+    }
+    foreach ([
+        ['chooseteam_1' => '11', 'chooseteam_2' => '11'],
+        ['chooseteam_1' => '11', 'chooseteam_2' => '999'],
+        ['chooseteam_1' => ['11'], 'chooseteam_2' => '12'],
+        ['chooseteam_1junk' => '11', 'chooseteam_2' => '12'],
+    ] as $invalid) {
+        if ($importer->getSchedule($invalid, 12, 3) !== [] || $importer->savedfb !== []) {
+            throw new RuntimeException('Invalid DFB team selection retained a schedule preview.');
+        }
     }
 
     $map = new \Diddipoeler\Module\SportsManagementProjectMap\Site\Helper\ProjectMapHelper();
