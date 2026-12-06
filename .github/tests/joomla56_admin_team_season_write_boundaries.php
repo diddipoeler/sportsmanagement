@@ -85,7 +85,19 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
         {
             return new class {
                 /** Return a fixed administrator identity. */
-                public function getIdentity(): object { return (object) ['id' => 7]; }
+                public function getIdentity(): object {
+                    return new class {
+                        public int $id = 7;
+
+                        /** Permit the fixture administrator to edit team training. */
+                        public function authorise(string $action, string $asset): bool {
+                            return $action === 'core.edit' && $asset === 'com_sportsmanagement';
+                        }
+                    };
+                }
+
+                /** Accept the training-change notification state. */
+                public function setUserState(string $key, mixed $value): void {}
             };
         }
     }
@@ -338,5 +350,116 @@ namespace {
     $sync->invoke($model, ['season_ids' => []], 14);
     teamSeasonAssert([], $db->rows, 'Explicit empty selection did not clear links');
 
-    echo "Joomla 5/6 team season names, transactions and training input boundaries: OK\n";
+    // Validate submitted fields for the entire training batch before SQL.
+    foreach ([
+        ['time_start' => '09:00'], ['time_start' => [1 => '25:00']],
+        ['time_end' => [2 => ['invalid']]], ['dayofweek' => [1 => 8]],
+        ['dayofweek' => [1 => true]], ['dayofweek' => [1 => '2junk']],
+        ['place' => [1 => str_repeat('ä', 256)]], ['notes' => [1 => chr(0)]],
+        ['notes' => [1 => str_repeat('x', 65536)]],
+    ] as $invalid) {
+        $model = new TeamModel();
+        teamSeasonAssert(false, $model->UpdateTrainigData(['tdids' => [1, 2]] + $invalid, 14),
+            'Malformed training row was accepted');
+        teamSeasonAssert(0, $model->databaseCalls, 'Malformed training row reached SQL');
+    }
+
+    /** In-memory training table with rollback and owner-scoped lookups. */
+    final class TeamTrainingFixtureDatabase
+    {
+        public array $rows = [
+            1 => ['team_id' => 14, 'time_start' => 3600, 'time_end' => 7200, 'place' => 'Old', 'notes' => 'Keep', 'dayofweek' => 1],
+            2 => ['team_id' => 14, 'time_start' => 3600, 'time_end' => 7200, 'place' => 'Old 2', 'notes' => 'Keep 2', 'dayofweek' => 2],
+            3 => ['team_id' => 15, 'time_start' => 3600, 'time_end' => 7200, 'place' => 'Foreign', 'notes' => '', 'dayofweek' => 3],
+        ];
+        public string $fail = '';
+        public array $events = [];
+        private array $snapshot = [];
+        private int $id = 0;
+        private int $owner = 0;
+
+        /** Begin an isolated fixture transaction. */
+        public function transactionStart(bool $savepoint): void {
+            $this->snapshot = $this->rows;
+            $this->events[] = 'start';
+        }
+        /** Commit or simulate a failed commit. */
+        public function transactionCommit(bool $savepoint): void {
+            if ($this->fail === 'commit') {
+                throw new \RuntimeException('private commit details');
+            }
+            $this->events[] = 'commit';
+        }
+        /** Restore the previous rows. */
+        public function transactionRollback(bool $savepoint): void {
+            $this->rows = $this->snapshot;
+            $this->events[] = 'rollback';
+        }
+        /** Provide a fluent fixture query. */
+        public function createQuery(): self { return $this; }
+        /** Preserve trusted column names. */
+        public function quoteName(string $name): string { return $name; }
+        /** Accept selected columns. */
+        public function select(array $fields): self { return $this; }
+        /** Accept the fixed source table. */
+        public function from(string $name): self { return $this; }
+        /** Accept the bound query predicate. */
+        public function where(string $value): self { return $this; }
+        /** Capture record and owner query bindings. */
+        public function bind(string $key, mixed $value, mixed $type): self {
+            if ($key === ':trainingUpdateId') {
+                $this->id = $value;
+            }
+            if ($key === ':trainingOwner') {
+                $this->owner = $value;
+            }
+            return $this;
+        }
+        /** Accept the completed fixture query. */
+        public function setQuery(object $query): self { return $this; }
+        /** Return the row only if it belongs to the selected team. */
+        public function loadObject(): ?object {
+            $row = $this->rows[$this->id] ?? null;
+            return $row !== null && $row['team_id'] === $this->owner ? (object) $row : null;
+        }
+        /** Apply the update or fail on the second selected row. */
+        public function updateObject(string $table, object $row, string $key, bool $nulls): bool {
+            $this->events[] = 'update:' . $row->id;
+            if ($row->id === 2 && $this->fail === 'second') {
+                return false;
+            }
+            $values = (array) $row;
+            unset($values['id']);
+            $this->rows[$row->id] = array_replace($this->rows[$row->id], $values);
+            return true;
+        }
+    }
+
+    $training = ['tdids' => [1, 2, 3], 'time_start' => [1 => '09:30', 2 => ''],
+        'dayofweek' => [1 => '7'], 'place' => [2 => 'New place', 3 => 'Do not write']];
+    foreach (['second', 'commit'] as $failure) {
+        $model = new TeamModel();
+        $model->database = $db = new TeamTrainingFixtureDatabase();
+        $before = $db->rows;
+        $db->fail = $failure;
+        TeamModel::$change_training_date = false;
+        teamSeasonAssert(false, $model->UpdateTrainigData($training, 14), 'Failed training batch reported success');
+        teamSeasonAssert($before, $db->rows, 'Partial training batch survived rollback');
+        teamSeasonAssert('rollback', end($db->events), 'Training rollback missing');
+        teamSeasonAssert(false, TeamModel::$change_training_date, 'Failed batch marked training as changed');
+    }
+    $model = new TeamModel();
+    $model->database = $db = new TeamTrainingFixtureDatabase();
+    TeamModel::$change_training_date = false;
+    teamSeasonAssert(true, $model->UpdateTrainigData($training, 14), 'Valid training update failed');
+    teamSeasonAssert(['start', 'update:1', 'update:2', 'commit'], $db->events, 'Wrong training batch lifecycle');
+    teamSeasonAssert(34200, $db->rows[1]['time_start'], 'Training start time not converted');
+    teamSeasonAssert(7, $db->rows[1]['dayofweek'], 'Training weekday not converted');
+    teamSeasonAssert('Keep', $db->rows[1]['notes'], 'Unsubmitted notes overwritten');
+    teamSeasonAssert(0, $db->rows[2]['time_start'], 'Empty time did not preserve legacy midnight');
+    teamSeasonAssert('New place', $db->rows[2]['place'], 'Training place not updated');
+    teamSeasonAssert('Foreign', $db->rows[3]['place'], 'Foreign team training record was changed');
+    teamSeasonAssert(true, TeamModel::$change_training_date, 'Committed change not recorded');
+
+    echo "Joomla 5/6 team season and training transaction checks: OK\n";
 }
