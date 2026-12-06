@@ -139,7 +139,7 @@ final class JlextdfbkeyimportController extends BaseController
 
         $db = $model->getSportsManagementDatabase();
 
-        if (!$this->storeImportRecords($db, '#__sportsmanagement_round', $records)) {
+        if (!$this->storeImportRecords($db, '#__sportsmanagement_round', $records, $projectId, $divisionId)) {
             return false;
         }
 
@@ -164,13 +164,15 @@ final class JlextdfbkeyimportController extends BaseController
 
         $app = $this->app;
         $post = $app->getInput()->post->getArray();
+        $projectId = self::positiveId($post['projectid'] ?? null);
+        $divisionId = self::optionalId($post['divisionid'] ?? 0);
         $roundIds = $this->rows($post, 'round_id', 5000);
         $matchNumbers = $this->rows($post, 'match_number', 5000);
         $team1Ids = $this->rows($post, 'projectteam1_id', 5000);
         $team2Ids = $this->rows($post, 'projectteam2_id', 5000);
         $matchDates = $this->rows($post, 'match_date', 5000);
 
-        if ($roundIds === [] || count($matchNumbers) !== count($roundIds)
+        if ($projectId <= 0 || $divisionId === null || $roundIds === [] || count($matchNumbers) !== count($roundIds)
             || count($team1Ids) !== count($roundIds)
             || count($team2Ids) !== count($roundIds)
             || ($matchDates !== [] && count($matchDates) !== count($roundIds))) {
@@ -219,7 +221,7 @@ final class JlextdfbkeyimportController extends BaseController
 
         $db = $model->getSportsManagementDatabase();
 
-        if (!$this->storeImportRecords($db, '#__sportsmanagement_match', $records)) {
+        if (!$this->storeImportRecords($db, '#__sportsmanagement_match', $records, $projectId, $divisionId)) {
             return false;
         }
 
@@ -241,15 +243,19 @@ final class JlextdfbkeyimportController extends BaseController
      * @param \Joomla\Database\DatabaseInterface $db Active model database.
      * @param string $table Internal destination table name.
      * @param array $records Validated records to insert.
+     * @param int $projectId Selected project identifier.
+     * @param int $divisionId Selected division, or zero for a project without division filtering.
      * @return bool Whether the complete batch was committed.
      */
-    private function storeImportRecords(\Joomla\Database\DatabaseInterface $db, string $table, array $records): bool
+    private function storeImportRecords(DatabaseInterface $db, string $table, array $records, int $projectId, int $divisionId): bool
     {
         $started = false;
 
         try {
             $db->transactionStart();
             $started = true;
+
+            $this->assertImportContext($db, $table, $records, $projectId, $divisionId);
 
             foreach ($records as $record) {
                 if ($this->importRecordExists($db, $table, $record)) {
@@ -286,6 +292,87 @@ final class JlextdfbkeyimportController extends BaseController
             );
 
             return false;
+        }
+    }
+
+    /**
+     * Verify project and division ownership before writing any import records.
+     * Check the selected project, then each distinct round and project team
+     * against that context using bounded, parameterised identifier lookups.
+     *
+     * @param DatabaseInterface $db Active database connection.
+     * @param string $table Internal import destination table.
+     * @param array $records Validated proposed records.
+     * @param int $projectId Selected project.
+     * @param int $divisionId Selected division, or zero.
+     * @return void
+     * @throws \UnexpectedValueException When the selection no longer exists or belongs elsewhere.
+     */
+    private function assertImportContext(DatabaseInterface $db, string $table, array $records, int $projectId, int $divisionId): void
+    {
+        $query = $db->createQuery()
+            ->select($db->quoteName('project_type'))
+            ->from($db->quoteName('#__sportsmanagement_project'))
+            ->where($db->quoteName('id') . ' = :projectId')
+            ->bind(':projectId', $projectId, ParameterType::INTEGER);
+        $db->setQuery($query, 0, 1);
+        $projectType = $db->loadResult();
+
+        if (!is_string($projectType) || $projectType === ''
+            || ($projectType === 'DIVISIONS_LEAGUE' && $divisionId === 0)) {
+            throw new \UnexpectedValueException('Invalid DFB import project context.');
+        }
+
+        if ($divisionId > 0) {
+            $query = $db->createQuery()
+                ->select($db->quoteName('id'))
+                ->from($db->quoteName('#__sportsmanagement_division'))
+                ->where($db->quoteName('id') . ' = :divisionId')
+                ->where($db->quoteName('project_id') . ' = :projectId')
+                ->bind(':divisionId', $divisionId, ParameterType::INTEGER)
+                ->bind(':projectId', $projectId, ParameterType::INTEGER);
+            $db->setQuery($query, 0, 1);
+            if ((int) $db->loadResult() !== $divisionId) {
+                throw new \UnexpectedValueException('Invalid DFB import division context.');
+            }
+        }
+
+        if ($table !== '#__sportsmanagement_match') {
+            return;
+        }
+
+        $roundIds = [];
+        $teamIds = [];
+        foreach ($records as $record) {
+            $roundIds[(int) $record->round_id] = true;
+            $teamIds[(int) $record->projectteam1_id] = true;
+            $teamIds[(int) $record->projectteam2_id] = true;
+        }
+
+        foreach ([
+            '#__sportsmanagement_round' => array_keys($roundIds),
+            '#__sportsmanagement_project_team' => array_keys($teamIds),
+        ] as $source => $ids) {
+            foreach (array_chunk($ids, 250) as $chunk) {
+                $query = $db->createQuery()
+                    ->select($db->quoteName('id'))
+                    ->from($db->quoteName($source))
+                    ->where($db->quoteName('project_id') . ' = :projectId')
+                    ->bind(':projectId', $projectId, ParameterType::INTEGER)
+                    ->whereIn($db->quoteName('id'), $chunk, ParameterType::INTEGER);
+
+                if ($source === '#__sportsmanagement_project_team' && $divisionId > 0) {
+                    $query->where($db->quoteName('division_id') . ' = :divisionId')
+                        ->bind(':divisionId', $divisionId, ParameterType::INTEGER);
+                }
+
+                $db->setQuery($query);
+                $found = array_map('intval', $db->loadColumn() ?: []);
+
+                if (array_diff($chunk, $found) !== []) {
+                    throw new \UnexpectedValueException('DFB import contains foreign or missing records.');
+                }
+            }
         }
     }
 
