@@ -1,4 +1,12 @@
 <?php
+/**
+ * SportsManagement registration and browser policy system plugin.
+ *
+ * @version    5.6.0
+ * @author     diddipoeler
+ * @copyright  Copyright (C) diddipoeler
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
 namespace Diddipoeler\Plugin\System\SportsmanagementRegistercomp\Extension;
 
 \defined('_JEXEC') or die;
@@ -18,6 +26,11 @@ final class SportsmanagementRegistercomp extends CMSPlugin implements Subscriber
 
     private const REGISTRATION_ENDPOINT = 'https://www.fussballineuropa.de/diddipoeler/jsmpaket.php';
 
+    /**
+     * Return the Joomla application event handled by this plugin.
+     *
+     * @return array<string, string> Event-to-method mapping.
+     */
     public static function getSubscribedEvents(): array
     {
         return [
@@ -25,6 +38,12 @@ final class SportsmanagementRegistercomp extends CMSPlugin implements Subscriber
         ];
     }
 
+    /**
+     * Apply the configured registration and browser policy only to SportsManagement requests.
+     *
+     * @param AfterRouteEvent $event Joomla routing event.
+     * @return void
+     */
     public function onAfterRoute(AfterRouteEvent $event): void
     {
         $app = $this->getApplication();
@@ -48,6 +67,12 @@ final class SportsmanagementRegistercomp extends CMSPlugin implements Subscriber
         $app->redirect('https://www.google.com', 303);
     }
 
+    /**
+     * Submit the configured installation information to the registration endpoint.
+     * Individual HTTP request failures do not interrupt the component.
+     *
+     * @return void
+     */
     private function registerInstallation(): void
     {
         $app = $this->getApplication();
@@ -76,6 +101,12 @@ final class SportsmanagementRegistercomp extends CMSPlugin implements Subscriber
         }
     }
 
+    /**
+     * Determine the configured browser policy from the request user agent.
+     * Missing configuration retains the manifest defaults.
+     *
+     * @return bool Whether the identified browser is allowed.
+     */
     private function isBrowserAllowed(): bool
     {
         $userAgent = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
