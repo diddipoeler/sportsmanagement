@@ -14,7 +14,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper;
 use Joomla\CMS\Log\Log;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
-use Joomla\Http\HttpFactory;
 
 /**
  * Fetch remote images while rejecting local/private targets and unsafe redirects.
@@ -177,68 +176,139 @@ final class RemoteImageDownloadHelper
      */
     private function fetch(string $url, int $maxBytes): ?string
     {
+        if (!function_exists('curl_init')) {
+            return null;
+        }
+
         $currentUrl = $url;
 
         try {
-            // Only use transports where follow_location=false is honoured so every redirect can be validated.
-            $http = (new HttpFactory())->getHttp(['follow_location' => false], ['Curl', 'Stream']);
-
             for ($redirects = 0; $redirects <= self::MAX_REDIRECTS; $redirects++) {
-                if ($this->validateRemoteUrl($currentUrl) === null) {
+                $parts = $this->validateRemoteUrl($currentUrl);
+
+                if ($parts === null) {
                     return null;
                 }
 
-                $response = $http->get(
-                    $currentUrl,
-                    ['Accept' => 'image/*,*/*;q=0.1'],
-                    self::REQUEST_TIMEOUT
-                );
-                $status = $response->getStatusCode();
+                $response = $this->requestPinned($currentUrl, $parts, $maxBytes);
 
-                if ($status >= 300 && $status < 400) {
-                    if ($redirects === self::MAX_REDIRECTS) {
+                if ($response === null) {
+                    return null;
+                }
+
+                if (in_array($response['status'], [301, 302, 303, 307, 308], true)) {
+                    if ($redirects === self::MAX_REDIRECTS || count($response['locations']) !== 1) {
                         return null;
                     }
 
-                    // Pass the raw redirect header to the validator; trim()
-                    // would otherwise erase terminal CR, LF and tab bytes.
-                    $currentUrl = $this->resolveRedirect(
-                        $currentUrl,
-                        $response->getHeaderLine('Location')
-                    );
+                    $maxBytes -= strlen($response['body']);
+                    if ($maxBytes <= 0) {
+                        return null;
+                    }
 
+                    $currentUrl = $this->resolveRedirect($currentUrl, $response['locations'][0]);
                     if ($currentUrl === null) {
                         return null;
                     }
-
                     continue;
                 }
 
-                if ($status < 200 || $status >= 300) {
-                    return null;
-                }
-
-                $contentLength = trim($response->getHeaderLine('Content-Length'));
-
-                if ($contentLength !== ''
-                    && ctype_digit($contentLength)
-                    && (int) $contentLength > $maxBytes) {
-                    return null;
-                }
-
-                $body = (string) $response->getBody();
-
-                if ($body === '' || strlen($body) > $maxBytes) {
-                    return null;
-                }
-
-                return $body;
+                return $response['status'] === 200 && $response['body'] !== ''
+                    ? $response['body'] : null;
             }
         } catch (\Throwable $e) {
             Log::add(__METHOD__ . ': image request failed (' . get_class($e) . ').', Log::WARNING, 'jsmerror');
         }
 
         return null;
+    }
+
+    /**
+     * Connect directly to a previously validated public address, retaining
+     * the original hostname for HTTPS certificate verification.
+     * Enforce the body and header limits during transfer; do not use proxies
+     * or automatic redirects, and fail closed if cURL cannot apply the options.
+     *
+     * @param string $url Validated URL.
+     * @param array $parts Validated URL parts including public addresses.
+     * @param int $maxBytes Remaining response body budget.
+     * @return array|null HTTP status, response body and redirect headers.
+     */
+    private function requestPinned(string $url, array $parts, int $maxBytes): ?array
+    {
+        $host = $parts['host'];
+        $address = $parts['addresses'][0];
+        $port = $parts['scheme'] === 'https' ? 443 : 80;
+        $body = '';
+        $locations = [];
+        $headerBytes = 0;
+        $handle = curl_init($url);
+
+        if ($handle === false) {
+            return null;
+        }
+
+        try {
+            $options = [
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_PROXY => '',
+                CURLOPT_NOPROXY => '*',
+                CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_CONNECTTIMEOUT => self::REQUEST_TIMEOUT,
+                CURLOPT_TIMEOUT => self::REQUEST_TIMEOUT,
+                CURLOPT_HTTPHEADER => ['Accept: image/*', 'Accept-Encoding: identity'],
+                CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$body, $maxBytes): int {
+                    if (strlen($chunk) > $maxBytes - strlen($body)) {
+                        return 0;
+                    }
+                    $body .= $chunk;
+                    return strlen($chunk);
+                },
+                CURLOPT_HEADERFUNCTION => static function ($handle, string $line) use (&$locations, &$headerBytes, $maxBytes): int {
+                    $headerBytes += strlen($line);
+                    if ($headerBytes > 65536) {
+                        return 0;
+                    }
+                    if (str_starts_with($line, 'HTTP/')) {
+                        $locations = [];
+                    }
+                    if (stripos($line, 'Content-Length:') === 0) {
+                        $length = trim(substr($line, 15));
+                        if (!ctype_digit($length) || (float) $length > $maxBytes) {
+                            return 0;
+                        }
+                    }
+                    if (stripos($line, 'Location:') === 0) {
+                        $locations[] = ltrim(rtrim(substr($line, 9), "\r\n"), ' ');
+                    }
+                    return strlen($line);
+                },
+            ];
+
+            if (filter_var($host, FILTER_VALIDATE_IP) === false) {
+                $ip = str_contains($address, ':') ? '[' . $address . ']' : $address;
+                $options[CURLOPT_RESOLVE] = [$host . ':' . $port . ':' . $ip];
+            }
+
+            if (!curl_setopt_array($handle, $options) || curl_exec($handle) !== true) {
+                return null;
+            }
+
+            $connected = curl_getinfo($handle, CURLINFO_PRIMARY_IP);
+            if (!is_string($connected) || inet_pton($connected) !== inet_pton($address)) {
+                return null;
+            }
+
+            return [
+                'status' => (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE),
+                'body' => $body,
+                'locations' => $locations,
+            ];
+        } finally {
+            curl_close($handle);
+        }
     }
 
     /**
@@ -281,9 +351,11 @@ final class RemoteImageDownloadHelper
             return null;
         }
 
-        if (!$this->isPublicHost($host)) {
+        $addresses = $this->publicHostAddresses($host);
+        if ($addresses === []) {
             return null;
         }
+        $parts['addresses'] = $addresses;
 
         $parts['scheme'] = $scheme;
         $parts['host'] = $host;
@@ -298,28 +370,32 @@ final class RemoteImageDownloadHelper
      * reserved networks, including resolved IPv4 and IPv6 results.
      *
      * @param string $host Hostname or numeric IP address from a remote URL.
-     * @return bool Whether every resolved address is publicly routable.
+     * @return array<string> Public addresses, or an empty array if any address is unsafe.
      */
-    private function isPublicHost(string $host): bool
+    private function publicHostAddresses(string $host): array
     {
-        $host = strtolower(rtrim(trim($host), '.'));
+        if (str_ends_with($host, '.')) {
+            return [];
+        }
+        $host = strtolower($host);
 
         if ($host === '' || strlen($host) > 253 || str_contains($host, "\0")) {
-            return false;
+            return [];
         }
 
         if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
-            return $this->isPublicIp($host);
+            return $this->isPublicIp($host) ? [$host] : [];
         }
 
         foreach (['localhost', 'localdomain', 'local', 'internal', 'lan', 'home', 'home.arpa'] as $suffix) {
             if ($host === $suffix || str_ends_with($host, '.' . $suffix)) {
-                return false;
+                return [];
             }
         }
 
-        if (!str_contains($host, '.') || !preg_match('/^[a-z0-9.-]+$/i', $host)) {
-            return false;
+        if (!str_contains($host, '.') || !preg_match('/^[a-z0-9.-]+$/i', $host)
+            || !preg_match('/\.[a-z][a-z0-9-]*$/iD', $host)) {
+            return [];
         }
 
         foreach (explode('.', $host) as $label) {
@@ -327,7 +403,7 @@ final class RemoteImageDownloadHelper
                 || strlen($label) > 63
                 || str_starts_with($label, '-')
                 || str_ends_with($label, '-')) {
-                return false;
+                return [];
             }
         }
 
@@ -357,16 +433,16 @@ final class RemoteImageDownloadHelper
         $addresses = array_values(array_unique($addresses));
 
         if ($addresses === []) {
-            return false;
+            return [];
         }
 
         foreach ($addresses as $address) {
             if (!$this->isPublicIp($address)) {
-                return false;
+                return [];
             }
         }
 
-        return true;
+        return $addresses;
     }
 
     /**
@@ -388,11 +464,24 @@ final class RemoteImageDownloadHelper
             return false;
         }
 
+        if (defined('FILTER_FLAG_GLOBAL_RANGE')
+            && filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) === false) {
+            return false;
+        }
+
         if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
             $octets = array_map('intval', explode('.', $address));
 
-            if (($octets[0] === 100 && $octets[1] >= 64 && $octets[1] <= 127)
+            if ($octets[0] === 0 || $octets[0] >= 224
+                || ($octets[0] === 100 && $octets[1] >= 64 && $octets[1] <= 127)
                 || ($octets[0] === 198 && in_array($octets[1], [18, 19], true))) {
+                return false;
+            }
+        } else {
+            $packed = inet_pton($address);
+            if ($packed === false || (ord($packed[0]) & 0xe0) !== 0x20
+                || str_starts_with($packed, hex2bin('2002'))
+                || str_starts_with($packed, hex2bin('20010000'))) {
                 return false;
             }
         }
