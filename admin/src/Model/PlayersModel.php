@@ -89,16 +89,17 @@ final class PlayersModel extends SportsManagementListModel
                 ->bind(':assignSeasonPersonId', $seasonId, ParameterType::INTEGER);
         }
 
-        $search = trim((string) $this->getState('filter.search'));
+        $rawSearch = $this->getState('filter.search', '');
+        $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
 
         if ($search !== '') {
-            $needle = '%' . $db->escape(mb_strtolower($search), true) . '%';
+            $needle = '%' . strtr(mb_strtolower($search), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
             $query->where(
-                '(LOWER(pl.lastname) LIKE :playerLastSearch'
-                . ' OR LOWER(pl.firstname) LIKE :playerFirstSearch'
-                . ' OR LOWER(pl.nickname) LIKE :playerNickSearch'
-                . ' OR LOWER(pl.info) LIKE :playerInfoSearch'
-                . ' OR LOWER(pl.knvbnr) LIKE :playerRegistrationSearch)'
+                '(LOWER(pl.lastname) LIKE :playerLastSearch ESCAPE \'!\''
+                . ' OR LOWER(pl.firstname) LIKE :playerFirstSearch ESCAPE \'!\''
+                . ' OR LOWER(pl.nickname) LIKE :playerNickSearch ESCAPE \'!\''
+                . ' OR LOWER(pl.info) LIKE :playerInfoSearch ESCAPE \'!\''
+                . ' OR LOWER(pl.knvbnr) LIKE :playerRegistrationSearch ESCAPE \'!\')'
             )
                 ->bind(':playerLastSearch', $needle, ParameterType::STRING)
                 ->bind(':playerFirstSearch', $needle, ParameterType::STRING)
@@ -443,22 +444,26 @@ final class PlayersModel extends SportsManagementListModel
 
         $app = $this->administratorApplication();
         $input = $app->getInput();
-        $legacyFilters = [
-            'search' => ['filter_search', 'string'],
-            'state' => ['filter_state', 'string'],
-            'sports_type' => ['filter_sports_type', 'int'],
-            'search_nation' => ['filter_search_nation', 'string'],
-            'search_agegroup' => ['filter_search_agegroup', 'int'],
-        ];
-
-        foreach ($legacyFilters as $state => [$request, $type]) {
-            if (!$input->exists($request)) {
+        // Native search tools take precedence over explicitly submitted legacy filters.
+        $input = $app->getInput();
+        $native = $input->get('filter', [], 'array');
+        $native = is_array($native) ? $native : [];
+        $saved = $app->getUserState($this->context . '.filter', []);
+        $saved = is_array($saved) ? $saved : [];
+        foreach (['search', 'state', 'sports_type', 'search_nation', 'search_agegroup'] as $filter) {
+            $legacy = 'filter_' . $filter;
+            if (array_key_exists($filter, $native)) {
+                $raw = $native[$filter];
+            } elseif ($input->exists($legacy)) {
+                $raw = $input->get($legacy, '', 'raw');
+            } else {
                 continue;
             }
-
-            $value = $type === 'int' ? $input->getInt($request, 0) : $input->getString($request, '');
-            $this->setState('filter.' . $state, $value);
+            $value = is_string($raw) || is_int($raw) ? trim((string) $raw) : '';
+            $this->setState('filter.' . $filter, $value);
+            $saved[$filter] = $value;
         }
+        $app->setUserState($this->context . '.filter', $saved);
 
         if ($input->exists('limit')) {
             $limit = max(0, $input->getInt('limit', (int) $app->get('list_limit', 20)));
