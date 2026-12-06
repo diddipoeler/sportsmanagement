@@ -351,12 +351,10 @@ final class ProjectsModel extends SportsManagementListModel
         $rawSearch = $this->getState('filter.search', '');
         $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
         if ($search !== '') {
-            // Bind the literal search text once; SQL escaping before binding
-            // would double-escape apostrophes and backslashes. Escape LIKE
-            // wildcards explicitly with a portable, non-backslash character.
-            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
-            $query->where('LOWER(' . $db->quoteName('p.name') . ") LIKE LOWER(:projectSearch) ESCAPE '!'")
-                ->bind(':projectSearch', $token, ParameterType::STRING);
+            // LOCATE performs literal substring matching without LIKE wildcard
+            // or escape-character interpretation on MariaDB and MySQL.
+            $query->where('LOCATE(LOWER(:projectSearch), LOWER(' . $db->quoteName('p.name') . ')) > 0')
+                ->bind(':projectSearch', $search, ParameterType::STRING);
         }
 
         // Joomla query parameters are bound by reference. Keep one stable value per placeholder.
