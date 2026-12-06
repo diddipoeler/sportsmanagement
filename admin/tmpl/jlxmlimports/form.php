@@ -15,8 +15,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Log\Log;
 
-$templatesToLoad = array('footer', 'listheader');
-sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
+// Shared footer paths are registered by the native Jlxmlimports view.
 $visible = "text";
 
 if (isset($this->xml) && is_array($this->xml))
@@ -78,6 +77,9 @@ if (isset($this->xml) && is_array($this->xml))
 
 	$xmlProjectImport = true;
 	$xmlImportType    = '';
+	$xmlImportTitle = 'Standard XML-Import of SportsManagement';
+	$teamsClubs = [];
+	$teamsClubsCount = 0;
 	if (!isset($proj))
 	{
 		$xmlProjectImport = false;
@@ -127,9 +129,9 @@ if (isset($this->xml) && is_array($this->xml))
 	}
 	else
 	{
-		$teamsClubs = $teams;
+		$teamsClubs = $teams ?? [];
 	}
-	if (!empty($teamsClubs))
+	if (is_countable($teamsClubs))
 	{
 		$teamsClubsCount = count($teamsClubs);
 	}
@@ -137,141 +139,9 @@ if (isset($this->xml) && is_array($this->xml))
     <script>
 
 
+        // Keep the existing submission hook; server-side import validation is authoritative.
         function chkFormular() {
             return true;
-            var message = '';
-
-			<?php
-			if (($xmlProjectImport) || ($xmlImportType == 'events') || ($xmlImportType == 'positions')) {
-			?>
-            if ((($('adminForm').sportstype.selectedIndex == '0') && ($('adminForm').sportstypeNew.disabled) &&
-                (!$('adminForm').newSportsTypeCheck.checked)) ||
-                (($('adminForm').sportstypeNew.disabled == false) && (trim($('adminForm').sportstypeNew.value) == ''))) {
-                message += "<?php echo Text::_('Sports type is missing!'); ?>\n";
-            }
-			<?php
-			if ($xmlProjectImport) {
-			?>
-            if (trim($('adminForm').name.value) == '') {
-                message += "<?php echo Text::_('Please select name of this project!'); ?>\n";
-            }
-            if ((($('adminForm').league.selectedIndex == '0') && ($('adminForm').leagueNew.disabled)) ||
-                (($('adminForm').leagueNew.disabled == false) && (trim($('adminForm').leagueNew.value) == ''))) {
-                message += "<?php echo Text::_('League is missing!'); ?>\n";
-            }
-            if ((($('adminForm').season.selectedIndex == '0') && ($('adminForm').seasonNew.disabled)) ||
-                (($('adminForm').seasonNew.disabled == false) && (trim($('adminForm').seasonNew.value) == ''))) {
-                message += "<?php echo Text::_('Season is missing!'); ?>\n";
-            }
-			<?php
-			}
-			}
-			?>
-			<?php
-			if (isset($teams) && count($teams) > 0)
-			{
-				// Perform some checks on teams?
-			}
-			?>
-			<?php
-			if (isset($clubs) && count($clubs) > 0)
-			{
-				// Perform some checks on clubs?
-			}
-			?>
-			<?php
-			if ((isset($playgrounds)) && (count($playgrounds) > 0)) {
-			for ($counter = 0; $counter < count($playgrounds); $counter++)
-			{
-			?>
-            if ((($('adminForm').choosePlayground_<?php echo $counter; ?>.checked == false) &&
-                ($('adminForm').createPlayground_<?php echo $counter; ?>.checked == false)) ||
-                ((trim($('adminForm').playgroundName_<?php echo $counter; ?>.value) == '') ||
-                    (trim($('adminForm').playgroundShortname_<?php echo $counter; ?>.value) == ''))) {
-                message += '<?php echo Text::sprintf('No data selected for playground [%1$s]', addslashes($playgrounds[$counter]->name)); ?>\n';
-            }
-			<?php
-			}
-			}
-			?>
-			<?php
-			if ((isset($events)) && (count($events) > 0)) {
-			for ($counter = 0; $counter < count($events); $counter++)
-			{
-			?>
-            if ((($('adminForm').chooseEvent_<?php echo $counter; ?>.checked == false) &&
-                ($('adminForm').createEvent_<?php echo $counter; ?>.checked == false)) ||
-                (trim($('adminForm').eventName_<?php echo $counter; ?>.value) == '')) {
-                message += '<?php echo Text::sprintf('No data selected for event [%1$s]', addslashes($events[$counter]->name)); ?>\n';
-            }
-			<?php
-			}
-			}
-			?>
-			<?php
-			if ((isset($parentpositions)) && (count($parentpositions) > 0)) {
-			for ($counter = 0; $counter < count($parentpositions); $counter++)
-			{
-			?>
-            if ((($('adminForm').chooseParentPosition_<?php echo $counter; ?>.checked == false) &&
-                ($('adminForm').createParentPosition_<?php echo $counter; ?>.checked == false)) ||
-                (trim($('adminForm').parentPositionName_<?php echo $counter; ?>.value) == '')) {
-                message += '<?php echo Text::sprintf('No data selected for parentposition [%1$s]', addslashes($parentpositions[$counter]->name)); ?>\n';
-            }
-			<?php
-			}
-			}
-			?>
-			<?php
-			if ((isset($positions)) && (count($positions) > 0)) {
-			for ($counter = 0; $counter < count($positions); $counter++)
-			{
-			?>
-            if ((($('adminForm').choosePosition_<?php echo $counter; ?>.checked == false) &&
-                ($('adminForm').createPosition_<?php echo $counter; ?>.checked == false)) ||
-                (trim($('adminForm').positionName_<?php echo $counter; ?>.value) == '')) {
-                message += '<?php echo Text::sprintf('No data selected for position [%1$s]', addslashes($positions[$counter]->name)); ?>\n';
-            }
-			<?php
-			}
-			}
-			?>
-			<?php
-			if ((isset($statistics)) && (count($statistics) > 0)) {
-			for ($counter = 0; $counter < count($statistics); $counter++)
-			{
-			?>
-            if ((($('adminForm').chooseStatistic_<?php echo $counter; ?>.checked == false) &&
-                ($('adminForm').createStatistic_<?php echo $counter; ?>.checked == false)) ||
-                (trim($('adminForm').statisticName_<?php echo $counter; ?>.value) == '')) {
-                message += '<?php echo Text::sprintf('No data selected for statistic [%1$s]', addslashes($statistics[$counter]->name)); ?>\n';
-            }
-			<?php
-			}
-			}
-			?>
-			<?php
-			if ((isset($persons)) && (count($persons) > 0)) {
-			for ($counter = 0; $counter < count($persons); $counter++)
-			{
-			?>
-            if ($('adminForm').choosePerson_<?php echo $counter; ?>.checked == false) {
-                if (($('adminForm').createPerson_<?php echo $counter; ?>.checked == false) ||
-                    ((trim($('adminForm').personLastname_<?php echo $counter; ?>.value) == '') ||
-                        (trim($('adminForm').personFirstname_<?php echo $counter; ?>.value) == ''))) {
-                    message += '<?php echo Text::sprintf('No data selected for person [%1$s,%2$s]', addslashes($persons[$counter]->lastname), addslashes($persons[$counter]->firstname)); ?>\n';
-                }
-            }
-			<?php
-			}
-			}
-			?>
-            if (message == '') {
-                return true;
-            } else {
-                alert("<?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_ERROR'); ?>\n\n" + message);
-                return false;
-            }
         }
 
     </script>
