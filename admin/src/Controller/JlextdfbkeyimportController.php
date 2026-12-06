@@ -135,20 +135,8 @@ final class JlextdfbkeyimportController extends BaseController
 
         $db = $model->getSportsManagementDatabase();
 
-        foreach ($records as $record) {
-            try {
-                if (!$db->insertObject('#__sportsmanagement_round', $record, 'id')) {
-                    throw new \RuntimeException('Round insertion failed.');
-                }
-            } catch (\Throwable) {
-                $this->setRedirect(
-                    'index.php?option=com_sportsmanagement&view=jlextdfbkeyimport',
-                    Text::_('JLIB_DATABASE_ERROR_STORE_FAILED'),
-                    'error'
-                );
-
-                return false;
-            }
+        if (!$this->storeImportRecords($db, '#__sportsmanagement_round', $records)) {
+            return false;
         }
 
         $this->setRedirect(
@@ -221,20 +209,8 @@ final class JlextdfbkeyimportController extends BaseController
 
         $db = $model->getSportsManagementDatabase();
 
-        foreach ($records as $record) {
-            try {
-                if (!$db->insertObject('#__sportsmanagement_match', $record, 'id')) {
-                    throw new \RuntimeException('Match insertion failed.');
-                }
-            } catch (\Throwable) {
-                $this->setRedirect(
-                    'index.php?option=com_sportsmanagement&view=jlextdfbkeyimport',
-                    Text::_('JLIB_DATABASE_ERROR_STORE_FAILED'),
-                    'error'
-                );
-
-                return false;
-            }
+        if (!$this->storeImportRecords($db, '#__sportsmanagement_match', $records)) {
+            return false;
         }
 
         $this->setRedirect(
@@ -243,6 +219,57 @@ final class JlextdfbkeyimportController extends BaseController
         );
 
         return true;
+    }
+
+    /**
+     * Persist a complete set of validated import records in one transaction.
+     * Roll back this batch on any failed insertion or commit. This requires
+     * transactional storage engines, as used by the current installation schema.
+     * Existing records are not modified by the import.
+     *
+     * @param \Joomla\Database\DatabaseInterface $db Active model database.
+     * @param string $table Internal destination table name.
+     * @param array $records Validated records to insert.
+     * @return bool Whether the complete batch was committed.
+     */
+    private function storeImportRecords(\Joomla\Database\DatabaseInterface $db, string $table, array $records): bool
+    {
+        $started = false;
+
+        try {
+            $db->transactionStart();
+            $started = true;
+
+            foreach ($records as $record) {
+                if (!$db->insertObject($table, $record, 'id')) {
+                    throw new \RuntimeException('DFB import insertion failed.');
+                }
+            }
+
+            $db->transactionCommit();
+
+            return true;
+        } catch (\Throwable) {
+            if ($started) {
+                try {
+                    $db->transactionRollback();
+                } catch (\Throwable $rollbackError) {
+                    \Joomla\CMS\Log\Log::add(
+                        'DFB import rollback failed (' . get_class($rollbackError) . ').',
+                        \Joomla\CMS\Log\Log::ERROR,
+                        'jsmerror'
+                    );
+                }
+            }
+
+            $this->setRedirect(
+                'index.php?option=com_sportsmanagement&view=jlextdfbkeyimport',
+                Text::_('JLIB_DATABASE_ERROR_STORE_FAILED'),
+                'error'
+            );
+
+            return false;
+        }
     }
 
     /**
