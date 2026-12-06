@@ -49,7 +49,9 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
         $language = $app->getLanguage();
         $tag = $language->getTag();
 
-        $language->load('mod_sportsmanagement_teamstats_ranking', JPATH_SITE, $tag, true);
+        // Joomla installations may keep module translations locally or globally.
+        $language->load('mod_sportsmanagement_teamstats_ranking', JPATH_SITE, $tag, true)
+            || $language->load('mod_sportsmanagement_teamstats_ranking', JPATH_SITE . '/modules/mod_sportsmanagement_teamstats_ranking', $tag, true);
         $language->load('com_sportsmanagement', JPATH_ADMINISTRATOR, $tag, true);
         $language->load('com_sportsmanagement', JPATH_SITE, $tag, true);
         $language->load('com_sportsmanagement_countries', JPATH_ADMINISTRATOR, $tag, true);
