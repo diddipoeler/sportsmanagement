@@ -30,23 +30,30 @@ use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Joomla\Event\DispatcherInterface;
 
-// Joomla normally registers these PSR-4 roots from the component manifest.
-// Recover a missing or stale namespace mapping before constructing services.
-// Only the two fixed, installed SportsManagement directories are registered.
-// Use a dedicated loader so Joomla's existing negative class lookup cache
-// and authoritative Composer classmap cannot block newly installed classes.
+// Load the two essential native classes from their fixed installation paths.
+// This also works when Joomla has cached an unsuccessful PSR-4 lookup.
+$adminRoot = dirname(__DIR__) . '/src';
+$siteRoot = JPATH_SITE . '/components/com_sportsmanagement/src';
 $loader = new \Composer\Autoload\ClassLoader();
-foreach ([
-    'Diddipoeler\\Component\\SportsManagement\\Administrator\\' => dirname(__DIR__) . '/src',
-    'Diddipoeler\\Component\\SportsManagement\\Site\\' => JPATH_SITE . '/components/com_sportsmanagement/src',
-] as $prefix => $directory) {
-    if (!is_dir($directory)) {
-        throw new \RuntimeException('SportsManagement namespace directory missing: ' . $prefix, 500);
-    }
-
-    $loader->addPsr4($prefix, $directory, true);
-}
+$namespace = 'Diddipoeler\\Component\\SportsManagement';
+$loader->addPsr4($namespace . '\\Administrator\\', $adminRoot);
+$loader->addPsr4($namespace . '\\Site\\', $siteRoot);
 $loader->register(true);
+
+foreach ([
+    SportsManagementComponent::class => $adminRoot . '/Extension/SportsManagementComponent.php',
+    SportsManagementMVCFactory::class => $adminRoot . '/Service/SportsManagementMVCFactory.php',
+] as $class => $file) {
+    if (!class_exists($class, false)) {
+        if (!is_readable($file)) {
+            throw new \RuntimeException('SportsManagement required class file missing: ' . $class, 500);
+        }
+        require_once $file;
+    }
+    if (!class_exists($class, false)) {
+        throw new \RuntimeException('SportsManagement installed file did not declare class: ' . $class, 500);
+    }
+}
 
 return new class implements ServiceProviderInterface
 {
