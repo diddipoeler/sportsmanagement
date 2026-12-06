@@ -347,6 +347,28 @@ jobs:
           path: frontend-reports/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Recover partially migrated schema with current version registration
+        if: matrix.scenario == 'reinstall'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          # Only mutate the disposable CI database. Preserve the existing BLOB.
+          db "ALTER TABLE ${prefix}sportsmanagement_season DROP COLUMN picture"
+          db "ALTER TABLE ${prefix}sportsmanagement_round DROP COLUMN notes"
+          db "SELECT id,HEX(picture_blob) FROM ${prefix}sportsmanagement_season WHERE alias='ci-replay-season'" > partial-before.txt
+          test "$(wc -l < partial-before.txt)" = 1
+          test "$(db "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ((TABLE_NAME='${prefix}sportsmanagement_season' AND COLUMN_NAME='picture') OR (TABLE_NAME='${prefix}sportsmanagement_round' AND COLUMN_NAME='notes'))")" = 0
+          test "$(db "SELECT version_id FROM ${prefix}schemas WHERE extension_id=(SELECT extension_id FROM ${prefix}extensions WHERE element='com_sportsmanagement' AND type='component')")" = 4.25.00
+          docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-update.zip --no-interaction 2>&1 | tee partial-recovery.txt
+          if grep -Ei '\[ERROR\]|Duplicate column|SQL-Fehler|SQL error|Copy file failed|Failed to copy' partial-recovery.txt; then exit 1; fi
+          test "$(db "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ((TABLE_NAME='${prefix}sportsmanagement_season' AND COLUMN_NAME='picture' AND DATA_TYPE='varchar' AND CHARACTER_MAXIMUM_LENGTH=250 AND IS_NULLABLE='YES') OR (TABLE_NAME='${prefix}sportsmanagement_round' AND COLUMN_NAME='notes' AND DATA_TYPE='text' AND IS_NULLABLE='YES'))")" = 2
+          db "SELECT id,HEX(picture_blob) FROM ${prefix}sportsmanagement_season WHERE alias='ci-replay-season'" > partial-after.txt
+          diff -u partial-before.txt partial-after.txt
+          echo 'Partial migration recovered without replacing the existing image BLOB.'
       - name: Record checksums of the tested installer archives
         working-directory: dist
         run: |
