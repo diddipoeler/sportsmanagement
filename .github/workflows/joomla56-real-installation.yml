@@ -334,6 +334,29 @@ jobs:
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
         run: bash .github/tests/joomla56_upgrade_fixture.sh verify
+      - name: Verify installed namespace roots and provider autoload recovery
+        run: |
+          set -euo pipefail
+          docker exec --user www-data jsm-joomla php -r '
+            define("_JEXEC", 1);
+            define("JPATH_SITE", "/var/www/html");
+            define("JPATH_LIBRARIES", JPATH_SITE . "/libraries");
+            define("JPATH_ADMINISTRATOR", JPATH_SITE . "/administrator");
+            $admin = JPATH_ADMINISTRATOR . "/components/com_sportsmanagement";
+            $site = JPATH_SITE . "/components/com_sportsmanagement";
+            foreach ([$admin . "/src/Extension/SportsManagementComponent.php", $admin . "/src/Service/SportsManagementMVCFactory.php", $site . "/src/Controller/DisplayController.php"] as $file) {
+                if (!is_readable($file)) { throw new RuntimeException("Installed class file missing: " . $file); }
+            }
+            $loader = require JPATH_LIBRARIES . "/vendor/autoload.php";
+            $prefix = "Diddipoeler\\Component\\SportsManagement\\";
+            // Deliberately omit Joomla namespace cache in this isolated PHP process.
+            $provider = require $admin . "/services/provider.php";
+            foreach (["Administrator\\Extension\\SportsManagementComponent", "Administrator\\Service\\SportsManagementMVCFactory", "Site\\Controller\\DisplayController"] as $class) {
+                if (!class_exists($prefix . $class)) { throw new RuntimeException("Autoload failed: " . $class); }
+                echo "Resolved " . $prefix . $class . PHP_EOL;
+            }
+            if (!$provider instanceof \Joomla\DI\ServiceProviderInterface) { exit(1); }
+          '
       - name: Verify native frontend HTTP responses after upgrade
         if: matrix.scenario == 'upgrade'
         env:
