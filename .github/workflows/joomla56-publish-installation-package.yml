@@ -36,6 +36,10 @@ jobs:
             php -l "plugins/$plugin/services/provider.php"
             find "plugins/$plugin/src/Extension" -type f -name '*.php' -print0 | xargs -0 -r -n 1 php -l
           done
+      - name: Verify separate module package prerequisites
+        run: |
+          php -l package/modules/script.php
+          php .github/tests/joomla56_module_package_dependency.php
       - name: Generate SHA-256 checksums
         working-directory: dist
         run: |
@@ -67,6 +71,7 @@ jobs:
           Back up website files and the SQL database before updating.
           Do not uninstall the existing component to prepare an upgrade.
           The module package is optional and contains the 30 declared modules.
+          It requires the enabled SportsManagement component version 4.24.03 or newer.
           ZIP structure and manifests are checked; practical split installation
           and upgrade compatibility must be confirmed before production use.
 
