@@ -68,6 +68,20 @@ final class RemoteImageDownloadHelper
     }
 
     /**
+     * Retrieve validated raster bytes for callers that determine the filename
+     * from the detected image format rather than the remote URL.
+     *
+     * @param string $url Remote HTTP(S) image URL.
+     * @return string|null Validated image bytes, or null on failure.
+     */
+    public function downloadBytes(string $url): ?string
+    {
+        $body = $this->fetch($url, self::MAX_IMAGE_BYTES);
+
+        return $body !== null && $this->isAllowedImageData($body) ? $body : null;
+    }
+
+    /**
      * Fetch a remote image with bounded redirects and response size.
      *
      * Validates every redirected URL and checks both advertised content length
