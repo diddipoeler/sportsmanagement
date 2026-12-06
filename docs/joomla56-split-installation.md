@@ -19,6 +19,8 @@ Das nicht im Komponentenmanifest deklarierte World-Navigation-Modul und die sepa
 3. Anschließend das Modulpaket über denselben Installer hochladen, sofern Module benötigt werden.
 4. Gewünschte Module unter den Website- bzw. Administrator-Modulen konfigurieren und veröffentlichen. Das Quickicon muss bei einer Neuinstallation ggf. in der Position `icon` manuell aktiviert und zugeordnet werden.
 
+Das neue Modulpaket enthält eine Vorprüfung. Vorausgesetzt wird eine aktivierte, registrierte SportsManagement-Komponente ab Version 4.24.03 mit vorhandenem Administrator-Manifest und Service-Provider. Bei fehlender oder älterer Komponente muss zuerst das Komponentenpaket installiert werden. Die Modul-Deinstallation bleibt unabhängig möglich.
+
 ## Aktualisierung einer vorhandenen Website
 
 Vor dem Update Dateien und SQL-Datenbank sichern. Die Komponenten-ZIP nicht durch Deinstallation der alten Komponente vorbereiten. Eine Deinstallation kann die Komponententabellen entfernen. Installierte Modulinstanzen sollen beim Komponentenupdate erhalten bleiben; dies wird in der neuen Testmatrix geprüft. Module separat mit dem zugehörigen Paket aktualisieren, nicht vorher deinstallieren.
@@ -34,7 +36,7 @@ python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsm
 
 Der zweite Builder erzeugt aus dem geprüften vollständigen Archiv die bereinigte Komponenten-ZIP und ein Joomla-Paket mit einzelnen Modul-ZIPs. Er entfernt die Moduldeklarationen aus der generierten Komponenten-XML, nicht aus der Quell-XML. Die Plugin-Deklarationen bleiben erhalten. ZIP-Integrität, Modulidentität, Client, Upgrade-Methode und deklarierte Quellen werden geprüft. Die CI erstellt SHA-256-Prüfsummen.
 
-Die praktische Joomla-5/6-Testmatrix prüft beide Installationsvarianten. Für die getrennte Variante werden eine Neuinstallation ohne Module, die nachträgliche Modulinstallation, die Registrierung aller 30 Module sowie getrennte Wiederinstallationen mit Vergleich von Modulkonfiguration und Testprojektdaten geprüft. Die Ergebnisse müssen vor der Umstellung der regulären Download- und Update-URLs erfolgreich sein. Ein Upgrade von einer bereits produktiv eingesetzten Komplettinstallation und die tatsächliche Darstellung sämtlicher Module sind zusätzliche Freigabeprüfungen.
+Die praktische Joomla-5/6-Testmatrix prüft beide Installationsvarianten. Für die getrennte Variante werden eine Neuinstallation ohne Module, die nachträgliche Modulinstallation, die Registrierung aller 30 Module sowie getrennte Wiederinstallationen mit Vergleich von Modulkonfiguration und Testprojektdaten geprüft. Die Neuinstallation, getrennte Wiederinstallation und Umstellung einer Komplettinstallation derselben Version 4.24.03 wurden unter Joomla 5 und 6 erfolgreich geprüft ([Testlauf](https://github.com/diddipoeler/sportsmanagement/actions/runs/47631142235)). Die neu hinzugefügte Abhängigkeitsprüfung muss separat bestätigt werden. Migrationen von älteren produktiv eingesetzten Komponentenversionen und die Darstellung sämtlicher Module bleiben zusätzliche Freigabeprüfungen. Die regulären Update-URLs werden erst nach Freigabe umgestellt.
 
 ## Hosting
 
