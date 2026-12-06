@@ -4,6 +4,7 @@ on:
     branches: [joomla5-6]
     paths:
       - '.github/workflows/joomla56-real-installation.yml'
+      - '.github/tests/joomla56_upgrade_fixture.sh'
       - '.github/scripts/build-joomla56-package.py'
       - '.github/scripts/build-joomla56-split-packages.py'
       - 'package/modules/**'
@@ -38,6 +39,7 @@ jobs:
       matrix:
         joomla: ['5', '6']
         package_mode: ['full', 'split']
+        scenario: ['reinstall', 'upgrade']
     services:
       db:
         image: mariadb:10.11
@@ -55,6 +57,16 @@ jobs:
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Build split component and modules
         run: python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist
+      - name: Build pinned 4.24.03 baseline
+        if: matrix.scenario == 'upgrade'
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin d580e5dcc6fbfd81e76550086ee96e0ad8547b3f
+          git worktree add --detach "$RUNNER_TEMP/jsm-baseline" d580e5dcc6fbfd81e76550086ee96e0ad8547b3f
+          cd "$RUNNER_TEMP/jsm-baseline"
+          python3 -c 'import xml.etree.ElementTree as E; assert E.parse("sportsmanagement.xml").findtext("version") == "4.24.03"; assert open("package/modules/version.txt").read().strip() == "4.24.03"'
+          python3 .github/scripts/build-joomla56-package.py --output "$RUNNER_TEMP/baseline-dist/com_sportsmanagement-joomla5-6.zip"
+          python3 .github/scripts/build-joomla56-split-packages.py --full "$RUNNER_TEMP/baseline-dist/com_sportsmanagement-joomla5-6.zip" --output-dir "$RUNNER_TEMP/baseline-dist"
       - name: Start clean Joomla installation
         shell: bash
         env:
@@ -84,11 +96,13 @@ jobs:
           done
           test "$ready" = 1
           docker exec jsm-joomla php -v
+          source_dir=dist
+          if [[ "${{ matrix.scenario }}" == "upgrade" ]]; then source_dir="$RUNNER_TEMP/baseline-dist"; fi
           if [[ "${{ matrix.package_mode }}" == "split" ]]; then
-            docker cp dist/com_sportsmanagement-component-only-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
-            docker cp dist/pkg_sportsmanagement_modules-joomla5-6.zip jsm-joomla:/tmp/jsm-modules.zip
+            docker cp "$source_dir"/com_sportsmanagement-component-only-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
+            docker cp "$source_dir"/pkg_sportsmanagement_modules-joomla5-6.zip jsm-joomla:/tmp/jsm-modules.zip
           else
-            docker cp dist/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
+            docker cp "$source_dir"/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
           fi
       - name: Install JSM as the Apache/PHP service user
         run: |
@@ -180,7 +194,22 @@ jobs:
           test "$(db "SELECT COUNT(*) FROM ${prefix}modules WHERE module='mod_sportsmanagement_ranking' AND title='JSM CI configured ranking'")" -ge 1
           db "SELECT id,module,client_id,title,position,published,ordering,params FROM ${prefix}modules WHERE module LIKE 'mod_sportsmanagement_%' ORDER BY id" > full-module-settings-before.txt
           db "SELECT mm.moduleid,mm.menuid FROM ${prefix}modules_menu AS mm INNER JOIN ${prefix}modules AS m ON m.id=mm.moduleid WHERE m.module LIKE 'mod_sportsmanagement_%' ORDER BY mm.moduleid,mm.menuid" > full-module-menu-before.txt
-      - name: Reinstall JSM as the Apache/PHP service user
+      - name: Seed linked sports data and verify baseline version
+        if: matrix.scenario == 'upgrade'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: bash .github/tests/joomla56_upgrade_fixture.sh seed
+      - name: Switch to target version installers
+        if: matrix.scenario == 'upgrade'
+        run: |
+          set -euo pipefail
+          if [[ "${{ matrix.package_mode }}" == "split" ]]; then
+            docker cp dist/com_sportsmanagement-component-only-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
+            docker cp dist/pkg_sportsmanagement_modules-joomla5-6.zip jsm-joomla:/tmp/jsm-modules.zip
+          else
+            docker cp dist/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
+          fi
+      - name: Reinstall or upgrade JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
           docker exec jsm-joomla cp /tmp/jsm.zip /tmp/jsm-update.zip
@@ -265,6 +294,11 @@ jobs:
           db "SELECT extension_id FROM ${prefix}extensions WHERE type='component' AND element='com_sportsmanagement'" > component-after-migration.txt
           diff -u component-before.txt component-after-migration.txt
           echo 'Existing configured modules and project survived conversion to split packages.'
+      - name: Verify upgraded versions and preserved linked sports data
+        if: matrix.scenario == 'upgrade'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: bash .github/tests/joomla56_upgrade_fixture.sh verify
       - name: Record checksums of the tested installer archives
         working-directory: dist
         run: |
@@ -272,7 +306,7 @@ jobs:
       - name: Archive successful installation test checksums
         uses: actions/upload-artifact@v4
         with:
-          name: tested-packages-${{ matrix.joomla }}-${{ matrix.package_mode }}
+          name: tested-packages-${{ matrix.joomla }}-${{ matrix.package_mode }}${{ matrix.scenario == 'upgrade' && '-upgrade' || '' }}
           path: dist/tested-packages.sha256
           if-no-files-found: error
           retention-days: 7
