@@ -43,7 +43,7 @@ class JGithubPackageRepositoriesCommits extends JGithubPackage
 	 * @since    12.1
 	 *
 	 */
-	public function getList($user, $repo, $sha = '', $path = '', $author = '', Date $since = null, Date $until = null)
+	public function getList($user, $repo, $sha = '', $path = '', $author = '', ?Date $since = null, ?Date $until = null)
 	{
 		// Build the request path.
 		$rPath = '/repos/' . $user . '/' . $repo . '/commits?';
