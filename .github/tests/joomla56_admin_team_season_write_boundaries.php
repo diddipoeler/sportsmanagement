@@ -113,6 +113,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
 
                 /** Accept the training-change notification state. */
                 public function setUserState(string $key, mixed $value): void {}
+
+                /** Capture success notices without a real application. */
+                public function enqueueMessage(string $message, string $type): void {}
             };
         }
     }
@@ -392,6 +395,7 @@ namespace {
         private array $snapshot = [];
         private int $id = 0;
         private int $owner = 0;
+        private int $affected = 0;
 
         /** Begin an isolated fixture transaction. */
         public function transactionStart(bool $savepoint): void {
@@ -422,7 +426,7 @@ namespace {
         public function where(string $value): self { return $this; }
         /** Capture record and owner query bindings. */
         public function bind(string $key, mixed $value, mixed $type): self {
-            if ($key === ':trainingUpdateId') {
+            if ($key === ':trainingUpdateId' || $key === ':trainingId') {
                 $this->id = $value;
             }
             if ($key === ':trainingOwner') {
@@ -436,6 +440,32 @@ namespace {
         public function loadObject(): ?object {
             $row = $this->rows[$this->id] ?? null;
             return $row !== null && $row['team_id'] === $this->owner ? (object) $row : null;
+        }
+        /** Accept the trusted training table for a deletion. */
+        public function delete(string $table): self { return $this; }
+        /** Remove only a row owned by the selected team. */
+        public function execute(): bool {
+            $this->events[] = 'delete:' . $this->id;
+            $this->affected = 0;
+            if ($this->fail === 'delete') {
+                return false;
+            }
+            if (($this->rows[$this->id]['team_id'] ?? null) === $this->owner) {
+                unset($this->rows[$this->id]);
+                $this->affected = 1;
+            }
+            return true;
+        }
+        /** Return the number of rows removed by the preceding query. */
+        public function getAffectedRows(): int { return $this->affected; }
+        /** Create a training row or simulate an insertion failure. */
+        public function insertObject(string $table, object $row): bool {
+            $this->events[] = 'insert';
+            if ($this->fail === 'insert') {
+                return false;
+            }
+            $this->rows[4] = (array) $row + ['time_start' => 0, 'time_end' => 0, 'place' => '', 'dayofweek' => 0];
+            return true;
         }
         /** Apply the update or fail on the second selected row. */
         public function updateObject(string $table, object $row, string $key, bool $nulls): bool {
@@ -520,5 +550,45 @@ namespace {
     teamSeasonAssert($before, $db->rows, 'Unchanged values were overwritten');
     teamSeasonAssert(false, TeamModel::$change_training_date, 'Unchanged training flagged as changed');
 
-    echo "Joomla 5/6 team season, training preflight and transaction checks: OK\n";
+    // Exercise the common transaction used by all three public operations
+    // and by a combined training request in the team editor.
+    $batch = new \ReflectionMethod(TeamModel::class, 'persistTrainingBatch');
+    $values = [1 => ['place' => 'Deleted row'], 2 => ['place' => 'Updated'], 3 => ['place' => 'Foreign']];
+    foreach (['delete', 'second', 'insert', 'commit'] as $failure) {
+        $model = new TeamModel();
+        $model->database = $db = new TeamTrainingFixtureDatabase();
+        $before = $db->rows;
+        $db->fail = $failure;
+        TeamModel::$change_training_date = false;
+        teamSeasonAssert(false, $batch->invoke($model, 14, $values, 1, true), 'Combined training batch falsely succeeded');
+        teamSeasonAssert($before, $db->rows, 'Earlier training operations survived failed combined transaction');
+        teamSeasonAssert('rollback', end($db->events), 'Combined training transaction did not roll back');
+        teamSeasonAssert(false, TeamModel::$change_training_date, 'Failed combined batch announced a change');
+    }
+
+    $model = new TeamModel();
+    $model->database = $db = new TeamTrainingFixtureDatabase();
+    TeamModel::$change_training_date = false;
+    teamSeasonAssert(true, $batch->invoke($model, 14, $values, 1, true), 'Valid combined training batch failed');
+    teamSeasonAssert(['start', 'delete:1', 'update:2', 'insert', 'commit'], $db->events, 'Combined batch was not a single transaction');
+    teamSeasonAssert([2, 3, 4], array_keys($db->rows), 'Combined batch changed the wrong rows');
+    teamSeasonAssert('Updated', $db->rows[2]['place'], 'Combined batch lost update');
+    teamSeasonAssert('Foreign', $db->rows[3]['place'], 'Combined batch changed a foreign training row');
+    teamSeasonAssert(14, $db->rows[4]['team_id'], 'Combined batch inserted wrong team ID');
+    teamSeasonAssert(true, TeamModel::$change_training_date, 'Committed combined batch did not record change');
+
+    // Keep the established public methods and their owner-scoped behaviour.
+    $model = new TeamModel();
+    $model->database = $db = new TeamTrainingFixtureDatabase();
+    TeamModel::$change_training_date = false;
+    $before = $db->rows;
+    teamSeasonAssert(true, $model->DeleteTrainigData(3, 14), 'Foreign row no-op failed');
+    teamSeasonAssert($before, $db->rows, 'Foreign row was deleted');
+    teamSeasonAssert(false, TeamModel::$change_training_date, 'No-op delete flagged a change');
+    teamSeasonAssert(true, $model->DeleteTrainigData(1, 14), 'Own row deletion failed');
+    teamSeasonAssert(false, isset($db->rows[1]), 'Own training row was not deleted');
+    teamSeasonAssert(true, $model->addNewTrainigData(14), 'Public training creation failed');
+    teamSeasonAssert(14, $db->rows[4]['team_id'], 'Public training creation lost owner');
+
+    echo "Joomla 5/6 team season and combined training transaction checks: OK\n";
 }
