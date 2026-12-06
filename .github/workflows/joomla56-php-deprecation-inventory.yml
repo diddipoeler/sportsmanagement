@@ -9,6 +9,7 @@ on:
       - 'plugins/**/*.php'
       - 'plugins_cb/**/*.php'
       - 'script.joomla56.php'
+      - 'package/**/*.php'
       - '.github/workflows/joomla56-php-deprecation-inventory.yml'
   workflow_dispatch:
 permissions:
@@ -47,13 +48,14 @@ jobs:
             if [[ "$status" != 0 ]]; then
               errors=$((errors+1))
             fi
-          done < <(git ls-files -z -- admin site modules plugins plugins_cb script.joomla56.php | grep -zE '\.php$')
+          done < <(git ls-files -z -- admin site modules plugins plugins_cb package script.joomla56.php | grep -zE '\.php$')
           {
             echo "PHP version: $(php -r 'echo PHP_VERSION;')"
             echo "Files checked: $count"
             echo "Files with diagnostics: $affected"
             echo "Files with lint errors: $errors"
-          } | tee reports/summary.txt >> "$GITHUB_STEP_SUMMARY"
+          } | tee reports/summary.txt
+          cat reports/summary.txt >> "$GITHUB_STEP_SUMMARY"
           cat "$report"
           test "$count" -gt 0
       - name: Upload PHP diagnostic inventory
