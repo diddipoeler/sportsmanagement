@@ -75,6 +75,8 @@ def module_zip(full, element, client):
 
 def build(full_path, output_dir):
     """Produce a component without bundled modules and a Joomla modules package."""
+    dependency_script = Path(__file__).resolve().parents[2] / "package/modules/script.php"
+    require(dependency_script.is_file(), "Missing modules package dependency script")
     output_dir.mkdir(parents=True, exist_ok=True)
     component = output_dir / "com_sportsmanagement-component-only-joomla5-6.zip"
     modules = output_dir / "pkg_sportsmanagement_modules-joomla5-6.zip"
@@ -119,12 +121,14 @@ def build(full_path, output_dir):
                 ("blockChildUninstall", "false"),
             ):
                 ET.SubElement(package, tag).text = value
+            ET.SubElement(package, "scriptfile").text = "script.php"
             files = ET.SubElement(package, "files", {"folder": "packages"})
             with zipfile.ZipFile(modules_tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as out:
                 for element, client in entries:
                     filename = element + ".zip"
                     ET.SubElement(files, "file", {"type": "module", "id": element, "client": client}).text = filename
                     out.writestr("packages/" + filename, module_zip(full, element, client))
+                out.write(dependency_script, "script.php")
                 out.writestr("pkg_sportsmanagement_modules.xml", xml_bytes(package))
 
         verify_zip(component_tmp)
