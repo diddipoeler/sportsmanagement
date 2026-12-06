@@ -205,5 +205,27 @@ namespace {
     copyAssert($model->save(['id' => 5, 'name' => 'Original']), 'Ordinary save without task rejected');
     copyAssert($model->tableRequests === 0 && $model->saved[0]['id'] === 5, 'Ordinary save converted to copy');
 
-    echo "Native administrator save-as-copy source and persistence checks passed.\n";
+    // Ordinary saves must validate explicitly submitted primary keys too.
+    foreach ([true, false, -1, 1.0, [], ['5'], new \stdClass(), '5junk', ' 5',
+        '5.0', '1e2', PHP_INT_MAX . '0'] as $bad) {
+        [$model, $input] = copyFixture();
+        $input->task = 'fixture.save';
+        copyAssert(!$model->save(['id' => $bad, 'name' => 'Original']), 'Malformed ordinary save ID accepted');
+        copyAssert($model->saved === [] && $model->tableRequests === 0, 'Invalid ordinary ID reached persistence');
+    }
+
+    foreach ([[0, 0], ['0', 0], ['', 0], ['0005', 5], [5, 5], [null, null]] as [$raw, $expected]) {
+        [$model, $input] = copyFixture();
+        $input->task = 'fixture.apply';
+        copyAssert($model->save(['id' => $raw, 'name' => 'Original']), 'Valid ordinary save rejected');
+        copyAssert(count($model->saved) === 1 && $model->saved[0]['id'] === $expected,
+            'Valid ordinary save ID not preserved or normalised');
+    }
+
+    [$model, $input] = copyFixture();
+    $input->task = 'fixture.save';
+    copyAssert($model->save(['name' => 'State-selected record']), 'Absent explicit ID rejected');
+    copyAssert(!array_key_exists('id', $model->saved[0]), 'Absent ID no longer uses Joomla state');
+
+    echo "Native administrator save and save-as-copy record identifier checks passed.\n";
 }
