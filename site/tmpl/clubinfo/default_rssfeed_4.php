@@ -9,31 +9,18 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
-use Joomla\CMS\Filter\OutputFilter;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RssPresentationHelper as Rss;
 use Joomla\CMS\HTML\HTMLHelper;
 
-$feed = $this->rssfeeditems;
+$feed = $this->rssfeeditems ?? null;
 
 if (!$feed || !is_countable($feed) || !is_iterable($feed)) {
     return;
 }
 
-$escape = static fn (mixed $value): string => htmlspecialchars(is_scalar($value) ? (string) $value : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$validHttpUrl = static function (mixed $value): string {
-    $url = is_string($value) ? trim($value) : '';
-
-    if ($url === '' || filter_var($url, FILTER_VALIDATE_URL) === false) {
-        return '';
-    }
-
-    $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-
-    $parts = parse_url($url);
-    return in_array($scheme, ['http', 'https'], true) && is_array($parts)
-        && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass']) ? $url : '';
-};
-
-$plain = static fn (mixed $value): string => is_scalar($value) ? trim(strip_tags((string) $value)) : '';
+$escape = [Rss::class, 'escape'];
+$validHttpUrl = [Rss::class, 'url'];
+$plain = [Rss::class, 'text'];
 $description = $plain($feed->description ?? '');
 $imageUrl = $validHttpUrl($feed->image ?? '');
 $imageTitle = $plain($feed->imagetitle ?? $feed->title ?? '');
@@ -52,7 +39,7 @@ $imageTitle = $plain($feed->imagetitle ?? $feed->title ?? '');
 
 <?php if (count($feed) > 0) : ?>
     <ol class="feed-items">
-        <?php foreach ($feed as $item) : ?>
+        <?php foreach (Rss::objects($feed) as $item) : ?>
             <?php
             if (!is_object($item)) {
                 continue;
@@ -66,8 +53,7 @@ $imageTitle = $plain($feed->imagetitle ?? $feed->title ?? '');
             $title = $plain($item->title ?? '');
             $rawText = $item->content ?? $item->description ?? '';
             $text = is_scalar($rawText) ? trim((string) $rawText) : '';
-            $text = OutputFilter::stripImages($text);
-            $text = trim(strip_tags($text));
+            $text = Rss::text($text);
             $text = HTMLHelper::_('string.truncate', $text, 200);
             ?>
             <li>
