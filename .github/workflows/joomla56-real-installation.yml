@@ -104,7 +104,7 @@ jobs:
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-modules.zip --no-interaction 2>&1 | tee modules-install.txt
           if grep -Ei '\[ERROR\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' modules-install.txt; then exit 1; fi
           docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:list --type=package --no-interaction | tee packages.txt
-          grep -iF 'pkg_sportsmanagement_modules' packages.txt
+          grep -F 'SportsManagement Modules' packages.txt
       - name: Verify component registry and SQL tables
         run: |
           set -euo pipefail
@@ -157,6 +157,11 @@ jobs:
           db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
           db "SELECT extension_id,element,client_id,package_id FROM ${prefix}extensions WHERE type='module' AND element LIKE 'mod_sportsmanagement_%' ORDER BY extension_id" > module-extensions-before.txt
           test "$(wc -l < module-extensions-before.txt)" = 30
+          db "SELECT extension_id FROM ${prefix}extensions WHERE type='package' AND element='pkg_sportsmanagement_modules'" > modules-package-id.txt
+          test "$(wc -l < modules-package-id.txt)" = 1
+          package_id="$(cat modules-package-id.txt)"
+          [[ "$package_id" =~ ^[1-9][0-9]*$ ]]
+          test "$(db "SELECT COUNT(*) FROM ${prefix}extensions WHERE type='module' AND package_id=$package_id AND element LIKE 'mod_sportsmanagement_%'")" = 30
           db "SELECT id,module,client_id,title,position,published,ordering,params FROM ${prefix}modules WHERE module LIKE 'mod_sportsmanagement_%' ORDER BY id" > module-settings-before.txt
       - name: Reinstall JSM as the Apache/PHP service user
         run: |
