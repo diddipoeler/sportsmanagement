@@ -82,6 +82,89 @@ final class RemoteImageDownloadHelper
     }
 
     /**
+     * Store validated raster bytes in a new file without replacing existing media.
+     *
+     * Checks the destination and actual image format before exclusively opening
+     * the file. An incomplete write is removed, leaving existing files untouched.
+     *
+     * @param string $absolutePath Destination within the component image tree.
+     * @param string $body Previously downloaded raster bytes.
+     * @return bool Whether the complete image was written.
+     */
+    public function storeNewImage(string $absolutePath, string $body): bool
+    {
+        if (strlen($body) > self::MAX_IMAGE_BYTES || !$this->isAllowedImageData($body)
+            || !$this->isAllowedTargetPath($absolutePath)) {
+            return false;
+        }
+
+        $info = @getimagesizefromstring($body);
+        $extensions = [
+            'image/jpeg' => ['jpg', 'jpeg'],
+            'image/png' => ['png'],
+            'image/gif' => ['gif'],
+            'image/webp' => ['webp'],
+        ];
+        $extension = strtolower(pathinfo($absolutePath, PATHINFO_EXTENSION));
+
+        if (!in_array($extension, $extensions[$info['mime'] ?? ''] ?? [], true)) {
+            return false;
+        }
+
+        $handle = null;
+        $created = false;
+        $complete = false;
+
+        try {
+            $directory = dirname($absolutePath);
+
+            if (!is_dir($directory) && !Folder::create($directory)) {
+                return false;
+            }
+
+            if (!$this->isAllowedTargetPath($absolutePath)) {
+                return false;
+            }
+
+            $handle = @fopen($absolutePath, 'xb');
+
+            if ($handle === false) {
+                return false;
+            }
+
+            $created = true;
+            $length = strlen($body);
+            $offset = 0;
+
+            while ($offset < $length) {
+                $written = @fwrite($handle, substr($body, $offset, 65536));
+
+                if ($written === false || $written === 0) {
+                    return false;
+                }
+
+                $offset += $written;
+            }
+
+            $complete = fflush($handle);
+
+            return $complete;
+        } catch (\Throwable $e) {
+            Log::add(__METHOD__ . ': image write failed (' . get_class($e) . ').', Log::WARNING, 'jsmerror');
+
+            return false;
+        } finally {
+            if (is_resource($handle)) {
+                fclose($handle);
+            }
+
+            if ($created && !$complete) {
+                @unlink($absolutePath);
+            }
+        }
+    }
+
+    /**
      * Fetch a remote image with bounded redirects and response size.
      *
      * Validates every redirected URL and checks both advertised content length
