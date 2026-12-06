@@ -99,6 +99,12 @@ final class HtmlView extends BaseHtmlView
     private function prepareDefault(JlextdfbkeyimportModel $model): bool
     {
         $app = self::administratorApplication();
+        if ($this->project_id <= 0) {
+            Log::add(Text::_('COM_SPORTSMANAGEMENT_ADMIN_DFBKEYS_ERROR_1'), Log::WARNING, 'jsmerror');
+            $app->redirect('index.php?option=com_sportsmanagement&view=projects');
+            return false;
+        }
+
         $projectType = $model->getProjectType($this->project_id);
 
         if ($projectType === 'DIVISIONS_LEAGUE' && !$this->division_id) {
@@ -108,10 +114,8 @@ final class HtmlView extends BaseHtmlView
             return false;
         }
 
-        $model->checkTable();
-
-        if ($this->project_id <= 0) {
-            Log::add(Text::_('COM_SPORTSMANAGEMENT_ADMIN_DFBKEYS_ERROR_1'), Log::WARNING, 'jsmerror');
+        if (!$model->checkTable()) {
+            $app->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
             $app->redirect('index.php?option=com_sportsmanagement&view=projects');
             return false;
         }
@@ -124,7 +128,7 @@ final class HtmlView extends BaseHtmlView
         }
 
         $dfbTeams = count($projectTeams);
-        if (!$model->getDFBKey($dfbTeams, 'FIRST')) {
+        if (!$model->getDFBKey($dfbTeams, 'FIRST', $this->project_id)) {
             $country = $model->getCountry($this->project_id);
             $app->redirect(
                 'index.php?option=com_sportsmanagement&view=projects&return=jlextdfbkeyimporterror6'
@@ -170,7 +174,7 @@ final class HtmlView extends BaseHtmlView
     {
         $projectTeams = $model->getProjectteams($this->project_id, $this->division_id);
         $this->newmatchdays = $projectTeams
-            ? (array) ($model->getDFBKey(count($projectTeams), 'ALL') ?: [])
+            ? (array) ($model->getDFBKey(count($projectTeams), 'ALL', $this->project_id) ?: [])
             : [];
 
         $this->addImporterStylesheet();
@@ -199,7 +203,7 @@ final class HtmlView extends BaseHtmlView
         $this->dfbteams = max(0, count($options) - 1);
         $this->lists = [
             'projectteams' => $options,
-            'dfbday' => $model->getDFBKey($this->dfbteams, 'FIRST') ?: [],
+            'dfbday' => $model->getDFBKey($this->dfbteams, 'FIRST', $this->project_id) ?: [],
         ];
 
         $this->addImporterStylesheet();
