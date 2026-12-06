@@ -54,6 +54,10 @@ jobs:
           --health-interval=10s --health-timeout=5s --health-retries=15
     steps:
       - uses: actions/checkout@v4
+      - name: Validate installation test shell syntax
+        run: |
+          bash -n .github/tests/joomla56_upgrade_fixture.sh
+          bash -n .github/tests/joomla56_frontend_http.sh
       - name: Build verified component package
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Build split component and modules
