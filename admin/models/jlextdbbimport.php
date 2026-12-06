@@ -30,7 +30,7 @@ ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
 
 require_once __DIR__ . '/../helpers/csvhelper.php';
 require_once __DIR__ . '/../helpers/ical.php';
-require_once __DIR__ . '/../../site/helpers/countries.php';
+require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
 
 use Joomla\Utilities\ArrayHelper;
 use Joomla\Filesystem\File;
