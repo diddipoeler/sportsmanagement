@@ -14,195 +14,51 @@ defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 
-switch ($this->selectType)
-{
-	case '10':
-		{        // New Club Selection
-			$tableTitle = Text::_('Select Club to assign');
-			echo '<script><!--' . "\n";
-			echo 'var clubs=new Array;';
+// Serialize reference data as JSON rather than concatenating executable code.
+$selectionType = (string) $this->selectType;
+$definitions = [
+    '10' => ['clubs', 'Select Club to assign', ['name' => 'text', 'country' => 'country']],
+    '9' => ['clubsteams', 'Select Club&Team to assign', ['name' => 'text', 'clubname' => 'club_name', 'clubid' => 'club_id', 'country' => 'country', 'teamname' => 'team_name']],
+    '8' => ['statistics', 'Select statistic to assign', ['name' => 'text']],
+    '7' => ['parentpositions', 'Select parentposition to assign', ['name' => 'text']],
+    '6' => ['positions', 'Select position to assign', ['name' => 'text']],
+    '5' => ['events', 'Select event to assign', ['name' => 'text']],
+    '4' => ['playgrounds', 'Select playground to assign', ['name' => 'text', 'short_name' => 'short_name']],
+    '3' => ['persons', 'Select person to assign', ['lastname' => 'lastname', 'firstname' => 'firstname', 'nickname' => 'nickname', 'birthday' => 'birthday']],
+    '2' => ['clubs', 'Select club to assign', ['clubname' => 'text']],
+    '1' => ['teams', 'Select team to assign', ['middle_name' => 'middle_name', 'short_name' => 'short_name', 'teamname' => 'name', 'clubID' => 'club_id']],
+];
+[$collection, $title, $fields] = $definitions[$selectionType] ?? $definitions['1'];
+$tableTitle = Text::_($title);
 
-			foreach ($this->clubs as $club)
-			{
-				echo "clubs[$club->value]={";
-				echo "value: '$club->value', ";
-				echo "name: '" . addslashes($club->text) . "', ";
-				echo "country: '" . addslashes($club->country) . "'";
-				echo "};";
-			}
-
-			echo "\n" . '//--></script>';
-		}
-		break;
-
-	case '9':
-		{        // Club & Team Selection
-			$tableTitle = Text::_('Select Club&Team to assign');
-			echo '<script><!--' . "\n";
-			echo 'var clubsteams=new Array;';
-
-			foreach ($this->clubsteams as $clubteam)
-			{
-				echo "clubsteams[$clubteam->value]={";
-				echo "value: '$clubteam->value', ";
-				echo "name: '" . addslashes($clubteam->text) . "', ";
-				echo "clubname: '" . addslashes($clubteam->club_name) . "', ";
-				echo "clubid: '" . addslashes($clubteam->club_id) . "', ";
-				echo "country: '" . addslashes($clubteam->country) . "', ";
-				echo "teamname: '" . addslashes($clubteam->team_name) . "'";
-				echo "};";
-			}
-
-			echo "\n" . '//--></script>';
-		}
-		break;
-	case '8':
-		{
-			$tableTitle = Text::_('Select statistic to assign');
-			echo '<script><!--' . "\n";
-			echo 'var statistics=new Array;';
-
-			foreach ($this->statistics as $statistic)
-			{
-				echo "statistics[$statistic->value]={";
-				echo "value: '$statistic->value', ";
-				echo "name: '" . addslashes($statistic->text) . "'";
-				echo "};";
-			}
-
-			echo "\n" . '//--></script>';
-		}
-		break;
-	case '7':
-		{
-			$tableTitle = Text::_('Select parentposition to assign');
-			echo '<script><!--' . "\n";
-			echo 'var parentpositions=new Array;';
-
-			foreach ($this->parentpositions as $parentposition)
-			{
-				echo "parentpositions[$parentposition->value]={";
-				echo "value: '$parentposition->value', ";
-				echo "name: '" . addslashes($parentposition->text) . "'";
-				echo "};";
-			}
-
-			echo "\n" . '//--></script>';
-		}
-		break;
-	case '6':
-		{
-			$tableTitle = Text::_('Select position to assign');
-			echo '<script><!--' . "\n";
-			echo 'var positions=new Array;';
-
-			foreach ($this->positions as $position)
-			{
-				echo "positions[$position->value]={";
-				echo "value: '$position->value', ";
-				echo "name: '" . addslashes($position->text) . "'";
-				echo "};";
-			}
-
-			echo "\n" . '//--></script>';
-		}
-		break;
-	case '5':
-		{
-			$tableTitle = Text::_('Select event to assign');
-			echo '<script><!--' . "\n";
-			echo 'var events=new Array;';
-
-			foreach ($this->events as $event)
-			{
-				echo "events[$event->value]={";
-				echo "value: '$event->value', ";
-				echo "name: '" . addslashes($event->text) . "'";
-				echo "};";
-			}
-
-			echo "\n" . '//--></script>';
-		}
-		break;
-	case '4':
-		{
-			$tableTitle = Text::_('Select playground to assign');
-			echo '<script><!--' . "\n";
-			echo 'var playgrounds=new Array;';
-
-			foreach ($this->playgrounds as $playground)
-			{
-				echo "playgrounds[$playground->value]={";
-				echo "value: '$playground->value', ";
-				echo "name: '" . addslashes($playground->text) . "', ";
-				echo "short_name: '" . addslashes($playground->short_name) . "'";
-				echo "};";
-			}
-
-			echo "\n" . '//--></script>';
-		}
-		break;
-	case '3':
-		{
-			$tableTitle = Text::_('Select person to assign');
-			echo '<script><!--' . "\n";
-			echo 'var persons=new Array;';
-
-			foreach ($this->persons as $person)
-			{
-				echo "persons[$person->value]={";
-				echo "value: '$person->value', ";
-				echo "lastname: '" . addslashes($person->lastname) . "', ";
-				echo "firstname: '" . addslashes($person->firstname) . "', ";
-				echo "nickname: '" . addslashes($person->nickname) . "', ";
-				echo "birthday: '$person->birthday'";
-				echo "};";
-			}
-
-			echo "\n" . '//--></script>';
-		}
-		break;
-	case '2':
-		{
-			$tableTitle = Text::_('Select club to assign');
-			echo '<script><!--' . "\n";
-			echo 'var clubs=new Array;';
-
-			foreach ($this->clubs as $club)
-			{
-				echo "clubs[$club->value]={value: '$club->value', clubname: '" . addslashes($club->text) . "'};";
-			}
-
-			echo "\n" . '//--></script>';
-		}
-		break;
-	case '1':
-	default:
-		{
-			$tableTitle = Text::_('Select team to assign');
-			echo '<script><!--' . "\n";
-			echo 'var teams = new Array;';
-
-			foreach ($this->teams as $team)
-			{
-				echo "teams[$team->value]={    value: '$team->value',
-			middle_name: '" . addslashes($team->middle_name) . "',
-			short_name: '" . addslashes($team->short_name) . "',
-			teamname: '" . addslashes($team->name) . "',
-			clubID: '" . $team->club_id . "'};";
-			}
-
-			echo 'var clubs=new Array;';
-
-			foreach ($this->clubs as $club)
-			{
-				echo "clubs[$club->value]={value: '$club->value', clubname: '" . addslashes($club->text) . "'};";
-			}
-
-			echo "\n" . '//--></script>';
-		}
-		break;
+/**
+ * Convert selected reference rows to a JSON-safe lookup keyed by numeric ID.
+ * @param mixed $rows Reference list from the native administrator model.
+ * @param array $fields Output keys mapped to source properties.
+ * @return object Lookup object, including when no valid rows exist.
+ */
+$lookup = static function (mixed $rows, array $fields): object {
+    $result = [];
+    foreach (is_iterable($rows) ? $rows : [] as $row) {
+        if (!is_object($row) || !isset($row->value) || !is_scalar($row->value)
+            || !preg_match('/^[1-9][0-9]*$/D', (string) $row->value)) {
+            continue;
+        }
+        $entry = ['value' => (string) $row->value];
+        foreach ($fields as $key => $property) {
+            $value = $row->{$property} ?? '';
+            $entry[$key] = is_scalar($value) ? (string) $value : '';
+        }
+        $result[(string) $row->value] = $entry;
+    }
+    return (object) $result;
+};
+$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR;
+echo '<script>var ' . $collection . '=' . json_encode($lookup($this->{$collection} ?? [], $fields), $flags) . ';';
+if ($collection === 'teams') {
+    echo 'var clubs=' . json_encode($lookup($this->clubs ?? [], ['clubname' => 'text']), $flags) . ';';
 }
+echo '</script>';
 
 $tableTitle .= " ($this->recordID)";
 ?>
@@ -230,9 +86,9 @@ $tableTitle .= " ($this->recordID)";
         opener.document.forms['adminForm'].choosePerson_<?php echo $this->recordID; ?>.checked = true;
         opener.document.forms['adminForm'].choosePerson_<?php echo $this->recordID; ?>.disabled = false;
         opener.document.forms['adminForm'].dbPersonID_<?php echo $this->recordID; ?>.value = myPersonID;
-        opener.document.forms['adminForm'].dbPersonLastname_<?php echo $this->recordID; ?>.value = stripslashes(persons[myPersonID].lastname);
-        opener.document.forms['adminForm'].dbPersonFirstname_<?php echo $this->recordID; ?>.value = stripslashes(persons[myPersonID].firstname);
-        opener.document.forms['adminForm'].dbPersonNickname_<?php echo $this->recordID; ?>.value = stripslashes(persons[myPersonID].nickname);
+        opener.document.forms['adminForm'].dbPersonLastname_<?php echo $this->recordID; ?>.value = String(persons[myPersonID].lastname);
+        opener.document.forms['adminForm'].dbPersonFirstname_<?php echo $this->recordID; ?>.value = String(persons[myPersonID].firstname);
+        opener.document.forms['adminForm'].dbPersonNickname_<?php echo $this->recordID; ?>.value = String(persons[myPersonID].nickname);
         opener.document.forms['adminForm'].dbPersonBirthday_<?php echo $this->recordID; ?>.value = persons[myPersonID].birthday;
         opener.document.getElementById('prtd<?php echo $this->recordID; ?>').style.backgroundColor = 'lightgreen';
         opener.focus();
@@ -247,12 +103,12 @@ $tableTitle .= " ($this->recordID)";
         opener.document.forms['adminForm'].dbPlaygroundID_<?php echo $this->recordID; ?>.value = myPlaygroundID;
         opener.document.forms['adminForm'].dbPlaygroundID_<?php echo $this->recordID; ?>.disabled = false;
         opener.document.forms['adminForm'].dbPlaygroundClubID_<?php echo $this->recordID; ?>.disabled = false;
-        opener.document.forms['adminForm'].playgroundName_<?php echo $this->recordID; ?>.value = stripslashes(playgrounds[myPlaygroundID].name);
+        opener.document.forms['adminForm'].playgroundName_<?php echo $this->recordID; ?>.value = String(playgrounds[myPlaygroundID].name);
         opener.document.forms['adminForm'].playgroundName_<?php echo $this->recordID; ?>.disabled = false;
-        opener.document.forms['adminForm'].playgroundShortname_<?php echo $this->recordID; ?>.value = stripslashes(playgrounds[myPlaygroundID].short_name);
+        opener.document.forms['adminForm'].playgroundShortname_<?php echo $this->recordID; ?>.value = String(playgrounds[myPlaygroundID].short_name);
         opener.document.forms['adminForm'].playgroundShortname_<?php echo $this->recordID; ?>.disabled = false;
-        opener.document.forms['adminForm'].dbPlaygroundName_<?php echo $this->recordID; ?>.value = stripslashes(playgrounds[myPlaygroundID].name);
-        opener.document.forms['adminForm'].dbPaygroundShortname_<?php echo $this->recordID; ?>.value = stripslashes(playgrounds[myPlaygroundID].short_name);
+        opener.document.forms['adminForm'].dbPlaygroundName_<?php echo $this->recordID; ?>.value = String(playgrounds[myPlaygroundID].name);
+        opener.document.forms['adminForm'].dbPaygroundShortname_<?php echo $this->recordID; ?>.value = String(playgrounds[myPlaygroundID].short_name);
         opener.document.getElementById('pltd<?php echo $this->recordID; ?>').style.backgroundColor = 'lightgreen';
         opener.focus();
         window.close();
@@ -264,7 +120,7 @@ $tableTitle .= " ($this->recordID)";
         opener.document.forms['adminForm'].chooseEvent_<?php echo $this->recordID; ?>.checked = true;
         opener.document.forms['adminForm'].chooseEvent_<?php echo $this->recordID; ?>.disabled = false;
         opener.document.forms['adminForm'].dbEventID_<?php echo $this->recordID; ?>.value = myEventID;
-        opener.document.forms['adminForm'].dbEventName_<?php echo $this->recordID; ?>.value = stripslashes(events[myEventID].name);
+        opener.document.forms['adminForm'].dbEventName_<?php echo $this->recordID; ?>.value = String(events[myEventID].name);
         opener.document.getElementById('evtd<?php echo $this->recordID; ?>').style.backgroundColor = 'lightgreen';
         opener.focus();
         window.close();
@@ -276,7 +132,7 @@ $tableTitle .= " ($this->recordID)";
         opener.document.forms['adminForm'].choosePosition_<?php echo $this->recordID; ?>.checked = true;
         opener.document.forms['adminForm'].choosePosition_<?php echo $this->recordID; ?>.disabled = false;
         opener.document.forms['adminForm'].dbPositionID_<?php echo $this->recordID; ?>.value = myPositionID;
-        opener.document.forms['adminForm'].dbPositionName_<?php echo $this->recordID; ?>.value = stripslashes(positions[myPositionID].name);
+        opener.document.forms['adminForm'].dbPositionName_<?php echo $this->recordID; ?>.value = String(positions[myPositionID].name);
         opener.document.getElementById('potd<?php echo $this->recordID; ?>').style.backgroundColor = 'lightgreen';
         opener.focus();
         window.close();
@@ -288,7 +144,7 @@ $tableTitle .= " ($this->recordID)";
         opener.document.forms['adminForm'].chooseParentPosition_<?php echo $this->recordID; ?>.checked = true;
         opener.document.forms['adminForm'].chooseParentPosition_<?php echo $this->recordID; ?>.disabled = false;
         opener.document.forms['adminForm'].dbParentPositionID_<?php echo $this->recordID; ?>.value = myParentPositionID;
-        opener.document.forms['adminForm'].dbParentPositionName_<?php echo $this->recordID; ?>.value = stripslashes(parentpositions[myParentPositionID].name);
+        opener.document.forms['adminForm'].dbParentPositionName_<?php echo $this->recordID; ?>.value = String(parentpositions[myParentPositionID].name);
         opener.document.getElementById('pptd<?php echo $this->recordID; ?>').style.backgroundColor = 'lightgreen';
         opener.focus();
         window.close();
@@ -300,7 +156,7 @@ $tableTitle .= " ($this->recordID)";
         opener.document.forms['adminForm'].chooseStatistic_<?php echo $this->recordID; ?>.checked = true;
         opener.document.forms['adminForm'].chooseStatistic_<?php echo $this->recordID; ?>.disabled = false;
         opener.document.forms['adminForm'].dbStatisticID_<?php echo $this->recordID; ?>.value = myStatisticID;
-        opener.document.forms['adminForm'].dbStatisticName_<?php echo $this->recordID; ?>.value = stripslashes(statistics[myStatisticID].name);
+        opener.document.forms['adminForm'].dbStatisticName_<?php echo $this->recordID; ?>.value = String(statistics[myStatisticID].name);
         opener.document.getElementById('sttd<?php echo $this->recordID; ?>').style.backgroundColor = 'lightgreen';
         opener.focus();
         window.close();
@@ -319,7 +175,7 @@ $tableTitle .= " ($this->recordID)";
         if (ImportCountry.length > 0) {
             description += " (" + ImportCountry + ")";
         }
-        document.getElementById("description").innerHTML = description;
+        document.getElementById("description").textContent = description;
 		<?php
 		break;
 		case '9':
@@ -332,7 +188,7 @@ $tableTitle .= " ($this->recordID)";
             description += " (" + ImportCountry + ")";
         }
         description += " - " + ImportTeam;
-        document.getElementById("description").innerHTML = description;
+        document.getElementById("description").textContent = description;
 		<?php
 		break;
 		}
@@ -340,11 +196,11 @@ $tableTitle .= " ($this->recordID)";
     }
 
     //--></script>
-<form action='<?php echo $this->request_url; ?>' method='post'
+<form action='<?php echo htmlspecialchars((string) $this->request_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>' method='post'
       name='selectorForm'>
     <fieldset class='actions'>
         <legend>
-			<?php echo $tableTitle; ?>
+			<?php echo htmlspecialchars($tableTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </legend>
         <p id='description'></p>
 		<?php
