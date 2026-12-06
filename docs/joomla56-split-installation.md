@@ -57,11 +57,11 @@ Ein veröffentlichter Release darf nicht durch einen erneuten Build mit abweiche
 
 ## Release-Freigabe mit praktischen Installationstests
 
-Der Release-Workflow ruft die vollständige praktische Joomla-5/6-Testmatrix für denselben Commit auf. Die vier Testjobs (Joomla 5 und 6, jeweils Komplett- und getrennte Installation) müssen erfolgreich sein. Jeder Job archiviert danach die SHA-256-Prüfsummen seiner drei geprüften Installer-ZIPs.
+Der Release-Workflow ruft die vollständige praktische Joomla-5/6-Testmatrix für denselben Commit auf. Die acht Testjobs (Joomla 5 und 6, jeweils Komplett- und getrennte Installation sowie Wiederinstallation oder Upgrade von 4.24.03) müssen erfolgreich sein. Jeder Job archiviert danach die SHA-256-Prüfsummen seiner drei geprüften Installer-ZIPs.
 
-Der anschließende Release-Job baut die Pakete erneut und vergleicht ihre Prüfsummen mit allen vier Testberichten. Bei einer Abweichung oder einem fehlgeschlagenen Installationstest wird kein neuer Release-Entwurf erstellt. Die Datei `tested-packages.sha256` im Entwurf dokumentiert die getesteten ZIPs einschließlich des nicht mitveröffentlichten Komplettpakets. `split-packages.sha256` enthält nur die beiden angebotenen Installationsdateien.
+Der anschließende Release-Job baut die Pakete erneut und vergleicht ihre Prüfsummen mit allen acht Testberichten. Bei einer Abweichung oder einem fehlgeschlagenen Installationstest wird kein neuer Release-Entwurf erstellt. Die Datei `tested-packages.sha256` im Entwurf dokumentiert die getesteten ZIPs einschließlich des nicht mitveröffentlichten Komplettpakets. `split-packages.sha256` enthält nur die beiden angebotenen Installationsdateien.
 
-Die manuelle öffentliche Freigabe durch den Maintainer bleibt notwendig. Die Tests bestätigen Installations- und Wiederinstallationsabläufe sowie den Wechsel von einer Komplettinstallation derselben Version. Sie bestätigen noch nicht die Darstellung aller Frontend-Module, sämtliche Backend-Funktionen, den Joomla-Update-Server-Ablauf oder den Wechsel von jeder älteren Version.
+Die manuelle öffentliche Freigabe durch den Maintainer bleibt notwendig. Die Tests bestätigen Installations- und Wiederinstallationsabläufe sowie den Wechsel von einer Komplettinstallation derselben Version. Die Upgrade-Szenarien vergleichen zusätzlich verknüpfte Testdatensätze für Projekte, Mannschaften, Spieltage, Ergebnisse, Saisonzuordnungen, Spielereignisse, gespeicherte Tabellenwerte, Tipps und Bildpfade sowie Bild-BLOB-Prüfsummen. Dies ist ein Datenbestandstest, kein Nachweis der korrekten Tabellen- oder Tippspielberechnung, der Bilddateien auf dem Dateisystem oder der Frontend-Darstellung. Die Darstellung aller Module, sämtliche Backend-Funktionen, der Joomla-Update-Server-Ablauf und weitere ältere Ausgangsversionen bleiben zusätzliche Prüfungen.
 
 ## Hosting
 
