@@ -491,6 +491,14 @@ final class TeamModel extends SportsManagementAdminModel
                 return false;
             }
 
+            try {
+                self::validateSeasonNames($data, $seasonIds);
+            } catch (\InvalidArgumentException) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+
+                return false;
+            }
+
             $data['season_ids'] = $seasonIds;
         }
 
@@ -553,6 +561,46 @@ final class TeamModel extends SportsManagementAdminModel
     }
 
     /**
+     * Validate the optional names for the selected team-season associations.
+     *
+     * Unselected checkbox rows may also submit their name inputs; only names
+     * for selected seasons are used. Check text types, UTF-8 and database
+     * column lengths before the main team or association records are saved.
+     *
+     * @param array $data Submitted team fields.
+     * @param array<int,int> $seasonIds Validated selected season identifiers.
+     * @return void
+     * @throws \InvalidArgumentException If a selected name is malformed.
+     */
+    private static function validateSeasonNames(array $data, array $seasonIds): void
+    {
+        if (!$seasonIds) {
+            return;
+        }
+
+        foreach (['teamvalue' => 75, 'season_teamname' => 200] as $field => $limit) {
+            if (!isset($data[$field])) {
+                continue;
+            }
+
+            if (!is_array($data[$field])) {
+                throw new \InvalidArgumentException('Invalid team season names.', 400);
+            }
+
+            foreach ($seasonIds as $seasonId) {
+                $value = $data[$field][$seasonId] ?? null;
+
+                if ($value !== null && (!is_string($value)
+                    || str_contains($value, chr(0))
+                    || preg_match('//u', $value) !== 1
+                    || mb_strlen($value, 'UTF-8') > $limit)) {
+                    throw new \InvalidArgumentException('Invalid team season name.', 400);
+                }
+            }
+        }
+    }
+
+    /**
      * Synchronise seasons and training data after a team save.
      *
      * @param array $data data value.
@@ -593,11 +641,15 @@ final class TeamModel extends SportsManagementAdminModel
      *
      * Normalises the checkbox values before issuing SQL. Invalid selections
      * never enter the insert/update loop or the relationship cleanup query.
+     * New and existing associations both retain submitted names. All changes
+     * to the InnoDB association table are committed together or rolled back;
+     * this does not roll back the already saved main team record.
      *
      * @param array $data Saved team data including season_ids.
      * @param int $teamId Persisted positive team identifier.
      * @return void
-     * @throws \InvalidArgumentException When the season list is malformed.
+     * @throws \InvalidArgumentException When the season list or names are malformed.
+     * @throws \Throwable When an association query or transaction fails.
      */
     private function syncSeasons(array $data, int $teamId): void
     {
@@ -613,61 +665,86 @@ final class TeamModel extends SportsManagementAdminModel
             throw new \InvalidArgumentException('Invalid team season selection.', 400);
         }
 
+        self::validateSeasonNames($data, $seasonIds);
         $db = $this->getDatabase();
         $modified = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
         $modifiedBy = (int) $this->administratorApplication()->getIdentity()->id;
 
-        foreach ($seasonIds as $seasonId) {
+        // A savepoint also permits this operation inside a caller's transaction.
+        $db->transactionStart(true);
+
+        try {
+            foreach ($seasonIds as $seasonId) {
+                $query = $db->createQuery()
+                    ->select($db->quoteName('id'))
+                    ->from($db->quoteName('#__sportsmanagement_season_team_id'))
+                    ->where($db->quoteName('team_id') . ' = :seasonTeamId')
+                    ->bind(':seasonTeamId', $teamId, ParameterType::INTEGER)
+                    ->where($db->quoteName('season_id') . ' = :seasonId')
+                    ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
+                $db->setQuery($query);
+                $linkId = (int) $db->loadResult();
+
+                $link = (object) [
+                    'modified' => $modified,
+                    'modified_by' => $modifiedBy,
+                ];
+
+                if (isset($data['teamvalue'][$seasonId])) {
+                    $link->teamname = $data['teamvalue'][$seasonId];
+                }
+
+                if (isset($data['season_teamname'][$seasonId])) {
+                    $link->season_teamname = $data['season_teamname'][$seasonId];
+                }
+
+                if ($linkId <= 0) {
+                    $link->team_id = $teamId;
+                    $link->season_id = $seasonId;
+
+                    if (!$db->insertObject('#__sportsmanagement_season_team_id', $link)) {
+                        throw new \RuntimeException('Team season insert failed.');
+                    }
+                } else {
+                    $link->id = $linkId;
+
+                    if (!$db->updateObject('#__sportsmanagement_season_team_id', $link, 'id', true)) {
+                        throw new \RuntimeException('Team season update failed.');
+                    }
+                }
+            }
+
             $query = $db->createQuery()
-                ->select($db->quoteName('id'))
-                ->from($db->quoteName('#__sportsmanagement_season_team_id'))
-                ->where($db->quoteName('team_id') . ' = :seasonTeamId')
-                ->bind(':seasonTeamId', $teamId, ParameterType::INTEGER)
-                ->where($db->quoteName('season_id') . ' = :seasonId')
-                ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
-            $db->setQuery($query);
-            $linkId = (int) $db->loadResult();
+                ->delete($db->quoteName('#__sportsmanagement_season_team_id'))
+                ->where($db->quoteName('team_id') . ' = :deleteSeasonTeamId')
+                ->bind(':deleteSeasonTeamId', $teamId, ParameterType::INTEGER);
 
-            if ($linkId <= 0) {
-                $db->insertObject(
-                    '#__sportsmanagement_season_team_id',
-                    (object) [
-                        'team_id' => $teamId,
-                        'season_id' => $seasonId,
-                        'modified' => $modified,
-                        'modified_by' => $modifiedBy,
-                    ]
-                );
-                continue;
+            if ($seasonIds) {
+                $query->whereNotIn($db->quoteName('season_id'), $seasonIds, ParameterType::INTEGER);
             }
 
-            $link = (object) [
-                'id' => $linkId,
-                'modified' => $modified,
-                'modified_by' => $modifiedBy,
-            ];
-
-            if (isset($data['teamvalue'][$seasonId])) {
-                $link->teamname = (string) $data['teamvalue'][$seasonId];
+            if (!$db->setQuery($query)->execute()) {
+                throw new \RuntimeException('Team season cleanup failed.');
             }
 
-            if (isset($data['season_teamname'][$seasonId])) {
-                $link->season_teamname = (string) $data['season_teamname'][$seasonId];
+            $db->transactionCommit(true);
+        } catch (\Throwable $exception) {
+            try {
+                $db->transactionRollback(true);
+            } catch (\Throwable $rollbackException) {
+                try {
+                    \Joomla\CMS\Log\Log::add(
+                        __METHOD__ . ' rollback failed (' . get_class($rollbackException) . ').',
+                        \Joomla\CMS\Log\Log::ERROR,
+                        'com_sportsmanagement'
+                    );
+                } catch (\Throwable) {
+                    // Preserve the original save failure even if logging fails.
+                }
             }
 
-            $db->updateObject('#__sportsmanagement_season_team_id', $link, 'id', true);
+            throw $exception;
         }
-
-        $query = $db->createQuery()
-            ->delete($db->quoteName('#__sportsmanagement_season_team_id'))
-            ->where($db->quoteName('team_id') . ' = :deleteSeasonTeamId')
-            ->bind(':deleteSeasonTeamId', $teamId, ParameterType::INTEGER);
-
-        if ($seasonIds) {
-            $query->whereNotIn($db->quoteName('season_id'), $seasonIds, ParameterType::INTEGER);
-        }
-
-        $db->setQuery($query)->execute();
     }
 
     /**
