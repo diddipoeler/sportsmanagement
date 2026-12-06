@@ -150,24 +150,34 @@ final class ProjectsModel extends SportsManagementListModel
         // Native search tools submit filter[search], whereas old layouts use
         // filter_search. An explicitly submitted native value (including an
         // empty string when clearing filters) must win over legacy input.
-        $submitted = $input->get('filter', [], 'array');
+        // Read the submitted POST group first; a GET parameter must not
+        // override the filter controls sent by the administrator form.
+        $submitted = $input->post->get('filter', null, 'raw');
+        if ($submitted === null) {
+            $submitted = $input->get('filter', [], 'array');
+        }
         $submitted = is_array($submitted) ? $submitted : [];
         $savedFilters = $app->getUserState($this->context . '.filter', []);
         $savedFilters = is_array($savedFilters) ? $savedFilters : [];
         $changed = false;
-        $explicitSearch = array_key_exists('search', $submitted) || $input->exists('filter_search');
+        $explicitSearch = $submitted !== [] || $input->exists('filter_search');
         foreach ($filters as $state => [$request, $type]) {
             if (array_key_exists($state, $submitted)) {
                 $raw = $submitted[$state];
             } elseif ($input->exists($request)) {
                 $raw = $input->get($request, null, 'raw');
+            } elseif (array_key_exists($state, $savedFilters)) {
+                $raw = $savedFilters[$state];
             } else {
-                continue;
+                $raw = '';
             }
 
             $value = $type === 'int'
                 ? (is_scalar($raw) && preg_match('/^[0-9]+$/D', (string) $raw) ? (int) $raw : 0)
                 : (is_string($raw) || is_int($raw) ? trim((string) $raw) : '');
+            if ($state === 'search_nation') {
+                $value = strtoupper($value);
+            }
             $this->setState('filter.' . $state, $value);
             $savedFilters[$state] = $value;
             $changed = true;
@@ -373,7 +383,7 @@ final class ProjectsModel extends SportsManagementListModel
                 ->bind(':projectPublished', $published, ParameterType::INTEGER);
         }
 
-        $nation = trim((string) $this->getState('filter.search_nation', ''));
+        $nation = strtoupper(trim((string) $this->getState('filter.search_nation', '')));
         if ($nation !== '' && $nation !== '0') {
             $query->where($db->quoteName('l.country') . ' = :projectNation')
                 ->bind(':projectNation', $nation, ParameterType::STRING);
