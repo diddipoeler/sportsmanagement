@@ -28,7 +28,8 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
      *
      * Loads component translations, resolves the Joomla database, normalises
      * empty helper results, and registers Bootstrap tabs and module CSS for
-     * HTML documents. Non-HTML output retains the data without adding assets.
+     * HTML documents. Reuses the stylesheet across multiple module instances.
+     * Non-HTML output retains the data without adding assets.
      *
      * @return array|false Joomla layout data or false when rendering is skipped.
      * @throws \RuntimeException Outside the site client or without a database.
@@ -50,7 +51,9 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
         $language = $app->getLanguage();
         $tag = $language->getTag();
 
-        $language->load('mod_sportsmanagement_firstleagueoverview', JPATH_SITE, $tag, true);
+        // Support both globally installed and module-local language files.
+        $language->load('mod_sportsmanagement_firstleagueoverview', JPATH_SITE, $tag, true)
+            || $language->load('mod_sportsmanagement_firstleagueoverview', JPATH_SITE . '/modules/mod_sportsmanagement_firstleagueoverview', $tag, true);
         $language->load('com_sportsmanagement', JPATH_ADMINISTRATOR, $tag, true);
         $language->load('com_sportsmanagement', JPATH_SITE, $tag, true);
         $language->load('com_sportsmanagement_countries', JPATH_ADMINISTRATOR, $tag, true);
@@ -74,11 +77,15 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
 
         $wam = $document->getWebAssetManager();
         $wam->useScript('bootstrap.tab');
-        $wam->registerAndUseStyle(
-            'mod_sportsmanagement_firstleagueoverview',
-            'modules/mod_sportsmanagement_firstleagueoverview/css/mod_sportsmanagement_firstleagueoverview.css',
-            ['version' => 'auto']
-        );
+        $name = 'mod_sportsmanagement_firstleagueoverview';
+        if (!$wam->assetExists('style', $name)) {
+            $wam->registerStyle(
+                $name,
+                'modules/mod_sportsmanagement_firstleagueoverview/css/mod_sportsmanagement_firstleagueoverview.css',
+                ['version' => 'auto']
+            );
+        }
+        $wam->useStyle($name);
 
         return $data;
     }
