@@ -78,6 +78,7 @@ namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
     require_once $root . '/site/src/Model/PredictionmembershipModel.php';
+    require_once $root . '/admin/src/Helper/ImportRuntimeLimits.php';
     require_once $root . '/admin/src/Model/JlextdfbkeyimportModel.php';
     require_once $root . '/modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php';
 
