@@ -56,8 +56,10 @@ jobs:
           grep -Fq 'RemoteImageDownloadHelper' "$club_model"
           ! grep -E -- 'HttpFactory|JFactory::|JRequest::|Factory::getDbo\(|Factory::getDBO\(' "$club_model"
 
-          grep -Fq 'use Joomla\Http\HttpFactory;' "$remote_image_helper"
-          grep -Fq '(new HttpFactory())->getHttp(' "$remote_image_helper"
+          grep -Fq 'CURLOPT_RESOLVE' "$remote_image_helper"
+          grep -Fq 'CURLOPT_FOLLOWLOCATION => false' "$remote_image_helper"
+          grep -Fq 'CURLOPT_SSL_VERIFYPEER => true' "$remote_image_helper"
+          grep -Fq 'CURLOPT_WRITEFUNCTION' "$remote_image_helper"
           ! grep -Fq 'Joomla\CMS\Http\HttpFactory' "$remote_image_helper"
           ! grep -E -- 'JFactory::|JRequest::|Factory::getDbo\(|Factory::getDBO\(' "$remote_image_helper"
 
