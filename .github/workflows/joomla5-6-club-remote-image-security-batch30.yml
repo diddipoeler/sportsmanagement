@@ -51,7 +51,10 @@ jobs:
           helper=admin/src/Helper/RemoteImageDownloadHelper.php
           grep -Fq "['http', 'https']" "$helper"
           grep -Fq "FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE" "$helper"
-          grep -Fq "follow_location' => false" "$helper"
+          grep -Fq 'CURLOPT_FOLLOWLOCATION => false' "$helper"
+          grep -Fq 'CURLOPT_RESOLVE' "$helper"
+          grep -Fq 'CURLOPT_WRITEFUNCTION' "$helper"
+          grep -Fq 'CURLOPT_PROXY => ' "$helper"
           grep -Fq 'MAX_REDIRECTS = 3' "$helper"
           grep -Fq 'Content-Length' "$helper"
           grep -Fq 'getimagesizefromstring' "$helper"
@@ -63,7 +66,7 @@ jobs:
             exit 1
           fi
 
-          if grep -En 'follow_location[[:space:]]*=>[[:space:]]*true|CURLOPT_FOLLOWLOCATION' "$helper"; then
+          if grep -En 'follow_location[[:space:]]*=>[[:space:]]*true|CURLOPT_FOLLOWLOCATION[[:space:]]*=>[[:space:]]*true' "$helper"; then
             echo 'Unsafe automatic redirect following enabled.' >&2
             exit 1
           fi
