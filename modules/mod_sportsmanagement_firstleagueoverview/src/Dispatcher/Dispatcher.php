@@ -75,6 +75,21 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
             return $data;
         }
 
+        $this->useOverviewAssets($document);
+
+        return $data;
+    }
+
+    /**
+     * Activate Bootstrap tabs and reuse the overview stylesheet.
+     * Each module instance uses the same HTML document registry. Register
+     * the fixed CSS asset once and activate it for every overview instance.
+     *
+     * @param HtmlDocument $document Joomla site HTML response.
+     * @return void
+     */
+    private function useOverviewAssets(HtmlDocument $document): void
+    {
         $wam = $document->getWebAssetManager();
         $wam->useScript('bootstrap.tab');
         $name = 'mod_sportsmanagement_firstleagueoverview';
@@ -86,8 +101,6 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
             );
         }
         $wam->useStyle($name);
-
-        return $data;
     }
 
     /**
