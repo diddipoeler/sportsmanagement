@@ -2,6 +2,18 @@
     <changelog>
         <element>com_sportsmanagement</element>
         <type>component</type>
+        <version>4.25.00</version>
+        <change>
+            <item>Prepare the Joomla 5 and 6 development release with independently versioned component and module packages.</item>
+            <item>Include the existing season reference validation and administrator persistence improvements.</item>
+        </change>
+        <note>
+            <item>Installation and upgrade verification required before public release.</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>com_sportsmanagement</element>
+        <type>component</type>
         <version>4.24.03</version>
         <security>
             <item><![CDATA[<p>No security issues.</p>]]></item>
