@@ -12,6 +12,12 @@
  */
 declare(strict_types=1);
 
+namespace Joomla\Database {
+    final class ParameterType {
+        public const INTEGER = 'integer';
+    }
+}
+
 namespace Joomla\CMS\Language {
     final class Text
     {
@@ -32,6 +38,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
         public int $databaseCalls = 0;
         public array $savedData = [];
         public string $error = '';
+        public ?object $database = null;
 
         /**
          * Simulate successful Joomla persistence for a valid team selection.
@@ -61,12 +68,25 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
         /**
          * Fail loudly if a malformed list reaches the database connection.
          *
-         * @return never No SQL connection must be needed by invalid input.
+         * @return object Test database; invalid input must never request it.
          */
-        protected function getDatabase(): never
+        protected function getDatabase(): object
         {
             ++$this->databaseCalls;
-            throw new \RuntimeException('Malformed team season list reached SQL.');
+            if ($this->database === null) {
+                throw new \RuntimeException('Malformed team season list reached SQL.');
+            }
+
+            return $this->database;
+        }
+
+        /** Provide the authenticated administrator for association audit fields. */
+        protected function administratorApplication(): object
+        {
+            return new class {
+                /** Return a fixed administrator identity. */
+                public function getIdentity(): object { return (object) ['id' => 7]; }
+            };
         }
     }
 }
@@ -179,5 +199,144 @@ namespace {
             'Training clock conversion failed');
     }
 
-    echo "Joomla 5/6 team season and training input boundaries: OK\n";
+    // Selected names are validated before the parent record is persisted.
+    foreach ([
+        ['teamvalue' => 'invalid'], ['teamvalue' => [1 => ['invalid']]],
+        ['teamvalue' => [1 => str_repeat('ä', 76)]],
+        ['season_teamname' => [1 => str_repeat('x', 201)]],
+        ['teamvalue' => [1 => "bad" . chr(0)]], ['teamvalue' => [1 => chr(255)]],
+    ] as $names) {
+        $model = new TeamModel();
+        $data = ['id' => 14, 'season_ids' => [1]] + $names;
+        teamSeasonAssert(false, $model->save($data), 'Invalid selected name accepted');
+        teamSeasonAssert(0, $model->saves, 'Invalid name reached parent save');
+        teamSeasonAssert(0, $model->databaseCalls, 'Invalid name reached SQL');
+    }
+
+    $model = new TeamModel();
+    teamSeasonAssert(true, $model->save([
+        'id' => 14, 'season_ids' => [1], 'teamvalue' => [1 => str_repeat('ä', 75), 2 => []],
+        'season_teamname' => [1 => ''],
+    ]), 'Valid selected name or unused checkbox row rejected');
+
+    /**
+     * Simulate the association table and savepoint lifecycle entirely in memory.
+     */
+    final class TeamSeasonFixtureDatabase
+    {
+        public array $rows = [1 => ['id' => 10, 'team_id' => 14, 'season_id' => 1, 'teamname' => 'Old'],
+            3 => ['id' => 30, 'team_id' => 14, 'season_id' => 3]];
+        public array $events = [];
+        public string $fail = '';
+        private array $snapshot = [];
+        private int $season = 0;
+        private array $keep = [];
+
+        /** Start the fixture transaction. */
+        public function transactionStart(bool $savepoint): void {
+            $this->events[] = 'start';
+            $this->snapshot = $this->rows;
+        }
+        /** Commit unless a simulated commit error occurs. */
+        public function transactionCommit(bool $savepoint): void {
+            if ($this->fail === 'commit') {
+                throw new \RuntimeException('fixture commit failed');
+            }
+            $this->events[] = 'commit';
+        }
+        /** Restore the original association rows. */
+        public function transactionRollback(bool $savepoint): void {
+            $this->events[] = 'rollback';
+            $this->rows = $this->snapshot;
+        }
+        /** Return the fluent query fixture. */
+        public function createQuery(): self { return $this; }
+        /** Return an unchanged trusted identifier. */
+        public function quoteName(string $name): string { return $name; }
+        /** Capture a select operation. */
+        public function select(string $name): self { return $this; }
+        /** Accept the trusted source table. */
+        public function from(string $name): self { return $this; }
+        /** Accept a bound predicate. */
+        public function where(string $value): self { return $this; }
+        /** Capture the current season lookup parameter. */
+        public function bind(string $key, mixed $value, mixed $type): self {
+            if ($key === ':seasonId') {
+                $this->season = $value;
+            }
+            return $this;
+        }
+        /** Accept the completed query. */
+        public function setQuery(object $query): self { return $this; }
+        /** Return the association ID or null for a new season. */
+        public function loadResult(): ?int { return $this->rows[$this->season]['id'] ?? null; }
+        /** Add a new fixture association or report a failed insert. */
+        public function insertObject(string $table, object $link): bool {
+            $this->events[] = 'insert';
+            if ($this->fail === 'insert') {
+                return false;
+            }
+            $this->rows[$link->season_id] = (array) $link + ['id' => 20];
+            return true;
+        }
+        /** Update the fixture association or report a failed update. */
+        public function updateObject(string $table, object $link, string $key, bool $nulls): bool {
+            $this->events[] = 'update';
+            if ($this->fail === 'update') {
+                return false;
+            }
+            $this->rows[$this->season] = array_replace($this->rows[$this->season], (array) $link);
+            return true;
+        }
+        /** Prepare cleanup with no retained IDs by default. */
+        public function delete(string $table): self {
+            $this->keep = [];
+            return $this;
+        }
+        /** Preserve the selected association IDs. */
+        public function whereNotIn(string $field, array $values, mixed $type): self {
+            $this->keep = $values;
+            return $this;
+        }
+        /** Simulate cleanup or a failed cleanup query. */
+        public function execute(): bool {
+            $this->events[] = 'cleanup';
+            if ($this->fail === 'cleanup') {
+                return false;
+            }
+            $this->rows = array_intersect_key($this->rows, array_flip($this->keep));
+            return true;
+        }
+    }
+
+    $sync = new \ReflectionMethod(TeamModel::class, 'syncSeasons');
+    $data = ['season_ids' => [1, 2], 'teamvalue' => [1 => 'Updated', 2 => 'New'],
+        'season_teamname' => [2 => 'New seasonal name']];
+    foreach (['update', 'insert', 'cleanup', 'commit'] as $failure) {
+        $model = new TeamModel();
+        $db = new TeamSeasonFixtureDatabase();
+        $model->database = $db;
+        $before = $db->rows;
+        $db->fail = $failure;
+        try {
+            $sync->invoke($model, $data, 14);
+            throw new \LogicException('Failed association transaction reported success');
+        } catch (\RuntimeException) {
+            teamSeasonAssert($before, $db->rows, 'Partial association changes survived rollback');
+            teamSeasonAssert('rollback', end($db->events), 'Association rollback was not attempted');
+        }
+    }
+
+    $model = new TeamModel();
+    $model->database = $db = new TeamSeasonFixtureDatabase();
+    $sync->invoke($model, $data, 14);
+    teamSeasonAssert(['start', 'update', 'insert', 'cleanup', 'commit'], $db->events, 'Wrong transaction order');
+    teamSeasonAssert([1, 2], array_keys($db->rows), 'Selected season links not preserved');
+    teamSeasonAssert('Updated', $db->rows[1]['teamname'], 'Existing seasonal name lost');
+    teamSeasonAssert('New', $db->rows[2]['teamname'], 'New seasonal name lost');
+    teamSeasonAssert('New seasonal name', $db->rows[2]['season_teamname'], 'New second seasonal name lost');
+    $sync->invoke($model, ['season_ids' => []], 14);
+    teamSeasonAssert([], $db->rows, 'Explicit empty selection did not clear links');
+
+    echo "Joomla 5/6 team season names, transactions and training input boundaries: OK\n";
 }
