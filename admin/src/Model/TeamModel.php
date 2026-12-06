@@ -263,6 +263,7 @@ final class TeamModel extends SportsManagementAdminModel
 
     /**
      * Delete one stored team training entry after validating its identifier.
+     * Uses the shared owner-scoped training transaction.
      *
      * @param mixed $id Training record identifier.
      * @param int|null $teamId Persisted owning team; required for writes.
@@ -277,26 +278,7 @@ final class TeamModel extends SportsManagementAdminModel
             return false;
         }
 
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->delete($db->quoteName('#__sportsmanagement_team_trainingdata'))
-            ->where($db->quoteName('id') . ' = :trainingId')
-            ->bind(':trainingId', $trainingId, ParameterType::INTEGER)
-            ->where($db->quoteName('team_id') . ' = :trainingOwner')
-            ->bind(':trainingOwner', $teamId, ParameterType::INTEGER);
-
-        try {
-            if (!$db->setQuery($query)->execute()) {
-                throw new \RuntimeException('Team training delete failed.');
-            }
-            self::$change_training_date = true;
-            $this->rememberTrainingChange();
-            return true;
-        } catch (\Throwable $e) {
-            self::logTrainingFailure('delete', $e);
-            $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
-            return false;
-        }
+        return $this->persistTrainingBatch($teamId, [], $trainingId, false);
     }
 
     /**
@@ -315,6 +297,7 @@ final class TeamModel extends SportsManagementAdminModel
         if (!is_array($post) || !$this->canEditTrainingTeam($teamId)) {
             return false;
         }
+
         $ids = self::normaliseSeasonIds($post['tdids'] ?? []);
         if ($ids === null) {
             return false;
@@ -324,16 +307,67 @@ final class TeamModel extends SportsManagementAdminModel
             return true;
         }
 
+        try {
+            $values = self::trainingUpdateValues($post, $ids);
+        } catch (\InvalidArgumentException $exception) {
+            self::logTrainingFailure('validation', $exception);
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+
+            return false;
+        }
+
+        return $this->persistTrainingBatch($teamId, $values, null, false);
+    }
+
+    /**
+     * Persist a validated team training request as one association transaction.
+     *
+     * The caller must authorise editing the owning team and validate all field
+     * values first. Deletion, partial updates and insertion share the same
+     * connection and savepoint; a failure rolls back the training batch.
+     * Skip updates to the explicitly deleted row and ignore missing or foreign
+     * rows as before. Publish notices and change state only after commit.
+     *
+     * @param int $teamId Authorised persisted team identifier.
+     * @param array<int,array<string,mixed>> $values Validated partial updates.
+     * @param int|null $deleteId Optional training row identifier to remove.
+     * @param bool $add Whether to create an empty training row.
+     * @return bool Whether the requested training batch completed.
+     */
+    private function persistTrainingBatch(int $teamId, array $values, ?int $deleteId, bool $add): bool
+    {
+        if (!$values && $deleteId === null && !$add) {
+            return true;
+        }
+
         $started = false;
         $changed = false;
 
         try {
-            $values = self::trainingUpdateValues($post, $ids);
             $db = $this->getDatabase();
             $db->transactionStart(true);
             $started = true;
 
-            foreach ($ids as $id) {
+            if ($deleteId !== null) {
+                $query = $db->createQuery()
+                    ->delete($db->quoteName('#__sportsmanagement_team_trainingdata'))
+                    ->where($db->quoteName('id') . ' = :trainingId')
+                    ->bind(':trainingId', $deleteId, ParameterType::INTEGER)
+                    ->where($db->quoteName('team_id') . ' = :trainingOwner')
+                    ->bind(':trainingOwner', $teamId, ParameterType::INTEGER);
+
+                if (!$db->setQuery($query)->execute()) {
+                    throw new \RuntimeException('Team training delete failed.');
+                }
+
+                $changed = $db->getAffectedRows() > 0;
+            }
+
+            foreach (array_keys($values) as $id) {
+                if ($id === $deleteId) {
+                    continue;
+                }
+
                 $query = $db->createQuery()
                     ->select([
                         $db->quoteName('time_start'),
@@ -382,6 +416,17 @@ final class TeamModel extends SportsManagementAdminModel
                 $changed = true;
             }
 
+            if ($add) {
+                if (!$db->insertObject(
+                    '#__sportsmanagement_team_trainingdata',
+                    (object) ['team_id' => $teamId, 'notes' => '-']
+                )) {
+                    throw new \RuntimeException('Team training insert failed.');
+                }
+
+                $changed = true;
+            }
+
             $db->transactionCommit(true);
             $started = false;
         } catch (\Throwable $exception) {
@@ -393,14 +438,27 @@ final class TeamModel extends SportsManagementAdminModel
                 }
             }
 
-            self::logTrainingFailure('update', $exception);
+            self::logTrainingFailure('batch', $exception);
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
 
             return false;
         }
 
         self::$change_training_date = self::$change_training_date || $changed;
-        $this->rememberTrainingChange();
+
+        try {
+            $this->rememberTrainingChange();
+
+            if ($add) {
+                $this->administratorApplication()->enqueueMessage(
+                    Text::_('COM_SPORTSMANAGEMENT_ADMIN_P_TEAM_TITLE_INSERT_TRAINING'),
+                    'notice'
+                );
+            }
+        } catch (\Throwable $exception) {
+            // A session or notice failure must not misreport a committed batch.
+            self::logTrainingFailure('notification', $exception);
+        }
 
         return true;
     }
@@ -558,6 +616,7 @@ final class TeamModel extends SportsManagementAdminModel
 
     /**
      * Create a new training entry for a validated positive team identifier.
+     * Uses the shared transaction and announces the row only after commit.
      *
      * @param int $team_id team id value.
      * @return bool
@@ -571,24 +630,7 @@ final class TeamModel extends SportsManagementAdminModel
             return false;
         }
 
-        $db = $this->getDatabase();
-
-        try {
-            if (!$db->insertObject(
-                '#__sportsmanagement_team_trainingdata',
-                (object) ['team_id' => $teamId, 'notes' => '-']
-            )) {
-                throw new \RuntimeException('Team training insert failed.');
-            }
-            self::$change_training_date = true;
-            $this->rememberTrainingChange();
-            $this->administratorApplication()->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_P_TEAM_TITLE_INSERT_TRAINING'), 'notice');
-            return true;
-        } catch (\Throwable $e) {
-            self::logTrainingFailure('insert', $e);
-            $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
-            return false;
-        }
+        return $this->persistTrainingBatch($teamId, [], null, true);
     }
 
     /**
@@ -752,6 +794,8 @@ final class TeamModel extends SportsManagementAdminModel
 
     /**
      * Synchronise seasons and training data after a team save.
+     * All requested training operations use one transaction; the main team
+     * and season assignments are saved separately.
      *
      * @param array $data data value.
      * @param int $id id value.
@@ -767,16 +811,16 @@ final class TeamModel extends SportsManagementAdminModel
 
         $this->syncSeasons($data, $id);
 
-        if ($training['delete'] !== null && !$this->DeleteTrainigData($training['delete'], $id)) {
-            throw new \RuntimeException('Team training deletion failed.');
-        }
+        if ($training['delete'] !== null || $training['updates'] || $training['add']) {
+            if (!$this->canEditTrainingTeam($id)) {
+                throw new \RuntimeException('Team training edit access denied.');
+            }
 
-        if ($training['updates'] && !$this->UpdateTrainigData($post, $id)) {
-            throw new \RuntimeException('Team training update failed.');
-        }
+            $values = $training['updates'] ? self::trainingUpdateValues($post, $training['updates']) : [];
 
-        if ($training['add'] && !$this->addNewTrainigData($id)) {
-            throw new \RuntimeException('Team training insert failed.');
+            if (!$this->persistTrainingBatch($id, $values, $training['delete'], $training['add'])) {
+                throw new \RuntimeException('Team training batch failed.');
+            }
         }
 
         try {
