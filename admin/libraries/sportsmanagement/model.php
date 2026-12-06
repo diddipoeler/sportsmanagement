@@ -114,7 +114,7 @@ class JSMModelAdmin extends AdminModel
 	}
 	
 	/**
-     * sportsmanagementHelper::setTip()
+     * Append an informational tip to the model's request-local message list.
      * 
      * @param mixed $tip
      * @return void
@@ -125,7 +125,7 @@ class JSMModelAdmin extends AdminModel
 	}
     
     /**
-     * sportsmanagementHelper::setWarning()
+     * Append a warning to the model's request-local message list.
      * 
      * @param mixed $warning
      * @return void
@@ -135,7 +135,7 @@ class JSMModelAdmin extends AdminModel
 		self::$_warnings[] = $warning;
 	}
     /**
-     * sportsmanagementHelper::setNote()
+     * Append a note to the model's request-local message list.
      * 
      * @param mixed $note
      * @return void
@@ -255,7 +255,8 @@ if ( $config->get('debug') )
 			)
 		);
 
-		$postData = new Input($this->jsmjinput->get('jform', array(), 'array'), array('filter' => $input_options));
+		$formInput = $this->jsmjinput->get('jform', array(), 'array');
+		$postData = new Input(is_array($formInput) ? $formInput : [], array('filter' => $input_options));
 
 		if (array_key_exists('notes', $data))
 		{
@@ -359,7 +360,7 @@ if ( $config->get('debug') )
 			/** projektteam */
 			case 'projectteam':
 
-if ( ($data['link_teampicture_big'])  )
+if (!empty($data['link_teampicture_big']) && is_string($data['link_teampicture_big']))
 {
                             $link_logo_big = $data['link_teampicture_big'];
 //                            $filename = basename($link_logo_big);
@@ -513,7 +514,7 @@ $result = $this->jsmdb->execute();
 				}
                 
 /** historische logos */
-foreach ( $post['season_history'] as $key => $value ) if ( $value )
+foreach (is_array($post['season_history'] ?? null) ? $post['season_history'] : [] as $key => $value) if ($value)
 {
 $profile             = new stdClass;
 $profile->league_id = $data['id'];
@@ -968,7 +969,7 @@ $post['copy_jform']['logo_big']  = $filepath;
             }
 
 /** historische logos */
-foreach ( $post['season_history'] as $key => $value ) if ( $value )
+foreach (is_array($post['season_history'] ?? null) ? $post['season_history'] : [] as $key => $value) if ($value)
 {
 $profile             = new stdClass;
 $profile->club_id = $data['id'];
@@ -1173,7 +1174,7 @@ Factory::getApplication()->enqueueMessage(__METHOD__ . ' ' . __LINE__.' profile 
             }
                 
 /** historische logos */
-foreach ( $post['season_history'] as $key => $value ) if ( $value )
+foreach (is_array($post['season_history'] ?? null) ? $post['season_history'] : [] as $key => $value) if ($value)
 {
 $profile             = new stdClass;
 $profile->playground_id = $data['id'];
