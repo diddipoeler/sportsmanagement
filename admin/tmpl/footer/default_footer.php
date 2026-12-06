@@ -11,6 +11,7 @@
 /** Joomla 5/6 native administrator footer layout. */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\InstalledVersionHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 
@@ -38,7 +39,7 @@ $pageTime = round($endTime - $startTime, 6);
             <a href="https://www.fussballineuropa.de" target="_blank" rel="noopener noreferrer">Fussball in Europa</a>
         </div>
         <div><?php echo Text::_('COM_SPORTSMANAGEMENT_VERSION'); ?>:</div>
-        <div><?php echo Text::sprintf('%1$s', sportsmanagementHelper::getVersion()); ?></div>
+        <div><?php echo $this->escape(InstalledVersionHelper::getVersion()); ?></div>
         <div class="center">
             <?php echo Text::sprintf('COM_SPORTSMANAGEMENT_FOOTER_TIME', $pageTime); ?>
         </div>
