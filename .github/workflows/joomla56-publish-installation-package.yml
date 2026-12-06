@@ -53,16 +53,18 @@ jobs:
         with:
           pattern: tested-packages-*
           path: tested-installations
-      - name: Match release ZIPs against all four installation tests
+      - name: Match release ZIPs against all eight installation tests
         shell: bash
         run: |
           set -euo pipefail
           for joomla in 5 6; do
             for mode in full split; do
-              report="$GITHUB_WORKSPACE/tested-installations/tested-packages-$joomla-$mode/tested-packages.sha256"
-              test -s "$report"
-              (cd dist && sha256sum --strict --check "$report")
-              echo "Release matches Joomla $joomla ($mode) tested archives."
+              for suffix in "" "-upgrade"; do
+                report="$GITHUB_WORKSPACE/tested-installations/tested-packages-$joomla-$mode$suffix/tested-packages.sha256"
+                test -s "$report"
+                (cd dist && sha256sum --strict --check "$report")
+                echo "Release matches Joomla $joomla ($mode$suffix) tested archives."
+              done
             done
           done
           cp tested-installations/tested-packages-5-split/tested-packages.sha256 dist/tested-packages.sha256
@@ -129,8 +131,8 @@ jobs:
           The module package is optional and contains the 30 declared modules.
           It requires the enabled SportsManagement component version 4.24.03 or newer.
           The component and module package have independently tracked release versions.
-          The release archives match the SHA-256 checksums of all four successful
-          Joomla 5/6 installation, reinstall and split-migration test jobs.
+          The release archives match the SHA-256 checksums of all eight successful
+          Joomla 5/6 installation, reinstall, 4.24.03 upgrade and split-migration test jobs.
           These tests do not certify every extension view or older-version migration.
 
           The component.xml and modules.xml files are inactive Joomla update-feed
