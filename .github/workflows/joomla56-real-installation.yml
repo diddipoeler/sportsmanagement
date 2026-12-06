@@ -52,7 +52,6 @@ jobs:
       - name: Build verified component package
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Build split component and modules
-        if: matrix.package_mode == 'split'
         run: python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist
       - name: Start clean Joomla installation
         shell: bash
@@ -205,6 +204,52 @@ jobs:
           check_modules
           db "SELECT id,name,alias,published,hits,projectinfo FROM ${prefix}sportsmanagement_project WHERE alias='jsm-ci-preservation'" > project-after-modules.txt
           diff -u project-before.txt project-after-modules.txt
+      - name: Migrate existing full installation to separate packages
+        if: matrix.package_mode == 'full'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          # Seed non-default module settings on the disposable full installation.
+          db "UPDATE ${prefix}modules SET title='JSM CI configured quickicon', position='ci-custom-icon', published=0, ordering=17, params=JSON_OBJECT('ci_preservation','quickicon') WHERE module='mod_sportsmanagement_quickicon' AND client_id=1"
+          test "$(db "SELECT COUNT(*) FROM ${prefix}modules WHERE module='mod_sportsmanagement_quickicon' AND title='JSM CI configured quickicon'")" -ge 1
+          db "UPDATE ${prefix}modules SET title='JSM CI configured ranking', position='ci-custom-ranking', published=1, ordering=19, params=JSON_OBJECT('limit',7,'ci_preservation','ranking') WHERE module='mod_sportsmanagement_ranking' AND client_id=0"
+          test "$(db "SELECT COUNT(*) FROM ${prefix}modules WHERE module='mod_sportsmanagement_ranking' AND title='JSM CI configured ranking'")" -ge 1
+          snapshot_modules() {
+            local suffix="$1"
+            db "SELECT extension_id,element,client_id FROM ${prefix}extensions WHERE type='module' AND element LIKE 'mod_sportsmanagement_%' ORDER BY extension_id" > "migration-extensions-$suffix.txt"
+            db "SELECT id,module,client_id,title,position,published,ordering,params FROM ${prefix}modules WHERE module LIKE 'mod_sportsmanagement_%' ORDER BY id" > "migration-settings-$suffix.txt"
+            db "SELECT mm.moduleid,mm.menuid FROM ${prefix}modules_menu AS mm INNER JOIN ${prefix}modules AS m ON m.id=mm.moduleid WHERE m.module LIKE 'mod_sportsmanagement_%' ORDER BY mm.moduleid,mm.menuid" > "migration-menu-$suffix.txt"
+          }
+          snapshot_modules before
+          test "$(wc -l < migration-extensions-before.txt)" = 30
+          docker cp dist/com_sportsmanagement-component-only-joomla5-6.zip jsm-joomla:/tmp/jsm-component-only.zip
+          docker cp dist/pkg_sportsmanagement_modules-joomla5-6.zip jsm-joomla:/tmp/jsm-modules.zip
+          install_split() {
+            docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path="$1" --no-interaction 2>&1 | tee "$2"
+            if grep -Ei '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' "$2"; then exit 1; fi
+          }
+          compare_modules() {
+            snapshot_modules "$1"
+            for kind in extensions settings menu; do
+              diff -u "migration-$kind-before.txt" "migration-$kind-$1.txt"
+            done
+          }
+          install_split /tmp/jsm-component-only.zip migration-component.txt
+          compare_modules component
+          install_split /tmp/jsm-modules.zip migration-modules.txt
+          compare_modules modules
+          package_id="$(db "SELECT extension_id FROM ${prefix}extensions WHERE type='package' AND element='pkg_sportsmanagement_modules'")"
+          [[ "$package_id" =~ ^[1-9][0-9]*$ ]]
+          test "$(db "SELECT COUNT(*) FROM ${prefix}extensions WHERE type='module' AND package_id=$package_id AND element LIKE 'mod_sportsmanagement_%'")" = 30
+          db "SELECT id,name,alias,published,hits,projectinfo FROM ${prefix}sportsmanagement_project WHERE alias='jsm-ci-preservation'" > project-after-migration.txt
+          diff -u project-before.txt project-after-migration.txt
+          db "SELECT extension_id FROM ${prefix}extensions WHERE type='component' AND element='com_sportsmanagement'" > component-after-migration.txt
+          diff -u component-before.txt component-after-migration.txt
+          echo 'Existing configured modules and project survived conversion to split packages.'
       - name: Collect Joomla logs
         if: always()
         run: |
