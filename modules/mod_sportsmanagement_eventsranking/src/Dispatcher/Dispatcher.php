@@ -30,8 +30,10 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
      * responses. Several instances can reuse the same registered asset
      * without a duplicate-name registration error.
      *
+     * Database and helper failures are logged without private diagnostics
+     * and skip this module instead of interrupting the surrounding page.
      * @return array|false Layout data or false if rendering is skipped.
-     * @throws \RuntimeException If the site client or database is unavailable.
+     * @throws \RuntimeException If invoked outside the Joomla site client.
      */
     protected function getLayoutData(): array|false
     {
@@ -57,10 +59,21 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
         $language->load('com_sportsmanagement', JPATH_SITE, $tag, true);
         $language->load('com_sportsmanagement_countries', JPATH_ADMINISTRATOR, $tag, true);
 
-        $database = $this->joomlaDatabase();
-        $rankingData = $this->getHelperFactory()
-            ->getHelper('EventsRankingHelper')
-            ->getData($data['params'], $database);
+        try {
+            $database = $this->joomlaDatabase();
+            $rankingData = $this->getHelperFactory()
+                ->getHelper('EventsRankingHelper')
+                ->getData($data['params'], $database);
+        } catch (\Throwable $exception) {
+            \Joomla\CMS\Log\Log::add(
+                __METHOD__ . ' failed (' . get_class($exception) . ').',
+                \Joomla\CMS\Log\Log::ERROR,
+                'com_sportsmanagement'
+            );
+
+            // Do not display misleading empty statistics after a query failure.
+            return false;
+        }
 
         $data['rankingData'] = is_array($rankingData) ? $rankingData : [];
 

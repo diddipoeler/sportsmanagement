@@ -30,8 +30,10 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
      * client is verified before changing module layout parameters and only
      * valid scalar carousel settings can enable optional JavaScript.
      *
+     * Database and helper failures are logged without private diagnostics
+     * and skip this module instead of interrupting the surrounding page.
      * @return array|false Module layout variables, or false when skipped.
-     * @throws \RuntimeException On invalid application or helper services.
+     * @throws \RuntimeException If invoked outside the Joomla site client.
      */
     protected function getLayoutData(): array|false
     {
@@ -53,10 +55,21 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
         $language->load('com_sportsmanagement', JPATH_SITE, null, true);
         $language->load('com_sportsmanagement', JPATH_ADMINISTRATOR, null, true);
 
-        $database = $this->joomlaDatabase();
-        $payload = $this->getHelperFactory()
-            ->getHelper('TeamPlayersHelper')
-            ->getData($data['params'], $database);
+        try {
+            $database = $this->joomlaDatabase();
+            $payload = $this->getHelperFactory()
+                ->getHelper('TeamPlayersHelper')
+                ->getData($data['params'], $database);
+        } catch (\Throwable $exception) {
+            \Joomla\CMS\Log\Log::add(
+                __METHOD__ . ' failed (' . get_class($exception) . ').',
+                \Joomla\CMS\Log\Log::ERROR,
+                'com_sportsmanagement'
+            );
+
+            // Do not display misleading empty statistics after a query failure.
+            return false;
+        }
 
         $payload = is_array($payload) ? $payload : [];
 

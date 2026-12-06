@@ -28,8 +28,10 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
      * template variables are copied from helper output, keeping all Joomla
      * framework-owned layout variables intact.
      *
+     * Database and helper failures are logged without private diagnostics
+     * and skip this module instead of interrupting the surrounding page.
      * @return array|false Layout data, or false if rendering is skipped.
-     * @throws \RuntimeException Outside Joomla's site client.
+     * @throws \RuntimeException If invoked outside the Joomla site client.
      */
     protected function getLayoutData(): array|false
     {
@@ -72,9 +74,20 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
             $assets->useStyle('mod_sportsmanagement_top_tipper');
         }
 
-        $helper = $this->getHelperFactory()->getHelper('TopTipperHelper');
+        try {
+            $helper = $this->getHelperFactory()->getHelper('TopTipperHelper');
 
-        $payload = $helper->getData($data['params'], $data['module'], $app);
+            $payload = $helper->getData($data['params'], $data['module'], $app);
+        } catch (\Throwable $exception) {
+            \Joomla\CMS\Log\Log::add(
+                __METHOD__ . ' failed (' . get_class($exception) . ').',
+                \Joomla\CMS\Log\Log::ERROR,
+                'com_sportsmanagement'
+            );
+
+            // Do not display misleading empty statistics after a query failure.
+            return false;
+        }
 
         // Some legacy helpers return no data; only arrays may be merged.
         $payload = is_array($payload) ? $payload : [];

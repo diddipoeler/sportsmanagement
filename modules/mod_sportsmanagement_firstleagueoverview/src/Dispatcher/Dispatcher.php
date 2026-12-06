@@ -31,8 +31,10 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
      * HTML documents. Reuses the stylesheet across multiple module instances.
      * Non-HTML output retains the data without adding assets.
      *
+     * Database and helper failures are logged without private diagnostics
+     * and skip this module instead of interrupting the surrounding page.
      * @return array|false Joomla layout data or false when rendering is skipped.
-     * @throws \RuntimeException Outside the site client or without a database.
+     * @throws \RuntimeException If invoked outside the Joomla site client.
      */
     protected function getLayoutData(): array|false
     {
@@ -58,10 +60,21 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
         $language->load('com_sportsmanagement', JPATH_SITE, $tag, true);
         $language->load('com_sportsmanagement_countries', JPATH_ADMINISTRATOR, $tag, true);
 
-        $database = $this->joomlaDatabase();
-        $overview = $this->getHelperFactory()
-            ->getHelper('FirstLeagueOverviewHelper')
-            ->getData($data['params'], $database);
+        try {
+            $database = $this->joomlaDatabase();
+            $overview = $this->getHelperFactory()
+                ->getHelper('FirstLeagueOverviewHelper')
+                ->getData($data['params'], $database);
+        } catch (\Throwable $exception) {
+            \Joomla\CMS\Log\Log::add(
+                __METHOD__ . ' failed (' . get_class($exception) . ').',
+                \Joomla\CMS\Log\Log::ERROR,
+                'com_sportsmanagement'
+            );
+
+            // Do not display misleading empty statistics after a query failure.
+            return false;
+        }
 
         // Optional database results must not be assumed to be arrays.
         $overview = is_array($overview) ? $overview : [];

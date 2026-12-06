@@ -29,8 +29,10 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
      * The method rejects administrator execution and preserves Joomla's
      * original layout context when rendering is skipped.
      *
+     * Database and helper failures are logged without private diagnostics
+     * and skip this module instead of interrupting the surrounding page.
      * @return array|false Template variables, or false when skipped.
-     * @throws \RuntimeException When the site context or database is unavailable.
+     * @throws \RuntimeException If invoked outside the Joomla site client.
      */
     protected function getLayoutData(): array|false
     {
@@ -48,10 +50,21 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
 
         $app->getLanguage()->load('com_sportsmanagement', JPATH_ADMINISTRATOR, null, true);
 
-        $joomlaDatabase = $this->joomlaDatabase();
-        $statistics = $this->getHelperFactory()
-            ->getHelper('TeamStatisticsCounterHelper')
-            ->getData($data['params'], $joomlaDatabase);
+        try {
+            $joomlaDatabase = $this->joomlaDatabase();
+            $statistics = $this->getHelperFactory()
+                ->getHelper('TeamStatisticsCounterHelper')
+                ->getData($data['params'], $joomlaDatabase);
+        } catch (\Throwable $exception) {
+            \Joomla\CMS\Log\Log::add(
+                __METHOD__ . ' failed (' . get_class($exception) . ').',
+                \Joomla\CMS\Log\Log::ERROR,
+                'com_sportsmanagement'
+            );
+
+            // Do not display misleading empty statistics after a query failure.
+            return false;
+        }
 
         $data['data'] = is_array($statistics) ? $statistics : [];
 
