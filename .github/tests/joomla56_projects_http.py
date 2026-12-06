@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Exercise the administrator project search in the disposable Joomla CI instance."""
+import os
+import re
+import subprocess
+import urllib.parse
+from html.parser import HTMLParser
+
+BASE = "http://127.0.0.1/administrator/index.php"
+PROJECTS = BASE + "?option=com_sportsmanagement&view=projects"
+COOKIE = "/tmp/jsm-project-search-ci.cookies"
+
+
+def docker(*args):
+    return subprocess.check_output(["docker", "exec", "jsm-joomla", *args], text=True)
+
+
+class FormParser(HTMLParser):
+    def __init__(self, source):
+        super().__init__()
+        self.inputs = {}
+        self.rows = set()
+        self.selects = set()
+        self.feed(source)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "input" and attrs.get("name"):
+            self.inputs[attrs["name"]] = attrs.get("value", "")
+        if tag == "select" and attrs.get("name"):
+            self.selects.add(attrs["name"])
+        if tag == "a":
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(attrs.get("href", "")).query)
+            if query.get("task") == ["project.edit"]:
+                self.rows.update(query.get("id", []))
+
+    def token(self):
+        candidates = [k for k, v in self.inputs.items() if re.fullmatch(r"[a-f0-9]{32}", k) and v == "1"]
+        assert candidates, "Joomla form token not found"
+        return candidates[0]
+
+
+def request(url, fields=None):
+    args = ["curl", "--silent", "--show-error", "--fail", "--max-time", "45",
+            "--cookie", COOKIE, "--cookie-jar", COOKIE, "--location", "--max-redirs", "4"]
+    if fields is not None:
+        args += ["--data", urllib.parse.urlencode(fields)]
+    return docker(*args, url)
+
+
+def main():
+    prefix = docker("php", "-r", 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')
+    assert re.fullmatch(r"[A-Za-z0-9_]+", prefix)
+    def db(sql):
+        return subprocess.check_output(["docker", "exec", os.environ["DB_CONTAINER"],
+            "mariadb", "-ujoomla", "-pci-database-only", "joomla", "-N", "-B", "-e", sql], text=True).strip()
+    t = prefix + "sportsmanagement_"
+    for country, alias in [("DEU", "ci-search-german"), ("AUT", "ci-search-austrian")]:
+        db(f"INSERT INTO {t}league (name,alias,country,checked_out_time) VALUES ('{alias}','{alias}','{country}','2026-01-01 00:00:00')")
+    german = db(f"SELECT id FROM {t}league WHERE alias='ci-search-german'")
+    austrian = db(f"SELECT id FROM {t}league WHERE alias='ci-search-austrian'")
+    assert german.isdigit() and austrian.isdigit()
+    for alias, name, league in [
+        ("ci-search-alpha", "CI Needle Alpha 100%_!", german),
+        ("ci-search-beta", "CI Needle Beta", austrian),
+        ("ci-search-other", "CI Unrelated Gamma", german),
+    ]:
+        db(f"INSERT INTO {t}project (name,alias,league_id,published,start_date,checked_out_time) VALUES ('{name}','{alias}',{league},1,'2026-01-01','2026-01-01 00:00:00')")
+    login = FormParser(request(BASE))
+    request(BASE, {"username":os.environ["CI_JOOMLA_USER"], "passwd":os.environ["CI_JOOMLA_PASSWORD"],
+                   "option":"com_login", "task":"login", login.token():"1"})
+    form = FormParser(request(PROJECTS))
+    assert "filter[search]" in form.inputs, "Native project search field missing"
+    assert {"filter[search_nation]", "filter[search_league]"} <= form.selects, "Country or league selector missing"
+    ids = [db(f"SELECT id FROM {t}project WHERE alias='ci-search-{suffix}'") for suffix in ("alpha","beta","other")]
+    cases = [
+        ("name only", "needle alpha", "", "0", [True, False, False]),
+        ("country only", "", "DEU", "0", [True, False, True]),
+        ("league only", "", "", german, [True, False, True]),
+        ("country and league", "", "DEU", german, [True, False, True]),
+        ("combined text and filters", "alpha", "DEU", german, [True, False, False]),
+        ("literal punctuation", "100%_!", "", "0", [True, False, False]),
+        ("no match", "CI-impossible-search-xyz", "", "0", [False, False, False]),
+        ("clear", "", "", "0", [True, True, True]),
+    ]
+    for label, search, country, league, expected in cases:
+        fields = {"filter[search]": search, "filter[search_nation]": country,
+                  "filter[search_league]": league, "filter[state]": "",
+                  "filter[season]": "", "filter[sports_type]": "",
+                  "filter[search_agegroup]": "", "filter[search_associations_leagues]": "0",
+                  "filter[userfields]": "", "filter[project_type]": "", "filter[show_notassign]": "0",
+                  "list[limit]": "100", "task": "", "boxchecked": "0", form.token(): "1"}
+        form = FormParser(request(PROJECTS, fields))
+        assert form.inputs.get("filter[search]") == search, f"{label}: submitted search not retained"
+        actual = [ident in form.rows for ident in ids]
+        assert actual == expected, f"{label}: expected {expected}, found {actual}"
+        print(f"PASS: {label}", flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    finally:
+        docker("rm", "-f", COOKIE)
