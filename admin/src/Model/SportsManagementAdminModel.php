@@ -205,7 +205,8 @@ abstract class SportsManagementAdminModel extends AdminModel
 
     /**
      * Persist a SportsManagement administrator record with audit fields.
-     * Rejects non-array submissions before preparing persistence metadata.
+     * Rejects non-array submissions and malformed explicit record identifiers.
+     * Preserves Joomla's model-state fallback for absent or null identifiers.
      * Requires an authenticated administrator identity, supports copying
      * an existing record only after its source ID and row are verified, and
      * invokes preparation and post-save hooks. Failed source lookups never
@@ -241,8 +242,25 @@ abstract class SportsManagementAdminModel extends AdminModel
         $rawTask = $input->getCmd('task', '');
         $task = is_string($rawTask) ? strtolower($rawTask) : '';
 
-        if ($task === 'save2copy' || str_ends_with($task, '.save2copy')) {
-            $sourceId = self::copySourceId($data['id'] ?? $input->get('id', 0, 'raw'));
+        $isCopy = $task === 'save2copy' || str_ends_with($task, '.save2copy');
+
+        // Ordinary saves must not let a malformed explicit primary key reach
+        // Joomla's table lookup. Keep absent/null IDs for Joomla's model-state
+        // fallback and the historical empty form ID for a new record.
+        if (!$isCopy && isset($data['id'])) {
+            $recordId = $data['id'] === '' ? 0 : self::normaliseRecordId($data['id']);
+
+            if ($recordId === null) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+
+                return false;
+            }
+
+            $data['id'] = $recordId;
+        }
+
+        if ($isCopy) {
+            $sourceId = self::normaliseRecordId($data['id'] ?? $input->get('id', 0, 'raw'));
 
             if ($sourceId === null) {
                 $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
@@ -320,7 +338,7 @@ abstract class SportsManagementAdminModel extends AdminModel
     }
 
     /**
-     * Validate the source record ID before attempting a save-as-copy.
+     * Validate an explicit record identifier before saving or copying.
      *
      * Zero is reserved for a new record; positive integer IDs may be supplied
      * as bounded decimal strings, including legacy zero padding. Reject
@@ -329,7 +347,7 @@ abstract class SportsManagementAdminModel extends AdminModel
      * @param mixed $value Raw form or request record identifier.
      * @return int|null Valid non-negative identifier or null for malformed input.
      */
-    private static function copySourceId(mixed $value): ?int
+    private static function normaliseRecordId(mixed $value): ?int
     {
         if (is_int($value)) {
             return $value >= 0 ? $value : null;
