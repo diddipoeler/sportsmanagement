@@ -1610,7 +1610,7 @@ $recipient = array();
 					$res = strcasecmp($a['membernameAtoZ'], $b['membernameAtoZ']);
 					break;
 
-				default;
+				default:
 					break;
 			}
 		}
