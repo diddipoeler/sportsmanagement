@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/joomla56-real-installation.yml'
       - '.github/scripts/build-joomla56-package.py'
+      - '.github/scripts/build-joomla56-split-packages.py'
       - 'sportsmanagement.xml'
       - 'script.joomla56.php'
       - 'admin/sql/**'
@@ -34,6 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         joomla: ['5', '6']
+        package_mode: ['full', 'split']
     services:
       db:
         image: mariadb:10.11
@@ -49,6 +51,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build verified component package
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
+      - name: Build split component and modules
+        if: matrix.package_mode == 'split'
+        run: python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist
       - name: Start clean Joomla installation
         shell: bash
         env:
@@ -78,12 +83,28 @@ jobs:
           done
           test "$ready" = 1
           docker exec jsm-joomla php -v
-          docker cp dist/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
+          if [[ "${{ matrix.package_mode }}" == "split" ]]; then
+            docker cp dist/com_sportsmanagement-component-only-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
+            docker cp dist/pkg_sportsmanagement_modules-joomla5-6.zip jsm-joomla:/tmp/jsm-modules.zip
+          else
+            docker cp dist/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
+          fi
       - name: Install JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm.zip --no-interaction 2>&1 | tee install.txt
           if grep -E '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' install.txt; then exit 1; fi
+      - name: Confirm independent component and install module package
+        if: matrix.package_mode == 'split'
+        run: |
+          set -euo pipefail
+          docker exec jsm-joomla test -f /var/www/html/administrator/components/com_sportsmanagement/sportsmanagement.xml
+          docker exec jsm-joomla test ! -d /var/www/html/modules/mod_sportsmanagement_ranking
+          docker exec jsm-joomla test ! -d /var/www/html/administrator/modules/mod_sportsmanagement_quickicon
+          docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-modules.zip --no-interaction 2>&1 | tee modules-install.txt
+          if grep -Ei '\[ERROR\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' modules-install.txt; then exit 1; fi
+          docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:list --type=package --no-interaction | tee packages.txt
+          grep -iF 'pkg_sportsmanagement_modules' packages.txt
       - name: Verify component registry and SQL tables
         run: |
           set -euo pipefail
@@ -125,10 +146,22 @@ jobs:
           db "SELECT extension_id FROM ${prefix}extensions WHERE type='component' AND element='com_sportsmanagement'" > component-before.txt
           test "$(wc -l < project-before.txt)" = 1
           test "$(wc -l < component-before.txt)" = 1
+      - name: Capture split package module settings
+        if: matrix.package_mode == 'split'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          db "SELECT extension_id,element,client_id,package_id FROM ${prefix}extensions WHERE type='module' AND element LIKE 'mod_sportsmanagement_%' ORDER BY extension_id" > module-extensions-before.txt
+          test "$(wc -l < module-extensions-before.txt)" = 30
+          db "SELECT id,module,client_id,title,position,published,ordering,params FROM ${prefix}modules WHERE module LIKE 'mod_sportsmanagement_%' ORDER BY id" > module-settings-before.txt
       - name: Reinstall JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
-          docker cp dist/com_sportsmanagement-joomla5-6.zip jsm-joomla:/tmp/jsm-update.zip
+          docker exec jsm-joomla cp /tmp/jsm.zip /tmp/jsm-update.zip
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-update.zip --no-interaction 2>&1 | tee update.txt
           if grep -Ei '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' update.txt; then exit 1; fi
       - name: Verify existing project and component identity survived
@@ -146,6 +179,27 @@ jobs:
           echo 'Existing project data and component identity preserved.'
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:list --type=component --no-interaction | tee components-after.txt
           grep -iF 'com_sportsmanagement' components-after.txt
+      - name: Check independent component and module updates
+        if: matrix.package_mode == 'split'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          check_modules() {
+            db "SELECT extension_id,element,client_id,package_id FROM ${prefix}extensions WHERE type='module' AND element LIKE 'mod_sportsmanagement_%' ORDER BY extension_id" > module-extensions-after.txt
+            db "SELECT id,module,client_id,title,position,published,ordering,params FROM ${prefix}modules WHERE module LIKE 'mod_sportsmanagement_%' ORDER BY id" > module-settings-after.txt
+            diff -u module-extensions-before.txt module-extensions-after.txt
+            diff -u module-settings-before.txt module-settings-after.txt
+          }
+          check_modules
+          docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-modules.zip --no-interaction 2>&1 | tee modules-update.txt
+          if grep -Ei '\[ERROR\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' modules-update.txt; then exit 1; fi
+          check_modules
+          db "SELECT id,name,alias,published,hits,projectinfo FROM ${prefix}sportsmanagement_project WHERE alias='jsm-ci-preservation'" > project-after-modules.txt
+          diff -u project-before.txt project-after-modules.txt
       - name: Collect Joomla logs
         if: always()
         run: |
