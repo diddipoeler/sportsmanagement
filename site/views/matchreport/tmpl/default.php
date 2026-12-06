@@ -19,21 +19,21 @@ sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
 
 switch ($this->project->sport_type_name)
 {
-case 'COM_SPORTSMANAGEMENT_ST_TENNIS';
+case 'COM_SPORTSMANAGEMENT_ST_TENNIS':
 echo $this->loadTemplate('projectheading');
 echo $this->loadTemplate('sectionheader');
 echo $this->loadTemplate('result');
 echo $this->loadTemplate('details');
 echo $this->loadTemplate('sporttype_tennis');
 break;
-case 'COM_SPORTSMANAGEMENT_ST_TABLETENNIS';
+case 'COM_SPORTSMANAGEMENT_ST_TABLETENNIS':
 echo $this->loadTemplate('projectheading');
 echo $this->loadTemplate('sectionheader');
 echo $this->loadTemplate('result');
 echo $this->loadTemplate('details');
 echo $this->loadTemplate('sporttype_tabletennis');
 break;
-case 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD';
+case 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD':
 echo $this->loadTemplate('projectheading');
 echo $this->loadTemplate('sectionheader');
 echo $this->loadTemplate('result');
