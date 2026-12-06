@@ -47,6 +47,11 @@ jobs:
           php -l admin/src/Model/SportsManagementListModel.php
           php -l admin/src/Model/PredictiongamesModel.php
           php .github/tests/joomla56_admin_predictiongames_inheritance.php
+      - name: Verify missing DFB key import division
+        run: |
+          php -l admin/src/View/Jlextdfbkeyimport/HtmlView.php
+          php -l admin/src/View/Joomleagueimports/HtmlView.php
+          php .github/tests/joomla56_dfb_key_view_nullable_input.php
       - name: Set up PHP 8.4 for bundled GitHub compatibility
         uses: shivammathur/setup-php@v2
         with:
