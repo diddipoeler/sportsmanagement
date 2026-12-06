@@ -73,6 +73,7 @@ namespace Joomla\CMS\MVC\Model {
         public array $errors = [];
         public object $table;
         public int $tableRequests = 0;
+        public mixed $savedId = 99;
 
         /** Accept optional Joomla model dependencies. */
         public function __construct($config = [], $factory = null, $formFactory = null) {}
@@ -105,7 +106,7 @@ namespace Joomla\CMS\MVC\Model {
 
         /** Supply the ID assigned by the parent save implementation. */
         public function getState($key = null, $default = null): mixed {
-            return $key === 'fixture.id' ? 99 : ($key === 'fixture.new' ? true : $default);
+            return $key === 'fixture.id' ? $this->savedId : ($key === 'fixture.new' ? true : $default);
         }
     }
 }
@@ -132,6 +133,8 @@ namespace {
     final class CopyTestModel extends SportsManagementAdminModel {
         public array $post = [];
         public bool $failPreparation = false;
+        public bool $failRelated = false;
+        public array $relatedCalls = [];
 
         /** Exercise the real optional media field preparation or a failed hook. */
         protected function prepareSportsManagementData(array $data): array {
@@ -139,6 +142,14 @@ namespace {
                 throw new \RuntimeException('private preparation details');
             }
             return $this->prepareOptionalPicture($data, $this->post);
+        }
+
+        /** Record related-save calls and simulate a failure after the main write. */
+        protected function afterSportsManagementSave(array $data, int $id, bool $isNew): void {
+            $this->relatedCalls[] = [$id, $isNew, $data['id']];
+            if ($this->failRelated) {
+                throw new \RuntimeException('private related save details');
+            }
         }
     }
 
@@ -310,5 +321,43 @@ namespace {
             && $category === 'com_sportsmanagement', 'Unsafe preparation log');
     }
 
-    echo "Native administrator save, copy and optional picture checks passed.\n";
+    // A successful parent save with an invalid ID must never reach related writes.
+    foreach ([null, false, true, 0, '0', -1, [], ['99'], '99junk', PHP_INT_MAX . '0'] as $bad) {
+        [$model, $input] = copyFixture();
+        $input->task = 'fixture.save';
+        $input->values['insert_id'] = 123;
+        $model->savedId = $bad;
+        copyAssert(!$model->save(['id' => 0]), 'Invalid returned record ID accepted');
+        copyAssert(count($model->saved) === 1 && $model->relatedCalls === []
+            && $input->values['insert_id'] === 0, 'Invalid returned ID reached related persistence');
+        copyAssert($model->errors === ['COM_SPORTSMANAGEMENT_ADMIN_SAVE_RESULT_ID_INVALID'],
+            'Unknown saved ID was not reported accurately');
+    }
+
+    foreach ([false, true] as $loggerFailure) {
+        [$model, $input] = copyFixture();
+        $input->task = 'fixture.save';
+        $model->failRelated = true;
+        $model->savedId = '00099';
+        \Joomla\CMS\Log\Log::$fail = $loggerFailure;
+        copyAssert(!$model->save(['id' => 0]), 'Related-save failure reported as success');
+        copyAssert(count($model->saved) === 1 && $model->relatedCalls === [[99, true, 99]]
+            && $input->values['insert_id'] === 99, 'Main record ID lost after related-save failure');
+        copyAssert($model->errors === ['COM_SPORTSMANAGEMENT_ADMIN_SAVE_RELATED_FAILED'],
+            'Related-save error was not safely distinguished from primary failure');
+    }
+
+    \Joomla\CMS\Log\Log::$fail = false;
+    [$model, $input] = copyFixture();
+    $input->task = 'fixture.apply';
+    $model->savedId = '00099';
+    copyAssert($model->save(['id' => 5]) && $model->relatedCalls === [[99, true, 99]],
+        'Valid persisted ID did not reach related-save hook');
+
+    foreach (\Joomla\CMS\Log\Log::$entries as [$message, $level, $category]) {
+        copyAssert(!str_contains($message, 'private ') && $level === \Joomla\CMS\Log\Log::ERROR
+            && $category === 'com_sportsmanagement', 'Unsafe save failure log');
+    }
+
+    echo "Native administrator save, copy, picture and related persistence checks passed.\n";
 }
