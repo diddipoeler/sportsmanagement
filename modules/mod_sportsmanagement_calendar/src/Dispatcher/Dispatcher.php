@@ -27,8 +27,10 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
      * context. Unknown layout names are rejected before Joomla resolves a
      * non-existent template file.
      *
+     * Data-service failures are logged without private diagnostics and
+     * cause only this module to be skipped.
      * @return array|false Module layout variables, or false when skipped.
-     * @throws \RuntimeException On invalid application or helper services.
+     * @throws \RuntimeException If invoked outside the Joomla site client.
      */
     protected function getLayoutData(): array|false
     {
@@ -78,18 +80,29 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
         $data['params']->set('which_layout', $layout);
         $data['params']->set('layout', $layout);
 
-        $helper = $this->getHelperFactory()->getHelper('CalendarHelper');
+        try {
+            $helper = $this->getHelperFactory()->getHelper('CalendarHelper');
 
-        $payload = $helper->getData($data['params'], $data['module'], $app);
+            $payload = $helper->getData($data['params'], $data['module'], $app);
 
-        if (!is_array($payload)) {
-            throw new \RuntimeException('SportsManagement Calendar helper must return layout data as an array.', 500);
+            if (!is_array($payload)) {
+                throw new \RuntimeException('SportsManagement Calendar helper must return layout data as an array.', 500);
+            }
+        } catch (\Throwable $exception) {
+            \Joomla\CMS\Log\Log::add(
+                __METHOD__ . ' failed (' . get_class($exception) . ').',
+                \Joomla\CMS\Log\Log::ERROR,
+                'com_sportsmanagement'
+            );
+
+            // Skip the failed module without presenting incomplete data.
+            return false;
         }
 
         // Helper output may add view variables, but must not replace Joomla's
-        // module, params or template selection with unrelated data.
+        // module, params, layout, application, input or template context.
         unset($payload['module'], $payload['params'], $payload['layout']);
 
-        return array_merge($data, $payload);
+        return $data + $payload;
     }
 }

@@ -32,8 +32,10 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
      * oversized layout identifiers before checking for local CSS. Reuses
      * registered styles across multiple module instances on the same page.
      *
+     * Data-service failures are logged without private diagnostics and
+     * cause only this module to be skipped.
      * @return array|false Matches and layout variables, or false if skipped.
-     * @throws \RuntimeException If called outside the site or without a database.
+     * @throws \RuntimeException If invoked outside the Joomla site client.
      */
     protected function getLayoutData(): array|false
     {
@@ -59,10 +61,21 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
         $language->load('com_sportsmanagement', JPATH_SITE, $tag, true);
         $language->load('com_sportsmanagement_countries', JPATH_ADMINISTRATOR, $tag, true);
 
-        $database = $this->joomlaDatabase();
-        $result = $this->getHelperFactory()
-            ->getHelper('MatchesHelper')
-            ->getData($data['params'], $app, $data['module'], $database);
+        try {
+            $database = $this->joomlaDatabase();
+            $result = $this->getHelperFactory()
+                ->getHelper('MatchesHelper')
+                ->getData($data['params'], $app, $data['module'], $database);
+        } catch (\Throwable $exception) {
+            \Joomla\CMS\Log\Log::add(
+                __METHOD__ . ' failed (' . get_class($exception) . ').',
+                \Joomla\CMS\Log\Log::ERROR,
+                'com_sportsmanagement'
+            );
+
+            // Skip the failed module without presenting incomplete data.
+            return false;
+        }
 
         // A helper may return null or false when no database data is available.
         // Avoid offset access on non-arrays in PHP 8.3 and newer.

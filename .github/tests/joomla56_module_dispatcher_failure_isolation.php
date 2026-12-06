@@ -103,17 +103,40 @@ namespace {
     define('JPATH_SITE', dirname(__DIR__, 2));
     define('JPATH_ADMINISTRATOR', JPATH_SITE . '/admin');
     $params = new class {
-        /** Accept the layout selection. */
-        public function set(string $key, mixed $value): void {}
+        private array $values = [];
+
+        /** Store the layout selection made by the dispatcher. */
+        public function set(string $key, mixed $value): void {
+            $this->values[$key] = $value;
+        }
+
+        /** Read a fixture parameter or return the supplied default. */
+        public function get(string $key, mixed $default = null): mixed {
+            return $this->values[$key] ?? $default;
+        }
     };
     $module = (object) ['id' => 17];
-    $GLOBALS['moduleFixtureData'] = ['module' => $module, 'params' => $params];
+    $appContext = new \stdClass();
+    $inputContext = new \stdClass();
+    $GLOBALS['moduleFixtureData'] = [
+        'module' => $module, 'params' => $params,
+        'app' => $appContext, 'input' => $inputContext, 'template' => 'cassiopeia',
+    ];
     $cases = [
         'teamplayers' => ['TeamPlayers', ['players' => [1], 'roster' => [2]], 'players', [1]],
         'firstleagueoverview' => ['FirstLeagueOverview', ['projects' => [3]], 'firstleagueoverview', [3]],
         'eventsranking' => ['EventsRanking', [4], 'rankingData', [4]],
         'teamstatistics_counter' => ['TeamStatisticsCounter', [5], 'data', [5]],
         'top_tipper' => ['TopTipper', ['rankingRows' => [6], 'module' => 'invalid'], 'rankingRows', [6]],
+        'matches' => ['Matches', ['matches' => [7]], 'matches', [7]],
+        'ajax_top_navigation_menu' => ['AjaxTopNavigationMenu', [
+            'clientConfig' => ['fixture' => true], 'app' => 'invalid', 'input' => 'invalid',
+            'template' => 'invalid', 'module' => 'invalid',
+        ], 'clientConfig', ['fixture' => true]],
+        'calendar' => ['Calendar', [
+            'matches' => [8], 'app' => 'invalid', 'input' => 'invalid',
+            'template' => 'invalid', 'module' => 'invalid',
+        ], 'matches', [8]],
     ];
 
     foreach ($cases as $element => [$namespace, $payload, $key, $expected]) {
@@ -128,7 +151,8 @@ namespace {
         }
         $GLOBALS['moduleFixtureFailure'] = false;
         $GLOBALS['moduleFixturePayload'] = $payload;
-        if ($element !== 'top_tipper') {
+        if (in_array($element, ['teamplayers', 'firstleagueoverview', 'eventsranking',
+            'teamstatistics_counter', 'matches'], true)) {
             \Joomla\CMS\Factory::$fail = true;
             if ($method->invoke($dispatcher) !== false) {
                 throw new \RuntimeException($element . ' did not isolate database failure');
@@ -137,9 +161,27 @@ namespace {
         }
         $result = $method->invoke($dispatcher);
         if (!is_array($result) || $result[$key] !== $expected
-            || $result['module'] !== $module || $result['params'] !== $params) {
+            || $result['module'] !== $module || $result['params'] !== $params
+            || $result['app'] !== $appContext || $result['input'] !== $inputContext
+            || $result['template'] !== 'cassiopeia') {
             throw new \RuntimeException($element . ' changed valid layout data');
         }
+
+        if ($element === 'calendar') {
+            $GLOBALS['moduleFixturePayload'] = null;
+            $before = count(\Joomla\CMS\Log\Log::$entries);
+            if ($method->invoke($dispatcher) !== false
+                || count(\Joomla\CMS\Log\Log::$entries) !== $before + 1) {
+                throw new \RuntimeException('Calendar accepted invalid helper data');
+            }
+        }
+
+        $context = $GLOBALS['moduleFixtureData'];
+        $GLOBALS['moduleFixtureData'] = false;
+        if ($method->invoke($dispatcher) !== false) {
+            throw new \RuntimeException($element . ' ignored Joomla skip decision');
+        }
+        $GLOBALS['moduleFixtureData'] = $context;
     }
 
     foreach (\Joomla\CMS\Log\Log::$entries as [$message, $level, $category]) {
@@ -148,5 +190,5 @@ namespace {
             throw new \RuntimeException('Module diagnostic exposed private exception details');
         }
     }
-    echo "Five native module dispatchers isolate optional helper and database failures.\n";
+    echo "Eight native module dispatchers isolate optional helper and database failures.\n";
 }

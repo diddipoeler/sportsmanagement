@@ -31,8 +31,10 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
      * Reuses Bootstrap and native assets, with separate client options
      * for each instance of the module on the same document.
      *
+     * Data-service failures are logged without private diagnostics and
+     * cause only this module to be skipped.
      * @return array|false Module layout variables, or false if skipped.
-     * @throws \RuntimeException When called outside the Joomla site application.
+     * @throws \RuntimeException If invoked outside the Joomla site client.
      */
     protected function getLayoutData(): array|false
     {
@@ -65,9 +67,20 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
             $requestedLayout = 'default';
         }
 
-        $payload = $this->getHelperFactory()
-            ->getHelper('AjaxTopNavigationHelper')
-            ->getData($data['params'], $data['module'], $app);
+        try {
+            $payload = $this->getHelperFactory()
+                ->getHelper('AjaxTopNavigationHelper')
+                ->getData($data['params'], $data['module'], $app);
+        } catch (\Throwable $exception) {
+            \Joomla\CMS\Log\Log::add(
+                __METHOD__ . ' failed (' . get_class($exception) . ').',
+                \Joomla\CMS\Log\Log::ERROR,
+                'com_sportsmanagement'
+            );
+
+            // Skip the failed module without presenting incomplete data.
+            return false;
+        }
 
         // Only merge data supplied as an array, without replacing Joomla context.
         $payload = is_array($payload) ? $payload : [];
