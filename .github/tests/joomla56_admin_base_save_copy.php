@@ -20,6 +20,31 @@ namespace Joomla\CMS\Language {
     }
 }
 
+namespace Joomla\CMS\Log {
+    final class Log {
+        public const ERROR = 3;
+        public static array $entries = [];
+        public static bool $fail = false;
+
+        /** Capture safe log entries or simulate an unavailable logger. */
+        public static function add(string $message, int $level, string $category): void {
+            if (self::$fail) {
+                throw new \RuntimeException('Logger unavailable');
+            }
+            self::$entries[] = [$message, $level, $category];
+        }
+    }
+}
+
+namespace Joomla\CMS\Helper {
+    final class MediaHelper {
+        /** Simulate the removal of Joomla media field metadata. */
+        public static function getCleanMediaFieldValue(string $value): string {
+            return explode('#', $value, 2)[0];
+        }
+    }
+}
+
 namespace Joomla\CMS\Filter {
     final class OutputFilter {
         /** Produce a predictable alias for the copy name fixture. */
@@ -105,8 +130,16 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Model/SportsManagementAdminModel.php';
 
     final class CopyTestModel extends SportsManagementAdminModel {
-        /** Avoid unrelated extra field processing in this isolated save test. */
-        protected function prepareSportsManagementData(array $data): array { return $data; }
+        public array $post = [];
+        public bool $failPreparation = false;
+
+        /** Exercise the real optional media field preparation or a failed hook. */
+        protected function prepareSportsManagementData(array $data): array {
+            if ($this->failPreparation) {
+                throw new \RuntimeException('private preparation details');
+            }
+            return $this->prepareOptionalPicture($data, $this->post);
+        }
     }
 
     final class CopyTestInput {
@@ -227,5 +260,55 @@ namespace {
     copyAssert($model->save(['name' => 'State-selected record']), 'Absent explicit ID rejected');
     copyAssert(!array_key_exists('id', $model->saved[0]), 'Absent ID no longer uses Joomla state');
 
-    echo "Native administrator save and save-as-copy record identifier checks passed.\n";
+    // Reject invalid picture values before the parent model can write.
+    foreach ([[], ['invalid'], new \stdClass(), false, true, 42, 1.5] as $bad) {
+        foreach ([false, true] as $copyPicture) {
+            [$model, $input] = copyFixture();
+            $input->task = 'fixture.save';
+            $data = ['id' => 5, 'picture' => 'images/original.png'];
+            if ($copyPicture) {
+                $model->post = ['copy_jform' => ['picture' => $bad]];
+            } else {
+                $data['picture'] = $bad;
+            }
+            copyAssert(!$model->save($data), 'Malformed picture accepted');
+            copyAssert($model->saved === [] && $model->errors === ['JLIB_APPLICATION_ERROR_SAVE_FAILED'],
+                'Invalid picture reached persistence or leaked error');
+        }
+    }
+
+    foreach ([
+        [[], [], []],
+        [['picture' => null], [], ['picture' => null]],
+        [['picture' => ''], [], ['picture' => '']],
+        [['picture' => 'images/team.png#joomlaImage'], [], ['picture' => 'images/team.png']],
+        [['picture' => 'images/team.png'], ['copy_jform' => ['picture' => 'images/new.png#meta']], ['picture' => 'images/new.png']],
+        [['picture' => 'images/team.png'], ['copy_jform' => ['picture' => '']], ['picture' => '']],
+        [['picture' => 'images/team.png'], ['copy_jform' => 'invalid'], ['picture' => 'images/team.png']],
+    ] as [$data, $post, $expected]) {
+        [$model, $input] = copyFixture();
+        $input->task = 'fixture.save';
+        $model->post = $post;
+        copyAssert($model->save(['id' => 5] + $data), 'Valid picture rejected');
+        $saved = $model->saved[0];
+        copyAssert(array_intersect_key($saved, ['picture' => true]) === $expected, 'Picture preparation changed valid field');
+    }
+
+    foreach ([false, true] as $loggerFailure) {
+        [$model, $input] = copyFixture();
+        $input->task = 'fixture.save';
+        $model->failPreparation = true;
+        \Joomla\CMS\Log\Log::$fail = $loggerFailure;
+        copyAssert(!$model->save(['id' => 5]), 'Preparation exception was accepted');
+        copyAssert($model->saved === [] && $model->errors === ['JLIB_APPLICATION_ERROR_SAVE_FAILED'],
+            'Preparation exception reached persistence or leaked details');
+    }
+    \Joomla\CMS\Log\Log::$fail = false;
+    copyAssert(count(\Joomla\CMS\Log\Log::$entries) === 15, 'Preparation failures were not logged');
+    foreach (\Joomla\CMS\Log\Log::$entries as [$message, $level, $category]) {
+        copyAssert(!str_contains($message, 'private ') && $level === \Joomla\CMS\Log\Log::ERROR
+            && $category === 'com_sportsmanagement', 'Unsafe preparation log');
+    }
+
+    echo "Native administrator save, copy and optional picture checks passed.\n";
 }
