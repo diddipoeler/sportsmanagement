@@ -44,8 +44,8 @@ final class HtmlView extends BaseHtmlView
     /**
      * Initialise the Joomla 5/6 frontend image selector view.
      *
-     * Configure the historical imagehandler template directory so existing
-     * layout overrides continue to resolve, delegate initialisation to
+     * Configure the native Joomla imagehandler template directory, preserve
+     * caller-provided configuration and delegate initialisation to
      * Joomla's base view and prepare an empty selected-image placeholder.
      *
      * @param array $config Joomla MVC view configuration.
@@ -53,7 +53,7 @@ final class HtmlView extends BaseHtmlView
      */
     public function __construct($config = [])
     {
-        $config['template_path'] = JPATH_SITE . '/components/com_sportsmanagement/views/imagehandler/tmpl';
+        $config['template_path'] ??= JPATH_SITE . '/components/com_sportsmanagement/tmpl/imagehandler';
         parent::__construct($config);
         $this->_tmp_img = new \stdClass();
     }
