@@ -575,6 +575,8 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
         // com_config imports extension plugins before emitting onExtensionAfterSave.
         // Enable the bundled listener so selected sport types are installed on save.
         $this->setPluginEnabled('extension', 'jsm_sportbootstrap', true);
+        // Enable the bundled Smart Search plugin after fresh installs and component updates.
+        $this->setPluginEnabled('finder', 'jsm_search', true);
     }
 
     /**
