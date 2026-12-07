@@ -124,28 +124,7 @@ $pdfUri->delVar('tmpl');
             <?php endif; ?>
         </div>
 
-        <?php if (count($tables) > 1) : ?>
-            <?php echo HTMLHelper::_('bootstrap.startTabSet', 'ranking-tabs', ['active' => $tables[0]['id']]); ?>
-            <?php foreach ($tables as $table) : ?>
-                <?php echo HTMLHelper::_('bootstrap.addTab', 'ranking-tabs', $table['id'], $table['title']); ?>
-                <?php
-                $this->activeRanking = (array) $table['data'];
-                $this->activeTableId = (string) $table['id'];
-                $this->activeTableTitle = (string) $table['title'];
-                echo $this->loadTemplate('table');
-                ?>
-                <?php echo HTMLHelper::_('bootstrap.endTab'); ?>
-            <?php endforeach; ?>
-            <?php echo HTMLHelper::_('bootstrap.endTabSet'); ?>
-        <?php else : ?>
-            <?php
-            $table = $tables[0];
-            $this->activeRanking = (array) $table['data'];
-            $this->activeTableId = (string) $table['id'];
-            $this->activeTableTitle = (string) $table['title'];
-            echo $this->loadTemplate('table');
-            ?>
-        <?php endif; ?>
+        <?php require __DIR__ . '/default_tabs.php'; ?>
     <?php endif; ?>
 
     <?php if (!empty($this->config['show_colorlegend'])) : ?>

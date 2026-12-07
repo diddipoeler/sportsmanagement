@@ -29,3 +29,7 @@ Native ranking compatibility partials now delegate to the native table, navigati
 ## Results pagination and compatibility entry point
 
 The native Results renderer delegates its existing Joomla pagination controls to `default_pagination.php`, replacing the historical global-function implementation for native callers. `default_results.php` delegates to the existing native match renderer. Legacy files remain for compatibility. The inventory before this batch contained 376 legacy PHP/XML layouts, 33 without same-name native counterparts; this batch adds two counterparts. Public prediction profiles and Russian matrix rendering still need separate implementation and testing.
+
+## Native ranking and results editor partials
+
+Extracted the existing native ranking headings, rows and tabs, plus the results editor match-row loop, into four same-name native partials. These are scoped PHP includes to retain the established local rendering variables and permission checks; they are not standalone legacy-layout replacements. No legacy files removed. Runtime and PHP lint verification remain outstanding.
