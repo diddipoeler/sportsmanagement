@@ -42,6 +42,22 @@ final class MatchesController extends SportsManagementAdminController
 
 
     /**
+     * Delete selected matches through Joomla's native administrator workflow.
+     * Enforce the POST token and component deletion permission before the
+     * model removes matches and their dependent rows in a transaction.
+     * Restore the selected project and round after the operation.
+     *
+     * @return void
+     * @throws \RuntimeException If the token or permission is invalid.
+     */
+    public function delete()
+    {
+        $this->assertWritePermission('core.delete');
+        parent::delete();
+        $this->redirectToList();
+    }
+
+    /**
      * Return the shared legacy JoomlaTune AJAX response instance.
      * @return object Shared legacy AJAX response.
      */
@@ -482,7 +498,17 @@ final class MatchesController extends SportsManagementAdminController
      */
     private function redirectToList(): void
     {
-        $this->setRedirect(Route::_('index.php?option=' . $this->option . '&view=' . $this->view_list, false));
+        $input = $this->app->getInput();
+        $projectId = $input->getInt('pid', (int) $this->app->getUserState('com_sportsmanagement.pid', 0));
+        $roundId = $input->getInt('rid', (int) $this->app->getUserState('com_sportsmanagement.rid', 0));
+        $url = 'index.php?option=com_sportsmanagement&view=matches';
+        if ($projectId > 0) {
+            $url .= '&pid=' . $projectId;
+        }
+        if ($roundId > 0) {
+            $url .= '&rid=' . $roundId;
+        }
+        $this->setRedirect(Route::_($url, false));
     }
 
     /**
