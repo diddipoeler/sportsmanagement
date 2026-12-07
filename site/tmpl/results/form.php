@@ -108,7 +108,7 @@ $cancelUrl = Route::_('index.php?option=com_sportsmanagement&view=results'
                         </tr>
                         </thead>
                         <tbody>
-                        <?php require __DIR__ . '/form_row.php'; ?>
+                        <?php require __DIR__ . ($layout === 'form_dfcday' ? '/form_dfcday_row.php' : '/form_row.php'); ?>
                         </tbody>
                     </table>
                 </div>

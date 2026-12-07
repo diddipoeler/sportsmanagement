@@ -18,9 +18,9 @@ $identityId = (int) ($this->actJoomlaUser->id ?? 0);
     <?php echo $this->loadTemplate('sectionheader'); ?>
 
     <?php if ($identityId <= 0) : ?>
-        <?php echo $this->loadTemplate('view_deny'); ?>
+        <?php echo $this->loadTemplate('info'); ?>
     <?php elseif ((!$this->isPredictionMember && !$this->allowedAdmin) || ($this->isNotApprovedMember && !$this->allowedAdmin)) : ?>
-        <?php echo $this->loadTemplate('view_not_member'); ?>
+        <?php echo $this->loadTemplate('info'); ?>
     <?php elseif ($this->allowedAdmin && $this->predictionMemberID <= 0) : ?>
         <div class="alert alert-info"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_SELECT_EXISTING_MEMBER'); ?></div>
     <?php elseif ($this->canEnterTips) : ?>

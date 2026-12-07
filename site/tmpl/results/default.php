@@ -20,7 +20,7 @@
         <?php echo $this->loadTemplate('pagnav'); ?>
     <?php endif; ?>
 
-    <?php echo $this->loadTemplate('results_native'); ?>
+    <?php echo $this->loadTemplate('results_style0'); ?>
 
     <?php if (!empty($this->config['show_dnp_teams'])) : ?>
         <?php echo $this->loadTemplate('freeteams'); ?>
