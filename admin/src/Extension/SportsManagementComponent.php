@@ -57,6 +57,7 @@ final class SportsManagementComponent extends MVCComponent implements RouterServ
     /**
      * Initialise component translations for site and administrator requests.
      *
+     * Skips translation loading when Joomla has not initialised its language.
      * Loads shared translations from both clients in precedence order and
      * the country language file. For administrator views it also validates
      * the requested view and loads matching extension languages only from
@@ -70,6 +71,14 @@ final class SportsManagementComponent extends MVCComponent implements RouterServ
     {
         $app = self::joomlaApplication();
         $language = $app->getLanguage();
+
+        // Joomla may boot extensions before the application language has
+        // been initialised (for example during installation or early events).
+        // Do not initialise a replacement language or alter the active locale.
+        if ($language === null) {
+            return;
+        }
+
         $tag = $language->getTag();
 
         // Load both component language files. The active client is loaded last so
