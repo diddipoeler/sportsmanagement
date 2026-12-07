@@ -30,19 +30,32 @@ final class HtmlView extends SportsManagementProjectHtmlView
     public array $ranking = [];
     public array $tableconfig = [];
     public array $currentRanking = [];
+    public array $current = [];
+    public array $previousRanking = [];
+    public array $previousgames = [];
     public array $colors = [];
     public array $divisions = [];
     public string $action = '';
 
     /**
-     * Initialise the all-time ranking view and its historical layouts.
+     * Prefer migrated native layouts while preserving site template overrides
+     * and fallback access to the remaining historical map layouts.
      *
      * @param array $config Joomla view configuration.
      */
     public function __construct($config = [])
     {
         parent::__construct($config);
+        // Keep the remaining historical map layouts as a fallback only.
         $this->addTemplatePath(JPATH_SITE . '/components/com_sportsmanagement/views/rankingalltime/tmpl');
+        $this->addTemplatePath(JPATH_SITE . '/components/com_sportsmanagement/tmpl/rankingalltime');
+        $template = (string) $this->app->getTemplate();
+        if (preg_match('/^[A-Za-z0-9_-]+$/D', $template)) {
+            $override = JPATH_SITE . '/templates/' . $template . '/html/com_sportsmanagement/rankingalltime';
+            if (is_dir($override)) {
+                $this->addTemplatePath($override);
+            }
+        }
     }
 
     /**
@@ -77,6 +90,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $document = $this->getDocument();
 
         if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useScript('bootstrap.collapse');
             $document->getWebAssetManager()->registerAndUseScript(
                 'com_sportsmanagement.site.core',
                 'components/com_sportsmanagement/assets/js/smsportsmanagement.js'
