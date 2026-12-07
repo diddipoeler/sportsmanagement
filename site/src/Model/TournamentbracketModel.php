@@ -182,20 +182,25 @@ final class TournamentbracketModel extends SportsManagementProjectModel
 
         foreach ($detailResults as $roundIndex => $roundDetail) {
             foreach ($roundDetail as $resultIndex => $teamResults) {
-                foreach ($teamResults as $projectTeamId => $values) {
-                    if (!isset($results[$roundIndex][$resultIndex])) {
-                        continue;
-                    }
-
-                    $partialResult = implode(' ', $values);
-                    $resultTemplate = $results[$roundIndex][$resultIndex];
-                    $resultTemplate = str_replace('teil' . $projectTeamId, $partialResult, $resultTemplate);
-                    $results[$roundIndex][$resultIndex] = str_replace(
-                        'result' . $projectTeamId,
-                        (string) $this->sumResultValues($values),
-                        $resultTemplate
-                    );
+                if (!isset($results[$roundIndex][$resultIndex])) {
+                    continue;
                 }
+
+                // Match complete placeholder tokens, not prefixes (e.g. 1/10).
+                // Encode text as JSON so annotated scores cannot break the payload.
+                $results[$roundIndex][$resultIndex] = preg_replace_callback(
+                    '/@@JSM_(result|teil)_([0-9]+)@@/',
+                    function (array $token) use ($teamResults): string {
+                        $values = $teamResults[(int) $token[2]] ?? [];
+                        if ($token[1] === 'result') {
+                            return json_encode($this->sumResultValues($values)) ?: 'null';
+                        }
+                        $partial = implode(' ', array_filter($values, static fn ($value) => $value !== null && $value !== ''));
+                        $encoded = json_encode($partial, JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_TAG);
+                        return $encoded === false ? '' : substr($encoded, 1, -1);
+                    },
+                    $results[$roundIndex][$resultIndex]
+                );
             }
         }
 
@@ -377,29 +382,36 @@ final class TournamentbracketModel extends SportsManagementProjectModel
     /**
      * Aggregate numeric results and leading numeric portions of annotated score strings, ignoring unrecognised values. Return an integer when the total has no fractional part.
      * @param array $values Normalised or annotated match scores.
-     * @return int|float Aggregate result.
+     * @return int|float|null Aggregate result, or null when no numeric score exists.
      */
-    private function sumResultValues(array $values): int|float
+    private function sumResultValues(array $values): int|float|null
     {
         $sum = 0.0;
+        $hasScore = false;
 
         foreach ($values as $value) {
             if (is_int($value) || is_float($value)) {
+                $hasScore = true;
                 $sum += $value;
                 continue;
             }
 
             if (is_numeric($value)) {
+                $hasScore = true;
                 $sum += (float) $value;
                 continue;
             }
 
             if (is_string($value) && preg_match('/^\\s*([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+))/', $value, $match)) {
+                $hasScore = true;
                 $sum += (float) $match[1];
             }
         }
 
-        return floor($sum) === $sum ? (int) $sum : $sum;
+        if (!$hasScore || !is_finite($sum)) {
+            return null;
+        }
+        return floor($sum) === $sum && $sum < PHP_INT_MAX && $sum >= PHP_INT_MIN ? (int) $sum : $sum;
     }
 
     /**
@@ -412,8 +424,8 @@ final class TournamentbracketModel extends SportsManagementProjectModel
     private function resultPlaceholder(int $homeId, int $awayId, string $roundName): string
     {
         $encodedRound = json_encode($roundName, JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_TAG) ?: '""';
-        return '[result' . $homeId . ',result' . $awayId . ',' . $encodedRound . ',"teil'
-            . $homeId . ' - teil' . $awayId . '"]';
+        return '[@@JSM_result_' . $homeId . '@@,@@JSM_result_' . $awayId . '@@,' . $encodedRound
+            . ',"@@JSM_teil_' . $homeId . '@@ - @@JSM_teil_' . $awayId . '@@"]';
     }
 
     /**
