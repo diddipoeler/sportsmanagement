@@ -129,7 +129,20 @@ final class SportsManagementMVCFactory extends MVCFactory
             return null;
         }
 
-        $config['template_path'] = $legacyBasePath . '/views/' . strtolower((string) $name) . '/tmpl';
+        $viewName = strtolower((string) $name);
+        $legacyTemplatePath = $legacyBasePath . '/views/' . $viewName . '/tmpl';
+        $nativeTemplatePath = $legacyBasePath . '/tmpl/' . $viewName;
+
+        // Only switch complete, explicitly migrated frontend layout sets.
+        // Keep legacy class resolution and all other clients/formats unchanged.
+        if ($prefix === 'Site' && strtolower($type) === 'html'
+            && $legacyBasePath === JPATH_SITE . '/components/com_sportsmanagement'
+            && in_array($viewName, ['matchreport', 'rankingmatrix', 'rankingplayerbillard'], true)
+            && is_file($nativeTemplatePath . '/default.php')) {
+            $config['template_path'] = $nativeTemplatePath;
+        } else {
+            $config['template_path'] = $legacyTemplatePath;
+        }
 
         return parent::createView($name, $prefix, $type, $config);
     }

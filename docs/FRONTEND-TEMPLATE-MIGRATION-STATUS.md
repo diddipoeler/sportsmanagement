@@ -11,3 +11,7 @@ Baseline: `aa34f60ac26aa13afbc0be6ab382b46c41c74232`.
 - The installation manifest still includes legacy views. Retain them until all runtime and menu dependencies are resolved.
 
 Before removing any legacy view: inspect explicit path references, validate menu XML, run PHP lint and exercise Joomla 5 and 6 with compatibility plugins disabled. Preserve template overrides and database behavior.
+
+## Follow-up: template path transition
+
+The complete existing template sets for Matchreport, Rankingmatrix and Rankingplayerbillard are copied byte-for-byte to `site/tmpl`. The MVC factory selects these paths only for their bridged site HTML classes, with the old path as a fallback if the new default layout is absent. Native namespaced view classes remain outstanding; existing legacy presentation dependencies remain required. Results also receives its hidden form layout metadata. No legacy files removed. Runtime and override precedence need Joomla integration testing.
