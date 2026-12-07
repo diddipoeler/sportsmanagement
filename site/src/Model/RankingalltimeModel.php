@@ -221,7 +221,7 @@ final class RankingalltimeModel extends SportsManagementProjectModel
             }
 
             if (!isset($teams[$teamId])) {
-                $teams[$teamId] = $row;
+                $teams[$teamId] = clone $row;
                 foreach ([
                     'cnt_matches', 'sum_points', 'neg_points',
                     'cnt_won_home', 'cnt_draw_home', 'cnt_lost_home',
@@ -306,6 +306,9 @@ final class RankingalltimeModel extends SportsManagementProjectModel
             ->where('((' . $db->quoteName('m.team1_result') . ' IS NOT NULL AND ' . $db->quoteName('m.team2_result') . ' IS NOT NULL) OR ' . $db->quoteName('m.alt_decision') . ' = 1)')
             ->where($db->quoteName('m.published') . ' = 1')
             ->where($db->quoteName('r.published') . ' = 1')
+            ->where($db->quoteName('m.count_result') . ' = 1')
+            ->where($db->quoteName('pt1.project_id') . ' = ' . $db->quoteName('r.project_id'))
+            ->where($db->quoteName('pt2.project_id') . ' = ' . $db->quoteName('r.project_id'))
             ->whereIn($db->quoteName('pt1.project_id'), $projectIds, ParameterType::INTEGER)
             ->where('(' . $db->quoteName('m.cancel') . ' IS NULL OR ' . $db->quoteName('m.cancel') . ' = 0)')
             ->where($db->quoteName('m.projectteam1_id') . ' > 0')
@@ -320,10 +323,15 @@ final class RankingalltimeModel extends SportsManagementProjectModel
         }
     }
 
-    /** Preserve the legacy all-time color format, including a trailing ';'. */
+    /**
+     * Parse configured rank ranges and safe hexadecimal background colours.
+     * Accept a final separator optionally and skip malformed ranges.
+     * @param string $configColors Semicolon-separated rank colour definitions.
+     * @return array Parsed colour definitions with their labels.
+     */
     public function parseColors(string $configColors = ''): array
     {
-        $trimmed = substr($configColors, 0, -1);
+        $trimmed = rtrim(trim($configColors), ';');
         $entries = trim($trimmed) !== '' ? explode(';', $trimmed) : [];
         $colors = [[
             'from' => '',
@@ -333,9 +341,11 @@ final class RankingalltimeModel extends SportsManagementProjectModel
         ]];
 
         foreach ($entries as $index => $entry) {
-            $parts = explode(',', $entry);
-            if (count($parts) !== 4) {
-                break;
+            $parts = array_map('trim', explode(',', $entry, 4));
+            if (count($parts) !== 4 || !ctype_digit($parts[0]) || !ctype_digit($parts[1])
+                || (int) $parts[0] < 1 || (int) $parts[1] < (int) $parts[0]
+                || preg_match('/^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/D', $parts[2]) !== 1) {
+                continue;
             }
             $colors[$index] = [
                 'from' => $parts[0],
