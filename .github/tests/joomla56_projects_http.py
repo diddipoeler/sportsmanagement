@@ -21,12 +21,18 @@ class FormParser(HTMLParser):
         self.inputs = {}
         self.rows = set()
         self.selects = set()
+        self.admin_tokens = []
+        self.in_admin_form = False
         self.feed(source)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "form":
+            self.in_admin_form = attrs.get("id") == "adminForm" or attrs.get("name") == "adminForm"
         if tag == "input" and attrs.get("name"):
             self.inputs[attrs["name"]] = attrs.get("value", "")
+            if self.in_admin_form and re.fullmatch(r"[a-f0-9]{32}", attrs["name"]) and attrs.get("value") == "1":
+                self.admin_tokens.append(attrs["name"])
         if tag == "select" and attrs.get("name"):
             self.selects.add(attrs["name"])
         if tag == "a":
@@ -34,7 +40,13 @@ class FormParser(HTMLParser):
             if query.get("task") == ["project.edit"]:
                 self.rows.update(query.get("id", []))
 
+    def handle_endtag(self, tag):
+        if tag == "form":
+            self.in_admin_form = False
+
     def token(self):
+        if self.admin_tokens:
+            return self.admin_tokens[-1]
         candidates = [k for k, v in self.inputs.items() if re.fullmatch(r"[a-f0-9]{32}", k) and v == "1"]
         assert candidates, "Joomla form token not found"
         return candidates[0]
