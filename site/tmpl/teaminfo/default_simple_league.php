@@ -29,7 +29,7 @@ $escape = static fn (mixed $value): string => htmlspecialchars((string) $value, 
 $databaseSelector = $this->input->getInt('cfg_which_database', 0);
 $seasonId = $this->input->getInt('s', 0);
 $modalMode = (int) ($this->overallconfig['use_jquery_modal'] ?? 0);
-$params = ComponentHelper::getParams('com_sportsmanagement');
+$componentParams = ComponentHelper::getParams('com_sportsmanagement');
 $pictureBase = \defined('COM_SPORTSMANAGEMENT_PICTURE_SERVER')
     ? (string) COM_SPORTSMANAGEMENT_PICTURE_SERVER
     : '';
@@ -81,18 +81,14 @@ $this->getDocument()->getWebAssetManager()->registerAndUseScript(
 
 
 if(isset($_POST['insertwikipage'])) {
-//$params = ComponentHelper::getParams('com_sportsmanagement');
-$apiUrl = $params->get('mediawikilink');
-$username = $params->get('mediawikiusername');
-$password = $params->get('mediawikipassword');
+$apiUrl = $componentParams->get('mediawikilink');
+$username = $componentParams->get('mediawikiusername');
+$password = $componentParams->get('mediawikipassword');
 //Factory::getApplication()->enqueueMessage(__LINE__.' mediawikilink: '.$apiUrl, 'message');
 
 // 1. Variablen definieren
 $pageTitle = $this->team->name;
-$pageText = '';
-foreach ( $mediawikitable as $key => $value ) {
-    $pageText .= "$value\n";
-}
+$pageText = $mediaWikiContent;
 
 /** cURL-Session */
 $ch = curl_init();
@@ -130,13 +126,13 @@ $targetSectionTitle = "Saisonstationen ".$this->team->tname;
 $newSectionContent  = $pageText;
 
 // 5. Schritt A: Abschnitte der Seite abfragen, um die Nummer (Index) zu finden
-$params = [
+$wikiSectionQuery = [
     "action" => "parse",
     "page"   => $this->team->name,
     "prop"   => "sections",
     "format" => "json"
 ];
-curl_setopt($ch, CURLOPT_URL, $apiUrl . "?" . http_build_query($params));
+curl_setopt($ch, CURLOPT_URL, $apiUrl . "?" . http_build_query($wikiSectionQuery));
 curl_setopt($ch, CURLOPT_POST, false);
 $response = json_decode(curl_exec($ch), true);
 
@@ -239,7 +235,7 @@ curl_close($ch);
         </thead>
         <tbody>
             <?php foreach ((array) ($this->seasons ?? []) as $season) : ?>
-                <?php if (($season->project_type ?? '') !== 'SIMPLE_LEAGUE') : ?>
+                <?php if (!is_object($season) || ($season->project_type ?? '') !== 'SIMPLE_LEAGUE') : ?>
                     <?php continue; ?>
                 <?php endif; ?>
                 <?php
@@ -278,7 +274,7 @@ curl_close($ch);
 
                 $historyPicture = trim((string) ($season->season_picture ?? ''));
                 if ($historyPicture === '') {
-                    $historyPicture = trim((string) $params->get('ph_team', ''));
+                    $historyPicture = trim((string) $componentParams->get('ph_team', ''));
                 }
                 $historyPicture = $imageUrl($historyPicture);
                 ?>
