@@ -55,7 +55,8 @@ if (
 }
 
 /** Include the component HTML helpers for the Joomla 5/6 runtime. */
-HTMLHelper::addIncludePath(JPATH_COMPONENT . '/helpers/html');
+// Use the owning component's helper path even before Joomla dispatches it.
+HTMLHelper::addIncludePath(JPATH_SITE . '/components/com_sportsmanagement/helpers/html');
 HTMLHelper::_('behavior.formvalidator');
 HTMLHelper::_('behavior.keepalive');
 HTMLHelper::_('jquery.framework');
