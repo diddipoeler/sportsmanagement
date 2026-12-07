@@ -386,9 +386,13 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
 
         case 'teaminfo':
             $this->notes = [];
-            $ausgabe = Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_PAGE_TITLE') . ' - ' . $this->team->tname;
+            $ausgabe = Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_PAGE_TITLE');
+            $teamName = (string) ($this->team->tname ?? $this->team->name ?? '');
+            if ($teamName !== '') {
+                $ausgabe .= ' - ' . htmlspecialchars($teamName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            }
 
-            if ($this->showediticon) {
+            if (!empty($this->showediticon) && !empty($this->project->id) && is_object($this->team ?? null)) {
                 $link = 'index.php?option=com_sportsmanagement&tmpl=component&view=editprojectteam&ptid=' . $this->projectteamid
                     . '&tid=' . $this->teamid . '&p=' . $this->project->id;
                 $ausgabe .= sportsmanagementHelperHtml::getBootstrapModalImage(
