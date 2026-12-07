@@ -72,48 +72,34 @@ final class TournamentbracketModel extends SportsManagementProjectModel
             if ($matches !== [] && $selectFirstRound) {
                 $start = $roundIndex + 1;
 
+                // Group first-round legs by their unordered participant pair.
+                // Keep the first encounter's orientation and stable result index.
+                $pairIndexes = [];
                 foreach ($matches as $match) {
                     $homeId = (int) ($match->projectteam1_id ?? 0);
                     $awayId = (int) ($match->projectteam2_id ?? 0);
-                    $knownTeams = $roundTeams[$roundIndex] ?? [];
+                    $pairKey = min($homeId, $awayId) . ':' . max($homeId, $awayId);
 
-                    if (in_array($homeId, $knownTeams, true) && in_array($awayId, $knownTeams, true)) {
-                        $doubleRound = true;
-                    } else {
+                    if (!array_key_exists($pairKey, $pairIndexes)) {
+                        $pairIndexes[$pairKey] = count($pairIndexes);
                         $roundTeams[$roundIndex][] = $homeId;
                         $roundTeams[$roundIndex][] = $awayId;
-                    }
-
-                    $normalised = $this->resultNormalizer->normalise($match);
-                    $homeResult = $normalised['home'];
-                    $awayResult = $normalised['away'];
-
-                    if (count($rounds) === 1 && !$doubleRound) {
-                        $finalTeams[] = $this->buildTeamPair(
-                            $this->getTeamInfo($homeId, $country),
-                            $awayId > 0 ? $this->getTeamInfo($awayId, $country) : null
-                        );
-                    }
-
-                    if (!$doubleRound) {
                         $results[$roundIndex][] = $this->resultPlaceholder($homeId, $awayId, (string) $round->name);
-                    }
 
-                    foreach ($detailResults as $roundDetail) {
-                        foreach ($roundDetail as $key2 => $value2) {
-                            foreach ($value2 as $key3 => $value3) {
-                                if (!array_key_exists($homeId, $value2)) {
-                                    $detailIndex = (int) $key3 === $homeId ? (int) $key2 : (int) $key2 + 1;
-                                }
-                            }
+                        if (count($rounds) === 1) {
+                            $finalTeams[] = $this->buildTeamPair(
+                                $this->getTeamInfo($homeId, $country),
+                                $awayId > 0 ? $this->getTeamInfo($awayId, $country) : null
+                            );
                         }
                     }
 
-                    $detailResults[$roundIndex][$detailIndex][$homeId][] = $homeResult;
-                    $detailResults[$roundIndex][$detailIndex][$awayId][] = $awayResult;
+                    $detailIndex = $pairIndexes[$pairKey];
+                    $normalised = $this->resultNormalizer->normalise($match);
+                    $detailResults[$roundIndex][$detailIndex][$homeId][] = $normalised['home'];
+                    $detailResults[$roundIndex][$detailIndex][$awayId][] = $normalised['away'];
                 }
 
-                $detailIndex++;
                 $selectFirstRound = false;
             }
 
@@ -303,7 +289,8 @@ final class TournamentbracketModel extends SportsManagementProjectModel
             ->from($db->quoteName('#__sportsmanagement_match'))
             ->where($db->quoteName('round_id') . ' = :roundId')
             ->where($db->quoteName('published') . ' = 1')
-            ->bind(':roundId', $roundId, ParameterType::INTEGER);
+            ->bind(':roundId', $roundId, ParameterType::INTEGER)
+            ->order($db->quoteName('match_date') . ' ASC, ' . $db->quoteName('id') . ' ASC');
 
         try {
             $db->setQuery($query);
@@ -334,7 +321,9 @@ final class TournamentbracketModel extends SportsManagementProjectModel
             ->where('(' . $db->quoteName('projectteam1_id') . ' = :homeProjectTeamId'
                 . ' OR ' . $db->quoteName('projectteam2_id') . ' = :awayProjectTeamId)')
             ->bind(':roundId', $roundId, ParameterType::INTEGER)
-            ->bind([':homeProjectTeamId', ':awayProjectTeamId'], $projectTeamId, ParameterType::INTEGER);
+            ->bind(':homeProjectTeamId', $projectTeamId, ParameterType::INTEGER)
+            ->bind(':awayProjectTeamId', $projectTeamId, ParameterType::INTEGER)
+            ->order($db->quoteName('match_date') . ' ASC, ' . $db->quoteName('id') . ' ASC');
 
         try {
             $db->setQuery($query);
