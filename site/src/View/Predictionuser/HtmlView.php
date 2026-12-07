@@ -22,6 +22,7 @@ final class HtmlView extends SportsManagementPredictionHtmlView
     public bool $canChangeGroup = false;
     public bool $isPredictionAdmin = false;
     public int $memberID = 0;
+    public bool $canViewProfile = false;
     private PredictionuserModel $editorModel;
 
     /**
@@ -69,10 +70,20 @@ final class HtmlView extends SportsManagementPredictionHtmlView
         if ($this->memberID <= 0) {
             throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_SELECT_EXISTING_MEMBER'), 404);
         }
-        if (!$model->canEditMember($this->predictionMember)) {
+        $canEdit = $model->canEditMember($this->predictionMember);
+        $this->canViewProfile = $canEdit || (int) ($this->predictionMember->show_profile ?? 0) === 1;
+        $this->headertitle = Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_TITLE');
+        $this->getDocument()->setTitle($this->headertitle);
+
+        if ($this->getLayout() === 'default' && $this->input->getInt('edit_modus', 0) !== 1) {
+            $this->showediticon = $canEdit;
+            return;
+        }
+        if (!$canEdit) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
+        $this->setLayout('edit');
         $this->showediticon = false;
         $this->editProjects = $model->getEditProjects($this->predictionMember);
         $this->groupOptions = $model->getPredictionGroupOptions();

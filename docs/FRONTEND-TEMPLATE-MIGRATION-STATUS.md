@@ -41,3 +41,7 @@ Restored mirrored score presentation for the Russian matrix using the bounded na
 ## Shared results variants and prediction registration information
 
 Added native compatibility entry points for the three historical results display styles and two editor row variants, plus the old Joomla ranking entry point. The normal results page now uses style0, and the DFC-day editor uses its scoped row include. These entry points reuse the common native renderer, not the original distinct style presentation; the historical style3 was a placeholder. The prediction entry info partial delegates to the existing guest and registration layouts without changing access conditions. Seven additional same-name files; no legacy files deleted. Ranking club names and project images still require data preparation. PHP lint and runtime tests not executed in this session.
+
+## Prediction member public profile and tournament metadata
+
+Added a minimal native read-only prediction member profile with separate edit authorization and a strict show_profile check. Only configured name, registration date and slogan are displayed; statistics, avatar, favourites and competitive predictions are not yet ported. Legacy edit_modus=1 selects the protected editor. Copied the existing empty tournament metadata without advertising a new menu layout. Four additional same-name files; no legacy files removed. Runtime and PHP lint verification remain outstanding.
