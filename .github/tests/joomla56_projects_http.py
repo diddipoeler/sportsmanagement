@@ -91,7 +91,16 @@ def main():
                   "filter[search_agegroup]": "", "filter[search_associations_leagues]": "0",
                   "filter[userfields]": "", "filter[project_type]": "", "filter[show_notassign]": "0",
                   "list[limit]": "100", "task": "", "boxchecked": "0", form.token(): "1"}
-        form = FormParser(request(PROJECTS, fields))
+        response = request(PROJECTS, fields)
+        form = FormParser(response)
+        if "filter[search]" not in form.inputs:
+            # Tiny error responses are not project lists. Report their bounded
+            # text without dumping HTML, cookies or session tokens.
+            summary = re.sub(r"<[^>]*>", " ", response)
+            summary = re.sub(r"[a-fA-F0-9]{32,}", "[redacted]", summary)
+            print(f"Unexpected project response: {len(response)} chars; "
+                  f"{summary[:500]!r}", flush=True)
+            raise AssertionError(f"{label}: project search form missing")
         actual = [ident in form.rows for ident in ids]
         retained = form.inputs.get("filter[search]")
         if retained != search or actual != expected:
