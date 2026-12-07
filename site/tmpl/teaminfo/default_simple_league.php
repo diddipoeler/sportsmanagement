@@ -18,6 +18,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Factory; 
 
 // Render team-specific information only with a valid team and project.
 if (!is_object($this->team ?? null) || !is_object($this->project ?? null)) {
