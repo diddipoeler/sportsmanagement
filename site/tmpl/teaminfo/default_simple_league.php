@@ -19,7 +19,12 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
-$escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+// Render team-specific information only with a valid team and project.
+if (!is_object($this->team ?? null) || !is_object($this->project ?? null)) {
+    return;
+}
+
+$escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $databaseSelector = $this->input->getInt('cfg_which_database', 0);
 $seasonId = $this->input->getInt('s', 0);
 $modalMode = (int) ($this->overallconfig['use_jquery_modal'] ?? 0);
@@ -47,8 +52,8 @@ $mediaWikiTable = [
     '! Saison !! Liga !! Platz !! gespielt !! gewonnen !! unentschieden !! verloren !! Tore !! Punkte',
 ];
 
-foreach ($this->seasons as $season) {
-    if (($season->project_type ?? '') !== 'SIMPLE_LEAGUE') {
+foreach ((array) ($this->seasons ?? []) as $season) {
+    if (!is_object($season) || ($season->project_type ?? '') !== 'SIMPLE_LEAGUE') {
         continue;
     }
 
@@ -108,7 +113,7 @@ $this->getDocument()->getWebAssetManager()->registerAndUseScript(
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($this->seasons as $season) : ?>
+            <?php foreach ((array) ($this->seasons ?? []) as $season) : ?>
                 <?php if (($season->project_type ?? '') !== 'SIMPLE_LEAGUE') : ?>
                     <?php continue; ?>
                 <?php endif; ?>
