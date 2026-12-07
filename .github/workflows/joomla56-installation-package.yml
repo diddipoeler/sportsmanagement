@@ -42,6 +42,8 @@ jobs:
           php .github/tests/joomla56_project_search.php
           php .github/tests/joomla56_component_language_boot.php
           php .github/tests/joomla56_ranking_round_ranges.php
+          php -l site/tmpl/teaminfo/default_teaminfo.php
+          php -l admin/src/Dispatcher/Dispatcher.php
           node --check admin/assets/js/jlxmlimports.js
           node --check admin/assets/js/jlxmlimport-selector.js
           node .github/tests/joomla56_xml_import_selector.cjs
@@ -121,6 +123,13 @@ jobs:
         run: python3 .github/tests/joomla56_independent_package_versions.py
       - name: Build and verify Joomla ZIP
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
+      - name: Build separate component and module packages
+        run: |
+          python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist
+          cd dist
+          sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > split-packages.sha256
+      - name: Verify native PHP inside all installer archives
+        run: python3 .github/tests/joomla56_package_native_lint.py dist/com_sportsmanagement-joomla5-6.zip dist/com_sportsmanagement-component-only-joomla5-6.zip dist/pkg_sportsmanagement_modules-joomla5-6.zip
       - name: Upload verified installation package
         uses: actions/upload-artifact@v4
         with:
@@ -128,11 +137,6 @@ jobs:
           path: dist/com_sportsmanagement-joomla5-6.zip
           if-no-files-found: error
           retention-days: 7
-      - name: Build separate component and module packages
-        run: |
-          python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist
-          cd dist
-          sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > split-packages.sha256
       - name: Upload component-only installer
         uses: actions/upload-artifact@v4
         with:
