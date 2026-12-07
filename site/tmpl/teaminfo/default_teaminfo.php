@@ -16,12 +16,26 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 
-if (!$this->team) {
+if (!is_object($this->team ?? null) || !is_object($this->project ?? null)) {
     Log::add(Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_ERROR'), Log::WARNING, 'jsmerror');
     return;
 }
 
-$escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$escape\x20=\x20static\x20fn\x20(mixed\x20$value):\x20string\x20=>\x20htmlspecialchars(is_scalar($value)\x20?\x20(string)\x20$value\x20:\x20'',\x20ENT_QUOTES\x20|\x20ENT_SUBSTITUTE,\x20'UTF-8');
+//\x20External\x20links\x20must\x20use\x20an\x20explicit\x20web\x20protocol,\x20not\x20executable\x20URL\x20schemes.
+$webUrl\x20=\x20static\x20function\x20(mixed\x20$value):\x20string\x20{
+\x20\x20\x20\x20if\x20(!is_string($value))\x20{
+\x20\x20\x20\x20\x20\x20\x20\x20return\x20'';
+\x20\x20\x20\x20}
+\x20\x20\x20\x20$value\x20=\x20trim($value);
+\x20\x20\x20\x20if\x20($value\x20===\x20''\x20||\x20preg_match('/[\x00-\x20\x7f]/',\x20$value)\x20||\x20str_contains($value,\x20chr(92)))\x20{
+\x20\x20\x20\x20\x20\x20\x20\x20return\x20'';
+\x20\x20\x20\x20}
+\x20\x20\x20\x20$parts\x20=\x20parse_url($value);
+\x20\x20\x20\x20return\x20is_array($parts)\x20&&\x20in_array(strtolower($parts['scheme']\x20??\x20''),\x20['http',\x20'https'],\x20true)
+\x20\x20\x20\x20\x20\x20\x20\x20&&\x20!empty($parts['host'])\x20&&\x20!isset($parts['user'],\x20$parts['pass'])
+\x20\x20\x20\x20\x20\x20\x20\x20&&\x20!isset($parts['user'])\x20&&\x20!isset($parts['pass'])\x20?\x20$value\x20:\x20'';
+};
 $params = ComponentHelper::getParams('com_sportsmanagement');
 $modalMode = (int) ($this->overallconfig['use_jquery_modal'] ?? 0);
 $pictureBase = \defined('COM_SPORTSMANAGEMENT_PICTURE_SERVER')
@@ -122,7 +136,7 @@ $seasonId = $this->input->getInt('s', 0);
                         $identity = $this->app->getIdentity();
                         $email = (string) $this->club->email;
                         ?>
-                        <?php if ((int) $identity->id > 0 || empty($this->overallconfig['nospam_email'])) : ?>
+                        <?php if ((int) ($identity->id ?? 0) > 0 || empty($this->overallconfig['nospam_email'])) : ?>
                             <a href="mailto:<?php echo $escape($email); ?>"><?php echo $escape($email); ?></a>
                         <?php else : ?>
                             <?php echo HTMLHelper::_('email.cloak', $email); ?>
@@ -144,11 +158,11 @@ $seasonId = $this->input->getInt('s', 0);
                 <a href="<?php echo $escape($clubLink); ?>"><?php echo $escape($this->club->name); ?></a>
             </address>
 
-            <?php if (!empty($this->club->website)) : ?>
+            <?php if (($clubWebsite = $webUrl($this->club->website ?? null)) !== '') : ?>
                 <address>
                     <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_SITE'); ?></strong>
-                    <a href="<?php echo $escape($this->club->website); ?>" target="_blank" rel="noopener noreferrer">
-                        <?php echo $escape($this->club->website); ?>
+                    <a href="<?php echo $escape($clubWebsite); ?>" target="_blank" rel="noopener noreferrer">
+                        <?php echo $escape($clubWebsite); ?>
                     </a>
                 </address>
             <?php endif; ?>
@@ -212,11 +226,11 @@ $seasonId = $this->input->getInt('s', 0);
                 </address>
             <?php endif; ?>
 
-            <?php if (!empty($this->team->team_website)) : ?>
+            <?php if (($teamWebsite = $webUrl($this->team->team_website ?? null)) !== '') : ?>
                 <address>
                     <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TEAM_SITE'); ?></strong>
-                    <a href="<?php echo $escape($this->team->team_website); ?>" target="_blank" rel="noopener noreferrer">
-                        <?php echo $escape($this->team->team_website); ?>
+                    <a href="<?php echo $escape($teamWebsite); ?>" target="_blank" rel="noopener noreferrer">
+                        <?php echo $escape($teamWebsite); ?>
                     </a>
                 </address>
             <?php endif; ?>
@@ -228,7 +242,7 @@ $seasonId = $this->input->getInt('s', 0);
                     $identity = $this->app->getIdentity();
                     $email = (string) $this->team->team_email;
                     ?>
-                    <?php if ((int) $identity->id > 0 || empty($this->overallconfig['nospam_email'])) : ?>
+                    <?php if ((int) ($identity->id ?? 0) > 0 || empty($this->overallconfig['nospam_email'])) : ?>
                         <a href="mailto:<?php echo $escape($email); ?>"><?php echo $escape($email); ?></a>
                     <?php else : ?>
                         <?php echo HTMLHelper::_('email.cloak', $email); ?>
