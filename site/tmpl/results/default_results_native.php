@@ -66,20 +66,7 @@ $columnCount = $baseColumns + $extraColumns;
             <input type="hidden" name="division" value="<?php echo (int) $this->division->id; ?>">
         <?php endif; ?>
 
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <div>
-                <?php echo Text::_('JGLOBAL_DISPLAY_NUM'); ?>&#160;
-                <?php echo $this->pagination ? $this->pagination->getLimitBox() : ''; ?>
-            </div>
-            <?php if ($this->pagination) : ?>
-                <div><?php echo $this->pagination->getPagesCounter(); ?></div>
-                <div><?php echo $this->pagination->getResultsCounter(); ?></div>
-            <?php endif; ?>
-        </div>
-
-        <?php if ($this->pagination) : ?>
-            <div class="mb-3"><?php echo $this->pagination->getPagesLinks(); ?></div>
-        <?php endif; ?>
+        <?php echo $this->loadTemplate('pagination'); ?>
 
         <table class="<?php echo $this->escape((string) ($this->config['table_class'] ?? 'table table-striped')); ?>" id="results">
             <?php foreach ($dates as $date => $games) : ?>

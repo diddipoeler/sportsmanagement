@@ -25,3 +25,7 @@ Matrix's native main layout now delegates its configured help output to the new 
 ## Ranking and matrix partials
 
 Native ranking compatibility partials now delegate to the native table, navigation, legend and RSS renderers. The table variants preserve the previous active table state. The native main layout restores the configured ranking help text. The matrix table body is extracted to a native partial with a division entry point; Russian matrix behavior is not yet ported. Legacy files remain for cross-view callers. Runtime validation is still required.
+
+## Results pagination and compatibility entry point
+
+The native Results renderer delegates its existing Joomla pagination controls to `default_pagination.php`, replacing the historical global-function implementation for native callers. `default_results.php` delegates to the existing native match renderer. Legacy files remain for compatibility. The inventory before this batch contained 376 legacy PHP/XML layouts, 33 without same-name native counterparts; this batch adds two counterparts. Public prediction profiles and Russian matrix rendering still need separate implementation and testing.
