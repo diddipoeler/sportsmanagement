@@ -29,7 +29,8 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use sportsmanagementView as GlobalSportsmanagementView;
 
 /** Joomla 5/6 administrator behaviors required by legacy views. */
-HTMLHelper::addIncludePath(JPATH_COMPONENT . '/helpers/html');
+// Use the owning component's helper path even before Joomla dispatches it.
+HTMLHelper::addIncludePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/html');
 HTMLHelper::_('behavior.formvalidator');
 HTMLHelper::_('behavior.keepalive');
 HTMLHelper::_('jquery.framework');
