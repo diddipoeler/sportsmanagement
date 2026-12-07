@@ -65,3 +65,7 @@ Added a local project gallery for images/com_sportsmanagement/database/projectim
 ## Dependency audit and native dispatch
 
 Inventory at db5297f: all 370 historical PHP/XML layouts other than six XML-only menu descriptors have same-name native counterparts. All historical PHP layout names are covered, but not every old feature is equivalent. Of 34 legacy view-format class files, eight lack corresponding native classes: globalviews/html, ical/html, jsonfeed/html, matchreport/html, ranking/pdf, rankingmatrix/html, rankingplayerbillard/html, scoresheet/html. The MVC factory still loads legacy classes from views; the manifest must retain views for now. Dispatcher now accepts results/form_bootstrap as native and routes predictionuser default edit_modus=1 to the authorized native editor, preserving the richer predictionusers public alias otherwise. Six historical XML-only menus remain unchanged pending retirement checks on installed menu records. No legacy files removed. Runtime and PHP lint verification remain outstanding.
+
+## Native rankingmatrix class
+
+Added a namespaced model and view reusing the existing project-scoped combined data implementation. The native main layout renders only ranking and matrix sections, with menu order preserved. This compact renderer does not reproduce historical PDF/Excel/MediaWiki export, map, all-ranking or tab options; legacy source remains installed. PHP lint and runtime tests not executed. Six XML-only historical descriptors remain outstanding.

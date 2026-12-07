@@ -17,7 +17,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
  * Reuses the existing native results/ranking model without introducing a
  * second set of sport-specific points rules or duplicate match retrieval.
  */
-final class ResultsrankingmatrixModel extends ResultsrankingModel
+class ResultsrankingmatrixModel extends ResultsrankingModel
 {
     /**
      * Prepare standings, results and cross-table from one validated dataset.

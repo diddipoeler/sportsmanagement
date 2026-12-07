@@ -22,7 +22,7 @@ use Joomla\CMS\Language\Text;
  * share the validated project, round and division. No legacy global view
  * bootstrap or untrusted JavaScript fragments are needed for presentation.
  */
-final class HtmlView extends SportsManagementProjectHtmlView
+class HtmlView extends SportsManagementProjectHtmlView
 {
     /** @var array<int,array{home:string,away:string,score:string,round:string}> */
     public array $fixtures = [];
