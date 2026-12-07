@@ -142,6 +142,16 @@ final class HtmlView extends BaseHtmlView
 
         try {
             $this->filterForm = $this->model->getFilterForm();
+            // The query and the visible search controls must use the same
+            // resolved model state, regardless of Joomla form-data defaults.
+            if ($this->filterForm instanceof \Joomla\CMS\Form\Form) {
+                foreach (['search', 'state', 'sports_type', 'search_agegroup',
+                    'search_nation', 'search_associations_leagues', 'search_league',
+                    'userfields', 'season', 'copytoseason', 'project_type',
+                    'show_notassign'] as $filter) {
+                    $this->filterForm->setValue($filter, 'filter', $this->state->get('filter.' . $filter, ''));
+                }
+            }
             $this->activeFilters = $this->model->getActiveFilters() ?: [];
         } catch (\Throwable $e) {
             $this->filterForm = null;
