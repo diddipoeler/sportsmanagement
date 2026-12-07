@@ -50,6 +50,9 @@ jobs:
           php .github/tests/joomla56_project_search.php
           php .github/tests/joomla56_component_language_boot.php
           php .github/tests/joomla56_ranking_round_ranges.php
+          php -l site/tmpl/teaminfo/default_teaminfo.php
+          php -l admin/src/Dispatcher/Dispatcher.php
+          python3 .github/tests/joomla56_package_native_lint.py dist/com_sportsmanagement-joomla5-6.zip dist/com_sportsmanagement-component-only-joomla5-6.zip dist/pkg_sportsmanagement_modules-joomla5-6.zip
           node --check admin/assets/js/jlxmlimports.js
           node --check admin/assets/js/jlxmlimport-selector.js
           node .github/tests/joomla56_xml_import_selector.cjs
