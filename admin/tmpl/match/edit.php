@@ -118,97 +118,28 @@ $modalTask = $this->tmpl === 'component' ? 'match.cancelmodal' : 'match.cancel';
 
     <div class="tab-content" id="jsm-match-tab-content">
         <div class="tab-pane fade show active" id="jsm-match-preview" role="tabpanel" aria-labelledby="jsm-match-preview-tab" tabindex="0">
-            <fieldset class="options-form">
-                <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_F_MP'); ?></legend>
-                <?php $renderFields($this->form->getFieldset('matchpreview')); ?>
-            </fieldset>
+            <?php require __DIR__ . '/edit_matchpreview.php'; ?>
         </div>
 
         <div class="tab-pane fade" id="jsm-match-details" role="tabpanel" aria-labelledby="jsm-match-details-tab" tabindex="0">
-            <fieldset class="options-form mb-4">
-                <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_F_MD'); ?></legend>
-                <?php $renderFields($this->form->getFieldset('matchdetails')); ?>
-            </fieldset>
-            <fieldset class="options-form">
-                <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_F_AD'); ?></legend>
-                <?php $renderFields($this->form->getFieldset('matchalternativ')); ?>
-            </fieldset>
+            <?php require __DIR__ . '/edit_matchdetails.php'; ?>
+            <?php require __DIR__ . '/edit_altdecision.php'; ?>
         </div>
 
         <div class="tab-pane fade" id="jsm-match-score" role="tabpanel" aria-labelledby="jsm-match-score-tab" tabindex="0">
-            <fieldset class="options-form">
-                <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_F_SD'); ?></legend>
-                <?php if (($this->match->hometeam ?? '') !== '' || ($this->match->awayteam ?? '') !== '') : ?>
-                    <p class="text-muted">
-                        <?php echo $escape($this->match->hometeam ?? ''); ?>
-                        &nbsp;&ndash;&nbsp;
-                        <?php echo $escape($this->match->awayteam ?? ''); ?>
-                    </p>
-                <?php endif; ?>
-                <?php $renderFields($this->form->getFieldset('scoredetails')); ?>
-            </fieldset>
+            <?php require __DIR__ . '/edit_scoredetails.php'; ?>
         </div>
 
         <div class="tab-pane fade" id="jsm-match-report" role="tabpanel" aria-labelledby="jsm-match-report-tab" tabindex="0">
-            <fieldset class="options-form">
-                <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_F_MR'); ?></legend>
-                <?php $renderFields($this->form->getFieldset('matchreport')); ?>
-            </fieldset>
+            <?php require __DIR__ . '/edit_matchreport.php'; ?>
         </div>
 
         <div class="tab-pane fade" id="jsm-match-relation" role="tabpanel" aria-labelledby="jsm-match-relation-tab" tabindex="0">
-            <fieldset class="options-form">
-                <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_F_MREL_DETAILS'); ?></legend>
-
-                <div class="control-group mb-3">
-                    <div class="control-label">
-                        <label for="jsm-old-match"><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_F_MREL_OLD_ID'); ?></label>
-                    </div>
-                    <div class="controls" id="jsm-old-match">
-                        <?php $relationSelect('old_match_id', $this->oldMatchOptions, $oldMatchId, 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_OLD_MATCH'); ?>
-                        <?php if ($oldMatchId > 0) : ?>
-                            <a class="btn btn-sm btn-outline-secondary mt-2" href="<?php echo Route::_('index.php?option=com_sportsmanagement&view=match&layout=edit&tmpl=component&id=' . $oldMatchId); ?>">
-                                <?php echo Text::_('JEDIT'); ?>
-                            </a>
-                        <?php endif; ?>
-                    </div>
-                </div>
-
-                <div class="control-group mb-3">
-                    <div class="control-label">
-                        <label for="jsm-new-match"><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_F_MREL_NEW_ID'); ?></label>
-                    </div>
-                    <div class="controls" id="jsm-new-match">
-                        <?php $relationSelect('new_match_id', $this->newMatchOptions, $newMatchId, 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_NEW_MATCH'); ?>
-                        <?php if ($newMatchId > 0) : ?>
-                            <a class="btn btn-sm btn-outline-secondary mt-2" href="<?php echo Route::_('index.php?option=com_sportsmanagement&view=match&layout=edit&tmpl=component&id=' . $newMatchId); ?>">
-                                <?php echo Text::_('JEDIT'); ?>
-                            </a>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </fieldset>
+            <?php require __DIR__ . '/edit_matchrelation.php'; ?>
         </div>
 
         <div class="tab-pane fade" id="jsm-match-extended" role="tabpanel" aria-labelledby="jsm-match-extended-tab" tabindex="0">
-            <fieldset class="options-form">
-                <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_TABS_EXTENDED'); ?></legend>
-                <?php if ($this->extended) : ?>
-                    <?php $hasExtended = false; ?>
-                    <?php foreach ($this->extended->getFieldsets() as $fieldset) : ?>
-                        <?php $fields = $this->extended->getFieldset($fieldset->name); ?>
-                        <?php if (!$fields) { continue; } ?>
-                        <?php $hasExtended = true; ?>
-                        <h3 class="h6 mt-3"><?php echo Text::_((string) $fieldset->name); ?></h3>
-                        <?php $renderFields($fields); ?>
-                    <?php endforeach; ?>
-                    <?php if (!$hasExtended) : ?>
-                        <p class="text-muted"><?php echo Text::_('COM_SPORTSMANAGEMENT_GLOBAL_NO_PARAMS'); ?></p>
-                    <?php endif; ?>
-                <?php else : ?>
-                    <p class="text-muted"><?php echo Text::_('COM_SPORTSMANAGEMENT_GLOBAL_NO_PARAMS'); ?></p>
-                <?php endif; ?>
-            </fieldset>
+            <?php require __DIR__ . '/edit_extended.php'; ?>
         </div>
     </div>
 
