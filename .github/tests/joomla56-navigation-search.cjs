@@ -12,7 +12,7 @@ class Option {
 function fragment() {
     return {children: [], appendChild(option) { this.children.push(option); }};
 }
-function load(file, names) {
+function load(file, names, overrides = {}) {
     const source = fs.readFileSync(file, 'utf8');
     const end = source.lastIndexOf('})();');
     assert.ok(end > 0);
@@ -21,6 +21,7 @@ function load(file, names) {
             createDocumentFragment:fragment, createElement:()=>new Option()},
         Option, Event: class { constructor(type) { this.type = type; } },
         CSS: {escape: value => value},
+        ...overrides,
     };
     vm.runInNewContext(source.slice(0,end) + 'globalThis.testApi = {' + names.join(',') + '};\n' + source.slice(end), context);
     return context.testApi;
@@ -78,3 +79,57 @@ for (const enhanced of [false,true]) {
     assert.deepEqual(other.select.events,['change:options','change:options']);
 }
 console.log('Navigation search regressions passed (native and simulated Choices).');
+
+/** Exercise the real league and project handlers with a simulated DOM and HTTP responses. */
+async function checkLeagueNavigation() {
+    const node = () => ({
+        children: [], dataset: {},
+        appendChild(child) { this.children.push(...(child.isFragment ? child.children : [child])); },
+        replaceChildren() { this.children = []; },
+        querySelectorAll() { return []; },
+    });
+    const projectLinks = node(), teamLinks = node(), pagination = node();
+    const selects = {};
+    for (const name of ['federation','assoc','subassoc','subsubassoc','subsubsubassoc','leagues','projects','teams']) {
+        const {select} = fixture(false);
+        select.value = '0';
+        select.handlers = {};
+        select.addEventListener = (name, handler) => { select.handlers[name] = handler; };
+        selects['#jlamtop'+name+'EU1'] = select;
+    }
+    const root = {querySelector: key => selects[key] || ({
+        '[data-jsm-project-nav-links]':projectLinks, '[data-jsm-pagination]':pagination,
+    })[key] || null};
+    const requests = [];
+    const api = load('modules/mod_sportsmanagement_ajax_top_navigation_menu/js/native.js',['bindFederation'],{
+        URL, window:{location:{href:'https://example.test/'}}, console:{warn(){}},
+        document:{readyState:'complete',querySelectorAll:()=>[],baseURI:'https://example.test/',
+            createDocumentFragment:()=>({...node(),isFragment:true}),createElement:node},
+        fetch: async url => {
+            const task = url.searchParams.get('task');
+            requests.push([task,url.searchParams.get('project_id'),url.searchParams.get('cfg_which_database')]);
+            let payload;
+            if(task==='ajax.getProjectSelect') payload={data:[{value:0,text:'Choose'},{value:21,text:'Latest'},{value:19,text:'Older'}]};
+            else if(task==='ajax.getProjectTeams' || url.searchParams.get('view')==='stats') return {ok:false,status:500,text:async()=>''};
+            else payload={data:{link:'/ranking',linktext:'Ranking'}};
+            return {ok:true,text:async()=>JSON.stringify(payload)};
+        }
+    });
+    api.bindFederation(root,{moduleId:1,baseUrl:'https://example.test/',ajaxUrl:'index.php',loader:'loader.gif',
+        cfgWhichDatabase:0,showNavLinks:true,navpoint:['ranking','stats'],navpointLabel:['Ranking','Stats']},'EU');
+    const league=selects['#jlamtopleaguesEU1'], project=selects['#jlamtopprojectsEU1'];
+    league.value='5';
+    await league.handlers.change({currentTarget:league});
+    assert.equal(project.value,'21');
+    assert.equal(projectLinks.children.length,1);
+    assert.equal(projectLinks.children[0].children[0].href,'/ranking');
+    assert.ok(requests.some(r=>r[0]==='ajax.getLink' && r[1]==='21' && r[2]==='0'));
+    project.value='19';
+    await project.handlers.change({currentTarget:project});
+    assert.ok(requests.some(r=>r[0]==='ajax.getLink' && r[1]==='19'));
+    league.value='0';
+    await league.handlers.change({currentTarget:league});
+    assert.equal(projectLinks.children.length,0);
+    console.log('League auto-selection, manual project change, isolated AJAX failures and reset passed.');
+}
+checkLeagueNavigation().catch(error=>{console.error(error);process.exitCode=1;});
