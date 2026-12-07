@@ -189,6 +189,8 @@ final class IcalModel extends SportsManagementProjectModel
                     $db->quoteName('t1.alias', 'home_team_alias'),
                     $db->quoteName('t2.alias', 'away_team_alias'),
                     $db->quoteName('t1.id', 'team1'),
+                    $db->quoteName('t1.name', 'home_name'),
+                    $db->quoteName('t2.name', 'away_name'),
                     $db->quoteName('t2.id', 'team2'),
                     $db->quoteName('p.name', 'project_name'),
                 ])

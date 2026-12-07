@@ -22,7 +22,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
  * Requires the native MVC model and reads the current site request through
  * the Joomla 5/6 application resolver instead of static Joomla factories.
  */
-final class RawView extends BaseHtmlView
+class RawView extends BaseHtmlView
 {
     /** @var array<int, array<string, mixed>> */
     public array $events = [];

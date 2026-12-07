@@ -1,0 +1,29 @@
+<?php
+namespace Diddipoeler\Component\SportsManagement\Site\View\Jsonfeed;
+
+\defined('_JEXEC') or die;
+
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+
+/** Preserve historical HTML-format feed URLs without a surrounding page template. */
+final class HtmlView extends RawView
+{
+    public function display($tpl = null)
+    {
+        $app = SportsManagementSiteApplicationResolver::resolve();
+        // Reuse the native authorized feed implementation. Capture output before
+        // terminating the HTML document so Joomla cannot append page markup.
+        ob_start();
+        try {
+            parent::display($tpl);
+            $body = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+        $app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+        $app->setHeader('Cache-Control', 'private, no-store', true);
+        $app->sendHeaders();
+        echo $body;
+        $app->close();
+    }
+}

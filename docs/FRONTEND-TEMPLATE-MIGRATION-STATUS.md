@@ -69,3 +69,7 @@ Inventory at db5297f: all 370 historical PHP/XML layouts other than six XML-only
 ## Native rankingmatrix class
 
 Added a namespaced model and view reusing the existing project-scoped combined data implementation. The native main layout renders only ranking and matrix sections, with menu order preserved. This compact renderer does not reproduce historical PDF/Excel/MediaWiki export, map, all-ranking or tab options; legacy source remains installed. PHP lint and runtime tests not executed. Six XML-only historical descriptors remain outstanding.
+
+## Native calendar HTML entry points
+
+Added native HTML-format JSON feed and fixture iCalendar view classes. JSON reuses the authorized native raw feed and sends only JSON. Fixture iCalendar uses project-scoped published matches, real team names, UTC timestamps, escaped and folded calendar text, and a download response. Only explicit match venues are exported; historic team/club venue fallbacks are not restored. Calendar subscriptions and output headers need Joomla integration testing. A standalone fixture calendar regression test was added, not executed here. Six XML-only historical descriptors remain outstanding. No legacy files removed.
