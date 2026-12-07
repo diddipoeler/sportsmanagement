@@ -361,6 +361,47 @@ final class RankingModel extends SportsManagementProjectModel
     }
 
     /**
+     * List local raster images belonging to this project's gallery.
+     * @return array Image names and site-relative URLs.
+     */
+    public function getProjectImages(): array
+    {
+        if ($this->projectId <= 0) {
+            return [];
+        }
+
+        $relative = 'images/com_sportsmanagement/database/projectimages/' . $this->projectId;
+        $root = realpath(JPATH_SITE . '/images/com_sportsmanagement/database/projectimages');
+        $directory = realpath(JPATH_SITE . '/' . $relative);
+        if ($root === false || $directory === false || !is_dir($directory)
+            || $directory !== $root . DIRECTORY_SEPARATOR . $this->projectId
+            || is_link(JPATH_SITE . '/' . $relative)) {
+            return [];
+        }
+
+        $images = [];
+        try {
+            foreach (new \FilesystemIterator($directory, \FilesystemIterator::SKIP_DOTS) as $entry) {
+                $name = $entry->getFilename();
+                if ($entry->isLink() || !$entry->isFile() || str_starts_with($name, '.')
+                    || preg_match('/[\x00-\x1F\x7F]/', $name)
+                    || !in_array(strtolower($entry->getExtension()), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'], true)) {
+                    continue;
+                }
+                $images[] = ['name' => $name, 'url' => $relative . '/' . rawurlencode($name)];
+                if (count($images) >= 200) {
+                    break;
+                }
+            }
+        } catch (Throwable) {
+            return [];
+        }
+
+        usort($images, static fn (array $a, array $b): int => strnatcasecmp($a['name'], $b['name']));
+        return $images;
+    }
+
+    /**
      * Retrieve the historical club logo for a team and season.
      * Uses the requested season/team identifiers to load matching
      * logo history records for the ranking and team presentation.

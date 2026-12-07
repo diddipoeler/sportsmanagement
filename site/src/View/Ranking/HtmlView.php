@@ -33,6 +33,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
     public array $secondRank = [];
     public array $teams = [];
     public array $clubnames = [];
+    public array $projectImages = [];
     public array $favteams = [];
     public array $divisions = [];
     public array $rounds = [];
@@ -178,6 +179,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $this->sortDirection = strtoupper($this->input->getCmd('dir', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
         $this->applyPresentationSorting();
         $this->buildLists();
+        if (!empty($this->config['show_pictures']) && $this->cfg_which_database === 0) {
+            $this->projectImages = $model->getProjectImages();
+        }
         $this->prepareRss($model);
         $this->prepareMap($model);
         $this->prepareAssets();

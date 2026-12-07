@@ -29,12 +29,7 @@ use Joomla\CMS\Language\Text;
         </button>
     </div>
 
-    <div class="imglist">
-        <?php foreach (array_keys($this->images) as $index) : ?>
-            <?php $this->setImage($index); ?>
-            <?php echo $this->loadTemplate('image'); ?>
-        <?php endforeach; ?>
-    </div>
+    <?php echo $this->loadTemplate('imagelist'); ?>
 
     <div class="clr"></div>
 

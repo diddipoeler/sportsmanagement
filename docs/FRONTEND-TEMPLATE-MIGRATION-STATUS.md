@@ -57,3 +57,7 @@ Restored the optional club abbreviation glossary using published entries from th
 ## All-time ranking map and KML
 
 Added opt-in native Leaflet map using distinct club coordinates from selected projects (up to 2000 rows), with actual KML download as a data URI. Historical Google map entry point delegates to the native map. Removed the explicit legacy rankingalltime template fallback. Map disabled by default; no club logos in this map. Three additional same-name files. No old files removed. Runtime, browser download and PHP lint verification remain outstanding.
+
+## Project gallery and match picture compatibility
+
+Added a local project gallery for images/com_sportsmanagement/database/projectimages/<project-id>, bounded to 200 raster images, without following file or project-directory symlinks. External database galleries remain disabled to prevent mixing local and remote project IDs. The historic Results match-picture partial delegates only when invoked in the native imagehandler context; it is not a standalone match editor. Extracted the native image listing into its own partial, retaining POST/CSRF handling. Six unsupported XML-only views remain intentionally unmigrated. Runtime and PHP lint verification remain outstanding.
