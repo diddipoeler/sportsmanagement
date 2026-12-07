@@ -60,7 +60,7 @@ foreach ((array) ($this->seasons ?? []) as $season) {
 
     $mediaWikiTable[] = '|-';
     $mediaWikiTable[] = '|' . $season->season
-        . '||' . $season->league
+        . '||' . '[[' . $season->projectname.'|'.$season->league . ']]'
         . '||' . $season->rank
         . '||' . $season->matches_finally
         . '||' . $season->won_finally
