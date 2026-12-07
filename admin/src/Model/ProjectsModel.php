@@ -125,10 +125,11 @@ final class ProjectsModel extends SportsManagementListModel
      */
     protected function populateState($ordering = 'p.name', $direction = 'ASC')
     {
-        parent::populateState($ordering, $direction);
-
         $app = $this->administratorApplication();
         $input = $app->getInput();
+        $previousFilters = $app->getUserState($this->context . '.filter', []);
+        $previousFilters = is_array($previousFilters) ? $previousFilters : [];
+        parent::populateState($ordering, $direction);
         $filters = [
             'search' => ['filter_search', 'string'],
             'state' => ['filter_state', 'string'],
@@ -160,14 +161,18 @@ final class ProjectsModel extends SportsManagementListModel
         $savedFilters = $app->getUserState($this->context . '.filter', []);
         $savedFilters = is_array($savedFilters) ? $savedFilters : [];
         $changed = false;
-        $explicitSearch = $submitted !== [] || $input->exists('filter_search');
+        $filterChanged = false;
+        $nativeSubmitted = $submitted !== [];
+        $clear = $input->post->getInt('jsm_clear_project_filters', 0) === 1;
         foreach ($filters as $state => [$request, $type]) {
-            if (array_key_exists($state, $submitted)) {
+            if ($clear) {
+                $raw = '';
+            } elseif (array_key_exists($state, $submitted)) {
                 $raw = $submitted[$state];
-            } elseif ($input->exists($request)) {
+            } elseif (!$nativeSubmitted && $input->exists($request)) {
                 $raw = $input->get($request, null, 'raw');
-            } elseif (array_key_exists($state, $savedFilters)) {
-                $raw = $savedFilters[$state];
+            } elseif (!$nativeSubmitted && array_key_exists($state, $previousFilters)) {
+                $raw = $previousFilters[$state];
             } else {
                 $raw = '';
             }
@@ -181,13 +186,17 @@ final class ProjectsModel extends SportsManagementListModel
             $this->setState('filter.' . $state, $value);
             $savedFilters[$state] = $value;
             $changed = true;
+            if ((string) ($previousFilters[$state] ?? '') !== (string) $value
+                && !($type === 'int' && empty($previousFilters[$state]) && $value === 0)) {
+                $filterChanged = true;
+            }
         }
         if ($changed) {
             $app->setUserState($this->context . '.filter', $savedFilters);
         }
 
-        if ($explicitSearch) {
-            // A submitted search starts on the first page, even after legacy pagination.
+        if ($filterChanged || $clear) {
+            // Reset pagination only when a filter changes or is explicitly cleared.
             $this->setState('list.start', 0);
             $app->setUserState($this->context . '.limitstart', 0);
         }
