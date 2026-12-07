@@ -1155,41 +1155,43 @@ try{
 	 */
 	function _countGame($game, $from = null, $to = null, $ptids = null, $cfg_which_database = 0)
 	{
-		$res = true;
+        if (!is_object($game) || empty($game->roundid)) {
+            return false;
+        }
 
-		if ($from)
-		{
-			if ($this->_getRoundcode($game->roundid, $cfg_which_database) < $this->_getRoundcode($from, $cfg_which_database))
-			{
-				return false;
-			}
-		}
+        // Compare numeric round codes, not associative database records
+        // (which also contain the round ID).
+        if ($from || $to) {
+            $gameCode = $this->_getRoundcode($game->roundid, $cfg_which_database);
+            $fromCode = $from ? $this->_getRoundcode($from, $cfg_which_database) : null;
+            $toCode = $to ? $this->_getRoundcode($to, $cfg_which_database) : null;
 
-		if ($to)
-		{
-			if ($this->_getRoundcode($game->roundid, $cfg_which_database) > $this->_getRoundcode($to, $cfg_which_database))
-			{
-				return false;
-			}
-		}
+            if ($gameCode === false || $fromCode === false || $toCode === false) {
+                return false;
+            }
+            if (($fromCode !== null && $gameCode < $fromCode)
+                || ($toCode !== null && $gameCode > $toCode)) {
+                return false;
+            }
+        }
 
-		if ($ptids)
-		{
-			if (!in_array($game->projectteam1_id, $ptids) || !in_array($game->projectteam2_id, $ptids))
-			{
-				return false;
-			}
-		}
+        if ($ptids) {
+            $ids = array_map('intval', (array) $ptids);
+            if (!in_array((int) ($game->projectteam1_id ?? 0), $ids, true)
+                || !in_array((int) ($game->projectteam2_id ?? 0), $ids, true)) {
+                return false;
+            }
+        }
 
-		return $res;
+        return true;
 	}
 
 	/**
-	 * return round roundcode
+	 * Resolve a round's numeric code within the current project.
 	 *
 	 * @param   int  $round_id
 	 *
-	 * @return integer roundcode
+	 * @return int|false Numeric round code or false for an unknown round.
 	 */
 	function _getRoundcode($round_id, $cfg_which_database = 0)
 	{
@@ -1235,7 +1237,8 @@ try{
 
 		}
 
-		return $this->_roundcodes[(int) $round_id];
+		$code = $this->_roundcodes[(int) $round_id]['roundcode'] ?? null;
+        return is_numeric($code) ? (int) $code : false;
 	}
 
 
