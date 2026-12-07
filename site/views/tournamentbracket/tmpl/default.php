@@ -2,7 +2,7 @@
 /**
  * SportsManagement ein Programm zur Verwaltung für alle Sportarten
  *
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage tournamentbracket
  * @file       default.php
@@ -12,8 +12,8 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
-$templatesToLoad = ['globalviews'];
-sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
+// Native project views already register the shared frontend templates.
+$this->addTemplatePath(JPATH_SITE . '/components/com_sportsmanagement/tmpl/globalviews');
 echo $this->loadTemplate('projectheading');
 
 $matchInfo = [];
@@ -50,12 +50,19 @@ foreach (array_values($bracketInfo) as $index => $value) {
     $matchInfo[$index + 1] = $value;
 }
 
-$matchInfoJson = json_encode($matchInfo, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '{}';
-$teamsJson = (string) ($this->bracket['teams'] ?? '[]');
-$resultsJson = (string) ($this->bracket['results'] ?? '[]');
-$roundsJson = (string) ($this->bracket['runden'] ?? '[]');
+// Re-encode model data before embedding it in a script. Invalid payloads
+// fall back to empty arrays and closing script tags cannot escape the JSON.
+$jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE;
+$encodeArray = static function (mixed $payload) use ($jsonFlags): string {
+    $data = is_string($payload) ? json_decode($payload, true) : $payload;
+    return json_encode(is_array($data) ? $data : [], $jsonFlags) ?: '[]';
+};
+$matchInfoJson = json_encode($matchInfo, $jsonFlags) ?: '{}';
+$teamsJson = $encodeArray($this->bracket['teams'] ?? []);
+$resultsJson = $encodeArray($this->bracket['results'] ?? []);
+$roundsJson = $encodeArray($this->bracket['runden'] ?? []);
 
-$wa = $this->document->getWebAssetManager();
+$wa = $this->getDocument()->getWebAssetManager();
 $wa->registerAndUseScript(
     'com_sportsmanagement.jquery-bracket',
     'https://cdnjs.cloudflare.com/ajax/libs/jquery-bracket/0.11.1/jquery.bracket.min.js',
