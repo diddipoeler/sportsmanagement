@@ -17,6 +17,11 @@ defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 
+// Render team-specific information only with a valid team and project.
+if (!is_object($this->team ?? null) || !is_object($this->project ?? null)) {
+    return;
+}
+
 ?>
 
 
@@ -26,9 +31,9 @@ $this->notes = array();
 $this->notes[] = Text::_('Beschreibung Projektteam');
 echo $this->loadTemplate('jsm_notes');
 ?>       
-    <div class="<?php echo $this->divclassrow; ?> table-responsive" id="playground_description">
+    <div class="<?php echo htmlspecialchars((string) ($this->divclassrow ?? 'row'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> table-responsive" id="team_description">
 		<?php
-		$description = $this->team->projectteamnotes;
+		$description = (string) ($this->team->projectteamnotes ?? '');
 		$description = HTMLHelper::_('content.prepare', $description);
 		echo $description;
 		?>
@@ -39,9 +44,9 @@ $this->notes = array();
 $this->notes[] = Text::_('Beschreibung Stammdaten Team');
 echo $this->loadTemplate('jsm_notes');
 ?>       
-    <div class="<?php echo $this->divclassrow; ?> table-responsive" id="playground_description">
+    <div class="<?php echo htmlspecialchars((string) ($this->divclassrow ?? 'row'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> table-responsive" id="playground_description">
 		<?php
-		$description = $this->team->teamnotes;
+		$description = (string) ($this->team->teamnotes ?? '');
 		$description = HTMLHelper::_('content.prepare', $description);
 		echo $description;
 		?>
