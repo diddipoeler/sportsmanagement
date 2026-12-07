@@ -23,6 +23,9 @@ final class HtmlView extends SportsManagementPredictionHtmlView
     public bool $isPredictionAdmin = false;
     public int $memberID = 0;
     public bool $canViewProfile = false;
+    public array $pointsChart = [];
+    public array $rankingChart = [];
+    public int $pointsChartMax = 0;
     private PredictionuserModel $editorModel;
 
     /**
@@ -77,6 +80,17 @@ final class HtmlView extends SportsManagementPredictionHtmlView
 
         if ($this->getLayout() === 'default' && $this->input->getInt('edit_modus', 0) !== 1) {
             $this->showediticon = $canEdit;
+            if ($this->canViewProfile) {
+                if (!empty($this->config['show_flash_statistic_points'])) {
+                    $this->pointsChart = $model->getPointsChartData($this->predictionMember);
+                    foreach ($this->pointsChart as $row) {
+                        $this->pointsChartMax = max($this->pointsChartMax, (int) ($row['value'] ?? 0));
+                    }
+                }
+                if (!empty($this->config['show_flash_statistic_ranks'])) {
+                    $this->rankingChart = $model->getRankingChartData($this->predictionMember);
+                }
+            }
             return;
         }
         if (!$canEdit) {

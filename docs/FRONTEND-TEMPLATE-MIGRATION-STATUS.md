@@ -45,3 +45,7 @@ Added native compatibility entry points for the three historical results display
 ## Prediction member public profile and tournament metadata
 
 Added a minimal native read-only prediction member profile with separate edit authorization and a strict show_profile check. Only configured name, registration date and slogan are displayed; statistics, avatar, favourites and competitive predictions are not yet ported. Legacy edit_modus=1 selects the protected editor. Copied the existing empty tournament metadata without advertising a new menu layout. Four additional same-name files; no legacy files removed. Runtime and PHP lint verification remain outstanding.
+
+## Prediction profile charts
+
+Moved the existing native points and per-round ranking chart queries into the shared prediction read model and enabled their use in the single-member profile only after its privacy check. Both chart layouts use the existing server-rendered progress bars and no remote Chart.js or Flash dependency. Two additional same-name files. Ranking reflects the existing native per-round points ordering, not necessarily every historical ranking criterion. Tests and PHP lint remain outstanding.

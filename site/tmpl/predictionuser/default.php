@@ -18,6 +18,12 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
     <h2><?= $escape($this->headertitle) ?></h2>
     <?php if ($this->canViewProfile) : ?>
         <?= $this->loadTemplate('info') ?>
+        <?php if (!empty($this->config['show_flash_statistic_points'])) : ?>
+            <?= $this->loadTemplate('pointsflashchart') ?>
+        <?php endif; ?>
+        <?php if (!empty($this->config['show_flash_statistic_ranks'])) : ?>
+            <?= $this->loadTemplate('rankflashchart') ?>
+        <?php endif; ?>
         <?php if ($this->showediticon) : ?>
             <a class="btn btn-outline-primary" href="<?= $escape(SiteRouteHelper::view('predictionuser', [
                 'prediction_id' => $this->predictionGameID,
