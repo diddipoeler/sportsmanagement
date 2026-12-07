@@ -7,6 +7,7 @@ db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N
 t="${prefix}sportsmanagement_"
 version() { db "SELECT JSON_UNQUOTE(JSON_EXTRACT(manifest_cache,'$.version')) FROM ${prefix}extensions WHERE element='$1' AND type='$2'"; }
 snapshot() {
+  db "SELECT 'project-context',p.id,p.sports_type_id,st.name,p.league_id,l.name,l.country,p.season_id,p.current_round FROM ${t}project p JOIN ${t}sports_type st ON st.id=p.sports_type_id JOIN ${t}league l ON l.id=p.league_id WHERE p.alias='jsm-ci-preservation'"
   db "SELECT p.id,p.name,p.alias,r.id,r.notes,m.match_number,a.id,a.name,b.id,b.name,pa.id,pb.id,m.id,m.team1_result,m.team2_result,m.match_date,s.id,s.firstname,s.lastname,sp.id,sp.jerseynumber FROM ${t}project p JOIN ${t}round r ON r.project_id=p.id JOIN ${t}match m ON m.round_id=r.id JOIN ${t}project_team pa ON pa.id=m.projectteam1_id AND pa.project_id=p.id JOIN ${t}project_team pb ON pb.id=m.projectteam2_id AND pb.project_id=p.id JOIN ${t}season_team_id sa ON sa.id=pa.team_id JOIN ${t}season_team_id sb ON sb.id=pb.team_id JOIN ${t}team a ON a.id=sa.team_id JOIN ${t}team b ON b.id=sb.team_id JOIN ${t}season_team_person_id sp ON sp.team_id=a.id JOIN ${t}person s ON s.id=sp.person_id WHERE p.alias='jsm-ci-preservation' AND m.match_number='ci-upgrade-match' AND s.alias='ci-upgrade-player'"
   db "SELECT 'season',p.id,se.id,se.name,se.picture,SHA2(se.picture_blob,256),st.id,st.team_id,st.season_teamname,sp.id,sp.contract_from,sp.contract_to FROM ${t}project p JOIN ${t}season se ON se.id=p.season_id JOIN ${t}season_team_id st ON st.season_id=se.id JOIN ${t}season_team_person_id sp ON sp.season_id=se.id AND sp.team_id=st.team_id WHERE p.alias='jsm-ci-preservation' AND se.alias='ci-upgrade-season' AND st.season_teamname='CI Historical Home'"
   db "SELECT 'images',c.id,c.logo_big,c.logo_middle,c.logo_small,a.id,a.picture,SHA2(a.picture_blob,256),s.id,s.picture,SHA2(s.picture_blob,256) FROM ${t}club c JOIN ${t}team a ON a.club_id=c.id JOIN ${t}season_team_person_id sp ON sp.team_id=a.id JOIN ${t}person s ON s.id=sp.person_id WHERE c.alias='ci-upgrade-club' AND s.alias='ci-upgrade-player'"
@@ -33,7 +34,9 @@ case "${1:-}" in
   INSERT INTO ${t}season_team_person_id(person_id,team_id,season_id,jerseynumber,checked_out_time,contract_from,contract_to,published) VALUES (@s,@a,@season,9,'2026-01-01','2026-01-01','2026-12-31',1); SET @sp=LAST_INSERT_ID();
   SET @m=(SELECT id FROM ${t}match WHERE match_number='ci-upgrade-match');
   SET @img=FROM_BASE64('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
-  UPDATE ${t}project SET season_id=@season,current_round=@r WHERE id=@p;
+  INSERT INTO ${t}sports_type(name,checked_out_time,published,eventtime) VALUES ('COM_SPORTSMANAGEMENT_ST_CI_TEST','2026-01-01',1,1); SET @sport=LAST_INSERT_ID();
+  INSERT INTO ${t}league(name,alias,country,sports_type_id,checked_out_time) VALUES ('CI Upgrade League','ci-upgrade-league','DEU',@sport,'2026-01-01'); SET @league=LAST_INSERT_ID();
+  UPDATE ${t}project SET season_id=@season,current_round=@r,sports_type_id=@sport,league_id=@league WHERE id=@p;
   UPDATE ${t}season SET picture='images/ci-upgrade-season.gif',picture_blob=@img WHERE id=@season;
   INSERT INTO ${t}club(name,alias,founded,dissolved,checked_out_time,logo_big,logo_middle,logo_small) VALUES ('CI Club','ci-upgrade-club','1900-01-01','1900-01-01','2026-01-01','images/ci-big.gif','images/ci-middle.gif','images/ci-small.gif'); SET @club=LAST_INSERT_ID();
   UPDATE ${t}team SET club_id=@club,picture='images/ci-team.gif',picture_blob=@img WHERE id=@a;
@@ -48,7 +51,7 @@ case "${1:-}" in
   INSERT INTO ${t}prediction_result(prediction_id,user_id,project_id,match_id,tipp_home,tipp_away,points,joker,checked_out_time) VALUES (@g,@uid,@p,@m,3,2,7,0,'2026-01-01');"
   snapshot > upgrade-before.txt
   test "$(grep -Fc 'ci-upgrade-match' upgrade-before.txt)" = 1
-  for kind in season images event ranking prediction; do
+  for kind in project-context season images event ranking prediction; do
     test "$(awk -F '\t' -v kind="$kind" '$1 == kind { count++ } END { print count+0 }' upgrade-before.txt)" = 1
   done
   ;;
