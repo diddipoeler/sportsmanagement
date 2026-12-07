@@ -21,8 +21,9 @@ if (!is_object($this->team ?? null) || !is_object($this->project ?? null)) {
     return;
 }
 
-$escape\x20=\x20static\x20fn\x20(mixed\x20$value):\x20string\x20=>\x20htmlspecialchars(is_scalar($value)\x20?\x20(string)\x20$value\x20:\x20'',\x20ENT_QUOTES\x20|\x20ENT_SUBSTITUTE,\x20'UTF-8');
-//\x20External\x20links\x20must\x20use\x20an\x20explicit\x20web\x20protocol,\x20not\x20executable\x20URL\x20schemes.
+// Escape scalar text and replace invalid UTF-8 bytes.
+$escape = static fn (mixed $value): string => htmlspecialchars(is_scalar($value) ? (string) $value : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+// External links must use an explicit web protocol, not executable URL schemes.
 $webUrl = static function (mixed $value): string {
     if (!is_string($value)) {
         return '';
