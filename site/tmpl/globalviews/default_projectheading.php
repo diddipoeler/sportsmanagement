@@ -27,7 +27,12 @@ use Joomla\CMS\Uri\Uri;
 $overall = (array) ($this->overallconfig ?? []);
 $config = (array) ($this->config ?? []);
 $project = $this->project ?? null;
-$input = $this->input;
+// Legacy views expose jinput instead of input. Resolve the real site
+// request as a final fallback, never an administrator application.
+$input = $this->input ?? $this->jinput ?? null;
+if (!is_object($input) || !is_callable([$input, 'getInt']) || !is_callable([$input, 'getCmd'])) {
+    $input = \Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver::resolve()->getInput();
+}
 $componentParams = ComponentHelper::getParams('com_sportsmanagement');
 $pictureServer = \defined('COM_SPORTSMANAGEMENT_PICTURE_SERVER')
     ? (string) COM_SPORTSMANAGEMENT_PICTURE_SERVER
@@ -81,7 +86,7 @@ foreach (['show_project_sporttype_picture', 'show_project_kunena_link', 'show_pr
 
 if (!empty($overall['show_project_heading']) && $project) :
     ?>
-    <div class="<?php echo htmlspecialchars((string) $this->divclassrow, ENT_QUOTES, 'UTF-8'); ?>"
+    <div class="<?php echo htmlspecialchars((string) ($this->divclassrow ?? 'row'), ENT_QUOTES, 'UTF-8'); ?>"
          id="projectheading"
          itemscope
          itemtype="https://schema.org/SportsOrganization">
@@ -146,8 +151,8 @@ if (!empty($overall['show_project_heading']) && $project) :
                             Text::_((string) ($project->sport_type_name ?? '')),
                             (int) ($overall['picture_width'] ?? 20),
                             '',
-                            (int) $this->modalwidth,
-                            (int) $this->modalheight,
+                            (int) ($this->modalwidth ?? 900),
+                            (int) ($this->modalheight ?? 600),
                             (int) ($overall['use_jquery_modal'] ?? 0),
                             'itemprop',
                             'image'
@@ -175,8 +180,8 @@ if (!empty($overall['show_project_heading']) && $project) :
                             (string) ($project->name ?? ''),
                             (int) ($overall['picture_width'] ?? 20),
                             '',
-                            (int) $this->modalwidth,
-                            (int) $this->modalheight,
+                            (int) ($this->modalwidth ?? 900),
+                            (int) ($this->modalheight ?? 600),
                             (int) ($overall['use_jquery_modal'] ?? 0),
                             'itemprop',
                             'image'
@@ -240,7 +245,7 @@ if (!empty($overall['show_project_heading']) && $project) :
     <?php
 elseif (!empty($overall['show_print_button'])) :
     ?>
-    <div class="<?php echo htmlspecialchars((string) $this->divclassrow, ENT_QUOTES, 'UTF-8'); ?>">
+    <div class="<?php echo htmlspecialchars((string) ($this->divclassrow ?? 'row'), ENT_QUOTES, 'UTF-8'); ?>">
         <table class="table">
             <tr class="contentheading">
                 <td class="buttonheading text-end"><?php echo $printButton(); ?>&nbsp;</td>
