@@ -16,6 +16,11 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
+// Render team-specific information only with a valid team and project.
+if (!is_object($this->team ?? null) || !is_object($this->project ?? null)) {
+    return;
+}
+
 $cfgWhichDatabase = $this->databaseSelector;
 $seasonFilter = $this->input->getInt('s', 0);
 $componentParams = ComponentHelper::getParams('com_sportsmanagement');
@@ -38,7 +43,7 @@ echo $this->loadTemplate('jsm_notes');
         <th nowrap="" style="background:#BDBDBD;">
             <?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_PLAYERS_PICTURE'); ?>
         </th>
-        <?php if ($this->project->project_type === 'DIVISIONS_LEAGUE') : ?>
+        <?php if (($this->project->project_type ?? '') === 'DIVISIONS_LEAGUE') : ?>
             <th nowrap="" style="background:#BDBDBD;">
                 <?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_DIVISION'); ?>
             </th>
@@ -76,7 +81,8 @@ echo $this->loadTemplate('jsm_notes');
     </tr>
     </thead>
     <tbody>
-    <?php foreach ($this->seasons as $season) : ?>
+    <?php foreach ((array) ($this->seasons ?? []) as $season) : ?>
+        <?php if (!is_object($season)) { continue; } ?>
         <?php
         $rankingLink = SiteRouteHelper::view('ranking', [
             'cfg_which_database' => $cfgWhichDatabase,
@@ -131,8 +137,8 @@ echo $this->loadTemplate('jsm_notes');
         }
         ?>
         <tr>
-            <td><?php echo $season->season; ?></td>
-            <td><?php echo CountryPresentationHelper::flag((string) $season->leaguecountry) . $season->league; ?></td>
+            <td><?php echo htmlspecialchars((string) ($season->season ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+            <td><?php echo CountryPresentationHelper::flag((string) $season->leaguecountry) . htmlspecialchars((string) ($season->league ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
             <td>
                 <?php if (!empty($this->config['show_team_hist_picture'])) : ?>
                     <?php if ($seasonPicture !== '') : ?>
@@ -182,8 +188,8 @@ echo $this->loadTemplate('jsm_notes');
                 <?php endif; ?>
             </td>
 
-            <?php if ($this->project->project_type === 'DIVISIONS_LEAGUE') : ?>
-                <td><?php echo $season->division_name; ?></td>
+            <?php if (($this->project->project_type ?? '') === 'DIVISIONS_LEAGUE') : ?>
+                <td><?php echo htmlspecialchars((string) ($season->division_name ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
             <?php endif; ?>
 
             <td>
@@ -191,7 +197,7 @@ echo $this->loadTemplate('jsm_notes');
                     ? HTMLHelper::link($rankingLink, $season->rank)
                     : $season->rank; ?>
             </td>
-            <td><?php echo $season->games; ?></td>
+            <td><?php echo htmlspecialchars((string) ($season->games ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
             <td>
                 <?php echo (int) $this->config['show_teams_results_link'] === 1
                     ? HTMLHelper::link($resultsLink, $season->points)
