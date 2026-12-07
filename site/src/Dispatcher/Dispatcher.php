@@ -82,7 +82,7 @@ final class Dispatcher extends ComponentDispatcher
         'predictionentry.addtipp',
     ];
     private const NATIVE_VIEW_LAYOUTS = [
-        'results' => ['form', 'form_dfcday'],
+        'results' => ['form', 'form_bootstrap', 'form_dfcday'],
         'predictionuser' => ['edit'],
         'editmatch' => [
             'edit', 'edit_3', 'edit_4',
@@ -122,8 +122,15 @@ final class Dispatcher extends ComponentDispatcher
             && $layout === 'default'
             && $format === 'html'
             && ($controller === '' || $controller === 'display')) {
-            $this->input->set('view', 'predictionusers');
-            $view = 'predictionusers';
+            // Preserve the richer native public profile for historical links.
+            // Menu entries requesting edit mode must reach the protected editor.
+            if ($this->input->getInt('edit_modus', 0) === 1) {
+                $this->input->set('layout', 'edit');
+                $layout = 'edit';
+            } else {
+                $this->input->set('view', 'predictionusers');
+                $view = 'predictionusers';
+            }
         }
 
         if ($this->isModernTask($task, $format)
