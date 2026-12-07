@@ -88,6 +88,13 @@ final class TournamentbracketModel extends SportsManagementProjectModel
                     $homeResult = $normalised['home'];
                     $awayResult = $normalised['away'];
 
+                    if (count($rounds) === 1 && !$doubleRound) {
+                        $finalTeams[] = $this->buildTeamPair(
+                            $this->getTeamInfo($homeId, $country),
+                            $awayId > 0 ? $this->getTeamInfo($awayId, $country) : null
+                        );
+                    }
+
                     if (!$doubleRound) {
                         $results[$roundIndex][] = $this->resultPlaceholder($homeId, $awayId, (string) $round->name);
                     }
@@ -110,7 +117,7 @@ final class TournamentbracketModel extends SportsManagementProjectModel
                 $selectFirstRound = false;
             }
 
-            $roundNames[] = '"' . (string) $round->name . '"';
+            $roundNames[] = json_encode((string) $round->name, JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_TAG) ?: '""';
         }
 
         for ($roundIndex = $start; $roundIndex < count($rounds); $roundIndex++) {
@@ -358,7 +365,7 @@ final class TournamentbracketModel extends SportsManagementProjectModel
         $db = $this->getDatabase();
         $query = $db->createQuery()
             ->select([
-                $db->quoteName('t.name'),
+                "COALESCE(NULLIF(TRIM(st.season_teamname), ''), t.name) AS name",
                 $db->quoteName('c.logo_big'),
                 $db->quoteName('c.country'),
             ])
@@ -415,7 +422,8 @@ final class TournamentbracketModel extends SportsManagementProjectModel
      */
     private function resultPlaceholder(int $homeId, int $awayId, string $roundName): string
     {
-        return '[result' . $homeId . ',result' . $awayId . ',"' . $roundName . '","teil'
+        $encodedRound = json_encode($roundName, JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_TAG) ?: '""';
+        return '[result' . $homeId . ',result' . $awayId . ',' . $encodedRound . ',"teil'
             . $homeId . ' - teil' . $awayId . '"]';
     }
 
@@ -427,13 +435,10 @@ final class TournamentbracketModel extends SportsManagementProjectModel
      */
     private function buildTeamPair(object $homeTeam, ?object $awayTeam): string
     {
-        $home = $this->buildTeamLabel($homeTeam);
-
-        if ($awayTeam === null) {
-            return '[ "' . $home . '",null]';
-        }
-
-        return '[ "' . $home . '","' . $this->buildTeamLabel($awayTeam) . '"]';
+        return json_encode([
+            $this->buildTeamLabel($homeTeam),
+            $awayTeam === null ? null : $this->buildTeamLabel($awayTeam),
+        ], JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?: '[null,null]';
     }
 
     /**
@@ -448,8 +453,12 @@ final class TournamentbracketModel extends SportsManagementProjectModel
         $logo = (string) ($team->logo_big ?? 'images/com_sportsmanagement/database/clubs/large/placeholder_wappen_150.png');
         $name = (string) ($team->name ?? 'FREI');
 
-        return '<img src=\\"' . Uri::base() . 'images/com_sportsmanagement/database/flags/' . $flag
-            . '\\" width=\\"16\\"> <img src=\\"' . Uri::base() . $logo
-            . '\\" width=\\"16\\"> ' . $name;
+        $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $flag = preg_match('/^[a-z]{2}$/D', $flag) ? $flag : '';
+        $flagUrl = Uri::base() . 'images/com_sportsmanagement/database/flags/' . $flag;
+        $logoUrl = Uri::base() . ltrim($logo, '/');
+
+        return '<img src="' . $escape($flagUrl) . '" width="16" alt=""> <img src="'
+            . $escape($logoUrl) . '" width="16" alt=""> ' . $escape($name);
     }
 }
