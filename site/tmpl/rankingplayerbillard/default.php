@@ -17,7 +17,7 @@ use Joomla\CMS\Language\Text;
 $templatesToLoad = array('globalviews');
 sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
 
-echo $this->project->name;
+echo htmlspecialchars((string) $this->project->name, ENT_QUOTES, 'UTF-8');
 ?>
 <script type="text/javascript" src="//unpkg.com/xlsx/dist/shim.min.js"></script>
 <script type="text/javascript" src="//unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
@@ -135,7 +135,7 @@ echo '</td>';
 foreach ( $this->rounds as $key => $value )
   {
 echo '<td colspan="2">';
-echo $value->roundcode;
+echo htmlspecialchars((string) $value->roundcode, ENT_QUOTES, 'UTF-8');
 
 echo '</td>';    
   }
@@ -264,31 +264,32 @@ $playerinfo = sportsmanagementModelPlayer::getTeamPlayer($this->project->id, 0, 
  
  //echo '<pre>'.print_r($playerinfo,true).'</pre>';  
 
-  foreach ($playerinfo as $player)
+  $player = null;
+  foreach ((array) $playerinfo as $player)
 					{
 //echo $player->firstname . ' ' . $player->lastname.' ('.$player->knvbnr.')';
-echo $player->firstname . ' ' . $player->lastname;                      
+echo htmlspecialchars((string) $player->firstname . ' ' . (string) $player->lastname, ENT_QUOTES, 'UTF-8');                      
                       }
 echo '</td>';  
 
 echo '<td nowrap>';
 $teaminfo = sportsmanagementModelProject::getTeaminfo($rankvalue['projectteamid'], 0);
 //echo '<pre>'.print_r($teaminfo,true).'</pre>';  
-  echo $teaminfo->name;
+  echo htmlspecialchars((string) ($teaminfo->name ?? ''), ENT_QUOTES, 'UTF-8');
 echo '</td>'; 
 echo '<td>';
-echo $player->knvbnr;
+echo htmlspecialchars((string) ($player->knvbnr ?? ''), ENT_QUOTES, 'UTF-8');
   
 echo '</td>'; 
   
 foreach ( $this->rounds as $key => $value )
   {
 echo '<td>';
-echo $rankvalue[$value->roundcode]['G'];
+echo (int) ($rankvalue[$value->roundcode]['G'] ?? 0);
 echo '</td>';
 
     echo '<td>';
-echo $rankvalue[$value->roundcode]['V'];
+echo (int) ($rankvalue[$value->roundcode]['V'] ?? 0);
     echo '</td>';
   }
   /**
