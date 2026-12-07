@@ -82,11 +82,24 @@ class TextOnly(HTMLParser):
 p=TextOnly(); p.feed(open(sys.argv[1]).read()); print("\n".join(p.parts)[:12000])' "frontend-reports/$name.html" >&2
     return 1
   fi
-  if grep -Eiq 'Fatal error:|Parse error:|Uncaught (Error|Exception|TypeError)|Call to undefined method|Cannot assign .* to property|Class .* not found|Error: ProjectID was not submitted' "frontend-reports/$name.html"; then
-    echo "PHP or project error in $name" >&2; return 1
+  local error_pattern='Fatal error:|Parse error:|Uncaught (Error|Exception|TypeError)|Call to undefined method|Cannot assign .* to property|Class .* not found|Error: ProjectID was not submitted'
+  if grep -Eiq "$error_pattern" "frontend-reports/$name.html"; then
+    echo "PHP or project error in $name" >&2
+    grep -Eio "$error_pattern[^<]{0,240}" "frontend-reports/$name.html" | head -n 10 >&2 || true
+    return 1
   fi
   if ! grep -Fiq "$marker" "frontend-reports/$name.html"; then
-    echo "Expected content missing in $name: $marker" >&2; return 1
+    echo "Expected content missing in $name: $marker" >&2
+    python3 -c 'from html.parser import HTMLParser
+import sys
+class VisibleText(HTMLParser):
+ def __init__(self): super().__init__(); self.skip=0; self.parts=[]
+ def handle_starttag(self,t,a): self.skip += int(t in ("script","style"))
+ def handle_endtag(self,t): self.skip=max(0,self.skip-int(t in ("script","style")))
+ def handle_data(self,d):
+  if not self.skip and d.strip(): self.parts.append(d.strip())
+p=VisibleText(); p.feed(open(sys.argv[1]).read()); print("\n".join(p.parts)[:6000])' "frontend-reports/$name.html" >&2
+    return 1
   fi
   echo "HTTP 200 and expected content after local redirects: $name"
 }
