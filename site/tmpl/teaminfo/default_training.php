@@ -15,8 +15,13 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 
-$escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-$trainingData = is_array($this->trainingData ?? null) ? $this->trainingData : [];
+// Render team-specific information only with a valid team and project.
+if (!is_object($this->team ?? null) || !is_object($this->project ?? null)) {
+    return;
+}
+
+$escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$trainingData = is_array($this->trainingData ?? null) ? array_filter($this->trainingData, 'is_object') : [];
 
 $this->notes = [Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TRAINING')];
 echo $this->loadTemplate('jsm_notes');
