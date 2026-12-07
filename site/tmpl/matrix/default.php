@@ -124,6 +124,6 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
     <?php endif; ?>
 
     <?php if (!empty($this->config['show_help'])) : ?>
-        <p class="small text-muted"><?= $escapeMatrix(Text::_('COM_SPORTSMANAGEMENT_MATRIX_HINT')) ?></p>
+        <?= $this->loadTemplate('hint') ?>
     <?php endif; ?>
 </section>
