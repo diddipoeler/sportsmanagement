@@ -16,6 +16,11 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
+// Render team-specific information only with a valid team and project.
+if (!is_object($this->team ?? null) || !is_object($this->project ?? null)) {
+    return;
+}
+
 if ((string) ($this->config['show_teams_seasons'] ?? '0') !== '1') {
     return;
 }
@@ -29,9 +34,9 @@ $seasonFilter = $this->input->getInt('s', 0);
     </tr>
 </table>
 
-<?php foreach ($this->seasons as $season) : ?>
+<?php foreach ((array) ($this->seasons ?? []) as $season) : ?>
     <?php
-    if (empty($season->projectname)) {
+    if (!is_object($season) || empty($season->projectname)) {
         continue;
     }
 
