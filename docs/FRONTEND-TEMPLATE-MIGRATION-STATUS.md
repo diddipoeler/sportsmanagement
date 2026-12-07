@@ -53,3 +53,7 @@ Moved the existing native points and per-round ranking chart queries into the sh
 ## Ranking club abbreviation glossary and retired menu inventory
 
 Restored the optional club abbreviation glossary using published entries from the existing club_names table, restricted to countries represented in the project. The six remaining XML-only legacy views (flash, map, overall, predictionflash, predictionoverall, tree) have no legacy or native default PHP renderer at this revision; do not copy their menu definitions into native tmpl or claim their functionality is migrated. The historical rankingalltime genkml3 layout emits a hard-coded demonstration location and is not a production export. No legacy files removed. Runtime and PHP lint verification remain outstanding.
+
+## All-time ranking map and KML
+
+Added opt-in native Leaflet map using distinct club coordinates from selected projects (up to 2000 rows), with actual KML download as a data URI. Historical Google map entry point delegates to the native map. Removed the explicit legacy rankingalltime template fallback. Map disabled by default; no club logos in this map. Three additional same-name files. No old files removed. Runtime, browser download and PHP lint verification remain outstanding.

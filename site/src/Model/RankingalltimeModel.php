@@ -205,6 +205,49 @@ final class RankingalltimeModel extends SportsManagementProjectModel
     }
 
     /**
+     * Load distinct club locations from the selected ranking projects.
+     * @param array $projectIds Selected project IDs.
+     * @return array Valid club coordinates.
+     */
+    public function getMapClubs(array $projectIds): array
+    {
+        $projectIds = $this->normaliseIds($projectIds);
+        if (!$projectIds) {
+            return [];
+        }
+
+        try {
+            $db = $this->getDatabase();
+            $query = $db->createQuery()
+                ->select('DISTINCT ' . $db->quoteName('c.id', 'club_id'))
+                ->select([$db->quoteName('c.name', 'team_name'), $db->quoteName('c.latitude'), $db->quoteName('c.longitude')])
+                ->from($db->quoteName('#__sportsmanagement_project_team', 'pt'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON ' . $db->quoteName('st.id') . ' = ' . $db->quoteName('pt.team_id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_team', 't') . ' ON ' . $db->quoteName('t.id') . ' = ' . $db->quoteName('st.team_id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_club', 'c') . ' ON ' . $db->quoteName('c.id') . ' = ' . $db->quoteName('t.club_id'))
+                ->whereIn($db->quoteName('pt.project_id'), $projectIds, ParameterType::INTEGER)
+                ->where($db->quoteName('pt.is_in_score') . ' = 1')
+                ->where($db->quoteName('c.latitude') . ' IS NOT NULL')
+                ->where($db->quoteName('c.longitude') . ' IS NOT NULL')
+                ->order($db->quoteName('c.name') . ' ASC');
+            $db->setQuery($query, 0, 2000);
+            $rows = $db->loadObjectList() ?: [];
+        } catch (Throwable) {
+            return [];
+        }
+
+        return array_values(array_filter($rows, static function (object $row): bool {
+            if (!is_numeric($row->latitude ?? null) || !is_numeric($row->longitude ?? null)) {
+                return false;
+            }
+            $lat = (float) $row->latitude;
+            $lng = (float) $row->longitude;
+            return is_finite($lat) && is_finite($lng) && abs($lat) <= 90 && abs($lng) <= 180
+                && ($lat !== 0.0 || $lng !== 0.0);
+        }));
+    }
+
+    /**
      * Build the accumulator objects expected by the legacy all-time ranking
      * calculation. Initialising all overtime/shootout counters also avoids
      * PHP 8 dynamic-property arithmetic warnings in that legacy code.

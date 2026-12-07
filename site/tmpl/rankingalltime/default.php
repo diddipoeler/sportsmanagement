@@ -20,6 +20,9 @@ echo $this->loadTemplate('jsm_notes');
 <?php
 echo $this->loadTemplate('projectheading');
 echo $this->loadTemplate('ranking');
+if (!empty($this->config['show_ranking_maps'])) {
+    echo $this->loadTemplate('maps');
+}
 echo $this->loadTemplate('jsminfo');
 ?>
 </div>

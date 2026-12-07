@@ -36,18 +36,18 @@ final class HtmlView extends SportsManagementProjectHtmlView
     public array $colors = [];
     public array $divisions = [];
     public string $action = '';
+    public array $mapTeams = [];
+    public array $mapconfig = [];
 
     /**
      * Prefer migrated native layouts while preserving site template overrides
-     * and fallback access to the remaining historical map layouts.
+     * without falling back to historical map layouts.
      *
      * @param array $config Joomla view configuration.
      */
     public function __construct($config = [])
     {
         parent::__construct($config);
-        // Keep the remaining historical map layouts as a fallback only.
-        $this->addTemplatePath(JPATH_SITE . '/components/com_sportsmanagement/views/rankingalltime/tmpl');
         $this->addTemplatePath(JPATH_SITE . '/components/com_sportsmanagement/tmpl/rankingalltime');
         $template = (string) $this->app->getTemplate();
         if (preg_match('/^[A-Za-z0-9_-]+$/D', $template)) {
@@ -132,6 +132,16 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $this->tableconfig = $calculator->getAllTimeParams($comeFromMenu, $this->config);
         $this->currentRanking = $calculator->getCurrentRanking($this->ranking_order);
         $this->config = $calculator->getAllTimeParams($comeFromMenu, $this->config);
+
+        if (!empty($this->config['show_ranking_maps'])) {
+            $this->mapTeams = $dataModel->getMapClubs($this->projectids);
+            if ($this->mapTeams && $document instanceof HtmlDocument) {
+                $wa = $document->getWebAssetManager();
+                $wa->registerAndUseStyle('com_sportsmanagement.ranking.leaflet', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+                $wa->registerAndUseScript('com_sportsmanagement.ranking.leaflet', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js');
+                $wa->registerAndUseScript('com_sportsmanagement.ranking.map', 'components/com_sportsmanagement/assets/js/ranking-map.js', ['version' => 'auto'], ['defer' => true], ['com_sportsmanagement.ranking.leaflet']);
+            }
+        }
 
         $this->action = $this->uri->toString();
         $this->colors = $dataModel->parseColors((string) ($this->config['colors'] ?? ''));

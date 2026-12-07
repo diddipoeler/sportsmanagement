@@ -31,6 +31,11 @@ addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
 					label="COM_SPORTSMANAGEMENT_RANKING_ALL_TIME_ADVANCED_NAME"
 					>
                 
+<field name="show_ranking_maps" type="radio" default="0" layout="joomla.form.field.radio.switcher" label="COM_SPORTSMANAGEMENT_GMAP_DIRECTIONS">
+    <option value="0">JNO</option>
+    <option value="1">JYES</option>
+</field>
+
 <field	name="show_sectionheader" type="radio" default="1" 
 layout="joomla.form.field.radio.switcher"
 				label="COM_SPORTSMANAGEMENT_FES_PARAM_LABEL_SHOW_SECTIONHEADER" 
