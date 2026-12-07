@@ -112,5 +112,25 @@ request player "$base&view=player&tid=$tid&pid=$pid" 'Player' || failed=1
 request nextmatch "$base&view=nextmatch&mid=$mid" 'CI Away' || failed=1
 # Exercise the exact shared-heading/Atum failure reported on the frontend.
 request tournamentbracket "$base&view=tournamentbracket" 'id="tournamentbracket"' || failed=1
+# A successful page alone is insufficient: inspect the actual inline JSON.
+if ! python3 - frontend-reports/tournamentbracket.html <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1]).read_text()
+match = re.search(r"const minimalData\s*=\s*\{\s*teams:\s*(.*?)\s*,\s*results:\s*(.*?)\s*\};", source, re.S)
+assert match, "Tournament payload missing"
+teams, results = (json.loads(value) for value in match.groups())
+assert len(teams) == 1 and len(teams[0]) == 2, teams
+assert "CI Historical Home" in teams[0][0], teams
+assert "CI Away" in teams[0][1], teams
+assert results and results[0] and results[0][0][:2] == [3, 2], results
+print("Tournament payload: historical team names and 3:2 result confirmed")
+PY
+then
+  failed=1
+fi
 request tournamentbracket_print "$base&view=tournamentbracket&print=1&tmpl=component" 'id="tournamentbracket"' || failed=1
 exit "$failed"
