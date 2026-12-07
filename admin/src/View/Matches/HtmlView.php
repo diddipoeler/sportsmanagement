@@ -329,6 +329,7 @@ final class HtmlView extends BaseHtmlView
      * Bulk creation shows a return link to the selected project and round.
      * Normal editing offers publish, unpublish, result counting, short-save
      * and add-match actions through Joomla's native toolbar helpers.
+     * Deletion is available only to authorised users and requires confirmation.
      *
      * @param bool $massadd True when the mass-add editor is selected.
      * @return void
@@ -354,6 +355,9 @@ final class HtmlView extends BaseHtmlView
         ToolbarHelper::unpublish('matches.count_result_no', 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_F_AD_INCL', true);
         ToolbarHelper::publish('matches.publish', 'JTOOLBAR_PUBLISH', true);
         ToolbarHelper::unpublish('matches.unpublish', 'JTOOLBAR_UNPUBLISH', true);
+        if ($this->user && $this->user->authorise('core.delete', 'com_sportsmanagement')) {
+            ToolbarHelper::deleteList('JGLOBAL_CONFIRM_DELETE', 'matches.delete', 'JTOOLBAR_DELETE');
+        }
         ToolbarHelper::apply('matches.saveshort');
         ToolbarHelper::link(
             Route::_('index.php?option=com_sportsmanagement&view=matches&layout=massadd&massadd=1&pid=' . $this->project_id . '&rid=' . $this->rid, false),
