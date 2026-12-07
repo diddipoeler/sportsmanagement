@@ -82,7 +82,7 @@ class TextOnly(HTMLParser):
 p=TextOnly(); p.feed(open(sys.argv[1]).read()); print("\n".join(p.parts)[:12000])' "frontend-reports/$name.html" >&2
     return 1
   fi
-  local error_pattern='Fatal error:|Parse error:|Uncaught (Error|Exception|TypeError)|Call to undefined method|Cannot assign .* to property|Class .* not found|Error: ProjectID was not submitted'
+  local error_pattern='Fatal error:|Parse error:|Uncaught (Error|Exception|TypeError)|Call to undefined method|Call to a member function .* on null|Cannot assign .* to property|Class .* not found|Error: ProjectID was not submitted'
   if grep -Eiq "$error_pattern" "frontend-reports/$name.html"; then
     echo "PHP or project error in $name" >&2
     grep -Eio "$error_pattern[^<]{0,240}" "frontend-reports/$name.html" | head -n 10 >&2 || true
@@ -110,4 +110,7 @@ request results "$base&view=results&r=$r" 'CI Away' || failed=1
 request teaminfo "$base&view=teaminfo&tid=$tid&ptid=$ptid" 'CI Home' || failed=1
 request player "$base&view=player&tid=$tid&pid=$pid" 'Player' || failed=1
 request nextmatch "$base&view=nextmatch&mid=$mid" 'CI Away' || failed=1
+# Exercise the exact shared-heading/Atum failure reported on the frontend.
+request tournamentbracket "$base&view=tournamentbracket" 'id="tournamentbracket"' || failed=1
+request tournamentbracket_print "$base&view=tournamentbracket&print=1&tmpl=component" 'id="tournamentbracket"' || failed=1
 exit "$failed"
