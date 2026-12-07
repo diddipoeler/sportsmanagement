@@ -25,6 +25,23 @@ use Joomla\Database\DatabaseInterface;
 final class MatchesController extends SportsManagementAdminController
 {
     /**
+     * Resolve the single-match write model for Joomla list-controller actions.
+     * Publication, check-in and ordering must operate on MatchModel, which
+     * implements the AdminModel persistence API and resolves MatchTable.
+     * Explicit model names remain available to callers needing the list model.
+     *
+     * @param string $name Requested model name, defaulting to Match.
+     * @param string $prefix Administrator MVC namespace.
+     * @param array $config Model factory options.
+     * @return mixed Joomla model or factory failure result.
+     */
+    public function getModel($name = 'Match', $prefix = 'Administrator', $config = [])
+    {
+        return parent::getModel($name, $prefix, array_replace(['ignore_request' => true], $config));
+    }
+
+
+    /**
      * Return the shared legacy JoomlaTune AJAX response instance.
      * @return object Shared legacy AJAX response.
      */
@@ -340,13 +357,13 @@ final class MatchesController extends SportsManagementAdminController
                 continue;
             }
 
-            $value = trim((string) $raw);
+            $rawId = trim((string) $raw);
 
-            if (strlen($value) > 20 || preg_match('/^[0-9]+$/D', $value) !== 1) {
+            if (strlen($rawId) > 20 || preg_match('/^[0-9]+$/D', $rawId) !== 1) {
                 continue;
             }
 
-            $digits = ltrim($value, '0');
+            $digits = ltrim($rawId, '0');
             $id = $digits !== ''
                 ? filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
                 : false;
