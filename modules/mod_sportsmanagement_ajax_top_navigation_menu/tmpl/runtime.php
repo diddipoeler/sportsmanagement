@@ -38,7 +38,7 @@ $renderSelect = static function (
     string $name,
     mixed $selected
 ): string {
-    return '<joomla-field-fancy-select search-placeholder="'
+    return '<joomla-field-fancy-select data-max-results="2147483647" data-max-render="-1" search-placeholder="'
         . htmlspecialchars(Text::_('JGLOBAL_TYPE_OR_SELECT_SOME_OPTIONS'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
         . '">' . HTMLHelper::_(
         'select.genericlist',
