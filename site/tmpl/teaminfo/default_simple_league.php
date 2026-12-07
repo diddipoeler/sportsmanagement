@@ -200,8 +200,9 @@ curl_close($ch);
 ?>
     <form action="" method="post"> 
 <button
-    type="button"
+    type="submit"
     name="insertwikipage"
+    onclick=""
     class="btn btn-outline-secondary mb-3"
     data-jsm-mediawiki
     data-jsm-mediawiki-content="<?php echo $escape($mediaWikiContent); ?>"
