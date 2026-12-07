@@ -149,7 +149,14 @@ final class HtmlView extends BaseHtmlView
                     'search_nation', 'search_associations_leagues', 'search_league',
                     'userfields', 'season', 'copytoseason', 'project_type',
                     'show_notassign'] as $filter) {
-                    $this->filterForm->setValue($filter, 'filter', $this->state->get('filter.' . $filter, ''));
+                    $value = $this->state->get('filter.' . $filter, '');
+                    // Empty-value placeholders must match the actual HTML
+                    // option, otherwise a native select can pick its first ID.
+                    if (in_array($filter, ['sports_type', 'search_agegroup', 'userfields', 'season', 'copytoseason', 'show_notassign'], true)
+                        && ($value === 0 || $value === '0')) {
+                        $value = '';
+                    }
+                    $this->filterForm->setValue($filter, 'filter', $value);
                 }
             }
             $this->activeFilters = $this->model->getActiveFilters() ?: [];
