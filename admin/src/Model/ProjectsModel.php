@@ -163,11 +163,8 @@ final class ProjectsModel extends SportsManagementListModel
         $changed = false;
         $filterChanged = false;
         $nativeSubmitted = $submitted !== [];
-        $clear = $input->post->getInt('jsm_clear_project_filters', 0) === 1;
         foreach ($filters as $state => [$request, $type]) {
-            if ($clear) {
-                $raw = '';
-            } elseif (array_key_exists($state, $submitted)) {
+            if (array_key_exists($state, $submitted)) {
                 $raw = $submitted[$state];
             } elseif (!$nativeSubmitted && $input->exists($request)) {
                 $raw = $input->get($request, null, 'raw');
@@ -195,8 +192,8 @@ final class ProjectsModel extends SportsManagementListModel
             $app->setUserState($this->context . '.filter', $savedFilters);
         }
 
-        if ($filterChanged || $clear) {
-            // Reset pagination only when a filter changes or is explicitly cleared.
+        if ($filterChanged) {
+            // Reset pagination only when a filter value changes.
             $this->setState('list.start', 0);
             $app->setUserState($this->context . '.limitstart', 0);
         }
