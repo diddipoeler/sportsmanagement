@@ -77,6 +77,12 @@ namespace {
             throw new \RuntimeException('Matrix scores or decision/cancelled matches were changed.');
         }
 
+        $mirrored = $helper::results($matches, $normalized, true);
+        if ($mirrored[11][12] !== ['2:0', '–:3', '3:4', '–']
+            || $mirrored[12][11] !== ['0:2', '3:–', '4:3', '–']) {
+            throw new \RuntimeException('Russian matrix scores are not mirrored correctly.');
+        }
+
         $fixture = new class {
             public ?object $project = null;
             public array $config = ['show_matrix' => true, 'link_teams' => true, 'show_help' => true];
@@ -93,6 +99,11 @@ namespace {
              * @param string $file Absolute path to the native matrix layout.
              * @return string Captured HTML page fragment for assertions.
              */
+            public function loadTemplate(string $name): string
+            {
+                return $this->render(dirname(__DIR__, 2) . '/site/tmpl/matrix/default_' . $name . '.php');
+            }
+
             public function render(string $file): string
             {
                 ob_start();

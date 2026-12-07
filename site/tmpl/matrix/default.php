@@ -27,7 +27,7 @@ $projectName = is_string($projectName) ? $projectName : '';
         <p class="text-muted"><?= $escapeMatrix($projectName) ?></p>
     <?php endif; ?>
 
-    <?= $this->loadTemplate('matrix') ?>
+    <?= $this->loadTemplate(!empty($this->config['show_matrix_russia']) && !($this->divisionid === 0 && count($this->divisions) > 1) ? 'matrix_russia' : 'matrix') ?>
 
     <?php if (!empty($this->config['show_help'])) : ?>
         <?= $this->loadTemplate('hint') ?>

@@ -16,6 +16,10 @@
         <?php echo $this->loadTemplate('sectionheader'); ?>
     <?php endif; ?>
 
+    <?php if (!empty($this->config['show_pagnav'])) : ?>
+        <?php echo $this->loadTemplate('pagnav'); ?>
+    <?php endif; ?>
+
     <?php echo $this->loadTemplate('results_native'); ?>
 
     <?php if (!empty($this->config['show_dnp_teams'])) : ?>

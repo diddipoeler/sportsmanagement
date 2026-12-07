@@ -68,9 +68,10 @@ final class MatrixPresentationHelper
      *
      * @param iterable<mixed> $matches Project-scoped match records.
      * @param array<int,array{id:int,name:string,teamSlug:string}> $teams Visible teams.
+     * @param bool $mirror Include reverse-perspective scores for the Russian matrix.
      * @return array<int,array<int,array<int,string>>> Text-only fixture labels.
      */
-    public static function results(iterable $matches, array $teams): array
+    public static function results(iterable $matches, array $teams, bool $mirror = false): array
     {
         $cells = [];
 
@@ -96,6 +97,11 @@ final class MatrixPresentationHelper
 
             if (count($cells[$homeId][$awayId] ?? []) < 20) {
                 $cells[$homeId][$awayId][] = $label;
+            }
+            if ($mirror && count($cells[$awayId][$homeId] ?? []) < 20) {
+                $cells[$awayId][$homeId][] = !empty($match->cancel) || ($home === null && $away === null)
+                    ? '–'
+                    : ($away ?? '–') . ':' . ($home ?? '–');
             }
         }
 

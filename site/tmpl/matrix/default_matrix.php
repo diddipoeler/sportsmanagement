@@ -60,7 +60,7 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
         <?php foreach ($sections as $section) : ?>
             <?php
             $teams = MatrixPresentationHelper::teams($section['teams']);
-            $scores = MatrixPresentationHelper::results($this->results, $teams);
+            $scores = MatrixPresentationHelper::results($this->results, $teams, !empty($matrixMirror));
             ?>
             <?php if ($section['title'] !== '') : ?>
                 <h3 class="h5"><?= $escapeMatrix($section['title']) ?></h3>
