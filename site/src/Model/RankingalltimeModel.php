@@ -251,16 +251,6 @@ final class RankingalltimeModel extends SportsManagementProjectModel
                 $teams[$teamId]->sum_team1_result += (int) ($row->homegoals_finally ?? 0);
                 $teams[$teamId]->sum_team2_result += (int) ($row->guestgoals_finally ?? 0);
                 $teams[$teamId]->diff_team_results += (int) ($row->diffgoals_finally ?? 0);
-            } else {
-                foreach ([
-                    'cnt_matches', 'sum_points', 'neg_points',
-                    'cnt_won_home', 'cnt_draw_home', 'cnt_lost_home',
-                    'cnt_won', 'cnt_draw', 'cnt_lost',
-                    'sum_team1_result', 'sum_team2_result', 'sum_away_for',
-                    'diff_team_results',
-                ] as $property) {
-                    $teams[$teamId]->{$property} = 0;
-                }
             }
         }
 
