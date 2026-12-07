@@ -81,7 +81,7 @@ $this->getDocument()->getWebAssetManager()->registerAndUseScript(
 
 
 if(isset($_POST['insertwikipage'])) {
-$params = ComponentHelper::getParams('com_sportsmanagement');
+//$params = ComponentHelper::getParams('com_sportsmanagement');
 $apiUrl = $params->get('mediawikilink');
 $username = $params->get('mediawikiusername');
 $password = $params->get('mediawikipassword');
