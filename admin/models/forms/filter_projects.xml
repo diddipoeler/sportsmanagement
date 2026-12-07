@@ -23,7 +23,7 @@
       <option value="0">COM_SPORTSMANAGEMENT_ADMIN_LEAGUE_ASSOCIATION</option>
     </field>
 
-    <field name="search_league" type="League" label="COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_LEAGUES_FILTER" onchange="this.form.submit();">
+    <field name="search_league" type="League" data-max-results="2147483647" data-max-render="-1" label="COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_LEAGUES_FILTER" onchange="this.form.submit();">
       <option value="0">COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_LEAGUES_FILTER</option>
     </field>
 
