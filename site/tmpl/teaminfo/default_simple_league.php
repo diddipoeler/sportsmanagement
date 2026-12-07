@@ -49,7 +49,7 @@ $mediaWikiTable = [
     '{| class="wikitable sortable"',
     '|+ Ligenzugehörigkeit ' . (string) ($this->team->tname ?? ''),
     '|-',
-    '! Saison !! Liga !! Platz !! gespielt !! gewonnen !! unentschieden !! verloren !! Tore !! Punkte',
+    '! Saison !! Liga !! Platz !! gespielt !! g !! u !! v !! Tore !! Punkte',
 ];
 
 foreach ((array) ($this->seasons ?? []) as $season) {
@@ -77,6 +77,126 @@ $this->getDocument()->getWebAssetManager()->registerAndUseScript(
     ['version' => 'auto'],
     ['defer' => true]
 );
+
+
+if(isset($_POST['insertwikipage'])) {
+$params = ComponentHelper::getParams('com_sportsmanagement');
+$apiUrl = $params->get('mediawikilink');
+$username = $params->get('mediawikiusername');
+$password = $params->get('mediawikipassword');
+//Factory::getApplication()->enqueueMessage(__LINE__.' mediawikilink: '.$apiUrl, 'message');
+
+// 1. Variablen definieren
+$pageTitle = $this->team->name;
+$pageText = '';
+foreach ( $mediawikitable as $key => $value ) {
+    $pageText .= "$value\n";
+}
+
+/** cURL-Session */
+$ch = curl_init();
+curl_setopt($ch, CURLOPT_COOKIEJAR, '');
+curl_setopt($ch, CURLOPT_COOKIEFILE, '');
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+/** Login-Token holen */
+curl_setopt($ch, CURLOPT_URL, $apiUrl . '?action=query&meta=tokens&type=login&format=json');
+$response = json_decode(curl_exec($ch), true);
+$loginToken = $response['query']['tokens']['logintoken'];
+//Factory::getApplication()->enqueueMessage(__LINE__.' token: '.$loginToken, 'message');
+
+/** Login */
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
+    'action' => 'login',
+    'lgname' => $username,
+    'lgpassword' => $password,
+    'lgtoken' => $loginToken,
+    'format' => 'json'
+]));
+curl_setopt($ch, CURLOPT_URL, $apiUrl);
+curl_exec($ch);
+
+/** CSRF-Token holen */
+curl_setopt($ch, CURLOPT_POST, false);
+curl_setopt($ch, CURLOPT_URL, $apiUrl . '?action=query&meta=tokens&format=json');
+$response = json_decode(curl_exec($ch), true);
+$csrfToken = $response['query']['tokens']['csrftoken'];
+//Factory::getApplication()->enqueueMessage(__LINE__.' csrftoken: '.$csrfToken, 'message');
+
+// ZIEL: Wir suchen den Abschnitt mit diesem Namen
+$targetSectionTitle = "Saisonstationen ".$this->team->tname;
+$newSectionContent  = $pageText;
+
+// 5. Schritt A: Abschnitte der Seite abfragen, um die Nummer (Index) zu finden
+$params = [
+    "action" => "parse",
+    "page"   => $this->team->name,
+    "prop"   => "sections",
+    "format" => "json"
+];
+curl_setopt($ch, CURLOPT_URL, $apiUrl . "?" . http_build_query($params));
+curl_setopt($ch, CURLOPT_POST, false);
+$response = json_decode(curl_exec($ch), true);
+
+//Factory::getApplication()->enqueueMessage(__LINE__.' response: <pre>'.print_r($response,true).'</pre>', 'message');
+
+$sectionIndex = null;
+if (isset($response['parse']['sections'])) {
+    foreach ($response['parse']['sections'] as $sec) {
+        // MediaWiki speichert den Namen oft bereinigt (line). Wir vergleichen ihn.
+        if (trim($sec['line']) === trim($targetSectionTitle)) {
+            $sectionIndex = $sec['index'];
+            break;
+        }
+    }
+}
+
+//Factory::getApplication()->enqueueMessage(__LINE__.' sectionIndex: '.$sectionIndex, 'message');
+
+// Prüfen, ob der Abschnitt gefunden wurde
+if ($sectionIndex === null) {
+Factory::getApplication()->enqueueMessage("Fehler: Ein Abschnitt mit dem Titel '$targetSectionTitle' wurde nicht gefunden.", 'error');
+   // die("Fehler: Ein Abschnitt mit dem Titel '$targetSectionTitle' wurde nicht gefunden.");
+}
+  else
+  {
+// 5. Schritt B: Den gefundenen Abschnitt mit neuem Text überschreiben
+$editParams = [
+    "action"   => "edit",
+    "title"    => $this->team->name,
+    "section"  => $sectionIndex, // Der Index des gefundenen Abschnitts (z.B. "2")
+    "text"     => "== " . $targetSectionTitle . " ==\n" . $newSectionContent, // Die Überschrift muss i.d.R. wieder mitgegeben werden, sonst verschwindet sie
+    "summary"  => "Abschnitt '$targetSectionTitle' per API aktualisiert",
+    "token"    => $csrfToken,
+    "format"   => "json"
+];
+
+//Factory::getApplication()->enqueueMessage(__LINE__.' editParams <pre>'.print_r($editParams,true).'</pre>', 'message');
+
+curl_setopt($ch, CURLOPT_URL, $apiUrl);
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($editParams));
+$result = json_decode(curl_exec($ch), true);
+
+// Ergebnis prüfen
+if (isset($result['edit']['result']) && $result['edit']['result'] === 'Success') {
+   // echo "Abschnitt erfolgreich ersetzt!";
+  Factory::getApplication()->enqueueMessage("Abschnitt " . $targetSectionTitle . " erfolgreich ersetzt!", 'message');
+} else {
+    //echo "Fehler beim Ersetzen: " . print_r($result, true);
+  Factory::getApplication()->enqueueMessage(__LINE__.' Fehler beim Ersetzen: <pre>'.print_r($result,true).'</pre>', 'error');
+}
+
+curl_close($ch);
+
+  }
+
+  }
+
+
+
+
 ?>
 <button
     type="button"
