@@ -23,18 +23,17 @@ if (!is_object($this->team ?? null) || !is_object($this->project ?? null)) {
 
 $escape\x20=\x20static\x20fn\x20(mixed\x20$value):\x20string\x20=>\x20htmlspecialchars(is_scalar($value)\x20?\x20(string)\x20$value\x20:\x20'',\x20ENT_QUOTES\x20|\x20ENT_SUBSTITUTE,\x20'UTF-8');
 //\x20External\x20links\x20must\x20use\x20an\x20explicit\x20web\x20protocol,\x20not\x20executable\x20URL\x20schemes.
-$webUrl\x20=\x20static\x20function\x20(mixed\x20$value):\x20string\x20{
-\x20\x20\x20\x20if\x20(!is_string($value))\x20{
-\x20\x20\x20\x20\x20\x20\x20\x20return\x20'';
-\x20\x20\x20\x20}
-\x20\x20\x20\x20$value\x20=\x20trim($value);
-\x20\x20\x20\x20if\x20($value\x20===\x20''\x20||\x20preg_match('/[\x00-\x20\x7f]/',\x20$value)\x20||\x20str_contains($value,\x20chr(92)))\x20{
-\x20\x20\x20\x20\x20\x20\x20\x20return\x20'';
-\x20\x20\x20\x20}
-\x20\x20\x20\x20$parts\x20=\x20parse_url($value);
-\x20\x20\x20\x20return\x20is_array($parts)\x20&&\x20in_array(strtolower($parts['scheme']\x20??\x20''),\x20['http',\x20'https'],\x20true)
-\x20\x20\x20\x20\x20\x20\x20\x20&&\x20!empty($parts['host'])\x20&&\x20!isset($parts['user'],\x20$parts['pass'])
-\x20\x20\x20\x20\x20\x20\x20\x20&&\x20!isset($parts['user'])\x20&&\x20!isset($parts['pass'])\x20?\x20$value\x20:\x20'';
+$webUrl = static function (mixed $value): string {
+    if (!is_string($value)) {
+        return '';
+    }
+    $value = trim($value);
+    if ($value === '' || preg_match('/[\x00-\x20\x7f]/', $value) || str_contains($value, chr(92))) {
+        return '';
+    }
+    $parts = parse_url($value);
+    return is_array($parts) && in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+        && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass']) ? $value : '';
 };
 $params = ComponentHelper::getParams('com_sportsmanagement');
 $modalMode = (int) ($this->overallconfig['use_jquery_modal'] ?? 0);
