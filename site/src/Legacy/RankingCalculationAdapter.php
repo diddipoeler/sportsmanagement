@@ -315,7 +315,12 @@ final class RankingCalculationAdapter
         ];
     }
 
-    /** @return array{0:int,1:int} */
+    /**
+     * Resolve an inclusive range of project-owned rounds in competition order.
+     * Splits season halves without overlap (except for a single-round season)
+     * and normalises missing, foreign or reversed range selections.
+     * @return array{0:int,1:int} First and last round identifiers.
+     */
     private static function resolveRange(
         array $rounds,
         int $firstRoundId,
@@ -325,25 +330,39 @@ final class RankingCalculationAdapter
         int $to,
         int $part
     ): array {
-        $count = count($rounds);
+        $roundIds = array_values(array_filter(array_map(
+            static fn ($round): int => (int) ($round->id ?? 0),
+            $rounds
+        ), static fn (int $id): bool => $id > 0));
+        $count = count($roundIds);
+        if ($count === 0) {
+            return [0, 0];
+        }
 
+        // Divide the ordered rounds without overlap. An odd extra round
+        // belongs to the first half, and a single round belongs to both
+        // selections so the legacy engine never interprets zero as unlimited.
+        $middle = intdiv($count + 1, 2);
         if ($part === 1) {
-            $middle = intdiv($count, 2);
-            $toIndex = min(max(0, $middle), $count - 1);
-
-            return [$firstRoundId, (int) ($rounds[$toIndex]->id ?? $lastRoundId)];
+            return [$roundIds[0], $roundIds[$middle - 1]];
         }
-
         if ($part === 2) {
-            $middle = max(0, intdiv($count, 2) - 1);
-
-            return [(int) ($rounds[$middle]->id ?? $firstRoundId), $lastRoundId];
+            return [$roundIds[min($middle, $count - 1)], $roundIds[$count - 1]];
         }
 
-        return [
-            $from > 0 ? $from : $firstRoundId,
-            $to > 0 ? $to : ($roundId > 0 ? $roundId : $lastRoundId),
-        ];
+        // Reject foreign round IDs and use the project's actual round order.
+        $start = array_search($from, $roundIds, true);
+        $end = array_search($to, $roundIds, true);
+        if ($end === false) {
+            $end = array_search($roundId, $roundIds, true);
+        }
+        $start = $start === false ? 0 : $start;
+        $end = $end === false ? $count - 1 : $end;
+        if ($start > $end) {
+            [$start, $end] = [$end, $start];
+        }
+
+        return [$roundIds[$start], $roundIds[$end]];
     }
 
     /** @return array{0:int,1:array<int,int>} */
