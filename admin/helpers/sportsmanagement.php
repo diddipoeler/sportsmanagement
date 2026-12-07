@@ -1667,74 +1667,95 @@ var <?php echo $placeholder; ?> = new Array;
 		}
 	}
 
-	/**
-	 * static method which extends template path for given view names
-	 * Can be used by views to search for extensions that implement parts of common views
-	 * and add their path to the template search path.
-	 * (e.g. 'projectheading', 'backbutton', 'footer')
-	 *
-	 * @param   array(string) $viewnames, names of views for which templates need to be loaded,
-	 *                          so that extensions are used when available
-	 * @param   JLGView  $view  to which the template paths should be added
-	 */
-	public static function addTemplatePaths($templatesToLoad, &$view)
-	{
-		$jinput     = self::administratorApplication()->getInput();
-		$extensions = self::getExtensions($jinput->getInt('p'));
+    /**
+     * Resolve the application for shared presentation helpers without using
+     * an administrator application to render frontend templates.
+     *
+     * @return CMSApplicationInterface Application matching the Joomla client.
+     */
+    private static function presentationApplication(): CMSApplicationInterface
+    {
+        if (defined('JPATH_BASE') && JPATH_BASE === JPATH_SITE) {
+            $class = \Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver::class;
+            if (!class_exists($class)) {
+                require_once JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php';
+            }
+            return $class::resolve();
+        }
 
-		foreach ($templatesToLoad as $template)
-		{
-			$view->addTemplatePath(JPATH_COMPONENT . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $template . DIRECTORY_SEPARATOR . 'tmpl');
-			$view->addTemplatePath(JPATH_THEMES . '/' . self::administratorApplication()->getTemplate() . '/html/com_sportsmanagement/' . $template);
-			
-			if (is_array($extensions) && count($extensions) > 0)
-			{
-				foreach ($extensions as $e => $extension)
-				{
-					$extension_views = JPATH_COMPONENT_SITE . DIRECTORY_SEPARATOR . 'extensions' . DIRECTORY_SEPARATOR . $extension . DIRECTORY_SEPARATOR . 'views';
-					$tmpl_path       = $extension_views . DIRECTORY_SEPARATOR . $template . DIRECTORY_SEPARATOR . 'tmpl';
+        return self::administratorApplication();
+    }
 
-					if (Folder::exists($tmpl_path))
-					{
-						$view->addTemplatePath($tmpl_path);
-					}
-				}
-			}
-		}
-	}
+    /**
+     * Register shared native, legacy, template override and extension paths.
+     * Resolve the template only for the current client and preserve component
+     * layouts even if an optional template override cannot be resolved.
+     *
+     * @param array $templatesToLoad Shared view directory identifiers.
+     * @param object $view View accepting template search paths.
+     * @return void
+     */
+    public static function addTemplatePaths($templatesToLoad, &$view)
+    {
+        $app = self::presentationApplication();
+        $extensions = self::getExtensions();
+        $activeTemplate = '';
+        try {
+            $candidate = $app->getTemplate();
+            if (is_string($candidate) && preg_match('/^[a-zA-Z0-9_-]+$/D', $candidate)) {
+                $activeTemplate = $candidate;
+            }
+        } catch (\Throwable $exception) {
+            // Optional overrides must not prevent the component layout rendering.
+        }
 
-	/**
-	 * sportsmanagementHelper::getExtensions()
-	 *
-	 * @return
-	 */
-	public static function getExtensions()
-	{
-		$app              = self::administratorApplication();
-		$jinput           = $app->getInput();
-		$option           = 'com_sportsmanagement';
-		$view             = $jinput->get('view');
-		$arrExtensions    = array();
-		$excludeExtension = array();
+        $root = $app->isClient('site') ? JPATH_SITE : JPATH_ADMINISTRATOR;
+        $component = $root . '/components/com_sportsmanagement';
 
-		if (Folder::exists(JPATH_SITE . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'com_sportsmanagement' . DIRECTORY_SEPARATOR . 'extensions'))
-		{
-			$folderExtensions = Folder::folders(JPATH_SITE . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'com_sportsmanagement' . DIRECTORY_SEPARATOR . 'extensions', '.', false, false, $excludeExtension);
+        foreach ((array) $templatesToLoad as $template) {
+            if (!is_string($template) || !preg_match('/^[a-zA-Z0-9_-]+$/D', $template)) {
+                continue;
+            }
 
-			if ($folderExtensions !== false)
-			{
-				foreach ($folderExtensions as $ext)
-				{
-					if ($ext == $view)
-					{
-						$arrExtensions[] = $ext;
-					}
-				}
-			}
-		}
+            foreach ([$component . '/views/' . $template . '/tmpl', $component . '/tmpl/' . $template] as $path) {
+                if (is_dir($path)) {
+                    $view->addTemplatePath($path);
+                }
+            }
 
-		return $arrExtensions;
-	}
+            if ($activeTemplate !== '') {
+                $path = $root . '/templates/' . $activeTemplate . '/html/com_sportsmanagement/' . $template;
+                if (is_dir($path)) {
+                    $view->addTemplatePath($path);
+                }
+            }
+
+            foreach ($extensions as $extension) {
+                $path = JPATH_SITE . '/components/com_sportsmanagement/extensions/' . $extension . '/views/' . $template . '/tmpl';
+                if (is_dir($path)) {
+                    $view->addTemplatePath($path);
+                }
+            }
+        }
+    }
+
+    /**
+     * Find installed SportsManagement extensions matching the current view.
+     * Use the active presentation client rather than the administrator input
+     * and accept only safe directory identifiers.
+     *
+     * @return array<string> Matching extension directory names.
+     */
+    public static function getExtensions()
+    {
+        $view = self::presentationApplication()->getInput()->getCmd('view', '');
+        $root = JPATH_SITE . '/components/com_sportsmanagement/extensions';
+        if (!is_string($view) || !preg_match('/^[a-zA-Z0-9_-]+$/D', $view) || !is_dir($root)) {
+            return [];
+        }
+
+        return is_dir($root . '/' . $view) ? [$view] : [];
+    }
 
 	/**
 	 * Method to convert a date from 0000-00-00 to 00-00-0000 or back
