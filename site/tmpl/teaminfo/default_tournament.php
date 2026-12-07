@@ -13,6 +13,11 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 
+// Historical competition tables require a resolved team and project context.
+if (!is_object($this->project ?? null) || !is_object($this->team ?? null)) {
+    return;
+}
+
 $this->notes = array();
 $this->notes[] = Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TOURNAMENT');
 echo $this->loadTemplate('jsm_notes');
@@ -24,7 +29,7 @@ echo $this->loadTemplate('jsm_notes');
         <th class="" nowrap="" style="background:#BDBDBD;"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_SEASON'); ?></th>
         <th class="" nowrap="" style="background:#BDBDBD;"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_LEAGUE'); ?></th>
         <th class="" nowrap="" style="background:#BDBDBD;"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_PLAYERS_PICTURE'); ?></th>
-        <?php if ($this->project->project_type == 'DIVISIONS_LEAGUE') { ?>
+        <?php if (($this->project->project_type ?? '') === 'DIVISIONS_LEAGUE') { ?>
             <th class="" nowrap="" style="background:#BDBDBD;"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_DIVISION'); ?></th>
         <?php } ?>
         <th class="" nowrap="" style="background:#BDBDBD;"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_RANK'); ?></th>
@@ -42,7 +47,7 @@ echo $this->loadTemplate('jsm_notes');
     </tr>
     </thead>
     <?php
-    foreach ($this->seasons as $season) if ($season->project_type == 'TOURNAMENT_MODE')
+    foreach ((array) ($this->seasons ?? []) as $season) if (is_object($season) && ($season->project_type ?? '') === 'TOURNAMENT_MODE')
     {
         $routeparameter = array();
         $routeparameter['cfg_which_database'] = $this->input->getInt('cfg_which_database', 0);
@@ -140,7 +145,7 @@ echo $this->loadTemplate('jsm_notes');
                 }
                 ?>
             </td>
-            <?php if ($this->project->project_type == 'DIVISIONS_LEAGUE') { ?>
+            <?php if (($this->project->project_type ?? '') === 'DIVISIONS_LEAGUE') { ?>
                 <td><?php echo $season->division_name; ?></td>
             <?php } ?>
             <td><?php echo $this->config['show_teams_ranking_link'] == 1 ? HTMLHelper::link($ranking_link, $season->rank) : $season->rank; ?></td>
