@@ -118,6 +118,12 @@ if ($addfontawesome)
  */
 class sportsmanagementView extends HtmlView
 {
+    /** @var \Joomla\Input\Input|null Active frontend request for shared native templates. */
+    public $input = null;
+
+    /** @var \Joomla\Input\Input|null Historical alias for the active frontend request. */
+    public $jinput = null;
+
 	protected $icon = '';
 	protected $title = '';
 	protected $layout = '';
@@ -204,6 +210,7 @@ class sportsmanagementView extends HtmlView
 
 		/** JInput object */
 		$this->jinput = $this->app->getInput();
+        $this->input = $this->jinput;
 
 		$this->modalheight = ComponentHelper::getParams($this->jinput->getCmd('option'))->get('modal_popup_height', 600);
 		$this->modalwidth  = ComponentHelper::getParams($this->jinput->getCmd('option'))->get('modal_popup_width', 900);
