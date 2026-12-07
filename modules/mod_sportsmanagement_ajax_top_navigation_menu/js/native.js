@@ -28,7 +28,7 @@
         url.searchParams.set('format', 'json');
         url.searchParams.set('task', `ajax.${task}`);
 
-        if (Number(config.cfgWhichDatabase) > 0) {
+        if ([0, 1].includes(Number(config.cfgWhichDatabase))) {
             url.searchParams.set('cfg_which_database', String(config.cfgWhichDatabase));
         }
         if (Number(config.itemId) > 0) {
@@ -201,7 +201,13 @@
             return linkData(payload);
         });
 
-        const links = await Promise.all(requests);
+        // A single unavailable view must not hide all successful links.
+        const responses = await Promise.allSettled(requests);
+        const links = responses.map((response, index) => {
+            if (response.status === 'fulfilled') return response.value;
+            console.warn('SportsManagement navigation view failed:', views[index], response.reason);
+            return null;
+        });
         if (!isCurrent()) {
             return;
         }
@@ -390,14 +396,52 @@
             }
         });
 
+        // Render project links independently of the optional team selector.
+        const refreshProject = async (value, token) => {
+            clear(root, [ids.team]);
+            clearNavigation();
+            if (!(Number(value) > 0)) {
+                setBusy(root, config, false);
+                return;
+            }
+            setBusy(root, config, true);
+            try {
+                const navigation = projectNavigation(config, element('project'));
+                await Promise.allSettled([
+                    renderLinks(projectList(), root, config, navigation.views, navigation.labels,
+                        value, 0, isCurrent(token)),
+                    request(config, 'getProjectTeams', { project_id: value }).then((teams) => {
+                        if (isCurrent(token)()) replaceOptions(element('team'), teams);
+                    }).catch((error) => console.warn('SportsManagement project teams could not be refreshed.', error)),
+                ]);
+            } finally {
+                if (isCurrent(token)()) setBusy(root, config, false);
+            }
+        };
+
         element('league')?.addEventListener('change', async (event) => {
             const token = nextRevision();
+            const leagueId = event.currentTarget.value;
             clear(root, [ids.project, ids.team]);
             clearNavigation();
+            setBusy(root, config, false);
+            if (!(Number(leagueId) > 0)) return;
             try {
-                const projects = await request(config, 'getProjectSelect', { league_id: event.currentTarget.value });
+                const projects = await request(config, 'getProjectSelect', { league_id: leagueId });
                 if (!isCurrent(token)()) return;
-                replaceOptions(element('project'), projects);
+                const select = element('project');
+                replaceOptions(select, projects);
+                // The server sorts published projects by newest season first.
+                // Select the first actual project, not the zero-value prompt.
+                const first = (optionData(projects) || []).find((row) => Number(row?.value ?? row?.id) > 0);
+                if (!select || !first) return;
+                const value = String(first.value ?? first.id);
+                const choices = select.closest('joomla-field-fancy-select')?.choicesInstance;
+                if (choices && typeof choices.setChoiceByValue === 'function') {
+                    choices.setChoiceByValue(value);
+                }
+                select.value = value;
+                await refreshProject(value, token);
             } catch (error) {
                 console.warn('SportsManagement projects could not be refreshed.', error);
             }
@@ -405,25 +449,7 @@
 
         element('project')?.addEventListener('change', async (event) => {
             const token = nextRevision();
-            const value = event.currentTarget.value;
-            clear(root, [ids.team]);
-            clearNavigation();
-            setBusy(root, config, true);
-            try {
-                const teams = await request(config, 'getProjectTeams', { project_id: value });
-                if (!isCurrent(token)()) return;
-                replaceOptions(element('team'), teams);
-                config.projectType = element('project')?.jsmProjectTypes?.get(value) ?? (element('project')?.selectedOptions?.[0]?.dataset?.projectType || '');
-                const navigation = projectNavigation(config, element('project'));
-                await renderLinks(
-                    projectList(), root, config, navigation.views, navigation.labels,
-                    value, 0, isCurrent(token)
-                );
-            } catch (error) {
-                console.warn('SportsManagement project navigation could not be refreshed.', error);
-            } finally {
-                if (isCurrent(token)()) setBusy(root, config, false);
-            }
+            await refreshProject(event.currentTarget.value, token);
         });
 
         element('team')?.addEventListener('change', async () => {
