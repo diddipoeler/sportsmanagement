@@ -103,12 +103,6 @@ final class HtmlView extends BaseHtmlView
             require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
         }
 
-        // Transitional fallback: match-specific row layouts are still read from
-        // the historical tmpl directory until they are split into native layouts.
-        $this->addTemplatePath(
-            JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/views/matches/tmpl'
-        );
-
         $this->state = $this->get('State');
         $this->items = $this->get('Items') ?: [];
         $this->pagination = $this->get('Pagination');
