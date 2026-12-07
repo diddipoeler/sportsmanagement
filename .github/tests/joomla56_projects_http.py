@@ -83,6 +83,7 @@ def main():
         ("no match", "CI-impossible-search-xyz", "", "0", [False, False, False]),
         ("clear", "", "", "0", [True, True, True]),
     ]
+    failures = []
     for label, search, country, league, expected in cases:
         fields = {"filter[search]": search, "filter[search_nation]": country,
                   "filter[search_league]": league, "filter[state]": "",
@@ -91,10 +92,17 @@ def main():
                   "filter[userfields]": "", "filter[project_type]": "", "filter[show_notassign]": "0",
                   "list[limit]": "100", "task": "", "boxchecked": "0", form.token(): "1"}
         form = FormParser(request(PROJECTS, fields))
-        assert form.inputs.get("filter[search]") == search, f"{label}: submitted search not retained"
         actual = [ident in form.rows for ident in ids]
-        assert actual == expected, f"{label}: expected {expected}, found {actual}"
-        print(f"PASS: {label}", flush=True)
+        retained = form.inputs.get("filter[search]")
+        if retained != search or actual != expected:
+            # Print only synthetic fixture information, never session tokens.
+            message = (f"{label}: submitted={search!r}, rendered={retained!r}, "
+                       f"expected rows={expected}, actual rows={actual}")
+            failures.append(message)
+            print("FAIL: " + message, flush=True)
+        else:
+            print(f"PASS: {label}", flush=True)
+    assert not failures, "Project search regression: " + "; ".join(failures)
 
 
 if __name__ == "__main__":
