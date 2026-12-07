@@ -9,21 +9,28 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Joomla\CMS\Language\Text;
+
+if (!is_object($this->project ?? null) || !is_object($this->team ?? null)) {
+    echo '<div class="alert alert-warning" role="alert">' . htmlspecialchars(Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_ERROR'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>';
+    return;
+}
+
 ?>
-<div class="<?php echo $this->divclasscontainer; ?>" id="teaminfo">
+<div class="<?php echo htmlspecialchars((string) ($this->divclasscontainer ?? 'container-fluid'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" id="teaminfo">
 	<?php
-	if (COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO)
+	if (defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO') && COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO)
 	{
 		echo $this->loadTemplate('debug');
 	}
 
 
-	if ($this->config['show_projectheader'])
+	if (!empty($this->config['show_projectheader']))
 	{
 		echo $this->loadTemplate('projectheading');
 	}
 
-	if ($this->config['show_sectionheader'])
+	if (!empty($this->config['show_sectionheader']))
 	{
 		echo $this->loadTemplate('sectionheader');
 	}
@@ -34,27 +41,27 @@ defined('_JEXEC') or die('Restricted access');
 	 */
 	$this->output = array();
 
-	if ($this->config['show_teaminfo'])
+	if (!empty($this->config['show_teaminfo']))
 	{
 		echo $this->loadTemplate('teaminfo');
 	}
 
-	if ($this->config['show_description'])
+	if (!empty($this->config['show_description']))
 	{
 		$this->output['COM_SPORTSMANAGEMENT_TEAMINFO_TEAMINFORMATION'] = 'description';
 	}
 
-	if ($this->config['show_extra_fields'])
+	if (!empty($this->config['show_extra_fields']))
 	{
 		$this->output['COM_SPORTSMANAGEMENT_TABS_EXTRA_FIELDS'] = 'extrafields';
 	}
 
-	if ($this->config['show_extended'])
+	if (!empty($this->config['show_extended']))
 	{
 		$this->output['COM_SPORTSMANAGEMENT_TABS_EXTENDED'] = 'extended';
 	}
 
-	if ($this->config['show_history'])
+	if (!empty($this->config['show_history']))
 	{
 		//$this->output['COM_SPORTSMANAGEMENT_TEAMINFO_HISTORY'] = 'history';
         $this->output['COM_SPORTSMANAGEMENT_TEAMINFO_SIMPLE_LEAGUE'] = 'simple_league';
@@ -63,12 +70,12 @@ defined('_JEXEC') or die('Restricted access');
         $this->output['COM_SPORTSMANAGEMENT_TEAMINFO_DIVISIONS_LEAGUE'] = 'divisions_league';
 	}
 
-	if ($this->config['show_history_leagues'])
+	if (!empty($this->config['show_history_leagues']))
 	{
 		$this->output['COM_SPORTSMANAGEMENT_TEAMINFO_HISTORY_PER_LEAGUE_SUMMARY'] = 'history_leagues';
 	}
 
-	if ($this->config['show_training'])
+	if (!empty($this->config['show_training']))
 	{
 		$this->output['COM_SPORTSMANAGEMENT_TEAMINFO_TRAINING'] = 'training';
 	}
