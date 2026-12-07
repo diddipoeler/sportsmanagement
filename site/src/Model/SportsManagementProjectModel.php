@@ -519,8 +519,11 @@ abstract class SportsManagementProjectModel extends SportsManagementModel
                 $db->quoteName('pt.picture', 'projectteam_picture'),
                 $db->quoteName('pt.project_id'),
                 $db->quoteName('t.id'),
-                $db->quoteName('t.name'),
-                $db->quoteName('t.name', 'team_name'),
+                // Prefer the season-specific historical name; retain the
+                // master name for consumers that explicitly need it.
+                "COALESCE(NULLIF(TRIM(st.season_teamname), ''), t.name) AS name",
+                "COALESCE(NULLIF(TRIM(st.season_teamname), ''), t.name) AS team_name",
+                $db->quoteName('t.name', 'master_team_name'),
                 $db->quoteName('t.short_name'),
                 $db->quoteName('t.middle_name'),
                 $db->quoteName('t.notes'),
