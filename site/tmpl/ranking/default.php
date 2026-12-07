@@ -156,6 +156,10 @@ $pdfUri->delVar('tmpl');
 
     <?php echo $this->loadTemplate('pagnav'); ?>
 
+    <?php if (!empty($this->config['show_help'])) : ?>
+        <?php echo $this->loadTemplate('hint'); ?>
+    <?php endif; ?>
+
     <?php echo $this->loadTemplate('projectinfo'); ?>
 
     <?php if (!empty($this->config['show_notes'])) : ?>

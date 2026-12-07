@@ -21,3 +21,7 @@ The complete existing template sets for Matchreport, Rankingmatrix and Rankingpl
 Ranking explanation, round navigation and project information are extracted from the native main layout to independently overridable partials, preserving existing conditions and output. Historical Results `form_bootstrap` requests are normalized to the permission-checked native `form` layout. Matrix receives a native hint partial. Legacy cross-view partials and Flash metadata are not copied blindly. PHP and Joomla runtime validation remain outstanding.
 
 Matrix's native main layout now delegates its configured help output to the new hint partial.
+
+## Ranking and matrix partials
+
+Native ranking compatibility partials now delegate to the native table, navigation, legend and RSS renderers. The table variants preserve the previous active table state. The native main layout restores the configured ranking help text. The matrix table body is extracted to a native partial with a division entry point; Russian matrix behavior is not yet ported. Legacy files remain for cross-view callers. Runtime validation is still required.
