@@ -1,0 +1,13 @@
+# Frontend template migration (Joomla 5/6)
+
+Baseline: `aa34f60ac26aa13afbc0be6ab382b46c41c74232`.
+
+- 450 legacy files under `site/views/*/tmpl`; 111 lacked a same-name native counterpart before this batch.
+- This batch adds 15 directory index files to existing native template directories and three passive Close compatibility layouts. Close still uses its native web asset action and does not render a template.
+- Ranking, Results and Matrix already have native views and main layouts. Their missing legacy partials are not automatically equivalent to missing features. Compare layout contracts and settings before porting them.
+- Matchreport, Rankingmatrix and Rankingplayerbillard still lack native HTML views and native main layouts. Port the model/view/template contract together; do not activate unreviewed legacy templates.
+- Predictionuser has a native edit layout, while its historical default public profile layout is not yet ported. Do not silently substitute the edit layout for the public view.
+- Eleven additional layout files exist under `site/src/View/*/tmpl`; all have native counterparts, but seven differ. Do not delete until explicit paths, overrides and tests are reviewed.
+- The installation manifest still includes legacy views. Retain them until all runtime and menu dependencies are resolved.
+
+Before removing any legacy view: inspect explicit path references, validate menu XML, run PHP lint and exercise Joomla 5 and 6 with compatibility plugins disabled. Preserve template overrides and database behavior.

@@ -16,6 +16,13 @@ use Joomla\CMS\Document\HtmlDocument;
 
 final class HtmlView extends SportsManagementHtmlView
 {
+    /**
+     * Register the close-page browser action without rendering a layout.
+     * Reload the parent frame when embedded; otherwise navigate back when
+     * browser history is available. Non-HTML documents remain unchanged.
+     * @param string|null $tpl Optional layout suffix, intentionally unused.
+     * @return void
+     */
     public function display($tpl = null)
     {
         $document = $this->getDocument();
