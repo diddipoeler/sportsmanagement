@@ -84,6 +84,12 @@ final class Dispatcher extends ComponentDispatcher
         }
 
         $task = $this->validatedIdentifier('task', 'display');
+        // Joomla list forms submit an empty task. Treat it as display just
+        // like an omitted task, rather than entering the legacy dispatcher.
+        if ($task === '') {
+            $task = 'display';
+            $this->input->set('task', $task);
+        }
         $view = $this->validatedIdentifier('view', 'cpanel');
         $controller = $this->validatedIdentifier('controller', '');
         $layout = $this->validatedIdentifier('layout', 'default');
