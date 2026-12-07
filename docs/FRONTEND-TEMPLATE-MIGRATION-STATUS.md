@@ -15,3 +15,7 @@ Before removing any legacy view: inspect explicit path references, validate menu
 ## Follow-up: template path transition
 
 The complete existing template sets for Matchreport, Rankingmatrix and Rankingplayerbillard are copied byte-for-byte to `site/tmpl`. The MVC factory selects these paths only for their bridged site HTML classes, with the old path as a fallback if the new default layout is absent. Native namespaced view classes remain outstanding; existing legacy presentation dependencies remain required. Results also receives its hidden form layout metadata. No legacy files removed. Runtime and override precedence need Joomla integration testing.
+
+## Native layout consolidation
+
+Ranking explanation, round navigation and project information are extracted from the native main layout to independently overridable partials, preserving existing conditions and output. Historical Results `form_bootstrap` requests are normalized to the permission-checked native `form` layout. Matrix receives a native hint partial. Legacy cross-view partials and Flash metadata are not copied blindly. PHP and Joomla runtime validation remain outstanding.

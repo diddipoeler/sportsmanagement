@@ -68,11 +68,6 @@ if ($this->type === 1) {
 $pdfUri = clone $this->uri;
 $pdfUri->setVar('format', 'pdf');
 $pdfUri->delVar('tmpl');
-$roundMap = [];
-foreach ($this->rounds as $index => $round) {
-    $roundMap[(int) ($round->id ?? 0)] = $index;
-}
-$currentRoundIndex = $roundMap[$this->round] ?? null;
 ?>
 <div class="<?php echo $this->escape($this->divclasscontainer); ?>" id="defaultranking" data-jsm-ranking>
     <?php echo $this->loadTemplate('projectheading'); ?>
@@ -157,50 +152,11 @@ $currentRoundIndex = $roundMap[$this->round] ?? null;
         <?php echo $this->loadTemplate('legend'); ?>
     <?php endif; ?>
 
-    <?php if (!empty($this->config['show_explanation']) && $this->columns !== []) : ?>
-        <section class="ranking-explanation my-3" aria-labelledby="ranking-explanation-title">
-            <h3 class="h6" id="ranking-explanation-title"><?php echo Text::_('COM_SPORTSMANAGEMENT_RANKING_EXPLANATION'); ?></h3>
-            <dl class="row mb-0">
-                <?php foreach ($this->columns as $column) : ?>
-                    <dt class="col-sm-2"><?php echo $this->escape((string) $column['label']); ?></dt>
-                    <dd class="col-sm-10"><?php echo Text::_('COM_SPORTSMANAGEMENT_' . $column['code']); ?></dd>
-                <?php endforeach; ?>
-            </dl>
-        </section>
-    <?php endif; ?>
+    <?php echo $this->loadTemplate('explanation'); ?>
 
-    <?php if (!empty($this->config['show_pagnav']) && is_int($currentRoundIndex)) : ?>
-        <nav class="d-flex justify-content-between my-3" aria-label="<?php echo $this->escape(Text::_('COM_SPORTSMANAGEMENT_RANKING')); ?>">
-            <span>
-                <?php if ($currentRoundIndex > 0) : ?>
-                    <?php
-                    $previousRound = $this->rounds[$currentRoundIndex - 1];
-                    $previousUri = clone $this->uri;
-                    $previousUri->setVar('r', (int) $previousRound->id);
-                    $previousUri->setVar('to', (int) $previousRound->id);
-                    echo HTMLHelper::link($previousUri->toString(), '&larr; ' . Text::_('COM_SPORTSMANAGEMENT_GLOBAL_PREV'), ['class' => 'btn btn-outline-secondary']);
-                    ?>
-                <?php endif; ?>
-            </span>
-            <span>
-                <?php if ($currentRoundIndex < count($this->rounds) - 1) : ?>
-                    <?php
-                    $nextRound = $this->rounds[$currentRoundIndex + 1];
-                    $nextUri = clone $this->uri;
-                    $nextUri->setVar('r', (int) $nextRound->id);
-                    $nextUri->setVar('to', (int) $nextRound->id);
-                    echo HTMLHelper::link($nextUri->toString(), Text::_('COM_SPORTSMANAGEMENT_GLOBAL_NEXT') . ' &rarr;', ['class' => 'btn btn-outline-secondary']);
-                    ?>
-                <?php endif; ?>
-            </span>
-        </nav>
-    <?php endif; ?>
+    <?php echo $this->loadTemplate('pagnav'); ?>
 
-    <?php if (!empty($this->config['show_projectinfo']) && trim((string) ($this->project->projectinfo ?? '')) !== '') : ?>
-        <section class="ranking-projectinfo card card-body my-3">
-            <?php echo HTMLHelper::_('content.prepare', (string) $this->project->projectinfo); ?>
-        </section>
-    <?php endif; ?>
+    <?php echo $this->loadTemplate('projectinfo'); ?>
 
     <?php if (!empty($this->config['show_notes'])) : ?>
         <?php echo $this->loadTemplate('notes'); ?>

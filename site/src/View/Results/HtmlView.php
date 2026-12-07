@@ -91,6 +91,11 @@ final class HtmlView extends SportsManagementHtmlView
         }
 
         $layout = strtolower((string) $this->getLayout());
+        // Historical bootstrap editor URLs use the same permission-checked native form.
+        if ($layout === 'form_bootstrap') {
+            $this->setLayout('form');
+            $layout = 'form';
+        }
         $editLayout = in_array($layout, ['form', 'form_dfcday'], true);
         $this->cfg_which_database = $this->input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
         $this->state = $model->getState();
