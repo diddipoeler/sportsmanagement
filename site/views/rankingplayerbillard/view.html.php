@@ -73,13 +73,26 @@ $this->rounds = sportsmanagementModelProject::getRounds($ordering = 'ASC',0, fal
 // echo '<pre>'.print_r($this->rounds,true).'</pre>';
 
 
-foreach ( $this->matchsingle as $key => $value )
+foreach ( (array) $this->matchsingle as $key => $value )
 {
 $this->ranking[$value->teamplayer1_id]['teamplayerid'] = $value->teamplayer1_id;
 $this->ranking[$value->teamplayer1_id]['projectteamid'] = $value->projectteam1_id;
 $this->ranking[$value->teamplayer2_id]['teamplayerid'] = $value->teamplayer2_id;
 $this->ranking[$value->teamplayer2_id]['projectteamid'] = $value->projectteam2_id;
   
+// Initialize counters before applying the historical ranking rules.
+foreach ([$value->teamplayer1_id, $value->teamplayer2_id] as $playerId)
+{
+    foreach (['total', 'totalG', 'totalV'] as $counter)
+    {
+        $this->ranking[$playerId][$counter] ??= 0;
+    }
+    $this->ranking[$playerId][$value->roundcode]['G'] ??= 0;
+    $this->ranking[$playerId][$value->roundcode]['V'] ??= 0;
+}
+// The historical alternative points calculation is disabled.
+$playerresult1 = 0;
+$playerresult2 = 0;
 $gesamtresult = $value->team1_result + $value->team2_result;
 //$playerresult1 = 0;
 //$playerresult2 = 0;  
