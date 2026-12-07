@@ -13,6 +13,11 @@ defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Component\ComponentHelper;
 
+// Render team-specific information only with a valid team and project.
+if (!is_object($this->team ?? null) || !is_object($this->project ?? null)) {
+    return;
+}
+
 $this->columns  = 4;
 $this->divclass = '';
 
@@ -21,7 +26,7 @@ $this->notes[] = Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_HISTORY_OVERVIEW_SUMMARY
 echo $this->loadTemplate('jsm_notes');
 
 /** tabelle oder bootstrap ansicht */
-if ($this->overallconfig['use_table_or_bootstrap'])
+if (!empty($this->overallconfig['use_table_or_bootstrap']))
 {
 	?>
     <table class="<?PHP echo $this->config['table_class']; ?>">
@@ -43,11 +48,12 @@ if ($this->overallconfig['use_table_or_bootstrap'])
         </tr>
         </thead>
 		<?php
-		foreach ($this->leaguerankoverviewdetail as $league => $summary)
+		foreach ((array) ($this->leaguerankoverviewdetail ?? []) as $league => $summary)
 		{
+            if (!is_object($summary)) { continue; }
 			?>
             <tr class="">
-                <td><?php echo $league; ?></td>
+                <td><?php echo htmlspecialchars((string) $league, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                 <td><?php echo $summary->match; ?></td>
 
                 <td><?php echo $summary->won;
@@ -104,11 +110,12 @@ else
              style="background:#BDBDBD;"><?PHP echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TOTAL_GOALS'); ?></div>
     </div>
 	<?php
-	foreach ($this->leaguerankoverviewdetail as $league => $summary)
+	foreach ((array) ($this->leaguerankoverviewdetail ?? []) as $league => $summary)
 	{
+            if (!is_object($summary)) { continue; }
 		?>
         <div class="row no-gutters">
-            <div class="<?php echo $this->divclass; ?>"><?php echo $league; ?></div>
+            <div class="<?php echo $this->divclass; ?>"><?php echo htmlspecialchars((string) $league, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
             <div class="<?php echo $this->divclass; ?>"><?php echo $summary->match; ?></div>
             <div class="<?php echo $this->divclass; ?>"><?php echo $summary->won;
 				echo ' / ';
