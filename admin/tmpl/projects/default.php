@@ -11,7 +11,6 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Layout\LayoutHelper;
-use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
 $this->getDocument()->getWebAssetManager()->useScript('multiselect');
@@ -19,17 +18,6 @@ $this->getDocument()->getWebAssetManager()->useScript('multiselect');
 <form action="<?php echo Route::_('index.php?option=com_sportsmanagement&view=projects'); ?>" method="post" id="adminForm" name="adminForm">
     <?php if ($this->filterForm) : ?>
         <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
-    <?php endif; ?>
-
-    <?php if ($this->filterForm) : ?>
-        <div class="d-flex flex-wrap gap-2 mb-3">
-            <button type="submit" class="btn btn-primary" name="jsm_apply_project_filters" value="1">
-                <?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?>
-            </button>
-            <button type="submit" class="btn btn-outline-secondary" name="jsm_clear_project_filters" value="1">
-                <?php echo Text::_('JSEARCH_FILTER_CLEAR'); ?>
-            </button>
-        </div>
     <?php endif; ?>
 
     <?php echo $this->loadTemplate('data'); ?>
