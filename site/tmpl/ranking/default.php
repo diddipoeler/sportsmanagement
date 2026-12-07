@@ -141,6 +141,10 @@ $pdfUri->delVar('tmpl');
 
     <?php echo $this->loadTemplate('projectinfo'); ?>
 
+    <?php if (!empty($this->config['show_club_short_names'])) : ?>
+        <?php echo $this->loadTemplate('clubnames'); ?>
+    <?php endif; ?>
+
     <?php if (!empty($this->config['show_notes'])) : ?>
         <?php echo $this->loadTemplate('notes'); ?>
     <?php endif; ?>

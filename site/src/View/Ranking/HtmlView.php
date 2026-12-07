@@ -32,6 +32,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
     public array $firstRank = [];
     public array $secondRank = [];
     public array $teams = [];
+    public array $clubnames = [];
     public array $favteams = [];
     public array $divisions = [];
     public array $rounds = [];
@@ -155,6 +156,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $this->secondRank = (array) $calculation['secondRank'];
 
         $this->teams = $model->getProjectTeamsIndexed(0);
+        if (!empty($this->config['show_club_short_names'])) {
+            $this->clubnames = $model->getClubNames($this->teams);
+        }
         $this->favteams = array_values(array_map('intval', $model->getFavTeams()));
         $this->divisions = $model->getDivisions(0);
         $selectedDivision = $this->input->getInt('division', 0);

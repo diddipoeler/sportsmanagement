@@ -49,3 +49,7 @@ Added a minimal native read-only prediction member profile with separate edit au
 ## Prediction profile charts
 
 Moved the existing native points and per-round ranking chart queries into the shared prediction read model and enabled their use in the single-member profile only after its privacy check. Both chart layouts use the existing server-rendered progress bars and no remote Chart.js or Flash dependency. Two additional same-name files. Ranking reflects the existing native per-round points ordering, not necessarily every historical ranking criterion. Tests and PHP lint remain outstanding.
+
+## Ranking club abbreviation glossary and retired menu inventory
+
+Restored the optional club abbreviation glossary using published entries from the existing club_names table, restricted to countries represented in the project. The six remaining XML-only legacy views (flash, map, overall, predictionflash, predictionoverall, tree) have no legacy or native default PHP renderer at this revision; do not copy their menu definitions into native tmpl or claim their functionality is migrated. The historical rankingalltime genkml3 layout emits a hard-coded demonstration location and is not a production export. No legacy files removed. Runtime and PHP lint verification remain outstanding.

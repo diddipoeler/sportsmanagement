@@ -328,6 +328,39 @@ final class RankingModel extends SportsManagementProjectModel
     }
 
     /**
+     * Load published club-name abbreviations for countries represented in the project.
+     * @param array $teams Project team records.
+     * @return array Published abbreviation records.
+     */
+    public function getClubNames(array $teams): array
+    {
+        $countries = [];
+        foreach ($teams as $team) {
+            $country = $team->club_country ?? null;
+            if (is_string($country) && preg_match('/^[A-Za-z]{2,3}$/D', $country)) {
+                $countries[strtoupper($country)] = strtoupper($country);
+            }
+        }
+        if ($this->projectId <= 0 || !$countries) {
+            return [];
+        }
+
+        try {
+            $db = $this->getDatabase();
+            $query = $db->createQuery()
+                ->select([$db->quoteName('name'), $db->quoteName('name_long'), $db->quoteName('country')])
+                ->from($db->quoteName('#__sportsmanagement_club_names'))
+                ->where($db->quoteName('published') . ' = 1')
+                ->whereIn($db->quoteName('country'), array_values($countries), ParameterType::STRING)
+                ->order($db->quoteName('name') . ' ASC');
+            $db->setQuery($query, 0, 1000);
+            return $db->loadObjectList() ?: [];
+        } catch (Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
      * Retrieve the historical club logo for a team and season.
      * Uses the requested season/team identifiers to load matching
      * logo history records for the ranking and team presentation.
