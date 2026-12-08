@@ -80,7 +80,7 @@ final class ProjectModel extends SportsManagementAdminModel
 
         $data['modified_timestamp'] = (new Date('now', new \DateTimeZone('UTC')))->toUnix();
 
-        return $data;
+        return parent::prepareSportsManagementData($data);
     }
 
     /**
