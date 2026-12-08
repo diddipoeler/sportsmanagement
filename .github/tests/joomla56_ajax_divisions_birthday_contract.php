@@ -186,15 +186,15 @@ namespace {
     }
 
     foreach ([
-        'admin/views/match/tmpl/editstats.php',
-        'admin/views/match/tmpl/editlineup.php',
+        'admin/tmpl/match/editstats.php',
+        'admin/tmpl/match/editlineup.php',
         'admin/tmpl/match/editreferees.php',
-        'admin/views/matches/tmpl/default_4_matches.php',
+        'admin/tmpl/matches/default_4_matches.php',
     ] as $formFile) {
         $form = file_get_contents($root . '/' . $formFile);
 
         if (!is_string($form) || !str_contains($form, "HTMLHelper::_('form.token')")) {
-            throw new \RuntimeException('Legacy match form lacks POST token: ' . $formFile);
+            throw new \RuntimeException('Native match form lacks POST token: ' . $formFile);
         }
     }
 

@@ -19,6 +19,7 @@ use Joomla\CMS\Uri\Uri;
 /** Native fixture calendar download for historical HTML-format URLs. */
 final class HtmlView extends BaseHtmlView
 {
+    /** Serve the published project fixture calendar directly without appending an HTML page. */
     public function display($tpl = null)
     {
         $model = $this->getModel();

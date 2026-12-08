@@ -14,6 +14,7 @@ use Joomla\CMS\Language\Text;
 /** Native read-only combined standings and cross-table. */
 final class HtmlView extends \Diddipoeler\Component\SportsManagement\Site\View\Resultsrankingmatrix\HtmlView
 {
+    /** Prepare the inherited ranking and matrix data and set the combined project page title. */
     protected function prepareView(): void
     {
         parent::prepareView();

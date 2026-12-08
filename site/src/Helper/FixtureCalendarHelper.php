@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Helper;
 /** Render a project fixture calendar without legacy calendar libraries. */
 final class FixtureCalendarHelper
 {
+    /** Render published fixture rows as an escaped iCalendar document with UTC event times. */
     public static function render(array $matches, object $project, string $uidScope, int $timestamp): string
     {
         try {
@@ -59,6 +60,7 @@ final class FixtureCalendarHelper
         return implode("\r\n", array_map([self::class, 'fold'], $lines)) . "\r\n";
     }
 
+    /** Escape iCalendar text delimiters and line breaks while rejecting malformed UTF-8. */
     private static function text(string $value): string
     {
         $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value) ?? '';
@@ -68,6 +70,7 @@ final class FixtureCalendarHelper
         return str_replace(["\\", "\r\n", "\r", "\n", ";", ","], ["\\\\", "\\n", "\\n", "\\n", "\\;", "\\,"], $value);
     }
 
+    /** Fold calendar content lines at 75 bytes without splitting UTF-8 characters. */
     private static function fold(string $line): string
     {
         $result = '';

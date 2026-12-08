@@ -38,6 +38,8 @@ jobs:
             admin/views/projectteams/tmpl/changeteams.php
             admin/views/projectteams/tmpl/copy.php
             admin/tmpl/projectteams/default.php
+            admin/tmpl/projectteams/default_teams.php
+            admin/tmpl/projectteams/default_persons.php
             admin/tmpl/projectteams/editlist.php
             admin/tmpl/projectteams/changeteams.php
             admin/tmpl/projectteams/copy.php
@@ -133,14 +135,14 @@ jobs:
           grep -q 'value="projectteams.storecopy"' admin/tmpl/projectteams/copy.php
           grep -q "HTMLHelper::_('form.token')" admin/tmpl/projectteams/copy.php
 
-          # The compatibility row layouts retain the fields consumed by ProjectteamModel::saveshort().
+          # The native row layouts retain the fields consumed by ProjectteamModel::saveshort().
           for field in teamname clubname location zipcode address founded_year unique_id start_points matches_finally points_finally neg_points_finally penalty_points won_finally draws_finally lost_finally homegoals_finally guestgoals_finally diffgoals_finally is_in_score use_finally champion finaltablerank
           do
-            grep -q "$field" admin/views/projectteams/tmpl/default_teams.php
+            grep -q "$field" admin/tmpl/projectteams/default_teams.php
           done
-          grep -q 'division_points\[' admin/views/projectteams/tmpl/default_teams.php
-          grep -q 'division_points\[' admin/views/projectteams/tmpl/default_persons.php
-          grep -q '\$this->model->getMatchesCount' admin/views/projectteams/tmpl/default_teams.php
+          grep -q 'division_points\[' admin/tmpl/projectteams/default_teams.php
+          grep -q 'division_points\[' admin/tmpl/projectteams/default_persons.php
+          grep -q '\$this->model->getMatchesCount' admin/tmpl/projectteams/default_teams.php
 
           if grep -E -- 'BaseDatabaseModel::getInstance\(|Factory::getUser\(|Factory::getDbo\(|Factory::getDBO\(|Factory::getConfig\(|->getDbo\(|->setDbo\(|->input|->getCfg\(|->getErrorMsg\(|Form::getInstance\(|jimport\(|JLoader::import\(|JError::|jexit\(|extends JSMController|extends JSMModel|jsmdb|jsmquery|jsmapp|jsmjinput|JHtmlSelect|JVERSION|version_compare\(|joomla_version|Joomla\\CMS\\Filesystem\\File|INSERT IGNORE|sportsmanagementModeldatabasetool' "${files[@]}"; then
             echo 'Project teams migration regressed to a removed/deprecated Joomla or legacy MVC/database/UI API' >&2

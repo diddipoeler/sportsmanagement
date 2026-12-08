@@ -15,6 +15,7 @@ use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteAppl
 /** Preserve historical HTML-format feed URLs without a surrounding page template. */
 final class HtmlView extends RawView
 {
+    /** Serve the authorized native JSON feed with private response headers and no HTML wrapper. */
     public function display($tpl = null)
     {
         $app = SportsManagementSiteApplicationResolver::resolve();
