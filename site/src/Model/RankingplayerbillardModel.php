@@ -41,4 +41,54 @@ final class RankingplayerbillardModel extends SportsManagementProjectModel
 
         return $db->loadObjectList() ?: [];
     }
+
+    /** Attach project-scoped player and team data using the same connection. */
+    public function prepareRankingRows(array $ranking): array
+    {
+        $projectId = $this->getProjectId();
+        $db = $this->getDatabase();
+        $teams = [];
+        foreach ($ranking as &$row) {
+            $playerId = (int) $row['teamplayerid'];
+            $teamId = (int) $row['projectteamid'];
+            $row['playerinfo'] = [];
+            if ($playerId > 0) {
+                $query = $db->createQuery()
+                    ->select(['ps.firstname', 'ps.lastname', 'ps.knvbnr'])
+                    ->from($db->quoteName('#__sportsmanagement_season_team_person_id', 'tp'))
+                    ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON st.team_id = tp.team_id')
+                    ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt') . ' ON pt.team_id = st.id')
+                    ->join('INNER', $db->quoteName('#__sportsmanagement_project_position', 'ppos') . ' ON ppos.id = tp.project_position_id')
+                    ->join('INNER', $db->quoteName('#__sportsmanagement_person', 'ps') . ' ON ps.id = tp.person_id')
+                    ->where('pt.project_id = :playerProject')
+                    ->where('tp.id = :playerId')
+                    ->where('tp.persontype = 1')
+                    ->bind(':playerProject', $projectId, ParameterType::INTEGER)
+                    ->bind(':playerId', $playerId, ParameterType::INTEGER);
+                $db->setQuery($query);
+                $row['playerinfo'] = $db->loadObjectList() ?: [];
+            }
+            if (!array_key_exists($teamId, $teams)) {
+                $teams[$teamId] = null;
+                if ($teamId > 0) {
+                    $query = $db->createQuery()
+                        ->select('t.name')
+                        ->from($db->quoteName('#__sportsmanagement_project_team', 'pt'))
+                        ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON st.id = pt.team_id')
+                        ->join('INNER', $db->quoteName('#__sportsmanagement_team', 't') . ' ON t.id = st.team_id')
+                        ->join('INNER', $db->quoteName('#__sportsmanagement_club', 'c') . ' ON c.id = t.club_id')
+                        ->where('pt.project_id = :teamProject')
+                        ->where('pt.id = :teamId')
+                        ->bind(':teamProject', $projectId, ParameterType::INTEGER)
+                        ->bind(':teamId', $teamId, ParameterType::INTEGER);
+                    $db->setQuery($query, 0, 1);
+                    $teams[$teamId] = $db->loadObject() ?: null;
+                }
+            }
+            $row['teaminfo'] = $teams[$teamId];
+        }
+        unset($row);
+
+        return $ranking;
+    }
 }

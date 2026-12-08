@@ -14,8 +14,9 @@ defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
-$templatesToLoad = array('globalviews');
-sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
+if (class_exists('sportsmanagementHelper', false)) {
+    sportsmanagementHelper::addTemplatePaths(['globalviews'], $this);
+}
 
 echo htmlspecialchars((string) $this->project->name, ENT_QUOTES, 'UTF-8');
 ?>
