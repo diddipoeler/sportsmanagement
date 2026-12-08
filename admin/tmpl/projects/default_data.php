@@ -215,9 +215,26 @@ $this->getDocument()->getWebAssetManager()->usePreset('choicesjs')->useScript('w
                 <td><a href="<?php echo $roundsUrl; ?>"><?php echo $roundCount; ?></a></td>
                 <td><a href="<?php echo $divisionsUrl; ?>"><?php echo $divisionCount; ?></a></td>
                 <td>
-                    <?php if (!empty($item->user_field)) : ?>
-                        <?php echo $item->user_field; ?>
-                    <?php endif; ?>
+                    <?php foreach (explode('<br>', (string) ($item->user_field ?? '')) as $fieldName) :
+                        // The data service provides escaped names, not trusted URLs.
+                        $fieldName = html_entity_decode($fieldName, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                        if ($fieldName === '') {
+                            continue;
+                        }
+                        $fieldLabel = htmlspecialchars($fieldName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                        $isViewName = preg_match('/^[a-zA-Z][a-zA-Z0-9_]{0,99}$/D', $fieldName) === 1;
+                        ?>
+                        <?php if ($isViewName) :
+                            $fieldUrl = Route::_('index.php?option=com_sportsmanagement&view=' . rawurlencode($fieldName) . '&pid=' . $id);
+                            ?>
+                            <a href="<?php echo $fieldUrl; ?>" class="d-inline-flex align-items-center gap-1">
+                                <?php echo $fieldLabel; ?>
+                                <img src="<?php echo htmlspecialchars(Uri::root(true) . '/administrator/components/com_sportsmanagement/assets/images/green-start-button.png', ENT_QUOTES, 'UTF-8'); ?>" width="25" alt="">
+                            </a><br>
+                        <?php else : ?>
+                            <?php echo $fieldLabel; ?><br>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
                     <?php if ((int) $this->state->get('filter.userfields', 0) > 0 && !empty($item->user_field_id)) : ?>
                         <input class="form-control form-control-sm mt-1" type="text"
                                name="user_field<?php echo $id; ?>"
