@@ -49,13 +49,17 @@ final class ProjectpositionModel extends SportsManagementAdminModel
     public function store(array $data): bool
     {
         $db = $this->getDatabase();
-        $projectId = (int) ($data['project_id'] ?? 0);
+        $rawProjectId = $data['project_id'] ?? null;
+        $projectId = (is_int($rawProjectId) || is_string($rawProjectId))
+            ? (int) filter_var($rawProjectId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : 0;
         $positionIds = isset($data['project_positionslist']) && is_array($data['project_positionslist'])
             ? $data['project_positionslist']
             : [];
 
         // Validate the project and every submitted position before deleting links.
-        if ($projectId <= 0 || !isset($data['assignment_editor']) || (string) $data['assignment_editor'] !== '1') {
+        if ($projectId <= 0 || !in_array($data['assignment_editor'] ?? null, [1, '1'], true)
+            || (array_key_exists('project_positionslist', $data) && !is_array($data['project_positionslist']))
+            || !in_array($data['assignment_count'] ?? null, [count($positionIds), (string) count($positionIds)], true)) {
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
             return false;
         }
@@ -102,6 +106,34 @@ final class ProjectpositionModel extends SportsManagementAdminModel
                 $existingIds = array_map('intval', $db->setQuery($query)->loadColumn() ?: []);
                 if (array_diff($positionIds, array_merge($validIds, $existingIds))) {
                     throw new \RuntimeException('Invalid position for the selected project.');
+                }
+            }
+
+            // Never remove assignments still referenced by existing match or person records.
+            $query = $db->createQuery()
+                ->select('id')
+                ->from($db->quoteName('#__sportsmanagement_project_position'))
+                ->where('project_id = :projectId')
+                ->bind(':projectId', $projectId, ParameterType::INTEGER);
+            if ($positionIds) {
+                $query->whereNotIn('position_id', $positionIds, ParameterType::INTEGER);
+            }
+            $removedIds = array_map('intval', $db->setQuery($query)->loadColumn() ?: []);
+            if ($removedIds) {
+                foreach ([
+                    '#__sportsmanagement_match_player',
+                    '#__sportsmanagement_match_staff',
+                    '#__sportsmanagement_project_referee',
+                    '#__sportsmanagement_person_project_position',
+                    '#__sportsmanagement_season_team_person_id',
+                ] as $table) {
+                    $query = $db->createQuery()
+                        ->select('COUNT(*)')
+                        ->from($db->quoteName($table))
+                        ->whereIn('project_position_id', $removedIds, ParameterType::INTEGER);
+                    if ((int) $db->setQuery($query)->loadResult() > 0) {
+                        throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_PROJECT_POSITION_IN_USE'));
+                    }
                 }
             }
 

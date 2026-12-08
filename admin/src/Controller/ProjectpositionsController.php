@@ -43,7 +43,8 @@ final class ProjectpositionsController extends SportsManagementAdminController
         $success = $model->store($post);
 
         $this->setRedirect(
-            'index.php?option=com_sportsmanagement&view=close&tmpl=component',
+            $success ? 'index.php?option=com_sportsmanagement&view=close&tmpl=component'
+                : 'index.php?option=com_sportsmanagement&view=projectpositions&layout=editlist&tmpl=component&pid=' . (int) ($post['project_id'] ?? 0),
             Text::_($success ? 'JLIB_APPLICATION_SAVE_SUCCESS' : 'JLIB_APPLICATION_ERROR_SAVE_FAILED'),
             $success ? 'message' : 'error'
         );

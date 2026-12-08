@@ -40,12 +40,13 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
             <button type="button" class="btn btn-secondary" data-from="<?php echo $from; ?>" data-to="<?php echo $to; ?>" data-all="<?php echo $all; ?>"><?php echo Text::_($label); ?></button>
         <?php endforeach; ?>
     </div>
-    <button type="submit" class="btn btn-primary"><?php echo Text::_('JSAVE'); ?></button>
+    <button type="submit" class="btn btn-primary" disabled><?php echo Text::_('JSAVE'); ?></button>
     <a class="btn btn-secondary" href="<?php echo Route::_('index.php?option=com_sportsmanagement&view=close&tmpl=component'); ?>"><?php echo Text::_('JCANCEL'); ?></a>
     <input type="hidden" name="project_id" value="<?php echo (int) $this->project_id; ?>">
     <input type="hidden" name="pid" value="<?php echo (int) $this->project_id; ?>">
     <input type="hidden" name="task" value="projectpositions.store">
-    <input type="hidden" name="assignment_editor" value="1">
+    <input type="hidden" name="assignment_editor" value="0">
+    <input type="hidden" name="assignment_count" value="-1">
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
 <script>
@@ -62,7 +63,10 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
     form.addEventListener('submit', function () {
+        form.elements.assignment_editor.value = '1';
+        form.elements.assignment_count.value = String(assigned.options.length);
         Array.from(assigned.options).forEach(function (option) { option.selected = true; });
     });
+    form.querySelector('button[type="submit"]').disabled = false;
 });
 </script>
