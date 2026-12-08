@@ -17,8 +17,11 @@ use Joomla\CMS\Router\Route;
 HTMLHelper::_('behavior.formvalidator');
 HTMLHelper::_('behavior.keepalive');
 
-$renderForm = static function ($form): void {
+$renderForm = static function ($form, ?string $only = null): void {
     foreach ($form->getFieldsets() as $fieldset) {
+        if ($only !== null && $fieldset->name !== $only) {
+            continue;
+        }
         $fields = $form->getFieldset($fieldset->name);
         if (!$fields) {
             continue;
@@ -53,15 +56,28 @@ $tmpl = $this->tmpl !== '' ? '&tmpl=' . rawurlencode($this->tmpl) : '';
     id="project-form"
     class="form-validate"
 >
-    <div class="row g-4">
-        <div class="col-12 col-xxl-8">
-            <?php $renderForm($this->form); ?>
-        </div>
+    <?php echo HTMLHelper::_('uitab.startTabSet', 'projectEditTabs', [
+        'active' => 'project-details',
+        'recall' => true,
+        'breakpoint' => 768,
+    ]); ?>
 
-        <div class="col-12 col-xxl-4">
-            <?php if ($this->checkextrafields && !empty($this->lists['ext_fields'])) : ?>
-                <fieldset class="options-form mb-4">
-                    <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_EXTRAFIELDS'); ?></legend>
+    <?php foreach ($this->form->getFieldsets() as $fieldset) :
+        if (!$this->form->getFieldset($fieldset->name)) {
+            continue;
+        }
+        $tabId = 'project-' . (preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $fieldset->name) ?: 'fieldset');
+        $label = Text::_((string) ($fieldset->label ?: $fieldset->name));
+        echo HTMLHelper::_('uitab.addTab', 'projectEditTabs', $tabId, $label);
+        ?>
+        <?php $renderForm($this->form, (string) $fieldset->name); ?>
+        <?php echo HTMLHelper::_('uitab.endTab'); ?>
+    <?php endforeach; ?>
+
+    <?php if ($this->checkextrafields && !empty($this->lists['ext_fields'])) : ?>
+        <?php echo HTMLHelper::_('uitab.addTab', 'projectEditTabs', 'project-custom-fields', Text::_('COM_SPORTSMANAGEMENT_TABS_EXTRA_FIELDS')); ?>
+        <fieldset class="options-form mb-4">
+            <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_EXTRAFIELDS'); ?></legend>
                     <?php foreach ((array) $this->lists['ext_fields'] as $extraField) : ?>
                         <div class="mb-3">
                             <label class="form-label"><?php echo htmlspecialchars((string) ($extraField->name ?? ''), ENT_QUOTES, 'UTF-8'); ?></label>
@@ -70,24 +86,23 @@ $tmpl = $this->tmpl !== '' ? '&tmpl=' . rawurlencode($this->tmpl) : '';
                             <input type="hidden" name="extra_value_id[]" value="<?php echo (int) ($extraField->value_id ?? 0); ?>">
                         </div>
                     <?php endforeach; ?>
-                </fieldset>
-            <?php endif; ?>
+        </fieldset>
+        <?php echo HTMLHelper::_('uitab.endTab'); ?>
+    <?php endif; ?>
 
-            <?php if (is_object($this->extended) && method_exists($this->extended, 'getFieldsets')) : ?>
-                <fieldset class="options-form mb-4">
-                    <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_TABS_EXTENDED'); ?></legend>
-                    <?php $renderForm($this->extended); ?>
-                </fieldset>
-            <?php endif; ?>
+    <?php foreach ([
+        ['project-extended-options', 'COM_SPORTSMANAGEMENT_TABS_EXTENDED', $this->extended],
+        ['project-user-options', 'COM_SPORTSMANAGEMENT_TABS_EXTENDED_USER', $this->extendeduser],
+    ] as [$tabId, $label, $form]) : ?>
+        <?php if (!is_object($form) || !method_exists($form, 'getFieldsets') || !$form->getFieldsets()) : ?>
+            <?php continue; ?>
+        <?php endif; ?>
+        <?php echo HTMLHelper::_('uitab.addTab', 'projectEditTabs', $tabId, Text::_($label)); ?>
+        <?php $renderForm($form); ?>
+        <?php echo HTMLHelper::_('uitab.endTab'); ?>
+    <?php endforeach; ?>
 
-            <?php if (is_object($this->extendeduser) && method_exists($this->extendeduser, 'getFieldsets')) : ?>
-                <fieldset class="options-form mb-4">
-                    <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_TABS_EXTENDED_USER'); ?></legend>
-                    <?php $renderForm($this->extendeduser); ?>
-                </fieldset>
-            <?php endif; ?>
-        </div>
-    </div>
+    <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
 
     <input type="hidden" name="task" value="">
     <?php echo HTMLHelper::_('form.token'); ?>
