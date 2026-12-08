@@ -41,22 +41,27 @@ $projectId = (int) ($this->item->project_id ?? ($this->project->id ?? 0));
     id="division-form"
     class="form-validate"
 >
-    <div class="row g-4">
-        <div class="col-12 col-xl-7">
-            <fieldset class="options-form mb-4">
-                <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_TABS_DETAILS'); ?></legend>
-                <?php $renderFields($this->form->getFieldset('details')); ?>
-            </fieldset>
-        </div>
+    <?php echo HTMLHelper::_('uitab.startTabSet', 'divisionTabs', [
+        'active' => 'division-details',
+        'recall' => true,
+        'breakpoint' => 768,
+    ]); ?>
 
-        <div class="col-12 col-xl-5">
-            <fieldset class="options-form mb-4">
-                <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_TABS_PICTURE'); ?></legend>
-                <?php $renderFields($this->form->getFieldset('picture')); ?>
-            </fieldset>
-        </div>
-    </div>
+    <?php echo HTMLHelper::_('uitab.addTab', 'divisionTabs', 'division-details', Text::_('COM_SPORTSMANAGEMENT_TABS_DETAILS')); ?>
+    <fieldset class="options-form mb-4">
+        <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_TABS_DETAILS'); ?></legend>
+        <?php $renderFields($this->form->getFieldset('details')); ?>
+    </fieldset>
+    <?php echo HTMLHelper::_('uitab.endTab'); ?>
 
+    <?php echo HTMLHelper::_('uitab.addTab', 'divisionTabs', 'division-picture', Text::_('COM_SPORTSMANAGEMENT_TABS_PICTURE')); ?>
+    <fieldset class="options-form mb-4">
+        <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_TABS_PICTURE'); ?></legend>
+        <?php $renderFields($this->form->getFieldset('picture')); ?>
+    </fieldset>
+    <?php echo HTMLHelper::_('uitab.endTab'); ?>
+
+    <?php echo HTMLHelper::_('uitab.addTab', 'divisionTabs', 'division-ranking', Text::_('COM_SPORTSMANAGEMENT_TABS_DIVISION_RANKING')); ?>
     <fieldset class="options-form mb-4">
         <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_TABS_DIVISION_RANKING'); ?></legend>
         <?php if ($this->extended) : ?>
@@ -80,6 +85,8 @@ $projectId = (int) ($this->item->project_id ?? ($this->project->id ?? 0));
             <p class="text-muted mb-0"><?php echo Text::_('COM_SPORTSMANAGEMENT_GLOBAL_NO_PARAMS'); ?></p>
         <?php endif; ?>
     </fieldset>
+    <?php echo HTMLHelper::_('uitab.endTab'); ?>
+    <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
 
     <input type="hidden" name="task" value="">
     <input type="hidden" name="pid" value="<?php echo $projectId; ?>">
