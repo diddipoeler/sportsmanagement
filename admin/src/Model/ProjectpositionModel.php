@@ -123,6 +123,7 @@ final class ProjectpositionModel extends SportsManagementAdminModel
                 foreach ([
                     '#__sportsmanagement_match_player',
                     '#__sportsmanagement_match_staff',
+                    '#__sportsmanagement_match_referee',
                     '#__sportsmanagement_project_referee',
                     '#__sportsmanagement_person_project_position',
                     '#__sportsmanagement_season_team_person_id',
