@@ -259,7 +259,7 @@ echo $platz;
 echo '</td>';
 echo '<td nowrap>';
 //echo $rankvalue['teamplayerid'];
-$playerinfo = sportsmanagementModelPlayer::getTeamPlayer($this->project->id, 0, $rankvalue['teamplayerid']);  
+$playerinfo = ($rankvalue['playerinfo'] ?? []);  
 
  
  //echo '<pre>'.print_r($playerinfo,true).'</pre>';  
@@ -273,7 +273,7 @@ echo htmlspecialchars((string) $player->firstname . ' ' . (string) $player->last
 echo '</td>';  
 
 echo '<td nowrap>';
-$teaminfo = sportsmanagementModelProject::getTeaminfo($rankvalue['projectteamid'], 0);
+$teaminfo = ($rankvalue['teaminfo'] ?? null);
 //echo '<pre>'.print_r($teaminfo,true).'</pre>';  
   echo htmlspecialchars((string) ($teaminfo->name ?? ''), ENT_QUOTES, 'UTF-8');
 echo '</td>'; 
