@@ -16,6 +16,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
+use Joomla\CMS\Factory;
 
 /** Native Joomla 5/6 administrator projects list model. */
 final class ProjectsModel extends SportsManagementListModel
