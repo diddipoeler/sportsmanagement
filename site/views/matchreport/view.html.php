@@ -141,48 +141,28 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
      */
     function showLegresult($team = 0)
     {
-        if ($this->match->alt_decision == 0)
-        {
-            if ($team != 0)
-            {
-                if ($team == 1)
-                {
-                    $result = $this->match->team1_result_split;
-                }
-                else
-                {
-                    $result = $this->match->team2_result_split;
-                }
+        if (!$this->match || (int) ($this->match->alt_decision ?? 0) !== 0) {
+            return false;
+        }
 
-                $legresult = explode(";", $result);
+        $home = (string) ($this->match->team1_result_split ?? '');
+        $away = (string) ($this->match->team2_result_split ?? '');
 
-                if ($legresult)
-                {
-                    $string = '';
-                    for ($x = 0; $x < ($this->project->game_parts); $x++)
-                    {
-                        if ($legresult[$x] != null)
-                        {
-                            $string .= $legresult[$x];
-                            $string .= '<br/>';
-                        }
-                    }
-                }
-                return $string;
-            }
-            else
-            {
-                $legresult1 = str_replace(";", "", $this->match->team1_result_split);
-                $legresult2 = str_replace(";", "", $this->match->team2_result_split);
+        if ((int) $team === 0) {
+            return trim(str_replace(';', '', $home)) !== ''
+                || trim(str_replace(';', '', $away)) !== '';
+        }
 
-                if (($legresult1 == "") && ($legresult2 == ""))
-                {
-                    return false;
-                }
-
-                return true;
+        $parts = explode(';', (int) $team === 1 ? $home : $away);
+        $limit = max(0, (int) ($this->project->game_parts ?? 0));
+        $result = '';
+        foreach (array_slice($parts, 0, $limit) as $part) {
+            if (trim($part) !== '') {
+                $result .= htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '<br/>';
             }
         }
+
+        return $result;
     }
 
     /**
