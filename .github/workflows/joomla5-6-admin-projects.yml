@@ -7,6 +7,8 @@ on:
       - 'admin/src/View/Project/**'
       - 'admin/src/View/Projects/**'
       - 'admin/src/Model/ProjectModel.php'
+      - 'admin/src/Table/ProjectTable.php'
+      - '.github/tests/joomla56_project_date_binding.php'
       - 'admin/src/Model/ProjectsModel.php'
       - 'admin/src/Controller/ProjectsController.php'
       - '.github/tests/joomla56_admin_projects_action_feedback.php'
@@ -21,6 +23,8 @@ on:
       - 'admin/src/View/Project/**'
       - 'admin/src/View/Projects/**'
       - 'admin/src/Model/ProjectModel.php'
+      - 'admin/src/Table/ProjectTable.php'
+      - '.github/tests/joomla56_project_date_binding.php'
       - 'admin/src/Model/ProjectsModel.php'
       - 'admin/src/Controller/ProjectsController.php'
       - '.github/tests/joomla56_admin_projects_action_feedback.php'
@@ -59,6 +63,12 @@ jobs:
         run: |
           php -l .github/tests/joomla56_project_search.php
           php .github/tests/joomla56_project_search.php
+
+      - name: Verify project date binding
+        run: |
+          php -l admin/src/Table/ProjectTable.php
+          php -l .github/tests/joomla56_project_date_binding.php
+          php .github/tests/joomla56_project_date_binding.php
 
       - name: Validate native Project stack
         run: |
