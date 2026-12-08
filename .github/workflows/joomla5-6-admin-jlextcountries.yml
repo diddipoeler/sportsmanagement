@@ -117,3 +117,6 @@ jobs:
             echo 'Country migration regressed to a removed or deprecated Joomla/legacy API' >&2
             exit 1
           fi
+
+      - name: Country map filter null regression
+        run: php .github/tests/joomla56_country_map_filter_null.php
