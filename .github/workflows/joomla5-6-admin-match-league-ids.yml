@@ -9,6 +9,8 @@ on:
       - 'admin/src/Helper/SportsManagementDateHelper.php'
       - '.github/tests/joomla56_match_date_binding.php'
       - 'admin/src/Model/LeagueModel.php'
+      - 'admin/src/Model/ClubModel.php'
+      - '.github/tests/joomla56_club_league_date_validation.php'
       - '.github/tests/joomla56_admin_match_league_selection_ids.php'
       - '.github/workflows/joomla5-6-admin-match-league-ids.yml'
   pull_request:
@@ -44,3 +46,8 @@ jobs:
           php -l admin/src/Table/MatchTable.php
           php -l .github/tests/joomla56_match_date_binding.php
           php .github/tests/joomla56_match_date_binding.php
+
+      - name: Validate club and league calendar dates
+        run: |
+          php -l .github/tests/joomla56_club_league_date_validation.php
+          php .github/tests/joomla56_club_league_date_validation.php

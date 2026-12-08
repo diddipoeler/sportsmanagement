@@ -368,7 +368,7 @@ final class ClubModel extends SportsManagementAdminModel
         $data = $this->normaliseClubDate($data, 'founded');
         $data = $this->normaliseClubDate($data, 'dissolved');
 
-        if (empty($data['founded_year'])) {
+        if (array_key_exists('founded', $data) && empty($data['founded_year'])) {
             $data['founded_year'] = 'kein';
         }
 
@@ -529,32 +529,15 @@ final class ClubModel extends SportsManagementAdminModel
      */
     private function normaliseClubDate(array $data, string $field): array
     {
-        $rawValue = $data[$field] ?? '';
-        if (!is_string($rawValue) || str_contains($rawValue, chr(0))) {
-            $rawValue = '';
-        }
-        $value = trim($rawValue);
-
-        if ($value === '' || $value === '0000-00-00') {
-            $data[$field] = '0000-00-00';
-            $data[$field . '_year'] = '';
-            $data[$field . '_timestamp'] = 0;
+        if (!array_key_exists($field, $data)) {
             return $data;
         }
 
-        $converted = SportsManagementDateHelper::convertDate($value, 0);
-
-        if ($converted !== '') {
-            $value = $converted;
-        }
-
-        $data[$field] = $value;
-        $timestamp = strtotime($value);
-
-        if ($timestamp !== false) {
-            $data[$field . '_year'] = date('Y', $timestamp);
-            $data[$field . '_timestamp'] = SportsManagementDateHelper::getTimestamp($value);
-        }
+        $date = SportsManagementDateHelper::validatedSqlDate($data[$field]);
+        // Keep the existing NOT NULL schema's historical empty-date convention.
+        $data[$field] = $date ?? '0000-00-00';
+        $data[$field . '_year'] = $date === null ? '' : substr($date, 0, 4);
+        $data[$field . '_timestamp'] = $date === null ? 0 : SportsManagementDateHelper::getTimestamp($date);
 
         return $data;
     }

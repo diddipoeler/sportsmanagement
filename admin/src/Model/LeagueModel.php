@@ -252,33 +252,14 @@ final class LeagueModel extends SportsManagementAdminModel
      */
     private function normaliseLeagueDate(array $data, string $field): array
     {
-        $value = trim((string) ($data[$field] ?? ''));
-
-        if ($value === '' || $value === '0000-00-00') {
-            $data[$field] = '0000-00-00';
-            $data[$field . '_year'] = null;
-
+        if (!array_key_exists($field, $data)) {
             return $data;
         }
 
-        if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $value)) {
-            $converted = SportsManagementDateHelper::convertDate($value, 0);
-
-            if ($converted !== '') {
-                $value = $converted;
-            }
-        } elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
-            $timestamp = strtotime($value);
-
-            if ($timestamp !== false) {
-                $value = date('Y-m-d', $timestamp);
-            }
-        }
-
-        $data[$field] = $value;
-        $data[$field . '_year'] = preg_match('/^(\d{4})-\d{2}-\d{2}$/', $value, $matches)
-            ? $matches[1]
-            : ($data[$field . '_year'] ?? null);
+        $date = SportsManagementDateHelper::validatedSqlDate($data[$field]);
+        // Keep the existing NOT NULL schema's historical empty-date convention.
+        $data[$field] = $date ?? '0000-00-00';
+        $data[$field . '_year'] = $date === null ? null : substr($date, 0, 4);
 
         return $data;
     }

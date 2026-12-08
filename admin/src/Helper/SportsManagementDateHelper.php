@@ -212,6 +212,35 @@ final class SportsManagementDateHelper
     }
 
     /**
+     * Validate a submitted calendar date without silently rolling invalid days forward.
+     * Accepts the supported SQL and European display formats, returning null
+     * only for deliberately empty or historical zero-date values.
+     * @param mixed $value Submitted calendar date.
+     * @return string|null Valid SQL DATE or an absent date.
+     * @throws \InvalidArgumentException If a nonempty date is malformed.
+     */
+    public static function validatedSqlDate(mixed $value): ?string
+    {
+        if ($value !== null && (!is_string($value) || strlen($value) > 32
+            || preg_match('/[\\x00-\\x1F\\x7F]/', $value))) {
+            throw new \InvalidArgumentException('Invalid calendar date.');
+        }
+
+        $date = self::toSqlDate($value);
+        if ($date === null) {
+            return null;
+        }
+
+        if (preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $date, $parts) !== 1
+            || (int) $parts[1] < 1000
+            || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+            throw new \InvalidArgumentException('Invalid calendar date.');
+        }
+
+        return $date;
+    }
+
+    /**
      * Preserve getTimestamp() for the no-offset calls used by native code.
      *
      * Treats missing values and legacy database zero-date placeholders,
