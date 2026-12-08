@@ -1717,7 +1717,18 @@ var <?php echo $placeholder; ?> = new Array;
                 continue;
             }
 
-            foreach ([$component . '/views/' . $template . '/tmpl', $component . '/tmpl/' . $template] as $path) {
+            // These shared layout sets have complete native file coverage.
+            // Retain legacy lookup for other component and extension layouts.
+            $nativeOnly = $app->isClient('site')
+                ? ['globalviews']
+                : ['fieldsets', 'listheader', 'footer'];
+            $nativePath = $component . '/tmpl/' . $template;
+            $legacyPath = $component . '/views/' . $template . '/tmpl';
+            $paths = in_array($template, $nativeOnly, true) && is_dir($nativePath)
+                ? [$nativePath]
+                : [$legacyPath, $nativePath];
+
+            foreach ($paths as $path) {
                 if (is_dir($path)) {
                     $view->addTemplatePath($path);
                 }

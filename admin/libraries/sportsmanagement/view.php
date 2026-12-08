@@ -515,7 +515,7 @@ $('.js-stools-btn-clear').removeClass('disabled');
 					// Case 'jsmgcalendar':
 					break;
 				default:
-					$this->addTemplatePath(JPATH_ROOT . DIRECTORY_SEPARATOR . 'administrator' . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . $this->option . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'fieldsets' . DIRECTORY_SEPARATOR . 'tmpl');
+					$this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/fieldsets');
 
 					/** Get the Data */
 					$this->form   = $this->get('Form');
