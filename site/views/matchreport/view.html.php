@@ -141,28 +141,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
      */
     function showLegresult($team = 0)
     {
-        if (!$this->match || (int) ($this->match->alt_decision ?? 0) !== 0) {
-            return false;
-        }
-
-        $home = (string) ($this->match->team1_result_split ?? '');
-        $away = (string) ($this->match->team2_result_split ?? '');
-
-        if ((int) $team === 0) {
-            return trim(str_replace(';', '', $home)) !== ''
-                || trim(str_replace(';', '', $away)) !== '';
-        }
-
-        $parts = explode(';', (int) $team === 1 ? $home : $away);
-        $limit = max(0, (int) ($this->project->game_parts ?? 0));
-        $result = '';
-        foreach (array_slice($parts, 0, $limit) as $part) {
-            if (trim($part) !== '') {
-                $result .= htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '<br/>';
-            }
-        }
-
-        return $result;
+        return \Diddipoeler\Component\SportsManagement\Site\Service\MatchResultFormatter::periods($this->match ?? null, (int) ($this->project->game_parts ?? 0), (int) $team);
     }
 
     /**
@@ -172,14 +151,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
      */
     function showShotoutResult()
     {
-        if (isset($this->match->team1_result_so) || isset($this->match->team2_result_so))
-        {
-            $result = $this->match->team1_result_so . ' : ' . $this->match->team2_result_so;
-
-            return $result;
-        }
-
-        return false;
+        return \Diddipoeler\Component\SportsManagement\Site\Service\MatchResultFormatter::extra($this->match ?? null, 'so');
     }
 
     /**
@@ -192,27 +164,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
      */
     function showMatchresult($decision, $team)
     {
-        if ($decision == 1)
-        {
-            if ($team == 1)
-            {
-                $result = $this->match->team1_result_decision;
-            }
-            else
-            {
-                $result = $this->match->team2_result_decision;
-            }
-        }
-        elseif ($team == 1)
-        {
-            $result = $this->match->team1_result;
-        }
-        else
-        {
-            $result = $this->match->team2_result;
-        }
-
-        return $result;
+        return \Diddipoeler\Component\SportsManagement\Site\Service\MatchResultFormatter::score($this->match ?? null, $decision == 1, (int) $team);
     }
 
     /**
@@ -478,14 +430,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
      */
     function showOvertimeResult()
     {
-        if (isset($this->match->team1_result_ot) || isset($this->match->team2_result_ot))
-        {
-            $result = $this->match->team1_result_ot . ' : ' . $this->match->team2_result_ot;
-
-            return $result;
-        }
-
-        return false;
+        return \Diddipoeler\Component\SportsManagement\Site\Service\MatchResultFormatter::extra($this->match ?? null, 'ot');
     }
 
     /**
