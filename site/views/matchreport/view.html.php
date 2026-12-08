@@ -267,7 +267,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
         $txt_tab = '';
 
         // Make event table
-        foreach ($this->matchevents AS $me)
+        foreach (($this->matchevents ?? []) AS $me)
         {
             if ($me->event_type_id == $eventid && $me->ptid == $projectteamid)
             {
@@ -275,7 +275,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
 
                 if ($this->config['show_event_minute'] == 1 && $me->event_time > 0)
                 {
-                    $prefix = str_pad($me->event_time, 2, '0', STR_PAD_LEFT) . "' ";
+                    $prefix = str_pad((string) ($me->event_time ?? ''), 2, '0', STR_PAD_LEFT) . "' ";
                 }
                 else
                 {
@@ -301,7 +301,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
                 // Only show event sum and match notice when set to on in template cofig
                 if ($this->config['show_event_sum'] == 1 || $this->config['show_event_notice'] == 1)
                 {
-                    if (($this->config['show_event_sum'] == 1 && $me->event_sum > 0) || ($this->config['show_event_notice'] == 1 && strlen($me->notice) > 0))
+                    if (($this->config['show_event_sum'] == 1 && $me->event_sum > 0) || ($this->config['show_event_notice'] == 1 && strlen((string) ($me->notice ?? '')) > 0))
                     {
                         $result .= ' (';
 
@@ -310,14 +310,14 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
                             $result .= $me->event_sum;
                         }
 
-                        if (($this->config['show_event_sum'] == 1 && $me->event_sum > 0) && ($this->config['show_event_notice'] == 1 && strlen($me->notice) > 0))
+                        if (($this->config['show_event_sum'] == 1 && $me->event_sum > 0) && ($this->config['show_event_notice'] == 1 && strlen((string) ($me->notice ?? '')) > 0))
                         {
                             $result .= ' | ';
                         }
 
-                        if ($this->config['show_event_notice'] == 1 && strlen($me->notice) > 0)
+                        if ($this->config['show_event_notice'] == 1 && strlen((string) ($me->notice ?? '')) > 0)
                         {
-                            $result .= $me->notice;
+                            $result .= htmlspecialchars((string) ($me->notice ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                         }
 
                         $result .= ')';
@@ -340,7 +340,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
     {
         $eventstimecounter = array();
 
-        foreach ($this->matchevents AS $me)
+        foreach (($this->matchevents ?? []) AS $me)
         {
             $eventstimecounter[] = $me->event_time;
         }
@@ -373,7 +373,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
 
         $time      = $sub->in_out_time;
         $matchtime = $this->getTimelineMatchTime();
-        $time2     = ($time / $matchtime) * 100;
+        $time2     = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTimelineFormatter::percentage($time, $matchtime);
         $tiptext   = Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_TIMELINE_SUBSTITUTION_MIN') . ' ';
         $tiptext   .= $time;
         $tiptext   .= ' ::';
@@ -398,29 +398,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
      */
     function getTimelineMatchTime()
     {
-        $result_type = $this->match->match_result_type;
-
-        switch ($result_type)
-        {
-            case 0:
-                $matchtime = $this->project->game_regular_time;
-                break;
-            case 1:
-                $matchtime = $this->project->game_regular_time + $this->project->add_time;
-                break;
-            case 2:
-                if ($this->showOvertimeResult())
-                {
-                    $matchtime = $this->project->game_regular_time + $this->project->add_time;
-                }
-                else
-                {
-                    $matchtime = $this->project->game_regular_time;
-                }
-                break;
-        }
-
-        return $matchtime;
+        return \Diddipoeler\Component\SportsManagement\Site\Service\MatchTimelineFormatter::duration($this->project ?? null, $this->match ?? null);
     }
 
     /**
@@ -484,7 +462,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
         }
 
         $tiptext .= '&lt;br /&gt;' . sportsmanagementHelper::formatName(null, $firstname, $nickname, $lastname, $this->config["name_format"]);
-        $time    = ($matchEvent->event_time / $this->getTimelineMatchTime()) * 100;
+        $time    = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTimelineFormatter::percentage($matchEvent->event_time ?? null, $this->getTimelineMatchTime());
 
         if ($two_events_per_minute == 1)
         {
@@ -573,7 +551,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
             {
                 $time = $key;
                 $matchtime = $this->getTimelineMatchTime();
-                $time2 = ($time / $matchtime) * 100;
+                $time2 = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTimelineFormatter::percentage($time, $matchtime);
                 $tiptext = Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_TIMELINE_SUBSTITUTION_MIN') . ' ';
                 $tiptext .= $key;
                 $tiptext .= ' <br>';
@@ -606,7 +584,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
 
         foreach ($this->eventtypes AS $event)
         {
-            foreach ($this->matchevents AS $me)
+            foreach (($this->matchevents ?? []) AS $me)
             {
                 if ($me->event_type_id == $event->id && $me->ptid == $this->match->$projectteam_id)
                 {
