@@ -620,7 +620,15 @@ break;
 		{
 		}
 
-		$this->setLayout($this->getLayout() . '_4');
+		// Only these two migrated forms bypass the shared legacy edit layout.
+        if (in_array($this->view, ['teamplayer', 'projectreferee'], true)
+            && in_array($this->getLayout(), ['edit', 'edit_4'], true)
+            && is_file(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/' . $this->view . '/edit.php')) {
+            $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/' . $this->view);
+            $this->setLayout('edit');
+        } else {
+            $this->setLayout($this->getLayout() . '_4');
+        }
 		$this->table_data_class = 'table table-striped';
 		$this->table_data_div   = '</div>';
 
