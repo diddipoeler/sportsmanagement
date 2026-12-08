@@ -50,7 +50,8 @@ final class RoundTable extends SportsManagementTable
             return parent::bind($src, $ignore);
         }
 
-        if (array_key_exists('notes', $src)) {
+        $ignoredFields = is_string($ignore) ? explode(' ', $ignore) : (is_array($ignore) ? $ignore : []);
+        if (!in_array('notes', $ignoredFields, true) && array_key_exists('notes', $src)) {
             if ($src['notes'] !== null && !is_string($src['notes'])) {
                 $this->setError('Invalid round notes.');
 
@@ -74,7 +75,7 @@ final class RoundTable extends SportsManagementTable
         ];
 
         foreach ($dateFields as $field => $timestampField) {
-            if (!array_key_exists($field, $src)) {
+            if (in_array($field, $ignoredFields, true) || !array_key_exists($field, $src)) {
                 continue;
             }
 
@@ -84,10 +85,17 @@ final class RoundTable extends SportsManagementTable
                 return false;
             }
 
-            $src[$field] = SportsManagementDateHelper::toSqlDate($src[$field] ?? '');
-            $src[$timestampField] = $src[$field] === null
-                ? 0
-                : SportsManagementDateHelper::getTimestamp($src[$field]);
+            $date = SportsManagementDateHelper::toSqlDate($src[$field] ?? '');
+            if ($date !== null && (preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $date, $parts) !== 1
+                || (int) $parts[1] < 1000
+                || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]))) {
+                $this->setError('Invalid round calendar date: ' . $field);
+                return false;
+            }
+            $src[$field] = $date;
+            if (!in_array($timestampField, $ignoredFields, true)) {
+                $src[$timestampField] = $date === null ? 0 : SportsManagementDateHelper::getTimestamp($date);
+            }
         }
 
         return parent::bind($src, $ignore);

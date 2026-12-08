@@ -3,10 +3,10 @@ name: Joomla 5/6 administrator rounds migration gate
 on:
   push:
     branches: [joomla5-6]
-    paths: ['admin/src/View/Rounds/**', 'admin/src/Model/RoundsModel.php', 'admin/src/Controller/RoundsController.php', '.github/tests/joomla56_admin_rounds_write_guards.php', 'admin/views/rounds/**', 'admin/tmpl/rounds/**', '.github/workflows/joomla5-6-admin-rounds.yml']
+    paths: ['admin/src/View/Rounds/**', 'admin/src/Model/RoundsModel.php', 'admin/src/Table/RoundTable.php', 'admin/src/Helper/SportsManagementDateHelper.php', '.github/tests/joomla56_round_date_binding.php', 'admin/src/Controller/RoundsController.php', '.github/tests/joomla56_admin_rounds_write_guards.php', 'admin/views/rounds/**', 'admin/tmpl/rounds/**', '.github/workflows/joomla5-6-admin-rounds.yml']
   pull_request:
     branches: [master]
-    paths: ['admin/src/View/Rounds/**', 'admin/src/Model/RoundsModel.php', 'admin/src/Controller/RoundsController.php', '.github/tests/joomla56_admin_rounds_write_guards.php', 'admin/views/rounds/**', 'admin/tmpl/rounds/**', '.github/workflows/joomla5-6-admin-rounds.yml']
+    paths: ['admin/src/View/Rounds/**', 'admin/src/Model/RoundsModel.php', 'admin/src/Table/RoundTable.php', 'admin/src/Helper/SportsManagementDateHelper.php', '.github/tests/joomla56_round_date_binding.php', 'admin/src/Controller/RoundsController.php', '.github/tests/joomla56_admin_rounds_write_guards.php', 'admin/views/rounds/**', 'admin/tmpl/rounds/**', '.github/workflows/joomla5-6-admin-rounds.yml']
 
 jobs:
   native-rounds:
@@ -22,6 +22,12 @@ jobs:
           php -l admin/src/Controller/RoundsController.php
           php -l .github/tests/joomla56_admin_rounds_write_guards.php
           php .github/tests/joomla56_admin_rounds_write_guards.php
+
+      - name: Verify round editor date binding
+        run: |
+          php -l admin/src/Table/RoundTable.php
+          php -l .github/tests/joomla56_round_date_binding.php
+          php .github/tests/joomla56_round_date_binding.php
 
       - name: Validate native rounds contracts
         run: |
