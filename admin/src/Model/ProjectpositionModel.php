@@ -54,6 +54,19 @@ final class ProjectpositionModel extends SportsManagementAdminModel
             ? $data['project_positionslist']
             : [];
 
+        // Validate the project and every submitted position before deleting links.
+        if ($projectId <= 0 || !isset($data['assignment_editor']) || (string) $data['assignment_editor'] !== '1') {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+            return false;
+        }
+        foreach ($positionIds as $value) {
+            if ((!is_int($value) && !is_string($value))
+                || filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+                return false;
+            }
+        }
+
         ArrayHelper::toInteger($positionIds);
         $positionIds = array_values(array_unique(array_filter($positionIds, static fn ($id) => $id > 0)));
         $transactionStarted = false;
@@ -61,6 +74,36 @@ final class ProjectpositionModel extends SportsManagementAdminModel
         try {
             $db->transactionStart();
             $transactionStarted = true;
+
+            $query = $db->createQuery()
+                ->select('sports_type_id')
+                ->from($db->quoteName('#__sportsmanagement_project'))
+                ->where('id = :projectId')
+                ->bind(':projectId', $projectId, ParameterType::INTEGER);
+            $sportId = (int) $db->setQuery($query)->loadResult();
+            if ($sportId <= 0) {
+                throw new \RuntimeException('Project or sport type unavailable.');
+            }
+
+            if ($positionIds) {
+                $query = $db->createQuery()
+                    ->select('p.id')
+                    ->from($db->quoteName('#__sportsmanagement_position', 'p'))
+                    ->where('p.sports_type_id = :sportId')
+                    ->whereIn('p.id', $positionIds, ParameterType::INTEGER)
+                    ->bind(':sportId', $sportId, ParameterType::INTEGER);
+                $validIds = array_map('intval', $db->setQuery($query)->loadColumn() ?: []);
+                // Retain already assigned historical positions even when their sport changed.
+                $query = $db->createQuery()
+                    ->select('position_id')
+                    ->from($db->quoteName('#__sportsmanagement_project_position'))
+                    ->where('project_id = :projectId')
+                    ->bind(':projectId', $projectId, ParameterType::INTEGER);
+                $existingIds = array_map('intval', $db->setQuery($query)->loadColumn() ?: []);
+                if (array_diff($positionIds, array_merge($validIds, $existingIds))) {
+                    throw new \RuntimeException('Invalid position for the selected project.');
+                }
+            }
 
             $query = $db->createQuery()
                 ->delete($db->quoteName('#__sportsmanagement_project_position'))
