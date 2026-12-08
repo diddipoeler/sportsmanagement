@@ -170,11 +170,14 @@ namespace {
     $expected = [];
     // Derive the inventory independently from the production import graph.
     $serviceRoot = dirname(__DIR__, 2) . '/admin/src/Service/';
-    $files = array_merge(glob($serviceRoot . 'XmlProject*Service.php'), [
+    $files = array_merge(array_values(array_filter(glob($serviceRoot . 'XmlProject*Service.php'),
+        static fn(string $file): bool => basename($file) !== 'XmlProjectExportService.php')), [
         $serviceRoot . 'XmlEventImportService.php',
         $serviceRoot . 'XmlStatisticImportService.php',
         $serviceRoot . 'XmlPositionImportService.php',
         $serviceRoot . 'XmlPositionEventTypeImportService.php',
+        $serviceRoot . 'XmlVenueTeamLookupService.php',
+        $serviceRoot . 'XmlReferenceLookupService.php',
     ]);
     foreach ($files as $file) {
         preg_match_all('/#__sportsmanagement_([a-z0-9_]+)/', file_get_contents($file), $matches);
@@ -182,6 +185,8 @@ namespace {
             $expected[$name] = null;
         }
     }
+    // Retain the conservative association prerequisite for historical import data.
+    $expected['associations'] = null;
     ksort($expected);
     verifyEngine(count($expected) === 37, 'Project import inventory changed; review transaction scope');
     verifyEngine($service->xmlProjectTransactionBlockers() === $expected, 'Missing import tables not reported');
