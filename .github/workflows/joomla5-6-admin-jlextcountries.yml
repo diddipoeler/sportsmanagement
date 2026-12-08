@@ -123,3 +123,9 @@ jobs:
 
       - name: Verify native country delete authorization and toolbar
         run: php .github/tests/joomla56_country_delete.php
+
+      - name: Verify native country reference protection
+        run: |
+          php -l admin/src/Table/JlextcountryTable.php
+          php -l .github/tests/joomla56_country_delete_references.php
+          php .github/tests/joomla56_country_delete_references.php
