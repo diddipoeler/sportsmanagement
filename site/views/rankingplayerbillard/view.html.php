@@ -66,10 +66,13 @@ $assets->registerAndUseScript(
 // echo '<pre>'.print_r($this->jinput->getInt('p', 0),true).'</pre>';
 $this->ranking = array();
       
-$this->matchsingle = sportsmanagementModelMatch::getMatchAllSingleData($this->jinput->getInt("p", 0));
+$billardModel = new \Diddipoeler\Component\SportsManagement\Site\Model\RankingplayerbillardModel();
+$billardModel->setProjectId($this->jinput->getInt('p', 0));
+$billardModel->setDatabaseSelector($this->jinput->getInt('cfg_which_database', 0));
+$this->matchsingle = $billardModel->getMatchSingles();
 // echo '<pre>'.print_r($this->matchsingle,true).'</pre>';
 
-$this->rounds = sportsmanagementModelProject::getRounds($ordering = 'ASC',0, false);
+$this->rounds = $billardModel->getRounds('ASC', false);
 // echo '<pre>'.print_r($this->rounds,true).'</pre>';
 
 
