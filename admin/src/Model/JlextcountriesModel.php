@@ -103,7 +103,7 @@ final class JlextcountriesModel extends SportsManagementListModel
 
         $input = $this->administratorApplication()->getInput();
         $federation = $input->getInt('filter_federation');
-        $countryMap = strtoupper(trim($input->getString('filter_search_countrymap')));
+        $countryMap = strtoupper(trim((string) $input->getString('filter_search_countrymap', '')));
 
         if ($federation > 0) {
             $this->setState('filter.federation', $federation);
