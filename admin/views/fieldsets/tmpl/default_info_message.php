@@ -1,10 +1,11 @@
 <?php
 /**
- * Passive Joomla 5/6 compatibility placeholder for the legacy fieldsets info message.
- *
+ * Compatibility entry point for the relocated fieldsets layout.
  * @version    5.6.0
- * @author     diddipoeler
- * @copyright  Copyright (C) diddipoeler
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) SportsManagement contributors
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 \defined('_JEXEC') or die;
+
+require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/fieldsets/default_info_message.php';
