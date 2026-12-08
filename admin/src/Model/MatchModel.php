@@ -11,7 +11,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\MatchTable;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
@@ -69,10 +68,6 @@ final class MatchModel extends SportsManagementAdminModel
             if (array_key_exists($field, $data) && trim((string) $data[$field]) === '') {
                 $data[$field] = null;
             }
-        }
-
-        if (!empty($data['match_date'])) {
-            $data['match_timestamp'] = SportsManagementDateHelper::getTimestamp((string) $data['match_date']);
         }
 
         return parent::prepareSportsManagementData($data);
