@@ -23,13 +23,13 @@ final class Dispatcher extends ComponentDispatcher
         'club', 'clubname', 'eventtype', 'extrafield',
         'jlextassociation', 'jlextcountry', 'jlextfederation',
         'league', 'match', 'player', 'playground', 'position', 'project',
-        'rosterposition', 'round', 'season', 'smquote', 'sportstype', 'team',
+        'rosterposition', 'round', 'season', 'smquote', 'sportstype', 'team', 'teamplayer',
     ];
     private const SAFE_STANDARD_CRUD_CONTROLLERS = [
         'club', 'clubname', 'clubnames',
         'jlextassociation', 'jlextcountry', 'jlextfederation',
         'league', 'player', 'playground', 'position', 'project', 'rosterposition',
-        'round', 'season', 'seasons', 'smquote', 'sportstype', 'sportstypes', 'team',
+        'round', 'season', 'seasons', 'smquote', 'sportstype', 'sportstypes', 'team', 'teamplayer',
     ];
     private const NATIVE_LIST_CONTROLLERS = [
         'jlextassociations', 'jlextcountries', 'jlextfederations',
