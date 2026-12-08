@@ -43,53 +43,19 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
             $this->project = $project;
         }
 
-        $this->match = $this->model->getMatchData($matchId);
-        $this->matchsingle = $this->model->getMatchSingleData($matchId);
-
+        $data = (new \Diddipoeler\Component\SportsManagement\Site\Service\MatchReportDataService())->load(
+            $this->model, $matchId, $project, $this->config
+        );
+        foreach ($data as $property => $value) {
+            $this->{$property} = $value;
+        }
         if (!$this->match) {
             $this->document->setTitle(Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_PAGE_TITLE'));
             return;
         }
 
-        $newMatchId = (int) ($this->match->new_match_id ?? 0);
-        if ($newMatchId > 0 && ($ret = $this->model->getMatchText($newMatchId))) {
-            $this->newmatchtext = $ret->text ?? '';
-        }
-
-        $oldMatchId = (int) ($this->match->old_match_id ?? 0);
-        if ($oldMatchId > 0 && ($ret = $this->model->getMatchText($oldMatchId))) {
-            $this->oldmatchtext = $ret->text ?? '';
-        }
-
-        /** hole den artikel zum spiel */
-        $this->match_article = $this->model->getMatchArticle(
-            (int) ($this->match->content_id ?? 0),
-            $matchId,
-            (int) ($project->category_id ?? 0)
-        );
-        $this->round = $this->model->getRound();
-        $this->team1 = $this->model->getProjectTeamById((int) ($this->match->projectteam1_id ?? 0));
-        $this->team2 = $this->model->getProjectTeamById((int) ($this->match->projectteam2_id ?? 0));
-        $this->team1_club = $this->team1 ? $this->model->getClubinfo((int) ($this->team1->club_id ?? 0)) : null;
-        $this->team2_club = $this->team2 ? $this->model->getClubinfo((int) ($this->team2->club_id ?? 0)) : null;
-        $this->matchplayerpositions = $this->model->getMatchPositions('player');
-        $this->matchplayers = $this->model->getMatchPersons('player');
-        $this->matchstaffpositions = $this->model->getMatchPositions('staff');
-        $this->matchstaffs = $this->model->getMatchPersons('staff');
-        $this->matchrefereepositions = $this->model->getMatchPositions('referee');
-        $this->matchreferees = $this->model->getMatchReferees($matchId);
-        $this->matchcommentary = $this->model->getMatchCommentary($matchId);
-        $this->substitutes = $this->model->getMatchSubstitutions($matchId);
-        $this->eventtypes = $this->model->getEventTypes();
-        $sortEventsDesc = !empty($this->config['sort_events_desc']);
-        $this->matchevents = $this->model->getMatchEvents($matchId, true, $sortEventsDesc);
-        $this->playground = $this->model->getPlayground((int) ($this->match->playground_id ?? 0));
-        $this->stats = $this->model->getProjectStats();
-        $this->playerstats = $this->model->getMatchStats();
-        $this->staffstats = $this->model->getMatchStaffStats();
-
-        $this->extended = sportsmanagementHelper::getExtended($this->match->extended, 'match', 'ini', true);
-        $this->extended2 = sportsmanagementHelper::getExtended($this->match->extended, 'match');
+        $this->extended = sportsmanagementHelper::getExtended((string) ($this->match->extended ?? ''), 'match', 'ini', true);
+        $this->extended2 = sportsmanagementHelper::getExtended((string) ($this->match->extended ?? ''), 'match');
         $this->formation1 = $this->extended2 ? $this->extended2->getValue('formation1') : null;
         $this->formation2 = $this->extended2 ? $this->extended2->getValue('formation2') : null;
         $this->youtube = $this->extended2 ? $this->extended2->getValue('youtube') : null;

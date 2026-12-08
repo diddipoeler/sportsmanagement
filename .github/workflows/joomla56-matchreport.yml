@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/src/Service/MatchResultFormatter.php'
+      - 'site/src/Service/MatchReportDataService.php'
       - 'site/src/Service/MatchTimelineFormatter.php'
       - 'site/src/Service/MatchTooltipFormatter.php'
       - 'site/views/matchreport/**'
@@ -15,6 +16,7 @@ on:
   pull_request:
     paths:
       - 'site/src/Service/MatchResultFormatter.php'
+      - 'site/src/Service/MatchReportDataService.php'
       - 'site/src/Service/MatchTimelineFormatter.php'
       - 'site/src/Service/MatchTooltipFormatter.php'
       - 'site/views/matchreport/**'
@@ -43,6 +45,7 @@ jobs:
       - name: Syntax checks
         run: |
           php -l site/src/Service/MatchResultFormatter.php
+          php -l site/src/Service/MatchReportDataService.php
           php -l site/src/Service/MatchTimelineFormatter.php
           php -l site/src/Service/MatchTooltipFormatter.php
           php -l site/views/matchreport/view.html.php
