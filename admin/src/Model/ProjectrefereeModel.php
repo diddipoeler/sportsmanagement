@@ -216,4 +216,27 @@ final class ProjectrefereeModel extends SportsManagementAdminModel
 
         return array_values($valid);
     }
+
+    /**
+     * Load the referee's season-person record and associated project on the selected database.
+     * @param int $relationId Existing project referee assignment identifier.
+     * @return object|null Person and project context, or null for a missing assignment.
+     */
+    public function getEditorContext(int $relationId): ?object
+    {
+        if ($relationId <= 0) {
+            return null;
+        }
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select(['p.firstname', 'p.lastname', 'sp.persontype', 'sp.season_id',
+                'pr.project_id', 'pr.person_id AS season_person_id'])
+            ->from($db->quoteName('#__sportsmanagement_project_referee', 'pr'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_person_id', 'sp') . ' ON sp.id = pr.person_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_person', 'p') . ' ON p.id = sp.person_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project', 'project') . ' ON project.id = pr.project_id')
+            ->where('pr.id = :relationId')
+            ->bind(':relationId', $relationId, ParameterType::INTEGER);
+        return $db->setQuery($query, 0, 1)->loadObject() ?: null;
+    }
 }
