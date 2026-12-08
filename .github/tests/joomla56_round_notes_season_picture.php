@@ -24,23 +24,6 @@ namespace Joomla\CMS\Filter {
     }
 }
 
-namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
-    final class SportsManagementDateHelper
-    {
-        /** @return string|null Normalised test date. */
-        public static function toSqlDate(string $value): ?string
-        {
-            return $value === '' ? null : $value;
-        }
-
-        /** @return int Deterministic timestamp for the test. */
-        public static function getTimestamp(string $date): int
-        {
-            return 1234;
-        }
-    }
-}
-
 namespace Diddipoeler\Component\SportsManagement\Administrator\Table {
     class SportsManagementTable
     {
@@ -78,6 +61,7 @@ namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
 
+    require_once $root . '/admin/src/Helper/SportsManagementDateHelper.php';
     require_once $root . '/admin/src/Table/RoundTable.php';
     require_once $root . '/admin/src/Table/SeasonTable.php';
 
@@ -119,11 +103,26 @@ namespace {
         'Oversized season picture paths must be rejected.');
 
     $sql = file_get_contents($root . '/admin/sql/updates/mysql/4.24.03.sql');
-    $expect(is_string($sql)
-        && str_contains($sql, 'ADD COLUMN `notes` TEXT NULL DEFAULT NULL')
-        && str_contains($sql, 'ADD COLUMN `picture_blob` MEDIUMBLOB NULL DEFAULT NULL')
-        && str_contains($sql, 'ADD COLUMN `picture` VARCHAR(250) NULL DEFAULT NULL'),
-        'The upgrade must contain all three nullable columns.');
+    $installer = file_get_contents($root . '/script.joomla56.php');
+    $installSql = file_get_contents($root . '/admin/sql/install.mysql.utf8.sql');
+    $expect(is_string($sql) && str_contains($sql, 'SELECT 1;')
+        && !preg_match('/^\s*ALTER\s+TABLE/im', $sql),
+        'Historical schema marker must not replay unconditional ALTER statements.');
+    $expect(is_string($installer)
+        && str_contains($installer, '$this->ensureRoundAndSeasonColumns();')
+        && str_contains($installer, "'sportsmanagement_round' => ['notes' => 'TEXT NULL DEFAULT NULL']")
+        && str_contains($installer, "'picture_blob' => 'MEDIUMBLOB NULL DEFAULT NULL'")
+        && str_contains($installer, "'picture' => 'VARCHAR(250) NULL DEFAULT NULL'")
+        && str_contains($installer, '$db->getTableColumns($table)')
+        && str_contains($installer, 'if (array_key_exists($column, $columns))'),
+        'Installer must add only missing round and season columns.');
+    $expect(is_string($installSql)
+        && preg_match('/CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+`#__sportsmanagement_round`\s*\((.*?)\n\s*\)/is', $installSql, $roundSchema)
+        && str_contains($roundSchema[1], '`notes` TEXT NULL DEFAULT NULL')
+        && preg_match('/CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+`#__sportsmanagement_season`\s*\((.*?)\n\s*\)/is', $installSql, $seasonSchema)
+        && str_contains($seasonSchema[1], '`picture_blob` MEDIUMBLOB NULL DEFAULT NULL')
+        && str_contains($seasonSchema[1], '`picture` VARCHAR(250) NULL DEFAULT NULL'),
+        'Fresh installation must contain all three nullable columns.');
 
     foreach (['admin/forms', 'admin/models/forms'] as $formFolder) {
         $roundXml = file_get_contents($root . '/' . $formFolder . '/round.xml');

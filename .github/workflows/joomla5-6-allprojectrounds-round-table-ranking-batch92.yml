@@ -85,7 +85,7 @@ jobs:
           grep -Fq "class_alias(RoundTable::class, 'sportsmanagementTableRound')" admin/tables/round.php
           grep -Fq 'DatabaseInterface' admin/src/Table/RoundTable.php
           grep -Fq "#__sportsmanagement_round" admin/src/Table/RoundTable.php
-          grep -Fq 'SportsManagementDateHelper::toSqlDate' admin/src/Table/RoundTable.php
+          grep -Fq 'SportsManagementDateHelper::validatedSqlDate' admin/src/Table/RoundTable.php
           grep -Fq 'OutputFilter::stringURLSafe' admin/src/Table/RoundTable.php
 
           provider='modules/mod_sportsmanagement_ranking/services/provider.php'
