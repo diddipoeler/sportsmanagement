@@ -10,6 +10,7 @@ on:
       - 'admin/src/Model/ProjectsModel.php'
       - 'admin/src/Controller/ProjectsController.php'
       - '.github/tests/joomla56_admin_projects_action_feedback.php'
+      - '.github/tests/joomla56_project_search.php'
       - 'admin/tmpl/project/**'
       - 'admin/tmpl/projects/**'
       - 'admin/views/project/**'
@@ -23,6 +24,7 @@ on:
       - 'admin/src/Model/ProjectsModel.php'
       - 'admin/src/Controller/ProjectsController.php'
       - '.github/tests/joomla56_admin_projects_action_feedback.php'
+      - '.github/tests/joomla56_project_search.php'
       - 'admin/tmpl/project/**'
       - 'admin/tmpl/projects/**'
       - 'admin/views/project/**'
@@ -52,6 +54,11 @@ jobs:
           php -l admin/src/Controller/ProjectsController.php
           php -l .github/tests/joomla56_admin_projects_action_feedback.php
           php .github/tests/joomla56_admin_projects_action_feedback.php
+
+      - name: Verify project search wildcard bindings
+        run: |
+          php -l .github/tests/joomla56_project_search.php
+          php .github/tests/joomla56_project_search.php
 
       - name: Validate native Project stack
         run: |

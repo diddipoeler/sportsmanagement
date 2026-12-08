@@ -87,6 +87,9 @@ def main():
     ids = [db(f"SELECT id FROM {t}project WHERE alias='ci-search-{suffix}'") for suffix in ("alpha","beta","other")]
     cases = [
         ("name only", "needle alpha", "", "0", [True, False, False]),
+        ("middle substring", "eedl", "", "0", [True, True, False]),
+        ("suffix substring", "Gamma", "", "0", [False, False, True]),
+        ("prefix substring", "CI Needle", "", "0", [True, True, False]),
         ("country only", "", "DEU", "0", [True, False, True]),
         ("league only", "", "", german, [True, False, True]),
         ("country and league", "", "DEU", german, [True, False, True]),
