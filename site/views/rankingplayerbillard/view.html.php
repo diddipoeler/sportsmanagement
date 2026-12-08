@@ -76,23 +76,8 @@ $this->rounds = $billardModel->getRounds('ASC', false);
 // echo '<pre>'.print_r($this->rounds,true).'</pre>';
 
 
-$this->ranking = \Diddipoeler\Component\SportsManagement\Site\Service\BillardRankingCalculator::calculate((array) $this->matchsingle);
-
-        // Resolve presentation data before rendering; reuse team lookups.
-        $teamNames = [];
-        foreach ($this->ranking as &$row) {
-            $playerId = (int) $row['teamplayerid'];
-            $teamId = (int) $row['projectteamid'];
-            $row['playerinfo'] = $playerId > 0 && !empty($this->project->id)
-                ? sportsmanagementModelPlayer::getTeamPlayer($this->project->id, 0, $playerId)
-                : [];
-            if (!array_key_exists($teamId, $teamNames)) {
-                $teamNames[$teamId] = $teamId > 0
-                    ? sportsmanagementModelProject::getTeaminfo($teamId, 0)
-                    : null;
-            }
-            $row['teaminfo'] = $teamNames[$teamId];
-        }
-        unset($row);
+$this->ranking = $billardModel->prepareRankingRows(
+    \Diddipoeler\Component\SportsManagement\Site\Service\BillardRankingCalculator::calculate($this->matchsingle)
+);
     }
 }
