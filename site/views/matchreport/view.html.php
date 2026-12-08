@@ -375,17 +375,17 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
         $matchtime = $this->getTimelineMatchTime();
         $time2     = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTimelineFormatter::percentage($time, $matchtime);
         $tiptext   = Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_TIMELINE_SUBSTITUTION_MIN') . ' ';
-        $tiptext   .= $time;
+        $tiptext   .= \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) $time);
         $tiptext   .= ' ::';
         $tiptext   .= self::getHtmlImageForTips($pic_in,'auto',13);
-        $tiptext   .= sportsmanagementHelper::formatName(null, $firstname, $nickname, $lastname, $this->config["name_format"]);
-        $tiptext   .= ' &lt;br&gt; ';
+        $tiptext   .= \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) sportsmanagementHelper::formatName(null, $firstname, $nickname, $lastname, $this->config["name_format"]));
+        $tiptext   .= ' <br> ';
         $tiptext   .= self::getHtmlImageForTips($pic_out,'auto',13);
-        $tiptext   .= sportsmanagementHelper::formatName(null, $out_firstname, $out_nickname, $out_lastname, $this->config["name_format"]);
+        $tiptext   .= \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) sportsmanagementHelper::formatName(null, $out_firstname, $out_nickname, $out_lastname, $this->config["name_format"]));
         $result    = '';
 
         $result .= "\n" . '<img class="hasTip" style="position: absolute; left: ' . $time2 . '%; top: ' . $pixeltop . 'px;"';
-        $result .= ' src="' . $pic_time . '" alt="' . $tiptext . '" title="' . $tiptext;
+        $result .= ' src="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($pic_time) . '" alt="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext) . '" title="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext);
         $result .= '" />';
 
         return $result;
@@ -422,9 +422,7 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
      */
     function getHtmlImageForTips($picture, $width = 'auto', $height = 0)
     {
-        $picture = Uri::root() . $picture;
-
-        return '&lt;img src=&quot;' . $picture . '&quot;height=&quot;' . $height . '&quot; width=&quot;' . $width . '&quot; /&gt;';
+        return \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::image(Uri::root() . (string) $picture, (string) $width, (int) $height);
     }
 
     /**
@@ -449,10 +447,10 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
             $event->icon = Uri::Base() . "media/com_sportsmanagement/jl_images/same.png";
         }
 
-        $tiptext = Text::_($event->name) . ' ' . Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MINUTE_SHORT') . ' ' . $matchEvent->event_time;
+        $tiptext = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text(Text::_((string) ($event->name ?? '')) . ' ' . Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MINUTE_SHORT') . ' ' . (string) ($matchEvent->event_time ?? ''));
         $tiptext .= ' ::';
 
-        if (file_exists($picture))
+        if (is_string($picture) && $picture !== '' && file_exists($picture))
         {
             $tiptext .= self::getHtmlImageForTips(
                 $picture,
@@ -461,25 +459,25 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
             );
         }
 
-        $tiptext .= '&lt;br /&gt;' . sportsmanagementHelper::formatName(null, $firstname, $nickname, $lastname, $this->config["name_format"]);
+        $tiptext .= '<br />' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) sportsmanagementHelper::formatName(null, $firstname, $nickname, $lastname, $this->config["name_format"]));
         $time    = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTimelineFormatter::percentage($matchEvent->event_time ?? null, $this->getTimelineMatchTime());
 
         if ($two_events_per_minute == 1)
         {
-            $result .= "\n" . '<img class="hasTip" style="position: absolute;left: ' . $time . '%; top: -25px;" src="' . $event->icon . '" alt="' . $tiptext . '" title="' . $tiptext;
+            $result .= "\n" . '<img class="hasTip" style="position: absolute;left: ' . $time . '%; top: -25px;" src="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute((string) $event->icon) . '" alt="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext) . '" title="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext);
         }
         elseif ($two_events_per_minute == 2)
         {
-            $result .= "\n" . '<img class="hasTip" style="position: absolute;left: ' . $time . '%; top: 25px;" src="' . $event->icon . '" alt="' . $tiptext . '" title="' . $tiptext;
+            $result .= "\n" . '<img class="hasTip" style="position: absolute;left: ' . $time . '%; top: 25px;" src="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute((string) $event->icon) . '" alt="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext) . '" title="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext);
         }
         else
         {
-            $result .= "\n" . '<img class="hasTip" style="position: absolute;left: ' . $time . '%;" src="' . $event->icon . '" alt="' . $tiptext . '" title="' . $tiptext;
+            $result .= "\n" . '<img class="hasTip" style="position: absolute;left: ' . $time . '%;" src="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute((string) $event->icon) . '" alt="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext) . '" title="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext);
         }
 
-        if ($this->config['use_tabs_events'] == 2)
+        if (($this->config['use_tabs_events'] ?? 0) == 2)
         {
-            $result .= '" onclick="gotoevent(' . $matchEvent->event_id . ')';
+            $result .= '" onclick="gotoevent(' . (int) ($matchEvent->event_id ?? 0) . ')';
         }
 
         $result .= '" />';
@@ -507,9 +505,9 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
         $pic_in   = 'images/com_sportsmanagement/database/events/' . $this->project->fs_sport_type_name . '/in.png';
         $pic_time = 'images/com_sportsmanagement/database/events/' . $this->project->fs_sport_type_name . '/change.png';
 
-        foreach ($this->substitutes as $sub)
+        foreach (($this->substitutes ?? []) as $sub)
         {
-            if ($sub->ptid == $this->match->$projectteam_id)
+            if ($sub->ptid == ($this->match->{$projectteam_id} ?? null))
             {
                 if (!isset($substitutioncounter2[$sub->in_out_time]))
                 {
@@ -518,13 +516,13 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
 
                 $substitutioncounter2[$sub->in_out_time] += 1;
 
-                if ($this->config["show_row_timeline"])
+                if (($this->config["show_row_timeline"] ?? false))
                 {
                     $tiptext   = self::getHtmlImageForTips($pic_in,'auto',13);
-                    $tiptext   .= sportsmanagementHelper::formatName(null, $sub->firstname, $sub->nickname, $sub->lastname, $this->config["name_format"]);
-                    $tiptext   .= ' &lt;br&gt; ';
+                    $tiptext   .= \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) sportsmanagementHelper::formatName(null, $sub->firstname, $sub->nickname, $sub->lastname, $this->config["name_format"]));
+                    $tiptext   .= ' <br> ';
                     $tiptext   .= self::getHtmlImageForTips($pic_out,'auto',13);
-                    $tiptext   .= sportsmanagementHelper::formatName(null, $sub->out_firstname, $sub->out_nickname, $sub->out_lastname, $this->config["name_format"]);
+                    $tiptext   .= \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) sportsmanagementHelper::formatName(null, $sub->out_firstname, $sub->out_nickname, $sub->out_lastname, $this->config["name_format"]));
                     $substitutioncounter[$sub->in_out_time][] = $tiptext;
                 }
                 else
@@ -553,12 +551,12 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
                 $matchtime = $this->getTimelineMatchTime();
                 $time2 = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTimelineFormatter::percentage($time, $matchtime);
                 $tiptext = Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_TIMELINE_SUBSTITUTION_MIN') . ' ';
-                $tiptext .= $key;
+                $tiptext .= \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) $key);
                 $tiptext .= ' <br>';
                 $tiptext .= implode("<br>", $value);
 
                 $result2 .= "\n" . '<img class="hasTooltip" style="position: absolute; left: ' . $time2 . '%; top: 10px;"';
-                $result2 .= ' src="' . $pic_time . '" alt="' . $tiptext . '" title="' . $tiptext;
+                $result2 .= ' src="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($pic_time) . '" alt="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext) . '" title="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext);
                 $result2 .= '" />';
             }
             $this->playgroundheight = 2;
