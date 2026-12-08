@@ -18,6 +18,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Table {
 }
 namespace {
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Helper/SportsManagementDateHelper.php';
     require dirname(__DIR__, 2) . '/admin/src/Table/ProjectTable.php';
     $class = new ReflectionClass(\Diddipoeler\Component\SportsManagement\Administrator\Table\ProjectTable::class);
     $table = $class->newInstanceWithoutConstructor();
@@ -30,6 +31,7 @@ namespace {
             ['01-08-1959', '1959-08-01'],
             ['1959-08-01', '1959-08-01'],
             ['01.08.1959', '1959-08-01'],
+            ['01/08/1959', '1959-08-01'],
             [' 29-02-2024 ', '2024-02-29'],
             ['', null], [null, null], ['0000-00-00', null], ['00-00-0000', null],
         ] as [$input, $expected]) {
@@ -37,7 +39,7 @@ namespace {
                 throw new RuntimeException('Unexpected project date binding: ' . $field);
             }
         }
-        foreach (['31-02-2024', '29-02-2025', '1959-13-01', '01-08.1959', '0001-01-01', [], 19590801, true] as $input) {
+        foreach (['31-02-2024', '29-02-2025', '1959-13-01', '01-08.1959', '0001-01-01', [], 19590801, true, "1959-08-01\0", str_repeat(' ', 40) . '1959-08-01'] as $input) {
             $table->bound = [];
             if ($table->bind([$field => $input]) !== false || $table->bound !== []) {
                 throw new RuntimeException('Invalid project date passed to parent binding: ' . $field);

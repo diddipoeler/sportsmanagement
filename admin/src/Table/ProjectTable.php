@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Table;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Database\DatabaseInterface;
 
@@ -49,31 +50,12 @@ final class ProjectTable extends SportsManagementTable
                 continue;
             }
 
-            $value = $src[$field];
-            if ($value !== null && !is_string($value)) {
-                $this->setError($field . ': Invalid date (DD-MM-YYYY or YYYY-MM-DD).');
-                return false;
-            }
-            $value = trim($value ?? '');
-            if (in_array($value, ['', '0000-00-00', '00-00-0000'], true)) {
-                $src[$field] = null;
-                continue;
-            }
-
-            if (preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $value, $parts)) {
-                [, $year, $month, $day] = $parts;
-            } elseif (preg_match('/^([0-9]{2})([-.])([0-9]{2})\\2([0-9]{4})$/D', $value, $parts)) {
-                [, $day, , $month, $year] = $parts;
-            } else {
-                $this->setError($field . ': Invalid date (DD-MM-YYYY or YYYY-MM-DD).');
-                return false;
-            }
-
-            if ((int) $year < 1000 || !checkdate((int) $month, (int) $day, (int) $year)) {
+            try {
+                $src[$field] = SportsManagementDateHelper::validatedSqlDate($src[$field]);
+            } catch (\InvalidArgumentException) {
                 $this->setError($field . ': Invalid calendar date.');
                 return false;
             }
-            $src[$field] = $year . '-' . $month . '-' . $day;
         }
 
         // Optional select/list fields can arrive as an empty string from Joomla forms.

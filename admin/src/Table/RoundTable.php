@@ -79,16 +79,9 @@ final class RoundTable extends SportsManagementTable
                 continue;
             }
 
-            if ($src[$field] !== null && !is_string($src[$field])) {
-                $this->setError('Invalid round date value.');
-
-                return false;
-            }
-
-            $date = SportsManagementDateHelper::toSqlDate($src[$field] ?? '');
-            if ($date !== null && (preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $date, $parts) !== 1
-                || (int) $parts[1] < 1000
-                || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]))) {
+            try {
+                $date = SportsManagementDateHelper::validatedSqlDate($src[$field]);
+            } catch (\InvalidArgumentException) {
                 $this->setError('Invalid round calendar date: ' . $field);
                 return false;
             }
