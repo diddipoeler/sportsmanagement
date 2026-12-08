@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Jlextcountri
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -22,6 +23,7 @@ final class HtmlView extends BaseHtmlView
     public $pagination;
     public $state;
 
+    /** Render the country overview with its permission-aware administrator toolbar. */
     public function display($tpl = null)
     {
         $this->items = $this->get('Items') ?: [];
@@ -48,6 +50,10 @@ final class HtmlView extends BaseHtmlView
         ToolbarHelper::unpublish('jlextcountries.unpublish', 'JTOOLBAR_UNPUBLISH', true);
         ToolbarHelper::checkin('jlextcountries.checkin');
         ToolbarHelper::trash('jlextcountries.trash');
+        $identity = SportsManagementAdministratorApplicationResolver::resolve()->getIdentity();
+        if ($identity && $identity->authorise('core.delete', 'com_sportsmanagement')) {
+            ToolbarHelper::deleteList('JGLOBAL_CONFIRM_DELETE', 'jlextcountries.delete', 'JTOOLBAR_DELETE');
+        }
 
         parent::display($tpl);
     }

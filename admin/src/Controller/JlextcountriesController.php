@@ -31,6 +31,17 @@ final class JlextcountriesController extends SportsManagementAdminController
     }
 
     /**
+     * Delete selected country records through Joomla's native administrator model.
+     * Enforce the POST token and component delete permission before delegation.
+     * @return void
+     */
+    public function delete()
+    {
+        $this->assertWritePermission('core.delete');
+        parent::delete();
+    }
+
+    /**
      * Import postal code information for selected countries.
      *
      * Requires a valid Joomla form token and component edit permission,

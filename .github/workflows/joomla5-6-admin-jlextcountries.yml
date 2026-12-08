@@ -120,3 +120,6 @@ jobs:
 
       - name: Country map filter null regression
         run: php .github/tests/joomla56_country_map_filter_null.php
+
+      - name: Verify native country delete authorization and toolbar
+        run: php .github/tests/joomla56_country_delete.php

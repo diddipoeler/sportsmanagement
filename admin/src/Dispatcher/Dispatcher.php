@@ -56,7 +56,7 @@ final class Dispatcher extends ComponentDispatcher
         'projectteams.use_table_yes', 'projectteams.use_table_no', 'projectteams.use_table_points_yes', 'projectteams.use_table_points_no',
         'smquote.import', 'smquote.export', 'smquotes.edittxt',
         'jlextassociation.export', 'jlextassociations.import',
-        'jlextcountry.import', 'jlextcountry.export', 'jlextcountries.importplz',
+        'jlextcountry.import', 'jlextcountry.export', 'jlextcountries.importplz', 'jlextcountries.delete',
         'jlextfederation.import', 'jlextfederation.export',
     ];
     private const LEGACY_DEFAULT_VIEWS = ['club', 'league', 'playground', 'position', 'rosterposition', 'team'];
