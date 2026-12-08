@@ -1,72 +1,68 @@
 <?php
 /**
- * SportsManagement ein Programm zur Verwaltung für alle Sportarten
- * @version    1.0.05
- * @package    Sportsmanagement
- * @subpackage projectpositions
- * @file       editlist.php
- * @author     diddipoeler, stony, svdoldie und donclumsy (diddipoeler@gmx.de)
- * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
+ * Native project position assignment editor.
+ * @version    5.6.0
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) SportsManagement contributors
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
-defined('_JEXEC') or die('Restricted access');
-use Joomla\CMS\Router\Route;
-use Joomla\CMS\Language\Text;
+\defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
-
-<form action="<?php echo Route::_('index.php?option=com_sportsmanagement'); ?>" id='component-form' method='post'
-      style='display:inline' name='adminform'>
-    <div class="col50">
-
-        <fieldset>
-            <div class="fltrt">
-                <button type="button"
-                        onclick="jQuery('select#project_positionslist > option').prop('selected', 'selected');Joomla.submitform('projectpositions.store', this.form)">
-					<?php echo Text::_('JSAVE'); ?></button>
-                <button id="cancel" type="button" onclick="Joomla.submitform('projectpositions.cancel', this.form)">
-					<?php echo Text::_('JCANCEL'); ?></button>
+<form action="<?php echo Route::_('index.php?option=com_sportsmanagement'); ?>" method="post" id="adminForm" name="adminForm">
+    <h2><?php echo Text::sprintf('COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_EDIT_LEGEND', $escape($this->project->name)); ?></h2>
+    <div class="row g-3">
+        <?php foreach ([
+            ['positionslist', 'COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_EDIT_AVAILABLE', $this->available],
+            ['project_positionslist', 'COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_EDIT_ASSIGNED', $this->assigned],
+        ] as [$id, $label, $rows]) : ?>
+            <div class="col-md-6">
+                <label for="<?php echo $id; ?>"><?php echo Text::_($label); ?></label>
+                <select class="form-select" id="<?php echo $id; ?>" <?php echo $id === 'project_positionslist' ? 'name="project_positionslist[]"' : ''; ?> multiple size="15">
+                    <?php foreach ($rows as $row) : ?>
+                        <option value="<?php echo (int) $row->value; ?>"><?php echo $escape(Text::_((string) ($row->text ?? $row->value))); ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
-        </fieldset>
-
-        <fieldset class="adminform">
-            <legend><?php echo Text::sprintf('COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_EDIT_LEGEND', '<i>' . $this->project->name . '</i>'); ?></legend>
-            <table class="<?php echo $this->table_data_class; ?>">
-                <thead>
-                <tr>
-                    <th class="" width=""><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_EDIT_AVAILABLE'); ?></th>
-                    <th class="" width=""></th>
-                    <th class="" width=""><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_EDIT_ASSIGNED'); ?></th>
-
-                </tr>
-                </thead>
-                <tr>
-                    <td class="" width=""><?php echo $this->lists['positions']; ?></td>
-                    <td class="" width="" style="text-align:center;">
-                        <input id="moveright" type="button" value="<?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_ASSIGN'); ?>"
-                               onclick="move_list_items('positionslist','project_positionslist');"/>
-                               <br />
-                        <input id="moverightall" type="button" value="<?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_ASSIGNALL'); ?>"
-                               onclick="move_list_items_all('positionslist','project_positionslist');"/>
-                               <br />
-                        <input id="moveleft" type="button" value="<?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_NOT_ASSIGN'); ?>"
-                               onclick="move_list_items('project_positionslist','positionslist');"/>
-                               <br />
-                        <input id="moveleftall" type="button" value="<?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_NOT_ASSIGNALL'); ?>"
-                               onclick="move_list_items_all('project_positionslist','positionslist');"/>
-
-                    </td>
-                    <td class="" width=""><?php echo $this->lists['project_positions']; ?></td>
-                </tr>
-            </table>
-        </fieldset>
-        <div class="clr"></div>
-        <input type="hidden" name="positionschanges_check" value="0" id="positionschanges_check"/>
-        <input type="hidden" name="pid" value="<?php echo $this->project->id; ?>"/>
-        <input type="hidden" name="task" value=""/>
-        <input type='hidden' name='project_id' value='<?php echo $this->project->id; ?>'/>
-        <input type="hidden" name="component" value="com_sportsmanagement"/>
+        <?php endforeach; ?>
     </div>
-	<?php echo HTMLHelper::_('form.token') . "\n"; ?>
+    <div class="d-flex flex-wrap gap-2 my-3">
+        <?php foreach ([
+            ['positionslist', 'project_positionslist', '0', 'COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_ASSIGN'],
+            ['positionslist', 'project_positionslist', '1', 'COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_ASSIGNALL'],
+            ['project_positionslist', 'positionslist', '0', 'COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_NOT_ASSIGN'],
+            ['project_positionslist', 'positionslist', '1', 'COM_SPORTSMANAGEMENT_ADMIN_P_POSITION_NOT_ASSIGNALL'],
+        ] as [$from, $to, $all, $label]) : ?>
+            <button type="button" class="btn btn-secondary" data-from="<?php echo $from; ?>" data-to="<?php echo $to; ?>" data-all="<?php echo $all; ?>"><?php echo Text::_($label); ?></button>
+        <?php endforeach; ?>
+    </div>
+    <button type="submit" class="btn btn-primary"><?php echo Text::_('JSAVE'); ?></button>
+    <a class="btn btn-secondary" href="<?php echo Route::_('index.php?option=com_sportsmanagement&view=close&tmpl=component'); ?>"><?php echo Text::_('JCANCEL'); ?></a>
+    <input type="hidden" name="project_id" value="<?php echo (int) $this->project_id; ?>">
+    <input type="hidden" name="pid" value="<?php echo (int) $this->project_id; ?>">
+    <input type="hidden" name="task" value="projectpositions.store">
+    <input type="hidden" name="assignment_editor" value="1">
+    <?php echo HTMLHelper::_('form.token'); ?>
 </form>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('adminForm');
+    const assigned = document.getElementById('project_positionslist');
+    form.querySelectorAll('button[data-from]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const from = document.getElementById(button.dataset.from);
+            const to = document.getElementById(button.dataset.to);
+            Array.from(button.dataset.all === '1' ? from.options : from.selectedOptions).forEach(function (option) {
+                to.appendChild(option);
+            });
+        });
+    });
+    form.addEventListener('submit', function () {
+        Array.from(assigned.options).forEach(function (option) { option.selected = true; });
+    });
+});
+</script>

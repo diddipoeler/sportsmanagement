@@ -401,4 +401,40 @@ final class ProjectpositionsModel extends SportsManagementListModel
 
         return $query;
     }
+
+    /**
+     * Load project metadata and every assigned position without list filters or pagination.
+     * @param int $projectId Selected project identifier.
+     * @return array Project and assignment records.
+     */
+    public function getAssignmentEditorData(int $projectId): array
+    {
+        if ($projectId <= 0) {
+            return [];
+        }
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select(['id', 'name', 'sports_type_id'])
+            ->from($db->quoteName('#__sportsmanagement_project'))
+            ->where('id = :projectId')
+            ->bind(':projectId', $projectId, ParameterType::INTEGER);
+        $project = $db->setQuery($query, 0, 1)->loadObject();
+        if (!$project) {
+            return [];
+        }
+        $query = $db->createQuery()
+            ->select(['pp.position_id AS value', 'p.name AS text'])
+            ->from($db->quoteName('#__sportsmanagement_project_position', 'pp'))
+            ->join('LEFT', $db->quoteName('#__sportsmanagement_position', 'p') . ' ON p.id = pp.position_id')
+            ->where('pp.project_id = :projectId')
+            ->bind(':projectId', $projectId, ParameterType::INTEGER)
+            ->order('p.name ASC');
+        $assigned = $db->setQuery($query)->loadObjectList('value') ?: [];
+        $available = $this->getSubPositions((int) $project->sports_type_id);
+        if ($available === false) {
+            throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 500);
+        }
+        return ['project' => $project, 'assigned' => array_values($assigned),
+            'available' => array_values(array_filter($available, static fn ($row) => !isset($assigned[$row->value])))];
+    }
 }

@@ -15,9 +15,6 @@ use Joomla\CMS\HTML\HTMLHelper;
 <div id="editcell">
     <!--		<fieldset class="adminform"> -->
 <?php
-echo $this->loadTemplate('jsm_warnings');
-echo $this->loadTemplate('jsm_notes');			    
-echo $this->loadTemplate('jsm_tips');			    
 ?>	
 	
     <table class="<?php echo $this->table_data_class; ?>">
@@ -68,11 +65,11 @@ echo $this->loadTemplate('jsm_tips');
 			?>
             <tr class="<?php echo "row$k"; ?>">
                 <td class="center"><?php echo $this->pagination->getRowOffset($i); ?></td>
-                <td><?php echo $row->name; ?></td>
-                <td><?php if ($row->name != Text::_($row->name)) {
-						echo Text::_($row->name);
+                <td><?php echo $escape($row->name ?? ''); ?></td>
+                <td><?php if ($row->name != Text::_((string) ($row->name ?? ''))) {
+						echo $escape(Text::_((string) ($row->name ?? '')));
 					} ?></td>
-                <td><?php echo Text::_($row->parent_name); ?></td>
+                <td><?php echo $escape(Text::_((string) ($row->parent_name ?? ''))); ?></td>
                 <td class="center">
 					<?php
 					if ($row->persontype == 1)

@@ -48,7 +48,7 @@ final class Dispatcher extends ComponentDispatcher
         'players.saveshort', 'players.assign', 'players.importupload', 'players.close', 'players.delete', 'player.import',
         'teamplayers.saveshort', 'teamplayers.publish', 'teamplayers.unpublish', 'teamplayers.archive', 'teamplayers.trash',
         'teamplayers.delete', 'teamplayers.assignplayerscountry',
-        'project.initializestandardpositions',
+        'project.initializestandardpositions', 'projectpositions.store',
         'projectreferee.edit', 'projectreferee.apply', 'projectreferee.save', 'projectreferee.cancel',
         'projectteam.storechangeteams',
         'projectteams.saveshort', 'projectteams.addteam', 'projectteams.assign', 'projectteams.matchgroups', 'projectteams.setseasonid',
@@ -215,6 +215,8 @@ final class Dispatcher extends ComponentDispatcher
             $allowedLayouts = ['editreferees', 'editreferees_3', 'editreferees_4'];
         } elseif ($view === 'project') {
             $allowedLayouts = ['panel', 'panel_3', 'panel_4'];
+        } elseif ($view === 'projectpositions') {
+            $allowedLayouts = ['default', 'editlist', 'editlist_3', 'editlist_4'];
         } elseif ($view === 'projectteams') {
             $allowedLayouts = ['default', 'editlist', 'editlist_3', 'editlist_4', 'changeteams', 'changeteams_3', 'changeteams_4', 'copy'];
         } elseif ($view === 'players') {
