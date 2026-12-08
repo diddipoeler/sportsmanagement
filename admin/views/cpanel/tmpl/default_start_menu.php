@@ -1,18 +1,10 @@
 <?php
 /**
- * Fallback bridge for the Joomla 5/6 SportsManagement cPanel start menu.
- *
+ * Compatibility entry point for the relocated cpanel layout.
  * @version    5.6.0
- * @author     diddipoeler
- * @copyright  Copyright (C) diddipoeler
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) SportsManagement contributors
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 \defined('_JEXEC') or die;
-
-$startMenu = __DIR__ . '/default_4_start_menu.php';
-
-if (!is_file($startMenu)) {
-    throw new \RuntimeException('SportsManagement Joomla 5/6 cPanel start menu bridge could not be loaded.', 500);
-}
-
-require $startMenu;
+require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/cpanel/default_start_menu.php';
