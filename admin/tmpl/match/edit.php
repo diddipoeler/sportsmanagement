@@ -85,63 +85,38 @@ $modalTask = $this->tmpl === 'component' ? 'match.cancelmodal' : 'match.cancel';
         </div>
     </div>
 
-    <ul class="nav nav-tabs mb-3" id="jsm-match-tabs" role="tablist">
-        <?php
-        $tabs = [
-            'preview' => 'COM_SPORTSMANAGEMENT_TABS_MATCHPREVIEW',
-            'details' => 'COM_SPORTSMANAGEMENT_TABS_MATCHDETAILS',
-            'score' => 'COM_SPORTSMANAGEMENT_TABS_SCOREDETAILS',
-            'report' => 'COM_SPORTSMANAGEMENT_TABS_MATCHREPORT',
-            'relation' => 'COM_SPORTSMANAGEMENT_TABS_MATCHRELATION',
-            'extended' => 'COM_SPORTSMANAGEMENT_TABS_EXTENDED',
-        ];
-        $first = true;
-        foreach ($tabs as $id => $label) :
-        ?>
-            <li class="nav-item" role="presentation">
-                <button
-                    class="nav-link<?php echo $first ? ' active' : ''; ?>"
-                    id="jsm-match-<?php echo $id; ?>-tab"
-                    data-bs-toggle="tab"
-                    data-bs-target="#jsm-match-<?php echo $id; ?>"
-                    type="button"
-                    role="tab"
-                    aria-controls="jsm-match-<?php echo $id; ?>"
-                    aria-selected="<?php echo $first ? 'true' : 'false'; ?>"
-                ><?php echo Text::_($label); ?></button>
-            </li>
-        <?php
-            $first = false;
-        endforeach;
-        ?>
-    </ul>
+    <?php echo HTMLHelper::_('uitab.startTabSet', 'jsm-match-tabs', [
+        'active' => 'jsm-match-preview',
+        'recall' => true,
+        'breakpoint' => 768,
+    ]); ?>
 
-    <div class="tab-content" id="jsm-match-tab-content">
-        <div class="tab-pane fade show active" id="jsm-match-preview" role="tabpanel" aria-labelledby="jsm-match-preview-tab" tabindex="0">
-            <?php require __DIR__ . '/edit_matchpreview.php'; ?>
-        </div>
+    <?php echo HTMLHelper::_('uitab.addTab', 'jsm-match-tabs', 'jsm-match-preview', Text::_('COM_SPORTSMANAGEMENT_TABS_MATCHPREVIEW')); ?>
+    <?php require __DIR__ . '/edit_matchpreview.php'; ?>
+    <?php echo HTMLHelper::_('uitab.endTab'); ?>
 
-        <div class="tab-pane fade" id="jsm-match-details" role="tabpanel" aria-labelledby="jsm-match-details-tab" tabindex="0">
-            <?php require __DIR__ . '/edit_matchdetails.php'; ?>
-            <?php require __DIR__ . '/edit_altdecision.php'; ?>
-        </div>
+    <?php echo HTMLHelper::_('uitab.addTab', 'jsm-match-tabs', 'jsm-match-details', Text::_('COM_SPORTSMANAGEMENT_TABS_MATCHDETAILS')); ?>
+    <?php require __DIR__ . '/edit_matchdetails.php'; ?>
+    <?php require __DIR__ . '/edit_altdecision.php'; ?>
+    <?php echo HTMLHelper::_('uitab.endTab'); ?>
 
-        <div class="tab-pane fade" id="jsm-match-score" role="tabpanel" aria-labelledby="jsm-match-score-tab" tabindex="0">
-            <?php require __DIR__ . '/edit_scoredetails.php'; ?>
-        </div>
+    <?php echo HTMLHelper::_('uitab.addTab', 'jsm-match-tabs', 'jsm-match-score', Text::_('COM_SPORTSMANAGEMENT_TABS_SCOREDETAILS')); ?>
+    <?php require __DIR__ . '/edit_scoredetails.php'; ?>
+    <?php echo HTMLHelper::_('uitab.endTab'); ?>
 
-        <div class="tab-pane fade" id="jsm-match-report" role="tabpanel" aria-labelledby="jsm-match-report-tab" tabindex="0">
-            <?php require __DIR__ . '/edit_matchreport.php'; ?>
-        </div>
+    <?php echo HTMLHelper::_('uitab.addTab', 'jsm-match-tabs', 'jsm-match-report', Text::_('COM_SPORTSMANAGEMENT_TABS_MATCHREPORT')); ?>
+    <?php require __DIR__ . '/edit_matchreport.php'; ?>
+    <?php echo HTMLHelper::_('uitab.endTab'); ?>
 
-        <div class="tab-pane fade" id="jsm-match-relation" role="tabpanel" aria-labelledby="jsm-match-relation-tab" tabindex="0">
-            <?php require __DIR__ . '/edit_matchrelation.php'; ?>
-        </div>
+    <?php echo HTMLHelper::_('uitab.addTab', 'jsm-match-tabs', 'jsm-match-relation', Text::_('COM_SPORTSMANAGEMENT_TABS_MATCHRELATION')); ?>
+    <?php require __DIR__ . '/edit_matchrelation.php'; ?>
+    <?php echo HTMLHelper::_('uitab.endTab'); ?>
 
-        <div class="tab-pane fade" id="jsm-match-extended" role="tabpanel" aria-labelledby="jsm-match-extended-tab" tabindex="0">
-            <?php require __DIR__ . '/edit_extended.php'; ?>
-        </div>
-    </div>
+    <?php echo HTMLHelper::_('uitab.addTab', 'jsm-match-tabs', 'jsm-match-extended', Text::_('COM_SPORTSMANAGEMENT_TABS_EXTENDED')); ?>
+    <?php require __DIR__ . '/edit_extended.php'; ?>
+    <?php echo HTMLHelper::_('uitab.endTab'); ?>
+
+    <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
 
     <?php echo $this->form->getInput('id'); ?>
     <?php echo $this->form->getInput('checked_out'); ?>
