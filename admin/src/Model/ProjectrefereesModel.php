@@ -396,11 +396,11 @@ final class ProjectrefereesModel extends SportsManagementListModel
         $search = trim((string) $this->getState('filter.search'));
 
         if ($search !== '') {
-            $token = '%' . $db->escape($search, true) . '%';
+            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
             $query->where(
-                '(LOWER(' . $db->quoteName('p.lastname') . ') LIKE LOWER(:searchLastname)'
-                . ' OR LOWER(' . $db->quoteName('p.firstname') . ') LIKE LOWER(:searchFirstname)'
-                . ' OR LOWER(' . $db->quoteName('p.nickname') . ') LIKE LOWER(:searchNickname))'
+                '(LOWER(' . $db->quoteName('p.lastname') . ') LIKE LOWER(:searchLastname) ESCAPE \'!\''
+                . ' OR LOWER(' . $db->quoteName('p.firstname') . ') LIKE LOWER(:searchFirstname) ESCAPE \'!\''
+                . ' OR LOWER(' . $db->quoteName('p.nickname') . ') LIKE LOWER(:searchNickname) ESCAPE \'!\')'
             )
                 ->bind(':searchLastname', $token, ParameterType::STRING)
                 ->bind(':searchFirstname', $token, ParameterType::STRING)

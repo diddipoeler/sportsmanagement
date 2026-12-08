@@ -258,18 +258,20 @@ final class ProjectteamsModel extends SportsManagementListModel
         $search = trim((string) $this->getState('filter.search'));
 
         if ($search !== '') {
-            $token = '%' . $db->escape($search, true) . '%';
+            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
 
             if ($individual) {
                 $query->where(
-                    '(' . $db->quoteName('ppl.lastname') . ' LIKE :personLastSearch'
-                    . ' OR ' . $db->quoteName('ppl.firstname') . ' LIKE :personFirstSearch)'
-                )->bind([':personLastSearch', ':personFirstSearch'], $token, ParameterType::STRING);
+                    '(LOWER(' . $db->quoteName('ppl.lastname') . ") LIKE LOWER(:personLastSearch) ESCAPE '!'"
+                    . ' OR LOWER(' . $db->quoteName('ppl.firstname') . ") LIKE LOWER(:personFirstSearch) ESCAPE '!' )"
+                )->bind(':personLastSearch', $token, ParameterType::STRING)
+                    ->bind(':personFirstSearch', $token, ParameterType::STRING);
             } else {
                 $query->where(
-                    '(' . $db->quoteName('t.name') . ' LIKE :teamSearch'
-                    . ' OR ' . $db->quoteName('c.name') . ' LIKE :clubSearch)'
-                )->bind([':teamSearch', ':clubSearch'], $token, ParameterType::STRING);
+                    '(LOWER(' . $db->quoteName('t.name') . ") LIKE LOWER(:teamSearch) ESCAPE '!'"
+                    . ' OR LOWER(' . $db->quoteName('c.name') . ") LIKE LOWER(:clubSearch) ESCAPE '!' )"
+                )->bind(':teamSearch', $token, ParameterType::STRING)
+                    ->bind(':clubSearch', $token, ParameterType::STRING);
             }
         }
 

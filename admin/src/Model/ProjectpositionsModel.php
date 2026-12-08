@@ -380,8 +380,8 @@ final class ProjectpositionsModel extends SportsManagementListModel
         $search = trim((string) $this->getState('filter.search'));
 
         if ($search !== '') {
-            $searchToken = '%' . $db->escape($search, true) . '%';
-            $query->where('LOWER(' . $db->quoteName('po.name') . ') LIKE LOWER(:searchName)')
+            $searchToken = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $query->where('LOWER(' . $db->quoteName('po.name') . ') LIKE LOWER(:searchName) ESCAPE \'!\'')
                 ->bind(':searchName', $searchToken, ParameterType::STRING);
         }
 

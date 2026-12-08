@@ -84,6 +84,8 @@ if ($tmpPath === false || !is_string($installDirectory)
 
     <input type="hidden" name="installtype" value="folder">
     <input type="hidden" name="task" value="install.install">
+    <?php // Joomla 5/6 InstallController accepts a base64-encoded internal return URL. ?>
+    <input type="hidden" name="return" value="<?php echo htmlspecialchars(base64_encode('index.php?option=com_sportsmanagement&view=cpanel'), ENT_QUOTES, 'UTF-8'); ?>">
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
 <div id="loading"></div>
