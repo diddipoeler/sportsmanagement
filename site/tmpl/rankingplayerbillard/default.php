@@ -20,99 +20,33 @@ if (class_exists('sportsmanagementHelper', false)) {
 
 echo htmlspecialchars((string) $this->project->name, ENT_QUOTES, 'UTF-8');
 ?>
-<script type="text/javascript" src="//unpkg.com/xlsx/dist/shim.min.js"></script>
-<script type="text/javascript" src="//unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
-
-<script type="text/javascript" src="//unpkg.com/blob.js@1.0.1/Blob.js"></script>
-<script type="text/javascript" src="//unpkg.com/file-saver@1.3.3/FileSaver.js"></script>
-
+<script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
 <script>
-function doit(type, fn, dl) {
-    var elt = document.getElementById('rankingplayerbillard');
-    var wb = XLSX.utils.table_to_book(elt, {sheet:"Sheet JS"});
-    return dl ?
-        XLSX.write(wb, {bookType:type, bookSST:true, type: 'base64'}) :
-        XLSX.writeFile(wb, fn || ('SheetJSTableExport.' + (type || 'xlsx')));
-}
-</script>
-
-<!--
-<script src="https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.min.js"></script>
--->
-<script type="text/javascript">
-  window.jsPDF = window.jspdf.jsPDF;
-  window.html2canvas = html2canvas;
-
-  
-  function demoFromHTML2() {
-
-    var doc = new jsPDF('l', 'pt', "a4");
-    
-    //var elem = document.getElementById("rankingplayerbillard");
-    //var res = doc.autoTableHtmlToJson(elem);
-    //doc.autoTable(res.columns, res.data);
-    doc.autoTable({ html: '#rankingplayerbillard' })
-    doc.save("table.pdf");
-    
-
-    
-  /**
-var doc = new jsPDF('l', 'pt', "a4",'','1');
-    doc.setFontSize(6);
-var pdf_el=document.getElementById('rankingplayerbillard');
-doc.html(  pdf_el , {x:20, y:75,maxWidth:522 , callback: function(doc_e){
-    doc_e.save("bbb.pdf");
-}});
-*/
+document.addEventListener('DOMContentLoaded', function () {
+    const table = document.getElementById('rankingplayerbillard');
+    const pdf = document.getElementById('jsm-billard-pdf');
+    const excel = document.getElementById('jsm-billard-excel');
+    if (!table || !pdf || !excel) {
+        return;
     }
-  
-        function demoFromHTML() {
-            var pdf = new jsPDF('l', 'pt', 'letter');
-            // source can be HTML-formatted string, or a reference
-            // to an actual DOM element from which the text will be scraped.
-            source = $('#customers')[0];
-
-            // we support special element handlers. Register them with jQuery-style 
-            // ID selector for either ID or node name. ("#iAmID", "div", "span" etc.)
-            // There is no support for any other type of selectors 
-            // (class, of compound) at this time.
-            specialElementHandlers = {
-                // element with id of "bypass" - jQuery style selector
-                '#bypassme': function(element, renderer) {
-                    // true = "handled elsewhere, bypass text extraction"
-                    return true
-                }
-            };
-            margins = {
-                top: 80,
-                bottom: 60,
-                left: 40,
-                width: 522
-            };
-            // all coords and widths are in jsPDF instance's declared units
-            // 'inches' in this case
-            pdf.html(
-                    source, // HTML string or DOM elem ref.
-                    margins.left, // x coord
-                    margins.top, {// y coord
-                        'width': margins.width, // max width of content on PDF
-                        'elementHandlers': specialElementHandlers
-                    },
-            function(dispose) {
-                // dispose: object with X, Y of the last line add to the PDF 
-                //          this allow the insertion of new lines after html
-                pdf.save('Test.pdf');
-            }
-            , margins);
+    pdf.disabled = !(window.jspdf && window.jspdf.jsPDF);
+    excel.disabled = !window.XLSX;
+    pdf.addEventListener('click', function () {
+        const doc = new window.jspdf.jsPDF('l', 'pt', 'a4');
+        if (typeof doc.autoTable !== 'function') {
+            return;
         }
-    </script>
-
-
-
-<button onclick="javascript:demoFromHTML2()"><?php echo HTMLHelper::_('image', 'media/com_sportsmanagement/jl_images/pdf.png', Text::_('COM_SPORTSMANAGEMENT_SCORESHEET_EXPORT'), array(' width' => 40));?>  PDF</button>
-<button onclick="javascript:doit('xlsx')"><?php echo HTMLHelper::_('image', 'media/com_sportsmanagement/jl_images/excel.png', Text::_('COM_SPORTSMANAGEMENT_SCORESHEET_EXPORT'), array(' width' => 40));?> EXCEL</button>
+        doc.autoTable({html: '#rankingplayerbillard'});
+        doc.save('table.pdf');
+    });
+    excel.addEventListener('click', function () {
+        const workbook = window.XLSX.utils.table_to_book(table, {sheet: 'Sheet JS'});
+        window.XLSX.writeFile(workbook, 'SheetJSTableExport.xlsx');
+    });
+});
+</script>
+<button type="button" id="jsm-billard-pdf" disabled><?php echo HTMLHelper::_('image', 'media/com_sportsmanagement/jl_images/pdf.png', Text::_('COM_SPORTSMANAGEMENT_SCORESHEET_EXPORT'), ['width' => 40]); ?> PDF</button>
+<button type="button" id="jsm-billard-excel" disabled><?php echo HTMLHelper::_('image', 'media/com_sportsmanagement/jl_images/excel.png', Text::_('COM_SPORTSMANAGEMENT_SCORESHEET_EXPORT'), ['width' => 40]); ?> EXCEL</button>
 <div class="row table-responsive" id="customers">
 <table class="table table-striped" id="rankingplayerbillard">
   

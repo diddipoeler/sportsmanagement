@@ -51,7 +51,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
             foreach ([
                 'jspdf' => ['https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js', []],
                 'autotable' => ['https://unpkg.com/jspdf-autotable@3.8.3/dist/jspdf.plugin.autotable.js', ['com_sportsmanagement.rankingplayerbillard.jspdf']],
-                'html2canvas' => ['https://html2canvas.hertzen.com/dist/html2canvas.min.js', []],
+
             ] as $suffix => [$uri, $dependencies]) {
                 $name = 'com_sportsmanagement.rankingplayerbillard.' . $suffix;
                 if (!$assets->assetExists('script', $name)) {

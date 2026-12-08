@@ -57,10 +57,6 @@ $assets->registerAndUseScript(
     [],
     ['com_sportsmanagement.rankingplayerbillard.jspdf']
 );
-$assets->registerAndUseScript(
-    'com_sportsmanagement.rankingplayerbillard.html2canvas',
-    'https://html2canvas.hertzen.com/dist/html2canvas.min.js'
-);
 }
 		
 // echo '<pre>'.print_r($this->jinput->getInt('p', 0),true).'</pre>';
