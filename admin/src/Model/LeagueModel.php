@@ -196,15 +196,6 @@ final class LeagueModel extends SportsManagementAdminModel
             unset($data['request']);
         }
 
-        foreach (['extended', 'extendeduser'] as $group) {
-            if (!isset($post[$group]) || !is_array($post[$group])) {
-                continue;
-            }
-
-            $registry = new Registry();
-            $registry->loadArray($post[$group]);
-            $data[$group] = $registry->toString();
-        }
 
         foreach (['founded', 'dissolved'] as $field) {
             $data = $this->normaliseLeagueDate($data, $field);
@@ -214,7 +205,7 @@ final class LeagueModel extends SportsManagementAdminModel
             $data['picture'] = MediaHelper::getCleanMediaFieldValue((string) $data['picture']);
         }
 
-        return $data;
+        return parent::prepareSportsManagementData($data);
     }
 
     /**

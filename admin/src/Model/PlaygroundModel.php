@@ -436,15 +436,8 @@ final class PlaygroundModel extends SportsManagementAdminModel
         $data['max_visitors'] = max(0, (int) ($data['max_visitors'] ?? 0));
         $data['max_visitors_int'] = max(0, (int) ($data['max_visitors_int'] ?? 0));
 
-        foreach (['extended', 'extendeduser'] as $field) {
-            if (isset($post[$field]) && is_array($post[$field])) {
-                $registry = new Registry();
-                $registry->loadArray($post[$field]);
-                $data[$field] = (string) $registry;
-            }
-        }
 
-        return $data;
+        return parent::prepareSportsManagementData($data);
     }
 
     /**

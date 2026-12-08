@@ -650,11 +650,6 @@ final class TeamModel extends SportsManagementAdminModel
         // is saved, not after deleting or updating another training record.
         self::trainingRequest($post);
 
-        if (isset($post['extended']) && is_array($post['extended'])) {
-            $registry = new Registry();
-            $registry->loadArray($post['extended']);
-            $data['extended'] = (string) $registry;
-        }
 
         $data = $this->prepareOptionalPicture($data, $post);
 

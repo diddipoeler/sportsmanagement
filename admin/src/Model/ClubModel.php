@@ -372,7 +372,7 @@ final class ClubModel extends SportsManagementAdminModel
             $data['founded_year'] = 'kein';
         }
 
-        return $data;
+        return parent::prepareSportsManagementData($data);
     }
 
     /**
