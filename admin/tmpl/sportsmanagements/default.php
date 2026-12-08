@@ -24,27 +24,10 @@ use Joomla\CMS\Router\Route;
     <div class="table-responsive">
         <table class="table table-striped" id="sportsmanagementList">
             <thead>
-                <tr>
-                    <th scope="col" class="w-1 text-center"><?php echo Text::_('JGRID_HEADING_ID'); ?></th>
-                    <th scope="col" class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></th>
-                    <th scope="col"><?php echo Text::_('COM_HELLOWORLD_HELLOWORLD_HEADING_GREETING'); ?></th>
-                </tr>
+                <?php require __DIR__ . '/default_head.php'; ?>
             </thead>
             <tbody>
-                <?php foreach ($this->items as $i => $item) : ?>
-                    <?php $editUrl = Route::_('index.php?option=com_sportsmanagement&task=sportsmanagement.edit&id=' . (int) $item->id); ?>
-                    <tr>
-                        <td class="text-center"><?php echo (int) $item->id; ?></td>
-                        <td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, (int) $item->id); ?></td>
-                        <td>
-                            <?php if ($this->canEdit) : ?>
-                                <a href="<?php echo $editUrl; ?>"><?php echo $this->escape((string) $item->greeting); ?></a>
-                            <?php else : ?>
-                                <?php echo $this->escape((string) $item->greeting); ?>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
+                <?php require __DIR__ . '/default_body.php'; ?>
             </tbody>
         </table>
     </div>
