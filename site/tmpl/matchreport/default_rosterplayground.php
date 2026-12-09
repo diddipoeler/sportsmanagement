@@ -11,6 +11,13 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchPictureResolver;
+use Joomla\CMS\Component\ComponentHelper;
+
+$placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_player', '');
+
 $startfade = $this->config['roster_playground_player_fade'];
 
 if ($this->config['roster_playground_player_jquery_fade'])
@@ -170,15 +177,15 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
 								?>
                                 <div style="position:absolute; width:103px; left:0px; top:0px; text-align:center;">
 									<?PHP
-									echo sportsmanagementHelperHtml::getBootstrapModalImage(
+									echo ModalImageHelper::render(
 										'rosterplaygroundteamhome',
-										$this->team1_club->logo_big,
-										$this->team1_club->name,
+										(string) ($this->team1_club->logo_big ?? ''),
+										(string) ($this->team1_club->name ?? ''),
 										'50',
 										'',
 										$this->modalwidth,
 										$this->modalheight,
-										$this->overallconfig['use_jquery_modal']
+										(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
 									);
 									?>
                                 </div>
@@ -189,15 +196,15 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
 							{
                                 echo "<div style=\"position:absolute; width:103px; left:0px; top:" . $height . "px; text-align:center;\">";
 
-								echo sportsmanagementHelperHtml::getBootstrapModalImage(
+								echo ModalImageHelper::render(
 									'rosterplaygroundteamaway',
-									$this->team2_club->logo_big,
-									$this->team2_club->name,
+									(string) ($this->team2_club->logo_big ?? ''),
+									(string) ($this->team2_club->name ?? ''),
 									'50',
 									'',
 									$this->modalwidth,
 									$this->modalheight,
-									$this->overallconfig['use_jquery_modal']
+									(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
 								);
 								?>
 
@@ -229,36 +236,28 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
 										{
 											if ($player->pposid == $pos->pposid && $player->ptid == $this->match->projectteam1_id)
 											{
-												$picture2 = sportsmanagementHelper::getDefaultPlaceholder("player");
 												//if ( $player->ppic )
 												//{
-												//$picture  = $player->ppic;  
 												//}
 												//else
 												//{
-												//$picture  = ($player->picture != $picture2) ? $player->picture : $player->ppic;
 												//}
-												$picture  = $player->picture; 
-												
-												if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture))
-												{
-													$picture = $player->ppic;
-												}
+												$picture = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 												?>
 
                                                 <div id="<?php echo $player->person_id; ?>"
                                                      style="display:<?php echo $div_display; ?>;position:absolute; width:103px; left:<?PHP echo $this->schemahome[$schemahome][$testlauf]['heim']['links']; ?>px; top:<?PHP echo $this->schemahome[$schemahome][$testlauf]['heim']['oben']; ?>px; text-align:center;">
 
 													<?PHP
-													echo sportsmanagementHelperHtml::getBootstrapModalImage(
+													echo ModalImageHelper::render(
 														'rosterplaygroundperson' . $player->person_id,
 														$picture,
-														$player->lastname,
-														$this->config['roster_playground_player_picture_width'],
+														(string) ($player->lastname ?? ''),
+														(int) ($this->config['roster_playground_player_picture_width'] ?? 50),
 														'',
 														$this->modalwidth,
 														$this->modalheight,
-														$this->overallconfig['use_jquery_modal']
+														(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
 													);
 
 													if ($this->config['show_player_profile_link'])
@@ -269,11 +268,11 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
 														$routeparameter['p']                  = $this->project->slug;
 														$routeparameter['tid']                = $player->team_slug;
 														$routeparameter['pid']                = $player->person_slug;
-														$player_link                          = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+														$player_link                          = SiteRouteHelper::view('player', $routeparameter);
 														?>
                                                         <br />
-                                                        <a class="link" href="<?php echo $player_link; ?>"><font
-                                                                    color=""><?PHP echo $player->lastname . " "; ?></font></a>
+                                                        <a class="link" href="<?php echo htmlspecialchars($player_link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"><font
+                                                                    color=""><?PHP echo htmlspecialchars((string) ($player->lastname ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . " "; ?></font></a>
 														<?php
 													}
 													?>
@@ -310,28 +309,21 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
 										{
 											if ($player->pposid == $pos->pposid && $player->ptid == $this->match->projectteam2_id)
 											{
-												$picture2 = sportsmanagementHelper::getDefaultPlaceholder("player");
-												//$picture  = ($player->picture != $picture2) ? $player->picture : $player->ppic;
-                                                $picture  = $player->picture;
-												
-												if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture))
-												{
-													$picture = $player->ppic;
-												}
+                                                $picture = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 			
 												?>
                                                 <div id="<?php echo $player->person_id; ?>"
                                                      style="display:<?php echo $div_display; ?>;position:absolute; width:103px; left:<?PHP echo $this->schemaaway[$schemaguest][$testlauf]['gast']['links']; ?>px; top:<?PHP echo $this->schemaaway[$schemaguest][$testlauf]['gast']['oben']; ?>px; text-align:center;">
 													<?PHP
-													echo sportsmanagementHelperHtml::getBootstrapModalImage(
+													echo ModalImageHelper::render(
 														'rosterplaygroundperson' . $player->person_id,
 														$picture,
-														$player->lastname,
-														$this->config['roster_playground_player_picture_width'],
+														(string) ($player->lastname ?? ''),
+														(int) ($this->config['roster_playground_player_picture_width'] ?? 50),
 														'',
 														$this->modalwidth,
 														$this->modalheight,
-														$this->overallconfig['use_jquery_modal']
+														(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
 													);
 
 													if ($this->config['show_player_profile_link'])
@@ -342,11 +334,11 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
 														$routeparameter['p']                  = $this->project->slug;
 														$routeparameter['tid']                = $player->team_slug;
 														$routeparameter['pid']                = $player->person_slug;
-														$player_link                          = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+														$player_link                          = SiteRouteHelper::view('player', $routeparameter);
 														?>
                                                         <br />
-                                                        <a class="link" href="<?php echo $player_link; ?>"><font
-                                                                    color=""><?PHP echo $player->lastname . " "; ?></font></a>
+                                                        <a class="link" href="<?php echo htmlspecialchars($player_link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"><font
+                                                                    color=""><?PHP echo htmlspecialchars((string) ($player->lastname ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . " "; ?></font></a>
 														<?php
 													}
 													?>
