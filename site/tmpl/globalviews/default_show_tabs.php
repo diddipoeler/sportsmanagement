@@ -15,19 +15,26 @@
 
 use Joomla\CMS\Language\Text;
 
+$view = (string) ($this->view ?? '');
+$input = $this->input ?? $this->jinput ?? null;
+if (is_object($input) && is_callable([$input, 'getCmd'])) {
+    $view = $input->getCmd('view', $view);
+}
 $output = (array) ($this->output ?? []);
 $tabs = [];
 
 foreach ($output as $key => $templateData) {
-    if (($this->view ?? '') === 'player' && is_array($templateData)) {
+    if ($view === 'player' && is_array($templateData)) {
         $template = (string) ($templateData['template'] ?? '');
         $text = (string) ($templateData['text'] ?? $key);
-    } else {
-        $template = (string) $templateData;
+    } elseif (is_string($templateData)) {
+        $template = $templateData;
         $text = (string) $key;
+    } else {
+        continue;
     }
 
-    if ($template === '') {
+    if (!preg_match('/^[a-zA-Z0-9_]+$/D', $template)) {
         continue;
     }
 
@@ -38,7 +45,7 @@ foreach ($output as $key => $templateData) {
     ];
 }
 ?>
-<div class="<?php echo htmlspecialchars((string) $this->divclassrow, ENT_QUOTES, 'UTF-8'); ?>" id="show_tabs">
+<div class="<?php echo htmlspecialchars((string) ($this->divclassrow ?? 'row'), ENT_QUOTES, 'UTF-8'); ?>" id="show_tabs">
     <?php if ($tabs) : ?>
         <ul class="nav nav-tabs" id="jsm-view-tabs" role="tablist">
             <?php foreach ($tabs as $index => $tab) : ?>
@@ -64,8 +71,8 @@ foreach ($output as $key => $templateData) {
                      role="tabpanel"
                      aria-labelledby="<?php echo htmlspecialchars($tab['id'], ENT_QUOTES, 'UTF-8'); ?>-tab"
                      tabindex="0">
-                    <div class="<?php echo htmlspecialchars((string) $this->divclasscontainer, ENT_QUOTES, 'UTF-8'); ?>">
-                        <div class="<?php echo htmlspecialchars((string) $this->divclassrow, ENT_QUOTES, 'UTF-8'); ?>">
+                    <div class="<?php echo htmlspecialchars((string) ($this->divclasscontainer ?? 'container-fluid'), ENT_QUOTES, 'UTF-8'); ?>">
+                        <div class="<?php echo htmlspecialchars((string) ($this->divclassrow ?? 'row'), ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo $this->loadTemplate($tab['template']); ?>
                         </div>
                     </div>
