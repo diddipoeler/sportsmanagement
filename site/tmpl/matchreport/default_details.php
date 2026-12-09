@@ -11,8 +11,15 @@
  */
 defined('_JEXEC') or die('Restricted access');
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\MatchTimeHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
+
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$input = $this->input ?? $this->jinput;
+$routeContext = ['cfg_which_database' => $input->getInt('cfg_which_database', 0), 's' => $input->getInt('s', 0), 'p' => $this->project->slug ?? $this->project->id];
 
 ?>
 <!-- Details-->
@@ -29,7 +36,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 		?>
         <address>
             <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_OLD_MATCH'); ?></strong>
-			<?php echo HTMLHelper::link(SiteRouteHelper::view('nextmatch', ['p' => $this->project->slug, 'mid' => $this->match->old_match_id]), $this->oldmatchtext); ?>
+			<?php echo HTMLHelper::link(SiteRouteHelper::view('nextmatch', $routeContext + ['mid' => $this->match->old_match_id]), $escape($this->oldmatchtext)); ?>
         </address>
 		<?php
 	}
@@ -41,18 +48,18 @@ use Joomla\CMS\HTML\HTMLHelper;
 		?>
         <address>
             <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_NEW_MATCH'); ?></strong>
-			<?php echo HTMLHelper::link(SiteRouteHelper::view('nextmatch', ['p' => $this->project->slug, 'mid' => $this->match->new_match_id]), $this->newmatchtext); ?>
+			<?php echo HTMLHelper::link(SiteRouteHelper::view('nextmatch', $routeContext + ['mid' => $this->match->new_match_id]), $escape($this->newmatchtext)); ?>
         </address>
 		<?php
 	}
 	?>
     <!-- Date -->
 	<?php
-	$timestamp = strtotime($this->match->match_date);
+	$matchDate = (string) ($this->match->match_date ?? '');
 
 	if ($this->config['show_match_date'])
 	{
-		if ($this->match->match_date != '0000-00-00 00:00:00')
+		if ($matchDate !== '' && !str_starts_with($matchDate, '0000-00-00'))
 		{
 			?>
             <div class="row">
@@ -91,7 +98,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 	<?php
 	if ($this->config['show_match_time'])
 	{
-		if ($this->match->match_date != '0000-00-00 00:00:00')
+		if ($matchDate !== '' && !str_starts_with($matchDate, '0000-00-00'))
 		{
 			?>
             <div class="row">
@@ -101,7 +108,7 @@ use Joomla\CMS\HTML\HTMLHelper;
                     </div>
                     <div class="col-xs-<?php echo $this->config['extended_value_cols']; ?> col-sm-<?php echo $this->config['extended_value_cols']; ?> col-md-<?php echo $this->config['extended_value_cols']; ?> col-lg-<?php echo $this->config['extended_value_cols']; ?>">
 
-						<?php echo sportsmanagementHelperHtml::showMatchTime($this->match, $this->config, $this->overallconfig, $this->project); ?>
+						<?php echo MatchTimeHelper::format($this->match, $this->config, $this->overallconfig, $this->project); ?>
                     </div>
                 <!-- </div> -->
             </div>
@@ -174,8 +181,8 @@ use Joomla\CMS\HTML\HTMLHelper;
 			?>
 			<?php
 			$routeparameter                       = array();
-			$routeparameter['cfg_which_database'] = $this->jinput->getInt('cfg_which_database', 0);
-			$routeparameter['s']                  = $this->jinput->getInt('s', 0);
+			$routeparameter['cfg_which_database'] = $input->getInt('cfg_which_database', 0);
+			$routeparameter['s']                  = $input->getInt('s', 0);
 			$routeparameter['p']                  = $this->project->slug;
 			$routeparameter['pgid']               = $this->match->playground_slug;
 			$playground_link                      = SiteRouteHelper::view('playground', $routeparameter);
@@ -190,7 +197,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 						<?php
 						if (isset($this->playground->name))
 						{
-							echo HTMLHelper::link($playground_link, $this->playground->name);
+							echo HTMLHelper::link($playground_link, $escape($this->playground->name));
 						}
 						else
 						{
@@ -200,15 +207,15 @@ use Joomla\CMS\HTML\HTMLHelper;
 
 						if ($this->config["show_playground_picture"])
 						{
-							echo sportsmanagementHelperHtml::getBootstrapModalImage(
+							echo ModalImageHelper::render(
 								'matchpg' . $this->match->playground_id,
-								$this->match->playground_picture,
-								$this->match->playground_name,
-								$this->config['playground_picture_width'],
+								(string) ($this->match->playground_picture ?? ''),
+								(string) ($this->match->playground_name ?? ''),
+								(int) ($this->config['playground_picture_width'] ?? 50),
 								'',
 								$this->modalwidth,
 								$this->modalheight,
-								$this->overallconfig['use_jquery_modal']
+								(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
 							);
 						}
 						?>
@@ -239,8 +246,8 @@ use Joomla\CMS\HTML\HTMLHelper;
 						foreach ($this->matchreferees as $referee)
 							:
 							$routeparameter                       = array();
-							$routeparameter['cfg_which_database'] = $this->jinput->getInt('cfg_which_database', 0);
-							$routeparameter['s']                  = $this->jinput->getInt('s', 0);
+							$routeparameter['cfg_which_database'] = $input->getInt('cfg_which_database', 0);
+							$routeparameter['s']                  = $input->getInt('s', 0);
 							$routeparameter['p']                  = $this->project->slug;
 							$routeparameter['pid']                = $referee->person_slug;
 							$referee_link                         = SiteRouteHelper::view('referee', $routeparameter);
@@ -250,12 +257,12 @@ use Joomla\CMS\HTML\HTMLHelper;
 								echo '<br> ';
 							}
 
-							$referee_name = sportsmanagementHelper::formatName(null, $referee->firstname, $referee->nickname, $referee->lastname, $this->config["name_format"]);
+							$referee_name = MatchNameFormatter::html(null, $referee->firstname ?? '', $referee->nickname ?? '', $referee->lastname ?? '', $this->config['name_format'] ?? 0);
 							$link         = HTMLHelper::link($referee_link, $referee_name);
 
 							if ($this->config["show_referee_position"] == 1)
 							{
-								$link .= ' (' . Text::_($referee->position_name) . ')';
+								$link .= ' (' . $escape(Text::_((string) ($referee->position_name ?? ''))) . ')';
 							}
 
 							echo $link;
@@ -263,15 +270,15 @@ use Joomla\CMS\HTML\HTMLHelper;
 
 							if ($this->config["show_referee_picture"])
 							{
-								echo sportsmanagementHelperHtml::getBootstrapModalImage(
+								echo ModalImageHelper::render(
 									'matchreferee' . $referee->id,
-									$referee->picture,
-									$referee_name,
-									$this->config['referee_picture_width'],
+									(string) ($referee->picture ?? ''),
+									html_entity_decode(strip_tags($referee_name), ENT_QUOTES, 'UTF-8'),
+									(int) ($this->config['referee_picture_width'] ?? 50),
 									'',
 									$this->modalwidth,
 									$this->modalheight,
-									$this->overallconfig['use_jquery_modal']
+									(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
 								);
 							}
 						endforeach;
