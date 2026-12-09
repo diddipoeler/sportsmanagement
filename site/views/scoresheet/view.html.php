@@ -15,18 +15,6 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\Model\BaseDatabaseModel;
-
-$legacyNextmatchModel = JPATH_SITE . '/components/com_sportsmanagement/models/nextmatch.php';
-
-if (!class_exists('sportsmanagementModelNextMatch', false) && is_file($legacyNextmatchModel)) {
-    require_once $legacyNextmatchModel;
-}
-
-if (!class_exists('sportsmanagementModelNextMatch')) {
-    throw new \RuntimeException('SportsManagement legacy Nextmatch model facade could not be loaded.', 500);
-}
-
 /**
  * sportsmanagementViewScoresheet
  *
@@ -47,17 +35,30 @@ class sportsmanagementViewScoresheet extends sportsmanagementView
 	function init()
 	{
 		
-		$this->match       = $this->model->getMatch($this->jinput->getInt('mid', 0), $this->jinput->getInt('cfg_which_database', 0));
+		$this->match = $this->model->getMatch($this->jinput->getInt('mid', 0), $this->jinput->getInt('cfg_which_database', 0));
+		if (empty($this->match[0]) || !is_object($this->match[0])) {
+			throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+		}
 		$this->teamplayer1 = $this->model->getTeamPlayer($this->match[0]->team1_id, $this->match[0]->season_id, $this->jinput->getInt('cfg_which_database', 0));
 		$this->teamplayer2 = $this->model->getTeamPlayer($this->match[0]->team2_id, $this->match[0]->season_id, $this->jinput->getInt('cfg_which_database', 0));
-		$myDateTime        = new DateTime($this->match[0]->match_date);
+		$this->teamplayer1 = is_array($this->teamplayer1) ? $this->teamplayer1 : [];
+		$this->teamplayer2 = is_array($this->teamplayer2) ? $this->teamplayer2 : [];
+		$rawDate = (string) ($this->match[0]->match_date ?? '');
+		$myDateTime = null;
+		if ($rawDate !== '' && !str_starts_with($rawDate, '0000-00-00')) {
+			try {
+				$myDateTime = new \DateTime($rawDate);
+			} catch (\Exception) {
+				// Leave the date and time fields blank when the fixture date is invalid.
+			}
+		}
 
 		// Create a new Scoresheet instance
 		$fields = array(
 			'Bewerb'         => $this->match[0]->projectname,
 			'Ort'            => $this->match[0]->playgroundname,
-			'Datum'          => $myDateTime->format('d.m.Y'),
-			'Zeit'           => $myDateTime->format('H:i'),
+			'Datum'          => $myDateTime?->format('d.m.Y') ?? '',
+			'Zeit'           => $myDateTime?->format('H:i') ?? '',
 			'Spielfeld'      => '',
 			'Spielnummer'    => $this->match[0]->match_number,
 			'MannschaftA'    => $this->match[0]->team1_name,
@@ -93,7 +94,9 @@ class sportsmanagementViewScoresheet extends sportsmanagementView
 
 		$pdf->Load($fields, true); // Second parameter: false if field values are in ISO-8859-1, true if UTF-8
 		$pdf->Merge();
-		ob_end_clean();
+		if (ob_get_level() > 0) {
+			ob_end_clean();
+		}
 		$pdf->Output();
 	}
 }
