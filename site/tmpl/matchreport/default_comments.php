@@ -10,16 +10,11 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
-use Joomla\CMS\Dispatcher\Dispatcher;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Factory;
-use Joomla\CMS\Plugin\PluginHelper;
-use Joomla\Registry\Registry;
+use Diddipoeler\Component\SportsManagement\Site\Helper\MatchCommentsHelper;
 
 ?>
 <!-- START of match summary -->
-<div class="<?php echo $this->divclassrow; ?> table-responsive" id="matchreport">
+<div class="<?php echo $this->divclassrow; ?> table-responsive" id="matchreport-comments">
 	<?php
 
 	/**
@@ -39,8 +34,7 @@ use Joomla\Registry\Registry;
 	 */
 	if (!$commentsDisabled)
 	{
-		$commmentsInstance = sportsmanagementModelComments::CreateInstance($this->config);
-		echo $commmentsInstance->showMatchComments($this->match, $this->team1, $this->team2, $this->config, $this->project);
+		echo MatchCommentsHelper::render($this->match, $this->team1, $this->team2, $this->config, $this->project);
 	}
 
 	?>
