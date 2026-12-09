@@ -14,6 +14,7 @@
 defined('_JEXEC') or die('Restricted access');
 
 use Diddipoeler\Component\SportsManagement\Site\Model\RankingModel;
+use Diddipoeler\Component\SportsManagement\Site\Helper\ExtendedFormHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -43,7 +44,7 @@ class sportsmanagementViewRanking extends HtmlView
         $document = $app->getDocument();
         $uri = Uri::getInstance();
         $option = $input->getCmd('option', 'com_sportsmanagement');
-        $databaseSelector = $input->getInt('cfg_which_database', 0);
+        $databaseSelector = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
 
         $document->addScript(Uri::root(true) . '/components/' . $option . '/assets/js/smsportsmanagement.js');
 
@@ -72,13 +73,13 @@ class sportsmanagementViewRanking extends HtmlView
 
         $this->model = $legacyRanking;
         $this->project = $project;
-        $this->extended = sportsmanagementHelper::getExtended((string) ($project->extended ?? ''), 'project');
+        $this->extended = ExtendedFormHelper::load(is_string($project->extended ?? null) ? $project->extended : '', 'project');
         $this->overallconfig = $rankingReader->getOverallConfig();
         $this->tableconfig = $config;
         $this->config = $config;
         $this->rssfeeditems = '';
 
-        if ((int) ($this->overallconfig['show_project_rss_feed'] ?? 0) === 1 && $legacyRanking) {
+        if ((int) ($this->overallconfig['show_project_rss_feed'] ?? 0) === 1 && $legacyRanking && $this->extended) {
             $rssfeedlink = $this->extended->getValue('COM_SPORTSMANAGEMENT_PROJECT_RSS_FEED');
             if ($rssfeedlink) {
                 $this->rssfeeditems = $legacyRanking->getRssFeeds(
@@ -156,8 +157,8 @@ class sportsmanagementViewRanking extends HtmlView
 
                 $color = (float) $team->start_points < 0 ? 'red' : 'green';
                 $rankingReason[$team->name] = '<font color="' . $color . '">'
-                    . $team->name . ': ' . $team->start_points
-                    . ' Punkte Grund: ' . ($team->reason ?? '') . '</font>';
+                     . htmlspecialchars((string) ($team->name ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ': ' . (float) $team->start_points
+                    . ' Punkte Grund: ' . htmlspecialchars((string) ($team->reason ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</font>';
             }
         }
         $this->ranking_notes = $rankingReason ? implode(', ', $rankingReason) : '';
