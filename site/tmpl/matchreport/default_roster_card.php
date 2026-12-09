@@ -12,7 +12,14 @@
 defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchPictureResolver;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Uri\Uri;
+
+$placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_player', '');
 
 ?>
 
@@ -75,7 +82,7 @@ if (!empty($this->matchplayerpositions))
 							$routeparameter['p']				  = $this->project->slug;
 							$routeparameter['tid']				= $player->team_slug;
 							$routeparameter['pid']				= $player->person_slug;
-							$player_link						  = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+							$player_link						  = SiteRouteHelper::view('player', $routeparameter);
 
 							if ($this->config['show_player_profile_name_trikotnumber'])
 							{
@@ -86,7 +93,7 @@ if (!empty($this->matchplayerpositions))
 								$prefix = null;
 							}
 
-							$match_player = sportsmanagementHelper::formatName($prefix, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"]);
+							$match_player = MatchNameFormatter::html($prefix, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"] ?? 0);
 							$isFavTeam	= in_array($player->team_id, explode(",", $this->project->fav_team));
 							?>
 							<div class="text-right" id="homesingleplayer">
@@ -120,30 +127,19 @@ if (!empty($this->matchplayerpositions))
 								if (($this->config['show_player_picture'] == 1) || ($this->config['show_player_picture'] == 2))
 								{
 									$imgTitle = ($this->config['show_player_profile_link'] == 1) ? Text::sprintf('COM_SPORTSMANAGEMENT_MATCHREPORT_PIC', $match_player) : $match_player;
-									$picture  = $player->picture;
-
-									if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture))
-									{
-										$picture = $player->ppic;
-									}
-
-
-									if (!curl_init($picture))
-									{
-										$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
-									}
+									$picture = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 
 									if ( ($this->config['show_player_picture'] == 2) && ( $this->config['show_player_profile_link'] ) )
 									{
-										echo sportsmanagementHelperHtml::getBootstrapModalImage('matchplayer' . $player->person_id, $picture, $imgTitle, $this->config['player_picture_height']);
+										echo ModalImageHelper::render('matchplayer' . $player->person_id, $picture, html_entity_decode(strip_tags($imgTitle), ENT_QUOTES, 'UTF-8'), (int) ($this->config['player_picture_height'] ?? 50));
 										?>
 
 										<?PHP
 									}
 									else
 									{
-										echo sportsmanagementHelperHtml::getBootstrapModalImage('matchplayer' . $player->person_id, $picture, $imgTitle, $this->config['player_picture_height']);
+										echo ModalImageHelper::render('matchplayer' . $player->person_id, $picture, html_entity_decode(strip_tags($imgTitle), ENT_QUOTES, 'UTF-8'), (int) ($this->config['player_picture_height'] ?? 50));
 
 										if ( $this->config['show_player_profile_link_alignment'] )
 										{
@@ -195,7 +191,7 @@ if (!empty($this->matchplayerpositions))
 							$routeparameter['p']				  = $this->project->slug;
 							$routeparameter['tid']				= $player->team_slug;
 							$routeparameter['pid']				= $player->person_slug;
-							$player_link						  = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+							$player_link						  = SiteRouteHelper::view('player', $routeparameter);
 
 							if ($this->config['show_player_profile_name_trikotnumber'])
 							{
@@ -206,7 +202,7 @@ if (!empty($this->matchplayerpositions))
 								$prefix = null;
 							}
 
-							$match_player = sportsmanagementHelper::formatName($prefix, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"]);
+							$match_player = MatchNameFormatter::html($prefix, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"] ?? 0);
 							$isFavTeam	= in_array($player->team_id, explode(",", $this->project->fav_team));
 
 
@@ -216,23 +212,12 @@ if (!empty($this->matchplayerpositions))
 								if (($this->config['show_player_picture'] == 1) || ($this->config['show_player_picture'] == 2))
 								{
 									$imgTitle = ($this->config['show_player_profile_link'] == 1) ? Text::sprintf('COM_SPORTSMANAGEMENT_MATCHREPORT_PIC', $match_player) : $match_player;
-									$picture  = $player->picture;
-
-									if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture))
-									{
-										$picture = $player->ppic;
-									}
-
-
-									if (!curl_init($picture))
-									{
-										$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
-									}
+									$picture = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 
 									if (($this->config['show_player_picture'] == 2) && ($this->config['show_player_profile_link'] == 1))
 									{
-										echo HTMLHelper::link($player_link, HTMLHelper::image($picture, $imgTitle, array('title' => $imgTitle, 'width' => $this->config['player_picture_height'])));
+										echo HTMLHelper::link($player_link, HTMLHelper::image($picture, $imgTitle, array('title' => $imgTitle, 'width' => (int) ($this->config['player_picture_height'] ?? 50))));
 
 										if ($this->config['show_player_profile_link_alignment'] == 1)
 										{
@@ -242,7 +227,7 @@ if (!empty($this->matchplayerpositions))
 									}
 									else
 									{
-										echo sportsmanagementHelperHtml::getBootstrapModalImage('matchplayer' . $player->person_id, $picture, $imgTitle, $this->config['player_picture_height']);
+										echo ModalImageHelper::render('matchplayer' . $player->person_id, $picture, html_entity_decode(strip_tags($imgTitle), ENT_QUOTES, 'UTF-8'), (int) ($this->config['player_picture_height'] ?? 50));
 										?>
 										<?PHP
 
