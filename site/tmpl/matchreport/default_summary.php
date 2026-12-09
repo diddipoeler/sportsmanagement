@@ -34,13 +34,8 @@ use Joomla\CMS\HTML\HTMLHelper;
             <tr>
                 <td>
 					<?php
-					$summary = $this->match->summary;
+					$summary = preg_replace('#{jcomments\s+(off|lock)}#is', '', (string) $this->match->summary);
 					$summary = HTMLHelper::_('content.prepare', $summary);
-
-					if ($commentsDisabled)
-					{
-						$summary = preg_replace('#{jcomments\s+(off|lock)}#is', '', $summary);
-					}
 
 					echo $summary;
 
