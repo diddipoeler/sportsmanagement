@@ -88,6 +88,7 @@ return new class () implements InstallerScriptInterface {
             $legacyElements = [
                 $db->quote('search_sportsmanagement'),
                 $db->quote('sportsmanagement'),
+                $db->quote('jsm_search'),
             ];
             $query = $db->createQuery()
                 ->update($db->quoteName('#__extensions'))
