@@ -11,7 +11,14 @@
  */
 defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchPictureResolver;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+
+$placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_player', '');
 
 ?>
 <!-- Show Match staff -->
@@ -48,27 +55,17 @@ use Joomla\CMS\HTML\HTMLHelper;
 											$routeparameter['tid']                = $player->team_slug;
 											$routeparameter['pid']                = $player->person_slug;
 
-											$player_link  = sportsmanagementHelperRoute::getSportsmanagementRoute('staff', $routeparameter);
-											$match_player = sportsmanagementHelper::formatName(null, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"]);
+											$player_link  = SiteRouteHelper::view('staff', $routeparameter);
+											$match_player = MatchNameFormatter::html(null, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"] ?? 0);
 											echo HTMLHelper::link($player_link, $match_player);
 											$imgTitle = Text::sprintf('COM_SPORTSMANAGEMENT_MATCHREPORT_PIC', $match_player);
-											$picture  = $player->picture;
-											
-											if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture))
-											{
-												$picture = $player->ppic;
-											}
-											
-											if (!file_exists($picture))
-											{
-												$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
-											}
+											$picture = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 											echo '&nbsp;';
-											echo sportsmanagementHelperHtml::getBootstrapModalImage('matchstaff' . $player->person_id, $picture, $imgTitle, $this->config['staff_picture_height'],
+											echo ModalImageHelper::render('matchstaff' . $player->person_id, $picture, html_entity_decode(strip_tags($imgTitle), ENT_QUOTES, 'UTF-8'), (int) ($this->config['staff_picture_height'] ?? 50),
                                             '',
                                             $this->modalwidth,
                                             $this->modalheight,
-                                            $this->overallconfig['use_jquery_modal']);
+                                            (int) ($this->overallconfig['use_jquery_modal'] ?? 0));
 											?>
 
                                         </li>
@@ -91,25 +88,15 @@ use Joomla\CMS\HTML\HTMLHelper;
 										?>
                                         <li class="list">
 											<?php
-											$match_player = sportsmanagementHelper::formatName(null, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"]);
+											$match_player = MatchNameFormatter::html(null, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"] ?? 0);
 											$imgTitle     = Text::sprintf('COM_SPORTSMANAGEMENT_MATCHREPORT_PIC', $match_player);
-											$picture      = $player->picture;
+											$picture = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
-											if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture))
-											{
-												$picture = $player->ppic;
-											}
-
-											if (!file_exists($picture))
-											{
-												$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
-											}
-
-											echo sportsmanagementHelperHtml::getBootstrapModalImage('matchstaff' . $player->person_id, $picture, $imgTitle, $this->config['staff_picture_height'],
+											echo ModalImageHelper::render('matchstaff' . $player->person_id, $picture, html_entity_decode(strip_tags($imgTitle), ENT_QUOTES, 'UTF-8'), (int) ($this->config['staff_picture_height'] ?? 50),
                                             '',
                                             $this->modalwidth,
                                             $this->modalheight,
-                                            $this->overallconfig['use_jquery_modal']);
+                                            (int) ($this->overallconfig['use_jquery_modal'] ?? 0));
 
 											?>
 
@@ -122,7 +109,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 											$routeparameter['p']                  = $this->project->slug;
 											$routeparameter['tid']                = $player->team_slug;
 											$routeparameter['pid']                = $player->person_slug;
-											$player_link                          = sportsmanagementHelperRoute::getSportsmanagementRoute('staff', $routeparameter);
+											$player_link                          = SiteRouteHelper::view('staff', $routeparameter);
 
 											echo HTMLHelper::link($player_link, $match_player);
 											?>
