@@ -308,6 +308,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
             // Update only an existing registry entry; do not install the removed Joomla search API.
             $this->setPluginEnabled('search', 'sportsmanagement', true);
             $this->setPluginEnabled('search', 'search_sportsmanagement', true);
+            $this->setPluginEnabled('search', 'jsm_search', true);
         } catch (\Throwable $exception) {
             Log::add(__METHOD__ . ': ' . $exception->getMessage(), Log::ERROR, 'jsmerror');
             Factory::getApplication()->enqueueMessage(
