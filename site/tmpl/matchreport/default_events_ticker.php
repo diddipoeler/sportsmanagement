@@ -15,9 +15,16 @@
 defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\TeamLogoHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Joomla\CMS\HTML\HTMLHelper;
+
+$logoIndex = 0;
+$eventLogo = static function ($team) use (&$logoIndex): string {
+    return is_object($team) ? TeamLogoHelper::renderVariant($team, 'logo_small', 'jsm-ticker-logo-' . (++$logoIndex), 20) : '';
+};
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 if ($this->config['show_timeline'] && !$this->config['show_timeline_under_results'])
 {
@@ -135,27 +142,27 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 			}
 
 			//Club
-			echo '<td class="ecenter">' . sportsmanagementModelProject::getClubIconHtml($eventteam, 1) . '</td>';
+			echo '<td class="ecenter">' . $eventLogo($eventteam) . '</td>';
 
 			//Event
 			// only show event sum and match notice when set to on in template cofig
 			$sum_notice = "";
 			if ($this->config['show_event_sum'] == 1 || $this->config['show_event_notice'] == 1)
 			{
-				if (($this->config['show_event_sum'] == 1 && $me->event_sum > 0) || ($this->config['show_event_notice'] == 1 && strlen($me->notice) > 0))
+				if (($this->config['show_event_sum'] == 1 && $me->event_sum > 0) || ($this->config['show_event_notice'] == 1 && strlen((string) ($me->notice ?? '')) > 0))
 				{
 					$sum_notice .= ' (';
 					if ($this->config['show_event_sum'] == 1 && $me->event_sum > 0)
 					{
-						$sum_notice .= $me->event_sum;
+						$sum_notice .= $escape($me->event_sum ?? '');
 					}
-					if (($this->config['show_event_sum'] == 1 && $me->event_sum > 0) && ($this->config['show_event_notice'] == 1 && strlen($me->notice) > 0))
+					if (($this->config['show_event_sum'] == 1 && $me->event_sum > 0) && ($this->config['show_event_notice'] == 1 && strlen((string) ($me->notice ?? '')) > 0))
 					{
 						$sum_notice .= ' | ';
 					}
-					if ($this->config['show_event_notice'] == 1 && strlen($me->notice) > 0)
+					if ($this->config['show_event_notice'] == 1 && strlen((string) ($me->notice ?? '')) > 0)
 					{
-						$sum_notice .= $me->notice;
+						$sum_notice .= $escape($me->notice ?? '');
 					}
 					$sum_notice .= ')';
 				}
@@ -175,7 +182,7 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 				$match_player                         = HTMLHelper::link($player_link, $match_player);
 			}
 
-			echo '<td>' . $eventname . $sum_notice . ' - ' . $match_player . $teamname . '</td>';
+			echo '<td>' . $escape($eventname) . $sum_notice . ' - ' . $match_player . $escape($teamname) . '</td>';
 		}
 		else
 		{
@@ -275,7 +282,7 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 		}
 
 		//Club
-		echo '<td class="ecenter">' . sportsmanagementModelProject::getClubIconHtml($eventteam, 1) . '</td>';
+		echo '<td class="ecenter">' . $eventLogo($eventteam) . '</td>';
 
 		//Subs out
 		$outName = MatchNameFormatter::html(null, $me->out_firstname, $me->out_nickname, $me->out_lastname, $this->config["name_format"] ?? 0);
@@ -316,7 +323,7 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 		<?php
 		echo '<td>&nbsp;</td>';
 		echo '<td class="ecenter">' . $txt_tab_in . '</td>';
-		echo '<td class="ecenter">' . sportsmanagementModelProject::getClubIconHtml($eventteam, 1) . '</td>';
+		echo '<td class="ecenter">' . $eventLogo($eventteam) . '</td>';
 
 		//Subs in
 		$inName = MatchNameFormatter::html(null, $me->firstname, $me->nickname, $me->lastname, $this->config["name_format"] ?? 0);
