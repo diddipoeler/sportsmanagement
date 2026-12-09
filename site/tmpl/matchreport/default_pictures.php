@@ -14,60 +14,38 @@
 
 defined('_JEXEC') or die('Restricted access');
 
-$actualItems     = count($this->matchimages);
-$setItems        = count($this->matchimages);
-$rssitems_colums = $this->config['show_pictures_columns'];
-$pictures_width  = $this->config['show_pictures_width'];
+use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 
-if ($setItems > $actualItems)
-{
-	$totalItems = $actualItems;
-}
-else
-{
-	$totalItems = $setItems;
+$images = array_values(array_filter((array) ($this->matchimages ?? []), static fn ($image) => is_object($image) && !empty($image->name) && !empty($image->sitepath)));
+if ($images === []) {
+    return;
 }
 
+$columns = max(1, min(12, (int) ($this->config['show_pictures_columns'] ?? 3)));
+$height = max(1, (int) ($this->config['show_pictures_width'] ?? 100));
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
-<div class="<?php echo $this->divclassrow; ?> table-responsive" id="matchreport">
-    <table class="table ">
-		<?php
-		$j = 0;
-
-		foreach ($this->matchimages as $images)
-		{
-			if (($j % $rssitems_colums) == 0)
-				:
-				$row = 'row' . (floor($j / $rssitems_colums) % $rssitems_colums);
-				?>
-                <tr class="<?php echo $row; ?>">
-			<?php endif; ?>
-            <td class="item" style="width:<?php echo floor(99 / $rssitems_colums) . "%"; ?>">
-                <a href="<?php echo $images->sitepath . DIRECTORY_SEPARATOR . $images->name; ?>"
-                   alt="<?php echo $images->name; ?>" title="<?php echo $images->name; ?>" class="highslide"
-                   onclick="return hs.expand(this)">
-					<?php
-					echo sportsmanagementHelperHtml::getBootstrapModalImage(
-						$images->name,
-						$images->sitepath . DIRECTORY_SEPARATOR . $images->name,
-						$images->name,
-						$pictures_width,
-						'',
-						$this->modalwidth,
-						$this->modalheight,
-						$this->overallconfig['use_jquery_modal']
-					);
-					?>
-                </a>
-            </td>
-			<?php if (($j % $rssitems_colums) == ($rssitems_colums - 1))
-			:
-			?>
+<div class="<?php echo $escape($this->divclassrow ?? 'row'); ?> table-responsive" id="matchreport-pictures">
+    <table class="table">
+        <tbody>
+        <?php foreach (array_chunk($images, $columns) as $rowIndex => $row) : ?>
+            <tr>
+                <?php foreach ($row as $index => $image) : ?>
+                    <td class="item" style="width:<?php echo 100 / $columns; ?>%">
+                        <?php echo ModalImageHelper::render(
+                            'jsm-match-picture-' . ($rowIndex * $columns + $index),
+                            rtrim((string) $image->sitepath, '/') . '/' . rawurlencode((string) $image->name),
+                            (string) $image->name,
+                            $height,
+                            '',
+                            (int) ($this->modalwidth ?? 900),
+                            (int) ($this->modalheight ?? 600),
+                            (int) ($this->overallconfig['use_jquery_modal'] ?? 0)
+                        ); ?>
+                    </td>
+                <?php endforeach; ?>
             </tr>
-		<?php endif; ?>
-			<?php
-			$j++;
-		}
-		?>
+        <?php endforeach; ?>
+        </tbody>
     </table>
-</div>		
+</div>
