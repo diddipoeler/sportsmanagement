@@ -1,0 +1,44 @@
+name: JSM focused regression checks
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/Service/MatchReport*.php'
+      - 'site/src/Service/MatchPictureResolver.php'
+      - 'site/tmpl/matchreport/**'
+      - 'plugins/jsm_search/**'
+      - 'script.joomla56.php'
+      - 'tests/*-smoke.php'
+      - '.github/workflows/jsm-focused-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: simplexml
+          coverage: none
+      - name: Syntax checks
+        run: |
+          find site/tmpl/matchreport -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l script.joomla56.php
+          php -l plugins/jsm_search/script.php
+          php -l site/src/Service/MatchReportDataService.php
+          php -l site/src/Service/MatchReportExtendedService.php
+          php -l site/src/Service/MatchPictureResolver.php
+      - name: Standalone regression checks
+        run: |
+          set -e
+          php tests/matchreport-picture-resolver-smoke.php
+          php tests/matchreport-data-service-smoke.php
+          php tests/matchreport-video-smoke.php
+          php tests/search-plugin-activation-smoke.php
