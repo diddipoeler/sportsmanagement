@@ -34,8 +34,9 @@ use Joomla\CMS\HTML\HTMLHelper;
             <tr>
                 <td>
 					<?php
-					$summary = preg_replace('#{jcomments\s+(off|lock)}#is', '', (string) $this->match->summary);
-					$summary = HTMLHelper::_('content.prepare', $summary);
+					// Content plugins must see the original comment directives before they are hidden.
+					$summary = HTMLHelper::_('content.prepare', (string) $this->match->summary);
+					$summary = preg_replace('#{jcomments\s+(off|lock)}#is', '', (string) $summary);
 
 					echo $summary;
 
