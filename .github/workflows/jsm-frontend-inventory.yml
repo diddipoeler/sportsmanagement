@@ -6,6 +6,9 @@ on:
       - 'site/views/**'
       - 'site/tmpl/**'
       - 'site/src/View/**'
+      - 'admin/views/**'
+      - 'admin/tmpl/**'
+      - 'admin/src/View/**'
       - 'tests/frontend-view-inventory.php'
       - '.github/workflows/jsm-frontend-inventory.yml'
   workflow_dispatch:
@@ -14,6 +17,10 @@ permissions:
 jobs:
   inventory:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        area: [site, admin]
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -23,14 +30,14 @@ jobs:
       - name: Generate inventory
         run: |
           php -l tests/frontend-view-inventory.php
-          php tests/frontend-view-inventory.php > frontend-view-inventory.json
+          php tests/frontend-view-inventory.php ${{ matrix.area }} > frontend-view-inventory.json
           cat frontend-view-inventory.json
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           with open('frontend-view-inventory.json') as f:
               data = json.load(f)
           views = data['views']
-          print('## Frontend migration inventory')
+          print('## Migration inventory: ' + data['area'])
           print()
           print('| Metric | Count |')
           print('|---|---:|')
@@ -46,6 +53,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: frontend-view-inventory
+          name: view-inventory-${{ matrix.area }}
           path: frontend-view-inventory.json
           retention-days: 30
