@@ -1,0 +1,51 @@
+name: JSM frontend migration inventory
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/views/**'
+      - 'site/tmpl/**'
+      - 'site/src/View/**'
+      - 'tests/frontend-view-inventory.php'
+      - '.github/workflows/jsm-frontend-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Generate inventory
+        run: |
+          php -l tests/frontend-view-inventory.php
+          php tests/frontend-view-inventory.php > frontend-view-inventory.json
+          cat frontend-view-inventory.json
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          with open('frontend-view-inventory.json') as f:
+              data = json.load(f)
+          views = data['views']
+          print('## Frontend migration inventory')
+          print()
+          print('| Metric | Count |')
+          print('|---|---:|')
+          print('| Legacy view directories |', len(views), '|')
+          print('| Legacy view PHP entry files |', sum(len(v['native_view_files_exist']) for v in views.values()), '|')
+          print('| Entry files with native counterpart |', sum(sum(v['native_view_files_exist'].values()) for v in views.values()), '|')
+          print('| Entry files containing class_alias |', sum(sum(v['legacy_view_contains_alias'].values()) for v in views.values()), '|')
+          print('| Legacy PHP/XML templates |', sum(v['legacy_template_count'] for v in views.values()), '|')
+          print('| Missing template counterparts |', sum(len(v['missing_native_templates']) for v in views.values()), '|')
+          print('| Different template counterparts |', sum(len(v['different_native_templates']) for v in views.values()), '|')
+          print()
+          print('File presence is not proof of runtime compatibility.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-view-inventory
+          path: frontend-view-inventory.json
+          retention-days: 30
