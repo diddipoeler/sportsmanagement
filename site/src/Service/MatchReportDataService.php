@@ -24,7 +24,7 @@ final class MatchReportDataService
      */
     public function load(object $model, int $matchId, ?object $project, array $config): array
     {
-        $match = $model->getMatchData($matchId);
+        $match = $matchId > 0 && $project !== null ? $model->getMatchData($matchId) : null;
         $data = [
             'match' => $match,
             'matchsingle' => [],

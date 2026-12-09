@@ -12,6 +12,7 @@ on:
       - 'site/src/View/Matchreport/**'
       - 'site/tmpl/matchreport/**'
       - '.github/scripts/test-match-*-formatter.php'
+      - '.github/scripts/test-match-report-data.php'
       - '.github/workflows/joomla56-matchreport.yml'
   pull_request:
     paths:
@@ -23,6 +24,7 @@ on:
       - 'site/src/View/Matchreport/**'
       - 'site/tmpl/matchreport/**'
       - '.github/scripts/test-match-*-formatter.php'
+      - '.github/scripts/test-match-report-data.php'
       - '.github/workflows/joomla56-matchreport.yml'
   workflow_dispatch:
 
@@ -49,6 +51,8 @@ jobs:
           php -l site/src/Service/MatchTimelineFormatter.php
           php -l site/src/Service/MatchTooltipFormatter.php
           php -l site/views/matchreport/view.html.php
+          php -l site/tmpl/matchreport/default.php
+          php -l .github/scripts/test-match-report-data.php
           php -l .github/scripts/test-match-result-formatter.php
           php -l .github/scripts/test-match-timeline-formatter.php
           php -l .github/scripts/test-match-tooltip-formatter.php
@@ -57,3 +61,6 @@ jobs:
           php .github/scripts/test-match-result-formatter.php
           php .github/scripts/test-match-timeline-formatter.php
           php .github/scripts/test-match-tooltip-formatter.php
+
+      - name: Match report data regression
+        run: php .github/scripts/test-match-report-data.php

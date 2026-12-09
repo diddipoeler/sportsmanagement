@@ -11,6 +11,15 @@
  */
 defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+
+// A missing fixture or project must never reach the report partials.
+if (empty($this->match) || empty($this->project)) {
+    echo '<div class="alert alert-warning" role="alert">'
+        . htmlspecialchars(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+        . '</div>';
+    return;
+}
 
 HTMLHelper::_('behavior.keepalive');
 

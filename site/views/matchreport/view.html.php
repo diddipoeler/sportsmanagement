@@ -44,12 +44,12 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
         }
 
         $data = (new \Diddipoeler\Component\SportsManagement\Site\Service\MatchReportDataService())->load(
-            $this->model, $matchId, $project, $this->config
+            $this->model, $matchId, is_object($project) ? $project : null, $this->config
         );
         foreach ($data as $property => $value) {
             $this->{$property} = $value;
         }
-        if (!$this->match) {
+        if (!$this->match || !$project) {
             $this->document->setTitle(Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_PAGE_TITLE'));
             return;
         }
