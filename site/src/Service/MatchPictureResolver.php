@@ -12,15 +12,31 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service;
 
 final class MatchPictureResolver
 {
-    /** Return the first existing local picture, preferring the team-specific image. */
+    /** Return the first usable local picture or safe remote URL, preferring the team-specific image. */
     public static function choose(string $root, mixed $team, mixed $person, mixed $placeholder): string
     {
         foreach ([$team, $person, $placeholder] as $picture) {
-            if ($picture !== $placeholder && self::exists($root, $picture)) {
+            if ($picture !== $placeholder && self::usable($root, $picture)) {
                 return $picture;
             }
         }
-        return self::exists($root, $placeholder) ? $placeholder : '';
+        return self::usable($root, $placeholder) ? $placeholder : '';
+    }
+
+    /** Accept safe remote image URLs without server-side network requests. */
+    private static function usable(string $root, mixed $picture): bool
+    {
+        if (is_string($picture) && strlen($picture) <= 2048
+            && preg_match('~^https?://~i', $picture) === 1
+            && !preg_match('/[\\x00-\\x20\\x7f]/', $picture)
+            && !str_contains($picture, chr(92))
+            && filter_var($picture, FILTER_VALIDATE_URL) !== false) {
+            $parts = parse_url($picture);
+            return is_array($parts) && !empty($parts['host'])
+                && !isset($parts['user']) && !isset($parts['pass']);
+        }
+
+        return self::exists($root, $picture);
     }
 
     /** Check a site-relative image path without following links outside the site root. */
