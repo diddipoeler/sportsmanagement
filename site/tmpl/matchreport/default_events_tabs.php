@@ -15,6 +15,8 @@
 defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
 
@@ -138,7 +140,7 @@ if (version_compare(JVERSION, '3.0.0', 'ge'))
 									$prefix = null;
 								}
 
-								$match_player = sportsmanagementHelper::formatName($prefix, $me->firstname1, $me->nickname1, $me->lastname1, $this->config["name_format"]);
+								$match_player = MatchNameFormatter::html($prefix, $me->firstname1, $me->nickname1, $me->lastname1, $this->config["name_format"] ?? 0);
 
 								if ($this->config['event_link_player'] == 1 && $me->playerid != 0)
 								{
@@ -148,7 +150,7 @@ if (version_compare(JVERSION, '3.0.0', 'ge'))
 									$routeparameter['p']				  = $this->project->slug;
 									$routeparameter['tid']				= $me->team_id;
 									$routeparameter['pid']				= $me->playerid;
-									$player_link						  = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+									$player_link						  = SiteRouteHelper::view('player', $routeparameter);
 									$match_player						 = HTMLHelper::link($player_link, $match_player);
 								}
 
