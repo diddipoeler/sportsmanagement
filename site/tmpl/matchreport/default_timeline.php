@@ -13,6 +13,7 @@ defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\TeamLogoHelper;
 use Joomla\CMS\Uri\Uri;
 
 /**
@@ -34,7 +35,6 @@ $modalWidth = (int) ($this->modalwidth ?? 100);
 $modalHeight = (int) ($this->modalheight ?? 200);
 $divClassRow = (string) ($this->divclassrow ?? '');
 $imageRoot = rtrim(Uri::root(true), '/') . '/images/com_sportsmanagement/database/matchreport/';
-$databaseSelector = $this->jinput->getInt('cfg_which_database', 0);
 
 HTMLHelper::_('bootstrap.tooltip', '.hasTooltip', ['placement' => $tooltipPlacement]);
 ?>
@@ -65,17 +65,7 @@ HTMLHelper::_('bootstrap.tooltip', '.hasTooltip', ['placement' => $tooltipPlacem
     <div id="matchreport-homeline">
         <div class="matchreport-timeline-logo">
             <?php
-            echo sportsmanagementModelProject::getClubIconHtml(
-                $this->team1,
-                1,
-                0,
-                'logo_big',
-                $databaseSelector,
-                0,
-                $modalWidth,
-                $modalHeight,
-                $useJqueryModal
-            );
+            echo TeamLogoHelper::renderVariant($this->team1, 'logo_big', 'jsm-timeline-team1', 50, $modalWidth, $modalHeight, $useJqueryModal);
             ?>
         </div>
         <div>
@@ -89,17 +79,7 @@ HTMLHelper::_('bootstrap.tooltip', '.hasTooltip', ['placement' => $tooltipPlacem
     <div id="matchreport-guestline">
         <div class="matchreport-timeline-logo">
             <?php
-            echo sportsmanagementModelProject::getClubIconHtml(
-                $this->team2,
-                1,
-                0,
-                'logo_big',
-                $databaseSelector,
-                0,
-                $modalWidth,
-                $modalHeight,
-                $useJqueryModal
-            );
+            echo TeamLogoHelper::renderVariant($this->team2, 'logo_big', 'jsm-timeline-team2', 50, $modalWidth, $modalHeight, $useJqueryModal);
             ?>
         </div>
         <div>
