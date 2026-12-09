@@ -1,0 +1,70 @@
+<?php
+/**
+ * Report frontend legacy view files, template coverage and native view classes.
+ * @version 5.6.0
+ * @license GNU General Public License version 2 or later
+ */
+declare(strict_types=1);
+
+$site = dirname(__DIR__) . '/site';
+$legacy = $site . '/views';
+$native = $site . '/src/View';
+$templates = $site . '/tmpl';
+if (!is_dir($legacy) || !is_dir($native) || !is_dir($templates)) {
+    throw new RuntimeException('Run this inventory from a complete repository checkout.');
+}
+$directories = static function (string $root): array {
+    $result = [];
+    foreach (new DirectoryIterator($root) as $entry) {
+        if (!$entry->isDot() && $entry->isDir() && !$entry->isLink()) {
+            $result[strtolower($entry->getFilename())] = $entry->getPathname();
+        }
+    }
+    ksort($result);
+    return $result;
+};
+$nativeDirs = $directories($native);
+$templateDirs = $directories($templates);
+$rows = [];
+foreach ($directories($legacy) as $name => $path) {
+    $viewFiles = glob($path . '/view.*.php') ?: [];
+    $oldTemplates = [];
+    if (is_dir($path . '/tmpl')) {
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(
+            $path . '/tmpl', FilesystemIterator::SKIP_DOTS
+        ));
+        foreach ($iterator as $file) {
+            if ($file->isFile() && in_array(strtolower($file->getExtension()), ['php', 'xml'], true)) {
+                $oldTemplates[] = substr($file->getPathname(), strlen($path . '/tmpl/'));
+            }
+        }
+    }
+    sort($oldTemplates);
+    $missing = [];
+    $different = [];
+    foreach ($oldTemplates as $file) {
+        $target = ($templateDirs[$name] ?? $templates . '/' . $name) . '/' . $file;
+        if (!is_file($target)) {
+            $missing[] = $file;
+        } elseif (hash_file('sha256', $path . '/tmpl/' . $file) !== hash_file('sha256', $target)) {
+            $different[] = $file;
+        }
+    }
+    $formats = [];
+    $aliases = [];
+    foreach ($viewFiles as $file) {
+        $format = substr(basename($file), 5, -4);
+        $formats[$format] = isset($nativeDirs[$name])
+            && is_file($nativeDirs[$name] . '/' . ucfirst($format) . 'View.php');
+        $aliases[$format] = str_contains((string) file_get_contents($file), 'class_alias(');
+    }
+    $rows[$name] = [
+        'native_view_files_exist' => $formats,
+        'legacy_view_contains_alias' => $aliases,
+        'legacy_template_count' => count($oldTemplates),
+        'missing_native_templates' => $missing,
+        'different_native_templates' => $different,
+    ];
+}
+echo json_encode(['legacy_view_count' => count($rows), 'views' => $rows],
+    JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL;
