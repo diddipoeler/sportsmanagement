@@ -18,6 +18,8 @@ on:
       - 'site/src/Service/MatchTooltipFormatter.php'
       - 'site/views/matchreport/**'
       - 'site/src/View/Matchreport/**'
+      - 'site/src/Model/PlayerModel.php'
+      - '.github/scripts/test-match-assignment.php'
       - 'site/src/Dispatcher/Dispatcher.php'
       - '.github/scripts/test-match-native-view.php'
       - 'site/tmpl/matchreport/**'
@@ -40,6 +42,8 @@ on:
       - 'site/src/Service/MatchTooltipFormatter.php'
       - 'site/views/matchreport/**'
       - 'site/src/View/Matchreport/**'
+      - 'site/src/Model/PlayerModel.php'
+      - '.github/scripts/test-match-assignment.php'
       - 'site/src/Dispatcher/Dispatcher.php'
       - '.github/scripts/test-match-native-view.php'
       - 'site/tmpl/matchreport/**'
@@ -107,3 +111,11 @@ jobs:
 
       - name: Native view preparation and dispatcher guard
         run: php .github/scripts/test-match-native-view.php
+
+      - name: Individual and doubles assignment regression
+        run: |
+          php -l site/src/Model/PlayerModel.php
+          php -l site/tmpl/matchreport/default_sporttype_tennis.php
+          php -l site/tmpl/matchreport/default_sporttype_tabletennis.php
+          php -l site/tmpl/matchreport/default_sporttype_golf_billard.php
+          php .github/scripts/test-match-assignment.php

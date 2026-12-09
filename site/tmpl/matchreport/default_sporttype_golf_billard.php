@@ -87,7 +87,7 @@ if ($this->project->use_tie_break)
 
 				if ($single->teamplayer1_id)
 				{
-					$playerinfo = sportsmanagementModelPlayer::getTeamPlayer($this->project->id, 0, $single->teamplayer1_id);
+					$playerinfo = $this->getMatchTeamPlayer((int) ($single->teamplayer1_id ?? 0));
 
 					foreach ($playerinfo as $player)
 					{
@@ -136,7 +136,7 @@ if ($this->project->use_tie_break)
 
 				if ($single->teamplayer2_id)
 				{
-					$playerinfo = sportsmanagementModelPlayer::getTeamPlayer($this->project->id, 0, $single->teamplayer2_id);
+					$playerinfo = $this->getMatchTeamPlayer((int) ($single->teamplayer2_id ?? 0));
 
 					foreach ($playerinfo as $player)
 					{
@@ -405,8 +405,8 @@ if ( $show_double )
 
 				if ($single->double_team1_player1)
 				{
-					$playerinfo1 = sportsmanagementModelPlayer::getTeamPlayer($this->project->id, 0, $single->double_team1_player1);
-					$playerinfo2 = sportsmanagementModelPlayer::getTeamPlayer($this->project->id, 0, $single->double_team1_player2);
+					$playerinfo1 = $this->getMatchTeamPlayer((int) ($single->double_team1_player1 ?? 0));
+					$playerinfo2 = $this->getMatchTeamPlayer((int) ($single->double_team1_player2 ?? 0));
 
 					foreach ($playerinfo1 as $player)
 					{
@@ -476,8 +476,8 @@ if ( $show_double )
 
 				if ($single->double_team2_player1)
 				{
-					$playerinfo1 = sportsmanagementModelPlayer::getTeamPlayer($this->project->id, 0, $single->double_team2_player1);
-					$playerinfo2 = sportsmanagementModelPlayer::getTeamPlayer($this->project->id, 0, $single->double_team2_player2);
+					$playerinfo1 = $this->getMatchTeamPlayer((int) ($single->double_team2_player1 ?? 0));
+					$playerinfo2 = $this->getMatchTeamPlayer((int) ($single->double_team2_player2 ?? 0));
 
 					foreach ($playerinfo1 as $player)
 					{

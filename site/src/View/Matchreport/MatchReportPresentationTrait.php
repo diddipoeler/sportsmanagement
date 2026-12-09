@@ -500,4 +500,27 @@ trait MatchReportPresentationTrait
         ]);
         return HTMLHelper::link($link, $name);
     }
+
+    private array $matchAssignmentCache = [];
+    private ?\Diddipoeler\Component\SportsManagement\Site\Model\PlayerModel $matchAssignmentModel = null;
+
+    /** Read exact player assignments for individual and doubles results, cached per report. */
+    public function getMatchTeamPlayer(int $teamPlayerId): array
+    {
+        $projectId = (int) ($this->project->id ?? 0);
+        if ($projectId <= 0 || $teamPlayerId <= 0) {
+            return [];
+        }
+        $input = $this->input ?? $this->jinput;
+        $raw = $input->get('cfg_which_database', 0, 'raw');
+        $database = $raw === 1 || (is_string($raw) && strlen($raw) <= 64
+            && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
+        $key = $database . ':' . $projectId . ':' . $teamPlayerId;
+        if (!array_key_exists($key, $this->matchAssignmentCache)) {
+            $this->matchAssignmentModel ??= new \Diddipoeler\Component\SportsManagement\Site\Model\PlayerModel();
+            $this->matchAssignmentModel->setDatabaseSelector($database);
+            $this->matchAssignmentCache[$key] = $this->matchAssignmentModel->getExactTeamPlayer($projectId, $teamPlayerId);
+        }
+        return $this->matchAssignmentCache[$key];
+    }
 }

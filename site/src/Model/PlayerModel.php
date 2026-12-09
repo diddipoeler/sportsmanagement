@@ -122,6 +122,20 @@ final class PlayerModel extends SportsManagementProjectModel
         $personId = $personId > 0 ? $personId : $this->personId;
         $teamPlayerId = $teamPlayerId > 0 ? $teamPlayerId : $this->teamPlayerId;
 
+        return $this->readTeamPlayer($projectId, $personId, $teamPlayerId);
+    }
+
+    /** Read a specific project assignment without inheriting person or assignment request filters. */
+    public function getExactTeamPlayer(int $projectId, int $teamPlayerId): array
+    {
+        return $projectId > 0 && $teamPlayerId > 0
+            ? $this->readTeamPlayer($projectId, 0, $teamPlayerId) : [];
+    }
+
+    /** Execute the shared project-scoped player assignment query with explicit filters. */
+    private function readTeamPlayer(int $projectId, int $personId, int $teamPlayerId): array
+    {
+
         if ($projectId <= 0) {
             return [];
         }
