@@ -11,6 +11,8 @@
  */
 defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Factory;
 
@@ -74,11 +76,11 @@ use Joomla\CMS\Factory;
 										$routeparameter['p']                  = $this->project->slug;
 										$routeparameter['tid']                = $player->team_slug;
 										$routeparameter['pid']                = $player->person_slug;
-										$player_link                          = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+										$player_link                          = SiteRouteHelper::view('player', $routeparameter);
 
 
 										$prefix       = $player->jerseynumber ? $player->jerseynumber . "." : null;
-										$match_player = sportsmanagementHelper::formatName($prefix, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"]);
+										$match_player = MatchNameFormatter::html($prefix, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"] ?? 0);
 										$isFavTeam    = in_array($player->team_id, explode(",", $this->project->fav_team));
 
 										if (($this->config['show_player_profile_link'] == 1) || (($this->config['show_player_profile_link'] == 2) && ($isFavTeam)))
@@ -130,9 +132,9 @@ use Joomla\CMS\Factory;
 										$routeparameter['p']                  = $this->project->slug;
 										$routeparameter['tid']                = $sub->team_slug;
 										$routeparameter['pid']                = $sub->sub_person_slug;
-										$player_link                          = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+										$player_link                          = SiteRouteHelper::view('player', $routeparameter);
 
-										$match_player = sportsmanagementHelper::formatName(null, $sub->firstname, $sub->nickname, $sub->lastname, $this->config["name_format"]);
+										$match_player = MatchNameFormatter::html(null, $sub->firstname, $sub->nickname, $sub->lastname, $this->config["name_format"] ?? 0);
 										$isFavTeam    = in_array($sub->team_id, explode(",", $this->project->fav_team));
 
 										if (($this->config['show_player_profile_link'] == 1) || (($this->config['show_player_profile_link'] == 2) && ($isFavTeam)))
@@ -229,9 +231,9 @@ use Joomla\CMS\Factory;
 										$routeparameter['p']                  = $this->project->slug;
 										$routeparameter['tid']                = $player->team_slug;
 										$routeparameter['pid']                = $player->person_slug;
-										$player_link                          = sportsmanagementHelperRoute::getSportsmanagementRoute('staff', $routeparameter);
+										$player_link                          = SiteRouteHelper::view('staff', $routeparameter);
 
-										$match_player = sportsmanagementHelper::formatName(null, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"]);
+										$match_player = MatchNameFormatter::html(null, $player->firstname, $player->nickname, $player->lastname, $this->config["name_format"] ?? 0);
 										$isFavTeam    = in_array($player->team_id, explode(",", $this->project->fav_team));
 
 										if (($this->config['show_player_profile_link'] == 1) || (($this->config['show_player_profile_link'] == 2) && ($isFavTeam)))
