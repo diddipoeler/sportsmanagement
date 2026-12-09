@@ -88,6 +88,9 @@ final class SportsManagementComponent extends MVCComponent implements RouterServ
             : [JPATH_ADMINISTRATOR, JPATH_SITE];
 
         foreach ($basePaths as $basePath) {
+            // Load the bundled component translations before the global language copy.
+            // Older installations may still have an incomplete global language file.
+            $language->load('com_sportsmanagement', $basePath . '/components/com_sportsmanagement', $tag, true);
             $language->load('com_sportsmanagement', $basePath, $tag, true);
         }
 
