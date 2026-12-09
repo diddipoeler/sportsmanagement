@@ -59,8 +59,8 @@ foreach ($directories($legacy) as $name => $path) {
         $aliases[$format] = str_contains((string) file_get_contents($file), 'class_alias(');
     }
     $rows[$name] = [
-        'native_view_files_exist' => $formats,
-        'legacy_view_contains_alias' => $aliases,
+        'native_view_files_exist' => (object) $formats,
+        'legacy_view_contains_alias' => (object) $aliases,
         'legacy_template_count' => count($oldTemplates),
         'missing_native_templates' => $missing,
         'different_native_templates' => $different,
