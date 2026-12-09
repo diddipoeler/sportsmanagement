@@ -133,6 +133,13 @@ final class Dispatcher extends ComponentDispatcher
             }
         }
 
+        // Load component translations for both native MVC and legacy dispatch.
+        // Joomla's language loader supplies the default-language fallback and
+        // preserves previously loaded translations when reload is false.
+        $language = $this->app->getLanguage();
+        $language->load('com_sportsmanagement', JPATH_SITE, null, false, true);
+        $language->load('com_sportsmanagement', JPATH_SITE . '/components/com_sportsmanagement', null, false, true);
+
         if ($this->isModernTask($task, $format)
             || $this->isModernDisplayRequest($task, $view, $controller, $layout, $format)) {
             if ($view === 'results') {
