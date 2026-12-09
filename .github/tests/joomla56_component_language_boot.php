@@ -80,7 +80,9 @@ namespace {
         $component->boot($container);
         $paths = $administrator ? [JPATH_SITE, JPATH_ADMINISTRATOR] : [JPATH_ADMINISTRATOR, JPATH_SITE];
         $expected = [
+            ['com_sportsmanagement', $paths[0] . '/components/com_sportsmanagement', 'de-DE', true],
             ['com_sportsmanagement', $paths[0], 'de-DE', true],
+            ['com_sportsmanagement', $paths[1] . '/components/com_sportsmanagement', 'de-DE', true],
             ['com_sportsmanagement', $paths[1], 'de-DE', true],
             ['com_sportsmanagement_countries', JPATH_ADMINISTRATOR, 'de-DE', true],
         ];
