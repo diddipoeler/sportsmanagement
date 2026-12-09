@@ -6,6 +6,9 @@ on:
       - 'site/src/Service/MatchReport*.php'
       - 'site/src/Service/MatchPictureResolver.php'
       - 'site/tmpl/matchreport/**'
+      - 'site/src/View/Matchreport/**'
+      - 'site/tmpl/globalviews/**'
+      - 'site/src/Dispatcher/Dispatcher.php'
       - 'plugins/jsm_search/**'
       - 'script.joomla56.php'
       - 'tests/*-smoke.php'
@@ -42,3 +45,4 @@ jobs:
           php tests/matchreport-data-service-smoke.php
           php tests/matchreport-video-smoke.php
           php tests/search-plugin-activation-smoke.php
+          php tests/matchreport-template-smoke.php
