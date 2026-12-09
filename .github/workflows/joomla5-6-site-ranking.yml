@@ -9,6 +9,10 @@ on:
       - 'site/src/Model/RankingMapModel.php'
       - 'site/views/ranking/**'
       - 'site/tmpl/ranking/**'
+      - 'site/language/de-DE/de-DE.com_sportsmanagement.ini'
+      - 'site/language/en-GB/en-GB.com_sportsmanagement.ini'
+      - 'site/src/Helper/RankingPresentationHelper.php'
+      - '.github/scripts/test-ranking-translations.php'
       - 'site/assets/js/ranking-export.js'
       - 'site/assets/js/ranking-map.js'
       - '.github/workflows/joomla5-6-site-ranking.yml'
@@ -20,6 +24,10 @@ on:
       - 'site/src/Model/RankingMapModel.php'
       - 'site/views/ranking/**'
       - 'site/tmpl/ranking/**'
+      - 'site/language/de-DE/de-DE.com_sportsmanagement.ini'
+      - 'site/language/en-GB/en-GB.com_sportsmanagement.ini'
+      - 'site/src/Helper/RankingPresentationHelper.php'
+      - '.github/scripts/test-ranking-translations.php'
       - 'site/assets/js/ranking-export.js'
       - 'site/assets/js/ranking-map.js'
       - '.github/workflows/joomla5-6-site-ranking.yml'
@@ -136,3 +144,6 @@ jobs:
 
           print('Native Ranking site contracts OK')
           PY
+
+      - name: Check frontend ranking translations
+        run: php .github/scripts/test-ranking-translations.php

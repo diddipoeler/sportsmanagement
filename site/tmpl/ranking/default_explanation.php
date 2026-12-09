@@ -17,7 +17,11 @@ use Joomla\CMS\Language\Text;
             <dl class="row mb-0">
                 <?php foreach ($this->columns as $column) : ?>
                     <dt class="col-sm-2"><?php echo $this->escape((string) $column['label']); ?></dt>
-                    <dd class="col-sm-10"><?php echo Text::_('COM_SPORTSMANAGEMENT_' . $column['code']); ?></dd>
+                    <dd class="col-sm-10"><?php
+                        $key = 'COM_SPORTSMANAGEMENT_' . $column['code'];
+                        $description = Text::_($key);
+                        echo $this->escape($description === $key ? (string) $column['label'] : $description);
+                        ?></dd>
                 <?php endforeach; ?>
             </dl>
         </section>
