@@ -6,7 +6,11 @@
  */
 declare(strict_types=1);
 
-$site = dirname(__DIR__) . '/site';
+$area = $argv[1] ?? 'site';
+if (!in_array($area, ['site', 'admin'], true)) {
+    throw new InvalidArgumentException('Expected site or admin.');
+}
+$site = dirname(__DIR__) . '/' . $area;
 $legacy = $site . '/views';
 $native = $site . '/src/View';
 $templates = $site . '/tmpl';
@@ -66,5 +70,5 @@ foreach ($directories($legacy) as $name => $path) {
         'different_native_templates' => $different,
     ];
 }
-echo json_encode(['legacy_view_count' => count($rows), 'views' => $rows],
+echo json_encode(['area' => $area, 'legacy_view_count' => count($rows), 'views' => (object) $rows],
     JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL;
