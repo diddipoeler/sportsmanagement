@@ -23,8 +23,20 @@ if (empty($this->match) || empty($this->project) || empty($this->team1) || empty
 
 HTMLHelper::_('behavior.keepalive');
 
-$templatesToLoad = array('globalviews');
-sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
+// Preserve shared layout overrides and optional view extensions without the legacy helper.
+$this->addTemplatePath(JPATH_SITE . '/components/com_sportsmanagement/tmpl/globalviews');
+$app = \Joomla\CMS\Factory::getApplication();
+$template = $app->getTemplate();
+if (is_string($template) && preg_match('/^[a-zA-Z0-9_-]+$/D', $template)) {
+    $override = JPATH_SITE . '/templates/' . $template . '/html/com_sportsmanagement/globalviews';
+    if (is_dir($override)) {
+        $this->addTemplatePath($override);
+    }
+}
+$extension = JPATH_SITE . '/components/com_sportsmanagement/extensions/matchreport/views/globalviews/tmpl';
+if (is_dir($extension)) {
+    $this->addTemplatePath($extension);
+}
 
 // Individual sports also reach the shared tab rendering below.
 $output = [];
@@ -144,13 +156,13 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 	{
 		if ($this->matchplayerpositions)
 		{
-			$output['COM_SPORTSMANAGEMENT_MATCHREPORT_STARTING_LINE_UP_PLAYER'] = $this->config['show_roster_card'];
+			$output['COM_SPORTSMANAGEMENT_MATCHREPORT_STARTING_LINE_UP_PLAYER'] = in_array($this->config['show_roster_card'] ?? '', ['roster', 'roster_card', 'roster_diddi'], true) ? $this->config['show_roster_card'] : 'roster';
 		}
 
 
 		if ($this->matchstaffpositions)
 		{
-			$output['COM_SPORTSMANAGEMENT_MATCHREPORT_STARTING_LINE_UP_STAFF'] = $this->config['show_staff_card'];
+			$output['COM_SPORTSMANAGEMENT_MATCHREPORT_STARTING_LINE_UP_STAFF'] = in_array($this->config['show_staff_card'] ?? '', ['staff', 'staff_card'], true) ? $this->config['show_staff_card'] : 'staff';
 		}
 
 
