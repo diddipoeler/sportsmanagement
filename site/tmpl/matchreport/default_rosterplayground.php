@@ -18,33 +18,37 @@ use Joomla\CMS\Component\ComponentHelper;
 
 $placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_player', '');
 
-$startfade = $this->config['roster_playground_player_fade'];
-
-if ($this->config['roster_playground_player_jquery_fade'])
-{
-	$div_display = "none";
-	?>
+$fadeDelay = max(0, min(5000, (int) ($this->config['roster_playground_player_fade'] ?? 0)));
+$animatePlayers = !empty($this->config['roster_playground_player_jquery_fade']);
+$div_display = $animatePlayers ? 'none' : '';
+if ($animatePlayers) {
+    ?>
     <script>
-        jQuery(document).ready(function () {
-            setTimeout(function () {
-				<?php
-				foreach ($this->matchplayers as $player)
-				{
-				?>
-                jQuery("#<?PHP echo $player->person_id; ?>").delay(<?PHP echo $startfade; ?>).slideToggle("slow");
-				<?php
-				$startfade += $this->config['roster_playground_player_fade'];
-				}
-				?>
-            }, 2000);
-        });
+    (() => {
+        const reveal = () => {
+            const ids = <?php echo json_encode(array_values(array_map(static fn ($player): string => (string) (int) ($player->person_id ?? 0), $this->matchplayers))); ?>;
+            ids.forEach((id, index) => {
+                window.setTimeout(() => {
+                    const player = document.getElementById(id);
+                    if (player) {
+                        player.style.display = '';
+                        if (typeof player.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                            player.animate([{opacity: 0}, {opacity: 1}], {duration: 350});
+                        }
+                    }
+                }, 2000 + (index + 1) * <?php echo $fadeDelay; ?>);
+            });
+        };
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', reveal, {once: true});
+        } else {
+            reveal();
+        }
+    })();
     </script>
-	<?php
+    <?php
 }
-else
-{
-	$div_display = "";
-}
+
 
 $favteams1 = explode(",", $this->project->fav_team);
 $favteams  = array();
