@@ -7,28 +7,14 @@
  * @copyright  Copyright (C) diddipoeler
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
-/**
- * SportsManagement administrator roster-positions list view.
- */
-defined('_JEXEC') or die('Restricted access');
+\defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\RosterpositionTable;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\Toolbar\ToolbarHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\View\Rosterpositions\HtmlView;
 
-class sportsmanagementViewrosterpositions extends sportsmanagementView
-{
-    public function init()
-    {
-        $this->table = new RosterpositionTable($this->model->getDatabase());
-    }
+if (!class_exists(HtmlView::class)) {
+    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/View/Rosterpositions/HtmlView.php';
+}
 
-    protected function addToolbar()
-    {
-        $this->title = Text::_('COM_SPORTSMANAGEMENT_ADMIN_ROSTERPOSITIONS_TITLE');
-        ToolbarHelper::custom('rosterpositions.addhome', 'new', 'new', Text::_('COM_SPORTSMAMAGEMENT_ADMIN_ROSTERPOSITIONS_HOME'), false);
-        ToolbarHelper::custom('rosterpositions.addaway', 'new', 'new', Text::_('COM_SPORTSMAMAGEMENT_ADMIN_ROSTERPOSITIONS_AWAY'), false);
-        ToolbarHelper::editList('rosterposition.edit');
-        parent::addToolbar();
-    }
+if (!class_exists('sportsmanagementViewrosterpositions', false)) {
+    class_alias(HtmlView::class, 'sportsmanagementViewrosterpositions');
 }
