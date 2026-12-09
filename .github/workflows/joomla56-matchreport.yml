@@ -51,6 +51,7 @@ jobs:
           php -l site/src/Service/MatchTimelineFormatter.php
           php -l site/src/Service/MatchTooltipFormatter.php
           php -l site/views/matchreport/view.html.php
+          php -l site/src/View/Matchreport/MatchReportPresentationTrait.php
           php -l site/tmpl/matchreport/default.php
           php -l .github/scripts/test-match-report-data.php
           php -l .github/scripts/test-match-result-formatter.php
