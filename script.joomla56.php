@@ -302,6 +302,8 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
             $this->ensureActionLogConfiguration();
             $this->createImagesFolder();
             $this->deleteInstallFiles();
+            // Enforce the Finder activation after all bundled installation and cleanup steps.
+            $this->setPluginEnabled('finder', 'jsm_search', true);
         } catch (\Throwable $exception) {
             Log::add(__METHOD__ . ': ' . $exception->getMessage(), Log::ERROR, 'jsmerror');
             Factory::getApplication()->enqueueMessage(
