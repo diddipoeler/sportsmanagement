@@ -10,6 +10,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Matchreport;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchPictureResolver;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -76,25 +77,18 @@ trait MatchReportPresentationTrait
             $imgTitle2 = array(' title' => $imgTitle);
             $result    .= HTMLHelper::image($pic_out, $imgTitle, $imgTitle2) . '&nbsp;';
 
-            $isFavTeam = in_array($sub->team_id, explode(",", (string) ($this->project->fav_team ?? '')));
+            $isFavTeam = in_array(($sub->team_id ?? 0), explode(",", (string) ($this->project->fav_team ?? '')));
 
             if ((($this->config['show_player_profile_link'] ?? 0) == 1) || ((($this->config['show_player_profile_link'] ?? 0) == 2) && ($isFavTeam)))
             {
-                $routeparameter                       = array();
-                $routeparameter['cfg_which_database'] = ($this->input ?? $this->jinput)->getInt('cfg_which_database', 0);
-                $routeparameter['s']                  = ($this->input ?? $this->jinput)->getInt('s', 0);
-                $routeparameter['p']                  = $this->project->id;
-                $routeparameter['tid']                = $sub->team_id;
-                $routeparameter['pid']                = $sub->out_person_id;
-                $link                                 = \sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
-                $result                               .= HTMLHelper::link($link, $outName);
+                $result .= $this->matchPlayerLink($outName, $sub->team_id ?? null, $sub->out_person_id ?? null, $this->project->id ?? null);
             }
             else
             {
                 $result .= $outName;
             }
 
-            if ($sub->out_position != '')
+            if (!empty($sub->out_position))
             {
                 $result .= '&nbsp;(' . htmlspecialchars(Text::_((string) $sub->out_position), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ')';
             }
@@ -110,25 +104,18 @@ trait MatchReportPresentationTrait
             $imgTitle2 = array(' title' => $imgTitle);
             $result    .= HTMLHelper::image($pic_in, $imgTitle, $imgTitle2) . '&nbsp;';
 
-            $isFavTeam = in_array($sub->team_id, explode(",", (string) ($this->project->fav_team ?? '')));
+            $isFavTeam = in_array(($sub->team_id ?? 0), explode(",", (string) ($this->project->fav_team ?? '')));
 
             if ((($this->config['show_player_profile_link'] ?? 0) == 1) || ((($this->config['show_player_profile_link'] ?? 0) == 2) && ($isFavTeam)))
             {
-                $routeparameter                       = array();
-                $routeparameter['cfg_which_database'] = ($this->input ?? $this->jinput)->getInt('cfg_which_database', 0);
-                $routeparameter['s']                  = ($this->input ?? $this->jinput)->getInt('s', 0);
-                $routeparameter['p']                  = $this->project->id;
-                $routeparameter['tid']                = $sub->team_id;
-                $routeparameter['pid']                = $sub->person_id;
-                $link                                 = \sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
-                $result                               .= HTMLHelper::link($link, $inName);
+                $result .= $this->matchPlayerLink($inName, $sub->team_id ?? null, $sub->person_id ?? null, $this->project->id ?? null);
             }
             else
             {
                 $result .= $inName;
             }
 
-            if ($sub->in_position != '')
+            if (!empty($sub->in_position))
             {
                 $result .= '&nbsp;(' . htmlspecialchars(Text::_((string) $sub->in_position), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ')';
             }
@@ -170,16 +157,12 @@ trait MatchReportPresentationTrait
 
                 $match_player = MatchNameFormatter::html($prefix, ($me->firstname1 ?? ''), ($me->nickname1 ?? ''), ($me->lastname1 ?? ''), ($this->config["name_format"] ?? 0));
 
-                if (($this->config['event_link_player'] ?? 0) == 1 && $me->playerid != 0)
+                if (($this->config['event_link_player'] ?? 0) == 1 && !empty($me->playerid))
                 {
-                    $routeparameter                       = array();
-                    $routeparameter['cfg_which_database'] = ($this->input ?? $this->jinput)->getInt('cfg_which_database', 0);
-                    $routeparameter['s']                  = ($this->input ?? $this->jinput)->getInt('s', 0);
-                    $routeparameter['p']                  = $this->project->slug;
-                    $routeparameter['tid']                = $me->team_id;
-                    $routeparameter['pid']                = $me->playerid;
-                    $player_link                          = \sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
-                    $match_player                         = HTMLHelper::link($player_link, $match_player);
+                    $match_player = $this->matchPlayerLink(
+                        $match_player, $me->team_id ?? null, $me->playerid ?? null,
+                        $this->project->slug ?? $this->project->id ?? null
+                    );
                 }
 
                 $result .= $match_player;
@@ -492,5 +475,29 @@ trait MatchReportPresentationTrait
         }
 
         return $result;
+    }
+
+    /**
+     * Render a player link with validated record IDs and the active database context.
+     * Keep the escaped name without a link if the record context is incomplete.
+     */
+    private function matchPlayerLink(string $name, mixed $team, mixed $person, mixed $project): string
+    {
+        foreach ([$team, $person, $project] as $id) {
+            if ((!is_int($id) && !is_string($id)) || (int) $id <= 0
+                || preg_match('/^[0-9]+(?::[a-zA-Z0-9_-]+)?$/D', (string) $id) !== 1) {
+                return $name;
+            }
+        }
+        $input = $this->input ?? $this->jinput;
+        $database = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        $link = SiteRouteHelper::view('player', [
+            'cfg_which_database' => $database,
+            's' => max(0, $input->getInt('s', 0)),
+            'p' => $project,
+            'tid' => $team,
+            'pid' => $person,
+        ]);
+        return HTMLHelper::link($link, $name);
     }
 }

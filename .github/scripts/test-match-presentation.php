@@ -1,0 +1,78 @@
+<?php
+/**
+ * Verify player profile routing and event rendering in the shared match trait.
+ * @version    5.6.0
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) SportsManagement contributors
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+namespace Joomla\CMS\Router {
+    final class Route {
+        /** Retain the query route for assertions without a Joomla router instance. */
+        public static function _($url, $xhtml = true) { return $url; }
+    }
+}
+namespace Joomla\CMS\Uri {
+    final class Uri {
+        /** Encode the native route helper parameters in the fixture. */
+        public static function buildQuery($parts) { return http_build_query($parts); }
+    }
+}
+namespace Joomla\CMS\HTML {
+    final class HTMLHelper {
+        /** Render a link preserving already escaped player name markup. */
+        public static function link($url, $name) { return '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">' . $name . '</a>'; }
+        /** Supply representative substitution icons without loading Joomla assets. */
+        public static function image($url, $alt, $attributes) { return '<img src="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">'; }
+    }
+}
+namespace Joomla\CMS\Language {
+    final class Text {
+        /** Return the requested language key in this isolated fixture. */
+        public static function _($key) { return $key; }
+    }
+}
+namespace {
+    define('_JEXEC', 1);
+    $root = dirname(__DIR__, 2);
+    require $root . '/site/src/Helper/SiteRouteHelper.php';
+    require $root . '/site/src/Service/MatchNameFormatter.php';
+    require $root . '/site/src/View/Matchreport/MatchReportPresentationTrait.php';
+    $view = new class {
+        use \Diddipoeler\Component\SportsManagement\Site\View\Matchreport\MatchReportPresentationTrait;
+        public $input;
+        public $project;
+        public array $config = [];
+        public array $matchevents = [];
+    };
+    $view->input = new class {
+        /** Supply selected database and season values for native input routing. */
+        public function getInt($key, $default = 0) { return ['cfg_which_database' => 1, 's' => 8][$key] ?? $default; }
+    };
+    $view->project = (object) ['id' => 4, 'slug' => '4:liga', 'fav_team' => '7', 'fs_sport_type_name' => 'soccer'];
+    $view->config = ['name_format' => 3, 'event_link_player' => 1, 'show_event_notice' => 1, 'show_event_minute' => 1, 'show_player_profile_link' => 2];
+    $event = (object) ['event_type_id' => 2, 'ptid' => 11, 'event_time' => 12,
+        'firstname1' => '<Tom>', 'lastname1' => 'Müller', 'playerid' => 9, 'team_id' => 7, 'notice' => '<note>'];
+    $view->matchevents = [$event];
+    $html = $view->showEvents(2, 11);
+    if (!str_contains($html, 'cfg_which_database=1&amp;s=8&amp;p=4%3Aliga&amp;tid=7&amp;pid=9')
+        || !str_contains($html, '&lt;Tom&gt; Müller') || !str_contains($html, '&lt;note&gt;')
+        || str_contains($html, '<Tom>') || $view->showEvents(2, 12) !== '') {
+        throw new RuntimeException('Unexpected event rendering or route.');
+    }
+    $event->playerid = '9junk';
+    if (str_contains($view->showEvents(2, 11), '<a ')) {
+        throw new RuntimeException('Invalid player ID linked.');
+    }
+    $sub = (object) ['in_out_time' => 12, 'team_id' => 7, 'firstname' => 'Tom',
+        'lastname' => 'Müller', 'person_id' => 9, 'out_firstname' => 'Max', 'out_lastname' => 'Meier', 'out_person_id' => 10];
+    $html = $view->showSubstitution($sub);
+    if (substr_count($html, '<a ') !== 2 || !str_contains($html, 'pid=10') || !str_contains($html, 'pid=9')) {
+        throw new RuntimeException('Favorite team substitution links missing.');
+    }
+    $sub->team_id = 6;
+    if (str_contains($view->showSubstitution($sub), '<a ')) {
+        throw new RuntimeException('Non-favorite team was linked.');
+    }
+    echo "Match presentation and native player routing passed.\n";
+}

@@ -6,6 +6,8 @@ on:
     paths:
       - 'site/src/Service/MatchResultFormatter.php'
       - 'site/src/Service/MatchNameFormatter.php'
+      - 'site/src/Helper/SiteRouteHelper.php'
+      - '.github/scripts/test-match-presentation.php'
       - 'site/src/Service/MatchPictureResolver.php'
       - '.github/scripts/test-match-picture-resolver.php'
       - 'site/src/Service/MatchReportDataService.php'
@@ -24,6 +26,8 @@ on:
     paths:
       - 'site/src/Service/MatchResultFormatter.php'
       - 'site/src/Service/MatchNameFormatter.php'
+      - 'site/src/Helper/SiteRouteHelper.php'
+      - '.github/scripts/test-match-presentation.php'
       - 'site/src/Service/MatchPictureResolver.php'
       - '.github/scripts/test-match-picture-resolver.php'
       - 'site/src/Service/MatchReportDataService.php'
@@ -89,3 +93,8 @@ jobs:
 
       - name: Extended match data regression
         run: php .github/scripts/test-match-extended-data.php
+
+      - name: Native player profile rendering regression
+        run: |
+          php -l .github/scripts/test-match-presentation.php
+          php .github/scripts/test-match-presentation.php
