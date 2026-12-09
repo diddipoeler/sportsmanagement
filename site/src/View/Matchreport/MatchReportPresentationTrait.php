@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Matchreport;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\PersonImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchPictureResolver;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -455,7 +456,7 @@ trait MatchReportPresentationTrait
             {
                 if ($me->event_type_id == $event->id && $me->ptid == ($this->match->{$projectteam_id} ?? null))
                 {
-                    $placeholder = \sportsmanagementHelper::getDefaultPlaceholder("player");
+                    $placeholder = PersonImageHelper::placeholder();
                     $picture = MatchPictureResolver::choose(
                         JPATH_SITE, $me->tppicture1 ?? null, $me->picture1 ?? null, $placeholder
                     );
