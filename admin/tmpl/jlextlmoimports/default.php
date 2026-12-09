@@ -14,7 +14,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 
 ?>
     <div id="editcell">
-        <form enctype='multipart/form-data' action='<?php echo $this->request_url; ?>' method='post' id='adminForm'>
+        <form enctype='multipart/form-data' action='<?php echo htmlspecialchars((string) $this->request_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>' method='post' id='adminForm'>
             <table class='table'>
                 <thead>
                 <tr>
@@ -45,7 +45,7 @@ use Joomla\CMS\HTML\HTMLHelper;
                 </tr>
                 <tr>
                     <td><?php echo $this->countries; ?>&nbsp;<?php echo $this->countryFlag; ?>
-                        &nbsp;(<?php echo $this->country; ?>)
+                        &nbsp;(<?php echo htmlspecialchars((string) $this->country, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>)
                     </td>
                 </tr>
                 <tr>
@@ -59,7 +59,7 @@ use Joomla\CMS\HTML\HTMLHelper;
                             <?php
                             foreach ($this->templates AS $row)
                             {
-                                echo "<option value=\"$row->id\">$row->name</option>\n";
+                                echo '<option value="' . (int) $row->id . '">' . htmlspecialchars((string) $row->name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</option>\n";
                             }
                             ?>
                         </select>
