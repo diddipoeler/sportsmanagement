@@ -14,7 +14,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
 // A missing fixture or project must never reach the report partials.
-if (empty($this->match) || empty($this->project)) {
+if (empty($this->match) || empty($this->project) || empty($this->team1) || empty($this->team2)) {
     echo '<div class="alert alert-warning" role="alert">'
         . htmlspecialchars(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
         . '</div>';
@@ -26,6 +26,8 @@ HTMLHelper::_('behavior.keepalive');
 $templatesToLoad = array('globalviews');
 sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
 
+// Individual sports also reach the shared tab rendering below.
+$output = [];
 switch ($this->project->sport_type_name)
 {
 case 'COM_SPORTSMANAGEMENT_ST_TENNIS':
@@ -54,7 +56,7 @@ default:
 $hasMatchPlayerStats = false;
 $hasMatchStaffStats  = false;
 
-if (!empty($this->matchplayerpositions))
+if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 {
 	$hasMatchPlayerStats = false;
 	$hasMatchStaffStats  = false;
@@ -197,14 +199,14 @@ if (!empty($this->matchplayerpositions))
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_STATISTICS'] = 'stats';
 	}
 
-	if ($this->config['show_summary'] && $this->match->summary)
+	if (!empty($this->config['show_summary']) && !empty($this->match->summary))
 	{
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_SUMMARY'] = 'summary';
 	}
 
 	if ($this->config['show_comments'])
 	{
-		$output['CCOM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_COMMENTS'] = 'comments';
+		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_COMMENTS'] = 'comments';
 	}
 
 	if ($this->config['show_article'])
