@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/src/Service/MatchResultFormatter.php'
+      - 'site/src/Service/MatchNameFormatter.php'
       - 'site/src/Service/MatchReportDataService.php'
       - 'site/src/Service/MatchTimelineFormatter.php'
       - 'site/src/Service/MatchTooltipFormatter.php'
@@ -17,6 +18,7 @@ on:
   pull_request:
     paths:
       - 'site/src/Service/MatchResultFormatter.php'
+      - 'site/src/Service/MatchNameFormatter.php'
       - 'site/src/Service/MatchReportDataService.php'
       - 'site/src/Service/MatchTimelineFormatter.php'
       - 'site/src/Service/MatchTooltipFormatter.php'
@@ -47,6 +49,8 @@ jobs:
       - name: Syntax checks
         run: |
           php -l site/src/Service/MatchResultFormatter.php
+          php -l site/src/Service/MatchNameFormatter.php
+          php -l .github/scripts/test-match-name-formatter.php
           php -l site/src/Service/MatchReportDataService.php
           php -l site/src/Service/MatchTimelineFormatter.php
           php -l site/src/Service/MatchTooltipFormatter.php
@@ -60,6 +64,7 @@ jobs:
       - name: Result and timeline regressions
         run: |
           php .github/scripts/test-match-result-formatter.php
+          php .github/scripts/test-match-name-formatter.php
           php .github/scripts/test-match-timeline-formatter.php
           php .github/scripts/test-match-tooltip-formatter.php
 

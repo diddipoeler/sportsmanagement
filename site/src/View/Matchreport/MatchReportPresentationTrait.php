@@ -10,6 +10,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Matchreport;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
@@ -64,9 +65,9 @@ trait MatchReportPresentationTrait
         $pic_out  = 'images/com_sportsmanagement/database/events/' . $this->project->fs_sport_type_name . '/out.png';
         $pic_in   = 'images/com_sportsmanagement/database/events/' . $this->project->fs_sport_type_name . '/in.png';
 
-        $result  = '<b>' . $sub->in_out_time . '. ' . Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MINUTE') . '</b>';
+        $result  = '<b>' . htmlspecialchars((string) ($sub->in_out_time ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '. ' . Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MINUTE') . '</b>';
         $result  .= '<br />';
-        $outName = \sportsmanagementHelper::formatName(null, $sub->out_firstname, $sub->out_nickname, $sub->out_lastname, ($this->config["name_format"] ?? 0));
+        $outName = MatchNameFormatter::html(null, $sub->out_firstname, $sub->out_nickname, $sub->out_lastname, ($this->config["name_format"] ?? 0));
 
         if ($outName != '')
         {
@@ -94,13 +95,13 @@ trait MatchReportPresentationTrait
 
             if ($sub->out_position != '')
             {
-                $result .= '&nbsp;(' . Text::_($sub->out_position) . ')';
+                $result .= '&nbsp;(' . htmlspecialchars(Text::_((string) $sub->out_position), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ')';
             }
 
             $result .= '<br />';
         }
 
-        $inName = \sportsmanagementHelper::formatName(null, $sub->firstname, $sub->nickname, $sub->lastname, ($this->config["name_format"] ?? 0));
+        $inName = MatchNameFormatter::html(null, $sub->firstname, $sub->nickname, $sub->lastname, ($this->config["name_format"] ?? 0));
 
         if ($inName != '')
         {
@@ -128,7 +129,7 @@ trait MatchReportPresentationTrait
 
             if ($sub->in_position != '')
             {
-                $result .= '&nbsp;(' . Text::_($sub->in_position) . ')';
+                $result .= '&nbsp;(' . htmlspecialchars(Text::_((string) $sub->in_position), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ')';
             }
 
             $result .= '<br /><br />';
@@ -157,7 +158,7 @@ trait MatchReportPresentationTrait
             {
                 $result .= '<dt class="list">';
 
-                if (($this->config['show_event_minute'] ?? 0) == 1 && $me->event_time > 0)
+                if (($this->config['show_event_minute'] ?? 0) == 1 && (is_numeric($me->event_time ?? null) && $me->event_time > 0))
                 {
                     $prefix = str_pad((string) ($me->event_time ?? ''), 2, '0', STR_PAD_LEFT) . "' ";
                 }
@@ -166,7 +167,7 @@ trait MatchReportPresentationTrait
                     $prefix = null;
                 }
 
-                $match_player = \sportsmanagementHelper::formatName($prefix, $me->firstname1, $me->nickname1, $me->lastname1, ($this->config["name_format"] ?? 0));
+                $match_player = MatchNameFormatter::html($prefix, $me->firstname1, $me->nickname1, $me->lastname1, ($this->config["name_format"] ?? 0));
 
                 if (($this->config['event_link_player'] ?? 0) == 1 && $me->playerid != 0)
                 {
@@ -185,16 +186,16 @@ trait MatchReportPresentationTrait
                 // Only show event sum and match notice when set to on in template cofig
                 if (($this->config['show_event_sum'] ?? 0) == 1 || ($this->config['show_event_notice'] ?? 0) == 1)
                 {
-                    if ((($this->config['show_event_sum'] ?? 0) == 1 && $me->event_sum > 0) || (($this->config['show_event_notice'] ?? 0) == 1 && strlen((string) ($me->notice ?? '')) > 0))
+                    if ((($this->config['show_event_sum'] ?? 0) == 1 && (is_numeric($me->event_sum ?? null) && $me->event_sum > 0)) || (($this->config['show_event_notice'] ?? 0) == 1 && strlen((string) ($me->notice ?? '')) > 0))
                     {
                         $result .= ' (';
 
-                        if (($this->config['show_event_sum'] ?? 0) == 1 && $me->event_sum > 0)
+                        if (($this->config['show_event_sum'] ?? 0) == 1 && (is_numeric($me->event_sum ?? null) && $me->event_sum > 0))
                         {
-                            $result .= $me->event_sum;
+                            $result .= htmlspecialchars((string) $me->event_sum, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                         }
 
-                        if ((($this->config['show_event_sum'] ?? 0) == 1 && $me->event_sum > 0) && (($this->config['show_event_notice'] ?? 0) == 1 && strlen((string) ($me->notice ?? '')) > 0))
+                        if ((($this->config['show_event_sum'] ?? 0) == 1 && (is_numeric($me->event_sum ?? null) && $me->event_sum > 0)) && (($this->config['show_event_notice'] ?? 0) == 1 && strlen((string) ($me->notice ?? '')) > 0))
                         {
                             $result .= ' | ';
                         }
@@ -262,10 +263,10 @@ trait MatchReportPresentationTrait
         $tiptext   .= \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) $time);
         $tiptext   .= ' ::';
         $tiptext   .= self::getHtmlImageForTips($pic_in,'auto',13);
-        $tiptext   .= \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) \sportsmanagementHelper::formatName(null, $firstname, $nickname, $lastname, ($this->config["name_format"] ?? 0)));
+        $tiptext   .= MatchNameFormatter::html(null, $firstname, $nickname, $lastname, ($this->config["name_format"] ?? 0));
         $tiptext   .= ' <br> ';
         $tiptext   .= self::getHtmlImageForTips($pic_out,'auto',13);
-        $tiptext   .= \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) \sportsmanagementHelper::formatName(null, $out_firstname, $out_nickname, $out_lastname, ($this->config["name_format"] ?? 0)));
+        $tiptext   .= MatchNameFormatter::html(null, $out_firstname, $out_nickname, $out_lastname, ($this->config["name_format"] ?? 0));
         $result    = '';
 
         $result .= "\n" . '<img class="hasTip" style="position: absolute; left: ' . $time2 . '%; top: ' . $pixeltop . 'px;"';
@@ -343,7 +344,7 @@ trait MatchReportPresentationTrait
             );
         }
 
-        $tiptext .= '<br />' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) \sportsmanagementHelper::formatName(null, $firstname, $nickname, $lastname, ($this->config["name_format"] ?? 0)));
+        $tiptext .= '<br />' . MatchNameFormatter::html(null, $firstname, $nickname, $lastname, ($this->config["name_format"] ?? 0));
         $time    = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTimelineFormatter::percentage($matchEvent->event_time ?? null, $this->getTimelineMatchTime());
 
         if ($two_events_per_minute == 1)
@@ -403,10 +404,10 @@ trait MatchReportPresentationTrait
                 if (($this->config["show_row_timeline"] ?? false))
                 {
                     $tiptext   = self::getHtmlImageForTips($pic_in,'auto',13);
-                    $tiptext   .= \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) \sportsmanagementHelper::formatName(null, $sub->firstname, $sub->nickname, $sub->lastname, ($this->config["name_format"] ?? 0)));
+                    $tiptext   .= MatchNameFormatter::html(null, $sub->firstname, $sub->nickname, $sub->lastname, ($this->config["name_format"] ?? 0));
                     $tiptext   .= ' <br> ';
                     $tiptext   .= self::getHtmlImageForTips($pic_out,'auto',13);
-                    $tiptext   .= \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text((string) \sportsmanagementHelper::formatName(null, $sub->out_firstname, $sub->out_nickname, $sub->out_lastname, ($this->config["name_format"] ?? 0)));
+                    $tiptext   .= MatchNameFormatter::html(null, $sub->out_firstname, $sub->out_nickname, $sub->out_lastname, ($this->config["name_format"] ?? 0));
                     $substitutioncounter[$sub->in_out_time][] = $tiptext;
                 }
                 else
