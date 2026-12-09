@@ -15,7 +15,11 @@
 
 use Joomla\CMS\Language\Text;
 
-$view = $this->input->getCmd('view', (string) ($this->view ?? $this->getName()));
+$view = (string) ($this->view ?? '');
+$input = $this->input ?? $this->jinput ?? null;
+if (is_object($input) && is_callable([$input, 'getCmd'])) {
+    $view = $input->getCmd('view', $view);
+}
 $output = (array) ($this->output ?? []);
 $slides = [];
 
@@ -23,12 +27,14 @@ foreach ($output as $key => $templateData) {
     if ($view === 'player' && is_array($templateData)) {
         $template = (string) ($templateData['template'] ?? '');
         $text = (string) ($templateData['text'] ?? $key);
-    } else {
-        $template = (string) $templateData;
+    } elseif (is_string($templateData)) {
+        $template = $templateData;
         $text = (string) $key;
+    } else {
+        continue;
     }
 
-    if ($template === '') {
+    if (!preg_match('/^[a-zA-Z0-9_]+$/D', $template)) {
         continue;
     }
 
@@ -39,7 +45,7 @@ foreach ($output as $key => $templateData) {
     ];
 }
 ?>
-<div class="<?php echo htmlspecialchars((string) $this->divclassrow, ENT_QUOTES, 'UTF-8'); ?>" id="show_slider">
+<div class="<?php echo htmlspecialchars((string) ($this->divclassrow ?? 'row'), ENT_QUOTES, 'UTF-8'); ?>" id="show_slider">
     <?php if ($slides) : ?>
         <div class="accordion" id="jsm-view-accordion">
             <?php foreach ($slides as $index => $slide) : ?>
