@@ -12,32 +12,16 @@
 defined('_JEXEC') or die('Restricted access');
 use Diddipoeler\Component\SportsManagement\Site\Helper\MatchCommentsHelper;
 
+
+// The native helper handles both preview and summary comment directives.
+if (empty($this->match) || empty($this->team1) || empty($this->team2)) {
+    return;
+}
+$comments = MatchCommentsHelper::render($this->match, $this->team1, $this->team2, $this->config, $this->project);
+if ($comments === '') {
+    return;
+}
 ?>
-<!-- START of match summary -->
-<div class="<?php echo $this->divclassrow; ?> table-responsive" id="matchreport-comments">
-	<?php
-
-	/**
-	 * workaround to support {jcomments (off|lock)} in match summary
-	 * no comments are shown if {jcomments (off|lock)} is found in the match summary
-	 */
-
-	$commentsDisabled = 0;
-
-	if (!empty($this->match->summary) && preg_match('/{jcomments\s+(off|lock)}/is', $this->match->summary))
-	{
-		$commentsDisabled = 1;
-	}
-
-	/**
-	 * Comments integration
-	 */
-	if (!$commentsDisabled)
-	{
-		echo MatchCommentsHelper::render($this->match, $this->team1, $this->team2, $this->config, $this->project);
-	}
-
-	?>
+<div class="<?php echo htmlspecialchars((string) ($this->divclassrow ?? 'row'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> table-responsive" id="matchreport-comments">
+    <?php echo $comments; ?>
 </div>
-<!-- END of match summary -->
-
