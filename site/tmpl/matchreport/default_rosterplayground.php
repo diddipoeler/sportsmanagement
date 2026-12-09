@@ -20,23 +20,24 @@ $placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get(
 
 $fadeDelay = max(0, min(5000, (int) ($this->config['roster_playground_player_fade'] ?? 0)));
 $animatePlayers = !empty($this->config['roster_playground_player_jquery_fade']);
-$div_display = $animatePlayers ? 'none' : '';
+$div_display = ''; // Keep the lineup visible even when JavaScript is unavailable.
 if ($animatePlayers) {
     ?>
     <script>
     (() => {
         const reveal = () => {
-            const ids = <?php echo json_encode(array_values(array_map(static fn ($player): string => (string) (int) ($player->person_id ?? 0), $this->matchplayers))); ?>;
-            ids.forEach((id, index) => {
+            const players = document.querySelectorAll('[data-jsm-playground-player]');
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            players.forEach((player, index) => {
+                player.style.opacity = '0';
                 window.setTimeout(() => {
-                    const player = document.getElementById(id);
                     if (player) {
-                        player.style.display = '';
+                        player.style.opacity = '1';
                         if (typeof player.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                             player.animate([{opacity: 0}, {opacity: 1}], {duration: 350});
                         }
                     }
-                }, 2000 + (index + 1) * <?php echo $fadeDelay; ?>);
+                }, (index + 1) * <?php echo $fadeDelay; ?>);
             });
         };
         if (document.readyState === 'loading') {
@@ -50,7 +51,7 @@ if ($animatePlayers) {
 }
 
 
-$favteams1 = explode(",", $this->project->fav_team);
+$favteams1 = explode(",", (string) ($this->project->fav_team ?? ""));
 $favteams  = array();
 
 for ($a = 0; $a < sizeof($favteams1); $a++)
@@ -90,9 +91,10 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
 					$schemaguest = $this->formation2;
 				}
 
-				$backgroundimage = 'images/com_sportsmanagement/database/rosterground/' . $this->config['roster_playground_select'];
-
-				list($width, $height, $type, $attr) = getimagesize($backgroundimage);
+				$backgroundimage = 'images/com_sportsmanagement/database/rosterground/' . basename((string) ($this->config['roster_playground_select'] ?? ''));
+                $dimensions = is_file(JPATH_SITE . '/' . $backgroundimage) ? @getimagesize(JPATH_SITE . '/' . $backgroundimage) : false;
+                [$width, $height] = $dimensions ?: [600, 800];
+                $backgroundimage = htmlspecialchars($backgroundimage, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 				$spielfeldhaelfte = $height / 2;
 
 				echo "<div id=\"gesamt\" >";
@@ -249,8 +251,8 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
 												$picture = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 												?>
 
-                                                <div id="<?php echo $player->person_id; ?>"
-                                                     style="display:<?php echo $div_display; ?>;position:absolute; width:103px; left:<?PHP echo $this->schemahome[$schemahome][$testlauf]['heim']['links']; ?>px; top:<?PHP echo $this->schemahome[$schemahome][$testlauf]['heim']['oben']; ?>px; text-align:center;">
+                                                <div data-jsm-playground-player
+                                                     style="display:<?php echo $div_display; ?>;position:absolute; width:103px; left:<?PHP echo (int) ($this->schemahome[$schemahome][$testlauf]['heim']['links'] ?? 0); ?>px; top:<?PHP echo (int) ($this->schemahome[$schemahome][$testlauf]['heim']['oben'] ?? 0); ?>px; text-align:center;">
 
 													<?PHP
 													echo ModalImageHelper::render(
@@ -316,8 +318,8 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
                                                 $picture = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 			
 												?>
-                                                <div id="<?php echo $player->person_id; ?>"
-                                                     style="display:<?php echo $div_display; ?>;position:absolute; width:103px; left:<?PHP echo $this->schemaaway[$schemaguest][$testlauf]['gast']['links']; ?>px; top:<?PHP echo $this->schemaaway[$schemaguest][$testlauf]['gast']['oben']; ?>px; text-align:center;">
+                                                <div data-jsm-playground-player
+                                                     style="display:<?php echo $div_display; ?>;position:absolute; width:103px; left:<?PHP echo (int) ($this->schemaaway[$schemaguest][$testlauf]['gast']['links'] ?? 0); ?>px; top:<?PHP echo (int) ($this->schemaaway[$schemaguest][$testlauf]['gast']['oben'] ?? 0); ?>px; text-align:center;">
 													<?PHP
 													echo ModalImageHelper::render(
 														'rosterplaygroundperson' . $player->person_id,
