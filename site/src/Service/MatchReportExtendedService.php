@@ -29,22 +29,25 @@ final class MatchReportExtendedService
         }
         $home = self::formation($form === false ? null : $form->getValue('formation1'));
         $away = self::formation($form === false ? null : $form->getValue('formation2'));
+        $homeSchema = $model->getPlaygroundSchema($home, 'heim');
+        $awaySchema = $model->getPlaygroundSchema($away, 'gast');
         return [
             'extended' => $registry,
             'extended2' => $form,
             'formation1' => $home,
             'formation2' => $away,
             'youtube' => self::videoUrl($form === false ? null : $form->getValue('youtube')),
-            'schemahome' => $model->getPlaygroundSchema($home, 'heim'),
-            'schemaaway' => $model->getPlaygroundSchema($away, 'gast'),
+            'schemahome' => is_array($homeSchema) ? $homeSchema : [],
+            'schemaaway' => is_array($awaySchema) ? $awaySchema : [],
         ];
     }
 
     /** Preserve custom scalar formation names and the historical default formation. */
     private static function formation(mixed $value): string
     {
-        return is_scalar($value) && trim((string) $value) !== '' && (string) $value !== '0'
-            ? trim((string) $value) : '4231';
+        $name = is_string($value) || is_int($value) ? trim((string) $value) : '';
+        return $name !== '' && $name !== '0' && strlen($name) <= 100
+            && !preg_match('/[\x00-\x1f\x7f]/', $name) ? $name : '4231';
     }
 
     /** Accept known YouTube video URLs and convert them into a fixed HTTPS embed URL. */
