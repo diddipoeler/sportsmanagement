@@ -13,17 +13,14 @@ defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
-use Joomla\CMS\Filesystem\File;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchPictureResolver;
+use Diddipoeler\Component\SportsManagement\Site\Helper\PersonImageHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 
-/** welche joomla version ? */
-if (version_compare(substr(JVERSION, 0, 3), '4.0', 'ge'))
-{
-	HTMLHelper::_('behavior.keepalive');
-}
-elseif (version_compare(substr(JVERSION, 0, 3), '3.0', 'ge'))
-{
-	HTMLHelper::_('behavior.tooltip');
-}
+$placeholder = PersonImageHelper::placeholder();
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+HTMLHelper::_('behavior.keepalive');
 
 $show_double = 0;
 $show_allover_results = 0;
@@ -91,18 +88,7 @@ if ($this->project->use_tie_break)
 
 					foreach ($playerinfo as $player)
 					{
-						$picture = $player->ppic;
-/**
-						if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture))
-						{
-							$picture = $player->ppic;
-						}
-
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture))
-						{
-							$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
-*/
+						$picture = MatchPictureResolver::choose(JPATH_SITE, $player->ppic ?? '', '', $placeholder);
 						//echo '<td id="singlematchreport_heimpos">';
 						//echo Text::_($player->position_name);
 						//echo '</td>';
@@ -111,15 +97,15 @@ if ($this->project->use_tie_break)
 						echo $player->firstname . ' ' . $player->lastname.' ('.$player->knvbnr.')';
 						if ( $this->config['show_player_picture'] )
 						{
-						echo sportsmanagementHelperHtml::getBootstrapModalImage(
+						echo ModalImageHelper::render(
 								'matchpg' . $player->id,
 								$picture,
-								$player->lastname,
-								$this->config['player_picture_width'],
+								(string) ($player->lastname ?? ''),
+								(int) ($this->config['player_picture_width'] ?? 50),
 								'',
 								$this->modalwidth,
 								$this->modalheight,
-								$this->overallconfig['use_jquery_modal']
+								(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
     );
 						}
 						echo '</td>';
@@ -140,18 +126,7 @@ if ($this->project->use_tie_break)
 
 					foreach ($playerinfo as $player)
 					{
-						$picture = $player->ppic;
-/**
-						if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture))
-						{
-							$picture = $player->ppic;
-						}
-						
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture))
-						{
-							$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
-*/
+						$picture = MatchPictureResolver::choose(JPATH_SITE, $player->ppic ?? '', '', $placeholder);
 						//echo '<td id="singlematchreport_gastpos">';
 						//echo Text::_($player->position_name);
 						//echo '</td>';
@@ -160,15 +135,15 @@ if ($this->project->use_tie_break)
 						echo $player->firstname . ' ' . $player->lastname.' ('.$player->knvbnr.')';
 						if ( $this->config['show_player_picture'] )
 						{
-						echo sportsmanagementHelperHtml::getBootstrapModalImage(
+						echo ModalImageHelper::render(
 								'matchpg' . $player->id,
 								$picture,
-								$player->lastname,
-								$this->config['player_picture_width'],
+								(string) ($player->lastname ?? ''),
+								(int) ($this->config['player_picture_width'] ?? 50),
 								'',
 								$this->modalwidth,
 								$this->modalheight,
-								$this->overallconfig['use_jquery_modal']
+								(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
     );
 						}
 						echo '</td>';
@@ -280,15 +255,15 @@ echo '<td>';
 						echo $value->firstname . ' ' . $value->lastname.' ('.$value->knvbnr.')';
 	if ( $this->config['show_player_picture'] )
 						{
-						echo sportsmanagementHelperHtml::getBootstrapModalImage(
+						echo ModalImageHelper::render(
 								'matchpg' . $value->teamplayer_id,
-								$value->ppic,
-								$value->lastname,
-								$this->config['player_picture_width'],
+								MatchPictureResolver::choose(JPATH_SITE, $value->ppic ?? '', '', $placeholder),
+								(string) ($value->lastname ?? ''),
+								(int) ($this->config['player_picture_width'] ?? 50),
 								'',
 								$this->modalwidth,
 								$this->modalheight,
-								$this->overallconfig['use_jquery_modal']
+								(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
     );
 						}
 						echo '</td>';    
@@ -302,15 +277,15 @@ echo '<td>';
 						echo $value->firstname . ' ' . $value->lastname.' ('.$value->knvbnr.')';
 	if ( $this->config['show_player_picture'] )
 						{
-						echo sportsmanagementHelperHtml::getBootstrapModalImage(
+						echo ModalImageHelper::render(
 								'matchpg' . $value->teamplayer_id,
-								$value->ppic,
-								$value->lastname,
-								$this->config['player_picture_width'],
+								MatchPictureResolver::choose(JPATH_SITE, $value->ppic ?? '', '', $placeholder),
+								(string) ($value->lastname ?? ''),
+								(int) ($this->config['player_picture_width'] ?? 50),
 								'',
 								$this->modalwidth,
 								$this->modalheight,
-								$this->overallconfig['use_jquery_modal']
+								(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
     );
 						}
 						echo '</td>';      
@@ -331,15 +306,15 @@ echo '<td>';
 						echo $value->firstname . ' ' . $value->lastname.' ('.$value->knvbnr.')';
 	if ( $this->config['show_player_picture'] )
 						{
-						echo sportsmanagementHelperHtml::getBootstrapModalImage(
+						echo ModalImageHelper::render(
 								'matchpg' . $value->teamplayer_id,
-								$value->ppic,
-								$value->lastname,
-								$this->config['player_picture_width'],
+								MatchPictureResolver::choose(JPATH_SITE, $value->ppic ?? '', '', $placeholder),
+								(string) ($value->lastname ?? ''),
+								(int) ($this->config['player_picture_width'] ?? 50),
 								'',
 								$this->modalwidth,
 								$this->modalheight,
-								$this->overallconfig['use_jquery_modal']
+								(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
     );
 						}
 						echo '</td>';      
@@ -351,15 +326,15 @@ echo '<td>';
 						echo $value->firstname . ' ' . $value->lastname.' ('.$value->knvbnr.')';
 	if ( $this->config['show_player_picture'] )
 						{
-						echo sportsmanagementHelperHtml::getBootstrapModalImage(
+						echo ModalImageHelper::render(
 								'matchpg' . $value->teamplayer_id,
-								$value->ppic,
-								$value->lastname,
-								$this->config['player_picture_width'],
+								MatchPictureResolver::choose(JPATH_SITE, $value->ppic ?? '', '', $placeholder),
+								(string) ($value->lastname ?? ''),
+								(int) ($this->config['player_picture_width'] ?? 50),
 								'',
 								$this->modalwidth,
 								$this->modalheight,
-								$this->overallconfig['use_jquery_modal']
+								(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
     );
 						}
 						echo '</td>';      
@@ -410,17 +385,7 @@ if ( $show_double )
 
 					foreach ($playerinfo1 as $player)
 					{
-						$picture1 = $player->picture;
-
-						if ((empty($picture1)) || ($picture1 == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture1))
-						{
-							$picture1 = $player->ppic;
-						}
-
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture1))
-						{
-							$picture1 = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
+						$picture1 = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 						$matchposition = Text::_($player->position_name) . '<br>';
 						$matchplayer1  = $player->firstname . ' ' . $player->lastname;
@@ -428,17 +393,7 @@ if ( $show_double )
 
 					foreach ($playerinfo2 as $player)
 					{
-						$picture2 = $player->picture;
-
-						if ((empty($picture2)) || ($picture2 == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture2))
-						{
-							$picture2 = $player->ppic;
-						}
-
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture2))
-						{
-							$picture2 = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
+						$picture2 = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 						$matchposition .= Text::_($player->position_name);
 						$matchplayer2  = $player->firstname . ' ' . $player->lastname;
@@ -450,16 +405,16 @@ if ( $show_double )
 					echo '<td>';
 					echo $matchplayer1;
 					?>
-                    <a href="<?php echo Uri::root() . $picture1; ?>" title="<?php echo $matchplayer1; ?>" class="modal">
-                        <img src="<?php echo Uri::root() . $picture1; ?>" alt="<?php echo $matchplayer1; ?>"
+                    <a href="<?php echo $escape(PersonImageHelper::url($picture1)); ?>" title="<?php echo $matchplayer1; ?>" class="modal">
+                        <img src="<?php echo $escape(PersonImageHelper::url($picture1)); ?>" alt="<?php echo $matchplayer1; ?>"
                              width="<?php echo $this->config['player_picture_width']; ?>"/>
                     </a>
 					<?PHP
 					echo ' / <br>';
 					echo $matchplayer2;
 					?>
-                    <a href="<?php echo Uri::root() . $picture2; ?>" title="<?php echo $matchplayer2; ?>" class="modal">
-                        <img src="<?php echo Uri::root() . $picture2; ?>" alt="<?php echo $matchplayer2; ?>"
+                    <a href="<?php echo $escape(PersonImageHelper::url($picture2)); ?>" title="<?php echo $matchplayer2; ?>" class="modal">
+                        <img src="<?php echo $escape(PersonImageHelper::url($picture2)); ?>" alt="<?php echo $matchplayer2; ?>"
                              width="<?php echo $this->config['player_picture_width']; ?>"/>
                     </a>
 					<?PHP
@@ -481,17 +436,7 @@ if ( $show_double )
 
 					foreach ($playerinfo1 as $player)
 					{
-						$picture1 = $player->picture;
-
-						if ((empty($picture1)) || ($picture1 == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture1))
-						{
-							$picture1 = $player->ppic;
-						}
-
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture1))
-						{
-							$picture1 = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
+						$picture1 = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 						$matchposition = Text::_($player->position_name) . '<br>';
 						$matchplayer1  = $player->firstname . ' ' . $player->lastname;
@@ -499,17 +444,7 @@ if ( $show_double )
 
 					foreach ($playerinfo2 as $player)
 					{
-						$picture2 = $player->picture;
-
-						if ((empty($picture2)) || ($picture2 == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture2))
-						{
-							$picture2 = $player->ppic;
-						}
-
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture2))
-						{
-							$picture2 = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
+						$picture2 = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 						$matchposition .= Text::_($player->position_name);
 						$matchplayer2  = $player->firstname . ' ' . $player->lastname;
@@ -521,16 +456,16 @@ if ( $show_double )
 					echo '<td>';
 					echo $matchplayer1;
 					?>
-                    <a href="<?php echo Uri::root() . $picture1; ?>" title="<?php echo $matchplayer1; ?>" class="modal">
-                        <img src="<?php echo Uri::root() . $picture1; ?>" alt="<?php echo $matchplayer1; ?>"
+                    <a href="<?php echo $escape(PersonImageHelper::url($picture1)); ?>" title="<?php echo $matchplayer1; ?>" class="modal">
+                        <img src="<?php echo $escape(PersonImageHelper::url($picture1)); ?>" alt="<?php echo $matchplayer1; ?>"
                              width="<?php echo $this->config['player_picture_width']; ?>"/>
                     </a>
 					<?PHP
 					echo ' / <br>';
 					echo $matchplayer2;
 					?>
-                    <a href="<?php echo Uri::root() . $picture2; ?>" title="<?php echo $matchplayer2; ?>" class="modal">
-                        <img src="<?php echo Uri::root() . $picture2; ?>" alt="<?php echo $matchplayer2; ?>"
+                    <a href="<?php echo $escape(PersonImageHelper::url($picture2)); ?>" title="<?php echo $matchplayer2; ?>" class="modal">
+                        <img src="<?php echo $escape(PersonImageHelper::url($picture2)); ?>" alt="<?php echo $matchplayer2; ?>"
                              width="<?php echo $this->config['player_picture_width']; ?>"/>
                     </a>
 					<?PHP
