@@ -26,12 +26,32 @@ final class MatchReportDataService
     {
         $match = $matchId > 0 && $project !== null ? $model->getMatchData($matchId) : null;
         $data = [
-            'match' => $match,
+            'match' => is_object($match) ? $match : null,
+            'team1' => null,
+            'team2' => null,
+            'team1_club' => null,
+            'team2_club' => null,
+            'round' => null,
+            'playground' => null,
+            'match_article' => null,
+            'matchplayerpositions' => [],
+            'matchplayers' => [],
+            'matchstaffpositions' => [],
+            'matchstaffs' => [],
+            'matchrefereepositions' => [],
+            'matchreferees' => [],
+            'matchcommentary' => [],
+            'substitutes' => [],
+            'eventtypes' => [],
+            'matchevents' => [],
+            'stats' => [],
+            'playerstats' => [],
+            'staffstats' => [],
             'matchsingle' => [],
             'newmatchtext' => '',
             'oldmatchtext' => '',
         ];
-        if (!$match) {
+        if (!is_object($match)) {
             return $data;
         }
         $data['matchsingle'] = $model->getMatchSingleData($matchId);
@@ -47,12 +67,15 @@ final class MatchReportDataService
         );
         $data['round'] = $model->getRound();
         foreach ([1, 2] as $side) {
-            $team = $model->getProjectTeamById((int) ($match->{'projectteam' . $side . '_id'} ?? 0));
-            $data['team' . $side] = $team;
+            $teamId = (int) ($match->{'projectteam' . $side . '_id'} ?? 0);
+            $team = $teamId > 0 ? $model->getProjectTeamById($teamId) : null;
+            $data['team' . $side] = is_object($team) ? $team : null;
         }
         foreach ([1, 2] as $side) {
             $team = $data['team' . $side];
-            $data['team' . $side . '_club'] = $team ? $model->getClubinfo((int) ($team->club_id ?? 0)) : null;
+            $clubId = (int) ($team->club_id ?? 0);
+            $club = $clubId > 0 ? $model->getClubinfo($clubId) : null;
+            $data['team' . $side . '_club'] = is_object($club) ? $club : null;
         }
         $data['matchplayerpositions'] = $model->getMatchPositions('player');
         $data['matchplayers'] = $model->getMatchPersons('player');
@@ -64,7 +87,8 @@ final class MatchReportDataService
         $data['substitutes'] = $model->getMatchSubstitutions($matchId);
         $data['eventtypes'] = $model->getEventTypes();
         $data['matchevents'] = $model->getMatchEvents($matchId, true, !empty($config['sort_events_desc']));
-        $data['playground'] = $model->getPlayground((int) ($match->playground_id ?? 0));
+        $playgroundId = (int) ($match->playground_id ?? 0);
+        $data['playground'] = $playgroundId > 0 ? $model->getPlayground($playgroundId) : null;
         $data['stats'] = $model->getProjectStats();
         $data['playerstats'] = $model->getMatchStats();
         $data['staffstats'] = $model->getMatchStaffStats();
