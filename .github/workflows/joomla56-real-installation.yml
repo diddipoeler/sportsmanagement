@@ -122,6 +122,16 @@ jobs:
           set -euo pipefail
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm.zip --no-interaction 2>&1 | tee install.txt
           if grep -E '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' install.txt; then exit 1; fi
+      - name: Verify Finder activation on fresh installation
+        if: matrix.scenario == 'reinstall'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          test "$(db "SELECT enabled FROM ${prefix}extensions WHERE type='plugin' AND folder='finder' AND element='jsm_search'")" = 1
       - name: Confirm independent component and install module package
         if: matrix.package_mode == 'split'
         run: |
@@ -240,12 +250,31 @@ jobs:
           test "$(wc -l < replay-before.txt)" = 1
           db "UPDATE ${prefix}schemas SET version_id='4.24.02' WHERE extension_id=(SELECT extension_id FROM ${prefix}extensions WHERE element='com_sportsmanagement' AND type='component')"
           test "$(db "SELECT version_id FROM ${prefix}schemas WHERE extension_id=(SELECT extension_id FROM ${prefix}extensions WHERE element='com_sportsmanagement' AND type='component')")" = 4.24.02
+      - name: Disable Finder before update to reproduce reported regression
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          db "UPDATE ${prefix}extensions SET enabled=0 WHERE type='plugin' AND folder='finder' AND element='jsm_search'"
+          test "$(db "SELECT COUNT(*) FROM ${prefix}extensions WHERE type='plugin' AND folder='finder' AND element='jsm_search' AND enabled=1")" = 0
       - name: Reinstall or upgrade JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
           docker exec jsm-joomla cp /tmp/jsm.zip /tmp/jsm-update.zip
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-update.zip --no-interaction 2>&1 | tee update.txt
           if grep -Ei '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' update.txt; then exit 1; fi
+      - name: Verify Finder activation after update
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          test "$(db "SELECT enabled FROM ${prefix}extensions WHERE type='plugin' AND folder='finder' AND element='jsm_search'")" = 1
       - name: Confirm replay preserved existing season image and schema version
         if: matrix.scenario == 'reinstall'
         env:
