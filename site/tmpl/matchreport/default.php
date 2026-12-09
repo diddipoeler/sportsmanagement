@@ -41,7 +41,7 @@ if (is_dir($extension)) {
 // Every sport uses the same outer container, including individual sports.
 $output = [];
 echo '<div class="' . htmlspecialchars((string) ($this->divclasscontainer ?? 'container-fluid'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" id="matchreport">';
-switch ($this->project->sport_type_name)
+switch ($this->project->sport_type_name ?? '')
 {
 case 'COM_SPORTSMANAGEMENT_ST_TENNIS':
 echo $this->loadTemplate('projectheading');
@@ -118,12 +118,12 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 
 	echo $this->loadTemplate('projectheading');
 
-	if ($this->config['show_sectionheader'])
+	if (!empty($this->config['show_sectionheader']))
 	{
 		echo $this->loadTemplate('sectionheader');
 	}
 
-	if ($this->config['show_result'])
+	if (!empty($this->config['show_result']))
 	{
 		echo $this->loadTemplate('result');
 	}
@@ -134,7 +134,7 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 	// aufbau der templates
 	$output = array();
 
-	if ($this->config['show_details'])
+	if (!empty($this->config['show_details']))
 	{
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_DETAILS'] = 'details';
 	}
@@ -149,7 +149,7 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 		$output['COM_SPORTSMANAGEMENT_TABS_EXTENDED'] = 'extended';
 	}
 
-	if ($this->config['show_roster'])
+	if (!empty($this->config['show_roster']))
 	{
 		if ($this->matchplayerpositions)
 		{
@@ -169,16 +169,16 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 		}
 	}
 
-	if ($this->config['show_roster_playground'])
+	if (!empty($this->config['show_roster_playground']))
 	{
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_STARTING_PLAYGROUND'] = 'rosterplayground';
 	}
 
 	if (!empty($this->matchevents))
 	{
-		if ($this->config['show_events'])
+		if (!empty($this->config['show_events']))
 		{
-			switch ($this->config['use_tabs_events'])
+			switch ($this->config['use_tabs_events'] ?? 0)
 			{
 				case 0:
 					// No tabs
@@ -203,7 +203,7 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 		}
 	}
 
-	if ($this->config['show_stats'] && ($hasMatchPlayerStats || $hasMatchStaffStats))
+	if (!empty($this->config['show_stats']) && ($hasMatchPlayerStats || $hasMatchStaffStats))
 	{
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_STATISTICS'] = 'stats';
 	}
@@ -213,17 +213,17 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_SUMMARY'] = 'summary';
 	}
 
-	if ($this->config['show_comments'])
+	if (!empty($this->config['show_comments']))
 	{
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_COMMENTS'] = 'comments';
 	}
 
-	if ($this->config['show_article'])
+	if (!empty($this->config['show_article']) && !empty($this->match_article))
 	{
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_ARTICLE'] = 'article';
 	}
 
-	if ($this->config['show_commentary'] && $this->matchcommentary)
+	if (!empty($this->config['show_commentary']) && !empty($this->matchcommentary))
 	{
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_COMMENTARY'] = 'commentary';
 	}
@@ -247,7 +247,7 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 		echo $this->loadTemplate($this->config['show_result_tabs']);
 	}
 
-	if (($this->config['show_result_tabs'] ?? 'no_tabs') == "no_tabs")
+	if (!in_array($this->config['show_result_tabs'] ?? 'no_tabs', ['show_slider', 'show_tabs'], true))
 	{
 		foreach ($output as $key => $value)
 		{
