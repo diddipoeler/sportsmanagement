@@ -37,6 +37,7 @@ if (!empty($this->matchcommentary))
 
     <table class="table table-responsive">
 		<?php
+		$farbe = '';
 		foreach ($this->matchcommentary as $commentary)
 		{
 			echo $farbe = ($farbe == '<tr class="weiss">') ? '<tr class="grau">' : '<tr class="weiss">';
@@ -45,13 +46,13 @@ if (!empty($this->matchcommentary))
 
             <td class="list">
                 <dl>
-					<?php echo $commentary->event_time; ?>
+					<?php echo htmlspecialchars((string) ($commentary->event_time ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                 </dl>
             </td>
             <td class="list">
                 <dl>
 					<?php
-					echo HTMLHelper::image(Uri::root() . 'media/com_sportsmanagement/jl_images/discuss_active.gif', 'Kommentar', array(' title' => 'Kommentar'));
+					echo HTMLHelper::image(Uri::root() . 'media/com_sportsmanagement/jl_images/discuss_active.gif', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_COMMENTARY'), ['title' => Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_COMMENTARY')]);
 					?>
                 </dl>
             </td>
