@@ -11,6 +11,12 @@
  */
 defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Component\ComponentHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchPictureResolver;
+
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_team', '');
 
 ?>
 <!-- START: game result -->
@@ -24,29 +30,22 @@ use Joomla\CMS\Language\Text;
                 <td class="teamlogo">
 					<?php
 					// Dynamic object property string
-					$pic = $this->config['show_picture'];
+					$pic = (string) ($this->config['show_picture'] ?? 'picture');
 
-					if (!is_file(JPATH_SITE . DIRECTORY_SEPARATOR . $this->team1->$pic))
-					{
-						$picture = sportsmanagementHelper::getDefaultPlaceholder("team");
-					}
-					else
-					{
-						$picture = $this->team1->$pic;
-					}
+					$picture = MatchPictureResolver::choose(JPATH_SITE, $this->team1->{$pic} ?? '', '', $placeholder);
 
 					?>
 
 					<?PHP
-					echo sportsmanagementHelperHtml::getBootstrapModalImage(
+					echo ModalImageHelper::render(
 						'team2mare' . $this->team1->id,
 						$picture,
 						$this->team1->name,
-						$this->config['team_picture_height'],
+						(int) ($this->config['team_picture_height'] ?? 50),
 						'',
 						$this->modalwidth,
 						$this->modalheight,
-						$this->overallconfig['use_jquery_modal']
+						(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
 					);
 
 					?>
@@ -60,24 +59,17 @@ use Joomla\CMS\Language\Text;
                 </td>
                 <td class="teamlogo">
 					<?php
-					if (!is_file(JPATH_SITE . DIRECTORY_SEPARATOR . $this->team2->$pic))
-					{
-						$picture = sportsmanagementHelper::getDefaultPlaceholder("team");
-					}
-					else
-					{
-						$picture = $this->team2->$pic;
-					}
+					$picture = MatchPictureResolver::choose(JPATH_SITE, $this->team2->{$pic} ?? '', '', $placeholder);
 
-					echo sportsmanagementHelperHtml::getBootstrapModalImage(
+					echo ModalImageHelper::render(
 						'team2mare' . $this->team2->id,
 						$picture,
 						$this->team2->name,
-						$this->config['team_picture_height'],
+						(int) ($this->config['team_picture_height'] ?? 50),
 						'',
 						$this->modalwidth,
 						$this->modalheight,
-						$this->overallconfig['use_jquery_modal']
+						(int) ($this->overallconfig['use_jquery_modal'] ?? 0)
 					);
 
 					?>
@@ -95,48 +87,48 @@ use Joomla\CMS\Language\Text;
 				<?php
 				if ($this->config['names'] == "short_name")
 				{
-					echo $this->team1->short_name;
+					echo $escape($this->team1->short_name ?? $this->team1->name ?? '');
 				}
 
 
 				if ($this->config['names'] == "middle_name")
 				{
-					echo $this->team1->middle_name;
+					echo $escape($this->team1->middle_name ?? $this->team1->name ?? '');
 				}
 
 
 				if ($this->config['names'] == "name")
 				{
-					echo $this->team1->name;
+					echo $escape($this->team1->name ?? $this->team1->name ?? '');
 				}
 				?>
             </td>
             <td class="resulthome">
-				<?php echo $this->showMatchresult($this->match->alt_decision, 1); ?>
+				<?php echo $this->showMatchresult(($this->match->alt_decision ?? 0), 1); ?>
             </td>
             <td>
 				<?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_VS') ?>
             </td>
             <td class="resultaway">
-				<?php echo $this->showMatchresult($this->match->alt_decision, 2); ?>
+				<?php echo $this->showMatchresult(($this->match->alt_decision ?? 0), 2); ?>
             </td>
             <td class="team">
 				<?php
 				if ($this->config['names'] == "short_name")
 				{
-					echo $this->team2->short_name;
+					echo $escape($this->team2->short_name ?? $this->team2->name ?? '');
 				}
 
 
 				if ($this->config['names'] == "middle_name")
 				{
-					echo $this->team2->middle_name;
+					echo $escape($this->team2->middle_name ?? $this->team2->name ?? '');
 				}
 
 
 				if ($this->config['names'] == "name")
 				{
-					echo $this->team2->name;
+					echo $escape($this->team2->name ?? $this->team2->name ?? '');
 				}
 				?>
             </td>
@@ -214,7 +206,7 @@ use Joomla\CMS\Language\Text;
         <table class="table">
             <tr>
                 <td class="result">
-					<?php echo $this->match->cancel_reason; ?>
+					<?php echo $escape($this->match->cancel_reason ?? ''); ?>
                 </td>
             </tr>
         </table>
@@ -284,7 +276,7 @@ use Joomla\CMS\Language\Text;
         <table class="table">
             <tr>
                 <td>
-                    <i><?php echo $this->match->decision_info; ?></i>
+                    <i><?php echo $escape($this->match->decision_info ?? ''); ?></i>
                 </td>
             </tr>
         </table>
