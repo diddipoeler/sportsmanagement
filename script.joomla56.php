@@ -302,8 +302,11 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
             $this->ensureActionLogConfiguration();
             $this->createImagesFolder();
             $this->deleteInstallFiles();
-            // Enforce the Finder activation after all bundled installation and cleanup steps.
+            // Enforce search plugin activation after all bundled installation and cleanup steps.
             $this->setPluginEnabled('finder', 'jsm_search', true);
+            // Older JSM installations may still have the classic search plugin registered.
+            // Update only an existing registry entry; do not install the removed Joomla search API.
+            $this->setPluginEnabled('search', 'sportsmanagement', true);
         } catch (\Throwable $exception) {
             Log::add(__METHOD__ . ': ' . $exception->getMessage(), Log::ERROR, 'jsmerror');
             Factory::getApplication()->enqueueMessage(
