@@ -9,6 +9,9 @@ on:
       - 'site/src/Service/MatchPictureResolver.php'
       - '.github/scripts/test-match-picture-resolver.php'
       - 'site/src/Service/MatchReportDataService.php'
+      - 'site/src/Service/MatchReportExtendedService.php'
+      - 'site/src/Helper/ExtendedFormHelper.php'
+      - '.github/scripts/test-match-extended-data.php'
       - 'site/src/Service/MatchTimelineFormatter.php'
       - 'site/src/Service/MatchTooltipFormatter.php'
       - 'site/views/matchreport/**'
@@ -24,6 +27,9 @@ on:
       - 'site/src/Service/MatchPictureResolver.php'
       - '.github/scripts/test-match-picture-resolver.php'
       - 'site/src/Service/MatchReportDataService.php'
+      - 'site/src/Service/MatchReportExtendedService.php'
+      - 'site/src/Helper/ExtendedFormHelper.php'
+      - '.github/scripts/test-match-extended-data.php'
       - 'site/src/Service/MatchTimelineFormatter.php'
       - 'site/src/Service/MatchTooltipFormatter.php'
       - 'site/views/matchreport/**'
@@ -58,6 +64,9 @@ jobs:
           php -l .github/scripts/test-match-picture-resolver.php
           php -l .github/scripts/test-match-name-formatter.php
           php -l site/src/Service/MatchReportDataService.php
+          php -l site/src/Service/MatchReportExtendedService.php
+          php -l site/tmpl/matchreport/default_youtube.php
+          php -l .github/scripts/test-match-extended-data.php
           php -l site/src/Service/MatchTimelineFormatter.php
           php -l site/src/Service/MatchTooltipFormatter.php
           php -l site/views/matchreport/view.html.php
@@ -77,3 +86,6 @@ jobs:
 
       - name: Match report data regression
         run: php .github/scripts/test-match-report-data.php
+
+      - name: Extended match data regression
+        run: php .github/scripts/test-match-extended-data.php

@@ -56,22 +56,12 @@ class sportsmanagementViewMatchReport extends sportsmanagementView
             return;
         }
 
-        $this->extended = sportsmanagementHelper::getExtended((string) ($this->match->extended ?? ''), 'match', 'ini', true);
-        $this->extended2 = sportsmanagementHelper::getExtended((string) ($this->match->extended ?? ''), 'match');
-        $this->formation1 = $this->extended2 ? $this->extended2->getValue('formation1') : null;
-        $this->formation2 = $this->extended2 ? $this->extended2->getValue('formation2') : null;
-        $this->youtube = $this->extended2 ? $this->extended2->getValue('youtube') : null;
-
-        if (!$this->formation1) {
-            $this->formation1 = '4231';
+        $extended = (new \Diddipoeler\Component\SportsManagement\Site\Service\MatchReportExtendedService())->load(
+            $this->model, $this->match
+        );
+        foreach ($extended as $property => $value) {
+            $this->{$property} = $value;
         }
-
-        if (!$this->formation2) {
-            $this->formation2 = '4231';
-        }
-
-        $this->schemahome = $this->model->getPlaygroundSchema($this->formation1, 'heim');
-        $this->schemaaway = $this->model->getPlaygroundSchema($this->formation2, 'gast');
 
         if (!empty($this->config['show_pictures'])) {
             $folder = 'matchreport/' . $this->match->id;
