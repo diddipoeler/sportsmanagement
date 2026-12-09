@@ -215,6 +215,12 @@ final class Dispatcher extends ComponentDispatcher
             return false;
         }
 
+        // Keep the public report on its existing path until all optional layouts
+        // and legacy model dependencies have passed native rendering tests.
+        if ($view === 'matchreport' && $format === 'html') {
+            return false;
+        }
+
         if ($layout !== 'default') {
             $nativeLayouts = self::NATIVE_VIEW_LAYOUTS[$view] ?? [];
 
