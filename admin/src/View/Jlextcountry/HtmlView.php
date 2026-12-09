@@ -11,8 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Jlextcountry
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Application\AdministratorApplication;
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -26,8 +25,7 @@ final class HtmlView extends BaseHtmlView
 
     public function display($tpl = null)
     {
-        /** @var AdministratorApplication $app */
-        $app = Factory::getContainer()->get(AdministratorApplication::class);
+        $app = SportsManagementAdministratorApplicationResolver::resolve();
         $app->getInput()->set('hidemainmenu', true);
 
         $this->form = $this->get('Form');
