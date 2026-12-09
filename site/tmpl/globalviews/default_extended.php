@@ -16,6 +16,8 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
+$escape = static fn ($value): string => htmlspecialchars(is_scalar($value) ? (string) $value : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
 if (!empty($this->config['show_extended_text'])) {
     $this->notes = [Text::_('COM_SPORTSMANAGEMENT_EXT_EXTENDED_PREFERENCES')];
     echo $this->loadTemplate('jsm_notes');
@@ -26,9 +28,9 @@ if (!empty($this->extended)) {
         ?>
         <div class="row">
             <div class="col-sm-3">
-                <label><?php echo Text::_((string) $key); ?></label>
+                <label><?php echo $escape(Text::_((string) $key)); ?></label>
             </div>
-            <div class="col-sm-9"><?php echo $value; ?></div>
+            <div class="col-sm-9"><?php echo $escape($value); ?></div>
         </div>
         <?php
     }
@@ -45,14 +47,15 @@ if (!empty($this->extended2) && method_exists($this->extended2, 'getFieldset')) 
             </div>
             <div class="col-sm-9">
                 <?php
-                if ((string) $field->type === 'Url' && filter_var((string) $field->value, FILTER_VALIDATE_URL)) {
+                $value = is_scalar($field->value ?? null) ? (string) $field->value : '';
+                if (strcasecmp((string) $field->type, 'Url') === 0 && preg_match('~^https?://~i', $value) && filter_var($value, FILTER_VALIDATE_URL)) {
                     echo HTMLHelper::link(
-                        (string) $field->value,
-                        (string) $field->value,
+                        $value,
+                        $escape($value),
                         ['target' => '_blank', 'rel' => 'noopener']
                     );
                 } else {
-                    echo $field->value;
+                    echo $escape($value);
                 }
                 ?>
             </div>
