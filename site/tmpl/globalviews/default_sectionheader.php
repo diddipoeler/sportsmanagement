@@ -14,6 +14,7 @@ defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\MatchTimeHelper;
 
 $app = Factory::getApplication();
 $input = $app->getInput();
@@ -39,21 +40,19 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
                     <td class="contentheading">
                         <?php
                         $pageTitle = 'COM_SPORTSMANAGEMENT_MATCHREPORT_TITLE';
-                        $timestamp = strtotime($this->match->match_date);
-
-                        if (isset($this->round->name) && $timestamp) {
-                            $matchDate = sportsmanagementHelper::getTimestamp($this->match->match_date, 1);
-                            echo '&nbsp;' . Text::sprintf(
-                                $pageTitle,
-                                $this->round->name,
-                                HTMLHelper::date($matchDate, Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_GAMES_DATE')),
-                                sportsmanagementHelperHtml::showMatchTime($this->match, $this->config, $this->overallconfig, $this->project)
-                            );
-                        } elseif (isset($this->round->name)) {
-                            echo '&nbsp;' . Text::sprintf($pageTitle, $this->round->name, '', '');
-                        } else {
-                            echo '&nbsp;' . Text::sprintf($pageTitle, '', '', '');
+                        $roundName = htmlspecialchars((string) ($this->round->name ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                        $rawDate = $this->match->match_date ?? '';
+                        $date = '';
+                        $time = '';
+                        if ($roundName !== '' && is_string($rawDate) && $rawDate !== '' && !str_starts_with($rawDate, '0000-00-00') && strtotime($rawDate) !== false) {
+                            try {
+                                $date = HTMLHelper::date($rawDate, Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_GAMES_DATE'));
+                                $time = MatchTimeHelper::format($this->match, $this->config, $this->overallconfig, $this->project);
+                            } catch (\Throwable) {
+                                $date = $time = '';
+                            }
                         }
+                        echo '&nbsp;' . Text::sprintf($pageTitle, $roundName, $date, $time);
                         ?>
                     </td>
                 </tr>
