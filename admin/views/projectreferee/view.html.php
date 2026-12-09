@@ -1,86 +1,19 @@
 <?php
 /**
- *
- * SportsManagement ein Programm zur Verwaltung für Sportarten
- *
- * @version    1.0.05
- * @package    Sportsmanagement
- * @subpackage projectreferee
- * @file       view.html.php
- * @author     diddipoeler, stony, svdoldie und donclumsy (diddipoeler@gmx.de)
- * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
+ * Compatibility alias for the native administrator projectreferee editor.
+ * @version    5.6.0
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) SportsManagement contributors
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
+\defined('_JEXEC') or die;
 
-defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\View\Projectreferee\HtmlView;
 
-use Joomla\CMS\Language\Text;
+if (!class_exists(HtmlView::class)) {
+    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/View/Projectreferee/HtmlView.php';
+}
 
-/**
- * sportsmanagementViewProjectReferee
- *
- * @package
- * @author    diddi
- * @copyright 2014
- * @version   $Id$
- * @access    public
- */
-class sportsmanagementViewProjectReferee extends sportsmanagementView
-{
-
-	/**
-	 * sportsmanagementViewProjectReferee::init()
-	 *
-	 * @return
-	 */
-	public function init()
-	{
-		$lists = array();
-
-		$this->_persontype = $this->jinput->get('persontype');
-
-		if (empty($this->_persontype))
-		{
-			$this->_persontype = $this->app->getUserState("$this->option.persontype", '0');
-		}
-
-        $factory = $this->app->bootComponent('com_sportsmanagement')->getMVCFactory();
-		$this->project_id = $this->item->project_id;
-		$mdlProject       = $factory->createModel('Project', 'Administrator');
-		$project          = $mdlProject ? $mdlProject->getProject($this->project_id) : null;
-		$this->project    = $project;
-
-		$person_id      = $this->item->person_id;
-		$mdlPerson      = $factory->createModel('Player', 'Administrator');
-		$project_person = $mdlPerson ? $mdlPerson->getPerson(0, $person_id) : null;
-
-        if (!$project_person) {
-            throw new RuntimeException('Unable to load the project referee person.');
-        }
-
-		/**
-		 * name für den titel setzen
-		 */
-		$this->item->name     = $project_person->lastname . ' - ' . $project_person->firstname;
-		$this->project_person = $project_person;
-		$extended             = sportsmanagementHelper::getExtended($this->item->extended, 'projectreferee');
-		$this->extended       = $extended;
-	}
-
-
-	/**
-	 * sportsmanagementViewProjectReferee::addToolbar()
-	 *
-	 * @return void
-	 */
-	protected function addToolbar()
-	{
-		$this->jinput->set('hidemainmenu', true);
-		$isNew      = $this->item->id ? $this->title = Text::_('COM_SPORTSMANAGEMENT_ADMIN_P_REF_EDIT') : $this->title = Text::_('COM_SPORTSMANAGEMENT_ADMIN_P_REF_NEW');
-		$this->icon = 'projectreferee';
-		$this->app->setUserState("$this->option.pid", $this->item->project_id);
-		$this->app->setUserState("$this->option.persontype", $this->_persontype);
-		parent::addToolbar();
-	}
-
+if (!class_exists('sportsmanagementViewProjectReferee', false)) {
+    class_alias(HtmlView::class, 'sportsmanagementViewProjectReferee');
 }
