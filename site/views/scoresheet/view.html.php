@@ -15,6 +15,7 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Service\ScoresheetDataService;
 /**
  * sportsmanagementViewScoresheet
  *
@@ -43,54 +44,13 @@ class sportsmanagementViewScoresheet extends sportsmanagementView
 		$this->teamplayer2 = $this->model->getTeamPlayer($this->match[0]->team2_id, $this->match[0]->season_id, $this->jinput->getInt('cfg_which_database', 0));
 		$this->teamplayer1 = is_array($this->teamplayer1) ? $this->teamplayer1 : [];
 		$this->teamplayer2 = is_array($this->teamplayer2) ? $this->teamplayer2 : [];
-		$rawDate = (string) ($this->match[0]->match_date ?? '');
-		$myDateTime = null;
-		if ($rawDate !== '' && !str_starts_with($rawDate, '0000-00-00')) {
-			try {
-				$myDateTime = new \DateTime($rawDate);
-			} catch (\Exception) {
-				// Leave the date and time fields blank when the fixture date is invalid.
-			}
+		$data = ScoresheetDataService::prepare($this->match[0], $this->teamplayer1, $this->teamplayer2);
+		$fields = $data['fields'];
+		$template = JPATH_ROOT . '/media/com_sportsmanagement/scoresheet/' . $data['template'];
+		if (!is_file($template) || !is_readable($template)) {
+			throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 500);
 		}
-
-		// Create a new Scoresheet instance
-		$fields = array(
-			'Bewerb'         => $this->match[0]->projectname,
-			'Ort'            => $this->match[0]->playgroundname,
-			'Datum'          => $myDateTime?->format('d.m.Y') ?? '',
-			'Zeit'           => $myDateTime?->format('H:i') ?? '',
-			'Spielfeld'      => '',
-			'Spielnummer'    => $this->match[0]->match_number,
-			'MannschaftA'    => $this->match[0]->team1_name,
-			'MannschaftB'    => $this->match[0]->team2_name,
-			'Schiedsrichter' => $this->match[0]->referee,
-			'Anschreiber'    => '',
-			'Linienrichter1' => '',
-			'Linienrichter2' => ''
-		);
-
-		foreach ($this->teamplayer1 AS $key => $player)
-		{
-			$position                             = $key + 1;
-			$fields['SpielerA' . $position]       = $player->lastname . ' ' . $player->firstname;
-			$fields['SpielernummerA' . $position] = $player->knvbnr;
-		}
-
-		foreach ($this->teamplayer2 AS $key => $player)
-		{
-			$position                             = $key + 1;
-			$fields['SpielerB' . $position]       = $player->lastname . ' ' . $player->firstname;
-			$fields['SpielernummerB' . $position] = $player->knvbnr;
-		}
-
-		if ($this->match[0]->game_parts <= "3")
-		{
-			$pdf = new FPDM('media/' . $this->option . DIRECTORY_SEPARATOR . $this->view . DIRECTORY_SEPARATOR . 'Spielbericht_3.pdf');
-		}
-		else
-		{
-			$pdf = new FPDM('media/' . $this->option . DIRECTORY_SEPARATOR . $this->view . DIRECTORY_SEPARATOR . 'Spielbericht_5.pdf');
-		}
+		$pdf = new FPDM($template);
 
 		$pdf->Load($fields, true); // Second parameter: false if field values are in ISO-8859-1, true if UTF-8
 		$pdf->Merge();
