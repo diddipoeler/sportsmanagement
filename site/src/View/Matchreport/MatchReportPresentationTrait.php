@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Matchreport;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchPictureResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
@@ -67,7 +68,7 @@ trait MatchReportPresentationTrait
 
         $result  = '<b>' . htmlspecialchars((string) ($sub->in_out_time ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '. ' . Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MINUTE') . '</b>';
         $result  .= '<br />';
-        $outName = MatchNameFormatter::html(null, $sub->out_firstname, $sub->out_nickname, $sub->out_lastname, ($this->config["name_format"] ?? 0));
+        $outName = MatchNameFormatter::html(null, ($sub->out_firstname ?? ''), ($sub->out_nickname ?? ''), ($sub->out_lastname ?? ''), ($this->config["name_format"] ?? 0));
 
         if ($outName != '')
         {
@@ -80,8 +81,8 @@ trait MatchReportPresentationTrait
             if ((($this->config['show_player_profile_link'] ?? 0) == 1) || ((($this->config['show_player_profile_link'] ?? 0) == 2) && ($isFavTeam)))
             {
                 $routeparameter                       = array();
-                $routeparameter['cfg_which_database'] = $this->jinput->getInt('cfg_which_database', 0);
-                $routeparameter['s']                  = $this->jinput->getInt('s', 0);
+                $routeparameter['cfg_which_database'] = ($this->input ?? $this->jinput)->getInt('cfg_which_database', 0);
+                $routeparameter['s']                  = ($this->input ?? $this->jinput)->getInt('s', 0);
                 $routeparameter['p']                  = $this->project->id;
                 $routeparameter['tid']                = $sub->team_id;
                 $routeparameter['pid']                = $sub->out_person_id;
@@ -101,7 +102,7 @@ trait MatchReportPresentationTrait
             $result .= '<br />';
         }
 
-        $inName = MatchNameFormatter::html(null, $sub->firstname, $sub->nickname, $sub->lastname, ($this->config["name_format"] ?? 0));
+        $inName = MatchNameFormatter::html(null, ($sub->firstname ?? ''), ($sub->nickname ?? ''), ($sub->lastname ?? ''), ($this->config["name_format"] ?? 0));
 
         if ($inName != '')
         {
@@ -114,8 +115,8 @@ trait MatchReportPresentationTrait
             if ((($this->config['show_player_profile_link'] ?? 0) == 1) || ((($this->config['show_player_profile_link'] ?? 0) == 2) && ($isFavTeam)))
             {
                 $routeparameter                       = array();
-                $routeparameter['cfg_which_database'] = $this->jinput->getInt('cfg_which_database', 0);
-                $routeparameter['s']                  = $this->jinput->getInt('s', 0);
+                $routeparameter['cfg_which_database'] = ($this->input ?? $this->jinput)->getInt('cfg_which_database', 0);
+                $routeparameter['s']                  = ($this->input ?? $this->jinput)->getInt('s', 0);
                 $routeparameter['p']                  = $this->project->id;
                 $routeparameter['tid']                = $sub->team_id;
                 $routeparameter['pid']                = $sub->person_id;
@@ -167,13 +168,13 @@ trait MatchReportPresentationTrait
                     $prefix = null;
                 }
 
-                $match_player = MatchNameFormatter::html($prefix, $me->firstname1, $me->nickname1, $me->lastname1, ($this->config["name_format"] ?? 0));
+                $match_player = MatchNameFormatter::html($prefix, ($me->firstname1 ?? ''), ($me->nickname1 ?? ''), ($me->lastname1 ?? ''), ($this->config["name_format"] ?? 0));
 
                 if (($this->config['event_link_player'] ?? 0) == 1 && $me->playerid != 0)
                 {
                     $routeparameter                       = array();
-                    $routeparameter['cfg_which_database'] = $this->jinput->getInt('cfg_which_database', 0);
-                    $routeparameter['s']                  = $this->jinput->getInt('s', 0);
+                    $routeparameter['cfg_which_database'] = ($this->input ?? $this->jinput)->getInt('cfg_which_database', 0);
+                    $routeparameter['s']                  = ($this->input ?? $this->jinput)->getInt('s', 0);
                     $routeparameter['p']                  = $this->project->slug;
                     $routeparameter['tid']                = $me->team_id;
                     $routeparameter['pid']                = $me->playerid;
@@ -335,7 +336,7 @@ trait MatchReportPresentationTrait
         $tiptext = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::text(Text::_((string) ($event->name ?? '')) . ' ' . Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MINUTE_SHORT') . ' ' . (string) ($matchEvent->event_time ?? ''));
         $tiptext .= ' ::';
 
-        if (is_string($picture) && $picture !== '' && file_exists($picture))
+        if (MatchPictureResolver::exists(JPATH_SITE, $picture))
         {
             $tiptext .= self::getHtmlImageForTips(
                 $picture,
@@ -404,15 +405,15 @@ trait MatchReportPresentationTrait
                 if (($this->config["show_row_timeline"] ?? false))
                 {
                     $tiptext   = self::getHtmlImageForTips($pic_in,'auto',13);
-                    $tiptext   .= MatchNameFormatter::html(null, $sub->firstname, $sub->nickname, $sub->lastname, ($this->config["name_format"] ?? 0));
+                    $tiptext   .= MatchNameFormatter::html(null, ($sub->firstname ?? ''), ($sub->nickname ?? ''), ($sub->lastname ?? ''), ($this->config["name_format"] ?? 0));
                     $tiptext   .= ' <br> ';
                     $tiptext   .= self::getHtmlImageForTips($pic_out,'auto',13);
-                    $tiptext   .= MatchNameFormatter::html(null, $sub->out_firstname, $sub->out_nickname, $sub->out_lastname, ($this->config["name_format"] ?? 0));
+                    $tiptext   .= MatchNameFormatter::html(null, ($sub->out_firstname ?? ''), ($sub->out_nickname ?? ''), ($sub->out_lastname ?? ''), ($this->config["name_format"] ?? 0));
                     $substitutioncounter[$sub->in_out_time][] = $tiptext;
                 }
                 else
                 {
-                    $result .= self::_formatTimelineSubstitution($sub, $sub->firstname, $sub->nickname, $sub->lastname, $sub->out_firstname, $sub->out_nickname, $sub->out_lastname, $substitutioncounter2[$sub->in_out_time]);
+                    $result .= self::_formatTimelineSubstitution($sub, ($sub->firstname ?? ''), ($sub->nickname ?? ''), ($sub->lastname ?? ''), ($sub->out_firstname ?? ''), ($sub->out_nickname ?? ''), ($sub->out_lastname ?? ''), $substitutioncounter2[$sub->in_out_time]);
                 }
             }
         }
@@ -472,38 +473,17 @@ trait MatchReportPresentationTrait
                 if ($me->event_type_id == $event->id && $me->ptid == ($this->match->{$projectteam_id} ?? null))
                 {
                     $placeholder = \sportsmanagementHelper::getDefaultPlaceholder("player");
-                    if (($me->tppicture1 != $placeholder) && (!empty($me->tppicture1)))
-                    {
-                        $picture = $me->tppicture1;
-
-                        if (!is_file(JPATH_SITE . DIRECTORY_SEPARATOR . $picture))
-                        {
-                            $picture = $placeholder;
-                        }
-                    }
-                    elseif ((($me->tppicture1 == $placeholder) || (empty($me->tppicture1)))
-                        && (($me->picture1 != $placeholder) && (!empty($me->picture1)))
-                    )
-                    {
-                        $picture = $me->picture1;
-
-                        if (!is_file(JPATH_SITE . DIRECTORY_SEPARATOR . $picture))
-                        {
-                            $picture = $placeholder;
-                        }
-                    }
-                    else
-                    {
-                        $picture = $placeholder;
-                    }
+                    $picture = MatchPictureResolver::choose(
+                        JPATH_SITE, $me->tppicture1 ?? null, $me->picture1 ?? null, $placeholder
+                    );
 
                     if (in_array($me->event_time, $eventcounter))
                     {
-                        $result .= self::_formatTimelineEvent($me, $event, $me->firstname1, $me->nickname1, $me->lastname1, $picture, 2);
+                        $result .= self::_formatTimelineEvent($me, $event, ($me->firstname1 ?? ''), ($me->nickname1 ?? ''), ($me->lastname1 ?? ''), $picture, 2);
                     }
                     else
                     {
-                        $result .= self::_formatTimelineEvent($me, $event, $me->firstname1, $me->nickname1, $me->lastname1, $picture, 0);
+                        $result .= self::_formatTimelineEvent($me, $event, ($me->firstname1 ?? ''), ($me->nickname1 ?? ''), ($me->lastname1 ?? ''), $picture, 0);
                     }
 
                     $eventcounter[] = $me->event_time;

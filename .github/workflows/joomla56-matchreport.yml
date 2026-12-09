@@ -6,6 +6,8 @@ on:
     paths:
       - 'site/src/Service/MatchResultFormatter.php'
       - 'site/src/Service/MatchNameFormatter.php'
+      - 'site/src/Service/MatchPictureResolver.php'
+      - '.github/scripts/test-match-picture-resolver.php'
       - 'site/src/Service/MatchReportDataService.php'
       - 'site/src/Service/MatchTimelineFormatter.php'
       - 'site/src/Service/MatchTooltipFormatter.php'
@@ -19,6 +21,8 @@ on:
     paths:
       - 'site/src/Service/MatchResultFormatter.php'
       - 'site/src/Service/MatchNameFormatter.php'
+      - 'site/src/Service/MatchPictureResolver.php'
+      - '.github/scripts/test-match-picture-resolver.php'
       - 'site/src/Service/MatchReportDataService.php'
       - 'site/src/Service/MatchTimelineFormatter.php'
       - 'site/src/Service/MatchTooltipFormatter.php'
@@ -50,6 +54,8 @@ jobs:
         run: |
           php -l site/src/Service/MatchResultFormatter.php
           php -l site/src/Service/MatchNameFormatter.php
+          php -l site/src/Service/MatchPictureResolver.php
+          php -l .github/scripts/test-match-picture-resolver.php
           php -l .github/scripts/test-match-name-formatter.php
           php -l site/src/Service/MatchReportDataService.php
           php -l site/src/Service/MatchTimelineFormatter.php
@@ -65,6 +71,7 @@ jobs:
         run: |
           php .github/scripts/test-match-result-formatter.php
           php .github/scripts/test-match-name-formatter.php
+          php .github/scripts/test-match-picture-resolver.php
           php .github/scripts/test-match-timeline-formatter.php
           php .github/scripts/test-match-tooltip-formatter.php
 
