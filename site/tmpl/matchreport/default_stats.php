@@ -16,7 +16,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 ?>
 <!-- START: game stats -->
 <?php
-if (!empty($this->matchplayerpositions))
+if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 {
 	$hasMatchPlayerStats = false;
 	$hasMatchStaffStats  = false;
