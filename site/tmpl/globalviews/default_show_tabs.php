@@ -25,8 +25,12 @@ $tabs = [];
 
 foreach ($output as $key => $templateData) {
     if ($view === 'player' && is_array($templateData)) {
-        $template = (string) ($templateData['template'] ?? '');
-        $text = (string) ($templateData['text'] ?? $key);
+        $template = $templateData['template'] ?? '';
+        $label = $templateData['text'] ?? $key;
+        if (!is_string($template) || (!is_string($label) && !is_int($label))) {
+            continue;
+        }
+        $text = (string) $label;
     } elseif (is_string($templateData)) {
         $template = $templateData;
         $text = (string) $key;
