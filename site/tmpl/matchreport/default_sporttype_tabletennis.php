@@ -13,19 +13,16 @@ defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
-use Joomla\CMS\Filesystem\File;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchPictureResolver;
+use Diddipoeler\Component\SportsManagement\Site\Helper\PersonImageHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
+
+$placeholder = PersonImageHelper::placeholder();
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 //echo '<pre>'.print_r($this->matchsingle,true).'</pre>';
 
-/** welche joomla version ? */
-if (version_compare(substr(JVERSION, 0, 3), '4.0', 'ge'))
-{
-	HTMLHelper::_('behavior.keepalive');
-}
-elseif (version_compare(substr(JVERSION, 0, 3), '3.0', 'ge'))
-{
-	HTMLHelper::_('behavior.tooltip');
-}
+HTMLHelper::_('behavior.keepalive');
 
 $complete_results                                           = array();
 $complete_results['COM_SPORTSMANAGEMENT_SINGLE']['SETS1']   = 0;
@@ -101,27 +98,17 @@ if ($this->project->use_tie_break)
 
 					foreach ($playerinfo as $player)
 					{
-						$picture = $player->picture;
-
-						if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture))
-						{
-							$picture = $player->ppic;
-						}
-
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture))
-						{
-							$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
+						$picture = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 						echo '<td>';
 						echo Text::_($player->position_name);
 						echo '</td>';
 						echo '<td>';
-						echo $player->firstname . ' ' . $player->lastname;
+						echo $escape(($player->firstname ?? '') . ' ' . ($player->lastname ?? ''));
 						?>
-                        <a href="<?php echo Uri::root() . $picture; ?>" title="<?php echo $player->lastname; ?>"
+                        <a href="<?php echo $escape(PersonImageHelper::url($picture)); ?>" title="<?php echo $escape($player->lastname ?? ''); ?>"
                            class="modal">
-                            <img src="<?php echo Uri::root() . $picture; ?>" alt="<?php echo $player->lastname; ?>"
+                            <img src="<?php echo $escape(PersonImageHelper::url($picture)); ?>" alt="<?php echo $escape($player->lastname ?? ''); ?>"
                                  width="<?php echo $this->config['player_picture_width']; ?>"/>
                         </a>
 						<?PHP
@@ -143,27 +130,17 @@ if ($this->project->use_tie_break)
 
 					foreach ($playerinfo as $player)
 					{
-						$picture = $player->picture;
-
-						if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture))
-						{
-							$picture = $player->ppic;
-						}
-						
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture))
-						{
-							$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
+						$picture = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 						echo '<td>';
 						echo Text::_($player->position_name);
 						echo '</td>';
 						echo '<td>';
-						echo $player->firstname . ' ' . $player->lastname;
+						echo $escape(($player->firstname ?? '') . ' ' . ($player->lastname ?? ''));
 						?>
-                        <a href="<?php echo Uri::root() . $picture; ?>" title="<?php echo $player->lastname; ?>"
+                        <a href="<?php echo $escape(PersonImageHelper::url($picture)); ?>" title="<?php echo $escape($player->lastname ?? ''); ?>"
                            class="modal">
-                            <img src="<?php echo Uri::root() . $picture; ?>" alt="<?php echo $player->lastname; ?>"
+                            <img src="<?php echo $escape(PersonImageHelper::url($picture)); ?>" alt="<?php echo $escape($player->lastname ?? ''); ?>"
                                  width="<?php echo $this->config['player_picture_width']; ?>"/>
                         </a>
 						<?PHP
@@ -347,17 +324,7 @@ echo $single->tt_teamplayer2_id_anormal_lost;
 
 					foreach ($playerinfo1 as $player)
 					{
-						$picture1 = $player->picture;
-
-						if ((empty($picture1)) || ($picture1 == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture1))
-						{
-							$picture1 = $player->ppic;
-						}
-
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture1))
-						{
-							$picture1 = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
+						$picture1 = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 						$matchposition = Text::_($player->position_name) . '<br>';
 						$matchplayer1  = $player->firstname . ' ' . $player->lastname;
@@ -365,17 +332,7 @@ echo $single->tt_teamplayer2_id_anormal_lost;
 
 					foreach ($playerinfo2 as $player)
 					{
-						$picture2 = $player->picture;
-
-						if ((empty($picture2)) || ($picture2 == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture2))
-						{
-							$picture2 = $player->ppic;
-						}
-
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture2))
-						{
-							$picture2 = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
+						$picture2 = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 						$matchposition .= Text::_($player->position_name);
 						$matchplayer2  = $player->firstname . ' ' . $player->lastname;
@@ -387,16 +344,16 @@ echo $single->tt_teamplayer2_id_anormal_lost;
 					echo '<td>';
 					echo $matchplayer1;
 					?>
-                    <a href="<?php echo Uri::root() . $picture1; ?>" title="<?php echo $matchplayer1; ?>" class="modal">
-                        <img src="<?php echo Uri::root() . $picture1; ?>" alt="<?php echo $matchplayer1; ?>"
+                    <a href="<?php echo $escape(PersonImageHelper::url($picture1)); ?>" title="<?php echo $matchplayer1; ?>" class="modal">
+                        <img src="<?php echo $escape(PersonImageHelper::url($picture1)); ?>" alt="<?php echo $matchplayer1; ?>"
                              width="<?php echo $this->config['player_picture_width']; ?>"/>
                     </a>
 					<?PHP
 					echo ' / <br>';
 					echo $matchplayer2;
 					?>
-                    <a href="<?php echo Uri::root() . $picture2; ?>" title="<?php echo $matchplayer2; ?>" class="modal">
-                        <img src="<?php echo Uri::root() . $picture2; ?>" alt="<?php echo $matchplayer2; ?>"
+                    <a href="<?php echo $escape(PersonImageHelper::url($picture2)); ?>" title="<?php echo $matchplayer2; ?>" class="modal">
+                        <img src="<?php echo $escape(PersonImageHelper::url($picture2)); ?>" alt="<?php echo $matchplayer2; ?>"
                              width="<?php echo $this->config['player_picture_width']; ?>"/>
                     </a>
 					<?PHP
@@ -418,17 +375,7 @@ echo $single->tt_teamplayer2_id_anormal_lost;
 
 					foreach ($playerinfo1 as $player)
 					{
-						$picture1 = $player->picture;
-
-						if ((empty($picture1)) || ($picture1 == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture1))
-						{
-							$picture1 = $player->ppic;
-						}
-
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture1))
-						{
-							$picture1 = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
+						$picture1 = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 						$matchposition = Text::_($player->position_name) . '<br>';
 						$matchplayer1  = $player->firstname . ' ' . $player->lastname;
@@ -436,17 +383,7 @@ echo $single->tt_teamplayer2_id_anormal_lost;
 
 					foreach ($playerinfo2 as $player)
 					{
-						$picture2 = $player->picture;
-
-						if ((empty($picture2)) || ($picture2 == sportsmanagementHelper::getDefaultPlaceholder("player")) || !curl_init($picture2))
-						{
-							$picture2 = $player->ppic;
-						}
-
-						if (!File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture2))
-						{
-							$picture2 = sportsmanagementHelper::getDefaultPlaceholder("player");
-						}
+						$picture2 = MatchPictureResolver::choose(JPATH_SITE, $player->picture ?? '', $player->ppic ?? '', $placeholder);
 
 						$matchposition .= Text::_($player->position_name);
 						$matchplayer2  = $player->firstname . ' ' . $player->lastname;
@@ -458,16 +395,16 @@ echo $single->tt_teamplayer2_id_anormal_lost;
 					echo '<td>';
 					echo $matchplayer1;
 					?>
-                    <a href="<?php echo Uri::root() . $picture1; ?>" title="<?php echo $matchplayer1; ?>" class="modal">
-                        <img src="<?php echo Uri::root() . $picture1; ?>" alt="<?php echo $matchplayer1; ?>"
+                    <a href="<?php echo $escape(PersonImageHelper::url($picture1)); ?>" title="<?php echo $matchplayer1; ?>" class="modal">
+                        <img src="<?php echo $escape(PersonImageHelper::url($picture1)); ?>" alt="<?php echo $matchplayer1; ?>"
                              width="<?php echo $this->config['player_picture_width']; ?>"/>
                     </a>
 					<?PHP
 					echo ' / <br>';
 					echo $matchplayer2;
 					?>
-                    <a href="<?php echo Uri::root() . $picture2; ?>" title="<?php echo $matchplayer2; ?>" class="modal">
-                        <img src="<?php echo Uri::root() . $picture2; ?>" alt="<?php echo $matchplayer2; ?>"
+                    <a href="<?php echo $escape(PersonImageHelper::url($picture2)); ?>" title="<?php echo $matchplayer2; ?>" class="modal">
+                        <img src="<?php echo $escape(PersonImageHelper::url($picture2)); ?>" alt="<?php echo $matchplayer2; ?>"
                              width="<?php echo $this->config['player_picture_width']; ?>"/>
                     </a>
 					<?PHP
