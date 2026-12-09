@@ -89,10 +89,10 @@ final class MatchCommentsHelper
      */
     public static function render(object $match, object $homeTeam, object $awayTeam, array $config, ?object $project): string
     {
-        $preview = $match->preview ?? '';
-
-        if (self::commentsDisabled(is_string($preview) ? $preview : '')) {
-            return '';
+        foreach ([$match->preview ?? '', $match->summary ?? ''] as $text) {
+            if (is_string($text) && self::commentsDisabled($text)) {
+                return '';
+            }
         }
 
         self::$kunenaEnabled ??= ComponentHelper::isEnabled('com_kunena');
