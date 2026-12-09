@@ -15,6 +15,8 @@
 defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Joomla\CMS\HTML\HTMLHelper;
 
 if ($this->config['show_timeline'] && !$this->config['show_timeline_under_results'])
@@ -159,7 +161,7 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 				}
 			}
 
-			$match_player = sportsmanagementHelper::formatName('', $me->firstname1, $me->nickname1, $me->lastname1, $this->config["name_format"]);
+			$match_player = MatchNameFormatter::html('', $me->firstname1, $me->nickname1, $me->lastname1, $this->config["name_format"] ?? 0);
 
 			if ($this->config['event_link_player'] == 1 && $me->playerid != 0)
 			{
@@ -169,7 +171,7 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 				$routeparameter['p']                  = $this->project->slug;
 				$routeparameter['tid']                = $me->team_id;
 				$routeparameter['pid']                = $me->playerid;
-				$player_link                          = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+				$player_link                          = SiteRouteHelper::view('player', $routeparameter);
 				$match_player                         = HTMLHelper::link($player_link, $match_player);
 			}
 
@@ -276,7 +278,7 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 		echo '<td class="ecenter">' . sportsmanagementModelProject::getClubIconHtml($eventteam, 1) . '</td>';
 
 		//Subs out
-		$outName = sportsmanagementHelper::formatName(null, $me->out_firstname, $me->out_nickname, $me->out_lastname, $this->config["name_format"]);
+		$outName = MatchNameFormatter::html(null, $me->out_firstname, $me->out_nickname, $me->out_lastname, $this->config["name_format"] ?? 0);
 		if ($outName != '')
 		{
 			$isFavTeam = in_array($me->team_id, explode(",", $this->project->fav_team));
@@ -291,7 +293,7 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 					$routeparameter['p']                  = $this->project->slug;
 					$routeparameter['tid']                = $me->ptid;
 					$routeparameter['pid']                = $me->out_person_id;
-					$player_link                          = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+					$player_link                          = SiteRouteHelper::view('player', $routeparameter);
 					$outName                              = HTMLHelper::link($player_link, $outName);
 				}
 				else
@@ -317,7 +319,7 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 		echo '<td class="ecenter">' . sportsmanagementModelProject::getClubIconHtml($eventteam, 1) . '</td>';
 
 		//Subs in
-		$inName = sportsmanagementHelper::formatName(null, $me->firstname, $me->nickname, $me->lastname, $this->config["name_format"]);
+		$inName = MatchNameFormatter::html(null, $me->firstname, $me->nickname, $me->lastname, $this->config["name_format"] ?? 0);
 		if ($inName != '')
 		{
 			$isFavTeam = in_array($me->team_id, explode(",", $this->project->fav_team));
@@ -331,8 +333,8 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 					$routeparameter['s']                  = $this->jinput->getInt('s', 0);
 					$routeparameter['p']                  = $this->project->slug;
 					$routeparameter['tid']                = $me->ptid;
-					$routeparameter['pid']                = $me->out_person_id;
-					$player_link                          = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+					$routeparameter['pid']                = $me->person_id;
+					$player_link                          = SiteRouteHelper::view('player', $routeparameter);
 					$inName                               = HTMLHelper::link($player_link, $inName);
 				}
 				else
