@@ -307,6 +307,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
             // Older JSM installations may still have the classic search plugin registered.
             // Update only an existing registry entry; do not install the removed Joomla search API.
             $this->setPluginEnabled('search', 'sportsmanagement', true);
+            $this->setPluginEnabled('search', 'search_sportsmanagement', true);
         } catch (\Throwable $exception) {
             Log::add(__METHOD__ . ': ' . $exception->getMessage(), Log::ERROR, 'jsmerror');
             Factory::getApplication()->enqueueMessage(
