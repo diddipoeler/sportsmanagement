@@ -38,8 +38,9 @@ if (is_dir($extension)) {
     $this->addTemplatePath($extension);
 }
 
-// Individual sports also reach the shared tab rendering below.
+// Every sport uses the same outer container, including individual sports.
 $output = [];
+echo '<div class="' . htmlspecialchars((string) ($this->divclasscontainer ?? 'container-fluid'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" id="matchreport">';
 switch ($this->project->sport_type_name)
 {
 case 'COM_SPORTSMANAGEMENT_ST_TENNIS':
@@ -107,11 +108,10 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 
 ?>
 
-<div class="<?php echo $this->divclasscontainer; ?>" id="matchreport">
 
 	<?php
 
-	if (COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO)
+	if (defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO') && COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO)
 	{
 		echo $this->loadTemplate('debug');
 	}
@@ -128,9 +128,6 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 		echo $this->loadTemplate('result');
 	}
 
-	if (!empty($this->matchevents))
-	{
-	}
 
 	// ################################################################
 	// diddipoeler
@@ -142,12 +139,12 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_DETAILS'] = 'details';
 	}
 
-	if ($this->config['show_youtube'])
+	if (!empty($this->config['show_youtube']) && !empty($this->youtube))
 	{
 		$output['COM_SPORTSMANAGEMENT_TABS_YOUTUBE'] = 'youtube';
 	}
 
-	if ($this->config['show_extended'] && $this->extended)
+	if (!empty($this->config['show_extended']) && (!empty($this->extended) || !empty($this->extended2)))
 	{
 		$output['COM_SPORTSMANAGEMENT_TABS_EXTENDED'] = 'extended';
 	}
@@ -231,7 +228,7 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_COMMENTARY'] = 'commentary';
 	}
 
-	if ($this->config['show_pictures'] && isset($this->matchimages))
+	if (!empty($this->config['show_pictures']) && !empty($this->matchimages))
 	{
 		$output['COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_PICTURES'] = 'pictures';
 	}
@@ -240,17 +237,17 @@ if (!empty($this->matchplayerpositions) || !empty($this->matchstaffpositions))
 
 	$this->output = $output;
 
-	if ($this->config['show_result_tabs'] == "show_slider")
+	if ($output && ($this->config['show_result_tabs'] ?? 'no_tabs') == "show_slider")
 	{
 		echo $this->loadTemplate($this->config['show_result_tabs']);
 	}
 
-	if ($this->config['show_result_tabs'] == "show_tabs")
+	if ($output && ($this->config['show_result_tabs'] ?? 'no_tabs') == "show_tabs")
 	{
 		echo $this->loadTemplate($this->config['show_result_tabs']);
 	}
 
-	if ($this->config['show_result_tabs'] == "no_tabs")
+	if (($this->config['show_result_tabs'] ?? 'no_tabs') == "no_tabs")
 	{
 		foreach ($output as $key => $value)
 		{
