@@ -573,6 +573,43 @@ final class MatchModel extends SportsManagementAdminModel
     }
 
     /**
+     * Load available season registrations for a project team.
+     * The team must participate in the supplied match; exclude assigned IDs.
+     */
+    public function getTeamPersons(int $teamId, array $excludeIds, int $personType, int $matchId): array
+    {
+        $match = $this->getMatchTeams($matchId);
+        if (!$match || $teamId <= 0 || !in_array($personType, [1, 2], true)
+            || !in_array($teamId, [$match->projectteam1_id, $match->projectteam2_id], true)) {
+            return [];
+        }
+        $projectId = (int) $match->project_id;
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select(['sp.id AS value', 'sp.person_id', 'sp.jerseynumber',
+                'pl.firstname', 'pl.nickname', 'pl.lastname', 'pos.name AS positionname'])
+            ->from($db->quoteName('#__sportsmanagement_project_team', 'pt'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON st.id = pt.team_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_person_id', 'sp') . ' ON sp.team_id = st.team_id AND sp.season_id = st.season_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_person', 'pl') . ' ON pl.id = sp.person_id')
+            ->join('LEFT', $db->quoteName('#__sportsmanagement_position', 'pos') . ' ON pos.id = pl.position_id')
+            ->where('pt.id = :availableTeamId')
+            ->where('pt.project_id = :availableProjectId')
+            ->where('sp.persontype = :availablePersonType')
+            ->where('pl.published = 1')
+            ->bind(':availableTeamId', $teamId, ParameterType::INTEGER)
+            ->bind(':availableProjectId', $projectId, ParameterType::INTEGER)
+            ->bind(':availablePersonType', $personType, ParameterType::INTEGER)
+            ->order('pl.lastname, pl.firstname, sp.id');
+        $excluded = self::normaliseSelectionIds($excludeIds);
+        if ($excluded) {
+            $query->whereNotIn('sp.id', $excluded, ParameterType::INTEGER);
+        }
+        $db->setQuery($query);
+        return $db->loadObjectList('value') ?: [];
+    }
+
+    /**
      * Load starting players for the fixture's team and optional project position.
      * Match player rows store the base position ID, not the project position ID.
      */
