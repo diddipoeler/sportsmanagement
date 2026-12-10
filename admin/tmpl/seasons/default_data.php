@@ -44,12 +44,14 @@ use Joomla\CMS\Router\Route;
                         <?php endif; ?>
                     </td>
                     <td class="text-center">
+                        <?php if ($canEdit) : ?>
                         <a class="btn btn-sm btn-outline-secondary" href="<?php echo Route::_('index.php?option=com_sportsmanagement&view=teams&layout=assignteams&season_id=' . (int) $item->id); ?>">
                             <?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_SEASONS_ASSIGN_TEAM'); ?>
                         </a>
                         <a class="btn btn-sm btn-outline-secondary" href="<?php echo Route::_('index.php?option=com_sportsmanagement&view=players&layout=assignpersons&season_id=' . (int) $item->id . '&whichview=seasons'); ?>">
                             <?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_SEASONS_ASSIGN_PERSON'); ?>
                         </a>
+                        <?php endif; ?>
                     </td>
                     <td class="text-center"><?php echo HTMLHelper::_('jgrid.published', $item->published, $i, 'seasons.', $canChange, 'cb'); ?></td>
                     <td class="text-center">
