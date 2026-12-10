@@ -105,6 +105,13 @@ abstract class SportsManagementAdminModel extends AdminModel
         }
     }
 
+    /** Load editor extra fields using this model's resolved database. */
+    final public function getEditorExtraFields(int $id, string $view): array
+    {
+        return (new \Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsReadHelper())
+            ->getFields($id, $view, 'backend', $this->getDatabase(), true);
+    }
+
     /**
      * Adopt the already resolved connection of a trusted parent model.
      *
