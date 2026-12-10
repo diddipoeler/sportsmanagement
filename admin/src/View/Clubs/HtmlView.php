@@ -41,6 +41,8 @@ final class HtmlView extends BaseHtmlView
     }
 
     public array $items = [];
+    /** Master teams grouped by the visible club IDs. */
+    public array $teamsByClub = [];
     /** Escaped country names and flags indexed by ISO alpha-3 code. */
     public array $countryPresentation = [];
     public $pagination;
@@ -74,6 +76,13 @@ final class HtmlView extends BaseHtmlView
 
         if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
+        }
+
+        try {
+            $this->teamsByClub = $model->getTeamsByClubIds(array_map(static fn ($club): int => (int) $club->id, $this->items));
+        } catch (\Throwable $e) {
+            \Joomla\CMS\Log\Log::add(__METHOD__ . ': team lookup failed (' . get_class($e) . ').', \Joomla\CMS\Log\Log::ERROR, 'com_sportsmanagement');
+            self::administratorApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'warning');
         }
 
         $app = self::administratorApplication();
