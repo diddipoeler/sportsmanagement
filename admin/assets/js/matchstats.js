@@ -52,6 +52,17 @@
 
     window.SportsManagementMatchStats = {closeParentDialog, submit};
 
+    form.addEventListener('change', (event) => {
+        if (!event.target.matches('input.stat, input.staffstat')) {
+            return;
+        }
+        const row = event.target.closest('tr');
+        const checkbox = row?.querySelector('input.statcheck, input.staffstatcheck');
+        if (checkbox) {
+            checkbox.checked = true;
+        }
+    });
+
     form.addEventListener('click', (event) => {
         const taskButton = event.target.closest('[data-match-stats-task]');
 
