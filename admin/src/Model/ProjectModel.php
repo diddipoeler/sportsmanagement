@@ -12,6 +12,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsSaveHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsReadHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\ProjectTable;
 use Joomla\CMS\Application\AdministratorApplication;
@@ -81,6 +83,20 @@ final class ProjectModel extends SportsManagementAdminModel
         $data['modified_timestamp'] = (new Date('now', new \DateTimeZone('UTC')))->toUnix();
 
         return parent::prepareSportsManagementData($data);
+    }
+
+    /** Read project extra fields on the same connection used for saving. */
+    public function getProjectExtraFields(int $projectId): array
+    {
+        return (new ExtraFieldsReadHelper())->getFields($projectId, 'project', 'backend', $this->getDatabase(), true);
+    }
+
+    /** Persist extra fields after Joomla has assigned the final project ID. */
+    protected function afterSportsManagementSave(array $data, int $id, bool $isNew): void
+    {
+        $post = $this->administratorApplication()->getInput()->post->getArray();
+        (new ExtraFieldsSaveHelper())->saveForEntity($post, $id, 'project', $this->getDatabase());
+        parent::afterSportsManagementSave($data, $id, $isNew);
     }
 
     /**
