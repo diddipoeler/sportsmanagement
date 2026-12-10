@@ -574,6 +574,45 @@ final class MatchModel extends SportsManagementAdminModel
     }
 
     /**
+     * Load substitutions for one of the persisted fixture participants.
+     * Preserve the historical team-keyed result for the lineup template.
+     */
+    public function getSubstitutions(int $teamId = 0, int $matchId = 0): array
+    {
+        $result = [$teamId => []];
+        $match = $this->getMatchTeams($matchId);
+        if (!$match || $teamId <= 0 || !in_array($teamId, [$match->projectteam1_id, $match->projectteam2_id], true)) {
+            return $result;
+        }
+        $projectId = (int) $match->project_id;
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select(['mp.id', 'mp.came_in', 'mp.teamplayer_id', 'mp.match_id', 'mp.in_out_time',
+                'p1.firstname', 'p1.nickname', 'p1.lastname',
+                'p2.firstname AS out_firstname', 'p2.nickname AS out_nickname', 'p2.lastname AS out_lastname',
+                'pos.name AS in_position'])
+            ->from($db->quoteName('#__sportsmanagement_match_player', 'mp'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_person_id', 'sp1') . ' ON sp1.id = mp.teamplayer_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON st.team_id = sp1.team_id AND st.season_id = sp1.season_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt') . ' ON pt.team_id = st.id')
+            ->join('LEFT', $db->quoteName('#__sportsmanagement_person', 'p1') . ' ON p1.id = sp1.person_id')
+            ->join('LEFT', $db->quoteName('#__sportsmanagement_position', 'pos') . ' ON pos.id = p1.position_id')
+            ->join('LEFT', $db->quoteName('#__sportsmanagement_season_team_person_id', 'sp2') . ' ON sp2.id = mp.in_for AND sp2.team_id = sp1.team_id AND sp2.season_id = sp1.season_id')
+            ->join('LEFT', $db->quoteName('#__sportsmanagement_person', 'p2') . ' ON p2.id = sp2.person_id')
+            ->where('mp.match_id = :subMatchId')
+            ->where('pt.id = :subTeamId')
+            ->where('pt.project_id = :subProjectId')
+            ->where('mp.came_in > 0')
+            ->bind(':subMatchId', $matchId, ParameterType::INTEGER)
+            ->bind(':subTeamId', $teamId, ParameterType::INTEGER)
+            ->bind(':subProjectId', $projectId, ParameterType::INTEGER)
+            ->order('(mp.in_out_time+0), mp.id');
+        $db->setQuery($query);
+        $result[$teamId] = $db->loadObjectList() ?: [];
+        return $result;
+    }
+
+    /**
      * Load statistic definitions assigned to project positions.
      * Retain existing statistic class instances for the editor templates.
      */
