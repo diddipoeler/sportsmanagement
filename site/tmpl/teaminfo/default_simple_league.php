@@ -48,7 +48,7 @@ echo $this->loadTemplate('jsm_notes');
 
 $mediaWikiTable = [
     '{| class="wikitable sortable"',
-    '|+ Ligenzugehörigkeit ' . (string) ($this->team->tname ?? ''),
+    '|+ ' . (string) ($this->team->tname ?? ''),
     '|-',
     '! Saison !! Liga !! Platz !! gespielt !! g !! u !! v !! Tore !! Punkte',
 ];
