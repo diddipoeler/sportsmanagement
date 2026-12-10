@@ -225,19 +225,7 @@ final class LeagueModel extends SportsManagementAdminModel
 
         $this->storeLogoHistory($post, $id);
 
-        try {
-            (new ExtraFieldsSaveHelper())->save($post, $id, $this->getDatabase());
-        } catch (\Throwable $e) {
-            \Joomla\CMS\Log\Log::add(
-                'SportsManagement league extra-fields save failed: ' . $e->getMessage(),
-                \Joomla\CMS\Log\Log::ERROR,
-                'com_sportsmanagement'
-            );
-            $app->enqueueMessage(
-                \Joomla\CMS\Language\Text::_('JERROR_AN_ERROR_HAS_OCCURRED'),
-                'warning'
-            );
-        }
+        (new ExtraFieldsSaveHelper())->saveForEntity($post, $id, 'league', $this->getDatabase());
 
         $app->setUserState('com_sportsmanagement.league_id', $id);
     }
