@@ -360,5 +360,6 @@ $lfdnummer = 0;
         <input type="hidden" name="season_id" value="<?php echo (int) $this->projectws->season_id; ?>"/>
         <input type="hidden" name="fav_team" value="<?php echo (int) $this->projectws->fav_team; ?>"/>
         <input type="hidden" name="projectteamid" value="<?php echo (int) $this->projectteamid; ?>"/>
+        <?php echo HTMLHelper::_('form.token'); ?>
     </form>
 </div>
