@@ -821,11 +821,7 @@ final class TeamModel extends SportsManagementAdminModel
             }
         }
 
-        try {
-            (new ExtraFieldsSaveHelper())->save($post, $id, $this->getDatabase());
-        } catch (\Throwable $e) {
-            $app->enqueueMessage($e->getMessage(), 'warning');
-        }
+        (new ExtraFieldsSaveHelper())->saveForEntity($post, $id, 'team', $this->getDatabase());
 
         $app->setUserState('com_sportsmanagement.team_id', $id);
     }
