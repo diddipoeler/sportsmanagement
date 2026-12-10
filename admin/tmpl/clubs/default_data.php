@@ -37,6 +37,19 @@ use Joomla\CMS\Router\Route;
                                         <?php if (!empty($item->unique_id)) : ?>
                                             <div class="small text-muted"><?php echo htmlspecialchars((string) $item->unique_id, ENT_QUOTES, 'UTF-8'); ?></div>
                                         <?php endif; ?>
+                                        <?php $clubTeams = $this->teamsByClub[(int) $item->id] ?? []; ?>
+                                        <?php if ($clubTeams) : ?>
+                                            <div class="mt-2">
+                                                <select class="form-select form-select-sm"
+                                                        id="club-teams-<?php echo (int) $item->id; ?>"
+                                                        aria-label="<?php echo htmlspecialchars(Text::_('COM_SPORTSMANAGEMENT_ADMIN_TEAMS_TITLE') . ': ' . (string) $item->name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                                                    <option value=""><?php echo htmlspecialchars(Text::_('COM_SPORTSMANAGEMENT_ADMIN_TEAMS_TITLE'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> (<?php echo count($clubTeams); ?>)</option>
+                                                    <?php foreach ($clubTeams as $team) : ?>
+                                                        <option value="<?php echo (int) $team->id; ?>"><?php echo htmlspecialchars((string) $team->name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> (ID: <?php echo (int) $team->id; ?>)</option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            </div>
+                                        <?php endif; ?>
                                     </td>
                                     <td><?php echo ($this->countryPresentation[strtoupper(trim((string) ($item->country ?? '')))] ?? htmlspecialchars((string) ($item->country ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); ?></td>
                                     <td><?php echo htmlspecialchars(trim((string) $item->zipcode . ' ' . (string) $item->location), ENT_QUOTES, 'UTF-8'); ?></td>
