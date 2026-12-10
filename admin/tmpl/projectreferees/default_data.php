@@ -14,6 +14,10 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\Component\ComponentHelper;
+
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_player', '');
 
 $this->saveOrder = $this->sortColumn === 'pref.ordering';
 $saveOrderingUrl = '';
@@ -98,7 +102,7 @@ if ($this->saveOrder && !empty($this->items)) {
                     <?php endif; ?>
                 </td>
                 <td>
-                    <?php echo sportsmanagementHelper::formatName(null, $this->item->firstname, $this->item->nickname, $this->item->lastname, 1); ?>
+                    <?php echo $escape(trim((string) ($this->item->lastname ?? '') . ', ' . (string) ($this->item->firstname ?? ''), ', ')); ?>
                     <?php if (!empty($this->item->country)) : ?>
                         <?php $countryCode = strtoupper(trim((string) $this->item->country)); ?>
                         <div class="small text-muted"><?php echo $this->countryPresentation[$countryCode]
@@ -108,7 +112,7 @@ if ($this->saveOrder && !empty($this->items)) {
                 <td class="center"><?php echo (int) $this->item->person_id; ?></td>
                 <td class="center">
                     <?php
-                    if ($this->item->picture === '') {
+                    if (empty($this->item->picture)) {
                         $imageTitle = Text::_('COM_SPORTSMANAGEMENT_ADMIN_PREF_NO_IMAGE');
                         echo HTMLHelper::_(
                             'image',
@@ -116,7 +120,7 @@ if ($this->saveOrder && !empty($this->items)) {
                             $imageTitle,
                             ['title' => $imageTitle]
                         );
-                    } elseif ($this->item->picture === sportsmanagementHelper::getDefaultPlaceholder('player')) {
+                    } elseif ($this->item->picture === $placeholder) {
                         $imageTitle = Text::_('COM_SPORTSMANAGEMENT_ADMIN_PREF_DEFAULT_IMAGE');
                         echo HTMLHelper::_(
                             'image',
@@ -125,21 +129,25 @@ if ($this->saveOrder && !empty($this->items)) {
                             ['title' => $imageTitle]
                         );
                     } else {
-                        $playerName = sportsmanagementHelper::formatName(
-                            null,
-                            $this->item->firstname,
-                            $this->item->nickname,
-                            $this->item->lastname,
-                            0
-                        );
-                        $picture = Uri::root() . $this->item->picture;
-                        echo sportsmanagementHelper::getBootstrapModalImage(
-                            'collapseModalplayerpicture' . (int) $this->item->id,
-                            $picture,
-                            $playerName,
-                            '20',
-                            $picture
-                        );
+                        $playerName = trim((string) ($this->item->firstname ?? '') . ' ' . (string) ($this->item->lastname ?? ''));
+                        $picture = (string) $this->item->picture;
+                        $parts = parse_url($picture);
+                        $valid = $parts !== false && !preg_match('/[\x00-\x20\x7f]/', $picture) && !str_contains($picture, chr(92));
+                        if ($valid && isset($parts['scheme'])) {
+                            $valid = in_array(strtolower($parts['scheme']), ['http', 'https'], true)
+                                && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass']);
+                        } elseif ($valid) {
+                            $valid = !str_starts_with($picture, '/') && !preg_match('~(?:^|/)\.\.(?:/|$)~', rawurldecode($picture))
+                                && !isset($parts['query']) && !isset($parts['fragment']);
+                            $picture = Uri::root() . $picture;
+                        }
+                        if ($valid) {
+                            $modalId = 'jsm-referee-picture-' . (int) $this->item->id;
+                            echo '<button type="button" class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#' . $modalId . '">'
+                                . '<img src="' . $escape($picture) . '" height="20" alt="' . $escape($playerName) . '"></button>';
+                            echo HTMLHelper::_('bootstrap.renderModal', $modalId, ['title' => $escape($playerName)],
+                                '<img class="img-fluid" src="' . $escape($picture) . '" alt="' . $escape($playerName) . '">');
+                        }
                     }
                     ?>
                 </td>
