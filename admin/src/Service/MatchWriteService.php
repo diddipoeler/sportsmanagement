@@ -203,13 +203,34 @@ final class MatchWriteService
     }
 
     /**
+     * Save starting players and staff as one unit. A rejected staff submission
+     * must roll back any preceding player writes.
+     * Staff can be omitted for sports whose lineup editor has no staff tab.
+     */
+    public function saveLineup(array $post, bool $includeStaff = true): bool
+    {
+        try {
+            return $this->transaction(function () use ($post, $includeStaff): void {
+                if (!$this->updateRoster($post, false)) {
+                    throw new \DomainException('Invalid player lineup.');
+                }
+                if ($includeStaff && !$this->updateStaff($post, false)) {
+                    throw new \DomainException('Invalid staff lineup.');
+                }
+            });
+        } catch (\DomainException $e) {
+            return false;
+        }
+    }
+
+    /**
      * Replace the starting-player assignments for a given fixture and project team.
      * Validates position, person, ordering, shirt and captain fields before removing existing starter rows and inserting selected players with audit metadata.
      *
      * @param array $post Submitted fixture ID, project team, roster positions and shirt details.
      * @return bool Whether the starting roster was successfully updated.
      */
-    public function updateRoster(array $post): bool
+    public function updateRoster(array $post, bool $manageTransaction = true): bool
     {
         $matchId = self::validPositiveId($post['id'] ?? null);
         $projectTeamId = self::validPositiveId($post['team'] ?? null);
@@ -246,7 +267,7 @@ final class MatchWriteService
         }
         [$modified, $modifiedBy] = $this->auditData();
 
-        return $this->transaction(function () use (
+        $write = function () use (
             $post,
             $matchId,
             $projectTeamId,
@@ -287,7 +308,12 @@ final class MatchWriteService
                     }
                 }
             }
-        });
+        };
+        if ($manageTransaction) {
+            return $this->transaction($write);
+        }
+        $write();
+        return true;
     }
 
     /**
@@ -297,7 +323,7 @@ final class MatchWriteService
      * @param array $post Submitted match ID, project team and staff positions.
      * @return bool Whether the replacement staff roster was committed.
      */
-    public function updateStaff(array $post): bool
+    public function updateStaff(array $post, bool $manageTransaction = true): bool
     {
         $matchId = self::validPositiveId($post['id'] ?? null);
         $projectTeamId = self::validPositiveId($post['team'] ?? null);
@@ -312,7 +338,7 @@ final class MatchWriteService
         }
         [$modified, $modifiedBy] = $this->auditData();
 
-        return $this->transaction(function () use ($post, $matchId, $projectTeamId, $positions, $modified, $modifiedBy): void {
+        $write = function () use ($post, $matchId, $projectTeamId, $positions, $modified, $modifiedBy): void {
             $ids = $this->assignedIds('#__sportsmanagement_match_staff', 'team_staff_id', $matchId, $projectTeamId, false);
             $this->deleteIds('#__sportsmanagement_match_staff', $ids);
 
@@ -341,7 +367,12 @@ final class MatchWriteService
                     }
                 }
             }
-        });
+        };
+        if ($manageTransaction) {
+            return $this->transaction($write);
+        }
+        $write();
+        return true;
     }
 
     /**
@@ -493,7 +524,9 @@ final class MatchWriteService
         $query = $this->db->createQuery()
             ->delete($this->db->quoteName($table))
             ->where($this->db->quoteName('id') . ' IN (' . implode(',', array_map('intval', $ids)) . ')');
-        $this->db->setQuery($query)->execute();
+        if ($this->db->setQuery($query)->execute() === false) {
+            throw new \RuntimeException('Lineup delete failed.');
+        }
     }
 
     /**
