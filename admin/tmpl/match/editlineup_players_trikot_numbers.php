@@ -13,6 +13,8 @@ defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
 ?>
 <fieldset class="adminform">
     <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_ELUP_TRIKOT_NUMBER'); ?></legend>
@@ -27,23 +29,23 @@ use Joomla\CMS\HTML\HTMLHelper;
                 <table class="table">
 					<?PHP
 					// Get players assigned to this position
-					foreach ($this->starters[$position_id] AS $player)
+					foreach (($this->starters[$position_id] ?? []) as $player)
 					{
 						// Echo ''.$player->firstname.'-'.$player->lastname.'-'.$player->jerseynumber.'-'.$player->trikot_number.'<br>';
 						?>
                         <tr>
 
-                            <td><?php echo $player->firstname; ?>
+                            <td><?php echo $escape($player->firstname ?? ''); ?>
                             </td>
 
-                            <td><?php echo $player->lastname; ?>
+                            <td><?php echo $escape($player->lastname ?? ''); ?>
                             </td>
 
-                            <td><?php echo $player->jerseynumber; ?>
+                            <td><?php echo $escape($player->jerseynumber ?? ''); ?>
                             </td>
 
-                            <td><input type='' name='trikot_number[<?php echo $player->value; ?>]'
-                                       value="<?php echo $player->trikot_number; ?>"/>
+                            <td><input type='text' name='trikot_number[<?php echo (int) $player->value; ?>]'
+                                       value="<?php echo $escape($player->trikot_number ?? ''); ?>"/>
                             </td>
                             <td>
 								<?PHP
@@ -51,7 +53,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 								echo HTMLHelper::_(
 									'select.genericlist',
 									$this->lists['captain'],
-									'captain[' . $player->value . ']',
+									'captain[' . (int) $player->value . ']',
 									'class="inputbox" size="1" ' . $append,
 									'value', 'text', $player->captain
 								);
