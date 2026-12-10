@@ -538,7 +538,7 @@ final class MatchModel extends SportsManagementAdminModel
                 $db->quoteName('pl.lastname'),
                 $db->quoteName('pl.knvbnr'),
                 $db->quoteName('pos.name', 'positionname'),
-                $db->quoteName('ppos.position_id'),
+                $db->quoteName('mp.project_position_id', 'position_id'),
                 $db->quoteName('ppos.id', 'pposid'),
                 $db->quoteName('mp.ordering', 'playerordering'),
             ])
@@ -547,8 +547,7 @@ final class MatchModel extends SportsManagementAdminModel
             ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON ' . $db->quoteName('st.team_id') . ' = ' . $db->quoteName('sp.team_id') . ' AND ' . $db->quoteName('st.season_id') . ' = ' . $db->quoteName('sp.season_id'))
             ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt') . ' ON ' . $db->quoteName('pt.team_id') . ' = ' . $db->quoteName('st.id'))
             ->join('INNER', $db->quoteName('#__sportsmanagement_person', 'pl') . ' ON ' . $db->quoteName('pl.id') . ' = ' . $db->quoteName('sp.person_id'))
-            ->join('LEFT', $db->quoteName('#__sportsmanagement_person_project_position', 'ppp') . ' ON ' . $db->quoteName('ppp.person_id') . ' = ' . $db->quoteName('sp.person_id') . ' AND ' . $db->quoteName('ppp.persontype') . ' = ' . $db->quoteName('sp.persontype') . ' AND ' . $db->quoteName('ppp.project_id') . ' = ' . $db->quoteName('pt.project_id'))
-            ->join('LEFT', $db->quoteName('#__sportsmanagement_project_position', 'ppos') . ' ON ' . $db->quoteName('ppos.id') . ' = ' . $db->quoteName('ppp.project_position_id') . ' AND ' . $db->quoteName('ppos.project_id') . ' = ' . $db->quoteName('pt.project_id'))
+            ->join('LEFT', $db->quoteName('#__sportsmanagement_project_position', 'ppos') . ' ON ppos.position_id = mp.project_position_id AND ppos.project_id = pt.project_id')
             ->join('LEFT', $db->quoteName('#__sportsmanagement_position', 'pos') . ' ON ' . $db->quoteName('pos.id') . ' = ' . $db->quoteName('ppos.position_id'))
             ->where($db->quoteName('mp.match_id') . ' = :personMatchId')
             ->where($db->quoteName('pt.id') . ' = :personTeamId')
