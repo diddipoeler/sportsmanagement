@@ -14,8 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Match;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtendedFormHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\MatchModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectModel;
-use Joomla\CMS\Application\AdministratorApplication;
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -47,8 +46,7 @@ final class HtmlView extends BaseHtmlView
      */
     public function display($tpl = null)
     {
-        /** @var AdministratorApplication $app */
-        $app = Factory::getContainer()->get(AdministratorApplication::class);
+        $app = SportsManagementAdministratorApplicationResolver::resolve();
         $input = $app->getInput();
         $input->set('hidemainmenu', true);
 
@@ -179,8 +177,11 @@ final class HtmlView extends BaseHtmlView
             Text::_($isNew ? 'COM_SPORTSMANAGEMENT_MATCH_NEW' : 'COM_SPORTSMANAGEMENT_MATCH_EDIT'),
             'calendar'
         );
-        ToolbarHelper::apply('match.apply');
-        ToolbarHelper::save('match.save');
+        $user = SportsManagementAdministratorApplicationResolver::resolve()->getIdentity();
+        if ($user->authorise($isNew ? 'core.create' : 'core.edit', 'com_sportsmanagement')) {
+            ToolbarHelper::apply('match.apply');
+            ToolbarHelper::save('match.save');
+        }
         ToolbarHelper::cancel(
             $this->tmpl === 'component' ? 'match.cancelmodal' : 'match.cancel',
             $isNew ? 'JTOOLBAR_CANCEL' : 'JTOOLBAR_CLOSE'
