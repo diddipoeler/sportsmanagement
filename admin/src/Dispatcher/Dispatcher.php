@@ -45,6 +45,7 @@ final class Dispatcher extends ComponentDispatcher
         'match.edit', 'match.apply', 'match.save', 'match.cancel', 'match.cancelmodal',
         'match.addmatch', 'match.copyfrom', 'match.remove', 'match.picture', 'match.insertgooglecalendar',
         'match.massadd', 'match.cancelmassadd',
+        'seasons.applyteams', 'seasons.applypersons',
         'players.saveshort', 'players.assign', 'players.importupload', 'players.close', 'players.delete', 'player.import',
         'teamplayers.saveshort', 'teamplayers.publish', 'teamplayers.unpublish', 'teamplayers.archive', 'teamplayers.trash',
         'teamplayers.delete', 'teamplayers.assignplayerscountry',
@@ -220,6 +221,8 @@ final class Dispatcher extends ComponentDispatcher
             $allowedLayouts = ['default', 'editlist', 'editlist_3', 'editlist_4'];
         } elseif ($view === 'projectteams') {
             $allowedLayouts = ['default', 'editlist', 'editlist_3', 'editlist_4', 'changeteams', 'changeteams_3', 'changeteams_4', 'copy'];
+        } elseif ($view === 'teams') {
+            $allowedLayouts = ['default', 'assignteams', 'assignteams_3', 'assignteams_4'];
         } elseif ($view === 'players') {
             $allowedLayouts = [
                 'default',
