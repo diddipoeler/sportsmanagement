@@ -361,36 +361,28 @@ jQuery.ajax({
 });    
 }
 
-function substsaved(response) 
+function substsaved(response)
 {
-jQuery("#ajaxresponse").removeClass('ajax-loading');
-// first line contains the status, second line contains the new row.
-var resp = response.split('&');
-	
-if (resp[0] != '0') 
-{
-jQuery("#table-substitutions").last().append('<tr id="sub-' 
-    + resp[0] + '"><td>'
-    + jQuery("#out option:selected").text() + '</td><td>'  
-    + jQuery("#in option:selected").text() + '</td><td>' 
-    + jQuery("#project_position_id option:selected").text() + '</td><td>' 
-    + jQuery("#in_out_time").val() + '</td><td><input	id="deletesubst-' + resp[0] 
-    + '" type="button" class="inputbox button-delete-subst" value="  onClick="deletesubst(' + resp[0] + ')"  ' 
-    + str_delete + '"</td></tr>');
-		
-jQuery("#ajaxresponse").addClass("ajaxsuccess");
-jQuery("#ajaxresponse").text(resp[1]);
-jQuery("#in_out_time").val('');
-jQuery('#in option:selected').removeAttr('selected')
-jQuery('#out option:selected').removeAttr('selected')	
-jQuery('#project_position_id option:selected').removeAttr('selected')
-//$$(".button-delete-subst").addEvent('click', button_delete_subst);				
-}
-else 
-{
-jQuery("#ajaxresponse").addClass("ajaxerror");
-jQuery("#ajaxresponse").text(resp[1]);
-}
+    const status = jQuery("#ajaxresponse").removeClass('ajax-loading');
+    const parts = String(response).split('&');
+    const id = parts[0];
+    if (!/^[1-9][0-9]*$/.test(id)) {
+        status.addClass('ajaxerror').text(parts[1] || '');
+        return;
+    }
+    const row = jQuery('<tr>').attr('id', 'sub-' + id);
+    ['#out option:selected', '#in option:selected', '#project_position_id option:selected'].forEach(function (selector) {
+        row.append(jQuery('<td>').text(jQuery(selector).text()));
+    });
+    row.append(jQuery('<td>').text(jQuery('#in_out_time').val()));
+    const button = jQuery('<input>').attr({type: 'button', id: 'deletesubst-' + id})
+        .addClass('inputbox button-delete-subst').val(str_delete)
+        .on('click', function () { deletesubst(id); });
+    row.append(jQuery('<td>').append(button));
+    jQuery('#row-new').before(row);
+    status.removeClass('ajaxerror').addClass('ajaxsuccess').text(parts[1] || '');
+    jQuery('#in_out_time').val('');
+    jQuery('#in, #out, #project_position_id').val('0');
 }
 
 function deletesubst(substid)
