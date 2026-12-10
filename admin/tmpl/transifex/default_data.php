@@ -47,7 +47,9 @@ use Joomla\CMS\Language\Text;
                     <?php echo htmlspecialchars((string) ($item->completed ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                 </td>
                 <td class="hidden-phone hidden-tablet">
-                    <?php echo HTMLHelper::_('image', 'administrator/components/com_sportsmanagement/assets/images/' . $item->images, '', 'title= "' . '' . '"'); ?>
+                    <?php if (in_array($item->images ?? '', ['ok.png', 'error.png'], true)) : ?>
+                        <?php echo HTMLHelper::_('image', 'administrator/components/com_sportsmanagement/assets/images/' . $item->images, ''); ?>
+                    <?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>
