@@ -53,10 +53,12 @@ $assets->registerAndUseScript(
 
     echo HTMLHelper::_('uitab.startTabSet', 'match-stats-tabs', $tabsOptions);
     echo HTMLHelper::_('uitab.addTab', 'match-stats-tabs', 'panel1', Text::_((string) $this->teams->team1));
-    echo $this->loadTemplate('home');
+    $i = 0;
+    $j = 0;
+    require __DIR__ . '/editstats_home.php';
     echo HTMLHelper::_('uitab.endTab');
     echo HTMLHelper::_('uitab.addTab', 'match-stats-tabs', 'panel2', Text::_((string) $this->teams->team2));
-    echo $this->loadTemplate('away');
+    require __DIR__ . '/editstats_away.php';
     echo HTMLHelper::_('uitab.endTab');
     echo HTMLHelper::_('uitab.endTabSet');
     ?>
