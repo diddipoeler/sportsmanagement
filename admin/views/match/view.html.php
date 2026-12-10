@@ -16,6 +16,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Log\Log;
+use Joomla\CMS\Session\Session;
 
 
 /**
@@ -55,9 +56,7 @@ class sportsmanagementViewMatch extends sportsmanagementView
         $this->eventsprojecttime += $this->match->overtime;
 		if ( $this->projectws->allow_add_time )
 		{
-		$this->eventsprojecttime += $this->projectws->add_time;
-        /** nachspielzeit */
-        $this->eventsprojecttime += $this->match->overtime;	
+		$this->eventsprojecttime += $this->projectws->add_time;	
 		}
 		
 		
@@ -156,7 +155,11 @@ class sportsmanagementViewMatch extends sportsmanagementView
 	 */
 	public function _displaySavePressebericht(): void
 	{
-		$post  = $this->app->getInput()->post->getArray();
+		if (!$this->app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')
+            || !Session::checkToken('post')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        $post  = $this->app->getInput()->post->getArray();
 		$model = $this->getModel();
 		$model->savePressebericht($post);
 
