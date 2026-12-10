@@ -441,6 +441,13 @@ final class MatchController extends SportsManagementFormController
             return false;
         }
 
+        $model = $this->getModel('Match', 'Administrator', ['ignore_request' => true]);
+        if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\MatchModel
+            || !$model->getMatchData($matchId)) {
+            $this->setRedirect($failureRedirect, Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 'error');
+            return false;
+        }
+
         $originalName = basename(str_replace('\\', '/', (string) ($upload['name'] ?? '')));
         $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
 
@@ -553,12 +560,8 @@ final class MatchController extends SportsManagementFormController
                 throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_RENAME_FAILED'));
             }
 
-            if (File::exists($target) && !File::delete($target)) {
-                File::delete($replacement);
-                throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_RENAME_FAILED'));
-            }
-
-            if (!File::move($replacement, $target)) {
+            // Replace within the same directory without deleting the previous report first.
+            if (!@rename($replacement, $target)) {
                 File::delete($replacement);
                 throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_CTRL_RENAME_FAILED'));
             }
