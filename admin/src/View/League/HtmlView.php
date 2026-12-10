@@ -110,8 +110,8 @@ final class HtmlView extends BaseHtmlView
 
         if ($leagueId > 0) {
             $this->logohistory = $model->getlogohistoryLeague($leagueId);
-            $this->extraFields = $model->getExtraFields($leagueId);
         }
+        $this->extraFields = $model->getEditorExtraFields($leagueId, 'league');
 
         $this->extended = $this->loadExtendedForm(
             'extended',
