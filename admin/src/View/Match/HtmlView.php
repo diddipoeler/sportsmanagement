@@ -96,6 +96,10 @@ final class HtmlView extends BaseHtmlView
         $matchId = (int) ($this->item->id ?? $input->getInt('id', 0));
         $this->match = $model->getMatchData($matchId) ?: null;
 
+        if (!$this->match && $matchId > 0) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+        }
+
         if (!$this->match) {
             $this->match = (object) [
                 'id' => $matchId,
@@ -111,7 +115,7 @@ final class HtmlView extends BaseHtmlView
 
         $this->projectId = (int) ($this->match->project_id ?? 0);
 
-        if ($this->projectId <= 0) {
+        if ($this->projectId <= 0 && $matchId <= 0) {
             $this->projectId = (int) $app->getUserState('com_sportsmanagement.pid', 0);
         }
 
