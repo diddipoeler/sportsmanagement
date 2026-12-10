@@ -241,6 +241,9 @@ final class MatchWriteService
             }
         }
 
+        if (!$this->validateTeamLineup($post, $matchId, $projectTeamId, $positions, 'position', 1)) {
+            return false;
+        }
         [$modified, $modifiedBy] = $this->auditData();
 
         return $this->transaction(function () use (
@@ -279,7 +282,9 @@ final class MatchWriteService
                         'modified' => $modified,
                         'modified_by' => $modifiedBy,
                     ];
-                    $this->db->insertObject('#__sportsmanagement_match_player', $row);
+                    if (!$this->db->insertObject('#__sportsmanagement_match_player', $row)) {
+                        throw new \RuntimeException('Lineup insert failed.');
+                    }
                 }
             }
         });
@@ -300,6 +305,9 @@ final class MatchWriteService
 
         if ($matchId === null || $projectTeamId === null || !is_array($positions)
             || !self::validLineupSelection($post, $positions, 'staffposition')) {
+            return false;
+        }
+        if (!$this->validateTeamLineup($post, $matchId, $projectTeamId, $positions, 'staffposition', 2)) {
             return false;
         }
         [$modified, $modifiedBy] = $this->auditData();
@@ -328,7 +336,9 @@ final class MatchWriteService
                         'modified' => $modified,
                         'modified_by' => $modifiedBy,
                     ];
-                    $this->db->insertObject('#__sportsmanagement_match_staff', $row);
+                    if (!$this->db->insertObject('#__sportsmanagement_match_staff', $row)) {
+                        throw new \RuntimeException('Lineup insert failed.');
+                    }
                 }
             }
         });
@@ -532,6 +542,70 @@ final class MatchWriteService
         }
 
         return true;
+    }
+
+    /**
+     * Verify the fixture, its project, and the season registration of each
+     * selected player or staff member before replacing existing assignments.
+     */
+    private function validateTeamLineup(array $post, int $matchId, int $teamId, array $positions, string $prefix, int $personType): bool
+    {
+        $db = $this->db;
+        $query = $db->createQuery()
+            ->select(['r.project_id', 'pt.id AS team_id'])
+            ->from($db->quoteName('#__sportsmanagement_match', 'm'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_round', 'r') . ' ON r.id = m.round_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt') . ' ON pt.project_id = r.project_id AND (pt.id = m.projectteam1_id OR pt.id = m.projectteam2_id)')
+            ->where('m.id = ' . $matchId)
+            ->where('pt.id = ' . $teamId);
+        $fixture = $db->setQuery($query, 0, 1)->loadObject();
+        $projectId = (int) ($fixture->project_id ?? 0);
+        if ($projectId <= 0 || self::validPositiveId($post['project_id'] ?? null) !== $projectId) {
+            return false;
+        }
+
+        $query = $db->createQuery()
+            ->select(['ppos.id', 'ppos.position_id'])
+            ->from($db->quoteName('#__sportsmanagement_project_position', 'ppos'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_position', 'pos') . ' ON pos.id = ppos.position_id')
+            ->where('ppos.project_id = ' . $projectId)
+            ->where('pos.persontype = ' . $personType);
+        $actualPositions = $db->setQuery($query)->loadObjectList('id') ?: [];
+        if (count($actualPositions) !== count($positions)) {
+            return false;
+        }
+
+        $selected = [];
+        foreach ($positions as $key => $position) {
+            if (!isset($actualPositions[$key]) || self::positionId($position, (int) $key) !== (int) $actualPositions[$key]->position_id) {
+                return false;
+            }
+            foreach ($post[$prefix . $key] ?? [] as $raw) {
+                $id = (int) $raw;
+                if ($id === 0) {
+                    continue;
+                }
+                if (isset($selected[$id])) {
+                    return false;
+                }
+                $selected[$id] = $id;
+            }
+        }
+        if (!$selected) {
+            return true;
+        }
+
+        $query = $db->createQuery()
+            ->select('DISTINCT sp.id')
+            ->from($db->quoteName('#__sportsmanagement_project_team', 'pt'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON st.id = pt.team_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_person_id', 'sp') . ' ON sp.team_id = st.team_id AND sp.season_id = st.season_id')
+            ->where('pt.id = ' . $teamId)
+            ->where('pt.project_id = ' . $projectId)
+            ->where('sp.persontype = ' . $personType)
+            ->where('sp.id IN (' . implode(',', $selected) . ')');
+        $allowed = array_map('intval', $db->setQuery($query)->loadColumn() ?: []);
+        return !array_diff($selected, $allowed);
     }
 
     /**
