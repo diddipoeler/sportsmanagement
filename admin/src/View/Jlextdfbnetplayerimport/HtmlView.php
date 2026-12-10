@@ -46,8 +46,8 @@ final class HtmlView extends BaseHtmlView
     public function __construct($config = [])
     {
         parent::__construct($config);
-        $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/views/footer/tmpl');
-        $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/views/listheader/tmpl');
+        $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer');
+        $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/listheader');
     }
 
     /**
@@ -173,7 +173,7 @@ final class HtmlView extends BaseHtmlView
         /** @var DatabaseInterface $joomlaDatabase */
         $joomlaDatabase = Factory::getContainer()->get(DatabaseInterface::class);
         $db = SportsManagementDatabaseResolver::resolve($joomlaDatabase, 0);
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select([
                 $db->quoteName('alpha3'),
                 $db->quoteName('name'),
@@ -218,7 +218,9 @@ final class HtmlView extends BaseHtmlView
         ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_DFBNET_IMPORT'), 'dfbnet');
         ToolbarHelper::back('JPREV', 'index.php?option=com_sportsmanagement&view=extensions');
         ToolbarHelper::divider();
-        ToolbarHelper::preferences('com_sportsmanagement');
+        if (self::administratorApplication()->getIdentity()->authorise('core.admin', 'com_sportsmanagement')) {
+            ToolbarHelper::preferences('com_sportsmanagement');
+        }
     }
     /**
      * Resolve the Joomla administrator application through its dependency injection container and validate the administrator client.
