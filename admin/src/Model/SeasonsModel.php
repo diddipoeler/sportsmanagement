@@ -65,7 +65,7 @@ final class SeasonsModel extends SportsManagementListModel
     {
         $app = $this->administratorApplication();
         $input = $app->getInput();
-        $layout = $input->getCmd('layout');
+        $layout = preg_replace('/_[34]$/', '', $input->getCmd('layout', 'default'));
 
         $defaultOrdering = match ($layout) {
             'assignteams' => 't.name',
