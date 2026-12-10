@@ -42,6 +42,11 @@ final class HtmlView extends BaseHtmlView
     public ?Registry $config = null;
     public int $match_id = 0;
     public string $request_url = '';
+    public int $project_id = 0;
+    public ?object $teams = null;
+    public array $positions = [], $staffpositions = [], $stats = [];
+    public array $homeRoster = [], $awayRoster = [], $homeStaff = [], $awayStaff = [];
+    public array $playerstats = [], $staffstats = [];
 
     /**
      * Prepare the match edit form with results and associated records.
@@ -57,6 +62,20 @@ final class HtmlView extends BaseHtmlView
 
         $layout = preg_replace('/_[34]$/', '', strtolower((string) $this->getLayout()));
         $this->setLayout($layout ?: 'edit');
+
+        if ($this->getLayout() === 'editstats') {
+            if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            $model = $this->getModel();
+            if (!$model instanceof MatchModel) {
+                throw new \RuntimeException('Match view requires MatchModel.', 500);
+            }
+            $matchId = $input->getInt('id', 0) ?: $input->getInt('match_id', 0);
+            $this->prepareStatistics($model, $matchId);
+            parent::display($tpl);
+            return;
+        }
 
         if ($this->getLayout() === 'pressebericht') {
             if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
@@ -148,6 +167,34 @@ final class HtmlView extends BaseHtmlView
         $this->addToolbar($matchId <= 0);
 
         parent::display($tpl);
+    }
+
+    /** Prepare the native statistics popup from the persisted fixture context. */
+    private function prepareStatistics(MatchModel $model, int $matchId): void
+    {
+        $this->teams = $model->getMatchTeams($matchId);
+        if (!$this->teams || (int) $this->teams->project_id <= 0) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+        }
+        $this->item = $this->teams;
+        $this->match = $this->teams;
+        $this->projectId = $this->project_id = (int) $this->teams->project_id;
+        $homeId = (int) $this->teams->projectteam1_id;
+        $awayId = (int) $this->teams->projectteam2_id;
+        $this->positions = $model->getProjectPositionsOptions(0, 1, $this->projectId);
+        $this->staffpositions = $model->getProjectPositionsOptions(0, 2, $this->projectId);
+        $this->homeRoster = $model->getMatchPersons($homeId, 0, $matchId, 'player');
+        $this->awayRoster = $model->getMatchPersons($awayId, 0, $matchId, 'player');
+        $this->homeStaff = $model->getMatchPersons($homeId, 0, $matchId, 'staff');
+        $this->awayStaff = $model->getMatchPersons($awayId, 0, $matchId, 'staff');
+        $this->stats = $model->getInputStats($this->projectId);
+        $this->playerstats = $model->getMatchStatsInput($matchId, $homeId, $awayId);
+        $this->staffstats = $model->getMatchStaffStatsInput($matchId, $homeId, $awayId);
+        if (!$this->stats) {
+            SportsManagementAdministratorApplicationResolver::resolve()->enqueueMessage(
+                Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_STATS_POS'), 'warning'
+            );
+        }
     }
 
     /**
