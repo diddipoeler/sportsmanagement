@@ -1,4 +1,4 @@
-name: JSM frontend migration inventory
+name: JSM frontend and administrator migration inventory
 on:
   push:
     branches: [joomla5-6]
@@ -48,6 +48,11 @@ jobs:
           print('| Legacy PHP/XML templates |', sum(v['legacy_template_count'] for v in views.values()), '|')
           print('| Missing template counterparts |', sum(len(v['missing_native_templates']) for v in views.values()), '|')
           print('| Different template counterparts |', sum(len(v['different_native_templates']) for v in views.values()), '|')
+          print('| Verified forwarding templates |', sum(len(v['verified_legacy_template_bridges']) for v in views.values()), '|')
+          print('| Different, non-forwarding templates |', sum(len(v['different_template_implementations']) for v in views.values()), '|')
+          print('| Native-only view directories |', len(data['native_only_view_directories']), '|')
+          print('| Native entry files containing aliases |', sum(sum(v['native_view_contains_alias'].values()) for v in views.values()), '|')
+          print('| Native entry files referencing legacy paths |', sum(sum(v['native_view_references_legacy_path'].values()) for v in views.values()), '|')
           print()
           print('File presence is not proof of runtime compatibility.')
           PY
