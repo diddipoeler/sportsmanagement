@@ -48,7 +48,7 @@ final class HtmlView extends BaseHtmlView
 
         $projectId = (int) $this->item->project_id;
         $seasonTeamId = (int) $this->item->team_id;
-        $db = $model->getDatabase();
+        $db = $model->getTable()->getDbo();
         $seasonTeam = new SeasonteamTable($db);
         if (!$seasonTeam->load($seasonTeamId) || empty($seasonTeam->team_id)) {
             throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
@@ -67,6 +67,7 @@ final class HtmlView extends BaseHtmlView
         $this->trainingData = $teamModel->getTrainigData(0, (int) $this->item->id) ?: [];
         $this->item->name = (string) ($this->project_team->name ?? '');
         if (!empty($seasonTeam->logo_big)) {
+            $this->item->logo_big = $seasonTeam->logo_big;
             $this->form->setValue('logo_big', null, $seasonTeam->logo_big);
         }
         if (empty($this->item->standard_playground)) {
