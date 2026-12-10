@@ -23,7 +23,7 @@ final class Dispatcher extends ComponentDispatcher
         'club', 'clubname', 'eventtype', 'extrafield',
         'jlextassociation', 'jlextcountry', 'jlextfederation',
         'league', 'match', 'player', 'playground', 'position', 'project',
-        'rosterposition', 'round', 'season', 'smquote', 'sportstype', 'team', 'teamplayer', 'projectreferee',
+        'rosterposition', 'round', 'season', 'smquote', 'sportstype', 'team', 'teamplayer', 'projectreferee', 'projectteam',
     ];
     private const SAFE_STANDARD_CRUD_CONTROLLERS = [
         'club', 'clubname', 'clubnames',
@@ -50,7 +50,7 @@ final class Dispatcher extends ComponentDispatcher
         'teamplayers.delete', 'teamplayers.assignplayerscountry',
         'project.initializestandardpositions', 'projectpositions.store',
         'projectreferee.edit', 'projectreferee.apply', 'projectreferee.save', 'projectreferee.cancel',
-        'projectteam.storechangeteams',
+        'projectteam.storechangeteams', 'projectteam.edit', 'projectteam.apply', 'projectteam.save', 'projectteam.cancel',
         'projectteams.saveshort', 'projectteams.addteam', 'projectteams.assign', 'projectteams.matchgroups', 'projectteams.setseasonid',
         'projectteams.delete', 'projectteams.copy', 'projectteams.storecopy', 'projectteams.set_playground', 'projectteams.set_playground_match',
         'projectteams.use_table_yes', 'projectteams.use_table_no', 'projectteams.use_table_points_yes', 'projectteams.use_table_points_no',
