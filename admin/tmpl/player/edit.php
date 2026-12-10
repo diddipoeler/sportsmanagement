@@ -96,8 +96,8 @@ $tmpl = $this->tmpl !== '' ? '&tmpl=' . rawurlencode($this->tmpl) : '';
         <div class="options-form mb-4">
             <?php foreach ((array) $this->lists['ext_fields'] as $extraField) : ?>
                 <div class="mb-3">
-                    <label class="form-label"><?php echo htmlspecialchars((string) ($extraField->name ?? ''), ENT_QUOTES, 'UTF-8'); ?></label>
-                    <textarea class="form-control" name="extraf[]" rows="3"><?php echo htmlspecialchars((string) ($extraField->fvalue ?? ''), ENT_QUOTES, 'UTF-8'); ?></textarea>
+                    <label class="form-label" for="player-extra-<?php echo (int) ($extraField->id ?? 0); ?>"><?php echo htmlspecialchars((string) ($extraField->name ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></label>
+                    <textarea class="form-control" name="extraf[]" id="player-extra-<?php echo (int) ($extraField->id ?? 0); ?>" rows="3"><?php echo htmlspecialchars((string) ($extraField->fvalue ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
                     <input type="hidden" name="extra_id[]" value="<?php echo (int) ($extraField->id ?? 0); ?>">
                     <input type="hidden" name="extra_value_id[]" value="<?php echo (int) ($extraField->value_id ?? 0); ?>">
                 </div>
