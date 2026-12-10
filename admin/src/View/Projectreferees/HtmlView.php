@@ -14,6 +14,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\CountryOptionsHe
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectrefereesModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Document\HtmlDocument;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -23,6 +24,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 final class HtmlView extends BaseHtmlView
 {
     public array $items = [];
+    public string $assignModal = '';
     public $pagination;
     public $user;
     public $item;
@@ -54,6 +56,10 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
         }
         $this->user = $app->getIdentity();
+        // Use the selected project's season, not a stale session value from another project.
+        $model->season_id = (int) ($this->project->season_id ?? 0);
+        $app->setUserState('com_sportsmanagement.season_id', $model->season_id);
+        $app->setUserState('com_sportsmanagement.persontype', 3);
         $this->items = $model->getItems() ?: [];
         $this->pagination = $model->getPagination();
         $this->sortColumn = (string) $state->get('list.ordering', 'p.lastname');
@@ -73,14 +79,24 @@ final class HtmlView extends BaseHtmlView
         }
         ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_PREF_TITLE'), 'users');
         ToolbarHelper::back('JPREV', Route::_('index.php?option=com_sportsmanagement&view=project&layout=panel&id=' . $this->project_id, false));
-        if ($this->user->authorise('core.edit', 'com_sportsmanagement')) {
+        if ($this->user->authorise('core.edit', 'com_sportsmanagement') && $document instanceof HtmlDocument) {
             ToolbarHelper::apply('projectreferees.saveshort', Text::_('COM_SPORTSMANAGEMENT_ADMIN_PREF_APPLY'));
-            ToolbarHelper::link(Route::_('index.php?' . http_build_query([
-                'option' => 'com_sportsmanagement', 'view' => 'players', 'layout' => 'assignpersons',
-                'tmpl' => 'component', 'pid' => $this->project_id, 'persontype' => 3,
-                'season_id' => (int) ($this->project->season_id ?? 0), 'whichview' => 'projectreferees',
-                'type' => 0,
-            ]), false), Text::_('COM_SPORTSMANAGEMENT_ADMIN_PREF_ASSIGN'), 'upload');
+            $params = ComponentHelper::getParams('com_sportsmanagement');
+            $this->assignModal = HTMLHelper::_('bootstrap.renderModal', 'collapseModalassignReferees', [
+                'url' => 'index.php?' . http_build_query([
+                    'option' => 'com_sportsmanagement', 'view' => 'players', 'layout' => 'assignpersons',
+                    'tmpl' => 'component', 'pid' => $this->project_id, 'persontype' => 3,
+                    'season_id' => $model->season_id, 'whichview' => 'projectreferees', 'type' => 0,
+                ]),
+                'title' => Text::_('COM_SPORTSMANAGEMENT_ADMIN_PREF_ASSIGN'),
+                'height' => max(300, min(1600, (int) $params->get('modal_popup_height', 600))),
+                'width' => max(400, min(2000, (int) $params->get('modal_popup_width', 900))),
+                'modalWidth' => '70',
+            ]);
+            $document->getToolbar('toolbar')->appendButton('Custom',
+                '<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#collapseModalassignReferees">'
+                . htmlspecialchars(Text::_('COM_SPORTSMANAGEMENT_ADMIN_PREF_ASSIGN'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . '</button>', 'upload');
         }
         if ($this->user->authorise('core.edit.state', 'com_sportsmanagement')) {
             ToolbarHelper::publish('projectreferees.publish', 'JTOOLBAR_PUBLISH', true);
