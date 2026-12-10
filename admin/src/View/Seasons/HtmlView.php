@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Seasons;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Model\SeasonsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -72,11 +73,18 @@ final class HtmlView extends BaseHtmlView
     private function addToolbar(): void
     {
         ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_SEASONS_TITLE'), 'list');
-        ToolbarHelper::addNew('season.add');
-        ToolbarHelper::editList('season.edit');
-        ToolbarHelper::publish('seasons.publish', 'JTOOLBAR_PUBLISH', true);
-        ToolbarHelper::unpublish('seasons.unpublish', 'JTOOLBAR_UNPUBLISH', true);
-        ToolbarHelper::checkin('seasons.checkin');
-        ToolbarHelper::trash('seasons.trash');
+        $user = SportsManagementAdministratorApplicationResolver::resolve()->getIdentity();
+        if ($user->authorise('core.create', 'com_sportsmanagement')) {
+            ToolbarHelper::addNew('season.add');
+        }
+        if ($user->authorise('core.edit', 'com_sportsmanagement')) {
+            ToolbarHelper::editList('season.edit');
+        }
+        if ($user->authorise('core.edit.state', 'com_sportsmanagement')) {
+            ToolbarHelper::publish('seasons.publish', 'JTOOLBAR_PUBLISH', true);
+            ToolbarHelper::unpublish('seasons.unpublish', 'JTOOLBAR_UNPUBLISH', true);
+            ToolbarHelper::checkin('seasons.checkin');
+            ToolbarHelper::trash('seasons.trash');
+        }
     }
 }
