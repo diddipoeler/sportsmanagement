@@ -20,14 +20,14 @@ $awayTeam = $escape($this->teams->team2 ?? '');
 ?>
 <div id="gamesevents">
     <form method="post" id="adminForm" name="adminForm" class="form-validate">
-        <?php echo HTMLHelper::_('bootstrap.startTabSet', 'match-events-tabs', ['active' => 'panel1']); ?>
-        <?php echo HTMLHelper::_('bootstrap.addTab', 'match-events-tabs', 'panel1', $homeTeam); ?>
+        <?php echo HTMLHelper::_('uitab.startTabSet', 'match-events-tabs', ['active' => 'panel1']); ?>
+        <?php echo HTMLHelper::_('uitab.addTab', 'match-events-tabs', 'panel1', $homeTeam); ?>
         <?php echo $this->loadTemplate('home'); ?>
-        <?php echo HTMLHelper::_('bootstrap.endTab'); ?>
-        <?php echo HTMLHelper::_('bootstrap.addTab', 'match-events-tabs', 'panel2', $awayTeam); ?>
+        <?php echo HTMLHelper::_('uitab.endTab'); ?>
+        <?php echo HTMLHelper::_('uitab.addTab', 'match-events-tabs', 'panel2', $awayTeam); ?>
         <?php echo $this->loadTemplate('away'); ?>
-        <?php echo HTMLHelper::_('bootstrap.endTab'); ?>
-        <?php echo HTMLHelper::_('bootstrap.endTabSet'); ?>
+        <?php echo HTMLHelper::_('uitab.endTab'); ?>
+        <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
 
         <input type="hidden" name="task" value="">
         <input type="hidden" name="view" value="match">
