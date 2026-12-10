@@ -21,6 +21,7 @@ $rows = array_filter((array) ($this->trainingData ?? []), static fn ($row): bool
 <div class="form-check mb-3">
     <input class="form-check-input" type="checkbox" name="add_trainingData" id="add-training" value="1">
     <label class="form-check-label" for="add-training"><?php echo Text::_('JACTION_CREATE'); ?></label>
+    <div class="mt-2"><button type="button" class="btn btn-secondary" onclick="Joomla.submitbutton('projectteam.apply')"><?php echo Text::_('JAPPLY'); ?></button></div>
 </div>
 <input type="hidden" name="tdCount" value="<?php echo count($rows); ?>">
 <div class="table-responsive">
