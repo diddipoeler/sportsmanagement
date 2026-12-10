@@ -12,9 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Player;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtendedFormHelper;
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsReadHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\PersonAgeHelper;
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\PlayerModel;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Document\HtmlDocument;
@@ -103,25 +101,7 @@ final class HtmlView extends BaseHtmlView
         );
 
         $playerId = (int) ($this->item->id ?? 0);
-        $this->lists['ext_fields'] = [];
-
-        if ($playerId > 0) {
-            $databaseSelector = $input->getInt(
-                'cfg_which_database',
-                (int) $app->getUserState($this->option . '.cfg_which_database', 0)
-            );
-            $database = (new SportsManagementDatabaseResolver())->resolve(
-                $databaseSelector,
-                self::joomlaDatabase()
-            );
-
-            $this->lists['ext_fields'] = (new ExtraFieldsReadHelper())->getFields(
-                $playerId,
-                'player',
-                'backend',
-                $database
-            );
-        }
+        $this->lists['ext_fields'] = $model->getEditorExtraFields($playerId, 'player');
         $this->checkextrafields = count($this->lists['ext_fields']);
 
         $birthday = (string) $this->form->getValue('birthday');
