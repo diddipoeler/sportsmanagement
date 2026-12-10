@@ -23,6 +23,14 @@ use Joomla\Database\ParameterType;
 /** Native Joomla 5/6 administrator model for persons/players. */
 final class PlayerModel extends SportsManagementAdminModel
 {
+    /** Persist the player extra fields against the final saved person ID. */
+    protected function afterSportsManagementSave(array $data, int $id, bool $isNew): void
+    {
+        $post = $this->administratorApplication()->getInput()->post->getArray();
+        (new \Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsSaveHelper())->saveForEntity($post, $id, 'player', $this->getDatabase());
+        parent::afterSportsManagementSave($data, $id, $isNew);
+    }
+
     /**
      * Load the administrator player edit form with supported image fields.
      *
