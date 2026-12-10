@@ -268,6 +268,35 @@ class ClubsModel extends SportsManagementListModel
     }
 
     /**
+     * Load master teams for the clubs on the current list page in one query.
+     * Return teams grouped by club ID without changing club pagination.
+     *
+     * @param array $clubIds Visible club identifiers.
+     * @return array<int,array<int,object>> Teams grouped by club ID.
+     */
+    public function getTeamsByClubIds(array $clubIds): array
+    {
+        $clubIds = array_values(array_unique(array_filter(array_map('intval', $clubIds), static fn (int $id): bool => $id > 0)));
+        if (!$clubIds) {
+            return [];
+        }
+
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'club_id', 'name']))
+            ->from($db->quoteName('#__sportsmanagement_team'))
+            ->whereIn($db->quoteName('club_id'), $clubIds, ParameterType::INTEGER)
+            ->order($db->quoteName('club_id') . ', ' . $db->quoteName('name') . ' ASC, ' . $db->quoteName('id') . ' ASC');
+        $db->setQuery($query);
+        $teams = [];
+        foreach ($db->loadObjectList() ?: [] as $team) {
+            $teams[(int) $team->club_id][] = $team;
+        }
+
+        return $teams;
+    }
+
+    /**
      * Build a club selector for administrator forms and filters.
      * Loads club identifiers, readable names and supporting metadata in
      * the order expected by Joomla form controls.
