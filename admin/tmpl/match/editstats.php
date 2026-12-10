@@ -9,15 +9,16 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
-$input = $this->app->getInput();
+$input = SportsManagementAdministratorApplicationResolver::resolve()->getInput();
 $close = $input->getInt('close', 0);
 $refresh = $input->getBool('refresh', false);
 
-$assets = $this->document->getWebAssetManager();
+$assets = $this->getDocument()->getWebAssetManager();
 $assets->registerAndUseScript(
     'com_sportsmanagement.admin.matchstats',
     'administrator/components/com_sportsmanagement/assets/js/matchstats.js',
