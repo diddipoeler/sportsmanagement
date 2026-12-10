@@ -863,9 +863,19 @@ final class ProjectteamModel extends SportsManagementAdminModel
             }
 
             $model->useResolvedDatabase($db);
-            if (!empty($post['delete']) && (!is_array($post['delete'])
-                || !$model->DeleteTrainigData(reset($post['delete']), $teamId))) {
-                throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+            if (!empty($post['delete'])) {
+                if (!is_array($post['delete'])) {
+                    throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+                }
+                $deleteIds = $this->assignmentIds($post['delete']);
+                if ($deleteIds === null) {
+                    throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+                }
+                foreach ($deleteIds as $trainingId) {
+                    if (!$model->DeleteTrainigData($trainingId, $teamId)) {
+                        throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+                    }
+                }
             }
             if (!empty($post['tdids']) && !$model->UpdateTrainigData($post, $teamId)) {
                 throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
