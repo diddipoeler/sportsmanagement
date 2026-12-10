@@ -43,7 +43,7 @@ use Joomla\CMS\Language\Text;
             <tr>
                 <td>
                     <fieldset style='text-align: center; '>
-                        <input class='input_box' id='import_package' name='import_package' type='file' size='57'/>
+                        <input class='form-control' id='import_package' name='import_package' type='file' accept='.zip,.csv' required/>
                         <input class='button' type='submit'
                                value='<?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_PRESSEBERICHT_IMPORT_UPLOAD_BUTTON'); ?>'/>
                     </fieldset>
@@ -52,7 +52,6 @@ use Joomla\CMS\Language\Text;
             </tbody>
         </table>
         <input type='hidden' name='sent' value='1'/>
-        <input type='hidden' name='MAX_FILE_SIZE' value='<?php echo $this->config->get('upload_maxsize'); ?>'/>
         <input type='hidden' name='match_id' value='<?php echo $this->match_id; ?>'/>
         <input type='hidden' name='task' value='match.savepressebericht'/>
 		<?php echo HTMLHelper::_('form.token') . "\n"; ?>
