@@ -92,6 +92,7 @@ final class MatchModel extends SportsManagementAdminModel
                 $db->quoteName('m') . '.*',
                 $db->quoteName('r.project_id'),
                 $db->quoteName('r.roundcode'),
+                $db->quoteName('u.name', 'editor'),
                 $db->quoteName('t1.name', 'hometeam'),
                 $db->quoteName('t1.id', 't1id'),
                 $db->quoteName('t2.name', 'awayteam'),
@@ -108,6 +109,7 @@ final class MatchModel extends SportsManagementAdminModel
             ->join('LEFT', $db->quoteName('#__sportsmanagement_season_team_id', 'st2') . ' ON ' . $db->quoteName('st2.id') . ' = ' . $db->quoteName('pt2.team_id'))
             ->join('LEFT', $db->quoteName('#__sportsmanagement_team', 't2') . ' ON ' . $db->quoteName('t2.id') . ' = ' . $db->quoteName('st2.team_id'))
             ->join('LEFT', $db->quoteName('#__sportsmanagement_playground', 'pg') . ' ON ' . $db->quoteName('pg.id') . ' = ' . $db->quoteName('m.playground_id'))
+            ->join('LEFT', $db->quoteName('#__users', 'u') . ' ON ' . $db->quoteName('u.id') . ' = ' . $db->quoteName('m.checked_out'))
             ->where($db->quoteName('m.id') . ' = :matchId')
             ->bind(':matchId', $matchId, ParameterType::INTEGER);
 
@@ -128,6 +130,24 @@ final class MatchModel extends SportsManagementAdminModel
         $match->team1_legs = (int) ($match->team1_legs ?? 0);
         $match->team2_legs = (int) ($match->team2_legs ?? 0);
         $match->playground_id = (int) ($match->playground_id ?? 0);
+
+        return $match;
+    }
+
+    /**
+     * Return the persisted match and its team labels for the assignment editors.
+     * A missing opponent is permitted for individual sports.
+     */
+    public function getMatchTeams(int $matchId = 0): ?object
+    {
+        $match = $this->getMatchData($matchId);
+        if ($match === null) {
+            return null;
+        }
+        $match->projectteam1_id = (int) ($match->projectteam1_id ?? 0);
+        $match->projectteam2_id = (int) ($match->projectteam2_id ?? 0);
+        $match->team1 = $match->hometeam;
+        $match->team2 = $match->awayteam;
 
         return $match;
     }
