@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
@@ -50,9 +51,10 @@ final class ExtraFieldsReadHelper
         int $itemId,
         string $view,
         string $template = 'backend',
-        ?DatabaseInterface $database = null
+        ?DatabaseInterface $database = null,
+        bool $useResolvedDatabase = false
     ): array {
-        if ($itemId <= 0 || $view === '' || trim($view) !== $view
+        if ($itemId < 0 || ($itemId === 0 && !$useResolvedDatabase) || $view === '' || trim($view) !== $view
             || strlen($view) > 100
             || preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/D', $view) !== 1
             || !in_array($template, ['backend', 'frontend'], true)) {
@@ -60,7 +62,9 @@ final class ExtraFieldsReadHelper
         }
 
         try {
-            $db = (new SportsManagementDatabaseResolver())->resolve(null, $database);
+            $db = $useResolvedDatabase && $database !== null
+                ? $database
+                : (new SportsManagementDatabaseResolver())->resolve(null, $database);
             $templateColumn = 'template_' . $template;
             $query = $db->createQuery()
                 ->select([
