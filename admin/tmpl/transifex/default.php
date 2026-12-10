@@ -14,8 +14,7 @@ defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\HTML\HTMLHelper;
 
-$templatesToLoad = array('footer', 'listheader');
-sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
+$this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer');
 ?>
 <form action="<?php echo htmlspecialchars((string) ($this->request_url ?? ''), ENT_QUOTES, 'UTF-8'); ?>" method="post" id="adminForm" name="adminForm">
     <?php echo $this->loadTemplate('data'); ?>
