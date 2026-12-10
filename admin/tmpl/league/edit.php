@@ -182,11 +182,11 @@ if ($this->extendeduser) {
         <div class="options-form mb-4">
             <?php foreach ($this->extraFields as $extraField) : ?>
                 <div class="mb-3">
-                    <label class="form-label">
-                        <?php echo htmlspecialchars((string) ($extraField->name ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                    <label class="form-label" for="league-extra-<?php echo (int) ($extraField->id ?? 0); ?>">
+                        <?php echo htmlspecialchars((string) ($extraField->name ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </label>
-                    <textarea name="extraf[]" rows="3" class="form-control"><?php
-                        echo htmlspecialchars((string) ($extraField->fvalue ?? ''), ENT_QUOTES, 'UTF-8');
+                    <textarea name="extraf[]" id="league-extra-<?php echo (int) ($extraField->id ?? 0); ?>" rows="3" class="form-control"><?php
+                        echo htmlspecialchars((string) ($extraField->fvalue ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                     ?></textarea>
                     <input type="hidden" name="extra_id[]" value="<?php echo (int) ($extraField->id ?? 0); ?>">
                     <input type="hidden" name="extra_value_id[]" value="<?php echo (int) ($extraField->value_id ?? 0); ?>">
