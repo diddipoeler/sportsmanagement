@@ -16,6 +16,8 @@ use Diddipoeler\Component\SportsManagement\Administrator\Model\MatchModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\Registry\Registry;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -37,6 +39,9 @@ final class HtmlView extends BaseHtmlView
     public bool $teamsAsReferees = false;
     public int $projectId = 0;
     public string $tmpl = '';
+    public ?Registry $config = null;
+    public int $match_id = 0;
+    public string $request_url = '';
 
     /**
      * Prepare the match edit form with results and associated records.
@@ -52,6 +57,22 @@ final class HtmlView extends BaseHtmlView
 
         $layout = preg_replace('/_[34]$/', '', strtolower((string) $this->getLayout()));
         $this->setLayout($layout ?: 'edit');
+
+        if ($this->getLayout() === 'pressebericht') {
+            if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            $this->match_id = $input->getInt('match_id', 0) ?: $input->getInt('id', 0);
+            $model = $this->getModel();
+            if (!$model instanceof MatchModel || $this->match_id <= 0 || !$model->getMatchData($this->match_id)) {
+                throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+            }
+            $this->config = ComponentHelper::getParams('com_media');
+            $this->request_url = 'index.php?option=com_sportsmanagement';
+            ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_SAVE_PRESSEBERICHT'), 'upload');
+            parent::display($tpl);
+            return;
+        }
 
         $this->form = $this->get('Form');
         $this->item = $this->get('Item');
