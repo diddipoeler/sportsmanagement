@@ -11,7 +11,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\Database\ParameterType;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 
@@ -125,6 +127,74 @@ final class ExtraFieldsSaveHelper
             } catch (\Throwable $e) {
                 $this->reportDatabaseError($e);
             }
+        }
+    }
+
+    /**
+     * Save submitted fields belonging to the specified backend entity only.
+     * Use the caller's resolved database and the newly persisted entity ID.
+     * Validate the entire batch before writing and roll back failed replacements.
+     */
+    public function saveForEntity(array $post, int $itemId, string $view, DatabaseInterface $db): void
+    {
+        if (!array_key_exists('extraf', $post) && !array_key_exists('extra_id', $post)) {
+            return;
+        }
+        if ($itemId <= 0 || !is_array($post['extraf'] ?? null) || !is_array($post['extra_id'] ?? null)
+            || array_keys($post['extraf']) !== array_keys($post['extra_id'])) {
+            throw new \InvalidArgumentException('Invalid extra-field form.');
+        }
+
+        $query = $db->createQuery()
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__sportsmanagement_user_extra_fields'))
+            ->where($db->quoteName('template_backend') . ' = :extraView')
+            ->bind(':extraView', $view, ParameterType::STRING);
+        $db->setQuery($query);
+        $allowed = array_fill_keys(array_map('intval', $db->loadColumn() ?: []), true);
+        $values = [];
+        foreach ($post['extraf'] as $index => $value) {
+            $fieldId = self::positiveFieldId($post['extra_id'][$index]);
+            if (!isset($allowed[$fieldId]) || isset($values[$fieldId]) || !is_string($value)
+                || strlen($value) > 65535 || preg_match('//u', $value) !== 1 || str_contains($value, "\0")) {
+                throw new \InvalidArgumentException('Invalid extra-field value.');
+            }
+            $values[$fieldId] = $value;
+        }
+        if (!$values) {
+            return;
+        }
+
+        $task = strtolower(self::administratorApplication()->getInput()->getCmd('task', ''));
+        $copy = $task === 'save2copy' || str_ends_with($task, '.save2copy');
+        $db->transactionStart(true);
+        try {
+            foreach ($values as $fieldId => $value) {
+                if ($copy && $value !== '') {
+                    $value = match ($fieldId) {
+                        34 => $this->incrementPathSegment($value, 5),
+                        69 => $this->incrementPathSegment($value, 3),
+                        default => $value,
+                    };
+                }
+                $query = $db->createQuery()
+                    ->delete($db->quoteName('#__sportsmanagement_user_extra_fields_values'))
+                    ->where($db->quoteName('field_id') . ' = :fieldId')
+                    ->where($db->quoteName('jl_id') . ' = :itemId')
+                    ->bind(':fieldId', $fieldId, ParameterType::INTEGER)
+                    ->bind(':itemId', $itemId, ParameterType::INTEGER);
+                if ($db->setQuery($query)->execute() === false) {
+                    throw new \RuntimeException('Extra-field delete failed.');
+                }
+                $row = (object) ['field_id' => $fieldId, 'jl_id' => $itemId, 'fieldvalue' => $value];
+                if (!$db->insertObject('#__sportsmanagement_user_extra_fields_values', $row)) {
+                    throw new \RuntimeException('Extra-field insert failed.');
+                }
+            }
+            $db->transactionCommit(true);
+        } catch (\Throwable $e) {
+            $db->transactionRollback(true);
+            throw $e;
         }
     }
 
