@@ -265,32 +265,38 @@ final class MatchesController extends SportsManagementAdminController
     public function saveroster(): void
     {
         $this->assertWritePermission();
-
         $app = $this->app;
-        $post = $app->getInput()->post->getArray();
-        $projectId = (int) ($post['project_id'] ?? 0);
-        $post['positions'] = $this->projectPositions($projectId, 1);
-        $post['staffpositions'] = $this->projectPositions($projectId, 2);
-        $msg = '';
-
+        $input = $app->getInput();
+        $post = $input->post->getArray();
+        $saved = false;
         try {
-            if ($this->matchWriteService()->updateRoster($post)) {
-                $msg .= Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED_MR_PLAYER') . '<br />';
-                $msg .= Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED_MR_PLAYER_TRIKOT') . '<br />';
-            } else {
-                $msg .= Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_ERROR_SAVE_MR_PLAYER') . '<br />';
-                $msg .= Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_ERROR_SAVE_MR_PLAYER_TRIKOT') . '<br />';
+            $model = $this->getModel('Match', 'Administrator');
+            $match = $model->getMatchTeams((int) ($post['id'] ?? 0));
+            $teamId = (int) ($post['team'] ?? 0);
+            if (!$match || $teamId <= 0 || !in_array($teamId, [$match->projectteam1_id, $match->projectteam2_id], true)) {
+                throw new \DomainException('Invalid fixture or team.');
             }
-
-            $msg .= $this->matchWriteService()->updateStaff($post)
-                ? Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED_MR_STAFF') . '<br />'
-                : Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_ERROR_SAVE_MR_STAFF') . '<br />';
+            $projectId = (int) $match->project_id;
+            $project = \Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectModel::getProject($projectId);
+            if (!$project) {
+                throw new \DomainException('Invalid fixture project.');
+            }
+            $post['project_id'] = $projectId;
+            $post['positions'] = $model->getProjectPositionsOptions(0, 1, $projectId);
+            $post['staffpositions'] = $model->getProjectPositionsOptions(0, 2, $projectId);
+            $includeStaff = $project->sport_type_name !== 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD';
+            $saved = $this->matchWriteService()->saveLineup($post, $includeStaff);
         } catch (\Throwable $e) {
-            Log::add(__METHOD__ . ': ' . $e->getMessage(), Log::ERROR, 'jsmerror');
-            $msg .= Text::_('JERROR_AN_ERROR_HAS_OCCURRED');
+            Log::add(__METHOD__ . ': ' . get_class($e), Log::ERROR, 'jsmerror');
         }
 
-        $this->setRedirect($this->editRedirect('editlineup', $post), $msg);
+        if (!$saved) {
+            $input->set('close', 0);
+        }
+        $msg = Text::_($saved
+            ? 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED_MR_PLAYER'
+            : 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_ERROR_SAVE_MR_PLAYER');
+        $this->setRedirect($this->editRedirect('editlineup', $post), $msg, $saved ? 'message' : 'error');
     }
 
     /**
