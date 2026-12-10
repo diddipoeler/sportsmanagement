@@ -56,15 +56,22 @@ foreach ($directories($legacy) as $name => $path) {
     }
     $formats = [];
     $aliases = [];
+    $nativeAliases = [];
+    $nativeLegacyPaths = [];
     foreach ($viewFiles as $file) {
         $format = substr(basename($file), 5, -4);
         $formats[$format] = isset($nativeDirs[$name])
             && is_file($nativeDirs[$name] . '/' . ucfirst($format) . 'View.php');
         $aliases[$format] = str_contains((string) file_get_contents($file), 'class_alias(');
+        $source = $formats[$format] ? (string) file_get_contents($nativeDirs[$name] . '/' . ucfirst($format) . 'View.php') : '';
+        $nativeAliases[$format] = str_contains($source, 'class_alias(');
+        $nativeLegacyPaths[$format] = str_contains($source, '/views/');
     }
     $rows[$name] = [
         'native_view_files_exist' => (object) $formats,
         'legacy_view_contains_alias' => (object) $aliases,
+        'native_view_contains_alias' => (object) $nativeAliases,
+        'native_view_references_legacy_path' => (object) $nativeLegacyPaths,
         'legacy_template_count' => count($oldTemplates),
         'missing_native_templates' => $missing,
         'different_native_templates' => $different,
