@@ -10,6 +10,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Transifex;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\TransifexHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
@@ -34,10 +35,9 @@ final class HtmlView extends BaseHtmlView
         // Synchronisation writes language files, so only administrators may run it.
         if ($app->getIdentity()->authorise('core.admin', 'com_sportsmanagement')
             && !in_array($tag, ['de-DE', 'en-GB'], true)) {
-            require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/transifex.php';
-            $code = \sportsmanagementHelperTransifex::getLangCode($tag);
+            $code = TransifexHelper::getLangCode($tag);
             if (is_string($code) && $code !== '') {
-                $response = \sportsmanagementHelperTransifex::getData('resources');
+                $response = TransifexHelper::getData('resources');
                 $resources = json_decode($response['data'] ?? '[]');
                 $files = [];
                 foreach (is_array($resources) ? $resources : [] as $resource) {
@@ -46,7 +46,7 @@ final class HtmlView extends BaseHtmlView
                         || !preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]*$/D', $resource->slug)) {
                         continue;
                     }
-                    $response = \sportsmanagementHelperTransifex::getData('resource/' . $resource->slug . '/stats');
+                    $response = TransifexHelper::getData('resource/' . $resource->slug . '/stats');
                     $stats = json_decode($response['data'] ?? '{}');
                     $entry = is_object($stats) ? ($stats->{$code} ?? null) : null;
                     $files[] = (object) [
@@ -63,7 +63,7 @@ final class HtmlView extends BaseHtmlView
                     ];
                 }
                 if ($files) {
-                    $this->language = \sportsmanagementHelperTransifex::updatelanguage($files, $tag) ?? [];
+                    $this->language = TransifexHelper::updatelanguage($files, $tag) ?? [];
                 }
             }
         }
