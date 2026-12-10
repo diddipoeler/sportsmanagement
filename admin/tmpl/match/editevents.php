@@ -12,7 +12,7 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -20,7 +20,7 @@ use Joomla\CMS\Router\Route;
 $this->getDocument()->getWebAssetManager()->useScript('jquery');
 
 $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-$close  = Factory::getApplication()->input->getInt('close', 0);
+$close  = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getInt('close', 0);
 
 $homeRoster = [];
 foreach (($this->rosters['home'] ?? []) as $player) {
