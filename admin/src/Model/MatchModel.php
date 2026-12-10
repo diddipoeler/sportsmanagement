@@ -510,6 +510,70 @@ final class MatchModel extends SportsManagementAdminModel
     }
 
     /**
+     * Read assigned players or staff for a persisted fixture and season team.
+     * Keep the historic result keys used by the lineup and statistic layouts.
+     */
+    public function getMatchPersons(int $projectTeamId = 0, int $projectPositionId = 0, int $matchId = 0, string $table = 'player'): array
+    {
+        if ($projectTeamId <= 0 || $projectPositionId < 0 || !in_array($table, ['player', 'staff'], true)) {
+            return [];
+        }
+        $match = $this->getMatchTeams($matchId);
+        if (!$match || !in_array($projectTeamId, [$match->projectteam1_id, $match->projectteam2_id], true)) {
+            return [];
+        }
+        $projectId = (int) $match->project_id;
+        $db = $this->getDatabase();
+        $id = $table === 'player' ? 'teamplayer_id' : 'team_staff_id';
+        $query = $db->createQuery()
+            ->select([
+                $db->quoteName('mp.' . $id),
+                $db->quoteName('mp.project_position_id'),
+                $db->quoteName('mp.match_id'),
+                $db->quoteName('mp.id', 'update_id'),
+                $db->quoteName('pt.id', 'projectteam_id'),
+                $db->quoteName('sp.id', 'value'),
+                $db->quoteName('pl.firstname'),
+                $db->quoteName('pl.nickname'),
+                $db->quoteName('pl.lastname'),
+                $db->quoteName('pl.knvbnr'),
+                $db->quoteName('pos.name', 'positionname'),
+                $db->quoteName('ppos.position_id'),
+                $db->quoteName('ppos.id', 'pposid'),
+                $db->quoteName('mp.ordering', 'playerordering'),
+            ])
+            ->from($db->quoteName('#__sportsmanagement_match_' . $table, 'mp'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_person_id', 'sp') . ' ON ' . $db->quoteName('sp.id') . ' = ' . $db->quoteName('mp.' . $id))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON ' . $db->quoteName('st.team_id') . ' = ' . $db->quoteName('sp.team_id') . ' AND ' . $db->quoteName('st.season_id') . ' = ' . $db->quoteName('sp.season_id'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt') . ' ON ' . $db->quoteName('pt.team_id') . ' = ' . $db->quoteName('st.id'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_person', 'pl') . ' ON ' . $db->quoteName('pl.id') . ' = ' . $db->quoteName('sp.person_id'))
+            ->join('LEFT', $db->quoteName('#__sportsmanagement_person_project_position', 'ppp') . ' ON ' . $db->quoteName('ppp.person_id') . ' = ' . $db->quoteName('sp.person_id') . ' AND ' . $db->quoteName('ppp.persontype') . ' = ' . $db->quoteName('sp.persontype') . ' AND ' . $db->quoteName('ppp.project_id') . ' = ' . $db->quoteName('pt.project_id'))
+            ->join('LEFT', $db->quoteName('#__sportsmanagement_project_position', 'ppos') . ' ON ' . $db->quoteName('ppos.id') . ' = ' . $db->quoteName('ppp.project_position_id') . ' AND ' . $db->quoteName('ppos.project_id') . ' = ' . $db->quoteName('pt.project_id'))
+            ->join('LEFT', $db->quoteName('#__sportsmanagement_position', 'pos') . ' ON ' . $db->quoteName('pos.id') . ' = ' . $db->quoteName('ppos.position_id'))
+            ->where($db->quoteName('mp.match_id') . ' = :personMatchId')
+            ->where($db->quoteName('pt.id') . ' = :personTeamId')
+            ->where($db->quoteName('pt.project_id') . ' = :personProjectId')
+            ->where($db->quoteName('pl.published') . ' = 1')
+            ->bind(':personMatchId', $matchId, ParameterType::INTEGER)
+            ->bind(':personTeamId', $projectTeamId, ParameterType::INTEGER)
+            ->bind(':personProjectId', $projectId, ParameterType::INTEGER)
+            ->order('mp.project_position_id, mp.ordering, pl.lastname, pl.firstname, mp.id');
+        if ($table === 'player') {
+            $query->select([$db->quoteName('mp.teamplayer_id', 'tpid'), $db->quoteName('mp.trikot_number')]);
+        }
+        if ($projectPositionId > 0) {
+            $query->where($db->quoteName('mp.project_position_id') . ' = :personPositionId')
+                ->bind(':personPositionId', $projectPositionId, ParameterType::INTEGER);
+        }
+        $db->setQuery($query);
+        $people = $db->loadObjectList($id) ?: [];
+        foreach ($people as $person) {
+            $person->text = (string) $person->firstname . ':' . (string) $person->lastname;
+        }
+        return $people;
+    }
+
+    /**
      * Return saved player statistic values indexed by project team, player and statistic.
      */
     public function getMatchStatsInput(int $matchId, int $homeId, int $awayId): array
