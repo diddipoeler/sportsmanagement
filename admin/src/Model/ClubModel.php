@@ -391,11 +391,7 @@ final class ClubModel extends SportsManagementAdminModel
 
         $this->storeClubRelations($post, $id, $isNew);
 
-        try {
-            (new ExtraFieldsSaveHelper())->save($post, $id, $this->getDatabase());
-        } catch (\Throwable $e) {
-            $app->enqueueMessage($e->getMessage(), 'warning');
-        }
+        (new ExtraFieldsSaveHelper())->saveForEntity($post, $id, 'club', $this->getDatabase());
 
         $app->setUserState('com_sportsmanagement.club_id', $id);
     }
