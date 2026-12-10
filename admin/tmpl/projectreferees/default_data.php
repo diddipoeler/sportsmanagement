@@ -22,7 +22,7 @@ $placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get(
 $this->saveOrder = $this->sortColumn === 'pref.ordering';
 $saveOrderingUrl = '';
 
-if ($this->saveOrder && !empty($this->items)) {
+if ($this->saveOrder && !empty($this->items) && $this->user->authorise('core.edit.state', 'com_sportsmanagement')) {
     $saveOrderingUrl = 'index.php?option=com_sportsmanagement&task=' . $this->view
         . '.saveOrderAjax&tmpl=component&' . Session::getFormToken() . '=1';
     HTMLHelper::_('draggablelist.draggable');
@@ -47,7 +47,10 @@ if ($this->saveOrder && !empty($this->items)) {
             <th width="10%">
                 <?php
                 echo HTMLHelper::_('grid.sort', Text::_('JGRID_HEADING_ORDERING'), 'pref.ordering', $this->sortDirection, $this->sortColumn);
-                echo HTMLHelper::_('grid.order', $this->items, 'filesave.png', 'projectreferees.saveorder');
+                if ($this->saveOrder && $this->user->authorise('core.edit.state', 'com_sportsmanagement')) {
+                    echo '<button type="button" class="btn btn-sm btn-secondary" onclick="Joomla.submitbutton(\'projectreferees.saveorder\')">'
+                        . $escape(Text::_('JSAVE')) . '</button>';
+                }
                 ?>
             </th>
             <th width="5%"><?php echo HTMLHelper::_('grid.sort', 'JGRID_HEADING_ID', 'p.id', $this->sortDirection, $this->sortColumn); ?></th>
@@ -55,11 +58,11 @@ if ($this->saveOrder && !empty($this->items)) {
         </thead>
         <tfoot>
         <tr>
-            <td colspan="8"><?php echo $this->pagination->getListFooter(); ?></td>
-            <td colspan="4"><?php echo $this->pagination->getResultsCounter(); ?></td>
+            <td colspan="7"><?php echo $this->pagination->getListFooter(); ?></td>
+            <td colspan="3"><?php echo $this->pagination->getResultsCounter(); ?></td>
         </tr>
         </tfoot>
-        <tbody<?php if ($this->saveOrder && !empty($this->items)) : ?> class="js-draggable" data-url="<?php echo $saveOrderingUrl; ?>" data-direction="<?php echo strtolower($this->sortDirection); ?>"<?php endif; ?>>
+        <tbody<?php if ($saveOrderingUrl !== '') : ?> class="js-draggable" data-url="<?php echo $saveOrderingUrl; ?>" data-direction="<?php echo strtolower($this->sortDirection); ?>"<?php endif; ?>>
         <?php foreach ($this->items as $this->count_i => $this->item) : ?>
             <?php
             $this->dragable_group = 'data-dragable-group="none"';
@@ -86,7 +89,7 @@ if ($this->saveOrder && !empty($this->items)) {
                     <?php if ($this->item->checked_out) : ?>
                         <?php echo HTMLHelper::_('jgrid.checkedout', $this->count_i, $userId, $this->item->checked_out_time, 'projectreferees.', $canCheckin); ?>
                     <?php endif; ?>
-                    <?php if ($canEdit && !$this->item->checked_out) : ?>
+                    <?php if ($canEdit && $canCheckin) : ?>
                         <a href="<?php echo $link; ?>">
                             <?php
                             $imageTitle = Text::_('COM_SPORTSMANAGEMENT_ADMIN_PREF_EDIT_DETAILS');
