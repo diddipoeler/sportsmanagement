@@ -1,28 +1,19 @@
 <?php
 /**
- * SportsManagement Joomla 5/6 file metadata.
- *
+ * Compatibility alias for the native administrator import view.
  * @version    5.6.0
  * @author     diddipoeler
  * @copyright  Copyright (C) diddipoeler
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
+\defined('_JEXEC') or die;
 
-/** SportsManagement administrator Google calendar import view. */
-defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\View\Jsmgcalendarimport\HtmlView;
 
-use Joomla\CMS\Toolbar\ToolbarHelper;
+if (!class_exists(HtmlView::class)) {
+    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/View/Jsmgcalendarimport/HtmlView.php';
+}
 
-class sportsmanagementViewjsmgcalendarImport extends sportsmanagementView
-{
-    public function init($tpl = null)
-    {
-        $this->setLayout('login');
-    }
-
-    protected function addToolbar()
-    {
-        ToolbarHelper::cancel('jsmgcalendar.cancel', 'JTOOLBAR_CANCEL');
-        parent::addToolbar();
-    }
+if (!class_exists('sportsmanagementViewjsmgcalendarImport', false)) {
+    class_alias(HtmlView::class, 'sportsmanagementViewjsmgcalendarImport');
 }
