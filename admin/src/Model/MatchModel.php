@@ -574,6 +574,51 @@ final class MatchModel extends SportsManagementAdminModel
     }
 
     /**
+     * Load statistic definitions assigned to project positions.
+     * Retain existing statistic class instances for the editor templates.
+     */
+    public function getInputStats(int $projectId): array
+    {
+        if ($projectId <= 0) {
+            return [];
+        }
+        require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/statistics/base.php';
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select([
+                $db->quoteName('stat.id'),
+                $db->quoteName('stat.name'),
+                $db->quoteName('stat.short'),
+                $db->quoteName('stat.class'),
+                $db->quoteName('stat.icon'),
+                $db->quoteName('stat.calculated'),
+                $db->quoteName('ppos.position_id', 'posid'),
+            ])
+            ->from($db->quoteName('#__sportsmanagement_statistic', 'stat'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_position_statistic', 'ps') . ' ON ' . $db->quoteName('ps.statistic_id') . ' = ' . $db->quoteName('stat.id'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_position', 'ppos') . ' ON ' . $db->quoteName('ppos.position_id') . ' = ' . $db->quoteName('ps.position_id'))
+            ->where($db->quoteName('ppos.project_id') . ' = :statsProjectId')
+            ->bind(':statsProjectId', $projectId, ParameterType::INTEGER)
+            ->order('stat.ordering, ps.ordering, stat.id, ppos.position_id');
+        $db->setQuery($query);
+        $stats = [];
+        foreach ($db->loadObjectList() ?: [] as $row) {
+            if (!is_string($row->class) || !preg_match('/^[A-Za-z][A-Za-z0-9_]*$/D', $row->class)) {
+                throw new \UnexpectedValueException('Invalid statistic class identifier.');
+            }
+            $key = (int) $row->id . ':' . (int) $row->posid;
+            if (isset($stats[$key])) {
+                continue;
+            }
+            $stat = \SMStatistic::getInstance($row->class);
+            $stat->bind($row);
+            $stat->set('position_id', $row->posid);
+            $stats[$key] = $stat;
+        }
+        return array_values($stats);
+    }
+
+    /**
      * Return saved player statistic values indexed by project team, player and statistic.
      */
     public function getMatchStatsInput(int $matchId, int $homeId, int $awayId): array
