@@ -252,7 +252,10 @@ final class MatchesController extends SportsManagementAdminController
         $msg = Text::_($saved
             ? 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_UPDATE_STATS'
             : 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_ERROR_UPDATE_STATS');
-        $this->setRedirect($this->editRedirect('editstats', $post), $msg);
+        if (!$saved) {
+            $input->set('close', 0);
+        }
+        $this->setRedirect($this->editRedirect('editstats', $post, false), $msg, $saved ? 'message' : 'error');
     }
 
     /**
