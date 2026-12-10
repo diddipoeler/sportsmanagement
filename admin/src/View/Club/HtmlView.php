@@ -15,8 +15,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Club;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtendedFormHelper;
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsReadHelper;
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ClubModel;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -28,7 +26,6 @@ use Joomla\CMS\Form\FormFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-use Joomla\Database\DatabaseInterface;
 
 /** Native Joomla 5/6 administrator edit view for clubs. */
 final class HtmlView extends BaseHtmlView
@@ -79,24 +76,10 @@ final class HtmlView extends BaseHtmlView
             $this->logohistory = (array) $model->getlogohistory($clubId);
             $this->teamsofclub = (array) $model->teamsofclub($clubId);
 
-            /** @var DatabaseInterface $joomlaDatabase */
-            $joomlaDatabase = Factory::getContainer()->get(DatabaseInterface::class);
-            $databaseSelector = $input->getInt(
-                'cfg_which_database',
-                (int) $app->getUserState('com_sportsmanagement.cfg_which_database', 0)
-            );
-            $database = (new SportsManagementDatabaseResolver())->resolve(
-                $databaseSelector,
-                $joomlaDatabase
-            );
 
-            $this->extraFields = (new ExtraFieldsReadHelper())->getFields(
-                $clubId,
-                'club',
-                'backend',
-                $database
-            );
         }
+
+        $this->extraFields = $model->getEditorExtraFields($clubId, 'club');
 
         $this->extended = (new ExtendedFormHelper())->load(
             'extended',
