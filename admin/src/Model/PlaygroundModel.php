@@ -462,11 +462,7 @@ final class PlaygroundModel extends SportsManagementAdminModel
 
         $this->storePlaygroundHistory($post, $id, $data);
 
-        try {
-            (new ExtraFieldsSaveHelper())->save($post, $id, $this->getDatabase());
-        } catch (\Throwable) {
-            // Extra-field persistence must not invalidate the saved playground.
-        }
+        (new ExtraFieldsSaveHelper())->saveForEntity($post, $id, 'playground', $this->getDatabase());
 
         $app->setUserState('com_sportsmanagement.playground_id', $id);
     }
