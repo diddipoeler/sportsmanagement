@@ -1,21 +1,75 @@
 <?php
 /**
- * Legacy compatibility bridge for the Joomla 5/6 administrator Transifex view.
- *
+ * Native Joomla 5/6 administrator translation overview.
  * @version    5.6.0
- * @author     diddipoeler
- * @copyright  Copyright (C) diddipoeler
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) SportsManagement contributors
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 namespace Diddipoeler\Component\SportsManagement\Administrator\View\Transifex;
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Toolbar\ToolbarHelper;
+use Joomla\CMS\Uri\Uri;
 
-LegacyBootstrap::bootForView('transifex');
-require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/views/transifex/view.html.php';
+final class HtmlView extends BaseHtmlView
+{
+    public array $language = [];
+    public string $request_url = '';
+    public string $sortColumn = '';
+    public string $sortDirection = '';
 
-if (!class_exists(__NAMESPACE__ . '\\HtmlView', false)) {
-    class_alias('sportsmanagementViewtransifex', __NAMESPACE__ . '\\HtmlView');
+    public function display($tpl = null)
+    {
+        $app = SportsManagementAdministratorApplicationResolver::resolve();
+        $this->request_url = Uri::getInstance()->toString();
+        $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer');
+        $this->language = [];
+        $tag = (string) ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+        // Synchronisation writes language files, so only administrators may run it.
+        if ($app->getIdentity()->authorise('core.admin', 'com_sportsmanagement')
+            && !in_array($tag, ['de-DE', 'en-GB'], true)) {
+            require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/transifex.php';
+            $code = \sportsmanagementHelperTransifex::getLangCode($tag);
+            if (is_string($code) && $code !== '') {
+                $response = \sportsmanagementHelperTransifex::getData('resources');
+                $resources = json_decode($response['data'] ?? '[]');
+                $files = [];
+                foreach (is_array($resources) ? $resources : [] as $resource) {
+                    if (!is_object($resource) || !is_string($resource->name ?? null)
+                        || !is_string($resource->slug ?? null)
+                        || !preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]*$/D', $resource->slug)) {
+                        continue;
+                    }
+                    $response = \sportsmanagementHelperTransifex::getData('resource/' . $resource->slug . '/stats');
+                    $stats = json_decode($response['data'] ?? '{}');
+                    $entry = is_object($stats) ? ($stats->{$code} ?? null) : null;
+                    $files[] = (object) [
+                        'file' => $resource->name,
+                        'slug' => $resource->slug,
+                        'languagetag' => $tag,
+                        'language' => $code,
+                        'images' => '',
+                        'completed' => (string) ($entry->completed ?? ''),
+                        'untranslated_words' => $entry->untranslated_words ?? 0,
+                        'untranslated_entities' => $entry->untranslated_entities ?? 0,
+                        'translated_words' => $entry->translated_words ?? 0,
+                        'translated_entities' => $entry->translated_entities ?? 0,
+                    ];
+                }
+                if ($files) {
+                    $this->language = \sportsmanagementHelperTransifex::updatelanguage($files, $tag) ?? [];
+                }
+            }
+        }
+        $app->getInput()->set('hidemainmenu', true);
+        ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_TRANSIFEX'), 'transifex');
+        ToolbarHelper::back('JPREV', 'index.php?option=com_sportsmanagement');
+        parent::display($tpl);
+    }
 }
