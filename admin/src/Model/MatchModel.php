@@ -510,6 +510,53 @@ final class MatchModel extends SportsManagementAdminModel
     }
 
     /**
+     * Return saved player statistic values indexed by project team, player and statistic.
+     */
+    public function getMatchStatsInput(int $matchId, int $homeId, int $awayId): array
+    {
+        return $this->loadStatisticValues($matchId, $homeId, $awayId, false);
+    }
+
+    /** Return saved staff statistic values with the same grouping. */
+    public function getMatchStaffStatsInput(int $matchId = 0, int $homeId = 0, int $awayId = 0): array
+    {
+        return $this->loadStatisticValues($matchId, $homeId, $awayId, true);
+    }
+
+    /**
+     * Read only statistics belonging to the persisted fixture participants.
+     * The table and person column are selected exclusively from fixed names.
+     */
+    private function loadStatisticValues(int $matchId, int $homeId, int $awayId, bool $staff): array
+    {
+        $values = [$homeId => [], $awayId => []];
+        $match = $this->getMatchTeams($matchId);
+        if (!$match || $homeId !== $match->projectteam1_id || $awayId !== $match->projectteam2_id) {
+            return $values;
+        }
+        $teamIds = array_values(array_unique(array_filter([$homeId, $awayId], static fn (int $id): bool => $id > 0)));
+        if (!$teamIds) {
+            return $values;
+        }
+
+        $db = $this->getDatabase();
+        $personColumn = $staff ? 'team_staff_id' : 'teamplayer_id';
+        $table = $staff ? '#__sportsmanagement_match_staff_statistic' : '#__sportsmanagement_match_statistic';
+        $query = $db->createQuery()
+            ->select([$db->quoteName('projectteam_id'), $db->quoteName($personColumn), $db->quoteName('statistic_id'), $db->quoteName('value')])
+            ->from($db->quoteName($table))
+            ->where($db->quoteName('match_id') . ' = :statMatchId')
+            ->bind(':statMatchId', $matchId, ParameterType::INTEGER)
+            ->whereIn($db->quoteName('projectteam_id'), $teamIds, ParameterType::INTEGER);
+        $db->setQuery($query);
+        foreach ($db->loadObjectList() ?: [] as $row) {
+            $values[(int) $row->projectteam_id][(int) $row->{$personColumn}][(int) $row->statistic_id] = $row->value;
+        }
+
+        return $values;
+    }
+
+    /**
      * Load validated referee identifiers already assigned to a fixture.
      * @param int $matchId Match identifier.
      * @return array<int,int> Distinct positive referee identifiers.
