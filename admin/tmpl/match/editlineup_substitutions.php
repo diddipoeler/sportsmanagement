@@ -13,6 +13,12 @@ defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$formatName = static function ($first, $nick, $last): string {
+    $name = trim((string) $first . ' ' . (string) $last);
+    return $name !== '' ? $name : (string) $nick;
+};
+
 ?>
 <script type="text/javascript">
 
@@ -52,16 +58,16 @@ use Joomla\CMS\Language\Text;
 				{
 					$substitution = $this->substitutions[$i];
 					?>
-                    <tr id="sub-<?php echo $substitution->id; ?>" class="<?php echo "row$k"; ?>">
+                    <tr id="sub-<?php echo (int) $substitution->id; ?>" class="<?php echo "row$k"; ?>">
                         <td>
 							<?php
 							if ($substitution->came_in == 2)
 							{
-								echo sportsmanagementHelper::formatName(null, $substitution->firstname, $substitution->nickname, $substitution->lastname, 0);
+								echo $escape($formatName($substitution->firstname, $substitution->nickname, $substitution->lastname));
 							}
 							else
 							{
-								echo sportsmanagementHelper::formatName(null, $substitution->out_firstname, $substitution->out_nickname, $substitution->out_lastname, 0);
+								echo $escape($formatName($substitution->out_firstname, $substitution->out_nickname, $substitution->out_lastname));
 							}
 							?>
                         </td>
@@ -69,24 +75,24 @@ use Joomla\CMS\Language\Text;
 							<?php
 							if ($substitution->came_in == 1)
 							{
-								echo sportsmanagementHelper::formatName(null, $substitution->firstname, $substitution->nickname, $substitution->lastname, 0);
+								echo $escape($formatName($substitution->firstname, $substitution->nickname, $substitution->lastname));
 							}
 							?>
                         </td>
                         <td>
-							<?php echo Text::_($substitution->in_position); ?>
+							<?php echo $escape(Text::_((string) ($substitution->in_position ?? ''))); ?>
                         </td>
                         <td>
 							<?php
 							$time = (!is_null($substitution->in_out_time) && $substitution->in_out_time > 0) ? $substitution->in_out_time : '--';
-							echo $time;
+							echo $escape($time);
 							?>
                         </td>
                         <td>
-                            <input id="deletesubst-<?php echo $substitution->id; ?>" type="button"
+                            <input id="deletesubst-<?php echo (int) $substitution->id; ?>" type="button"
                                    class="inputbox button-delete-subst"
-                                   onClick="deletesubst(<?php echo $substitution->id; ?>)"
-                                   value="<?php echo Text::_('JTOOLBAR_REMOVE'); ?>"/>
+                                   onClick="deletesubst(<?php echo (int) $substitution->id; ?>)"
+                                   value="<?php echo $escape(Text::_('JTOOLBAR_REMOVE')); ?>"/>
                         </td>
                     </tr>
 					<?php
@@ -101,7 +107,7 @@ use Joomla\CMS\Language\Text;
                 <td><input type="text" size="3" id="in_out_time" name="in_out_time" class="inputbox"/></td>
                 <td>
                     <input id="save-new-subst" type="button" class="inputbox button-save-subst"
-                           value="<?php echo Text::_('JTOOLBAR_APPLY'); ?>"/>
+                           value="<?php echo $escape(Text::_('JTOOLBAR_APPLY')); ?>"/>
                 </td>
             </tr>
             </tbody>
