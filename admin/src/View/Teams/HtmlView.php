@@ -14,6 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Teams;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\CountryOptionsHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamsModel;
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 
@@ -28,6 +29,7 @@ final class HtmlView extends BaseHtmlView
     public $activeFilters = [];
     public $inlineOptions = [];
     public $clubId = 0;
+    public int $seasonId = 0;
 
     /**
      * Render the teams administration list with its filters and pagination.
@@ -43,6 +45,18 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException('Teams view requires TeamsModel.', 500);
         }
 
+        $layout = preg_replace('/_[34]$/', '', (string) $this->getLayout());
+        $this->setLayout($layout);
+        $this->seasonId = (int) $model->getState('season.id');
+        if ($layout === 'assignteams') {
+            $app = SportsManagementAdministratorApplicationResolver::resolve();
+            if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            if ($this->seasonId <= 0) {
+                throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 400);
+            }
+        }
         $this->items = $model->getItems() ?: [];
         $this->pagination = $model->getPagination();
         $this->state = $model->getState();
@@ -54,6 +68,14 @@ final class HtmlView extends BaseHtmlView
 
         if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
+        }
+
+        if ($layout === 'assignteams') {
+            ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_SEASONS_ASSIGN_TEAM'), 'users');
+            ToolbarHelper::custom('seasons.applyteams', 'apply', 'apply', 'JAPPLY', true);
+            ToolbarHelper::back('JPREV', 'index.php?option=com_sportsmanagement&view=seasons');
+            parent::display($tpl);
+            return;
         }
 
         ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_TEAMS_TITLE'), 'users');
