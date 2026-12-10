@@ -574,6 +574,49 @@ final class MatchModel extends SportsManagementAdminModel
     }
 
     /**
+     * Load starting players for the fixture's team and optional project position.
+     * Match player rows store the base position ID, not the project position ID.
+     */
+    public function getRoster(int $teamId = 0, int $projectPositionId = 0, int $matchId = 0, mixed $positionValue = null): array
+    {
+        $match = $this->getMatchTeams($matchId);
+        if (!$match || $teamId <= 0 || $projectPositionId < 0
+            || !in_array($teamId, [$match->projectteam1_id, $match->projectteam2_id], true)) {
+            return [];
+        }
+        $projectId = (int) $match->project_id;
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select(['mp.id AS table_id', 'mp.match_id', 'mp.teamplayer_id AS value',
+                'mp.trikot_number', 'mp.captain', 'pl.firstname', 'pl.nickname', 'pl.lastname',
+                'pl.info', 'pl.ordering', 'pl.position_id AS person_position_id',
+                'pos.name AS positionname', 'pos.id AS position_position_id',
+                'sp.jerseynumber', 'sp.project_position_id AS stp_project_position_id'])
+            ->from($db->quoteName('#__sportsmanagement_match_player', 'mp'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_person_id', 'sp') . ' ON sp.id = mp.teamplayer_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_person', 'pl') . ' ON pl.id = sp.person_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON st.team_id = sp.team_id AND st.season_id = sp.season_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt') . ' ON pt.team_id = st.id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_position', 'ppos') . ' ON ppos.position_id = mp.project_position_id AND ppos.project_id = pt.project_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_position', 'pos') . ' ON pos.id = ppos.position_id')
+            ->where('mp.match_id = :rosterMatchId')
+            ->where('pt.id = :rosterTeamId')
+            ->where('pt.project_id = :rosterProjectId')
+            ->where('mp.came_in = 0')
+            ->where('pl.published = 1')
+            ->bind(':rosterMatchId', $matchId, ParameterType::INTEGER)
+            ->bind(':rosterTeamId', $teamId, ParameterType::INTEGER)
+            ->bind(':rosterProjectId', $projectId, ParameterType::INTEGER)
+            ->order('mp.ordering ASC, mp.id ASC');
+        if ($projectPositionId > 0) {
+            $query->where('ppos.id = :rosterPositionId')
+                ->bind(':rosterPositionId', $projectPositionId, ParameterType::INTEGER);
+        }
+        $db->setQuery($query);
+        return $db->loadObjectList('value') ?: [];
+    }
+
+    /**
      * Load substitutions for one of the persisted fixture participants.
      * Preserve the historical team-keyed result for the lineup template.
      */
