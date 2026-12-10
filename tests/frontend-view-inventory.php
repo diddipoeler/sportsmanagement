@@ -1,6 +1,6 @@
 <?php
 /**
- * Report frontend legacy view files, template coverage and native view classes.
+ * Report site and administrator legacy view files, template coverage and native view classes.
  * @version 5.6.0
  * @license GNU General Public License version 2 or later
  */
@@ -46,12 +46,33 @@ foreach ($directories($legacy) as $name => $path) {
     sort($oldTemplates);
     $missing = [];
     $different = [];
+    $templateBridges = [];
+    $differentImplementations = [];
     foreach ($oldTemplates as $file) {
         $target = ($templateDirs[$name] ?? $templates . '/' . $name) . '/' . $file;
         if (!is_file($target)) {
             $missing[] = $file;
         } elseif (hash_file('sha256', $path . '/tmpl/' . $file) !== hash_file('sha256', $target)) {
             $different[] = $file;
+            $source = (string) file_get_contents($path . '/tmpl/' . $file);
+            $tokens = token_get_all($source);
+            $code = '';
+            foreach ($tokens as $token) {
+                if (is_array($token) && in_array($token[0], [T_OPEN_TAG, T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+                    continue;
+                }
+                $code .= is_array($token) ? $token[1] : $token;
+            }
+            $root = $area === 'admin' ? 'JPATH_ADMINISTRATOR' : 'JPATH_SITE';
+            $destination = '/components/com_sportsmanagement/tmpl/' . $name . '/' . $file;
+            $guard = "\\defined('_JEXEC')ordie;";
+            $plainGuard = "defined('_JEXEC')ordie;";
+            $bridge = 'require' . $root . '.' . var_export($destination, true) . ';';
+            if ($code === $guard . $bridge || $code === $plainGuard . $bridge) {
+                $templateBridges[] = $file;
+            } else {
+                $differentImplementations[] = $file;
+            }
         }
     }
     $formats = [];
@@ -75,7 +96,9 @@ foreach ($directories($legacy) as $name => $path) {
         'legacy_template_count' => count($oldTemplates),
         'missing_native_templates' => $missing,
         'different_native_templates' => $different,
+        'verified_legacy_template_bridges' => $templateBridges,
+        'different_template_implementations' => $differentImplementations,
     ];
 }
-echo json_encode(['area' => $area, 'legacy_view_count' => count($rows), 'views' => (object) $rows],
+echo json_encode(['area' => $area, 'legacy_view_count' => count($rows), 'native_only_view_directories' => array_values(array_diff(array_keys($nativeDirs), array_keys($rows))), 'views' => (object) $rows],
     JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL;
