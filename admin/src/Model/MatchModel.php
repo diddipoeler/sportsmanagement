@@ -259,7 +259,13 @@ final class MatchModel extends SportsManagementAdminModel
      */
     public function getRefereePositions(int $projectId): array
     {
-        if ($projectId <= 0) {
+        return $this->getProjectPositionsOptions(0, 3, $projectId);
+    }
+
+    /** Load translated project position options using the resolved database. */
+    public function getProjectPositionsOptions(int $positionId = 0, int $personType = 1, int $projectId = 0): array
+    {
+        if ($projectId <= 0 || !in_array($personType, [1, 2, 3], true) || $positionId < 0) {
             return [];
         }
 
@@ -268,14 +274,21 @@ final class MatchModel extends SportsManagementAdminModel
             ->select([
                 $db->quoteName('ppos.id', 'value'),
                 $db->quoteName('pos.id', 'position_id'),
+                $db->quoteName('pos.id', 'posid'),
+                $db->quoteName('pos.id', 'pposid'),
                 $db->quoteName('pos.name', 'text'),
             ])
             ->from($db->quoteName('#__sportsmanagement_project_position', 'ppos'))
             ->join('INNER', $db->quoteName('#__sportsmanagement_position', 'pos') . ' ON ' . $db->quoteName('pos.id') . ' = ' . $db->quoteName('ppos.position_id'))
             ->where($db->quoteName('ppos.project_id') . ' = :projectId')
-            ->where($db->quoteName('pos.persontype') . ' = 3')
+            ->where($db->quoteName('pos.persontype') . ' = :personType')
+            ->bind(':personType', $personType, ParameterType::INTEGER)
             ->order($db->quoteName('pos.ordering') . ' ASC')
             ->bind(':projectId', $projectId, ParameterType::INTEGER);
+        if ($positionId > 0) {
+            $query->where($db->quoteName('pos.id') . ' = :positionId')
+                ->bind(':positionId', $positionId, ParameterType::INTEGER);
+        }
         $db->setQuery($query);
         $positions = $db->loadObjectList('value') ?: [];
 
@@ -289,6 +302,35 @@ final class MatchModel extends SportsManagementAdminModel
         }
 
         return $positions;
+    }
+
+    /** Load published event types assigned to positions in the project. */
+    public function getEventsOptions(int $projectId = 0, int $matchId = 0): array
+    {
+        if ($projectId <= 0 || $matchId < 0) {
+            return [];
+        }
+        if ($matchId > 0 && (int) ($this->getMatchData($matchId)->project_id ?? 0) !== $projectId) {
+            return [];
+        }
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select('DISTINCT ' . $db->quoteName('et.id', 'value'))
+            ->select([$db->quoteName('et.name', 'text'), $db->quoteName('et.icon', 'icon')])
+            ->from($db->quoteName('#__sportsmanagement_project_position', 'ppos'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_position_eventtype', 'pet') . ' ON ' . $db->quoteName('pet.position_id') . ' = ' . $db->quoteName('ppos.position_id'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_eventtype', 'et') . ' ON ' . $db->quoteName('et.id') . ' = ' . $db->quoteName('pet.eventtype_id'))
+            ->where($db->quoteName('ppos.project_id') . ' = :projectId')
+            ->where($db->quoteName('et.published') . ' = 1')
+            ->bind(':projectId', $projectId, ParameterType::INTEGER)
+            ->order($db->quoteName('et.id') . ' ASC');
+        $db->setQuery($query);
+        $events = $db->loadObjectList() ?: [];
+        foreach ($events as $event) {
+            $event->text = Text::_((string) $event->text);
+        }
+
+        return $events;
     }
 
     /**
