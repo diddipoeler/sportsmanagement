@@ -12,6 +12,8 @@
 defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
 
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
 /* row index */
 $i = 0;
 $j = 0;
@@ -51,8 +53,8 @@ $j = 0;
 					?>
                     <tr id="row<?php echo $i; ?>" class="statrow">
                         <td style="text-align: left;">
-                            <input type="hidden" name="teamplayer_id[]" value="<?php echo $row->tpid; ?>"/>
-                            <input type="hidden" name="projectteam_id[]" value="<?php echo $row->projectteam_id; ?>"/>
+                            <input type="hidden" name="teamplayer_id[]" value="<?php echo (int) $row->tpid; ?>"/>
+                            <input type="hidden" name="projectteam_id[]" value="<?php echo (int) $row->projectteam_id; ?>"/>
                             <input type="checkbox" class="statcheck" id="cb<?php echo $i; ?>" name="cid[]"
                                    value="<?php echo $i; ?>"/></td>
                         <td style="text-align: left; width:200px;">
@@ -62,10 +64,10 @@ $j = 0;
 							<?php if (!$ev->getCalculated() && $ev->position_id == $position->posid) : ?>
                                 <td style="text-align: center;">
 									<?php $val = isset($this->playerstats[$row->projectteam_id][$row->tpid][$ev->id]) ? $this->playerstats[$row->projectteam_id][$row->tpid][$ev->id] : ""; ?>
-                                    <input type="text" size="3" class="inputbox stat" title="<?php echo $ev->name; ?>"
-                                           name="stat<?php echo $row->tpid; ?>_<?php echo $ev->id; ?>"
+                                    <input type="text" size="3" class="inputbox stat" title="<?php echo $escape($ev->name); ?>"
+                                           name="stat<?php echo (int) $row->tpid; ?>_<?php echo (int) $ev->id; ?>"
                                            onchange="document.getElementById('cb<?php echo $i; ?>').checked=true" 
-                                           value="<?php echo $val; ?>"/>
+                                           value="<?php echo $escape($val); ?>"/>
                                 </td>
 							<?php endif; ?>
 						<?php endforeach; ?>
@@ -110,10 +112,10 @@ $j = 0;
 						?>
                         <tr id="staffrow<?php echo $j; ?>" class="staffstatrow">
                             <td style="text-align: left;">
-                                <input type="hidden" name="team_staff_id[]" value="<?php echo $row->team_staff_id; ?>"/>
+                                <input type="hidden" name="team_staff_id[]" value="<?php echo (int) $row->team_staff_id; ?>"/>
                                 <input type="hidden" name="sprojectteam_id[]"
-                                       value="<?php echo $row->projectteam_id; ?>"/>
-                                <input type="checkbox" class="staffstatcheck" id="staffcb<?php echo $i; ?>"
+                                       value="<?php echo (int) $row->projectteam_id; ?>"/>
+                                <input type="checkbox" class="staffstatcheck" id="staffcb<?php echo $j; ?>"
                                        name="staffcid[]" value="<?php echo $j; ?>"/></td>
                             <td style="text-align: left; width:200px;">
 								<?php echo sportsmanagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, 0) ?>
@@ -123,9 +125,9 @@ $j = 0;
                                     <td>
 										<?php $val = isset($this->staffstats[$row->projectteam_id][$row->team_staff_id][$ev->id]) ? $this->staffstats[$row->projectteam_id][$row->team_staff_id][$ev->id] : 0; ?>
                                         <input type="text" size="3" class="inputbox staffstat"
-                                               title="<?php echo $ev->name; ?>"
-                                               name="staffstat<?php echo $row->team_staff_id; ?>_<?php echo $ev->id; ?>"
-                                               value="<?php echo $val; ?>"/>
+                                               title="<?php echo $escape($ev->name); ?>"
+                                               name="staffstat<?php echo (int) $row->team_staff_id; ?>_<?php echo (int) $ev->id; ?>"
+                                               value="<?php echo $escape($val); ?>"/>
                                     </td>
 								<?php endif; ?>
 							<?php endforeach; ?>
