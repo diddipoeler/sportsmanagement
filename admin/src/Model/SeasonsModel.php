@@ -284,7 +284,7 @@ final class SeasonsModel extends SportsManagementListModel
 
         $country = trim((string) $this->getState('filter.search_nation'));
 
-        if ($country !== '') {
+        if ($country !== '' && $country !== '0') {
             $query->where($db->quoteName('p.country') . ' = :assignedPersonCountry')
                 ->bind(':assignedPersonCountry', $country, ParameterType::STRING);
         }
