@@ -15,11 +15,10 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
-$templatesToLoad = ['footer', 'fieldsets'];
-sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
+$this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer');
 
 $fieldsets = $this->form->getFieldsets();
-$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $tabId = static fn (string $name): string => 'projectteam-' . (preg_replace('/[^A-Za-z0-9_-]+/', '-', $name) ?: 'fieldset');
 
 $assets = $this->getDocument()->getWebAssetManager();
@@ -33,10 +32,10 @@ $assets->registerAndUseScript(
 );
 
 $helpServer = defined('COM_SPORTSMANAGEMENT_HELP_SERVER') ? (string) COM_SPORTSMANAGEMENT_HELP_SERVER : '';
-$viewName = isset($this->jinput) ? $this->jinput->getCmd('view', 'projectteam') : 'projectteam';
+$viewName = 'projectteam';
 ?>
 <form
-    action="<?php echo Route::_('index.php?option=com_sportsmanagement&view=' . $this->view . '&layout=edit&id=' . (int) $this->item->id); ?>"
+    action="<?php echo Route::_('index.php?option=com_sportsmanagement&view=' . $viewName . '&layout=edit&id=' . (int) $this->item->id); ?>"
     method="post"
     id="projectteam-form"
     name="adminForm"
@@ -61,9 +60,6 @@ $viewName = isset($this->jinput) ? $this->jinput->getCmd('view', 'projectteam') 
                 <div>
                     <?php echo $field->input; ?>
 
-                    <?php if (in_array($field->name, ['jform[country]', 'jform[address_country]'], true)) : ?>
-                        <?php echo JSMCountries::getCountryFlag($field->value); ?>
-                    <?php endif; ?>
 
                     <?php
                     $fieldKey = str_replace(['jform[', ']'], '', (string) $field->name);
@@ -113,10 +109,21 @@ $viewName = isset($this->jinput) ? $this->jinput->getCmd('view', 'projectteam') 
             <?php if (!empty($fieldset->description)) : ?>
                 <p class="text-muted"><?php echo Text::_((string) $fieldset->description); ?></p>
             <?php endif; ?>
-            <?php
-            $this->fieldset = $fieldset->name;
-            echo $this->loadTemplate('fieldsets');
-            ?>
+            <?php if ($fieldset->name === 'training') : ?>
+                <?php require __DIR__ . '/edit_training.php'; ?>
+            <?php elseif ($fieldset->name === 'extended') : ?>
+                <?php if ($this->extended instanceof \Joomla\CMS\Form\Form) : ?>
+                    <?php foreach ($this->extended->getFieldsets() as $extendedFieldset) : ?>
+                        <?php foreach ($this->extended->getFieldset($extendedFieldset->name) as $field) : ?>
+                            <?php echo strtolower((string) $field->type) === 'hidden' ? $field->input : $field->renderField(); ?>
+                        <?php endforeach; ?>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            <?php else : ?>
+                <?php foreach ($this->form->getFieldset($fieldset->name) as $field) : ?>
+                    <?php echo strtolower((string) $field->type) === 'hidden' ? $field->input : $field->renderField(); ?>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
         <?php echo HTMLHelper::_('uitab.endTab'); ?>
     <?php endforeach; ?>
