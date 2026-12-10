@@ -15,8 +15,8 @@ use Joomla\CMS\Language\Text;
 $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 /* row index */
-$i = 0;
-$j = 0;
+$i = $i ?? 0;
+$j = $j ?? 0;
 ?>
 
 <fieldset class="adminform">
@@ -55,7 +55,7 @@ $j = 0;
                             <input type="checkbox" class="statcheck" id="cb<?php echo $i; ?>" name="cid[]"
                                    value="<?php echo $i; ?>"/></td>
                         <td style="text-align: left; width:200px;">
-							<?php echo sportsmanagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, 0) ?>
+							<?php echo $escape(trim(implode(' ', array_filter([(string) ($row->firstname ?? ''), (string) ($row->nickname ?? ''), (string) ($row->lastname ?? '')], static fn ($name) => $name !== '')))); ?>
                         </td>
 						<?php foreach ($this->stats as $ev): ?>
 							<?php if (!$ev->getCalculated() && $ev->position_id == $position->posid) : ?>
@@ -63,7 +63,6 @@ $j = 0;
 									<?php $val = isset($this->playerstats[$row->projectteam_id][$row->tpid][$ev->id]) ? $this->playerstats[$row->projectteam_id][$row->tpid][$ev->id] : ""; ?>
                                     <input type="text" size="3" class="inputbox stat" title="<?php echo $escape($ev->name); ?>"
                                            name="stat<?php echo (int) $row->tpid; ?>_<?php echo (int) $ev->id; ?>"
-                                           onchange="document.getElementById('cb<?php echo $i; ?>').checked=true" 
                                            value="<?php echo $escape($val); ?>"/>
                                 </td>
 							<?php endif; ?>
@@ -115,7 +114,7 @@ $j = 0;
                                 <input type="checkbox" class="staffstatcheck" id="staffcb<?php echo $j; ?>"
                                        name="staffcid[]" value="<?php echo $j; ?>"/></td>
                             <td style="text-align: left;width:200px;">
-								<?php echo sportsmanagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, 0) ?>
+								<?php echo $escape(trim(implode(' ', array_filter([(string) ($row->firstname ?? ''), (string) ($row->nickname ?? ''), (string) ($row->lastname ?? '')], static fn ($name) => $name !== '')))); ?>
                             </td>
 							<?php foreach ($this->stats as $ev): ?>
 								<?php if (!$ev->getCalculated() && $ev->position_id == $position->posid) : ?>
