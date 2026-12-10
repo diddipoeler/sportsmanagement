@@ -98,6 +98,26 @@ final class Dispatcher extends ComponentDispatcher
         $layout = $this->validatedIdentifier('layout', 'default');
         $format = $this->validatedIdentifier('format', 'html');
 
+        // Historical season assignment URLs now use the native team/person views.
+        if ($task === 'display' && $format === 'html' && $view === 'seasons'
+            && in_array($controller, ['', 'display'], true)) {
+            $assignmentLayout = preg_replace('/_[34]$/', '', $layout);
+            if (in_array($assignmentLayout, ['assignteams', 'assignpersons', 'assignpersonsclub'], true)) {
+                $seasonId = $this->input->getInt('id') ?: $this->input->getInt('season_id');
+                if ($seasonId <= 0) {
+                    throw new \InvalidArgumentException('Invalid SportsManagement season identifier.', 400);
+                }
+                $view = $assignmentLayout === 'assignteams' ? 'teams' : 'players';
+                $layout = $assignmentLayout;
+                $this->input->set('view', $view);
+                $this->input->set('layout', $layout);
+                $this->input->set('season_id', $seasonId);
+                if ($view === 'players') {
+                    $this->input->set('whichview', 'seasons');
+                }
+            }
+        }
+
         $modernDisplay = $this->isModernDisplayRequest($task, $view, $controller, $layout, $format);
 
         if ($this->isModernCrudTask($task, $format) || $this->isModernEditDisplay($task, $view, $controller, $layout, $format) || $modernDisplay) {
