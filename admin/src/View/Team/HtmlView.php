@@ -12,8 +12,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Team;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtendedFormHelper;
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsReadHelper;
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamModel;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Document\HtmlDocument;
@@ -23,7 +21,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-use Joomla\Database\DatabaseInterface;
 
 /** Native Joomla 5/6 administrator form view for a team. */
 final class HtmlView extends BaseHtmlView
@@ -95,26 +92,7 @@ final class HtmlView extends BaseHtmlView
             (string) ($this->item->extendeduser ?? '')
         );
 
-        $this->lists['ext_fields'] = [];
-        if ($teamId > 0) {
-            /** @var DatabaseInterface $joomlaDatabase */
-            $joomlaDatabase = Factory::getContainer()->get(DatabaseInterface::class);
-            $databaseSelector = $input->getInt(
-                'cfg_which_database',
-                (int) $app->getUserState('com_sportsmanagement.cfg_which_database', 0)
-            );
-            $database = (new SportsManagementDatabaseResolver())->resolve(
-                $databaseSelector,
-                $joomlaDatabase
-            );
-
-            $this->lists['ext_fields'] = (new ExtraFieldsReadHelper())->getFields(
-                $teamId,
-                'team',
-                'backend',
-                $database
-            );
-        }
+        $this->lists['ext_fields'] = $model->getEditorExtraFields($teamId, 'team');
         $this->checkextrafields = count($this->lists['ext_fields']);
 
         if ($teamId > 0) {
