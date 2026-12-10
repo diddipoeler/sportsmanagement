@@ -161,8 +161,8 @@ $activeTab = $firstFieldset ? $tabId((string) $firstFieldset->name) : 'club-deta
                 <?php if ($this->extraFields) : ?>
                     <?php foreach ($this->extraFields as $extra) : ?>
                         <div class="mb-3">
-                            <label class="form-label"><?php echo $escape($extra->name ?? ''); ?></label>
-                            <textarea class="form-control" name="extraf[]" rows="4"><?php echo $escape($extra->fvalue ?? ''); ?></textarea>
+                            <label class="form-label" for="club-extra-<?php echo (int) ($extra->id ?? 0); ?>"><?php echo $escape($extra->name ?? ''); ?></label>
+                            <textarea class="form-control" name="extraf[]" id="club-extra-<?php echo (int) ($extra->id ?? 0); ?>" rows="4"><?php echo $escape($extra->fvalue ?? ''); ?></textarea>
                             <input type="hidden" name="extra_id[]" value="<?php echo (int) ($extra->id ?? 0); ?>">
                             <input type="hidden" name="extra_value_id[]" value="<?php echo (int) ($extra->value_id ?? 0); ?>">
                         </div>
