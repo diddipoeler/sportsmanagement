@@ -683,11 +683,22 @@ final class ProjectModel extends SportsManagementAdminModel
                         'fieldvalue' => trim((string) ($post['user_field' . $id] ?? '')),
                     ];
 
-                    $db->updateObject(
-                        '#__sportsmanagement_user_extra_fields_values',
-                        $extraFieldUpdate,
-                        'id'
-                    );
+                    // A value ID from the list must belong to this project and entity type.
+                    $ownerQuery = $db->createQuery()
+                        ->select('COUNT(*)')
+                        ->from($db->quoteName('#__sportsmanagement_user_extra_fields_values', 'ev'))
+                        ->join('INNER', $db->quoteName('#__sportsmanagement_user_extra_fields', 'ef') . ' ON ' . $db->quoteName('ef.id') . ' = ' . $db->quoteName('ev.field_id'))
+                        ->where($db->quoteName('ev.id') . ' = :extraValueId')
+                        ->where($db->quoteName('ev.jl_id') . ' = :extraOwnerId')
+                        ->where($db->quoteName('ef.template_backend') . ' = ' . $db->quote('project'))
+                        ->bind(':extraValueId', $extraValueId, ParameterType::INTEGER)
+                        ->bind(':extraOwnerId', $id, ParameterType::INTEGER);
+                    if ((int) $db->setQuery($ownerQuery)->loadResult() !== 1) {
+                        throw new \RuntimeException('Invalid project extra-field ownership.');
+                    }
+                    if (!$db->updateObject('#__sportsmanagement_user_extra_fields_values', $extraFieldUpdate, 'id')) {
+                        throw new \RuntimeException('Project extra-field update failed.');
+                    }
                 }
             }
 
@@ -752,9 +763,11 @@ final class ProjectModel extends SportsManagementAdminModel
     {
         $db = $this->getDatabase();
         $query = $db->createQuery()
-            ->select('*')
-            ->from($db->quoteName('#__sportsmanagement_user_extra_fields_values'))
-            ->where($db->quoteName('jl_id') . ' = :sourceExtraFieldProjectId')
+            ->select($db->quoteName('ev') . '.*')
+            ->from($db->quoteName('#__sportsmanagement_user_extra_fields_values', 'ev'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_user_extra_fields', 'ef') . ' ON ' . $db->quoteName('ef.id') . ' = ' . $db->quoteName('ev.field_id'))
+            ->where($db->quoteName('ef.template_backend') . ' = ' . $db->quote('project'))
+            ->where($db->quoteName('ev.jl_id') . ' = :sourceExtraFieldProjectId')
             ->bind(':sourceExtraFieldProjectId', $sourceProjectId, ParameterType::INTEGER);
         $db->setQuery($query);
 
