@@ -50,6 +50,7 @@ final class Dispatcher extends ComponentDispatcher
         'teamplayers.delete', 'teamplayers.assignplayerscountry',
         'project.initializestandardpositions', 'projectpositions.store',
         'projectreferee.edit', 'projectreferee.apply', 'projectreferee.save', 'projectreferee.cancel',
+        'projectreferees.saveshort', 'projectreferees.publish', 'projectreferees.unpublish', 'projectreferees.trash',
         'projectteam.storechangeteams', 'projectteam.edit', 'projectteam.apply', 'projectteam.save', 'projectteam.cancel',
         'projectteams.saveshort', 'projectteams.addteam', 'projectteams.assign', 'projectteams.matchgroups', 'projectteams.setseasonid',
         'projectteams.delete', 'projectteams.copy', 'projectteams.storecopy', 'projectteams.set_playground', 'projectteams.set_playground_match',
