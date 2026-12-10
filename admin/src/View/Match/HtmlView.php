@@ -59,7 +59,7 @@ final class HtmlView extends BaseHtmlView
         $this->tmpl = $input->getCmd('tmpl', '');
 
         if ($errors = $this->get('Errors')) {
-            throw new \RuntimeException(implode("\n", $errors), 500);
+            throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 500);
         }
 
         if (!$this->form) {
@@ -73,7 +73,7 @@ final class HtmlView extends BaseHtmlView
         }
 
         $matchId = (int) ($this->item->id ?? $input->getInt('id', 0));
-        $this->match = $model->getMatchData($matchId);
+        $this->match = $model->getMatchData($matchId) ?: null;
 
         if (!$this->match) {
             $this->match = (object) [
@@ -96,10 +96,13 @@ final class HtmlView extends BaseHtmlView
 
         if ($this->projectId > 0) {
             $app->setUserState('com_sportsmanagement.pid', $this->projectId);
-            $this->project = ProjectModel::getProject($this->projectId);
+            $this->project = ProjectModel::getProject($this->projectId) ?: null;
         }
 
         if ($this->getLayout() === 'editreferees') {
+            if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
             $this->prepareReferees($model, $matchId);
             parent::display($tpl);
             return;
