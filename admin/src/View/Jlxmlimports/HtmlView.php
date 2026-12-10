@@ -88,7 +88,7 @@ final class HtmlView extends BaseHtmlView
     {
         $layout = preg_replace('/_(?:3|4|5)$/', '', (string) $this->getLayout()) ?: 'default';
         $this->setLayout($layout);
-        $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/views/footer/tmpl');
+        $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer');
 
         $this->init($tpl);
 
