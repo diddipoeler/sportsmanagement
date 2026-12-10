@@ -47,14 +47,24 @@ class sportsmanagementViewMatch extends sportsmanagementView
 		$this->form   = $this->get('Form');
 		$this->item   = $this->get('Item');
 		$this->script = $this->get('Script');
-        $this->match                = $this->model->getMatchData($this->item->id);
+        $matchId = (int) ($this->item->id ?? 0);
+        if (in_array(preg_replace('/_[34]$/', '', $this->getLayout()), ['pressebericht', 'readpressebericht', 'savepressebericht'], true)) {
+            if (!$this->app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            $matchId = $this->app->getInput()->getInt('match_id') ?: $matchId;
+        }
+        $this->match = $this->model->getMatchData($matchId);
+        if (!empty($this->match->project_id)) {
+            $this->project_id = (int) $this->match->project_id;
+        }
 
 		$mdlProject      = $this->projectModel();
 		$this->projectws = $mdlProject->getProject($this->project_id);
-		$this->eventsprojecttime = $this->projectws->game_regular_time;
+		$this->eventsprojecttime = (int) ($this->projectws->game_regular_time ?? 0);
         /** nachspielzeit */
-        $this->eventsprojecttime += $this->match->overtime;
-		if ( $this->projectws->allow_add_time )
+        $this->eventsprojecttime += (int) ($this->match->overtime ?? 0);
+		if (!empty($this->projectws->allow_add_time))
 		{
 		$this->eventsprojecttime += $this->projectws->add_time;	
 		}
@@ -264,7 +274,7 @@ class sportsmanagementViewMatch extends sportsmanagementView
 
 		$eventlist   = [];
 		$eventlist[] = HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_EVENT'));
-		$eventlist   = array_merge($eventlist, $events);
+		$eventlist   = array_merge($eventlist, (array) $events);
 
 		$lists['events'] = $eventlist;
 		unset($eventlist);
