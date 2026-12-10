@@ -15,7 +15,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
-$this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer');
+
 
 $fieldsets = $this->form->getFieldsets();
 $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -137,4 +137,4 @@ $viewName = 'projectteam';
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
 
-<?php echo $this->loadTemplate('footer'); ?>
+<?php require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer/default_footer.php'; ?>
