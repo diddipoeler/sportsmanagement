@@ -49,9 +49,9 @@ $lfdnummer = 0;
                         <input type='hidden' name='referee[<?php echo $lfdnummer; ?>]'
                                value='<?php echo htmlspecialchars((string) ($value->csv_position ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                         <input type='hidden' name='refereepersonid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo $value->person_id; ?>'/>
+                               value='<?php echo htmlspecialchars((string) ($value->person_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                         <input type='hidden' name='refereeprojectrefereeid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo $value->project_referee_id; ?>'/>
+                               value='<?php echo htmlspecialchars((string) ($value->project_referee_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td>
 						<?php echo htmlspecialchars((string) ($value->firstname ?? ''), ENT_QUOTES, 'UTF-8'); ?>
@@ -126,19 +126,19 @@ $lfdnummer = 0;
 				:
 				?>
                 <tr>
-                    <td><?php echo $value->nummer; ?>
+                    <td><?php echo htmlspecialchars((string) ($value->nummer ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                         <input type='hidden' name='csvname[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo $value->name; ?>'/>
+                               value='<?php echo htmlspecialchars((string) ($value->name ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                         <input type='hidden' name='player[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo $value->nummer; ?>'/>
+                               value='<?php echo htmlspecialchars((string) ($value->nummer ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                         <input type='hidden' name='playerpersonid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo $value->person_id; ?>'/>
+                               value='<?php echo htmlspecialchars((string) ($value->person_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                         <input type='hidden' name='playerprojectpersonid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo $value->project_person_id; ?>'/>
+                               value='<?php echo htmlspecialchars((string) ($value->project_person_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                         <input type='hidden' name='playerprojectpositionid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo $value->project_position_id; ?>'/>
+                               value='<?php echo htmlspecialchars((string) ($value->project_position_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                         <input type='hidden' name='playerhinweis[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo $value->hinweis; ?>'/>
+                               value='<?php echo htmlspecialchars((string) ($value->hinweis ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td><?php echo htmlspecialchars((string) ($value->firstname ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                         <input type='hidden' name='playerfirstname[<?php echo $lfdnummer; ?>]'
@@ -215,11 +215,11 @@ $lfdnummer = 0;
 				?>
                 <tr>
                     <td>
-						<?php echo $value->position; ?>
+						<?php echo htmlspecialchars((string) ($value->position ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                         <input type='hidden' name='staffprojectpersonid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo $value->project_person_id; ?>'/>
+                               value='<?php echo htmlspecialchars((string) ($value->project_person_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                         <input type='hidden' name='staffprojectpositionid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo $value->project_position_id; ?>'/>
+                               value='<?php echo htmlspecialchars((string) ($value->project_position_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td>
 						<?php echo htmlspecialchars((string) ($value->firstname ?? ''), ENT_QUOTES, 'UTF-8'); ?>
@@ -291,11 +291,11 @@ $lfdnummer = 0;
 				:
 				?>
                 <tr>
-                    <td><?php echo $value->spieler; ?></td>
-                    <td><?php echo $value->in_out_time; ?></td>
-                    <td><?php echo $value->in; ?></td>
-                    <td><?php echo $value->out; ?></td>
-                    <td><?php echo $value->spielerout; ?></td>
+                    <td><?php echo htmlspecialchars((string) ($value->spieler ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars((string) ($value->in_out_time ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars((string) ($value->in ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars((string) ($value->out ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars((string) ($value->spielerout ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                     <td>
 						<?php
 						$selectedvalue = 0;
@@ -325,11 +325,11 @@ $lfdnummer = 0;
 			:
 			?>
             <tr>
-                <td><?php echo $value->spieler; ?></td>
-                <td><?php echo $value->event_time; ?></td>
-                <td><?php echo ($value->event_name == Text::_($value->event_name)) ? $value->event_name : Text::_($value->event_name); ?></td>
-                <td><?php echo $value->spielernummer; ?></td>
-                <td><?php echo $value->notice; ?></td>
+                <td><?php echo htmlspecialchars((string) ($value->spieler ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                <td><?php echo htmlspecialchars((string) ($value->event_time ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                <td><?php echo htmlspecialchars(Text::_((string) ($value->event_name ?? '')), ENT_QUOTES, 'UTF-8'); ?></td>
+                <td><?php echo htmlspecialchars((string) ($value->spielernummer ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                <td><?php echo htmlspecialchars((string) ($value->notice ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                 <td>
 					<?php
 					$selectedvalue = 0;
@@ -357,8 +357,8 @@ $lfdnummer = 0;
         <input type="hidden" name="tmpl" value="component"/>
         <input type="hidden" name="match_id"
                value="<?php echo Factory::getApplication()->input->getInt('match_id', 0); ?>"/>
-        <input type="hidden" name="season_id" value="<?php echo $this->projectws->season_id; ?>"/>
-        <input type="hidden" name="fav_team" value="<?php echo $this->projectws->fav_team; ?>"/>
-        <input type="hidden" name="projectteamid" value="<?php echo $this->projectteamid; ?>"/>
+        <input type="hidden" name="season_id" value="<?php echo (int) $this->projectws->season_id; ?>"/>
+        <input type="hidden" name="fav_team" value="<?php echo (int) $this->projectws->fav_team; ?>"/>
+        <input type="hidden" name="projectteamid" value="<?php echo (int) $this->projectteamid; ?>"/>
     </form>
 </div>
