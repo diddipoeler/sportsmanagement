@@ -582,6 +582,9 @@ final class TeamModel extends SportsManagementAdminModel
     {
         $teamId = (int) $team_id;
         $projectTeamId = (int) $pro_team_id;
+        if ($teamId <= 0 && $projectTeamId <= 0) {
+            return [];
+        }
         $db = $this->getDatabase();
         $query = $db->createQuery()
             ->select('tt.*')
