@@ -12,7 +12,7 @@
 
 defined('_JEXEC') or die('Restricted access');
 
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -20,7 +20,7 @@ use Joomla\CMS\Router\Route;
 // The shared substitution AJAX script still uses jQuery. Load it only through Joomla's Web Asset Manager.
 $this->getDocument()->getWebAssetManager()->useScript('jquery');
 
-$close = Factory::getApplication()->input->getInt('close', 0);
+$close = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getInt('close', 0);
 ?>
 <script>
 window.SportsManagementLineup = window.SportsManagementLineup || {};
@@ -199,25 +199,25 @@ document.addEventListener('DOMContentLoaded', function () {
         <?php
         $tabsOptions = ['active' => 'panel1'];
 
-        echo HTMLHelper::_('bootstrap.startTabSet', 'match-lineup-tabs', $tabsOptions);
-        echo HTMLHelper::_('bootstrap.addTab', 'match-lineup-tabs', 'panel1', Text::_('COM_SPORTSMANAGEMENT_TABS_PLAYERS'));
+        echo HTMLHelper::_('uitab.startTabSet', 'match-lineup-tabs', $tabsOptions);
+        echo HTMLHelper::_('uitab.addTab', 'match-lineup-tabs', 'panel1', Text::_('COM_SPORTSMANAGEMENT_TABS_PLAYERS'));
         echo $this->loadTemplate('players');
-        echo HTMLHelper::_('bootstrap.endTab');
+        echo HTMLHelper::_('uitab.endTab');
 
         if ($this->projectws->sport_type_name !== 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD') {
-            echo HTMLHelper::_('bootstrap.addTab', 'match-lineup-tabs', 'panel2', Text::_('COM_SPORTSMANAGEMENT_TABS_SUBST'));
+            echo HTMLHelper::_('uitab.addTab', 'match-lineup-tabs', 'panel2', Text::_('COM_SPORTSMANAGEMENT_TABS_SUBST'));
             echo $this->loadTemplate('substitutions');
-            echo HTMLHelper::_('bootstrap.endTab');
+            echo HTMLHelper::_('uitab.endTab');
 
-            echo HTMLHelper::_('bootstrap.addTab', 'match-lineup-tabs', 'panel3', Text::_('COM_SPORTSMANAGEMENT_TABS_STAFF'));
+            echo HTMLHelper::_('uitab.addTab', 'match-lineup-tabs', 'panel3', Text::_('COM_SPORTSMANAGEMENT_TABS_STAFF'));
             echo $this->loadTemplate('staff');
-            echo HTMLHelper::_('bootstrap.endTab');
+            echo HTMLHelper::_('uitab.endTab');
         }
 
-        echo HTMLHelper::_('bootstrap.addTab', 'match-lineup-tabs', 'panel4', Text::_('COM_SPORTSMANAGEMENT_TABS_PLAYER_TRIKOT_NUMBERS'));
+        echo HTMLHelper::_('uitab.addTab', 'match-lineup-tabs', 'panel4', Text::_('COM_SPORTSMANAGEMENT_TABS_PLAYER_TRIKOT_NUMBERS'));
         echo $this->loadTemplate('players_trikot_numbers');
-        echo HTMLHelper::_('bootstrap.endTab');
-        echo HTMLHelper::_('bootstrap.endTabSet');
+        echo HTMLHelper::_('uitab.endTab');
+        echo HTMLHelper::_('uitab.endTabSet');
         ?>
         <input type="hidden" name="task" value="">
         <input type="hidden" name="view" value="">
