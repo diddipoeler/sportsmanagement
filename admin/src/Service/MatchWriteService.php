@@ -52,6 +52,9 @@ final class MatchWriteService
         return $this->transaction(function () use ($data, $matchId): void {
             if (isset($data['cid'])) {
                 foreach ((array) ($data['teamplayer_id'] ?? []) as $index => $teamPlayerId) {
+                    if (!in_array((string) $index, array_map('strval', $data['cid']), true)) {
+                        continue;
+                    }
                     $teamPlayerId = (int) $teamPlayerId;
                     $projectTeamId = (int) (($data['projectteam_id'] ?? [])[$index] ?? 0);
                     if ($teamPlayerId <= 0) {
@@ -73,13 +76,18 @@ final class MatchWriteService
                             'statistic_id' => (int) $match[1],
                             'value' => $value,
                         ];
-                        $this->db->insertObject('#__sportsmanagement_match_statistic', $row);
+                        if (!$this->db->insertObject('#__sportsmanagement_match_statistic', $row)) {
+                            throw new \RuntimeException('Statistic insert failed.');
+                        }
                     }
                 }
             }
 
             if (isset($data['staffcid'])) {
                 foreach ((array) ($data['team_staff_id'] ?? []) as $index => $teamStaffId) {
+                    if (!in_array((string) $index, array_map('strval', $data['staffcid']), true)) {
+                        continue;
+                    }
                     $teamStaffId = (int) $teamStaffId;
                     $projectTeamId = (int) (($data['sprojectteam_id'] ?? [])[$index] ?? 0);
                     if ($teamStaffId <= 0) {
@@ -101,7 +109,9 @@ final class MatchWriteService
                             'statistic_id' => (int) $match[1],
                             'value' => $value,
                         ];
-                        $this->db->insertObject('#__sportsmanagement_match_staff_statistic', $row);
+                        if (!$this->db->insertObject('#__sportsmanagement_match_staff_statistic', $row)) {
+                            throw new \RuntimeException('Statistic insert failed.');
+                        }
                     }
                 }
             }
@@ -130,10 +140,16 @@ final class MatchWriteService
             return true;
         }
 
-        if (!is_array($data[$personField] ?? null) || !is_array($data[$teamField] ?? null)) {
+        if (!is_array($data[$flag]) || !is_array($data[$personField] ?? null) || !is_array($data[$teamField] ?? null)) {
             return false;
         }
 
+        foreach ($data[$flag] as $selectedIndex) {
+            $index = self::validPositiveId($selectedIndex, true);
+            if ($index === null || !array_key_exists($index, $data[$personField]) || !array_key_exists($index, $data[$teamField])) {
+                return false;
+            }
+        }
         foreach ($data[$personField] as $index => $rawId) {
             $personId = self::validPositiveId($rawId, true);
             if ($personId === null) {
@@ -415,7 +431,9 @@ final class MatchWriteService
             ->delete($this->db->quoteName($table))
             ->where($this->db->quoteName('match_id') . ' = ' . $matchId)
             ->where($this->db->quoteName($personColumn) . ' = ' . $personId);
-        $this->db->setQuery($query)->execute();
+        if ($this->db->setQuery($query)->execute() === false) {
+            throw new \RuntimeException('Statistic delete failed.');
+        }
     }
 
     /**
