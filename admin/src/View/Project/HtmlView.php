@@ -13,7 +13,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Project;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtendedFormHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsReadHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\ProjectPanelService;
@@ -210,17 +209,7 @@ final class HtmlView extends BaseHtmlView
             }
         }
 
-        $this->lists['ext_fields'] = [];
-
-        if (!$isNew) {
-            $databaseSelector = LegacyModelDatabaseHelper::selector();
-            $this->lists['ext_fields'] = (new ExtraFieldsReadHelper())->getFields(
-                (int) $this->item->id,
-                'project',
-                'backend',
-                $this->resolveDatabase($databaseSelector)
-            );
-        }
+        $this->lists['ext_fields'] = $model->getProjectExtraFields((int) ($this->item->id ?? 0));
         $this->checkextrafields = count($this->lists['ext_fields']);
 
         $favTeams = trim((string) ($this->item->fav_team ?? ''));
