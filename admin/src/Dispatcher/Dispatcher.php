@@ -44,7 +44,7 @@ final class Dispatcher extends ComponentDispatcher
         'matches.saveshort', 'matches.count_result_yes', 'matches.count_result_no', 'matches.savereferees',
         'match.edit', 'match.apply', 'match.save', 'match.cancel', 'match.cancelmodal',
         'match.addmatch', 'match.copyfrom', 'match.remove', 'match.picture', 'match.insertgooglecalendar',
-        'match.massadd', 'match.cancelmassadd',
+        'match.massadd', 'match.cancelmassadd', 'match.pressebericht', 'match.savepressebericht',
         'seasons.applyteams', 'seasons.applypersons',
         'players.saveshort', 'players.assign', 'players.importupload', 'players.close', 'players.delete', 'player.import',
         'teamplayers.saveshort', 'teamplayers.publish', 'teamplayers.unpublish', 'teamplayers.archive', 'teamplayers.trash',
@@ -214,7 +214,7 @@ final class Dispatcher extends ComponentDispatcher
         } elseif ($view === 'matches') {
             $allowedLayouts = ['default', 'massadd'];
         } elseif ($view === 'match') {
-            $allowedLayouts = ['editreferees', 'editreferees_3', 'editreferees_4'];
+            $allowedLayouts = ['editreferees', 'editreferees_3', 'editreferees_4', 'pressebericht', 'pressebericht_3', 'pressebericht_4'];
         } elseif ($view === 'project') {
             $allowedLayouts = ['panel', 'panel_3', 'panel_4'];
         } elseif ($view === 'projectpositions') {
