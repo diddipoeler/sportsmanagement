@@ -88,7 +88,7 @@ final class TeamsModel extends SportsManagementListModel
             $clubId = $input->getInt('club_id', 0);
         }
 
-        $layout = $input->getCmd('layout', '');
+        $layout = preg_replace('/_[34]$/', '', $input->getCmd('layout', ''));
         $seasonId = $layout === 'assignteams' ? $input->getInt('season_id', 0) : 0;
 
         $this->setState('filter.club_id', max(0, $clubId));
@@ -162,7 +162,7 @@ final class TeamsModel extends SportsManagementListModel
 
         $country = trim((string) $this->getState('filter.search_nation'));
 
-        if ($country !== '') {
+        if ($country !== '' && $country !== '0') {
             $query->where($db->quoteName('c.country') . ' = :teamCountry')
                 ->bind(':teamCountry', $country, ParameterType::STRING);
         }
