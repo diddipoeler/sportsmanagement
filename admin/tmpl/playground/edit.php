@@ -117,12 +117,12 @@ $playgroundId = (int) ($this->item->id ?? 0);
         <div class="options-form mb-4">
             <?php foreach ($this->extraFields as $extraField) : ?>
                 <div class="control-group mb-3">
-                    <label class="control-label">
-                        <?php echo htmlspecialchars((string) ($extraField->name ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                    <label class="control-label" for="playground-extra-<?php echo (int) ($extraField->id ?? 0); ?>">
+                        <?php echo htmlspecialchars((string) ($extraField->name ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </label>
                     <div class="controls">
-                        <textarea name="extraf[]" rows="4" class="form-control"><?php
-                            echo htmlspecialchars((string) ($extraField->fvalue ?? ''), ENT_QUOTES, 'UTF-8');
+                        <textarea name="extraf[]" id="playground-extra-<?php echo (int) ($extraField->id ?? 0); ?>" rows="4" class="form-control"><?php
+                            echo htmlspecialchars((string) ($extraField->fvalue ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                         ?></textarea>
                         <input type="hidden" name="extra_id[]" value="<?php echo (int) ($extraField->id ?? 0); ?>">
                         <input type="hidden" name="extra_value_id[]" value="<?php echo (int) ($extraField->value_id ?? 0); ?>">
