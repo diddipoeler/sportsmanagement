@@ -1,36 +1,19 @@
 <?php
 /**
- * Legacy Joomla 5/6 handball.net administrator view.
- *
+ * Compatibility alias for the native administrator import view.
  * @version    5.6.0
  * @author     diddipoeler
  * @copyright  Copyright (C) diddipoeler
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
-/** SportsManagement handball.net administrator view. */
-defined('_JEXEC') or die('Restricted access');
+\defined('_JEXEC') or die;
 
-use Joomla\CMS\Document\HtmlDocument;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\Toolbar\ToolbarHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\View\Jlexthandballnet\HtmlView;
 
-class sportsmanagementViewjlexthandballnet extends sportsmanagementView
-{
-    public function init()
-    {
-    }
+if (!class_exists(HtmlView::class)) {
+    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/View/Jlexthandballnet/HtmlView.php';
+}
 
-    protected function addToolbar()
-    {
-        if ($this->document instanceof HtmlDocument) {
-            $this->document->getWebAssetManager()->registerAndUseStyle(
-                'com_sportsmanagement.jlexthandballnet',
-                'administrator/components/com_sportsmanagement/assets/css/jlextusericons.css',
-                ['version' => 'auto']
-            );
-        }
-
-        ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_DBB_IMPORT'), 'dbb-cpanel');
-        parent::addToolbar();
-    }
+if (!class_exists('sportsmanagementViewjlexthandballnet', false)) {
+    class_alias(HtmlView::class, 'sportsmanagementViewjlexthandballnet');
 }
