@@ -16,6 +16,8 @@ use Diddipoeler\Component\SportsManagement\Administrator\Model\MatchModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Language\Text;
@@ -47,6 +49,11 @@ final class HtmlView extends BaseHtmlView
     public array $positions = [], $staffpositions = [], $stats = [];
     public array $homeRoster = [], $awayRoster = [], $homeStaff = [], $awayStaff = [];
     public array $playerstats = [], $staffstats = [];
+    public array $lists = [], $starters = [], $substitutions = [], $playersoptionsin = [], $playersoptionsout = [];
+    public ?object $projectws = null;
+    public int $tid = 0;
+    public string $teamname = '';
+    public bool $preFillSuccess = false;
 
     /**
      * Prepare the match edit form with results and associated records.
@@ -62,6 +69,19 @@ final class HtmlView extends BaseHtmlView
 
         $layout = preg_replace('/_[34]$/', '', strtolower((string) $this->getLayout()));
         $this->setLayout($layout ?: 'edit');
+
+        if ($this->getLayout() === 'editlineup') {
+            if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            $model = $this->getModel();
+            if (!$model instanceof MatchModel) {
+                throw new \RuntimeException('Match view requires MatchModel.', 500);
+            }
+            $this->prepareLineup($model, $input->getInt('id'), $input->getInt('team'));
+            parent::display($tpl);
+            return;
+        }
 
         if ($this->getLayout() === 'editstats') {
             if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
@@ -167,6 +187,85 @@ final class HtmlView extends BaseHtmlView
         $this->addToolbar($matchId <= 0);
 
         parent::display($tpl);
+    }
+
+    /** Prepare the lineup editor from the persisted fixture and season registrations. */
+    private function prepareLineup(MatchModel $model, int $matchId, int $teamId): void
+    {
+        $match = $model->getMatchTeams($matchId);
+        if (!$match || $teamId <= 0 || !in_array($teamId, [$match->projectteam1_id, $match->projectteam2_id], true)
+            || (int) $match->project_id <= 0) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+        }
+        $this->match = $this->item = $this->teams = $match;
+        $this->projectId = $this->project_id = (int) $match->project_id;
+        $this->projectws = $this->project = ProjectModel::getProject($this->projectId);
+        if (!$this->projectws) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+        }
+        $this->tid = $teamId;
+        $this->teamname = (string) ($teamId === $match->projectteam1_id ? $match->team1 : $match->team2);
+        $this->positions = $model->getProjectPositionsOptions(0, 1, $this->projectId);
+        $this->staffpositions = $model->getProjectPositionsOptions(0, 2, $this->projectId);
+        if (!$this->positions) {
+            throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_POS'), 400);
+        }
+
+        $options = static function (array $people, bool $shirt = false): array {
+            $result = [];
+            foreach ($people as $person) {
+                $name = trim((string) ($person->firstname ?? '') . ' ' . (string) ($person->lastname ?? ''));
+                if ($name === '') {
+                    $name = (string) ($person->nickname ?? '');
+                }
+                $label = ($shirt ? '[' . (string) ($person->jerseynumber ?? '') . '] ' : '') . $name;
+                $result[] = HTMLHelper::_('select.option', (int) $person->value, $label);
+            }
+            return $result;
+        };
+        $select = static fn (array $entries, string $name, string $id, string $class, int $size): string =>
+            HTMLHelper::_('select.genericlist', $entries, $name,
+                ['class' => $class, 'multiple' => 'multiple', 'size' => $size], 'value', 'text', null, $id);
+
+        $assignedPlayers = [];
+        foreach ($this->positions as $positionId => $position) {
+            $rows = $model->getRoster($teamId, (int) $position->value, $matchId);
+            $this->starters[$positionId] = $rows;
+            $assignedPlayers += $rows;
+            $this->lists['team_players' . $positionId] = $select($options($rows, true),
+                'position' . $positionId . '[]', 'position' . $positionId, 'form-select position-starters', 4);
+        }
+        $availablePlayers = $model->getTeamPersons($teamId, array_keys($assignedPlayers), 1, $matchId);
+        $this->lists['team_players'] = $select($options($availablePlayers, true), 'roster[]', 'roster', 'form-select', 18);
+        $this->playersoptionsout = array_merge([HTMLHelper::_('select.option', 0, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_PLAYER_OUT'))], $options($assignedPlayers));
+        $this->playersoptionsin = array_merge([HTMLHelper::_('select.option', 0, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_PLAYER_IN'))], $options($availablePlayers));
+        $positionOptions = [HTMLHelper::_('select.option', 0, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_IN_POSITION'))];
+        foreach ($this->positions as $position) {
+            $positionOptions[] = HTMLHelper::_('select.option', (int) $position->posid, $position->text);
+        }
+        $this->lists['projectpositions'] = HTMLHelper::_('select.genericlist', $positionOptions, 'project_position_id',
+            ['class' => 'form-select'], 'value', 'text', 0, 'project_position_id');
+
+        $staff = $model->getMatchPersons($teamId, 0, $matchId, 'staff');
+        $availableStaff = $model->getTeamPersons($teamId, array_keys($staff), 2, $matchId);
+        $this->lists['team_staffs'] = $select($options($availableStaff), 'staff[]', 'staff', 'form-select', 18);
+        foreach ($this->staffpositions as $positionId => $position) {
+            $rows = array_filter($staff, static fn ($person): bool => (int) $person->project_position_id === (int) $position->posid);
+            $this->lists['team_staffs' . $positionId] = $select($options($rows), 'staffposition' . $positionId . '[]',
+                'staffposition' . $positionId, 'form-select position-staff', 4);
+        }
+        $this->lists['captain'] = [HTMLHelper::_('select.option', 0, Text::_('JNO')), HTMLHelper::_('select.option', 1, Text::_('JYES'))];
+        $this->substitutions = $model->getSubstitutions($teamId, $matchId)[$teamId] ?? [];
+        $projectTime = (int) ($this->projectws->game_regular_time ?? 0) + (int) ($match->overtime ?? 0);
+        if (!empty($this->projectws->allow_add_time)) {
+            $projectTime += (int) ($this->projectws->add_time ?? 0);
+        }
+        $assets = $this->getDocument()->getWebAssetManager();
+        $assets->registerAndUseScript('com_sportsmanagement.admin.lineup-timeline',
+            'administrator/components/com_sportsmanagement/assets/js/diddioeler.js', ['version' => 'auto'], ['defer' => true], ['jquery', 'core']);
+        $assets->addInlineScript('var baseajaxurl = ' . json_encode(Uri::root() . 'administrator/index.php?option=com_sportsmanagement', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
+            . '; var matchid = ' . $matchId . '; var teamid = ' . $teamId . '; var projecttime = ' . $projectTime
+            . '; var str_delete = ' . json_encode(Text::_('JACTION_DELETE'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';');
     }
 
     /** Prepare the native statistics popup from the persisted fixture context. */
