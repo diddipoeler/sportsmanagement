@@ -26,7 +26,6 @@ final class HtmlView extends BaseHtmlView
     public $item;
     public $state;
     public ?Form $extended = null;
-    public ?object $project = null;
     public ?object $project_team = null;
     public array $trainingData = [];
     public int $season_id = 0;
@@ -80,7 +79,6 @@ final class HtmlView extends BaseHtmlView
         $app->setUserState('com_sportsmanagement.pid', $projectId);
         $app->setUserState('com_sportsmanagement.season_id', $this->season_id);
         $this->setLayout('edit');
-        $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer');
         ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTTEAM_EDIT') . ' ' . htmlspecialchars($this->item->name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), 'projectteam');
         if ($app->getIdentity()?->authorise('core.edit', 'com_sportsmanagement')) {
             ToolbarHelper::apply('projectteam.apply');
