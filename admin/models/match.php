@@ -3319,13 +3319,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		$matchId = $this->jsmapp->getInput()->getInt('match_id', 0);
 		$this->_id = $matchId;
 		$this->jsmapp->setUserState('com_sportsmanagement.pressreport.' . $matchId, null);
-		$file = PressReportImportService::reportPath($matchId);
-		if (!PressReportImportService::isValidFile($file)) {
-			throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
-		}
-		$csv = new JSMparseCSV;
-		$csv->auto($file);
-		return $csv;
+		return PressReportImportService::read($matchId, new JSMparseCSV);
 	}
 
 	/**
