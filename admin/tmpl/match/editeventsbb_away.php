@@ -16,7 +16,6 @@ defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Filesystem\File;
 
 $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $roster = array_values($this->awayRoster ?? []);
@@ -38,15 +37,15 @@ $roster = array_values($this->awayRoster ?? []);
 				?>
                 <th style="text-align: center;">
 					<?php
-					if (File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $ev->icon))
+					if (!empty($ev->icon) && is_file(JPATH_SITE . DIRECTORY_SEPARATOR . $ev->icon))
 					{
 						$imageTitle   = Text::sprintf('%1$s', Text::_($ev->text));
 						$iconFileName = $ev->icon;
-						echo HTMLHelper::_('image', $iconFileName, $imageTitle, 'title= "' . $imageTitle . '"');
+						echo HTMLHelper::_('image', $iconFileName, $imageTitle, ['title' => $imageTitle]);
 					}
 					else
 					{
-						echo Text::_($ev->text);
+						echo $escape(Text::_($ev->text));
 					}
 					?>
                 </th>
@@ -75,7 +74,7 @@ $roster = array_values($this->awayRoster ?? []);
                     <input type="hidden" name="team_id_a_<?php echo $i; ?>"
                            value="<?php echo (int) $row->projectteam_id; ?>"/>
                     <input type="checkbox" id="cb_a<?php echo $i; ?>" name="cid_a<?php echo $i; ?>" value="cb_a"
-                           onclick="isChecked(this.checked);"/>
+                           onclick="Joomla.isChecked(this.checked);"/>
                 </td>
                 <td style="text-align: left;">
 					<?php echo $escape('(' . Text::_($row->positionname) . ') - ' . sportsmanagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, 14)); ?>
