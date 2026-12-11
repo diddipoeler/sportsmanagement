@@ -15,6 +15,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\GoogleCalendarMatchSynchronizer;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\PressReportImportService;
 use Joomla\Archive\Archive;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -28,7 +29,7 @@ use Joomla\Filesystem\Folder;
 /** Native Joomla 5/6 form controller for one match. */
 final class MatchController extends SportsManagementFormController
 {
-    private const MAX_PRESS_REPORT_BYTES = 52428800;
+    private const MAX_PRESS_REPORT_BYTES = PressReportImportService::MAX_BYTES;
 
     /**
      * Save selected basketball event rows using the native match model.
@@ -739,28 +740,6 @@ final class MatchController extends SportsManagementFormController
      */
     private function isValidPressReportFile(string $path, int $maxBytes): bool
     {
-        if (!is_file($path)) {
-            return false;
-        }
-
-        $size = filesize($path);
-
-        if ($size === false || $size <= 0 || $size > $maxBytes) {
-            return false;
-        }
-
-        $handle = @fopen($path, 'rb');
-
-        if ($handle === false) {
-            return false;
-        }
-
-        try {
-            $sample = fread($handle, min(8192, $size));
-        } finally {
-            fclose($handle);
-        }
-
-        return is_string($sample) && $sample !== '' && !str_contains($sample, "\0");
+        return PressReportImportService::isValidFile($path, $maxBytes);
     }
 }
