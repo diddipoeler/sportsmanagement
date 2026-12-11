@@ -14,21 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 
-$user = $this->getCurrentUser();
-$listOrder = (string) $this->state->get('list.ordering', 't.name');
-$listDirn = (string) $this->state->get('list.direction', 'ASC');
-$renderOptions = static function (array $options, $selected): string {
-    $html = '';
-
-    foreach ($options as $option) {
-        $value = (string) $option->value;
-        $html .= '<option value="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"'
-            . ((string) $selected === $value ? ' selected' : '') . '>'
-            . htmlspecialchars((string) $option->text, ENT_QUOTES, 'UTF-8') . '</option>';
-    }
-
-    return $html;
-};
+require __DIR__ . '/list_context.php';
 
 $assets = $this->getDocument()->getWebAssetManager();
 Text::script('JGLOBAL_SELECT_NO_RESULTS_MATCH');
