@@ -114,7 +114,7 @@ final class HtmlView extends BaseHtmlView
         int $seasonId,
         int $userId
     ): void {
-        $this->state = $this->get('State');
+        $this->state = $model->getState();
         $this->sortDirection = (string) $this->state->get('list.direction', 'ASC');
         $this->sortColumn = (string) $this->state->get('list.ordering', 'mc.id');
 
@@ -139,9 +139,9 @@ final class HtmlView extends BaseHtmlView
         }
 
         $this->singlematches = $service->getSingleMatches($this->match_id);
-        $this->matches = $this->get('Items') ?: [];
-        $this->total = (int) $this->get('Total');
-        $this->pagination = $this->get('Pagination');
+        $this->matches = $model->getItems() ?: [];
+        $this->total = (int) $model->getTotal();
+        $this->pagination = $model->getPagination();
 
         $homePlayers = $service->getAvailableTeamPersons(
             $this->pid,

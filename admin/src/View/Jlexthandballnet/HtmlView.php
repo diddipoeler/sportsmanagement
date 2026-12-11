@@ -32,7 +32,9 @@ final class HtmlView extends BaseHtmlView
         $this->setLayout($layout);
         $this->request_url = Uri::getInstance()->toString();
 
-        $state = $this->get('State');
+        $model = $this->getModel();
+        $state = $model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\JlexthandballnetModel
+            ? $model->getState() : null;
         if (is_object($state)) {
             $this->sortColumn = (string) $state->get('list.ordering', '');
             $this->sortDirection = (string) $state->get('list.direction', '');
