@@ -169,9 +169,9 @@ namespace {
 
         if (!str_contains($divisionHtml, '&lt;svg onload=alert(3)&gt;')
             || str_contains($divisionHtml, '<svg')
-            || str_contains($divisionHtml, '2:0')
-            || substr_count($divisionHtml, '<table') !== 2) {
-            throw new \RuntimeException('Matrix division rendering leaked markup or cross-division results.');
+            || !str_contains($divisionHtml, '2:0')
+            || substr_count($divisionHtml, '<table') !== 3) {
+            throw new \RuntimeException('Matrix division rendering lost cross-division fixtures or leaked markup.');
         }
     } finally {
         restore_error_handler();

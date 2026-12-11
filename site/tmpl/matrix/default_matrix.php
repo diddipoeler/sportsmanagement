@@ -65,6 +65,28 @@ if (!$showDivisions || $sections === []) {
     ];
 }
 
+// Preserve division tables, but render cross-division fixtures separately.
+$sectionByTeam = [];
+foreach ($sections as $index => $section) {
+    foreach (MatrixPresentationHelper::teams($section['teams']) as $id => $team) {
+        $sectionByTeam[$id] = $index;
+    }
+}
+$crossFixtures = [];
+foreach ($this->results as $match) {
+    if (!is_object($match)) {
+        continue;
+    }
+    $home = (int) ($match->projectteam1_id ?? 0);
+    $away = (int) ($match->projectteam2_id ?? 0);
+    if (isset($sectionByTeam[$home], $sectionByTeam[$away]) && $sectionByTeam[$home] !== $sectionByTeam[$away]) {
+        $crossFixtures[] = $match;
+    }
+}
+if ($crossFixtures !== []) {
+    $sections[] = ['title' => '', 'teams' => $this->teams, 'results' => $crossFixtures];
+}
+
 $projectName = $this->project->name ?? '';
 $projectName = is_string($projectName) ? $projectName : '';
 $showMatrix = !array_key_exists('show_matrix', $this->config) || !empty($this->config['show_matrix']);
@@ -78,7 +100,7 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
         <?php foreach ($sections as $section) : ?>
             <?php
             $teams = MatrixPresentationHelper::teams($section['teams']);
-            $scores = MatrixPresentationHelper::results($this->results, $teams, !empty($matrixMirror));
+            $scores = MatrixPresentationHelper::results($section['results'] ?? $this->results, $teams, !empty($matrixMirror));
             ?>
             <?php if ($section['title'] !== '') : ?>
                 <h3 class="h5"><?= $escapeMatrix($section['title']) ?></h3>
