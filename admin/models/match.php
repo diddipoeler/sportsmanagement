@@ -21,6 +21,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Table\TeamTable;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextindividualsportesModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamplayersModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\PressReportImportService;
 use Joomla\CMS\Language\Text;
 use Joomla\Utilities\ArrayHelper;
 use Joomla\CMS\Factory;
@@ -3318,9 +3319,8 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		$matchId = $this->jsmapp->getInput()->getInt('match_id', 0);
 		$this->_id = $matchId;
 		$this->jsmapp->setUserState('com_sportsmanagement.pressreport.' . $matchId, null);
-		$file = JPATH_SITE . '/media/com_sportsmanagement/pressebericht/' . $matchId . '.jlg';
-		if ($matchId <= 0 || !is_file($file) || is_link($file) || !is_readable($file)
-			|| filesize($file) <= 0 || filesize($file) > 52428800) {
+		$file = PressReportImportService::reportPath($matchId);
+		if (!PressReportImportService::isValidFile($file)) {
 			throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
 		}
 		$csv = new JSMparseCSV;
@@ -3351,7 +3351,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		}
 		$teile            = explode(".", $csv_match_number);
 
-		if ($match_number !== trim($teile[0]))
+		if (!PressReportImportService::matchesNumber($match_number, $csv_match_number))
 		{
 			$app->enqueueMessage(Text::_('Spielnummer der Datei passt nicht zur Spielnummer im Projekt.'), 'Error');
 			$app->enqueueMessage(Text::_($teile[0]), 'Error');
