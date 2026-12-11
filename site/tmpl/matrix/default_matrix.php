@@ -43,7 +43,8 @@ if ($showDivisions) {
             ];
         }
     }
-} else {
+}
+if (!$showDivisions || $sections === []) {
     $sections[] = [
         'title' => '',
         'teams' => $this->teams,
@@ -103,7 +104,7 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
                                         ? '—'
                                         : implode(' / ', $scores[$row['id']][$column['id']] ?? []);
                                     ?>
-                                    <td><?= $escapeMatrix($cell !== '' ? $cell : '–') ?></td>
+                                    <td><?= $escapeMatrix($cell !== '' ? $cell : '—') ?></td>
                                 <?php endforeach; ?>
                             </tr>
                         <?php endforeach; ?>
