@@ -73,6 +73,11 @@ final class MatchesModel extends SportsManagementListModel
             $this->getUserStateFromRequest($this->context . '.filter.division', 'filter_division', 0, 'int')
         );
 
+        foreach (['match_number_presence', 'match_date_presence'] as $field) {
+            $value = $this->getUserStateFromRequest($this->context . '.filter.' . $field, 'filter_' . $field, '', 'cmd');
+            $this->setState('filter.' . $field, in_array($value, ['filled', 'empty'], true) ? $value : '');
+        }
+
         if ($projectId > 0) {
             $app->setUserState($option . '.pid', $projectId);
         }
@@ -183,6 +188,23 @@ final class MatchesModel extends SportsManagementListModel
                 ->bind(':published', $published, ParameterType::INTEGER);
         }
 
+        $number = $db->quoteName('mc.match_number');
+        $date = $db->quoteName('mc.match_date');
+        // Keep zero as a valid textual match number; only missing text is empty.
+        $emptyNumber = '(' . $number . ' IS NULL OR TRIM(' . $number . ') = ' . $db->quote('') . ')';
+        // Legacy installations store unscheduled fixtures with a zero date.
+        // Compare its textual date portion to avoid invalid DATETIME literals in strict SQL mode.
+        $emptyDate = '(' . $date . ' IS NULL OR LEFT(CAST(' . $date . ' AS CHAR), 10) IN ('
+            . $db->quote('') . ', ' . $db->quote('0000-00-00') . '))';
+        foreach (['match_number_presence' => $emptyNumber, 'match_date_presence' => $emptyDate] as $field => $condition) {
+            $presence = $this->getState('filter.' . $field, '');
+            if ($presence === 'empty') {
+                $query->where($condition);
+            } elseif ($presence === 'filled') {
+                $query->where('NOT ' . $condition);
+            }
+        }
+
         $orderMap = [
             'mc.match_number' => $db->quoteName('mc.match_number'),
             'match_number' => $db->quoteName('mc.match_number'),
@@ -201,6 +223,21 @@ final class MatchesModel extends SportsManagementListModel
         $query->order(($orderMap[$ordering] ?? $orderMap['mc.match_date']) . ' ' . $direction);
 
         return $query;
+    }
+
+    /**
+     * Include the match context and custom filters in Joomla's list cache key.
+     * @param string $id Existing cache identifier.
+     * @return string Context-specific cache identifier.
+     */
+    protected function getStoreId($id = '')
+    {
+        foreach (['context.project_id', 'context.round_id', 'context.project_team_id', 'context.season_id',
+            'filter.division', 'filter.match_number_presence', 'filter.match_date_presence'] as $field) {
+            $id .= ':' . (string) $this->getState($field, '');
+        }
+
+        return parent::getStoreId($id);
     }
 
     /** Add roster/referee counters used by the administrator match list. */
