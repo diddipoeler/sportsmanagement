@@ -839,6 +839,105 @@ final class MatchModel extends SportsManagementAdminModel
     }
 
     /**
+     * Persist selected basketball cells without overwriting unrelated events.
+     * @param int $matchId Persisted fixture identifier.
+     * @param array $post Existing basketball editor form fields.
+     * @return bool Whether the complete selection was saved.
+     */
+    public function saveBasketballEvents(int $matchId, array $post): bool
+    {
+        $app = $this->administratorApplication();
+        if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+            return false;
+        }
+        $match = $this->getMatchTeams($matchId);
+        if (!$match || (int) $match->project_id <= 0) {
+            return false;
+        }
+        $allowedEvents = array_fill_keys(array_map(static fn ($row) => (int) $row->value,
+            $this->getEventsOptions((int) $match->project_id, $matchId)), true);
+        $existing = $this->getBasketballEventIndex($matchId);
+        $changes = [];
+        foreach (['h' => (int) $match->projectteam1_id, 'a' => (int) $match->projectteam2_id] as $side => $teamId) {
+            $players = $this->getTeamPersons($teamId, [], 1, $matchId);
+            foreach ($post as $key => $selected) {
+                if (!preg_match('/^cid_' . $side . '([0-9]{1,5})$/D', (string) $key, $parts)) {
+                    continue;
+                }
+                $rowIndex = $parts[1];
+                $playerId = filter_var($post['player_id_' . $side . '_' . $rowIndex] ?? null, FILTER_VALIDATE_INT);
+                if ($selected !== 'cb_' . $side || !$playerId || !isset($players[$playerId])
+                    || (string) ($post['team_id_' . $side . '_' . $rowIndex] ?? '') !== (string) $teamId) {
+                    return false;
+                }
+                foreach ($post as $field => $rawType) {
+                    if (!preg_match('/^event_type_id_' . $side . '_' . $rowIndex . '_([0-9]{1,5})$/D', (string) $field, $cell)) {
+                        continue;
+                    }
+                    $suffix = $side . '_' . $rowIndex . '_' . $cell[1];
+                    $typeId = filter_var($rawType, FILTER_VALIDATE_INT);
+                    $rawId = $post['event_id_' . $suffix] ?? null;
+                    $rawSum = $post['event_sum_' . $suffix] ?? null;
+                    $rawTime = $post['event_time_' . $suffix] ?? null;
+                    $notice = $post['notice_' . $suffix] ?? null;
+                    if (!$typeId || !isset($allowedEvents[$typeId]) || !is_scalar($rawId)
+                        || !is_scalar($rawSum) || !is_scalar($rawTime) || !is_string($notice)
+                        || strlen($notice) > 64) {
+                        return false;
+                    }
+                    $id = $rawId === '' ? 0 : filter_var($rawId, FILTER_VALIDATE_INT);
+                    $sum = trim((string) $rawSum);
+                    $time = trim((string) $rawTime);
+                    $rows = $existing[$teamId][$playerId][$typeId] ?? [];
+                    if ($id === false || $id < 0 || count($rows) > 1
+                        || $id !== (int) ($rows[0]->id ?? 0)
+                        || ($sum !== '' && (!is_numeric($sum) || !is_finite((float) $sum) || (float) $sum < 0))
+                        || ($time !== '' && filter_var($time, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2147483647]]) === false)) {
+                        return false;
+                    }
+                    if ($sum === '' && $time === '' && $notice === '') {
+                        // An empty cell is not an implicit deletion.
+                        continue;
+                    }
+                    $key = $teamId . ':' . $playerId . ':' . $typeId;
+                    if (isset($changes[$key])) {
+                        return false;
+                    }
+                    $changes[$key] = (object) [
+                        'id' => $id,
+                        'match_id' => $matchId,
+                        'projectteam_id' => $teamId,
+                        'teamplayer_id' => $playerId,
+                        'event_type_id' => $typeId,
+                        'event_sum' => $sum === '' ? null : (float) $sum,
+                        'event_time' => $time === '' ? 0 : (int) $time,
+                        'notice' => $notice,
+                        'modified' => gmdate('Y-m-d H:i:s'),
+                        'modified_by' => (int) $app->getIdentity()->id,
+                    ];
+                }
+            }
+        }
+        $db = $this->getDatabase();
+        $db->transactionStart();
+        try {
+            foreach ($changes as $row) {
+                $saved = $row->id > 0
+                    ? $db->updateObject('#__sportsmanagement_match_event', $row, 'id', true)
+                    : $db->insertObject('#__sportsmanagement_match_event', $row, 'id');
+                if (!$saved) {
+                    throw new \RuntimeException('Basketball event write failed.');
+                }
+            }
+            $db->transactionCommit();
+            return true;
+        } catch (\Throwable $e) {
+            $db->transactionRollback();
+            throw $e;
+        }
+    }
+
+    /**
      * Load commentary for one fixture from the resolved database.
      * @param int $matchId Fixture identifier.
      * @return array Commentary rows.
