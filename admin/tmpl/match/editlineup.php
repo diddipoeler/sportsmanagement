@@ -183,15 +183,15 @@ document.addEventListener('DOMContentLoaded', function () {
       style="display:inline" name="adminform">
     <fieldset>
         <div class="fltrt">
-            <button type="button" data-lineup-submit="matches.saveroster" data-lineup-close="0">
+            <button type="button" class="btn btn-success" data-lineup-submit="matches.saveroster" data-lineup-close="0">
                 <?php echo Text::_('JAPPLY'); ?>
             </button>
-            <button type="button" data-lineup-submit="matches.saveroster" data-lineup-close="1">
+            <button type="button" class="btn btn-primary" data-lineup-submit="matches.saveroster" data-lineup-close="1">
                 <?php echo Text::_('JSAVE'); ?>
             </button>
         </div>
         <div class="configuration">
-            <?php echo Text::sprintf('COM_SPORTSMANAGEMENT_ADMIN_MATCH_ELU_TITLE', $this->teamname); ?>
+            <?php echo Text::sprintf('COM_SPORTSMANAGEMENT_ADMIN_MATCH_ELU_TITLE', htmlspecialchars($this->teamname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); ?>
         </div>
     </fieldset>
     <div class="clear"></div>
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
         echo $this->loadTemplate('players');
         echo HTMLHelper::_('uitab.endTab');
 
-        if ($this->projectws->sport_type_name !== 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD') {
+        if (($this->projectws->sport_type_name ?? $this->projectws->sports_type_name ?? '') !== 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD') {
             echo HTMLHelper::_('uitab.addTab', 'match-lineup-tabs', 'panel2', Text::_('COM_SPORTSMANAGEMENT_TABS_SUBST'));
             echo $this->loadTemplate('substitutions');
             echo HTMLHelper::_('uitab.endTab');
