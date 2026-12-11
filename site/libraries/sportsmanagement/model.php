@@ -85,7 +85,7 @@ trait JSMJoomlaServices
 /**
  * Legacy administrator-style model base retained for old SportsManagement models.
  */
-class JSMModelAdmin extends AdminModel
+class JSMModelSite extends AdminModel
 {
     use JSMJoomlaServices;
     /**
