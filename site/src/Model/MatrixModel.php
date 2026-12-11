@@ -290,20 +290,18 @@ final class MatrixModel extends SportsManagementProjectModel
         $query->join('LEFT', '#__sportsmanagement_team AS t2 ON t2.id = st2.team_id');
 
         if ($divisionId > 0) {
-            $query->join(
-                'LEFT',
-                '#__sportsmanagement_division AS d1 ON m.division_id = d1.id'
-                . ' AND d1.project_id = r.project_id AND (d1.id = :matrixDivisionId OR d1.parent_id = :matrixParentDivisionId)'
-            )
-                ->bind(':matrixDivisionId', $divisionId, ParameterType::INTEGER)
-                ->bind(':matrixParentDivisionId', $divisionId, ParameterType::INTEGER)
-                ->where('(d1.id IS NOT NULL OR ((tt1.project_id = r.project_id AND tt2.project_id = r.project_id)'
-                    . ' AND tt1.division_id = tt2.division_id'
-                    . ' AND tt1.division_id IN (SELECT md.id FROM #__sportsmanagement_division AS md'
-                    . ' WHERE md.project_id = r.project_id'
-                    . ' AND (md.id = :matrixTeamDivisionId OR md.parent_id = :matrixTeamParentDivisionId))))')
-                ->bind(':matrixTeamDivisionId', $divisionId, ParameterType::INTEGER)
-                ->bind(':matrixTeamParentDivisionId', $divisionId, ParameterType::INTEGER);
+            // Use the same recursive, project-owned division set as the team loader.
+            // A match is visible if its assigned division is selected, or both
+            // participating teams belong to the selected division subtree.
+            $divisionIds = $this->getDivisionTreeIds($divisionId);
+            if ($divisionIds === []) {
+                return [];
+            }
+            $divisionList = implode(',', array_map('intval', $divisionIds));
+            $query->where('(m.division_id IN (' . $divisionList . ')'
+                . ' OR (tt1.project_id = r.project_id AND tt2.project_id = r.project_id'
+                . ' AND tt1.division_id IN (' . $divisionList . ')'
+                . ' AND tt2.division_id IN (' . $divisionList . ')))');
         }
 
         $query->where('r.project_id = :matrixProjectId')

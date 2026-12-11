@@ -66,6 +66,12 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
         public static ?object $application = null;
         public static array $teamLoadArguments = [];
 
+        /** @return array<int,int> Project-owned division subtree fixture. */
+        protected function getDivisionTreeIds(?int $divisionId = null): array
+        {
+            return $divisionId === 7 ? [7, 8, 9] : [];
+        }
+
         protected function loadProjectTeams(?int $divisionId, int $playgroundId, bool $standingsOnly): array
         {
             self::$teamLoadArguments = [$divisionId, $playgroundId, $standingsOnly];
@@ -289,17 +295,20 @@ namespace {
         $clauses = json_encode($query->clauses, JSON_THROW_ON_ERROR);
 
         if (($query->bindings[':matrixProjectId'][0] ?? null) !== 42
-            || ($query->bindings[':matrixDivisionId'][0] ?? null) !== 7
-            || ($query->bindings[':matrixParentDivisionId'][0] ?? null) !== 7
             || ($query->bindings[':matrixRoundId'][0] ?? null) !== 16
-            || !str_contains($clauses, 'd1.id IS NOT NULL')
-            || !str_contains($clauses, 'd1.project_id = r.project_id')
+            || !str_contains($clauses, 'm.division_id IN (7,8,9)')
             || !str_contains($clauses, 'tt1.project_id = r.project_id AND tt2.project_id = r.project_id')
-            || str_contains($clauses, 'm.division_id IS NULL OR m.division_id = 0')
-            || ($query->bindings[':matrixTeamDivisionId'][0] ?? null) !== 7) {
+            || !str_contains($clauses, 'tt1.division_id IN (7,8,9)')
+            || !str_contains($clauses, 'tt2.division_id IN (7,8,9)')) {
             throw new \RuntimeException('Matrix SQL did not filter requested division and round.');
         }
 
+        $class::$divisionid = 999;
+        $start = $db->executions;
+        if ($model->getMatrixResults(42) !== [] || $db->executions !== $start) {
+            throw new \RuntimeException('Foreign division must not read matrix fixtures.');
+        }
+        $class::$divisionid = 7;
         $db->throw = true;
         $start = $db->executions;
 
