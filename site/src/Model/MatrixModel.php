@@ -254,7 +254,7 @@ final class MatrixModel extends SportsManagementProjectModel
      * Requires the caller's project ID to match the project currently
      * resolved by Joomla's database selector. The optional division filter
      * selects matches in that division or its direct descendants, including
-     * unassigned fixtures whose two teams belong to the same selected division.
+     * fixtures whose two teams belong to the same selected division, even if the match has an outdated division assignment.
      * All dynamic identifiers are bound, and database exceptions stay in
      * Joomla's private log rather than leaking SQL details to visitors.
      *
@@ -293,11 +293,11 @@ final class MatrixModel extends SportsManagementProjectModel
             $query->join(
                 'LEFT',
                 '#__sportsmanagement_division AS d1 ON m.division_id = d1.id'
-                . ' AND (d1.id = :matrixDivisionId OR d1.parent_id = :matrixParentDivisionId)'
+                . ' AND d1.project_id = r.project_id AND (d1.id = :matrixDivisionId OR d1.parent_id = :matrixParentDivisionId)'
             )
                 ->bind(':matrixDivisionId', $divisionId, ParameterType::INTEGER)
                 ->bind(':matrixParentDivisionId', $divisionId, ParameterType::INTEGER)
-                ->where('(d1.id IS NOT NULL OR ((m.division_id IS NULL OR m.division_id = 0)'
+                ->where('(d1.id IS NOT NULL OR ((tt1.project_id = r.project_id AND tt2.project_id = r.project_id)'
                     . ' AND tt1.division_id = tt2.division_id'
                     . ' AND tt1.division_id IN (SELECT md.id FROM #__sportsmanagement_division AS md'
                     . ' WHERE md.project_id = r.project_id'
@@ -318,7 +318,7 @@ final class MatrixModel extends SportsManagementProjectModel
             $query->where('m.published = 1');
         }
 
-        $query->order('roundcode');
+        $query->order('r.roundcode ASC, m.id ASC');
 
         try {
             $db->setQuery($query);

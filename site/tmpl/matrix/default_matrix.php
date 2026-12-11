@@ -44,6 +44,20 @@ if ($showDivisions) {
         }
     }
 }
+if ($showDivisions && $sections !== []) {
+    // Teams without a current published division must not silently disappear.
+    $assigned = [];
+    foreach ($sections as $section) {
+        foreach ($section['teams'] as $team) {
+            $assigned[(int) ($team->projectteamid ?? 0)] = true;
+        }
+    }
+    $remaining = array_filter($this->teams, static fn ($team): bool =>
+        is_object($team) && !isset($assigned[(int) ($team->projectteamid ?? 0)]));
+    if ($remaining !== []) {
+        $sections[] = ['title' => '', 'teams' => $remaining];
+    }
+}
 if (!$showDivisions || $sections === []) {
     $sections[] = [
         'title' => '',
@@ -58,6 +72,9 @@ $linkTeams = !empty($this->config['link_teams']);
 $projectId = max(0, (int) ($this->project->id ?? 0));
 ?>
     <?php if ($showMatrix) : ?>
+        <?php if ($this->results === [] && $this->teams !== []) : ?>
+            <p class="text-muted"><?= $escapeMatrix(Text::_('JGLOBAL_NO_MATCHING_RESULTS')) ?></p>
+        <?php endif; ?>
         <?php foreach ($sections as $section) : ?>
             <?php
             $teams = MatrixPresentationHelper::teams($section['teams']);
