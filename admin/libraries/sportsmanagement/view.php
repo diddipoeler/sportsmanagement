@@ -35,13 +35,13 @@ HTMLHelper::addIncludePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanageme
 //HTMLHelper::_('behavior.keepalive');
 //HTMLHelper::_('jquery.framework');
 
-$app = Factory::getApplication();
-$document = $app->getDocument();
-$wa = $document->getWebAssetManager();
+//$app = Factory::getApplication();
+//$document = $app->getDocument();
+//$wa = $document->getWebAssetManager();
 
-$wa->useScript('core');
-$wa->useScript('form.validate');
-$wa->useScript('keepalive');
+//$wa->useScript('core');
+//$wa->useScript('form.validate');
+//$wa->useScript('keepalive');
 ?>
 
 <?PHP
