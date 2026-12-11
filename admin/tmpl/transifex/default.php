@@ -13,10 +13,14 @@
 defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 
-$this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer');
+
 ?>
 <form action="<?php echo htmlspecialchars((string) ($this->request_url ?? ''), ENT_QUOTES, 'UTF-8'); ?>" method="post" id="adminForm" name="adminForm">
+    <?php if ($this->canSynchronise) : ?>
+        <button type="submit" name="synchronise" value="1" class="btn btn-primary mb-3"><?php echo Text::_('JTOOLBAR_REFRESH'); ?></button>
+    <?php endif; ?>
     <?php echo $this->loadTemplate('data'); ?>
     <input type="hidden" name="task" value=""/>
     <input type="hidden" name="boxchecked" value="0"/>
@@ -25,4 +29,4 @@ $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/t
     <?php echo HTMLHelper::_('form.token') . "\n"; ?>
 </form>
 
-<?php echo $this->loadTemplate('footer'); ?>
+<?php require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer/default_footer.php'; ?>
