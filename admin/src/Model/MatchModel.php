@@ -784,6 +784,56 @@ final class MatchModel extends SportsManagementAdminModel
     }
 
     /**
+     * Load saved events with player and team labels for a persisted fixture.
+     * @param int $matchId Fixture identifier.
+     * @return array Event rows ordered by time.
+     */
+    public function getMatchEvents(int $matchId): array
+    {
+        if ($matchId <= 0) {
+            return [];
+        }
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select(['me.*', 't.name AS team', 'et.name AS event', 'p.firstname', 'p.nickname', 'p.lastname'])
+            ->from($db->quoteName('#__sportsmanagement_match_event', 'me'))
+            ->join('LEFT', '#__sportsmanagement_season_team_person_id AS sp ON sp.id = me.teamplayer_id')
+            ->join('LEFT', '#__sportsmanagement_person AS p ON p.id = sp.person_id')
+            ->join('LEFT', '#__sportsmanagement_team AS t ON t.id = sp.team_id')
+            ->join('LEFT', '#__sportsmanagement_eventtype AS et ON et.id = me.event_type_id')
+            ->where('me.match_id = :timelineMatchId')
+            ->bind(':timelineMatchId', $matchId, ParameterType::INTEGER)
+            ->order('me.event_time ASC, me.id ASC');
+        $db->setQuery($query);
+        $rows = $db->loadObjectList() ?: [];
+        foreach ($rows as $row) {
+            $row->player1 = trim((string) ($row->firstname ?? '') . ' ' . (string) ($row->nickname ?? '') . ' ' . (string) ($row->lastname ?? ''));
+        }
+        return $rows;
+    }
+
+    /**
+     * Load commentary for one fixture from the resolved database.
+     * @param int $matchId Fixture identifier.
+     * @return array Commentary rows.
+     */
+    public function getMatchCommentary(int $matchId): array
+    {
+        if ($matchId <= 0) {
+            return [];
+        }
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select('*')
+            ->from($db->quoteName('#__sportsmanagement_match_commentary'))
+            ->where($db->quoteName('match_id') . ' = :commentaryMatchId')
+            ->bind(':commentaryMatchId', $matchId, ParameterType::INTEGER)
+            ->order('event_time DESC, id DESC');
+        $db->setQuery($query);
+        return $db->loadObjectList() ?: [];
+    }
+
+    /**
      * Load validated referee identifiers already assigned to a fixture.
      * @param int $matchId Match identifier.
      * @return array<int,int> Distinct positive referee identifiers.
