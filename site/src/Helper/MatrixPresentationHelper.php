@@ -33,6 +33,9 @@ final class MatrixPresentationHelper
         $rows = [];
 
         foreach ($teams as $team) {
+            if (is_array($team) && $team !== []) {
+                $team = (object) $team;
+            }
             if (!is_object($team)) {
                 continue;
             }
@@ -76,6 +79,9 @@ final class MatrixPresentationHelper
         $cells = [];
 
         foreach ($matches as $match) {
+            if (is_array($match) && $match !== []) {
+                $match = (object) $match;
+            }
             if (!is_object($match)) {
                 continue;
             }
@@ -127,6 +133,9 @@ final class MatrixPresentationHelper
         $fixtures = [];
 
         foreach ($matches as $match) {
+            if (is_array($match) && $match !== []) {
+                $match = (object) $match;
+            }
             if (!is_object($match)) {
                 continue;
             }
@@ -161,7 +170,7 @@ final class MatrixPresentationHelper
     }
 
     /**
-     * Accept only positive decimal database IDs without PHP type conversion.
+     * Normalize positive decimal database IDs, including padded legacy strings.
      *
      * @param mixed $value Raw numeric team identifier.
      * @return int Valid positive ID or zero.
@@ -172,7 +181,11 @@ final class MatrixPresentationHelper
             return $value > 0 ? $value : 0;
         }
 
-        if (!is_string($value) || preg_match('/^[1-9][0-9]*$/D', $value) !== 1) {
+        if (!is_string($value)) {
+            return 0;
+        }
+        $value = ltrim(trim($value), '0');
+        if (preg_match('/^[1-9][0-9]*$/D', $value) !== 1) {
             return 0;
         }
 

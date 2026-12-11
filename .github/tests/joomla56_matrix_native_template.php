@@ -77,6 +77,19 @@ namespace {
             throw new \RuntimeException('Matrix scores or decision/cancelled matches were changed.');
         }
 
+        $legacyTeams = $helper::teams([
+            ['projectteamid' => ' 0011 ', 'name' => 'Home'],
+            ['projectteamid' => '00012', 'name' => 'Away'],
+        ]);
+        $legacyMatches = [
+            ['projectteam1_id' => '0011', 'projectteam2_id' => ' 12 ', 'e1' => '3', 'e2' => '1'],
+            ['projectteam1_id' => '11bad', 'projectteam2_id' => 12, 'e1' => 9, 'e2' => 9],
+        ];
+        if ($helper::results($legacyMatches, $legacyTeams) !== [11 => [12 => ['3:1']]]
+            || count($helper::fixtures($legacyMatches, $legacyTeams)) !== 1) {
+            throw new \RuntimeException('Legacy database row normalization lost matrix fixtures.');
+        }
+
         $mirrored = $helper::results($matches, $normalized, true);
         if ($mirrored[11][12] !== ['2:0', '–:3', '3:4', '–']
             || $mirrored[12][11] !== ['0:2', '3:–', '4:3', '–']) {
