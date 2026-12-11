@@ -1,6 +1,9 @@
 <?php
 /**
  * Native Joomla 5/6 press report input validation.
+ * @version 5.6.0
+ * @author diddipoeler
+ * @copyright Copyright (C) diddipoeler
  * @license GNU General Public License version 2 or later; see LICENSE.txt
  */
 namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
@@ -11,6 +14,12 @@ final class PressReportImportService
 {
     public const MAX_BYTES = 52428800;
 
+    /**
+     * Validate the size and text content of a report file.
+     * @param string $path Report path.
+     * @param int $maxBytes Maximum accepted size in bytes.
+     * @return bool
+     */
     public static function isValidFile(string $path, int $maxBytes = self::MAX_BYTES): bool
     {
         if (!is_file($path) || is_link($path) || !is_readable($path)) {
@@ -32,6 +41,11 @@ final class PressReportImportService
         }
     }
 
+    /**
+     * Resolve the stored report path for a positive fixture identifier.
+     * @param int $matchId Fixture identifier.
+     * @return string
+     */
     public static function reportPath(int $matchId): string
     {
         if ($matchId <= 0) {
@@ -43,6 +57,9 @@ final class PressReportImportService
     /**
      * Read the existing JLG format through an injected parser.
      * Keep parser construction outside this service during the legacy transition.
+     * @param int $matchId Fixture identifier.
+     * @param object $parser CSV parser providing auto() and data.
+     * @return object
      */
     public static function read(int $matchId, object $parser): object
     {
@@ -63,6 +80,7 @@ final class PressReportImportService
      * Build the shared preview select options without depending on a legacy view.
      * @param callable $positions Loads position options for a person type.
      * @param array $events Project event options.
+     * @return array
      */
     public static function previewLists(callable $positions, array $events): array
     {
@@ -90,6 +108,12 @@ final class PressReportImportService
         return $lists;
     }
 
+    /**
+     * Compare a persisted fixture number with the report number.
+     * @param string $expected Persisted fixture number.
+     * @param string $reportNumber Report fixture number, optionally with suffix.
+     * @return bool
+     */
     public static function matchesNumber(string $expected, string $reportNumber): bool
     {
         $expected = trim($expected);
