@@ -215,10 +215,13 @@ namespace {
     }
 
     $view = file_get_contents(dirname(__DIR__, 2) . '/admin/src/View/Project/HtmlView.php');
+    $model = file_get_contents(dirname(__DIR__, 2) . '/admin/src/Model/ProjectModel.php');
     if (!str_contains($view, '$model->getItem()')
         || !str_contains($view, '$model->getForm()')
         || str_contains($view, '$this->get(')
-        || substr_count($view, 'LegacyModelDatabaseHelper::selector()') !== 2) {
+        || !str_contains($view, 'LegacyModelDatabaseHelper::selector()')
+        || !str_contains($view, '$model->getProjectExtraFields(')
+        || !str_contains($model, "'backend', \$this->getDatabase(), true)")) {
         throw new \RuntimeException('Project view must use native model access and validated database selection.');
     }
 
