@@ -195,7 +195,11 @@ class sportsmanagementViewMatch extends sportsmanagementView
 
 		if ($matchnumber)
 		{
-			$model->getPresseberichtReadPlayers($csv_file);
+			if ($model->getPresseberichtReadPlayers($csv_file) !== true) {
+                $this->matchnumber = false;
+                $this->setLayout('readpressebericht');
+                return;
+            }
 			$this->csvreferees = $model->csv_referee;
 			$this->csvplayers  = $model->csv_player;
 			$this->csvinout    = $model->csv_in_out;
