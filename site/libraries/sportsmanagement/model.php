@@ -121,7 +121,7 @@ class JSMModelSite extends AdminModel
  * the namespaced Joomla 5/6 models. This preserves the historical external-DB
  * selector without loading sportsmanagementHelper or using deprecated setDbo().
  */
-class JSMModelList extends ListModel
+class JSMModelListSite extends ListModel
 {
     use JSMJoomlaServices;
 
@@ -179,7 +179,7 @@ class JSMModelList extends ListModel
  * construction. Initial construction now follows the same resolver path too,
  * so direct legacy instantiation no longer depends on getDBConnection().
  */
-class JSMModelLegacy extends BaseDatabaseModel
+class JSMModelLegacySite extends BaseDatabaseModel
 {
     use JSMJoomlaServices;
 
