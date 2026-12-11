@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Playgrounds;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Model\PlaygroundsModel;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -23,14 +24,23 @@ final class HtmlView extends BaseHtmlView
     public $filterForm;
     public $activeFilters = [];
 
+    /**
+     * Render the native administrator playgrounds view.
+     * @param mixed $tpl Optional template suffix.
+     * @return void
+     */
     public function display($tpl = null)
     {
-        $this->items = $this->get('Items') ?: [];
-        $this->pagination = $this->get('Pagination');
-        $this->state = $this->get('State');
-        $this->filterForm = $this->get('FilterForm');
-        $this->activeFilters = $this->get('ActiveFilters') ?: [];
-        if ($errors = $this->get('Errors')) throw new \RuntimeException(implode("\n", $errors), 500);
+        $model = $this->getModel();
+        if (!$model instanceof PlaygroundsModel) {
+            throw new \RuntimeException('Playgrounds view requires PlaygroundsModel.', 500);
+        }
+        $this->items = $model->getItems() ?: [];
+        $this->pagination = $model->getPagination();
+        $this->state = $model->getState();
+        $this->filterForm = $model->getFilterForm();
+        $this->activeFilters = $model->getActiveFilters() ?: [];
+        if ($errors = $model->getErrors()) throw new \RuntimeException(implode("\n", $errors), 500);
 
         ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_PLAYGROUNDS_TITLE'), 'location');
         ToolbarHelper::addNew('playground.add');
