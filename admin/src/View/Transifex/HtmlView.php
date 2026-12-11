@@ -16,7 +16,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\Session\Session;
 
 final class HtmlView extends BaseHtmlView
 {
@@ -24,17 +24,21 @@ final class HtmlView extends BaseHtmlView
     public string $request_url = '';
     public string $sortColumn = '';
     public string $sortDirection = '';
+    public bool $canSynchronise = false;
 
     public function display($tpl = null)
     {
         $app = SportsManagementAdministratorApplicationResolver::resolve();
-        $this->request_url = Uri::getInstance()->toString();
-        $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer');
+        $this->request_url = 'index.php?option=com_sportsmanagement&view=transifex';
         $this->language = [];
         $tag = (string) ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
         // Synchronisation writes language files, so only administrators may run it.
-        if ($app->getIdentity()->authorise('core.admin', 'com_sportsmanagement')
-            && !in_array($tag, ['de-DE', 'en-GB'], true)) {
+        $this->canSynchronise = $app->getIdentity()->authorise('core.admin', 'com_sportsmanagement')
+            && !in_array($tag, ['de-DE', 'en-GB'], true);
+        if ($app->getInput()->post->getInt('synchronise', 0) === 1) {
+            if (!$this->canSynchronise || !Session::checkToken('post')) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
             $code = TransifexHelper::getLangCode($tag);
             if (is_string($code) && $code !== '') {
                 $response = TransifexHelper::getData('resources');
