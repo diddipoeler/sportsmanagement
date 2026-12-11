@@ -24,11 +24,16 @@ final class HtmlView extends BaseHtmlView
 
     public function display($tpl = null)
     {
-        $this->form = $this->get('Form');
-        $this->item = $this->get('Item');
-        $this->state = $this->get('State');
+        $model = $this->getModel();
+        if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\ExtrafieldModel) {
+            throw new \RuntimeException('Extrafield view requires ExtrafieldModel.', 500);
+        }
 
-        if ($errors = $this->get('Errors')) {
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
+        $this->state = $model->getState();
+
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 

@@ -137,6 +137,14 @@ namespace {
             throw new \RuntimeException('Native matrix failed HTML escaping, scores, links or help rendering.');
         }
 
+        // A scheduled fixture must not look like a cell with no fixture.
+        $fixture->results = [(object) ['projectteam1_id' => 11, 'projectteam2_id' => 12, 'e1' => null, 'e2' => null]];
+        $pendingHtml = $fixture->render($path);
+        if (!str_contains($pendingHtml, '<td>–</td>') || !str_contains($pendingHtml, '<td>—</td>')) {
+            throw new \RuntimeException('Scheduled and absent matrix fixtures must be distinguishable.');
+        }
+        $fixture->results = $matches;
+
         $fixture->config['show_matrix'] = false;
         if (str_contains($fixture->render($path), '<table')) {
             throw new \RuntimeException('Disabled matrix display ignored saved Joomla settings.');
