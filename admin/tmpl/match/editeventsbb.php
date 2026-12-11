@@ -29,6 +29,8 @@ $awayTeam = $escape($this->teams->team2 ?? '');
         <?php echo HTMLHelper::_('uitab.endTab'); ?>
         <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
 
+        <input type="hidden" name="id" value="<?php echo (int) ($this->item->id ?? 0); ?>">
+        <input type="hidden" name="project_id" value="<?php echo (int) ($this->project_id ?? 0); ?>">
         <input type="hidden" name="task" value="">
         <input type="hidden" name="view" value="match">
         <input type="hidden" name="option" value="com_sportsmanagement">
