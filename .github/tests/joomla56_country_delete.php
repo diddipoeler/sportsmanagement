@@ -27,10 +27,22 @@ namespace Joomla\CMS\MVC\Controller {
         public function delete() { ++$this->deletions; }
     }
 }
+namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
+    class JlextcountriesModel {
+        /** Return empty list data for the toolbar test. */
+        public function getItems(): array { return []; }
+        /** Return the pagination fixture. */
+        public function getPagination(): array { return []; }
+        /** Return the state fixture. */
+        public function getState(): array { return []; }
+        /** Return no model errors. */
+        public function getErrors(): array { return []; }
+    }
+}
 namespace Joomla\CMS\MVC\View {
     class HtmlView {
         /** Supply harmless empty list data for toolbar rendering. */
-        public function get($name) { return []; }
+        public function getModel() { return new \Diddipoeler\Component\SportsManagement\Administrator\Model\JlextcountriesModel(); }
         /** Suppress actual template rendering in the isolated toolbar test. */
         public function display($tpl = null) {}
     }
