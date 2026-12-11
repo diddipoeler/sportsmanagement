@@ -84,6 +84,7 @@ if ($this->templateConfig['show_number'] == 0) $colspan--;
 
     <!-- Start games list -->
     <form action="<?php echo $this->request_url; ?>" method="post" id='adminForm' name='adminForm'>
+        <?php require __DIR__ . '/default_presence_filters.php'; ?>
         <div class="btn-group hidden-phone">
             <label for="limit"
                    class="element-invisible"><?php echo Text::_('JFIELD_PLG_SEARCH_SEARCHLIMIT_DESC'); ?></label>
