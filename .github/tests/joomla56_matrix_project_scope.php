@@ -280,7 +280,11 @@ namespace {
             || ($query->bindings[':matrixDivisionId'][0] ?? null) !== 7
             || ($query->bindings[':matrixParentDivisionId'][0] ?? null) !== 7
             || ($query->bindings[':matrixRoundId'][0] ?? null) !== 16
-            || !str_contains($clauses, 'd1.id IS NOT NULL')) {
+            || !str_contains($clauses, 'd1.id IS NOT NULL')
+            || !str_contains($clauses, 'd1.project_id = r.project_id')
+            || !str_contains($clauses, 'tt1.project_id = r.project_id AND tt2.project_id = r.project_id')
+            || str_contains($clauses, 'm.division_id IS NULL OR m.division_id = 0')
+            || ($query->bindings[':matrixTeamDivisionId'][0] ?? null) !== 7) {
             throw new \RuntimeException('Matrix SQL did not filter requested division and round.');
         }
 

@@ -43,7 +43,7 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException('PredictiontemplatesModel is unavailable.', 500);
         }
 
-        $this->state = $this->get('State');
+        $this->state = $model->getState();
         $this->prediction_id = (int) $this->state->get('filter.prediction_id', 0);
 
         if ($this->prediction_id > 0 && !$model->checklist($this->prediction_id)) {
@@ -53,10 +53,10 @@ final class HtmlView extends BaseHtmlView
             );
         }
 
-        $this->items = $this->get('Items') ?: [];
-        $this->pagination = $this->get('Pagination');
-        $this->filterForm = $this->get('FilterForm');
-        $this->activeFilters = $this->get('ActiveFilters') ?: [];
+        $this->items = $model->getItems() ?: [];
+        $this->pagination = $model->getPagination();
+        $this->filterForm = $model->getFilterForm();
+        $this->activeFilters = $model->getActiveFilters() ?: [];
         $this->predictiongame = $model->getPredictionGame($this->prediction_id);
         $this->user = $app->getIdentity();
         $this->sortDirection = (string) $this->state->get('list.direction', 'ASC');
@@ -69,7 +69,7 @@ final class HtmlView extends BaseHtmlView
             $this->masterTemplates = $model->getAvailableMasterTemplates($this->prediction_id);
         }
 
-        if ($errors = $this->get('Errors')) {
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 

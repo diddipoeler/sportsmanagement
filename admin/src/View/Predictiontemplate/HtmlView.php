@@ -35,13 +35,13 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException('PredictiontemplateModel is unavailable.', 500);
         }
 
-        $this->item = $this->get('Item');
+        $this->item = $model->getItem();
 
         if (!$this->item || empty($this->item->template)) {
             throw new \RuntimeException('Prediction template data is unavailable.', 500);
         }
 
-        if ($errors = $this->get('Errors')) {
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 
