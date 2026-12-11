@@ -55,6 +55,7 @@ final class HtmlView extends BaseHtmlView
     public string $teamname = '';
     public bool $preFillSuccess = false;
     public array $rosters = [], $matchevents = [], $matchcommentary = [];
+    public array $events = [], $basketballEventIndex = [];
     public int $useeventtime = 0, $doubleevents = 0, $default_name_format = 14;
     public string $default_name_dropdown_list_order = 'lastname';
 
@@ -72,6 +73,19 @@ final class HtmlView extends BaseHtmlView
 
         $layout = preg_replace('/_[34]$/', '', strtolower((string) $this->getLayout()));
         $this->setLayout($layout ?: 'edit');
+
+        if ($this->getLayout() === 'editeventsbb') {
+            if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            $model = $this->getModel();
+            if (!$model instanceof MatchModel) {
+                throw new \RuntimeException('Match view requires MatchModel.', 500);
+            }
+            $this->prepareBasketballEvents($model, $input->getInt('id', 0) ?: $input->getInt('match_id', 0));
+            parent::display($tpl);
+            return;
+        }
 
         if ($this->getLayout() === 'editevents') {
             if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
@@ -254,6 +268,44 @@ final class HtmlView extends BaseHtmlView
             . '; var matchid = ' . $matchId . '; var useeventtime = ' . $this->useeventtime . '; var doubleevents = ' . $this->doubleevents
             . '; var projecttime = ' . $projectTime . '; var str_delete = ' . json_encode(Text::_('JACTION_DELETE'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
             . '; document.addEventListener("DOMContentLoaded", function () { updatePlayerSelect(); jQuery("#team_id").on("change", updatePlayerSelect); });');
+    }
+
+    /**
+     * Prepare both basketball team editors from a persisted fixture.
+     * @param MatchModel $model Native fixture model.
+     * @param int $matchId Fixture identifier.
+     * @return void
+     */
+    private function prepareBasketballEvents(MatchModel $model, int $matchId): void
+    {
+        $this->teams = $model->getMatchTeams($matchId);
+        if (!$this->teams || (int) $this->teams->project_id <= 0) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+        }
+        $this->item = $this->match = $this->teams;
+        $this->projectId = $this->project_id = (int) $this->teams->project_id;
+        $this->match_id = $matchId;
+        $this->projectws = $this->project = ProjectModel::getProject($this->projectId) ?: null;
+        if (!$this->project) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+        }
+        $this->events = $model->getEventsOptions($this->projectId, $matchId);
+        $this->basketballEventIndex = $model->getBasketballEventIndex($matchId);
+        foreach (['homeRoster' => (int) $this->teams->projectteam1_id,
+            'awayRoster' => (int) $this->teams->projectteam2_id] as $property => $teamId) {
+            $players = $model->getTeamPersons($teamId, [], 1, $matchId);
+            foreach ($players as $player) {
+                $player->projectteam_id = $teamId;
+            }
+            $this->$property = array_values($players);
+        }
+        if (!$this->events) {
+            SportsManagementAdministratorApplicationResolver::resolve()->enqueueMessage(
+                Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_EVENTS_POS'), 'warning'
+            );
+        }
+        ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_EEBB_TITLE'), 'events');
+        ToolbarHelper::back('JPREV', 'index.php?option=com_sportsmanagement&view=matches&pid=' . $this->projectId);
     }
 
     /** Prepare the lineup editor from the persisted fixture and season registrations. */
