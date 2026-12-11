@@ -15,6 +15,11 @@ namespace Joomla\CMS\Application {
         public function __construct(private object $input) {}
         public function getInput(): object { return $this->input; }
         public function isClient(string $client): bool { return $client === 'site'; }
+        public function getLanguage(): object {
+            return new class {
+                public function load(string $extension, string $path, ?string $language, bool $reload, bool $default): bool { return true; }
+            };
+        }
     }
     class AdministratorApplication {
         public function __construct(private object $identity) {}
@@ -47,6 +52,7 @@ namespace Joomla\Registry {
 namespace {
     \define('_JEXEC', 1);
     $root = \dirname(__DIR__, 2);
+    \define('JPATH_SITE', $root . '/site');
     require_once $root . '/site/src/Dispatcher/Dispatcher.php';
     require_once $root . '/admin/src/Dispatcher/Dispatcher.php';
     require_once $root . '/modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php';
