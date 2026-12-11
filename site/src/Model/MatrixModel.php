@@ -279,7 +279,7 @@ final class MatrixModel extends SportsManagementProjectModel
         $query->select('m.team1_result as e1,m.team2_result as e2,m.match_result_type as rtype,m.alt_decision as decision,m.team1_result_decision AS v1');
         $query->select('m.team2_result_decision AS v2,m.new_match_id, m.old_match_id');
         $query->select('r.name AS roundname,r.id AS roundid,r.roundcode');
-        $query->select('CONCAT_WS(\':\',m.id,CONCAT_WS("_",t1.alias,t2.alias)) AS match_slug');
+        $query->select('CONCAT_WS(\':\',m.id,CONCAT_WS(\'_\',t1.alias,t2.alias)) AS match_slug');
         $query->from('#__sportsmanagement_match AS m');
         $query->join('INNER', '#__sportsmanagement_round AS r ON r.id = m.round_id');
         $query->join('LEFT', '#__sportsmanagement_project_team AS tt1 ON m.projectteam1_id = tt1.id');

@@ -99,6 +99,11 @@ namespace {
              * @param string $file Absolute path to the native matrix layout.
              * @return string Captured HTML page fragment for assertions.
              */
+            public function escape(string $value): string
+            {
+                return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            }
+
             public function loadTemplate(string $name): string
             {
                 return $this->render(dirname(__DIR__, 2) . '/site/tmpl/matrix/default_' . $name . '.php');

@@ -7,7 +7,8 @@ on:
       - 'site/src/Helper/MatrixPresentationHelper.php'
       - 'site/src/Model/MatrixModel.php'
       - 'site/src/View/Matrix/HtmlView.php'
-      - 'site/tmpl/matrix/default.php'
+      - 'site/tmpl/matrix/**'
+      - 'site/src/Model/SportsManagementProjectModel.php'
       - 'site/src/Model/ResultsmatrixModel.php'
       - 'site/src/View/Resultsmatrix/HtmlView.php'
       - 'site/tmpl/resultsmatrix/**'
@@ -47,6 +48,8 @@ jobs:
             site/src/Model/MatrixModel.php \
             site/src/View/Matrix/HtmlView.php \
             site/tmpl/matrix/default.php \
+            site/tmpl/matrix/default_matrix.php \
+            site/tmpl/matrix/default_hint.php \
             site/src/Model/ResultsmatrixModel.php \
             site/src/View/Resultsmatrix/HtmlView.php \
             site/tmpl/resultsmatrix/default.php \
