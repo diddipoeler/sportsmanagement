@@ -92,8 +92,8 @@ jobs:
           grep -Fq "class_alias(JlextcountriesController::class, 'sportsmanagementControllerjlextcountries')" admin/controllers/jlextcountries.php
 
           grep -Fq 'final class HtmlView extends BaseHtmlView' admin/src/View/Jlextcountry/HtmlView.php
-          grep -Fq 'Joomla\CMS\Application\AdministratorApplication' admin/src/View/Jlextcountry/HtmlView.php
-          grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Jlextcountry/HtmlView.php
+          grep -Fq 'Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver' admin/src/View/Jlextcountry/HtmlView.php
+          grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/View/Jlextcountry/HtmlView.php
           grep -Fq "ToolbarHelper::apply('jlextcountry.apply')" admin/src/View/Jlextcountry/HtmlView.php
           grep -Fq 'final class HtmlView extends BaseHtmlView' admin/src/View/Jlextcountries/HtmlView.php
           grep -Fq "'jlextcountries.importplz'" admin/src/View/Jlextcountries/HtmlView.php
