@@ -116,6 +116,13 @@ namespace Joomla\CMS\Document {
     }
 }
 
+namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
+    class MatchesModel {
+        public array $errors = [];
+        /** Return errors from the native model fixture. */
+        public function getErrors(): array { return $this->errors; }
+    }
+}
 namespace Joomla\CMS\MVC\View {
     class HtmlView
     {
@@ -223,9 +230,12 @@ namespace {
     }
 
     $errors = new \ReflectionMethod($view, 'assertNoModelErrors');
-    $view->errors = [];
+    $model = new \Diddipoeler\Component\SportsManagement\Administrator\Model\MatchesModel();
+    $property = new \ReflectionProperty($view, 'model');
+    $property->setValue($view, $model);
+    $model->errors = [];
     $errors->invoke($view);
-    $view->errors = [
+    $model->errors = [
         'SQL SELECT password_hash FROM #__users',
         'Database secret-connection-token',
     ];
