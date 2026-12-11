@@ -145,23 +145,21 @@ final class HtmlView extends BaseHtmlView
             return;
         }
 
-        $this->form = $this->get('Form');
-        $this->item = $this->get('Item');
-        $this->state = $this->get('State');
+        $model = $this->getModel();
+        if (!$model instanceof MatchModel) {
+            throw new \RuntimeException('Match view requires MatchModel.', 500);
+        }
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
+        $this->state = $model->getState();
         $this->tmpl = $input->getCmd('tmpl', '');
 
-        if ($errors = $this->get('Errors')) {
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 500);
         }
 
         if (!$this->form) {
             throw new \RuntimeException('Match form could not be loaded.', 500);
-        }
-
-        $model = $this->getModel();
-
-        if (!$model instanceof MatchModel) {
-            throw new \RuntimeException('Match view requires MatchModel.', 500);
         }
 
         $matchId = (int) ($this->item->id ?? $input->getInt('id', 0));
