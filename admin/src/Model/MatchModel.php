@@ -813,6 +813,32 @@ final class MatchModel extends SportsManagementAdminModel
     }
 
     /**
+     * Index existing basketball events once for both team editors.
+     * Preserve every row in each cell so duplicate events are not silently lost.
+     * @param int $matchId Fixture identifier.
+     * @return array<int,array<int,array<int,array<int,object>>>> Events by team, player and event type.
+     */
+    public function getBasketballEventIndex(int $matchId): array
+    {
+        if ($matchId <= 0) {
+            return [];
+        }
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select(['id', 'projectteam_id', 'teamplayer_id', 'event_type_id', 'event_sum', 'event_time', 'notice'])
+            ->from($db->quoteName('#__sportsmanagement_match_event'))
+            ->where($db->quoteName('match_id') . ' = :basketballMatchId')
+            ->bind(':basketballMatchId', $matchId, ParameterType::INTEGER)
+            ->order($db->quoteName('id') . ' ASC');
+        $db->setQuery($query);
+        $index = [];
+        foreach ($db->loadObjectList() ?: [] as $row) {
+            $index[(int) $row->projectteam_id][(int) $row->teamplayer_id][(int) $row->event_type_id][] = $row;
+        }
+        return $index;
+    }
+
+    /**
      * Load commentary for one fixture from the resolved database.
      * @param int $matchId Fixture identifier.
      * @return array Commentary rows.
