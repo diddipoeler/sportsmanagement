@@ -10,37 +10,13 @@
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 
-$listOrder = (string) $this->state->get('list.ordering', 'ppl.lastname');
-$listDirn = (string) $this->state->get('list.direction', 'ASC');
-$queryContext = http_build_query(array_filter(
-    $this->contextParams,
-    static fn ($value): bool => (int) $value !== 0
-));
-$isPlayer = $this->personType === 1;
-$user = Factory::getApplication()->getIdentity();
-
-$renderOptions = static function (array $options, int $selected): string {
-    $html = '<option value="0">'
-        . htmlspecialchars(Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_PLAYER_FUNCTION'), ENT_QUOTES, 'UTF-8')
-        . '</option>';
-
-    foreach ($options as $option) {
-        $value = (int) $option->value;
-        $html .= '<option value="' . $value . '"'
-            . ($selected === $value ? ' selected' : '') . '>'
-            . htmlspecialchars((string) $option->text, ENT_QUOTES, 'UTF-8')
-            . '</option>';
-    }
-
-    return $html;
-};
+require __DIR__ . '/list_context.php';
 ?>
 <form action="<?php echo Route::_('index.php?option=com_sportsmanagement&view=teamplayers&' . $queryContext); ?>"
       method="post" name="adminForm" id="adminForm">
