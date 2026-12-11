@@ -217,34 +217,28 @@ jQuery.ajax({
 });
 }
 
-function commentsaved(response) 
-{
-jQuery("#ajaxresponse").removeClass('ajax-loading');
-// first line contains the status, second line contains the new row.
-var resp = response.split('&');
-	
-if (resp[0] != '0') 
-{
-jQuery("#table-commentary").last().append('<tr id="rowcomment-' 
-    + resp[0] + '"><td>' 
-	+ jQuery("#ctype option:selected").text() + '</td><td style="text-align:center; ">' 
-//	+ jQuery("#ctype").val() + '</td><td>' 
-    + jQuery("#c_event_time").val() + '</td><td>' 
-    + jQuery("#notes").val() + '</td><td style="text-align:center; "><input	id="deletecomment-' + resp[0] 
-    + '" type="button" class="inputbox button-delete-commentary" value="' 
-    + str_delete + '" onClick="deletecommentary(' + resp[0] + ')"></td></tr>');
-		
-    jQuery("#ajaxresponse").addClass("ajaxsuccess");
-    jQuery("#ajaxresponse").text(resp[1]);
-      jQuery("#notes").val('');
-      jQuery("#c_event_time").val('');
-		
-}
-else 
-{
-jQuery("#ajaxresponse").addClass("ajaxerror");
-jQuery("#ajaxresponse").text(resp[1]);
-}
+function commentsaved(response) {
+    jQuery('#ajaxresponse').removeClass('ajax-loading');
+    const parts = String(response).split('&');
+    const id = Number(parts[0]);
+    if (Number.isSafeInteger(id) && id > 0) {
+        const row = jQuery('<tr>').attr('id', 'rowcomment-' + id);
+        [
+            jQuery('#ctype option:selected').text(),
+            jQuery('#c_event_time').val(),
+            jQuery('#notes').val()
+        ].forEach(value => row.append(jQuery('<td>').text(value ?? '')));
+        const button = jQuery('<input>').attr({type: 'button', id: 'deletecomment-' + id})
+            .addClass('btn btn-sm btn-outline-danger button-delete-commentary').val(str_delete)
+            .on('click', () => deletecommentary(id));
+        row.append(jQuery('<td>').append(button));
+        jQuery('#rowcomment-' + id).remove();
+        jQuery('#rowcomment-new').after(row);
+        jQuery('#ajaxresponse').removeClass('ajaxerror').addClass('ajaxsuccess').text(parts[1] || '');
+        jQuery('#notes, #c_event_time').val('');
+    } else {
+        jQuery('#ajaxresponse').removeClass('ajaxsuccess').addClass('ajaxerror').text(parts[1] || '');
+    }
 }
 
 function deletecommentary(commentaryid)
@@ -454,7 +448,7 @@ jQuery("#ajaxresponse").text(resp[1]);
  * updatePlayerSelect
  */
 function updatePlayerSelect() {
-	if(jQuery('#cell-player'))
+	if(jQuery('#cell-player').length && jQuery('#team_id').length)
 		jQuery('#cell-player').empty().append(
 			getPlayerSelect(jQuery('#team_id')[0].selectedIndex));
 }
@@ -468,7 +462,7 @@ function updatePlayerSelect() {
  */
 function getPlayerSelect(index) {
 	// homeroster and awayroster must be defined globally (in the view calling the script)
-	var roster = rosters[index];
+	var roster = (window.rosters || [])[index] || [];
 	// create select
 	var select = jQuery("<select>").attr({id: 'teamplayer_id',class:'span2'});
 	// add options
