@@ -59,6 +59,37 @@ final class PressReportImportService
         return $parser;
     }
 
+    /**
+     * Build the shared preview select options without depending on a legacy view.
+     * @param callable $positions Loads position options for a person type.
+     * @param array $events Project event options.
+     */
+    public static function previewLists(callable $positions, array $events): array
+    {
+        $lists = [];
+        foreach ([3 => 'referee_project_position_id', 1 => 'player_project_position_id',
+            2 => 'staff_project_position_id'] as $type => $key) {
+            $options = [\Joomla\CMS\HTML\HTMLHelper::_('select.option', 0,
+                \Joomla\CMS\Language\Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_POSITION'))];
+            foreach ($positions($type) ?: [] as $position) {
+                $option = clone $position;
+                $option->text = \Joomla\CMS\Language\Text::_((string) $option->text);
+                $options[] = $option;
+            }
+            $lists[$key] = $options;
+        }
+        $lists['player_inout_project_position_id'] = $lists['player_project_position_id'];
+        $lists['events'] = array_merge([
+            \Joomla\CMS\HTML\HTMLHelper::_('select.option', 0,
+                \Joomla\CMS\Language\Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_EVENT')),
+        ], $events);
+        $lists['startaufstellung'] = [
+            \Joomla\CMS\HTML\HTMLHelper::_('select.option', 0, \Joomla\CMS\Language\Text::_('JNO')),
+            \Joomla\CMS\HTML\HTMLHelper::_('select.option', 1, \Joomla\CMS\Language\Text::_('JYES')),
+        ];
+        return $lists;
+    }
+
     public static function matchesNumber(string $expected, string $reportNumber): bool
     {
         $expected = trim($expected);
