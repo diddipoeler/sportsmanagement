@@ -103,11 +103,11 @@ final class HtmlView extends BaseHtmlView
             require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
         }
 
-        $this->state = $this->get('State');
-        $this->items = $this->get('Items') ?: [];
-        $this->pagination = $this->get('Pagination');
-        $this->filterForm = $this->get('FilterForm');
-        $this->activeFilters = $this->get('ActiveFilters') ?: [];
+        $this->state = $this->model->getState();
+        $this->items = $this->model->getItems() ?: [];
+        $this->pagination = $this->model->getPagination();
+        $this->filterForm = $this->model->getFilterForm();
+        $this->activeFilters = $this->model->getActiveFilters() ?: [];
         $this->sortDirection = (string) $this->state->get('list.direction', 'ASC');
         $this->sortColumn = (string) $this->state->get('list.ordering', 'mc.match_date');
         $this->projectteamsel = (int) $this->state->get('context.project_team_id', 0);
@@ -258,7 +258,7 @@ final class HtmlView extends BaseHtmlView
      */
     private function assertNoModelErrors(): void
     {
-        $errors = $this->get('Errors');
+        $errors = $this->model->getErrors();
 
         if (!$errors) {
             return;
