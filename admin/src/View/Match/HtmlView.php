@@ -54,6 +54,9 @@ final class HtmlView extends BaseHtmlView
     public int $tid = 0;
     public string $teamname = '';
     public bool $preFillSuccess = false;
+    public array $rosters = [], $matchevents = [], $matchcommentary = [];
+    public int $useeventtime = 0, $doubleevents = 0, $default_name_format = 14;
+    public string $default_name_dropdown_list_order = 'lastname';
 
     /**
      * Prepare the match edit form with results and associated records.
@@ -69,6 +72,21 @@ final class HtmlView extends BaseHtmlView
 
         $layout = preg_replace('/_[34]$/', '', strtolower((string) $this->getLayout()));
         $this->setLayout($layout ?: 'edit');
+
+        if ($this->getLayout() === 'editevents') {
+            if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            $model = $this->getModel();
+            if (!$model instanceof MatchModel) {
+                throw new \RuntimeException('Match view requires MatchModel.', 500);
+            }
+            $this->useeventtime = $input->getInt('useeventtime', 0);
+            $this->doubleevents = $input->getInt('doubleevents', 0);
+            $this->prepareEvents($model, $input->getInt('id', 0) ?: $input->getInt('match_id', 0));
+            parent::display($tpl);
+            return;
+        }
 
         if ($this->getLayout() === 'editlineup') {
             if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
@@ -187,6 +205,55 @@ final class HtmlView extends BaseHtmlView
         $this->addToolbar($matchId <= 0);
 
         parent::display($tpl);
+    }
+
+    /**
+     * Prepare the native timeline editor using the persisted fixture context.
+     * @param MatchModel $model Native match model.
+     * @param int $matchId Fixture identifier.
+     * @return void
+     */
+    private function prepareEvents(MatchModel $model, int $matchId): void
+    {
+        $this->teams = $model->getMatchTeams($matchId);
+        if (!$this->teams || (int) $this->teams->project_id <= 0) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+        }
+        $this->item = $this->match = $this->teams;
+        $this->projectId = $this->project_id = (int) $this->teams->project_id;
+        $this->projectws = $this->project = ProjectModel::getProject($this->projectId) ?: null;
+        if (!$this->project) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+        }
+        $params = ComponentHelper::getParams('com_sportsmanagement');
+        $this->default_name_format = (int) $params->get('name_format', 14);
+        $this->default_name_dropdown_list_order = (string) $params->get('cfg_be_name_dropdown_list_order', 'lastname');
+        $teamOptions = [
+            HTMLHelper::_('select.option', $this->teams->projectteam1_id, $this->teams->team1),
+            HTMLHelper::_('select.option', $this->teams->projectteam2_id, $this->teams->team2),
+        ];
+        $events = $model->getEventsOptions($this->projectId);
+        $this->lists['teams'] = HTMLHelper::_('select.genericlist', $teamOptions, 'team_id', ['class' => 'form-select select-team'], 'value', 'text', null, 'team_id');
+        $this->lists['events'] = HTMLHelper::_('select.genericlist', $events, 'event_type_id', ['class' => 'form-select select-event'], 'value', 'text', null, 'event_type_id');
+        $this->rosters = [
+            'home' => $model->getMatchPersons((int) $this->teams->projectteam1_id, 0, $matchId, 'player'),
+            'away' => $model->getMatchPersons((int) $this->teams->projectteam2_id, 0, $matchId, 'player'),
+        ];
+        $this->matchevents = $model->getMatchEvents($matchId);
+        $this->matchcommentary = $model->getMatchCommentary($matchId);
+        $projectTime = (int) ($this->project->game_regular_time ?? 0) + (int) ($this->match->overtime ?? 0);
+        if (!empty($this->project->allow_add_time)) {
+            $projectTime += (int) ($this->project->add_time ?? 0);
+        }
+        $assets = $this->getDocument()->getWebAssetManager();
+        $assets->registerAndUseScript('com_sportsmanagement.admin.timeline-functions',
+            'administrator/components/com_sportsmanagement/assets/js/sm_functions.js', ['version' => 'auto'], ['defer' => true], ['jquery', 'core']);
+        $assets->registerAndUseScript('com_sportsmanagement.admin.timeline',
+            'administrator/components/com_sportsmanagement/assets/js/diddioeler.js', ['version' => 'auto'], ['defer' => true], ['com_sportsmanagement.admin.timeline-functions']);
+        $assets->addInlineScript('var baseajaxurl = ' . json_encode(Uri::root() . 'administrator/index.php?option=com_sportsmanagement', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
+            . '; var matchid = ' . $matchId . '; var useeventtime = ' . $this->useeventtime . '; var doubleevents = ' . $this->doubleevents
+            . '; var projecttime = ' . $projectTime . '; var str_delete = ' . json_encode(Text::_('JACTION_DELETE'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
+            . '; document.addEventListener("DOMContentLoaded", function () { updatePlayerSelect(); jQuery("#team_id").on("change", updatePlayerSelect); });');
     }
 
     /** Prepare the lineup editor from the persisted fixture and season registrations. */
