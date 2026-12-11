@@ -14,8 +14,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Clubname;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Model\ClubnameModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Application\AdministratorApplication;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -29,13 +30,18 @@ final class HtmlView extends BaseHtmlView
 
     public function display($tpl = null)
     {
-        Factory::getContainer()->get(AdministratorApplication::class)->getInput()->set('hidemainmenu', true);
+        SportsManagementAdministratorApplicationResolver::resolve()->getInput()->set('hidemainmenu', true);
 
-        $this->form = $this->get('Form');
-        $this->item = $this->get('Item');
-        $this->state = $this->get('State');
+        $model = $this->getModel();
+        if (!$model instanceof ClubnameModel) {
+            throw new \RuntimeException('Clubname view requires ClubnameModel.', 500);
+        }
 
-        if ($errors = $this->get('Errors')) {
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
+        $this->state = $model->getState();
+
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 
