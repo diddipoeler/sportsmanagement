@@ -3317,6 +3317,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	{
 		$matchId = $this->jsmapp->getInput()->getInt('match_id', 0);
 		$this->_id = $matchId;
+		$this->jsmapp->setUserState('com_sportsmanagement.pressreport.' . $matchId, null);
 		$file = JPATH_SITE . '/media/com_sportsmanagement/pressebericht/' . $matchId . '.jlg';
 		if ($matchId <= 0 || !is_file($file) || is_link($file) || !is_readable($file)
 			|| filesize($file) <= 0 || filesize($file) > 52428800) {
