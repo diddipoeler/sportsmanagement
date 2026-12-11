@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <tr id="rowevent-<?php echo $eventId; ?>" class="row<?php echo $k; ?>">
                                 <td><?php echo $escape($event->team ?? ''); ?></td>
                                 <td><?php echo $escape($playerName); ?></td>
-                                <td style="text-align:center;"><?php echo Text::_((string) ($event->event ?? '')); ?></td>
+                                <td style="text-align:center;"><?php echo $escape(Text::_((string) ($event->event ?? ''))); ?></td>
                                 <td style="text-align:center;"><?php echo $escape($event->event_sum ?? ''); ?></td>
                                 <?php if ($this->useeventtime) : ?>
                                     <td style="text-align:center;"><?php echo $escape($event->event_time ?? ''); ?></td>
