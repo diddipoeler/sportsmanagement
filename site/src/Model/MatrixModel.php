@@ -253,8 +253,8 @@ final class MatrixModel extends SportsManagementProjectModel
      *
      * Requires the caller's project ID to match the project currently
      * resolved by Joomla's database selector. The optional division filter
-     * selects only matches in that division or its direct descendants; the
-     * earlier LEFT JOIN without a matching WHERE clause was not a filter.
+     * selects matches in that division or its direct descendants, including
+     * unassigned fixtures whose two teams belong to the same selected division.
      * All dynamic identifiers are bound, and database exceptions stay in
      * Joomla's private log rather than leaking SQL details to visitors.
      *
@@ -297,7 +297,13 @@ final class MatrixModel extends SportsManagementProjectModel
             )
                 ->bind(':matrixDivisionId', $divisionId, ParameterType::INTEGER)
                 ->bind(':matrixParentDivisionId', $divisionId, ParameterType::INTEGER)
-                ->where('d1.id IS NOT NULL');
+                ->where('(d1.id IS NOT NULL OR ((m.division_id IS NULL OR m.division_id = 0)'
+                    . ' AND tt1.division_id = tt2.division_id'
+                    . ' AND tt1.division_id IN (SELECT md.id FROM #__sportsmanagement_division AS md'
+                    . ' WHERE md.project_id = r.project_id'
+                    . ' AND (md.id = :matrixTeamDivisionId OR md.parent_id = :matrixTeamParentDivisionId))))')
+                ->bind(':matrixTeamDivisionId', $divisionId, ParameterType::INTEGER)
+                ->bind(':matrixTeamParentDivisionId', $divisionId, ParameterType::INTEGER);
         }
 
         $query->where('r.project_id = :matrixProjectId')
