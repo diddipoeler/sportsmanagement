@@ -3314,35 +3314,15 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	function getPressebericht()
 	{
-		$app    = $this->jsmapp;
-		$option = $app->getInput()->getCmd('option');
-
-		// $match_id = $cid[0];
-		$match_id  = $app->getInput()->getInt('match_id', 0);
-		$this->_id = $match_id;
-		$file      = JPATH_SITE . DIRECTORY_SEPARATOR . 'media' . DIRECTORY_SEPARATOR . 'com_sportsmanagement' . DIRECTORY_SEPARATOR . 'pressebericht' . DIRECTORY_SEPARATOR . $match_id . '.jlg';
-		$app->enqueueMessage(Text::_('datei = ' . $file), '');
-
-		// Where the cache will be stored
-		$dcsv['file']      = $file;
-		$dcsv['cachefile'] = JPATH_SITE . DIRECTORY_SEPARATOR . '/tmp/' . md5($dcsv['file']);
-
-		// If there is no chache saved or is older than the cache time create a new cache
-		// open the cache file for writing
-		$fp = fopen($dcsv['cachefile'], 'w');
-
-		// Save the contents of output buffer to the file
-		fwrite($fp, file_get_contents($dcsv['file']));
-
-		// Close the file
-		fclose($fp);
-
-		// New ParseCSV object.
+		$matchId = $this->jsmapp->getInput()->getInt('match_id', 0);
+		$this->_id = $matchId;
+		$file = JPATH_SITE . '/media/com_sportsmanagement/pressebericht/' . $matchId . '.jlg';
+		if ($matchId <= 0 || !is_file($file) || is_link($file) || !is_readable($file)
+			|| filesize($file) <= 0 || filesize($file) > 52428800) {
+			throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+		}
 		$csv = new JSMparseCSV;
-
-		// Parse CSV with auto delimiter detection
-		$csv->auto($dcsv['cachefile']);
-
+		$csv->auto($file);
 		return $csv;
 	}
 
@@ -3358,13 +3338,18 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		$app      = $this->jsmapp;
 		$option   = $app->getInput()->getCmd('option');
 		$match_id = $app->getInput()->getInt('match_id', 0);
-		$tblmatch = new MatchTable(self::joomlaDatabase());
-		$tblmatch->load($match_id);
-		$match_number     = $tblmatch->match_number;
-		$csv_match_number = $csv_file->data[0]['Spielberichtsnummer'];
+		$tblmatch = new MatchTable(self::sportsManagementDatabase());
+		if ($match_id <= 0 || !$tblmatch->load($match_id)) {
+			return false;
+		}
+		$match_number = trim((string) $tblmatch->match_number);
+		$csv_match_number = trim((string) ($csv_file->data[0]['Spielberichtsnummer'] ?? ''));
+		if ($match_number === '' || $csv_match_number === '') {
+			return false;
+		}
 		$teile            = explode(".", $csv_match_number);
 
-		if ($match_number != $teile[0])
+		if ($match_number !== trim($teile[0]))
 		{
 			$app->enqueueMessage(Text::_('Spielnummer der Datei passt nicht zur Spielnummer im Projekt.'), 'Error');
 			$app->enqueueMessage(Text::_($teile[0]), 'Error');
