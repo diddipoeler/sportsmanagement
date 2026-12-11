@@ -305,6 +305,9 @@ final class HtmlView extends BaseHtmlView
             );
         }
         ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_EEBB_TITLE'), 'events');
+        if ($this->events && ($this->homeRoster || $this->awayRoster)) {
+            ToolbarHelper::apply('match.saveeventbb');
+        }
         ToolbarHelper::back('JPREV', 'index.php?option=com_sportsmanagement&view=matches&pid=' . $this->projectId);
     }
 
