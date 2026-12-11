@@ -31,6 +31,32 @@ final class MatchController extends SportsManagementFormController
     private const MAX_PRESS_REPORT_BYTES = 52428800;
 
     /**
+     * Save selected basketball event rows using the native match model.
+     * @return void
+     */
+    public function saveeventbb(): void
+    {
+        $this->assertMatchWritePermission('core.edit');
+        $post = $this->app->getInput()->post;
+        $matchId = $post->getInt('id', 0);
+        $model = $this->getModel('Match', 'Administrator', ['ignore_request' => true]);
+        $saved = false;
+        try {
+            if ($model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\MatchModel && $matchId > 0) {
+                $saved = $model->saveBasketballEvents($matchId, $post->getArray());
+            }
+        } catch (\Throwable $e) {
+            Log::add(__METHOD__ . ': ' . $e->getMessage(), Log::ERROR, 'jsmerror');
+        }
+        $this->setRedirect(
+            'index.php?option=com_sportsmanagement&view=match&layout=editeventsbb&tmpl=component&id=' . $matchId,
+            Text::_($saved ? 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED_EVENT' : 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_ERROR_SAVED_EVENT'),
+            $saved ? 'message' : 'error'
+        );
+    }
+
+
+    /**
      * Close the match batch-add workflow and return to the match list.
      * @return void
      */
