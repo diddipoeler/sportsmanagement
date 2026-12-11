@@ -284,7 +284,7 @@ final class MatchesController extends SportsManagementAdminController
             $post['project_id'] = $projectId;
             $post['positions'] = $model->getProjectPositionsOptions(0, 1, $projectId);
             $post['staffpositions'] = $model->getProjectPositionsOptions(0, 2, $projectId);
-            $includeStaff = $project->sport_type_name !== 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD';
+            $includeStaff = ($project->sport_type_name ?? $project->sports_type_name ?? '') !== 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD';
             $saved = $this->matchWriteService()->saveLineup($post, $includeStaff);
         } catch (\Throwable $e) {
             Log::add(__METHOD__ . ': ' . get_class($e), Log::ERROR, 'jsmerror');
