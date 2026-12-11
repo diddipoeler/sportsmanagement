@@ -64,6 +64,13 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
         protected int $divisionId = 0;
         public static ?object $database = null;
         public static ?object $application = null;
+        public static array $teamLoadArguments = [];
+
+        protected function loadProjectTeams(?int $divisionId, int $playgroundId, bool $standingsOnly): array
+        {
+            self::$teamLoadArguments = [$divisionId, $playgroundId, $standingsOnly];
+            return [(object) ['projectteamid' => 11, 'is_in_score' => 0], (object) ['projectteamid' => 12, 'is_in_score' => 1]];
+        }
 
         /**
          * Return the fake Joomla database with a query-recording builder.
@@ -247,6 +254,11 @@ namespace {
     });
 
     try {
+        $teams = $model->getProjectTeamsIndexed(7);
+        if (array_keys($teams) !== [11, 12] || $base::$teamLoadArguments !== [7, 0, false]) {
+            throw new \RuntimeException('Matrix must include project teams excluded from standings.');
+        }
+
         $class::$roundid = 16;
         $class::$divisionid = 7;
         $db->object = (object) ['id' => 16, 'project_id' => 42];
