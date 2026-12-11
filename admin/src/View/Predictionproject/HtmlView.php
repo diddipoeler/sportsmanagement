@@ -34,10 +34,15 @@ final class HtmlView extends BaseHtmlView
      */
     public function display($tpl = null)
     {
-        $this->form = $this->get('Form');
-        $this->item = $this->get('Item');
+        $model = $this->getModel();
+        if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\PredictionprojectModel) {
+            throw new \RuntimeException('Predictionproject view requires PredictionprojectModel.', 500);
+        }
 
-        if ($errors = $this->get('Errors')) {
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
+
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 

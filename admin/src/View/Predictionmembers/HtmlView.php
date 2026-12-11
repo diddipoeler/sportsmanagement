@@ -44,7 +44,7 @@ final class HtmlView extends BaseHtmlView
 
         $app = self::administratorApplication();
         $this->user = $app->getIdentity();
-        $this->state = $this->get('State');
+        $this->state = $model->getState();
         $layout = strtolower((string) $this->getLayout());
 
         if (in_array($layout, ['editlist_3', 'editlist_4'], true)) {
@@ -62,7 +62,7 @@ final class HtmlView extends BaseHtmlView
             $this->addToolbar();
         }
 
-        if ($errors = $this->get('Errors')) {
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 
@@ -71,10 +71,10 @@ final class HtmlView extends BaseHtmlView
 
     private function prepareList(AdministratorApplication $app): void
     {
-        $this->items = $this->get('Items') ?: [];
-        $this->pagination = $this->get('Pagination');
-        $this->filterForm = $this->get('FilterForm');
-        $this->activeFilters = $this->get('ActiveFilters') ?: [];
+        $this->items = $model->getItems() ?: [];
+        $this->pagination = $model->getPagination();
+        $this->filterForm = $model->getFilterForm();
+        $this->activeFilters = $model->getActiveFilters() ?: [];
         $this->prediction_id = (int) $this->state->get('filter.prediction_id', 0);
         $this->sortDirection = (string) $this->state->get('list.direction', 'ASC');
         $this->sortColumn = (string) $this->state->get('list.ordering', 'u.username');
