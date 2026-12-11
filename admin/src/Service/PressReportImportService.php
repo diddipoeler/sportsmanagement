@@ -1,0 +1,56 @@
+<?php
+/**
+ * Native Joomla 5/6 press report input validation.
+ * @license GNU General Public License version 2 or later; see LICENSE.txt
+ */
+namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
+
+\defined('_JEXEC') or die;
+
+final class PressReportImportService
+{
+    public const MAX_BYTES = 52428800;
+
+    public static function isValidFile(string $path, int $maxBytes = self::MAX_BYTES): bool
+    {
+        if (!is_file($path) || is_link($path) || !is_readable($path)) {
+            return false;
+        }
+        $size = filesize($path);
+        if ($size === false || $size <= 0 || $size > min($maxBytes, self::MAX_BYTES)) {
+            return false;
+        }
+        $handle = @fopen($path, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+        try {
+            $sample = fread($handle, min(8192, $size));
+            return is_string($sample) && $sample !== '' && !str_contains($sample, "\0");
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    public static function reportPath(int $matchId): string
+    {
+        if ($matchId <= 0) {
+            throw new \InvalidArgumentException('Invalid fixture identifier.', 400);
+        }
+        return JPATH_SITE . '/media/com_sportsmanagement/pressebericht/' . $matchId . '.jlg';
+    }
+
+    public static function matchesNumber(string $expected, string $reportNumber): bool
+    {
+        $expected = trim($expected);
+        $actual = trim(explode('.', $reportNumber, 2)[0]);
+        if ($expected === '' || $actual === '') {
+            return false;
+        }
+        // Historical numeric match numbers may differ only by leading zeroes.
+        if (ctype_digit($expected) && ctype_digit($actual)) {
+            return ltrim($expected, '0') === ltrim($actual, '0');
+        }
+        return $expected === $actual;
+    }
+}
