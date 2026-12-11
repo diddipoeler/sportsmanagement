@@ -487,6 +487,12 @@ abstract class SportsManagementProjectModel extends SportsManagementModel
      */
     public function getProjectTeams(?int $divisionId = null, int $playgroundId = 0): array
     {
+        return $this->loadProjectTeams($divisionId, $playgroundId, true);
+    }
+
+    /** Load project teams, optionally including teams excluded from standings. */
+    protected function loadProjectTeams(?int $divisionId, int $playgroundId, bool $standingsOnly): array
+    {
         if ($this->projectId <= 0) {
             return [];
         }
@@ -574,9 +580,12 @@ abstract class SportsManagementProjectModel extends SportsManagementModel
             ->join('LEFT', $db->quoteName('#__sportsmanagement_playground', 'plg') . ' ON ' . $db->quoteName('plg.id') . ' = ' . $db->quoteName('pt.standard_playground'))
             ->join('LEFT', $db->quoteName('#__sportsmanagement_project', 'p') . ' ON ' . $db->quoteName('p.id') . ' = ' . $db->quoteName('pt.project_id'))
             ->where($db->quoteName('pt.project_id') . ' = :projectTeamsProjectId')
-            ->where($db->quoteName('pt.is_in_score') . ' = 1')
             ->bind(':projectTeamsProjectId', $projectId, ParameterType::INTEGER)
             ->order($db->quoteName('t.name') . ' ASC');
+
+        if ($standingsOnly) {
+            $query->where($db->quoteName('pt.is_in_score') . ' = 1');
+        }
 
         if ($divisionId > 0) {
             $divisionIds = $this->getDivisionTreeIds($divisionId);

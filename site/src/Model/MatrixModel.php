@@ -176,7 +176,7 @@ final class MatrixModel extends SportsManagementProjectModel
     {
         $teams = [];
 
-        foreach ($this->getProjectTeams($divisionId) as $team) {
+        foreach ($this->loadProjectTeams($divisionId, 0, false) as $team) {
             $projectTeamId = (int) ($team->projectteamid ?? 0);
             if ($projectTeamId > 0) {
                 $teams[$projectTeamId] = $team;
