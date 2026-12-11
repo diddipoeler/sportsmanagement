@@ -17,6 +17,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Session\Session;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\PressReportImportService;
 
 
 /**
@@ -214,90 +215,14 @@ class sportsmanagementViewMatch extends sportsmanagementView
 			$this->csvstaff    = $model->csv_staff;
 		}
 
-		/**
-		 *
-		 * build the html options for referee positions
-		 */
-		$position_id = [HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_POSITION'))];
-
-		if ($res = $model->getProjectPositionsOptions(0, 3, $this->project_id))
-		{
-			foreach ($res as $pos)
-			{
-				$pos->text = Text::_($pos->text);
-			}
-
-			$position_id = array_merge($position_id, $res);
-		}
-
-		$lists['referee_project_position_id'] = $position_id;
-		unset($position_id);
-
-		/**
-		 *
-		 * build the html options for player position
-		 */
-		$position_id = [HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_POSITION'))];
-
-		if ($res = $model->getProjectPositionsOptions(0, 1, $this->project_id))
-		{
-			foreach ($res as $pos)
-			{
-				$pos->text = Text::_($pos->text);
-			}
-
-			$position_id = array_merge($position_id, $res);
-		}
-
-		$lists['player_project_position_id']       = $position_id;
-		$lists['player_inout_project_position_id'] = $position_id;
-		unset($position_id);
-
-		/**
-		 *
-		 * build the html options for staff position
-		 */
-		$position_id = [HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_POSITION'))];
-
-		if ($res = $model->getProjectPositionsOptions(0, 2, $this->project_id))
-		{
-			foreach ($res as $pos)
-			{
-				$pos->text = Text::_($pos->text);
-			}
-
-			$position_id = array_merge($position_id, $res);
-		}
-
-		$lists['staff_project_position_id'] = $position_id;
-		unset($position_id);
-
-		/**
-		 *
-		 * events
-		 */
-		$events = $model->getEventsOptions($this->project_id);
-
-		if (!$events)
-		{
-			$app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_EVENTS_POS'), 'Error');
-		}
-
-		$eventlist   = [];
-		$eventlist[] = HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_EVENT'));
-		$eventlist   = array_merge($eventlist, (array) $events);
-
-		$lists['events'] = $eventlist;
-		unset($eventlist);
-
-		/**
-		 *
-		 * build the html select booleanlist
-		 */
-		$myoptions                 = [];
-		$myoptions[]               = HTMLHelper::_('select.option', '0', Text::_('JNO'));
-		$myoptions[]               = HTMLHelper::_('select.option', '1', Text::_('JYES'));
-		$lists['startaufstellung'] = $myoptions;
+        $events = $model->getEventsOptions($this->project_id);
+        if (!$events) {
+            $app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_EVENTS_POS'), 'warning');
+        }
+        $lists = PressReportImportService::previewLists(
+            fn (int $type) => $model->getProjectPositionsOptions(0, $type, $this->project_id),
+            (array) $events
+        );
 
 		$this->projectteamid = $model->projectteamid;
 		$this->lists         = $lists;
