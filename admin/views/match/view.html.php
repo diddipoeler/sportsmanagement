@@ -187,7 +187,14 @@ class sportsmanagementViewMatch extends sportsmanagementView
 		$app   = $this->app;
 		$model = $this->getModel();
 
-		$csv_file          = $model->getPressebericht();
+		try {
+            $csv_file = $model->getPressebericht();
+        } catch (\RuntimeException | \UnexpectedValueException | \InvalidArgumentException $exception) {
+            $this->matchnumber = false;
+            $app->enqueueMessage(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 'warning');
+            $this->setLayout('readpressebericht');
+            return;
+        }
 		$this->csv         = $csv_file;
 		$matchnumber       = $model->getPresseberichtMatchnumber($csv_file);
 		$this->matchnumber = $matchnumber;
