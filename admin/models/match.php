@@ -65,6 +65,7 @@ class sportsmanagementModelMatch extends JSMModelAdmin
 	var $storeFailedColor = 'red';
 	var $storeSuccessColor = 'green';
 	var $existingInDbColor = 'orange';
+	var $csv_referee = array();
 	var $csv_player = array();
 	var $csv_in_out = array();
 	var $csv_cards = array();
@@ -3379,12 +3380,21 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 
 		$csv_player_count = 40;
 		$find_csv = '';
-		$project_id       = (int) $app->getUserState("$option.pid", 0);
+		
 		$match_id         = $app->getInput()->getInt('match_id', 0);
 		$tblmatch         = new MatchTable($db);
-		$tblmatch->load($match_id);
+		$stateKey = $option . '.pressreport.' . $match_id;
+		$app->setUserState($stateKey, null);
+		$this->csv_referee = $this->csv_player = $this->csv_staff = $this->csv_cards = $this->csv_in_out = [];
+		$this->projectteamid = 0;
+		if ($match_id <= 0 || !$tblmatch->load($match_id)) {
+			return false;
+		}
+		$project_id = (int) $tblmatch->project_id;
 		$tblproject = new ProjectTable($db);
-		$tblproject->load($project_id);
+		if ($project_id <= 0 || !$tblproject->load($project_id)) {
+			return false;
+		}
 		$favteam   = $tblproject->fav_team;
 		$season_id = $tblproject->season_id;
 
@@ -3436,7 +3446,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 			$code = $e->getCode(); // Returns '500';
 		}
 
-		if ($projectteamid)
+		if ($projectteamid && in_array((int) $projectteamid, [(int) $tblmatch->projectteam1_id, (int) $tblmatch->projectteam2_id], true))
 		{
 			$this->projectteamid = $projectteamid;
 			$app->enqueueMessage(Text::_('Spieldetails von ' . $tblteam->name . ' werden verarbeitet.'), 'Notice');
@@ -3470,7 +3480,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 					$teile     = explode("(", ($csv_file->data[0][$schiedsrichter]));
 					$name      = explode(" ", trim($teile[0]), 2);
 					$firstname = htmlspecialchars(trim($name[0]), ENT_QUOTES);
-					$lastname  = htmlspecialchars(trim($name[1]), ENT_QUOTES);
+					$lastname  = htmlspecialchars(trim($name[1] ?? ''), ENT_QUOTES);
 
 					$this->csv_referee[$csv_file->data[0][$schiedsrichter]]->csv_position        = $schiedsrichter;
 					$this->csv_referee[$csv_file->data[0][$schiedsrichter]]->firstname           = $firstname;
@@ -3488,7 +3498,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 						{
 							$this->csv_referee[$csv_file->data[0][$schiedsrichter]]->person_id = $person_id;
 
-							$season_person_id = $this->getSeasonPersonAssignment($person_id, $season_id, 3)->id;
+							$season_person_id = ($this->getSeasonPersonAssignment($person_id, $season_id, 3)->id ?? 0);
 
 							if ($season_person_id)
 							{
@@ -3524,7 +3534,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 
 					$teile                                                                                    = explode(",", $csv_file->data[0][$find_csv . '-S' . $i . '-Spieler']);
 					$this->csv_player[$csv_file->data[0][$find_csv . '-S' . $i . '-Nr']]->lastname            = htmlspecialchars(trim($teile[0]), ENT_QUOTES);
-					$this->csv_player[$csv_file->data[0][$find_csv . '-S' . $i . '-Nr']]->firstname           = htmlspecialchars(trim($teile[1]), ENT_QUOTES);
+					$this->csv_player[$csv_file->data[0][$find_csv . '-S' . $i . '-Nr']]->firstname           = htmlspecialchars(trim($teile[1] ?? ''), ENT_QUOTES);
 					$this->csv_player[$csv_file->data[0][$find_csv . '-S' . $i . '-Nr']]->person_id           = 0;
 					$this->csv_player[$csv_file->data[0][$find_csv . '-S' . $i . '-Nr']]->project_person_id   = 0;
 					$this->csv_player[$csv_file->data[0][$find_csv . '-S' . $i . '-Nr']]->project_position_id = 0;
@@ -3571,7 +3581,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 
 					$teile                                                                                    = explode(",", $csv_file->data[0][$find_csv . '-A' . $i . '-Spieler']);
 					$this->csv_player[$csv_file->data[0][$find_csv . '-A' . $i . '-Nr']]->lastname            = htmlspecialchars(trim($teile[0]), ENT_QUOTES);
-					$this->csv_player[$csv_file->data[0][$find_csv . '-A' . $i . '-Nr']]->firstname           = htmlspecialchars(trim($teile[1]), ENT_QUOTES);
+					$this->csv_player[$csv_file->data[0][$find_csv . '-A' . $i . '-Nr']]->firstname           = htmlspecialchars(trim($teile[1] ?? ''), ENT_QUOTES);
 					$this->csv_player[$csv_file->data[0][$find_csv . '-A' . $i . '-Nr']]->person_id           = 0;
 					$this->csv_player[$csv_file->data[0][$find_csv . '-A' . $i . '-Nr']]->project_person_id   = 0;
 					$this->csv_player[$csv_file->data[0][$find_csv . '-A' . $i . '-Nr']]->project_position_id = 0;
@@ -3709,7 +3719,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 
 			foreach ($mannschaftsverantwortlichePositionen as $mannschaftsverantwortlichePosition)
 			{
-				if ( array_key_exists( $find_csv.'-'.$mannschaftsverantwortlichePosition, $csv_file->data[0] ) );
+				if (!empty($csv_file->data[0][$find_csv . '-' . $mannschaftsverantwortlichePosition]))
 				{
 				if (!isset($this->csv_staff[$i]))
 				{
@@ -3720,7 +3730,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 				$this->csv_staff[$i]->name                = $csv_file->data[0][$find_csv . '-' . $mannschaftsverantwortlichePosition];
 				$teile                                    = explode(" ", $this->csv_staff[$i]->name);
 				$firstname                                = htmlspecialchars(trim($teile[0]), ENT_QUOTES);
-				$lastname                                 = htmlspecialchars(trim($teile[1]), ENT_QUOTES);
+				$lastname                                 = htmlspecialchars(trim($teile[1] ?? ''), ENT_QUOTES);
 				$this->csv_staff[$i]->lastname            = $lastname;
 				$this->csv_staff[$i]->firstname           = $firstname;
 				$this->csv_staff[$i]->person_id           = 0;
@@ -3746,11 +3756,21 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 			}
 		}
 
-		$app->setUserState($option . 'csv_staff', $this->csv_staff);
-		$app->setUserState($option . 'csv_cards', $this->csv_cards);
-		$app->setUserState($option . 'csv_in_out', $this->csv_in_out);
-		$app->setUserState($option . 'csv_player', $this->csv_player);
-		$app->setUserState($option . 'projectteamid', $projectteamid);
+		if (!$this->projectteamid) {
+			return false;
+		}
+		$app->setUserState($stateKey, [
+			'project_id' => $project_id,
+			'season_id' => (int) $season_id,
+			'fav_team' => (int) $favteam,
+			'projectteamid' => (int) $this->projectteamid,
+			'csv_referee' => $this->csv_referee,
+			'csv_staff' => $this->csv_staff,
+			'csv_cards' => $this->csv_cards,
+			'csv_in_out' => $this->csv_in_out,
+			'csv_player' => $this->csv_player,
+		]);
+		return true;
 
 	}
 
@@ -3944,10 +3964,21 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		$option = $jinput->getCmd('option');
 
 		$match_id        = $app->getInput()->getInt('match_id', 0);
-		$project_id      = (int) $app->getUserState("$option.pid", 0);
-		$season_id       = $post['season_id'];
-		$fav_team        = $post['fav_team'];
-		$project_team_id = $post['projectteamid'];
+		$stateKey = $option . '.pressreport.' . $match_id;
+		$preview = $app->getUserState($stateKey);
+		$db = self::sportsManagementDatabase();
+		$match = new MatchTable($db);
+		if ($match_id <= 0 || !is_array($preview) || !$match->load($match_id)
+			|| (int) $match->project_id !== (int) $preview['project_id']) {
+			throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 400);
+		}
+		$project_id = (int) $preview['project_id'];
+		$season_id = (int) $preview['season_id'];
+		$fav_team = (int) $preview['fav_team'];
+		$project_team_id = (int) $preview['projectteamid'];
+		if (!in_array($project_team_id, [(int) $match->projectteam1_id, (int) $match->projectteam2_id], true)) {
+			throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 400);
+		}
 
 		$csv_referee_person_id           = $post['refereepersonid'];
 		$csv_referee_firstname           = $post['refereefirstname'];
@@ -3972,11 +4003,11 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		$csv_staff_firstnames          = $post['stafffirstname'];
 		$csv_staff_project_position_id = $post['staff_project_position_id'];
 
-		$this->csv_referee = $app->getUserState($option . 'csv_referee');
-		$this->csv_staff   = $app->getUserState($option . 'csv_staff');
-		$this->csv_cards   = $app->getUserState($option . 'csv_cards');
-		$this->csv_in_out  = $app->getUserState($option . 'csv_in_out');
-		$this->csv_player  = $app->getUserState($option . 'csv_player');
+		$this->csv_referee = $preview['csv_referee'];
+		$this->csv_staff   = $preview['csv_staff'];
+		$this->csv_cards   = $preview['csv_cards'];
+		$this->csv_in_out  = $preview['csv_in_out'];
+		$this->csv_player  = $preview['csv_player'];
 
 		// Schiedsrichter verarbeiten
 		foreach ($csv_referee_lastname as $referee_key => $referee_lastname)
