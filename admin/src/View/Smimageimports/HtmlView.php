@@ -33,7 +33,7 @@ final class HtmlView extends BaseHtmlView
     public function __construct($config = [])
     {
         parent::__construct($config);
-        $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/views/footer/tmpl');
+        $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/footer');
     }
 
     public function display($tpl = null)
@@ -47,10 +47,10 @@ final class HtmlView extends BaseHtmlView
         $model->getimagesxml();
         $model->getXMLFiles();
 
-        $this->state = $this->get('State');
-        $this->items = $this->get('Items') ?: [];
-        $this->total = (int) $this->get('Total');
-        $this->pagination = $this->get('Pagination');
+        $this->state = $model->getState();
+        $this->items = $model->getItems() ?: [];
+        $this->total = (int) $model->getTotal();
+        $this->pagination = $model->getPagination();
         $this->request_url = Uri::getInstance()->toString();
         $this->sortDirection = (string) $this->state->get('list.direction', 'ASC');
         $this->sortColumn = (string) $this->state->get('list.ordering', 'obj.name');
