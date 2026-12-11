@@ -40,6 +40,25 @@ final class PressReportImportService
         return JPATH_SITE . '/media/com_sportsmanagement/pressebericht/' . $matchId . '.jlg';
     }
 
+    /**
+     * Read the existing JLG format through an injected parser.
+     * Keep parser construction outside this service during the legacy transition.
+     */
+    public static function read(int $matchId, object $parser): object
+    {
+        $path = self::reportPath($matchId);
+        if (!self::isValidFile($path)) {
+            throw new \RuntimeException('Press report file is missing or invalid.', 404);
+        }
+        $parser->auto($path);
+        if (!isset($parser->data[0]) || !is_array($parser->data[0])
+            || !isset($parser->data[0]['Spielberichtsnummer'])
+            || !is_string($parser->data[0]['Spielberichtsnummer'])) {
+            throw new \UnexpectedValueException('Press report does not contain a valid fixture number.', 400);
+        }
+        return $parser;
+    }
+
     public static function matchesNumber(string $expected, string $reportNumber): bool
     {
         $expected = trim($expected);
