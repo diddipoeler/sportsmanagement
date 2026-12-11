@@ -83,13 +83,13 @@ final class HtmlView extends BaseHtmlView
         }
 
         $this->model = $model;
-        $this->state = $this->get('State');
+        $this->state = $model->getState();
         $this->project = $model->getProjectContext();
         $this->request_url = Uri::getInstance()->toString();
         $this->sortDirection = (string) $this->state->get('list.direction', 'ASC');
         $this->sortColumn = (string) $this->state->get('list.ordering', 't.name');
 
-        if ($errors = $this->get('Errors')) {
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 
@@ -97,7 +97,7 @@ final class HtmlView extends BaseHtmlView
             $this->app->enqueueMessage(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 'warning');
             $this->items = [];
             $this->projectteam = [];
-            $this->pagination = $this->get('Pagination');
+            $this->pagination = $model->getPagination();
             $this->filterForm = null;
             $this->activeFilters = [];
             ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTTEAMS_TITLE'), 'users');
@@ -135,9 +135,9 @@ final class HtmlView extends BaseHtmlView
             return;
         }
 
-        $this->items = $this->get('Items') ?: [];
+        $this->items = $model->getItems() ?: [];
         $this->projectteam = $this->items;
-        $this->pagination = $this->get('Pagination');
+        $this->pagination = $model->getPagination();
         $this->divisionOptions = $model->getDivisionOptions();
         $this->playgroundOptions = $model->getPlaygroundOptions();
 
@@ -165,8 +165,8 @@ final class HtmlView extends BaseHtmlView
         }
 
         try {
-            $this->filterForm = $this->get('FilterForm');
-            $this->activeFilters = $this->get('ActiveFilters') ?: [];
+            $this->filterForm = $model->getFilterForm();
+            $this->activeFilters = $model->getActiveFilters() ?: [];
         } catch (\Throwable $e) {
             $this->filterForm = null;
             $this->activeFilters = [];

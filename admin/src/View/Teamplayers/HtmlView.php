@@ -50,9 +50,9 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException('TeamplayersModel is unavailable.', 500);
         }
 
-        $this->items = $this->get('Items') ?: [];
-        $this->pagination = $this->get('Pagination');
-        $this->state = $this->get('State');
+        $this->items = $model->getItems() ?: [];
+        $this->pagination = $model->getPagination();
+        $this->state = $model->getState();
         $this->project = $model->getProjectContext();
         $this->teamContext = $model->getTeamContext();
         $this->positionOptions = $model->getProjectPositionOptions();
@@ -63,13 +63,13 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 404);
         }
 
-        if ($errors = $this->get('Errors')) {
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 
         try {
-            $this->filterForm = $this->get('FilterForm');
-            $this->activeFilters = $this->get('ActiveFilters') ?: [];
+            $this->filterForm = $model->getFilterForm();
+            $this->activeFilters = $model->getActiveFilters() ?: [];
         } catch (\Throwable $e) {
             $this->filterForm = null;
             $this->activeFilters = [];
