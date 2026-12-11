@@ -18,11 +18,13 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Filesystem\File;
 
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$roster = array_values($this->homeRoster ?? []);
 ?>
 <fieldset class="adminform">
     <legend>
 		<?php
-		echo Text::_($this->teams->team1);
+		echo $escape($this->teams->team1 ?? '');
 		?>
     </legend>
     <table class='adminlist'>
@@ -58,25 +60,25 @@ use Joomla\CMS\Filesystem\File;
 		$model = $this->getModel();
 		$tehp  = 0;
 
-		for ($i = 0, $n = count($this->homeRoster); $i < $n; $i++)
+		for ($i = 0, $n = count($roster); $i < $n; $i++)
 		{
-			$row =& $this->homeRoster[$i];
+			$row = $roster[$i];
 
 			if ($row->value == 0)
 			{
 				continue;
 			}
 			?>
-            <tr id="row<?php echo $i; ?>">
+            <tr id="row_h<?php echo $i; ?>">
                 <td style="text-align: left;">
-                    <input type="hidden" name="player_id_h_<?php echo $i; ?>" value="<?php echo $row->value; ?>"/>
+                    <input type="hidden" name="player_id_h_<?php echo $i; ?>" value="<?php echo (int) $row->value; ?>"/>
                     <input type="hidden" name="team_id_h_<?php echo $i; ?>"
-                           value="<?php echo $row->projectteam_id; ?>"/>
+                           value="<?php echo (int) $row->projectteam_id; ?>"/>
                     <input type="checkbox" id="cb_h<?php echo $i; ?>" name="cid_h<?php echo $i; ?>" value="cb_h"
                            onclick="isChecked(this.checked);"/>
                 </td>
                 <td style="text-align: left;">
-					<?php echo '(' . Text::_($row->positionname) . ') - ' . sportsmanagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, 14) ?>
+					<?php echo $escape('(' . Text::_($row->positionname) . ') - ' . sportsmanagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, 14)) ?>
                 </td>
 				<?php
 				// Total events home player
@@ -85,27 +87,29 @@ use Joomla\CMS\Filesystem\File;
 				foreach ($this->events as $ev)
 				{
 					$tehp++;
-					$this->evbb = $model->getPlayerEventsbb($row->value, $ev->value, $this->item->id);
+					$cell = isset($this->basketballEventIndex)
+                        ? ($this->basketballEventIndex[(int) $row->projectteam_id][(int) $row->value][(int) $ev->value][0] ?? (object) [])
+                        : ($model->getPlayerEventsbb((int) $row->value, (int) $ev->value, (int) $this->item->id)[0] ?? (object) []);
 					?>
                     <td style="text-align: center;">
                         <input type="hidden" name="event_type_id_h_<?php echo $i . '_' . $tehp; ?>"
-                               value="<?php echo $ev->value; ?>"/>
+                               value="<?php echo (int) $ev->value; ?>"/>
 
                         <input type="hidden" name="event_id_h_<?php echo $i . '_' . $tehp; ?>"
-                               value="<?php echo $this->evbb[0]->id; ?>"/>
+                               value="<?php echo (int) ($cell->id ?? 0); ?>"/>
 
                         <input type="text" size="1" class="inputbox" name="event_sum_h_<?php echo $i . '_' . $tehp; ?>"
-                               value="<?php echo(($this->evbb[0]->event_sum > 0) ? $this->evbb[0]->event_sum : ''); ?>"
+                               value="<?php echo $escape($cell->event_sum ?? ''); ?>"
                                title="<?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_EE_VALUE_SUM') ?>"
                                onchange="document.getElementById('cb_h<?php echo $i; ?>').checked=true"/>
 
                         <input type="text" size="2" class="inputbox" name="event_time_h_<?php echo $i . '_' . $tehp; ?>"
-                               value="<?php echo(($this->evbb[0]->event_time > 0) ? $this->evbb[0]->event_time : ''); ?>"
+                               value="<?php echo $escape($cell->event_time ?? ''); ?>"
                                title="<?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_EE_TIME') ?>"
                                onchange="document.getElementById('cb_h<?php echo $i; ?>').checked=true"/>
 
                         <input type="text" size="2" class="inputbox" name="notice_h_<?php echo $i . '_' . $tehp; ?>"
-                               value="<?php echo((strlen($this->evbb[0]->notice) > 0) ? $this->evbb[0]->notice : ''); ?>"
+                               value="<?php echo $escape($cell->notice ?? ''); ?>"
                                title="<?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_EE_MATCH_NOTICE') ?>"
                                onchange="document.getElementById('cb_h<?php echo $i; ?>').checked=true"/>
                         &nbsp;&nbsp;
