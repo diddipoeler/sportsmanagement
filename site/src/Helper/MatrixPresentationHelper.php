@@ -97,7 +97,7 @@ final class MatrixPresentationHelper
             $home = self::score($decision ? ($match->v1 ?? null) : ($match->e1 ?? null));
             $away = self::score($decision ? ($match->v2 ?? null) : ($match->e2 ?? null));
 
-            $label = !empty($match->cancel) || ($home === null && $away === null)
+            $label = self::id($match->cancel ?? 0) > 0 || ($home === null && $away === null)
                 ? '–'
                 : ($home ?? '–') . ':' . ($away ?? '–');
 
@@ -105,7 +105,7 @@ final class MatrixPresentationHelper
                 $cells[$homeId][$awayId][] = $label;
             }
             if ($mirror && count($cells[$awayId][$homeId] ?? []) < 20) {
-                $cells[$awayId][$homeId][] = !empty($match->cancel) || ($home === null && $away === null)
+                $cells[$awayId][$homeId][] = self::id($match->cancel ?? 0) > 0 || ($home === null && $away === null)
                     ? '–'
                     : ($away ?? '–') . ':' . ($home ?? '–');
             }
@@ -155,7 +155,7 @@ final class MatrixPresentationHelper
             $fixtures[] = [
                 'home' => $teams[$homeId]['name'],
                 'away' => $teams[$awayId]['name'],
-                'score' => !empty($match->cancel) || ($home === null && $away === null)
+                'score' => self::id($match->cancel ?? 0) > 0 || ($home === null && $away === null)
                     ? '–'
                     : ($home ?? '–') . ':' . ($away ?? '–'),
                 'round' => is_string($round) && strlen($round) <= 512 ? $round : '',
@@ -197,22 +197,30 @@ final class MatrixPresentationHelper
     /**
      * Normalize a match score to a safe decimal display value.
      *
-     * Scores from zero through 9999 are supported. Rejects markup, floats,
-     * negative values, nested PHP types and overflowing database strings.
+     * Scores from zero through 9999 are supported, including numeric database
+     * floats and decimal strings. Rejects markup, negative and non-finite values.
      *
      * @param mixed $value Stored normal or decision score.
      * @return string|null Decimal text or null when invalid/missing.
      */
     private static function score(mixed $value): ?string
     {
-        if (is_int($value)) {
-            return $value >= 0 && $value <= 9999 ? (string) $value : null;
+        if (is_float($value) || is_int($value)) {
+            if (!is_finite((float) $value) || $value < 0 || $value > 9999) {
+                return null;
+            }
+            $value = (string) $value;
         }
 
-        if (!is_string($value) || preg_match('/^[0-9]{1,4}$/D', $value) !== 1) {
+        if (!is_string($value)) {
             return null;
         }
-
-        return (string) (int) $value;
+        $value = trim($value);
+        if (preg_match('/^[0-9]{1,4}(?:\.[0-9]{1,12})?$/D', $value) !== 1 || (float) $value > 9999) {
+            return null;
+        }
+        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+        $fraction = rtrim($fraction, '0');
+        return (string) (int) $whole . ($fraction === '' ? '' : '.' . $fraction);
     }
 }

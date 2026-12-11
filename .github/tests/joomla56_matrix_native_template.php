@@ -90,6 +90,22 @@ namespace {
             throw new \RuntimeException('Legacy database row normalization lost matrix fixtures.');
         }
 
+        // Reproduce database driver result values from an affected matrix.
+        $databaseTeams = $helper::teams([
+            (object) ['projectteamid' => 2722711, 'name' => 'Home'],
+            (object) ['projectteamid' => 2722721, 'name' => 'Away'],
+        ]);
+        foreach ([[3.0, 1.0], ['3.000', '1.00'], [' 3 ', ' 1 ']] as [$homeScore, $awayScore]) {
+            $databaseMatch = (object) [
+                'projectteam1_id' => 2722711, 'projectteam2_id' => 2722721,
+                'e1' => $homeScore, 'e2' => $awayScore, 'cancel' => '0.00', 'decision' => 0,
+            ];
+            if ($helper::results([$databaseMatch], $databaseTeams) !== [2722711 => [2722721 => ['3:1']]]
+                || $helper::fixtures([$databaseMatch], $databaseTeams)[0]['score'] !== '3:1') {
+                throw new \RuntimeException('Numeric database scores must render as 3:1.');
+            }
+        }
+
         $mirrored = $helper::results($matches, $normalized, true);
         if ($mirrored[11][12] !== ['2:0', '–:3', '3:4', '–']
             || $mirrored[12][11] !== ['0:2', '3:–', '4:3', '–']) {
