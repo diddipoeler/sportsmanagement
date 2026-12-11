@@ -162,6 +162,8 @@ namespace {
 
         if (!str_contains($html, '&lt;script&gt;alert(1)&lt;/script&gt;')
             || !str_contains($html, '&lt;script&gt;alert(&quot;project&quot;)&lt;/script&gt;')
+            || str_contains($html, 'Erster Spieldatensatz:')
+            || str_contains($html, 'Mannschafts-IDs:')
             || str_contains($html, '<script>')
             || str_contains($html, '<img onerror')
             || !str_contains($html, '2:0 / –:3')
