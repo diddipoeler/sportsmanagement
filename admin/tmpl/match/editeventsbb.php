@@ -13,13 +13,15 @@
 defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 
 $escape   = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $homeTeam = $escape($this->teams->team1 ?? '');
 $awayTeam = $escape($this->teams->team2 ?? '');
 ?>
 <div id="gamesevents">
-    <form method="post" id="adminForm" name="adminForm" class="form-validate">
+    <form action="<?php echo Route::_('index.php?option=com_sportsmanagement&view=match&layout=editeventsbb&tmpl=component&id=' . (int) ($this->item->id ?? 0)); ?>" method="post" id="adminForm" name="adminForm" class="form-validate">
         <?php echo HTMLHelper::_('uitab.startTabSet', 'match-events-tabs', ['active' => 'panel1']); ?>
         <?php echo HTMLHelper::_('uitab.addTab', 'match-events-tabs', 'panel1', $homeTeam); ?>
         <?php echo $this->loadTemplate('home'); ?>
@@ -31,7 +33,8 @@ $awayTeam = $escape($this->teams->team2 ?? '');
 
         <input type="hidden" name="id" value="<?php echo (int) ($this->item->id ?? 0); ?>">
         <input type="hidden" name="project_id" value="<?php echo (int) ($this->project_id ?? 0); ?>">
-        <input type="hidden" name="task" value="">
+        <button type="submit" class="btn btn-success mt-3"><?php echo Text::_('JTOOLBAR_APPLY'); ?></button>
+        <input type="hidden" name="task" value="match.saveeventbb">
         <input type="hidden" name="view" value="match">
         <input type="hidden" name="option" value="com_sportsmanagement">
         <input type="hidden" name="boxchecked" value="0">
