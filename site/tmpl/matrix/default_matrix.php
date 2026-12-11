@@ -100,7 +100,16 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
         <?php foreach ($sections as $section) : ?>
             <?php
             $teams = MatrixPresentationHelper::teams($section['teams']);
-            $scores = MatrixPresentationHelper::results($section['results'] ?? $this->results, $teams, !empty($matrixMirror));
+            $matrixMatches = $section['results'] ?? $this->results;
+            $scores = MatrixPresentationHelper::results($matrixMatches, $teams, !empty($matrixMirror));
+            // Log only counts when valid fixture rows cannot be mapped to visible teams.
+            if ($scores === [] && $matrixMatches !== [] && $teams !== [] && defined('JDEBUG') && JDEBUG) {
+                \Joomla\CMS\Log\Log::add(
+                    'Matrix mapping empty: project=' . $projectId . ', teams=' . count($teams)
+                    . ', matches=' . count($matrixMatches),
+                    \Joomla\CMS\Log\Log::WARNING, 'com_sportsmanagement'
+                );
+            }
             ?>
             <?php if ($section['title'] !== '') : ?>
                 <h3 class="h5"><?= $escapeMatrix($section['title']) ?></h3>
