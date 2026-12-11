@@ -167,6 +167,9 @@ namespace {
     if (!copy($root . '/site/tmpl/matrix/default.php', $matrixCopy)) {
         throw new \RuntimeException('Cannot copy native matrix layout fixture.');
     }
+    if (!copy($root . '/site/tmpl/matrix/default_matrix.php', $matrixDir . '/default_matrix.php')) {
+        throw new \RuntimeException('Cannot copy native matrix table fixture.');
+    }
     define('JPATH_SITE', $temp);
 
     set_error_handler(static function (int $severity, string $message): never {
@@ -221,6 +224,7 @@ namespace {
     } finally {
         restore_error_handler();
         @unlink($matrixCopy);
+        @unlink($matrixDir . '/default_matrix.php');
         @rmdir($matrixDir);
         @rmdir(dirname($matrixDir));
         @rmdir(dirname(dirname($matrixDir)));

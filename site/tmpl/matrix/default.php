@@ -27,9 +27,12 @@ $projectName = is_string($projectName) ? $projectName : '';
         <p class="text-muted"><?= $escapeMatrix($projectName) ?></p>
     <?php endif; ?>
 
-    <?= $this->loadTemplate(!empty($this->config['show_matrix_russia']) && !($this->divisionid === 0 && count($this->divisions) > 1) ? 'matrix_russia' : 'matrix') ?>
+    <?php
+    $matrixMirror = !empty($this->config['show_matrix_russia']) && !($this->divisionid === 0 && count($this->divisions) > 1);
+    require __DIR__ . '/default_matrix.php';
+    ?>
 
     <?php if (!empty($this->config['show_help'])) : ?>
-        <?= $this->loadTemplate('hint') ?>
+        <?php require __DIR__ . '/default_hint.php'; ?>
     <?php endif; ?>
 </section>
