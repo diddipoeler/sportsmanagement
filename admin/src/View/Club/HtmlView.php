@@ -51,22 +51,22 @@ final class HtmlView extends BaseHtmlView
         $input = $app->getInput();
         $input->set('hidemainmenu', true);
 
-        $this->form = $this->get('Form');
-        $this->item = $this->get('Item');
-        $this->state = $this->get('State');
+        $model = $this->getModel();
 
-        if ($errors = $this->get('Errors')) {
+        if (!$model instanceof ClubModel) {
+            throw new \RuntimeException('Club view requires ClubModel.', 500);
+        }
+
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
+        $this->state = $model->getState();
+
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 
         if (!$this->form) {
             throw new \RuntimeException('Club form could not be loaded.', 500);
-        }
-
-        $model = $this->getModel();
-
-        if (!$model instanceof ClubModel) {
-            throw new \RuntimeException('Club view requires ClubModel.', 500);
         }
 
         $clubId = (int) ($this->item->id ?? 0);
