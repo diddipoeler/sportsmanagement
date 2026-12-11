@@ -88,7 +88,7 @@ class TransifexHelper
                 || !is_string($value->file)
                 || !is_string($value->slug)
                 || !is_string($value->language)
-                || preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]*$/D', $value->file) !== 1
+                || preg_match('/^(?:(?:admin|site)-com_|(?:admin-)?mod_)[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.ini$/D', $value->file) !== 1
                 || preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]*$/D', $value->slug) !== 1
                 || preg_match('/^[A-Za-z0-9_-]+$/D', $value->language) !== 1) {
                 continue;
