@@ -33,12 +33,17 @@ final class HtmlView extends BaseHtmlView
      */
     public function display($tpl = null)
     {
-        $this->items = $this->get('Items') ?: [];
-        $this->pagination = $this->get('Pagination');
-        $this->state = $this->get('State');
-        $this->countryOptions = $this->get('CountryOptions') ?: [];
+        $model = $this->getModel();
+        if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\JlextfederationsModel) {
+            throw new \RuntimeException('Jlextfederations view requires JlextfederationsModel.', 500);
+        }
 
-        if ($errors = $this->get('Errors')) {
+        $this->items = $model->getItems() ?: [];
+        $this->pagination = $model->getPagination();
+        $this->state = $model->getState();
+        $this->countryOptions = $model->getCountryOptions() ?: [];
+
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 
