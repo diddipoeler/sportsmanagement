@@ -41,17 +41,20 @@ final class HtmlView extends BaseHtmlView
         $layout = preg_replace('/_(?:3|4|5)$/', '', (string) $this->getLayout()) ?: 'edit';
         $this->setLayout($layout === 'edit' ? 'edit' : $layout);
 
-        $this->form = $this->get('Form');
-        $this->item = $this->get('Item');
-        $this->state = $this->get('State');
+        $model = $this->getModel();
+        if (!$model instanceof TreetonodeModel) {
+            throw new \RuntimeException('Treetonode view requires TreetonodeModel.', 500);
+        }
 
-        if ($errors = $this->get('Errors')) {
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
+        $this->state = $model->getState();
+
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 
-        $model = $this->getModel();
-
-        if (!$model instanceof TreetonodeModel || !$this->form || !$this->item) {
+        if (!$this->form || !$this->item) {
             throw new \RuntimeException('Tournament tree node could not be loaded.', 500);
         }
 
