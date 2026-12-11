@@ -41,10 +41,10 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException('PredictiongameModel is unavailable.', 500);
         }
 
-        $this->form = $this->get('Form');
-        $this->item = $this->get('Item');
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
 
-        if ($errors = $this->get('Errors')) {
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 

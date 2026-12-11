@@ -37,11 +37,16 @@ final class HtmlView extends BaseHtmlView
         $app->getInput()->set('hidemainmenu', true);
 
         $this->file_name = $app->getInput()->getString('file_name');
-        $this->form = $this->get('Form');
-        $this->source = $this->get('Source');
-        $this->state = $this->get('State');
+        $model = $this->getModel();
+        if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\SmquotetxtModel) {
+            throw new \RuntimeException('Smquotetxt view requires SmquotetxtModel.', 500);
+        }
 
-        if ($errors = $this->get('Errors')) {
+        $this->form = $model->getForm();
+        $this->source = $model->getSource();
+        $this->state = $model->getState();
+
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 
