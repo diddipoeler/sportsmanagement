@@ -895,8 +895,12 @@ final class MatchModel extends SportsManagementAdminModel
                         || ($time !== '' && filter_var($time, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2147483647]]) === false)) {
                         return false;
                     }
-                    if ($sum === '' && $time === '' && $notice === '') {
+                    if ($id === 0 && $sum === '' && $time === '' && $notice === '') {
                         // An empty cell is not an implicit deletion.
+                        continue;
+                    }
+                    if ($id > 0 && $sum === '' && $time === '' && $notice === '') {
+                        // Clearing all fields must not implicitly delete an existing event.
                         continue;
                     }
                     $key = $teamId . ':' . $playerId . ':' . $typeId;
