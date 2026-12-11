@@ -61,11 +61,11 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException('PlayerModel is unavailable.', 500);
         }
 
-        $this->form = $this->get('Form');
-        $this->item = $this->get('Item');
-        $this->state = $this->get('State');
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
+        $this->state = $model->getState();
 
-        if ($errors = $this->get('Errors')) {
+        if ($errors = $model->getErrors()) {
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
         if (!$this->form || !$this->item) {
