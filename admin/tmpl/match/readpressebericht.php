@@ -19,7 +19,10 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 
-if ($this->matchnumber)
+if (empty($this->matchnumber)) {
+    echo '<div class="alert alert-warning">' . Text::_('JGLOBAL_NO_MATCHING_RESULTS') . '</div>';
+    return;
+}
 {
 $lfdnummer = 0;
 ?>
@@ -299,7 +302,7 @@ $lfdnummer = 0;
                     <td>
 						<?php
 						$selectedvalue = 0;
-						echo HTMLHelper::_('select.genericlist', $this->lists['player_inout_project_position_id'], 'player_inout_project_position_id[' . $value->in . ']', 'class="inputbox" size="1" ', 'value', 'text', $selectedvalue);
+						echo HTMLHelper::_('select.genericlist', $this->lists['player_inout_project_position_id'], 'player_inout_project_position_id[' . (int) $value->in . ']', 'class="inputbox" size="1" ', 'value', 'text', $selectedvalue);
 						?>
                     </td>
                 </tr>
@@ -339,7 +342,7 @@ $lfdnummer = 0;
 						$selectedvalue = $value->event_type_id;
 					}
 
-					echo HTMLHelper::_('select.genericlist', $this->lists['events'], 'project_events_id[' . $value->project_person_id . ']', 'class="inputbox" size="1" ', 'value', 'text', $selectedvalue);
+					echo HTMLHelper::_('select.genericlist', $this->lists['events'], 'project_events_id[' . (int) $value->project_person_id . ']', 'class="inputbox" size="1" ', 'value', 'text', $selectedvalue);
 					?>
                 </td>
 				<?php endforeach; ?>
@@ -350,7 +353,7 @@ $lfdnummer = 0;
 		}
 
 		?>
-        <input type='submit' class="btn btn-block btn-large"
+        <input type='submit' class="btn btn-primary"
                value='<?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_SAVE_PRESSEBERICHT'); ?>' onclick=''/>
         <input type="hidden" name="layout" value="savepressebericht"/>
         <input type="hidden" name="view" value="match"/>
