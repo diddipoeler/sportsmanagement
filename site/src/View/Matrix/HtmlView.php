@@ -151,7 +151,10 @@ final class HtmlView extends SportsManagementProjectHtmlView
                     continue;
                 }
 
-                $team->division_id = $divisionId;
+                // Keep the project team's actual division for matrix section filtering.
+                if ((int) ($team->division_id ?? 0) !== $divisionId) {
+                    continue;
+                }
                 $startPoints = (float) ($team->start_points ?? 0);
                 if ($startPoints == 0.0) {
                     continue;
