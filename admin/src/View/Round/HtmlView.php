@@ -28,6 +28,11 @@ final class HtmlView extends BaseHtmlView
     public int $project_art_id = 0;
     public int $project = 0;
 
+    /**
+     * Render the native round editing form.
+     * @param mixed $tpl Optional template suffix.
+     * @return void
+     */
     public function display($tpl = null)
     {
         $app = self::administratorApplication();
@@ -98,6 +103,10 @@ final class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /**
+     * Resolve the administrator application for the round editor.
+     * @return AdministratorApplication
+     */
     private static function administratorApplication(): AdministratorApplication
     {
         /** @var AdministratorApplication $app */
