@@ -78,7 +78,7 @@ final class HtmlView extends BaseHtmlView
             if (!$model instanceof MatchModel) {
                 throw new \RuntimeException('Match view requires MatchModel.', 500);
             }
-            $this->prepareLineup($model, $input->getInt('id'), $input->getInt('team'));
+            $this->prepareLineup($model, $input->getInt('id', 0) ?: $input->getInt('match_id', 0), $input->getInt('team'));
             parent::display($tpl);
             return;
         }
@@ -255,7 +255,7 @@ final class HtmlView extends BaseHtmlView
                 'staffposition' . $positionId, 'form-select position-staff', 4);
         }
         $this->lists['captain'] = [HTMLHelper::_('select.option', 0, Text::_('JNO')), HTMLHelper::_('select.option', 1, Text::_('JYES'))];
-        $this->substitutions = $model->getSubstitutions($teamId, $matchId)[$teamId] ?? [];
+        $this->substitutions = array_values($model->getSubstitutions($teamId, $matchId)[$teamId] ?? []);
         $projectTime = (int) ($this->projectws->game_regular_time ?? 0) + (int) ($match->overtime ?? 0);
         if (!empty($this->projectws->allow_add_time)) {
             $projectTime += (int) ($this->projectws->add_time ?? 0);
