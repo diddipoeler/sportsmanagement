@@ -102,7 +102,7 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
             $teams = MatrixPresentationHelper::teams($section['teams']);
             $matrixMatches = $section['results'] ?? $this->results;
             $scores = MatrixPresentationHelper::results($matrixMatches, $teams, !empty($matrixMirror));
-
+/**
 echo '<pre>';
 
 echo 'Anzahl Mannschaften: ' . count($teams) . PHP_EOL;
@@ -121,7 +121,7 @@ echo 'Scores:' . PHP_EOL;
 print_r($scores);
 
 echo '</pre>';
-    
+    */
             // Log only counts when valid fixture rows cannot be mapped to visible teams.
             if ($scores === [] && $matrixMatches !== [] && $teams !== [] && defined('JDEBUG') && JDEBUG) {
                 \Joomla\CMS\Log\Log::add(
