@@ -117,56 +117,34 @@ jQuery.ajax({
 
 }
 
-function eventsaved(response) 
-{
-jQuery("#ajaxresponse").removeClass('ajax-loading');
-// first line contains the status, second line contains the new row.
-var resp = response.split('&');
-
-console.log("resp : " + resp);
-	
-if (resp[0] != '0') 
-{
-//var team = jQuery("#team_id").val();
-var player = jQuery("#teamplayer_id option:selected").text();
-var team = jQuery("#team_id option:selected").text();
-	  
-jQuery("#table-event").last().append('<tr id="rowevent-' 
-    + resp[0] + '"><td>' 
-	+ team + '</td><td>' + player + '</td><td style="text-align:center; ">' 
-    + jQuery("#event_type_id option:selected").text() + '</td><td style="text-align:center; ">' 
-	+ jQuery("#event_sum").val() + '</td><td style="text-align:center; ">' 
-    + jQuery("#event_time").val() + '</td><td>' 
-    + jQuery("#notice").val() + '</td><td style="text-align:center; "><input id="deleteevent-' + resp[0] 
-    + '" type="button" onClick="deleteevent(' + resp[0] + ')" class="inputbox button-delete-event" value="' 
-    + str_delete + '"></td></tr>');
-
-console.log("team : " + team);
-console.log("player : " + player);
-console.log("event_type_id : " + jQuery("#event_type_id option:selected").text());
-console.log("event_sum : " + jQuery("#event_sum").val());
-console.log("event_time : " + jQuery("#event_time").val());
-console.log("notice : " + jQuery("#notice").val());
-	
-jQuery("#ajaxresponse").addClass("ajaxsuccess");
-jQuery("#ajaxresponse").text(resp[1]);
-jQuery("#notice").val('');
-jQuery("#event_time").val('');
-jQuery("#event_sum").val('');
-//jQuery("#teamplayer_id").val('');
-//jQuery("#team_id").val('');
-}
-else 
-{
-jQuery("#ajaxresponse").addClass("ajaxerror");
-jQuery("#ajaxresponse").text(resp[1]);
-jQuery("#notice").val('');
-jQuery("#event_time").val('');
-jQuery("#event_sum").val('');	
-//jQuery("#teamplayer_id").val('');
-//jQuery("#team_id").val('');
-} 	
-	
+function eventsaved(response) {
+    jQuery("#ajaxresponse").removeClass('ajax-loading');
+    const parts = String(response).split('&');
+    const id = Number(parts[0]);
+    if (Number.isSafeInteger(id) && id > 0) {
+        const row = jQuery('<tr>').attr('id', 'rowevent-' + id);
+        const values = [
+            jQuery("#team_id option:selected").text(),
+            jQuery("#teamplayer_id option:selected").text(),
+            jQuery("#event_type_id option:selected").text(),
+            jQuery("#event_sum").val()
+        ];
+        if (Number(useeventtime)) {
+            values.push(jQuery("#event_time").val());
+        }
+        values.push(jQuery("#notice").val());
+        values.forEach(value => row.append(jQuery('<td>').text(value ?? '')));
+        const button = jQuery('<input>').attr({type: 'button', id: 'deleteevent-' + id})
+            .addClass('btn btn-sm btn-outline-danger button-delete-event').val(str_delete)
+            .on('click', () => deleteevent(id));
+        row.append(jQuery('<td>').append(button));
+        jQuery('#rowevent-' + id).remove();
+        jQuery('#row-new').before(row);
+        jQuery('#ajaxresponse').removeClass('ajaxerror').addClass('ajaxsuccess').text(parts[1] || '');
+        jQuery('#notice, #event_time, #event_sum').val('');
+    } else {
+        jQuery('#ajaxresponse').removeClass('ajaxsuccess').addClass('ajaxerror').text(parts[1] || '');
+    }
 }
 
 function deleteevent(eventid)
