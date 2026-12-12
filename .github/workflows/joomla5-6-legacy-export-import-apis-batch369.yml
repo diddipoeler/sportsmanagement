@@ -5,12 +5,14 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/jlxmlexports.php'
+      - 'admin/src/Model/JlxmlexportsModel.php'
       - 'admin/models/joomleagueimport.php'
       - '.github/workflows/joomla5-6-legacy-export-import-apis-batch369.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/jlxmlexports.php'
+      - 'admin/src/Model/JlxmlexportsModel.php'
       - 'admin/models/joomleagueimport.php'
       - '.github/workflows/joomla5-6-legacy-export-import-apis-batch369.yml'
 
@@ -41,9 +43,11 @@ jobs:
             ! grep -Fq -- 'Restricted access' "$file"
             ! grep -Fq -- 'JVERSION' "$file"
           done
-          grep -Fq -- 'public function __construct($config = [], ?MVCFactoryInterface $factory = null)' admin/models/jlxmlexports.php
-          grep -Fq -- '$this->setDatabase($database);' admin/models/jlxmlexports.php
-          grep -Fq -- '$this->user = $this->app->getIdentity();' admin/models/jlxmlexports.php
+          grep -Fq -- 'class_alias(JlxmlexportsModel::class' admin/models/jlxmlexports.php
+          php -l admin/src/Model/JlxmlexportsModel.php
+          grep -Fq -- 'public function __construct($config = [], ?MVCFactoryInterface $factory = null)' admin/src/Model/JlxmlexportsModel.php
+          grep -Fq -- '$this->setDatabase($this->jsmdb);' admin/src/Model/JlxmlexportsModel.php
+          grep -Fq -- '$this->user = $this->app->getIdentity();' admin/src/Model/JlxmlexportsModel.php
           ! grep -Fq -- 'Factory::getUser' admin/models/jlxmlexports.php
           ! grep -Fq -- 'setDbo(' admin/models/jlxmlexports.php
           ! grep -Fq -- 'getDbo()' admin/models/jlxmlexports.php

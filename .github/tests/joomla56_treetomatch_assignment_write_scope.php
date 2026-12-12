@@ -19,6 +19,16 @@ namespace Joomla\CMS\Language {
         public static function _(string $name): string { return $name; }
     }
 }
+namespace Joomla\CMS\Log {
+    final class Log {
+        public const ERROR = 3;
+        public static array $entries = [];
+        /** Capture private database error logging in the isolated test. */
+        public static function add(string $message, int $priority, string $category): void {
+            self::$entries[] = [$message, $priority, $category];
+        }
+    }
+}
 namespace Joomla\CMS\Router {
     class Route {
         public static function _(string $url, bool $x = true): string { return $url; }
@@ -261,7 +271,9 @@ namespace {
 
     $db->failInserts = true;
     if ($model->store($valid + ['id' => '17']) !== false
-        || $db->rollbacks !== 1) {
+        || $db->rollbacks !== 1
+        || count(\Joomla\CMS\Log\Log::$entries) !== 1
+        || $model->getError() !== 'JERROR_AN_ERROR_HAS_OCCURRED') {
         throw new \RuntimeException('Failed assignment INSERT did not roll back.');
     }
 
