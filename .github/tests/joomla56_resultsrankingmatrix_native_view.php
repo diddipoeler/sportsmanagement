@@ -107,6 +107,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
                     ],
                 ],
                 'divisions' => [],
+                'matrixConfig' => ['show_matrix' => true, 'link_teams' => true],
             ];
         }
     }

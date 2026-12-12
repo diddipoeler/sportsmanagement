@@ -195,7 +195,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy {
             int $from, int $to, int $part, int $type, int $division
         ): array {
             self::$calls[] = compact('project', 'config', 'database', 'round', 'from', 'to', 'division');
-            return ['currentRanking'=>[
+            return ['homeRank'=>[4=>[11=>(object) ['rank'=>1]]], 'awayRank'=>[4=>[12=>(object) ['rank'=>1]]], 'firstRank'=>[4=>[11=>(object) ['rank'=>1]]], 'secondRank'=>[4=>[12=>(object) ['rank'=>1]]], 'currentRanking'=>[
                 4=>[
                     11=>(object) ['rank'=>1, 'cnt_matches'=>5, 'cnt_won'=>3, 'cnt_draw'=>1, 'cnt_lost'=>1, 'sum_points'=>10],
                     12=>(object) ['rank'=>2, 'cnt_matches'=>5, 'cnt_won'=>1, 'cnt_draw'=>1, 'cnt_lost'=>3, 'sum_points'=>'<script>'],
@@ -239,6 +239,10 @@ namespace {
         if ($data['roundid'] !== 5 || $data['divisionid'] !== 4
             || count($data['fixtures']) !== 1 || count($data['standings']) !== 1
             || $data['rankingPresentation']['activeRanking'][4][11]->rank !== 1
+            || $data['rankingPresentation']['homeRank'][4][11]->rank !== 1
+            || $data['rankingPresentation']['awayRank'][4][12]->rank !== 1
+            || $data['rankingPresentation']['firstRank'][4][11]->rank !== 1
+            || $data['rankingPresentation']['secondRank'][4][12]->rank !== 1
             || $data['rankingPresentation']['teams'][11]->name !== 'FC <script>alert(1)</script>'
             || $data['fixtures'][0]['score'] !== '2:–'
             || $data['standings'][0]['rows'][0]['name'] !== 'FC <script>alert(1)</script>'

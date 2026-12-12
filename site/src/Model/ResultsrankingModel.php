@@ -177,6 +177,10 @@ class ResultsrankingModel extends SportsManagementProjectModel
             'rankingPresentation' => [
                 'config' => $rankingConfig,
                 'activeRanking' => (array) ($rankings['currentRanking'] ?? []),
+                'homeRank' => (array) ($rankings['homeRank'] ?? []),
+                'awayRank' => (array) ($rankings['awayRank'] ?? []),
+                'firstRank' => (array) ($rankings['firstRank'] ?? []),
+                'secondRank' => (array) ($rankings['secondRank'] ?? []),
                 'previousRanking' => (array) ($rankings['previousRanking'] ?? []),
                 'teams' => $rankingTeams,
                 'divisions' => $rankingDivisions,

@@ -10,6 +10,7 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\HTML\HTMLHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\RankingPresentationHelper;
 
 // Native combined models provide the same data used by the standalone table.
@@ -19,15 +20,53 @@ if (isset($this->rankingPresentation)) {
     $rankingContext['activeTableId'] = 'combined-ranking';
     $rankingContext['sortOrder'] = $this->input->getCmd('order', '');
     $rankingContext['sortDirection'] = strtoupper($this->input->getCmd('dir', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
-    if (!empty($rankingContext['config']['column_sorting']) && $rankingContext['sortOrder'] !== '') {
-        foreach ($rankingContext['activeRanking'] as $divisionId => $ranking) {
-            $rankingContext['activeRanking'][$divisionId] = RankingPresentationHelper::sort(
-                (array) $ranking, $rankingContext['sortOrder'], $rankingContext['sortDirection'], $rankingContext['teams']
-            );
-        }
+    $tables = [];
+    $variants = [
+        1 => ['activeRanking', 'current', 'COM_SPORTSMANAGEMENT_XML_RANKING_LAYOUT_TITLE'],
+        2 => ['homeRank', 'home', 'COM_SPORTSMANAGEMENT_RANKING_HOME_RANKING'],
+        3 => ['awayRank', 'away', 'COM_SPORTSMANAGEMENT_RANKING_AWAY_RANKING'],
+        4 => ['firstRank', 'first', 'COM_SPORTSMANAGEMENT_RANKING_FIRST_HALF'],
+        5 => ['secondRank', 'second', 'COM_SPORTSMANAGEMENT_RANKING_SECOND_HALF'],
+    ];
+    $configured = false;
+    foreach ($variants as $number => $variant) {
+        $configured = $configured || !empty($rankingContext['config']['show_table_' . $number]);
     }
-    if ($rankingContext['activeRanking'] !== []) {
-        require dirname(__DIR__) . '/ranking/default_table.php';
+    foreach ($variants as $number => [$property, $suffix, $label]) {
+        $groups = $rankingContext[$property] ?? [];
+        if ($groups === [] || (empty($rankingContext['config']['show_table_' . $number]) && !(!$configured && $number === 1))) {
+            continue;
+        }
+        if (!empty($rankingContext['config']['column_sorting']) && $rankingContext['sortOrder'] !== '') {
+            foreach ($groups as $divisionId => $ranking) {
+                $groups[$divisionId] = RankingPresentationHelper::sort(
+                    (array) $ranking, $rankingContext['sortOrder'], $rankingContext['sortDirection'], $rankingContext['teams']
+                );
+            }
+        }
+        $tables[] = ['id' => 'combined-ranking-' . $suffix,
+            'title' => Text::_((string) ($rankingContext['config']['table_text_' . $number] ?? $label)),
+            'data' => $groups];
+    }
+    if ($tables !== []) {
+        $useTabs = count($tables) > 1;
+        if ($useTabs) {
+            echo HTMLHelper::_('bootstrap.startTabSet', 'combined-ranking-tabs', ['active' => $tables[0]['id']]);
+        }
+        foreach ($tables as $variantTable) {
+            if ($useTabs) {
+                echo HTMLHelper::_('bootstrap.addTab', 'combined-ranking-tabs', $variantTable['id'], $variantTable['title']);
+            }
+            $rankingContext['activeRanking'] = $variantTable['data'];
+            $rankingContext['activeTableId'] = $variantTable['id'];
+            require dirname(__DIR__) . '/ranking/default_table.php';
+            if ($useTabs) {
+                echo HTMLHelper::_('bootstrap.endTab');
+            }
+        }
+        if ($useTabs) {
+            echo HTMLHelper::_('bootstrap.endTabSet');
+        }
         if (!empty($rankingContext['config']['show_colorlegend'])) {
             require dirname(__DIR__) . '/ranking/default_legend.php';
         }
