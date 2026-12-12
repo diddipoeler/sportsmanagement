@@ -122,6 +122,7 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
             <?php if ($teams === []) : ?>
                 <p class="text-muted"><?= $escapeMatrix(Text::_('JGLOBAL_NO_MATCHING_RESULTS')) ?></p>
             <?php else : ?>
+                <?php foreach (array_chunk($teams, 128, true) as $matrixRows) : ?>
                 <div class="table-responsive mb-4">
                     <table class="table table-striped table-bordered table-sm jsm-native-matrix ranking-exportable">
                         <caption><?= $escapeMatrix($section['title'] !== '' ? $section['title'] : $projectName) ?></caption>
@@ -134,7 +135,7 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
                         </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($teams as $row) : ?>
+                        <?php foreach ($matrixRows as $row) : ?>
                             <tr>
                                 <th scope="row">
                                     <?php if ($linkTeams && $row['teamSlug'] !== '' && $projectId > 0) : ?>
@@ -164,6 +165,7 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
                         </tbody>
                     </table>
                 </div>
+                <?php endforeach; ?>
             <?php endif; ?>
         <?php endforeach; ?>
     <?php endif; ?>

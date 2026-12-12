@@ -20,7 +20,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Helper;
 final class MatrixPresentationHelper
 {
     /**
-     * Preserve at most 128 unique positive project-team IDs and safe labels.
+     * Preserve unique positive project-team IDs and safe labels.
      *
      * Rejects malformed records, objects in name properties, oversized
      * slugs and duplicates before rendering a quadratic matrix table.
@@ -54,9 +54,6 @@ final class MatrixPresentationHelper
                 'teamSlug' => is_string($slug) && strlen($slug) <= 128 ? $slug : '',
             ];
 
-            if (count($rows) === 128) {
-                break;
-            }
         }
 
         return $rows;
@@ -101,10 +98,8 @@ final class MatrixPresentationHelper
                 ? '–'
                 : ($home ?? '–') . ':' . ($away ?? '–');
 
-            if (count($cells[$homeId][$awayId] ?? []) < 20) {
-                $cells[$homeId][$awayId][] = $label;
-            }
-            if ($mirror && count($cells[$awayId][$homeId] ?? []) < 20) {
+            $cells[$homeId][$awayId][] = $label;
+            if ($mirror) {
                 $cells[$awayId][$homeId][] = self::id($match->cancel ?? 0) > 0 || ($home === null && $away === null)
                     ? '–'
                     : ($away ?? '–') . ':' . ($home ?? '–');

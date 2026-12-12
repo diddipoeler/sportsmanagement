@@ -121,6 +121,20 @@ namespace {
             throw new \RuntimeException('Integral database identifiers must retain their exact team mapping.');
         }
 
+        // A season can contain more than twenty fixtures between two teams.
+        $manyMatches = array_fill(0, 25, ['projectteam1_id' => 11, 'projectteam2_id' => 12, 'e1' => 2, 'e2' => 1]);
+        if (count($helper::results($manyMatches, $normalized)[11][12]) !== 25
+            || count($helper::results($manyMatches, $normalized, true)[12][11]) !== 25) {
+            throw new \RuntimeException('Matrix silently truncated repeated fixtures.');
+        }
+        $largeTeams = [];
+        for ($i = 1; $i <= 129; $i++) {
+            $largeTeams[] = ['projectteamid' => $i, 'name' => 'Team ' . $i];
+        }
+        if (count($helper::teams($largeTeams)) !== 129) {
+            throw new \RuntimeException('Matrix silently truncated project teams.');
+        }
+
         $mirrored = $helper::results($matches, $normalized, true);
         if ($mirrored[11][12] !== ['2:0', '–:3', '3:4', '–']
             || $mirrored[12][11] !== ['0:2', '3:–', '4:3', '–']) {
@@ -187,6 +201,17 @@ namespace {
             || !str_contains($html, 'COM_SPORTSMANAGEMENT_MATRIX_HINT')) {
             throw new \RuntimeException('Native matrix failed HTML escaping, scores, links or help rendering.');
         }
+
+        // Compare both real matrix templates with the same large project.
+        $fixture->teams = $largeTeams;
+        $fixture->results = [['projectteam1_id' => 129, 'projectteam2_id' => 1, 'e1' => 7, 'e2' => 4]];
+        $largeHtml = $fixture->render($path);
+        $combinedHtml = $fixture->render(dirname(__DIR__, 2) . '/site/tmpl/rankingmatrix/default_matrix.php');
+        if (substr_count($largeHtml, '<table') !== 2 || substr_count($combinedHtml, '<table') !== 2
+            || !str_contains($largeHtml, '<td>7:4</td>') || !str_contains($combinedHtml, '<td>7:4</td>')) {
+            throw new \RuntimeException('Large project matrix lost a team or fixture.');
+        }
+        $fixture->teams = $teams;
 
         // A scheduled fixture must not look like a cell with no fixture.
         $fixture->results = [(object) ['projectteam1_id' => 11, 'projectteam2_id' => 12, 'e1' => null, 'e2' => null]];
