@@ -72,6 +72,7 @@ class sportsmanagementModelMatch extends JSMModelAdmin
 	var $csv_cards = array();
 	var $csv_staff = array();
 	var $projectteamid = 0;
+    public $_success_text = [];
 	var $jsmfactory = array();
 
 	/**
@@ -3975,28 +3976,28 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 			throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 400);
 		}
 
-		$csv_referee_person_id           = $post['refereepersonid'];
-		$csv_referee_firstname           = $post['refereefirstname'];
-		$csv_referee_lastname            = $post['refereelastname'];
-		$csv_referee_project_position_id = $post['referee_project_position_id'];
-		$csv_referee_season_person_id    = $post['season_person_id'];
-		$csv_referee_project_referee_id  = $post['refereeprojectrefereeid'];
+		$csv_referee_person_id           = ($post['refereepersonid'] ?? []);
+		$csv_referee_firstname           = ($post['refereefirstname'] ?? []);
+		$csv_referee_lastname            = ($post['refereelastname'] ?? []);
+		$csv_referee_project_position_id = ($post['referee_project_position_id'] ?? []);
+		$csv_referee_season_person_id    = ($post['season_person_id'] ?? []);
+		$csv_referee_project_referee_id  = ($post['refereeprojectrefereeid'] ?? []);
 
-		$csv_player_number                    = $post['player'];
-        $csv_player_csvname                   = $post['csvname'];
-		$csv_player_firstname                 = $post['playerfirstname'];
-		$csv_player_lastname                  = $post['playerlastname'];
-		$csv_player_person_id                 = $post['playerpersonid'];
-		$csv_player_project_person_id         = $post['playerprojectpersonid'];
-		$csv_player_project_position_id       = $post['player_project_position_id'];
-		$csv_player_startaufstellung          = $post['startaufstellung'];
-		$csv_player_inout_project_position_id = $post['player_inout_project_position_id'];
-		$csv_player_project_events_id         = $post['project_events_id'];
-		$csv_player_hinweis                   = $post['playerhinweis'];
+		$csv_player_number                    = ($post['player'] ?? []);
+        $csv_player_csvname                   = ($post['csvname'] ?? []);
+		$csv_player_firstname                 = ($post['playerfirstname'] ?? []);
+		$csv_player_lastname                  = ($post['playerlastname'] ?? []);
+		$csv_player_person_id                 = ($post['playerpersonid'] ?? []);
+		$csv_player_project_person_id         = ($post['playerprojectpersonid'] ?? []);
+		$csv_player_project_position_id       = ($post['player_project_position_id'] ?? []);
+		$csv_player_startaufstellung          = ($post['startaufstellung'] ?? []);
+		$csv_player_inout_project_position_id = ($post['player_inout_project_position_id'] ?? []);
+		$csv_player_project_events_id         = ($post['project_events_id'] ?? []);
+		$csv_player_hinweis                   = ($post['playerhinweis'] ?? []);
 
-		$csv_staff_lastnames           = $post['stafflastname'];
-		$csv_staff_firstnames          = $post['stafffirstname'];
-		$csv_staff_project_position_id = $post['staff_project_position_id'];
+		$csv_staff_lastnames           = ($post['stafflastname'] ?? []);
+		$csv_staff_firstnames          = ($post['stafffirstname'] ?? []);
+		$csv_staff_project_position_id = ($post['staff_project_position_id'] ?? []);
 
 		$this->csv_referee = $preview['csv_referee'];
 		$this->csv_staff   = $preview['csv_staff'];

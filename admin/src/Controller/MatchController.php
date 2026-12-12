@@ -613,6 +613,42 @@ final class MatchController extends SportsManagementFormController
     }
 
     /**
+     * Confirm a previously prepared press report through the native controller.
+     * Persistence remains delegated to the historical import model.
+     */
+    public function confirmpressreport(): void
+    {
+        $this->assertMatchWritePermission('core.edit');
+        $input = $this->app->getInput();
+        $matchId = $input->post->getInt('match_id', 0);
+        if ($matchId <= 0) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 400);
+        }
+
+        $input->set('match_id', $matchId);
+        $redirect = 'index.php?option=com_sportsmanagement&view=match&layout=pressebericht&tmpl=component&id=' . $matchId;
+        $stateKey = 'com_sportsmanagement.pressreport.' . $matchId;
+
+        try {
+            $this->selectedMatchDatabaseSelector();
+            $model = $this->getModel('Match', 'Administrator', ['ignore_request' => true]);
+            if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\MatchModel
+                || !$model->getMatchData($matchId)
+                || !is_array($this->app->getUserState($stateKey))) {
+                throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 400);
+            }
+            $import = PressReportImportService::legacyImportModel();
+            $import->savePressebericht($input->post->getArray());
+            $this->app->setUserState($stateKey, null);
+            $this->setRedirect($redirect, Text::_('JSAVED'), 'message');
+        } catch (\Throwable $exception) {
+            $this->app->setUserState($stateKey, null);
+            Log::add(__METHOD__ . ': ' . $exception->getMessage(), Log::ERROR, 'jsmerror');
+            $this->setRedirect($redirect, Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'), 'error');
+        }
+    }
+
+    /**
      * Protect legacy administrator actions which bypass FormController::save().
      */
     private function assertMatchWritePermission(string $permission): void

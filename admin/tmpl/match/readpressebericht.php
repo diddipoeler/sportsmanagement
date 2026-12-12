@@ -354,7 +354,7 @@ $lfdnummer = 0;
 		?>
         <input type='submit' class="btn btn-primary"
                value='<?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_SAVE_PRESSEBERICHT'); ?>' onclick=''/>
-        <input type="hidden" name="layout" value="savepressebericht"/>
+        <input type="hidden" name="task" value="match.confirmpressreport"/>
         <input type="hidden" name="view" value="match"/>
         <input type="hidden" name="tmpl" value="component"/>
         <input type="hidden" name="match_id"

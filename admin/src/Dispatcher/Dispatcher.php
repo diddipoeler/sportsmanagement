@@ -44,7 +44,7 @@ final class Dispatcher extends ComponentDispatcher
         'matches.saveshort', 'matches.count_result_yes', 'matches.count_result_no', 'matches.savereferees', 'matches.savestats', 'matches.saveroster', 'matches.savesubst', 'matches.removesubst', 'matches.saveevent', 'matches.savecomment', 'matches.removeevent', 'matches.removecommentary',
         'match.edit', 'match.apply', 'match.save', 'match.cancel', 'match.cancelmodal',
         'match.addmatch', 'match.copyfrom', 'match.remove', 'match.picture', 'match.insertgooglecalendar',
-        'match.massadd', 'match.cancelmassadd', 'match.pressebericht', 'match.savepressebericht', 'match.saveeventbb',
+        'match.massadd', 'match.cancelmassadd', 'match.pressebericht', 'match.savepressebericht', 'match.confirmpressreport', 'match.saveeventbb',
         'seasons.applyteams', 'seasons.applypersons',
         'players.saveshort', 'players.assign', 'players.importupload', 'players.close', 'players.delete', 'player.import',
         'teamplayers.saveshort', 'teamplayers.publish', 'teamplayers.unpublish', 'teamplayers.archive', 'teamplayers.trash',
