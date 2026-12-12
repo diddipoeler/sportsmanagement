@@ -28,7 +28,7 @@ $maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
 $maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
 ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
 
-require_once __DIR__ . '/../helpers/csvhelper.php';
+
 require_once __DIR__ . '/../helpers/ical.php';
 require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
 
@@ -1008,7 +1008,7 @@ class sportsmanagementModeljlextdbbimport extends BaseDatabaseModel
 			{
 				// Spielerdatei
 				// tab delimited, and encoding conversion
-				$csv = new JSMparseCSV;
+				$csv = new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser;
 				$csv->encoding('UTF-16', 'UTF-8');
 
 				// Spielerdatei des DFBNet ist seit 2013 mit einem Tabulator als Delimiter, deswegen ist eine Auswahl nicht erforderlich
@@ -1051,7 +1051,7 @@ class sportsmanagementModeljlextdbbimport extends BaseDatabaseModel
 			{
 				// Spielplan anfang
 				// tab delimited, and encoding conversion
-				$csv = new JSMparseCSV;
+				$csv = new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser;
 				$csv->encoding('UTF-16', 'UTF-8');
 
 				// Spielplan des DFBNet ist seit 2013 mit einem Tabulator als Delimiter, deswegen ist eine Auswahl nicht erforderlich

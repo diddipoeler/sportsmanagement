@@ -1224,7 +1224,7 @@ $projectname = $events[$a]->description;
 			if ($whichfile == 'playerfile')
 			{
 				// tab delimited, and encoding conversion
-				$csv = new JSMparseCSV();
+				$csv = new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser();
 				//$csv->encoding('UTF-16', 'UTF-8');
 				$csv->encoding('ISO-8859-1', 'UTF-8');
 				// Spielerdatei des DFBNet ist seit 2013 mit einem Tabulator als Delimiter, deswegen ist eine Auswahl nicht erforderlich
@@ -1299,7 +1299,7 @@ $projectname = $events[$a]->description;
 				$row          = 0;
 				$header       = array();
 				$dfbnetspiele = array();
-				$csv          = new JSMparseCSV();
+				$csv          = new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser();
 
 				$input    = file_get_contents($file);
 				$encoding = mb_detect_encoding($input, mb_list_encodings(), true);
