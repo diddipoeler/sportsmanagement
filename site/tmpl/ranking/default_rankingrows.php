@@ -18,7 +18,7 @@ use Joomla\CMS\Language\Text;
             <?php foreach ($ranking as $projectTeamId => $rankingTeam) : ?>
                 <?php
                 $projectTeamId = (int) $projectTeamId;
-                $team = $this->teams[$projectTeamId] ?? null;
+                $team = ($rankingContext['teams'] ?? $this->teams)[$projectTeamId] ?? null;
                 if (!$team || !is_object($rankingTeam)) {
                     continue;
                 }
@@ -30,14 +30,14 @@ use Joomla\CMS\Language\Text;
                 }
 
                 $teamId = (int) ($displayTeam->id ?? $displayTeam->team_id ?? 0);
-                $isFavourite = in_array($teamId, $this->favteams, true);
+                $isFavourite = in_array($teamId, ($rankingContext['favteams'] ?? $this->favteams), true);
                 $rank = (int) ($rankingTeam->rank ?? 0);
-                $previous = $this->previousRanking[$divisionId][$projectTeamId] ?? null;
+                $previous = ($rankingContext['previousRanking'] ?? $this->previousRanking)[$divisionId][$projectTeamId] ?? null;
                 $color = RankingPresentationHelper::colorForRank($rank, $colors);
-                $rowStyle = $color !== '' && !empty($this->config['use_background_row_color'])
+                $rowStyle = $color !== '' && !empty(($rankingContext['config'] ?? $this->config)['use_background_row_color'])
                     ? 'background-color:' . $color . ';'
                     : '';
-                $rankStyle = $color !== '' && empty($this->config['use_background_row_color'])
+                $rankStyle = $color !== '' && empty(($rankingContext['config'] ?? $this->config)['use_background_row_color'])
                     ? 'background-color:' . $color . ';'
                     : '';
                 ?>
@@ -59,19 +59,19 @@ use Joomla\CMS\Language\Text;
                         echo TeamPresentationHelper::formatName(
                             $displayTeam,
                             $tableId . '-',
-                            $this->config,
+                            ($rankingContext['config'] ?? $this->config),
                             $isFavourite,
                             $this->project,
-                            $this->cfg_which_database,
-                            $this->season_id
+                            ($rankingContext['cfg_which_database'] ?? $this->cfg_which_database),
+                            ($rankingContext['season_id'] ?? $this->season_id)
                         );
-                        if (!empty($this->config['show_unique_id']) && trim((string) ($displayTeam->unique_id ?? '')) !== '') {
+                        if (!empty(($rankingContext['config'] ?? $this->config)['show_unique_id']) && trim((string) ($displayTeam->unique_id ?? '')) !== '') {
                             echo ' (' . $this->escape((string) $displayTeam->unique_id) . ')';
                         }
                         ?>
                     </td>
 
-                    <?php foreach ($this->columns as $column) : ?>
+                    <?php foreach (($rankingContext['columns'] ?? $this->columns) as $column) : ?>
                         <?php
                         $code = (string) $column['code'];
                         $value = RankingPresentationHelper::value($rankingTeam, $code);
@@ -81,11 +81,11 @@ use Joomla\CMS\Language\Text;
                             'LOSSES' => 3,
                             default => 0,
                         };
-                        if ($mode > 0 && !empty($this->config['show_wdl_teamplan_link'])) {
+                        if ($mode > 0 && !empty(($rankingContext['config'] ?? $this->config)['show_wdl_teamplan_link'])) {
                             $value = HTMLHelper::link(
                                 SiteRouteHelper::view('teamplan', [
-                                    'cfg_which_database' => $this->cfg_which_database,
-                                    's' => $this->season_id,
+                                    'cfg_which_database' => ($rankingContext['cfg_which_database'] ?? $this->cfg_which_database),
+                                    's' => ($rankingContext['season_id'] ?? $this->season_id),
                                     'p' => (string) ($this->project->slug ?? $this->project->id ?? ''),
                                     'tid' => (string) ($displayTeam->team_slug ?? $teamId),
                                     'division' => $divisionId,

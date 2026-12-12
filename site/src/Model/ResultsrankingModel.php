@@ -154,7 +154,37 @@ class ResultsrankingModel extends SportsManagementProjectModel
         $matrixTeams = $matrixModel->getProjectTeamsIndexed($divisionId);
         $matrixResults = $matrixModel->getMatrixResults($projectId);
 
+        $rankingTeams = $rankingModel->getProjectTeamsIndexed(0);
+        $rankingDivisions = $rankingModel->getDivisions(0);
+        $rankingColors = $rankingModel->parseColors((string) ($rankingConfig['colors'] ?? ''));
+        $colorsByDivision = [0 => $rankingColors];
+        foreach ($rankingDivisions as $id => $division) {
+            $colorsByDivision[$id] = $rankingColors;
+            $definitions = json_decode((string) ($division->rankingparams ?? ''), true);
+            $entries = [];
+            foreach ((array) ($definitions['rankingparams'] ?? []) as $definition) {
+                if (is_array($definition) && count($definition) === 4) {
+                    $entries[] = implode(',', array_values($definition));
+                }
+            }
+            if ($entries !== []) {
+                $colorsByDivision[$id] = $rankingModel->parseColors(implode(';', $entries));
+            }
+        }
+
         return [
+            'rankingPresentation' => [
+                'config' => $rankingConfig,
+                'activeRanking' => (array) ($rankings['currentRanking'] ?? []),
+                'previousRanking' => (array) ($rankings['previousRanking'] ?? []),
+                'teams' => $rankingTeams,
+                'divisions' => $rankingDivisions,
+                'colors' => $rankingColors,
+                'colorsByDivision' => $colorsByDivision,
+                'favteams' => array_values(array_map('intval', $rankingModel->getFavTeams())),
+                'cfg_which_database' => self::$cfg_which_database,
+                'season_id' => (int) ($project->season_id ?? 0),
+            ],
             'roundid' => $roundId,
             'divisionid' => $divisionId,
             'teams' => $matrixTeams,
@@ -165,7 +195,7 @@ class ResultsrankingModel extends SportsManagementProjectModel
             ),
             'standings' => CombinedRankingPresentationHelper::standings(
                 (array) ($rankings['currentRanking'] ?? []),
-                $rankingModel->getProjectTeamsIndexed(0)
+                $rankingTeams
             ),
         ];
     }

@@ -95,6 +95,10 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
          * @param int $division Optional team division filter.
          * @return array<int,object> Native team data.
          */
+        public function getDivisions(int $level = 0): array { return [4 => (object) ['id' => 4, 'name' => 'Division']]; }
+        public function parseColors(string $value = ''): array { return []; }
+        public function getFavTeams(): array { return []; }
+
         public function getProjectTeamsIndexed(int $division): array {
             $this->calls[] = ['teams', $division];
             return [
@@ -225,6 +229,8 @@ namespace {
         $data=$model->getCombinedData((object) ['id'=>42], ['extra'=>'yes'], $ranking, $matrix);
         if ($data['roundid'] !== 5 || $data['divisionid'] !== 4
             || count($data['fixtures']) !== 1 || count($data['standings']) !== 1
+            || $data['rankingPresentation']['activeRanking'][4][11]->rank !== 1
+            || $data['rankingPresentation']['teams'][11]->name !== 'FC <script>alert(1)</script>'
             || $data['fixtures'][0]['score'] !== '2:–'
             || $data['standings'][0]['rows'][0]['name'] !== 'FC <script>alert(1)</script>'
             || $data['standings'][0]['rows'][0]['points'] !== '10'

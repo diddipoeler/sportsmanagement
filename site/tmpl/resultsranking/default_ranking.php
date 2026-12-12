@@ -10,6 +10,23 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RankingPresentationHelper;
+
+// Native combined models provide the same data used by the standalone table.
+if (isset($this->rankingPresentation)) {
+    $rankingContext = $this->rankingPresentation;
+    $rankingContext['columns'] = RankingPresentationHelper::columns($rankingContext['config']);
+    $rankingContext['activeTableId'] = 'combined-ranking';
+    $rankingContext['sortOrder'] = '';
+    $rankingContext['sortDirection'] = 'ASC';
+    // Combined pages do not yet apply interactive column sorting.
+    $rankingContext['config']['column_sorting'] = 0;
+    if ($rankingContext['activeRanking'] !== []) {
+        require dirname(__DIR__) . '/ranking/default_table.php';
+        return;
+    }
+}
+
 
 $escapeRanking = static fn (string $value): string =>
     htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

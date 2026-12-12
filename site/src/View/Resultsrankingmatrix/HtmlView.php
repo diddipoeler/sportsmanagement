@@ -29,6 +29,7 @@ class HtmlView extends SportsManagementProjectHtmlView
 
     /** @var array<int,array{division:int,rows:array}> */
     public array $standings = [];
+    public ?array $rankingPresentation = null;
 
     /** @var array<int,object> Native project-owned matrix team records. */
     public array $teams = [];
@@ -104,6 +105,7 @@ class HtmlView extends SportsManagementProjectHtmlView
         $this->divisionid = $data['divisionid'];
         $this->fixtures = $data['fixtures'];
         $this->standings = $data['standings'];
+        $this->rankingPresentation = $data['rankingPresentation'] ?? null;
         $this->teams = $data['teams'];
         $this->results = $data['results'];
         $this->divisions = $data['divisions'];

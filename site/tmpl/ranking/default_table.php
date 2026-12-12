@@ -19,19 +19,20 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\TeamPresentationHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
-$rankingGroups = $this->activeRanking;
-$tableIdBase = $this->activeTableId !== '' ? $this->activeTableId : 'ranking';
-$allowSorting = !empty($this->config['column_sorting']);
-$showLastRank = !empty($this->config['last_ranking']);
-$showLogo = (string) ($this->config['show_logo_small_table'] ?? 'no_logo') !== 'no_logo';
-$logoSetting = (string) ($this->config['show_logo_small_table'] ?? 'no_logo');
-$logoHeight = max(1, (int) ($this->config['team_picture_width'] ?? 20));
+$rankingContext = $rankingContext ?? null;
+$rankingGroups = $rankingContext['activeRanking'] ?? $this->activeRanking;
+$tableIdBase = ($rankingContext['activeTableId'] ?? $this->activeTableId) !== '' ? ($rankingContext['activeTableId'] ?? $this->activeTableId) : 'ranking';
+$allowSorting = !empty(($rankingContext['config'] ?? $this->config)['column_sorting']);
+$showLastRank = !empty(($rankingContext['config'] ?? $this->config)['last_ranking']);
+$showLogo = (string) (($rankingContext['config'] ?? $this->config)['show_logo_small_table'] ?? 'no_logo') !== 'no_logo';
+$logoSetting = (string) (($rankingContext['config'] ?? $this->config)['show_logo_small_table'] ?? 'no_logo');
+$logoHeight = max(1, (int) (($rankingContext['config'] ?? $this->config)['team_picture_width'] ?? 20));
 $modalMode = (int) ($this->overallconfig['use_jquery_modal'] ?? 0);
-$tableClass = trim((string) ($this->config['table_class'] ?? 'table')) . ' ranking-exportable';
+$tableClass = trim((string) (($rankingContext['config'] ?? $this->config)['table_class'] ?? 'table')) . ' ranking-exportable';
 
-$sortLink = function (string $key): string {
+$sortLink = function (string $key) use ($rankingContext): string {
     $uri = clone $this->uri;
-    $nextDirection = $this->sortOrder === $key && $this->sortDirection === 'ASC' ? 'DESC' : 'ASC';
+    $nextDirection = ($rankingContext['sortOrder'] ?? $this->sortOrder) === $key && ($rankingContext['sortDirection'] ?? $this->sortDirection) === 'ASC' ? 'DESC' : 'ASC';
     $uri->setVar('order', $key);
     $uri->setVar('dir', $nextDirection);
 
@@ -80,11 +81,11 @@ $teamIcon = function (object $team, string $target) use ($logoSetting, $logoHeig
     if ($ranking === []) {
         continue;
     }
-    if ($divisionId > 0 && !isset($this->divisions[$divisionId])) {
+    if ($divisionId > 0 && !isset(($rankingContext['divisions'] ?? $this->divisions)[$divisionId])) {
         continue;
     }
-    $division = $divisionId > 0 ? $this->divisions[$divisionId] : null;
-    $colors = $this->colorsByDivision[$divisionId] ?? $this->colors;
+    $division = $divisionId > 0 ? ($rankingContext['divisions'] ?? $this->divisions)[$divisionId] : null;
+    $colors = ($rankingContext['colorsByDivision'] ?? ($rankingContext['colors'] ?? $this->colors)ByDivision)[$divisionId] ?? ($rankingContext['colors'] ?? $this->colors);
     $tableId = $tableIdBase . ($divisionId > 0 ? '-' . $divisionId : '-all');
     ?>
 

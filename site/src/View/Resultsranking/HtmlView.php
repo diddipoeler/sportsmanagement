@@ -29,6 +29,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
 
     /** @var array<int,array{division:int,rows:array}> */
     public array $standings = [];
+    public ?array $rankingPresentation = null;
 
     public int $roundid = 0;
     public int $divisionid = 0;
@@ -92,6 +93,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $data = $model->getCombinedData($this->project, $this->config);
         $this->fixtures = $data['fixtures'];
         $this->standings = $data['standings'];
+        $this->rankingPresentation = $data['rankingPresentation'] ?? null;
         $this->roundid = $data['roundid'];
         $this->divisionid = $data['divisionid'];
 

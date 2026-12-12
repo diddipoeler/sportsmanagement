@@ -21,7 +21,7 @@ use Joomla\CMS\Language\Text;
                     <th class="text-center" aria-label="<?php echo $this->escape(Text::_('COM_SPORTSMANAGEMENT_RANKING_TEAM')); ?>">&nbsp;</th>
                 <?php endif; ?>
                 <th><?php echo $heading(Text::_('COM_SPORTSMANAGEMENT_RANKING_TEAM'), 'name'); ?></th>
-                <?php foreach ($this->columns as $column) : ?>
+                <?php foreach (($rankingContext['columns'] ?? $this->columns) as $column) : ?>
                     <th class="text-end" title="<?php echo $this->escape(Text::_('COM_SPORTSMANAGEMENT_' . $column['code'])); ?>">
                         <?php echo $heading((string) $column['label'], (string) $column['sort']); ?>
                     </th>
