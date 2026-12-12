@@ -68,6 +68,26 @@ trait PressReportPersistenceTrait
 		$csv_staff_firstnames          = ($post['stafffirstname'] ?? []);
 		$csv_staff_project_position_id = ($post['staff_project_position_id'] ?? []);
 
+        // Event choices must be published and available to this project.
+        if (!is_array($csv_player_project_events_id)) {
+            throw new \InvalidArgumentException('Invalid report event selection.', 400);
+        }
+        if ($csv_player_project_events_id !== []) {
+            $allowedEvents = [];
+            foreach ($this->getEventsOptions($project_id) as $event) {
+                $allowedEvents[(int) $event->value] = true;
+            }
+            foreach ($csv_player_project_events_id as $eventId) {
+                if (in_array($eventId, ['', '0', 0], true)) {
+                    continue;
+                }
+                $id = filter_var($eventId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                if ($id === false || !isset($allowedEvents[$id])) {
+                    throw new \InvalidArgumentException('Invalid report project event.', 400);
+                }
+            }
+        }
+
         // Reject foreign or malformed position selections before creating any records.
         foreach ([$csv_referee_project_position_id, $csv_player_project_position_id, $csv_staff_project_position_id, $csv_player_inout_project_position_id] as $positions) {
             if (!is_array($positions)) {
@@ -116,7 +136,7 @@ trait PressReportPersistenceTrait
 					$ref_season_person_id = $this->createSeasonPersonAssignment($ref_person_id, $season_id, 3, $ref_project_position_id);
 
 					// Zuordnung zum Projekt
-					$ref_project_id = $csv_referee_project_referee_id[$referee_key];
+					$ref_project_id = $this->getProjectReferee($ref_season_person_id, $project_id)->id ?? 0;
 
 					if (!$ref_project_id)
 					{
@@ -274,7 +294,7 @@ trait PressReportPersistenceTrait
 				if ($staff_person_id)
 				{
 					// Zuordnung zur Saison
-					$staff_season_person_id = $this->createSeasonPersonAssignment($staff_person_id, $season_id, 1, $staff_project_position_id);
+					$staff_season_person_id = $this->createSeasonPersonAssignment($staff_person_id, $season_id, 2, $staff_project_position_id);
 
 					// Zuordnung Person -> Projekt Position
 					$staff_person_project_position_id = $this->createPersonProjektPositionAssignment($staff_person_id, $project_id, 2, $staff_project_position_id);
