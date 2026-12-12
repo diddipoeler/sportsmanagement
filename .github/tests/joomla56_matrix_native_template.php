@@ -236,6 +236,18 @@ namespace {
         if (!str_contains($fixture->render($path), 'https://example.test/images/placeholder.png')) {
             throw new \RuntimeException('Matrix placeholder was lost.');
         }
+        // Empty legacy sentinel values must not mask a valid club logo.
+        $fixture->teams = [(object) ['projectteamid'=>11, 'name'=>'Home', 'logo_small'=>'0', 'logo_middle'=>'images/medium.png']];
+        if (!str_contains($fixture->render($path), 'https://example.test/images/medium.png')) {
+            throw new \RuntimeException('Legacy empty logo masked an available picture.');
+        }
+        $fixture->config['image_placeholder'] = '';
+        $fixture->config['ph_logo_small'] = 'images/default-club.png';
+        $fixture->teams = [(object) ['projectteamid'=>11, 'name'=>'Home', 'logo_small'=>'-1']];
+        if (!str_contains($fixture->render($path), 'https://example.test/images/default-club.png')) {
+            throw new \RuntimeException('Component club placeholder was lost.');
+        }
+        unset($fixture->config['ph_logo_small']);
         unset($fixture->config['crosstable_icons_horizontal'], $fixture->config['crosstable_icons_vertical'], $fixture->config['image_placeholder']);
 
         // Compare both real matrix templates with the same large project.

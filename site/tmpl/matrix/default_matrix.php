@@ -102,8 +102,11 @@ $verticalLogos = !empty($matrixConfig['crosstable_icons_vertical']);
 $logoMarkup = static function (array $team) use ($matrixConfig, $escapeMatrix): string {
     $candidates = $team['logos'] ?? [];
     $candidates[] = $matrixConfig['image_placeholder'] ?? '';
+    $candidates[] = $matrixConfig['ph_logo_small'] ?? '';
+    $candidates[] = $matrixConfig['ph_logo_medium'] ?? '';
+    $candidates[] = $matrixConfig['ph_logo_big'] ?? '';
     foreach ($candidates as $picture) {
-        if (!is_string($picture) || $picture === '') {
+        if (!is_string($picture) || trim($picture) === '' || in_array(strtolower(trim($picture)), ['0', '-1', 'none', 'null'], true)) {
             continue;
         }
         // Joomla media fields can append image metadata after the path.
@@ -125,6 +128,7 @@ $logoMarkup = static function (array $team) use ($matrixConfig, $escapeMatrix): 
             <?php
             $teams = MatrixPresentationHelper::teams($section['teams']);
             $matrixMatches = $section['results'] ?? $this->results;
+            $teamLogos = ($horizontalLogos || $verticalLogos) ? array_map($logoMarkup, $teams) : [];
             $scores = MatrixPresentationHelper::results($matrixMatches, $teams, !empty($matrixMirror));
 
             // Log only counts when valid fixture rows cannot be mapped to visible teams.
@@ -150,7 +154,7 @@ $logoMarkup = static function (array $team) use ($matrixConfig, $escapeMatrix): 
                         <tr>
                             <th scope="col"><?= $escapeMatrix(Text::_('COM_SPORTSMANAGEMENT_MATRIX_TEAM_NAME')) ?></th>
                             <?php foreach ($teams as $column) : ?>
-                                <th scope="col"><?= $horizontalLogos ? $logoMarkup($column) : '' ?><?= $escapeMatrix($column['name']) ?></th>
+                                <th scope="col"><?= $horizontalLogos ? $teamLogos[$column['id']] : '' ?><?= $escapeMatrix($column['name']) ?></th>
                             <?php endforeach; ?>
                         </tr>
                         </thead>
@@ -158,7 +162,7 @@ $logoMarkup = static function (array $team) use ($matrixConfig, $escapeMatrix): 
                         <?php foreach ($matrixRows as $row) : ?>
                             <tr>
                                 <th scope="row">
-                                    <?= $verticalLogos ? $logoMarkup($row) : '' ?>
+                                    <?= $verticalLogos ? $teamLogos[$row['id']] : '' ?>
                                     <?php if ($linkTeams && $row['teamSlug'] !== '' && $projectId > 0) : ?>
                                         <?php
                                         $href = SiteRouteHelper::view('roster', [
