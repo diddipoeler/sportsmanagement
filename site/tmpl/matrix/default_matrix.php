@@ -12,6 +12,7 @@
 use Diddipoeler\Component\SportsManagement\Site\Helper\MatrixPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\PersonImageHelper;
 
 if (!$this->project) {
     return;
@@ -96,6 +97,25 @@ $projectName = is_string($projectName) ? $projectName : '';
 $showMatrix = !array_key_exists('show_matrix', $matrixConfig) || !empty($matrixConfig['show_matrix']);
 $linkTeams = !empty($matrixConfig['link_teams']);
 $projectId = max(0, (int) ($this->project->id ?? 0));
+$horizontalLogos = !empty($matrixConfig['crosstable_icons_horizontal']);
+$verticalLogos = !empty($matrixConfig['crosstable_icons_vertical']);
+$logoMarkup = static function (array $team) use ($matrixConfig, $escapeMatrix): string {
+    $candidates = $team['logos'] ?? [];
+    $candidates[] = $matrixConfig['image_placeholder'] ?? '';
+    foreach ($candidates as $picture) {
+        if (!is_string($picture) || $picture === '') {
+            continue;
+        }
+        // Joomla media fields can append image metadata after the path.
+        $picture = explode('#joomlaImage://', $picture, 2)[0];
+        $url = PersonImageHelper::url($picture);
+        if ($url !== '') {
+            return '<img class="jsm-matrix-logo me-1" src="' . $escapeMatrix($url)
+                . '" alt="" width="24" height="24" loading="lazy" style="object-fit:contain"> ';
+        }
+    }
+    return '';
+};
 ?>
     <?php if ($showMatrix) : ?>
         <?php if ($this->results === [] && $this->teams !== []) : ?>
@@ -130,7 +150,7 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
                         <tr>
                             <th scope="col"><?= $escapeMatrix(Text::_('COM_SPORTSMANAGEMENT_MATRIX_TEAM_NAME')) ?></th>
                             <?php foreach ($teams as $column) : ?>
-                                <th scope="col"><?= $escapeMatrix($column['name']) ?></th>
+                                <th scope="col"><?= $horizontalLogos ? $logoMarkup($column) : '' ?><?= $escapeMatrix($column['name']) ?></th>
                             <?php endforeach; ?>
                         </tr>
                         </thead>
@@ -138,6 +158,7 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
                         <?php foreach ($matrixRows as $row) : ?>
                             <tr>
                                 <th scope="row">
+                                    <?= $verticalLogos ? $logoMarkup($row) : '' ?>
                                     <?php if ($linkTeams && $row['teamSlug'] !== '' && $projectId > 0) : ?>
                                         <?php
                                         $href = SiteRouteHelper::view('roster', [

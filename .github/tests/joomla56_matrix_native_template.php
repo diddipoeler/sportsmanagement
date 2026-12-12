@@ -25,6 +25,13 @@ namespace Joomla\CMS\Language {
     }
 }
 
+namespace Joomla\CMS\Uri {
+    final class Uri {
+        /** Return the test site root. @return string */
+        public static function root(): string { return 'https://example.test/'; }
+    }
+}
+
 namespace Diddipoeler\Component\SportsManagement\Site\Helper {
     final class SiteRouteHelper
     {
@@ -45,6 +52,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Helper {
 namespace {
     define('_JEXEC', 1);
     require_once dirname(__DIR__, 2) . '/site/src/Helper/MatrixPresentationHelper.php';
+    require_once dirname(__DIR__, 2) . '/site/src/Helper/PersonImageHelper.php';
 
     $helper = \Diddipoeler\Component\SportsManagement\Site\Helper\MatrixPresentationHelper::class;
     $teams = [
@@ -201,6 +209,34 @@ namespace {
             || !str_contains($html, 'COM_SPORTSMANAGEMENT_MATRIX_HINT')) {
             throw new \RuntimeException('Native matrix failed HTML escaping, scores, links or help rendering.');
         }
+
+        // Independent horizontal and vertical logo settings must be respected.
+        $fixture->teams = [
+            (object) ['projectteamid'=>11, 'name'=>'Home', 'logo_small'=>'images/home.png'],
+            (object) ['projectteamid'=>12, 'name'=>'Away', 'logo_small'=>'javascript:alert(1)', 'logo_middle'=>'https://example.test/away.png'],
+        ];
+        foreach ([[0,0,0],[1,0,2],[0,1,2],[1,1,4]] as [$horizontal,$vertical,$expected]) {
+            $fixture->config['crosstable_icons_horizontal'] = $horizontal;
+            $fixture->config['crosstable_icons_vertical'] = $vertical;
+            foreach ([$path, dirname(__DIR__, 2) . '/site/tmpl/rankingmatrix/default_matrix.php',
+                dirname(__DIR__, 2) . '/site/tmpl/resultsrankingmatrix/default_matrix.php'] as $layout) {
+                $logos = $fixture->render($layout);
+                if (substr_count($logos, 'class="jsm-matrix-logo') !== $expected
+                    || str_contains($logos, 'javascript:')
+                    || ($expected > 0 && (!str_contains($logos, 'https://example.test/images/home.png')
+                        || !str_contains($logos, 'https://example.test/away.png')))) {
+                    throw new \RuntimeException('Matrix logo settings or safe fallback failed.');
+                }
+            }
+        }
+        $fixture->config['crosstable_icons_horizontal'] = 1;
+        $fixture->config['crosstable_icons_vertical'] = 0;
+        $fixture->config['image_placeholder'] = 'images/placeholder.png#joomlaImage://local-images/placeholder.png';
+        $fixture->teams = [(object) ['projectteamid'=>11, 'name'=>'Home']];
+        if (!str_contains($fixture->render($path), 'https://example.test/images/placeholder.png')) {
+            throw new \RuntimeException('Matrix placeholder was lost.');
+        }
+        unset($fixture->config['crosstable_icons_horizontal'], $fixture->config['crosstable_icons_vertical'], $fixture->config['image_placeholder']);
 
         // Compare both real matrix templates with the same large project.
         $fixture->teams = $largeTeams;
