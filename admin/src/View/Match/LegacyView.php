@@ -1,0 +1,1036 @@
+<?php
+/**
+ * SportsManagement ein Programm zur Verwaltung für alle Sportarten
+ * @version    5.6.0
+ * @package    Sportsmanagement
+ * @subpackage match
+ * @file       view.html.php
+ * @author     diddipoeler, stony, svdoldie und donclumsy (diddipoeler@gmx.de)
+ * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+\defined('_JEXEC') or die;
+use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Toolbar\ToolbarHelper;
+use Joomla\CMS\Log\Log;
+use Joomla\CMS\Session\Session;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\PressReportImportService;
+
+
+/**
+ * sportsmanagementViewMatch
+ *
+ * @package
+ * @author
+ * @copyright diddi
+ * @version   2014
+ * @access    public
+ */
+class sportsmanagementViewMatch extends sportsmanagementView
+{
+
+	/**
+	 * sportsmanagementViewMatch::init()
+	 *
+	 * @return
+	 */
+	public function init(): void
+	{
+		$this->config = ComponentHelper::getParams('com_media');
+
+		$this->project_id = $this->app->getUserState("$this->option.pid", '0');
+        $this->lists = [];
+        $this->positions = [];
+
+		$this->form   = $this->get('Form');
+		$this->item   = $this->get('Item');
+		$this->script = $this->get('Script');
+        $matchId = (int) ($this->item->id ?? 0);
+        if (in_array(preg_replace('/_[34]$/', '', $this->getLayout()), ['pressebericht', 'readpressebericht', 'savepressebericht'], true)) {
+            if (!$this->app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            $matchId = $this->app->getInput()->getInt('match_id') ?: $matchId;
+        }
+        $this->match = $this->model->getMatchData($matchId);
+        if (!empty($this->match->project_id)) {
+            $this->project_id = (int) $this->match->project_id;
+        }
+
+		$mdlProject      = $this->projectModel();
+		$this->projectws = $mdlProject->getProject($this->project_id);
+		$this->eventsprojecttime = (int) ($this->projectws->game_regular_time ?? 0);
+        /** nachspielzeit */
+        $this->eventsprojecttime += (int) ($this->match->overtime ?? 0);
+		if (!empty($this->projectws->allow_add_time))
+		{
+		$this->eventsprojecttime += $this->projectws->add_time;	
+		}
+		
+		
+		
+        
+        if($this->match) {
+            $this->match->team1_legs = $this->match->team1_legs ?? 0;
+            $this->match->team2_legs = $this->match->team2_legs ?? 0;
+            if ( !property_exists($this->match, "hometeam") )
+            {
+                $this->match->hometeam = '';
+            }
+            if ( !property_exists($this->match, "awayteam") )
+            {
+                $this->match->awayteam = '';
+            }
+            if ( !property_exists($this->match, "playground_id") )
+            {
+                $this->match->playground_id = 0;
+            }
+        }
+        
+		$this->extended             = sportsmanagementHelper::getExtended($this->item->extended, 'match');
+		$this->cfg_which_media_tool = ComponentHelper::getParams($this->option)->get('cfg_which_media_tool', 0);
+
+		switch ($this->getLayout())
+		{
+		case 'pressebericht':
+		case 'pressebericht_3':
+		case 'pressebericht_4':
+		$this->setLayout('pressebericht');
+		break;
+		case 'savepressebericht':
+		case 'savepressebericht_3':
+		case 'savepressebericht_4':
+		$this->setLayout('savepressebericht');
+		$this->_displaySavePressebericht();
+		break;
+		case 'readpressebericht':
+		case 'readpressebericht_3':
+		case 'readpressebericht_4':
+		$this->setLayout('readpressebericht');
+		$this->initPressebericht();
+		break;
+		case 'editreferees':
+		case 'editreferees_3':
+		case 'editreferees_4':
+		$this->setLayout('editreferees');
+		$this->initEditReferees();
+		break;
+		case 'editevents':
+		case 'editevents_3':
+		case 'editevents_4':
+		$this->setLayout('editevents');
+		$this->initEditEevents();
+		break;
+		case 'editeventsbb':
+		case 'editeventsbb_3':
+		case 'editeventsbb_4':
+		$this->setLayout('editeventsbb');
+		$this->initEditEeventsBB();
+		break;
+    	case 'editstats':
+		case 'editstats_3':
+		case 'editstats_4':
+		$this->setLayout('editstats');
+		$this->initEditStats();
+		break;
+		case 'editlineup':
+		case 'editlineup_3':
+		case 'editlineup_4':
+		$this->setLayout('editlineup');
+		$this->initEditLineup();
+		break;
+		case 'edit':
+		case 'edit_3':
+		case 'edit_4':
+		$this->initEdit();
+		break;
+		case 'picture':
+		case 'picture_3':
+		case 'picture_4':
+    	$this->setLayout('picture');
+		$this->initPicture();
+		break;
+		}
+
+	}
+
+	/**
+	 * sportsmanagementViewMatch::_displaySavePressebericht()
+	 *
+	 * @param   mixed  $tpl
+	 *
+	 * @return void
+	 */
+	public function _displaySavePressebericht(): void
+	{
+		if (!$this->app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')
+            || !Session::checkToken('post')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        $post  = $this->app->getInput()->post->getArray();
+		$model = $this->getModel();
+		$model->savePressebericht($post);
+
+		$this->importData = $model->_success_text;
+
+	}
+
+	/**
+	 * sportsmanagementViewMatch::initPressebericht()
+	 *
+	 * @return
+	 */
+	public function initPressebericht(): void
+	{
+		$app   = $this->app;
+		$model = $this->getModel();
+
+		try {
+            $csv_file = $model->getPressebericht();
+        } catch (\RuntimeException | \UnexpectedValueException | \InvalidArgumentException $exception) {
+            $this->matchnumber = false;
+            $app->enqueueMessage(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 'warning');
+            $this->setLayout('readpressebericht');
+            return;
+        }
+		$this->csv         = $csv_file;
+		$matchnumber       = $model->getPresseberichtMatchnumber($csv_file);
+		$this->matchnumber = $matchnumber;
+		$lists             = [];
+
+		if ($matchnumber)
+		{
+			if ($model->getPresseberichtReadPlayers($csv_file) !== true) {
+                $this->matchnumber = false;
+                $this->setLayout('readpressebericht');
+                return;
+            }
+			$this->csvreferees = $model->csv_referee;
+			$this->csvplayers  = $model->csv_player;
+			$this->csvinout    = $model->csv_in_out;
+			$this->csvcards    = $model->csv_cards;
+			$this->csvstaff    = $model->csv_staff;
+		}
+
+        $events = $model->getEventsOptions($this->project_id);
+        if (!$events) {
+            $app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_EVENTS_POS'), 'warning');
+        }
+        $lists = PressReportImportService::previewLists(
+            fn (int $type) => $model->getProjectPositionsOptions(0, $type, $this->project_id),
+            (array) $events
+        );
+
+		$this->projectteamid = $model->projectteamid;
+		$this->lists         = $lists;
+		$this->setLayout('readpressebericht');
+	}
+
+	/**
+	 * sportsmanagementViewMatch::initEditReferees()
+	 *
+	 * @return
+	 */
+	public function initEditReferees(): void
+	{
+		$model               = $this->getModel();
+		$lists             = [];
+		$projectpositions = [];
+
+		$this->useScriptAsset('com_sportsmanagement.sm-functions', Uri::base() . 'components/' . $this->option . '/assets/js/sm_functions.js');
+		$this->useScriptAsset('com_sportsmanagement.startinglineup', Uri::base() . 'components/' . $this->option . '/assets/js/startinglineup.js');
+
+		// Projekt schiedsrichter
+		// $allreferees = $model->getRefereeRoster(0,$this->item->id);
+		$allreferees      = $model->getRefereeRoster(0, $this->item->id);
+		$inroster         = [];
+		$projectreferees  = [];
+		$projectreferees2 = [];
+
+		foreach ($allreferees as $referee)
+		{
+			$inroster[] = $referee->value;
+		}
+
+		/** Projekt positionen */
+		$selectpositions = [HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_REF_FUNCTION'))];
+
+		if ($projectpositions = $model->getProjectPositionsOptions(0, 3, $this->project_id))
+		{
+			$selectpositions = array_merge($selectpositions, $projectpositions);
+		}
+		$lists['projectpositions'] = HTMLHelper::_('select.genericlist', $selectpositions, 'project_position_id', 'class="inputbox" size="1"', 'value', 'text');
+
+		$squad = [];
+
+		$mdlProject      = $this->projectModel();
+		$this->projectws = $mdlProject->getProject($this->project_id);
+
+		if ($this->projectws->teams_as_referees == 1)
+		{
+			$divhomeid        = 0;
+			$projectreferees2 = $mdlProject->getProjectTeamsOptions($this->project_id, $divhomeid);
+
+			foreach ($projectpositions as $key => $pos)
+			{
+				// Get referees assigned to this position
+				$squad[$key] = $model->getTeamsRefereeRoster($this->item->id);
+
+				foreach ($squad[$key] as $referee)
+				{
+					foreach ($projectreferees2 as $keySearch => $projectreferee)
+					{
+						if ($referee->value == $projectreferee->value)
+						{
+							unset($projectreferees2[$keySearch]);
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			$projectreferees = $model->getProjectReferees($inroster, $this->project_id);
+
+			foreach ($projectreferees as $referee)
+			{
+				$projectreferees2[] = HTMLHelper::_(
+					'select.option', $referee->value,
+					 $referee->text .
+					' - (' . Text::_($referee->positionname ) . ')'
+				);
+			}
+
+			if (!$projectpositions)
+			{
+			//	Log::add('<br />' . Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_REF_POS') . '<br /><br />', Log::WARNING, 'jsmerror');
+$this->notes[] = Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_REF_POS');
+				return;
+			}
+
+			// Generate selection list for each position
+			foreach ($projectpositions as $key => $pos)
+			{
+				// Get referees assigned to this position
+				$squad[$key] = $model->getRefereeRoster($pos->value, $this->item->id);
+			}
+		}
+
+		$lists['team_referees'] = HTMLHelper::_(
+			'select.genericlist', $projectreferees2, 'roster[]',
+			'style="font-size:12px;height:auto;min-width:15em;" ' .
+			'class="inputbox" multiple="true" size="' . max(10, count($projectreferees2)) . '"',
+			'value', 'text'
+		);
+
+		foreach ($squad as $key => $referees)
+		{
+			$temp[$key] = [];
+
+			foreach ($referees as $referee)
+			{
+				if ($this->projectws->teams_as_referees == 1)
+				{
+					$temp[$key][] = HTMLHelper::_('select.option', $referee->value, $referee->name);
+				}
+				else
+				{
+					$temp[$key][] = HTMLHelper::_(
+						'select.option', $referee->value,
+						$referee->text
+					);
+				}
+			}
+
+			$lists['team_referees' . $key] = HTMLHelper::_(
+				'select.genericlist', $temp[$key], 'position' . $key . '[]',
+				' style="font-size:12px;height:auto;min-width:15em;" ' .
+				'class="position-starters" multiple="true" ',
+				'value', 'text'
+			);
+		}
+
+		$this->positions = $projectpositions;
+		$this->lists     = $lists;
+
+		$this->setLayout('editreferees');
+	}
+
+	/**
+	 * sportsmanagementViewMatch::initEditEevents()
+	 *
+	 * @return
+	 */
+	public function initEditEevents(): void
+	{
+		$jinput                           = $this->app->getInput();
+		$this->useeventtime               = $jinput->getInt('useeventtime');
+        $this->doubleevents               = $jinput->getInt('doubleevents');
+		$model                            = $this->getModel();
+		$params                           = ComponentHelper::getParams($this->option);
+		$default_name_dropdown_list_order = $params->get("cfg_be_name_dropdown_list_order", "lastname");
+		$default_name_format              = $params->get("name_format", 14);
+
+		$this->useScriptAsset('com_sportsmanagement.sm-functions', Uri::base() . 'components/' . $this->option . '/assets/js/sm_functions.js');
+		$this->useScriptAsset('com_sportsmanagement.diddioeler', Uri::base() . 'components/' . $this->option . '/assets/js/diddioeler.js');
+		$this->useStyleAsset('com_sportsmanagement.admin', Uri::base() . '/components/' . $this->option . '/assets/css/sportsmanagement.css');
+
+		$javascript = "\n";
+		$javascript .= "var baseajaxurl = '" . Uri::root() . "administrator/index.php?option=com_sportsmanagement';" . "\n";
+		$javascript .= "var matchid = " . $this->item->id . ";" . "\n";
+		$javascript .= "var useeventtime = " . $this->useeventtime . ";" . "\n";
+        $javascript .= "var doubleevents = " . $this->doubleevents . ";" . "\n";
+		$javascript .= "var projecttime = " . $this->eventsprojecttime . ";" . "\n";
+		$javascript .= "var str_delete = '" . Text::_('JACTION_DELETE') . "';" . "\n";
+
+		$javascript .= 'jQuery(document).ready(function() {' . "\n";
+		$javascript .= "updatePlayerSelect();" . "\n";
+		$javascript .= "jQuery('#team_id').change(updatePlayerSelect);" . "\n";
+		$javascript .= '  });' . "\n";
+		$javascript .= "\n";
+
+		// Mannschaften der paarung
+		$teams = $model->getMatchTeams($this->item->id,$this->item->projectteam1_id,$this->item->projectteam2_id,$this->projectws->sports_type_name);
+
+		$teamlist       = [];
+		$teamlist[]     = HTMLHelper::_('select.option', $teams->projectteam1_id, $teams->team1);
+		$teamlist[]     = HTMLHelper::_('select.option', $teams->projectteam2_id, $teams->team2);
+		$lists['teams'] = HTMLHelper::_('select.genericlist', $teamlist, 'team_id', 'class="inputbox select-team" ');
+
+		// Events
+		$events = $model->getEventsOptions($this->project_id, 0);
+
+		if (!$events)
+		{
+			Log::add('<br />' . Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_EVENTS_POS') . '<br /><br />', Log::WARNING, 'jsmerror');
+
+			return;
+		}
+
+		$eventlist = $events;
+
+		$lists['events'] = HTMLHelper::_('select.genericlist', $eventlist, 'event_type_id', 'class="inputbox select-event"');
+
+		$homeRoster = $model->getMatchPersons($teams->projectteam1_id, 0, $this->item->id, 'player');
+
+		if (count($homeRoster) == 0)
+		{
+			// $homeRoster=$model->getGhostPlayer();
+		}
+
+		$awayRoster = $model->getMatchPersons($teams->projectteam2_id, 0, $this->item->id, 'player');
+
+		if (count($awayRoster) == 0)
+		{
+			// $awayRoster=$model->getGhostPlayer();
+		}
+
+		$rosters = ['home' => $homeRoster, 'away' => $awayRoster];
+
+		$matchCommentary = $model->getMatchCommentary($this->item->id);
+		$matchevents     = $model->getMatchEvents($this->item->id);
+		$this->addInlineScript($javascript);
+
+		$this->matchevents                      = $matchevents;
+		$this->matchcommentary                  = $matchCommentary;
+		$this->teams                            = $teams;
+		$this->rosters                          = $rosters;
+		$this->lists                            = $lists;
+		$this->default_name_format              = $default_name_format;
+		$this->default_name_dropdown_list_order = $default_name_dropdown_list_order;
+
+		$this->setLayout('editevents');
+
+	}
+
+	/**
+	 * sportsmanagementViewMatch::initEditEeventsBB()
+	 *
+	 * @return
+	 */
+	public function initEditEeventsBB(): void
+	{
+		$model = $this->getModel();
+		$teams = $model->getMatchTeams($this->item->id,$this->item->projectteam1_id,$this->item->projectteam2_id,$this->projectws->sports_type_name);
+
+		$homeRoster = $model->getTeamPersons($teams->projectteam1_id, false, 1);
+		$awayRoster = $model->getTeamPersons($teams->projectteam2_id, false, 1);
+
+		// Events
+		$events = $model->getEventsOptions($this->project_id, $this->item->id);
+
+		if (!$events)
+		{
+			Log::add('<br />' . Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_EVENTS_POS') . '<br /><br />', Log::WARNING, 'jsmerror');
+
+			return;
+		}
+
+		$this->homeRoster = $homeRoster;
+		$this->awayRoster = $awayRoster;
+		$this->teams      = $teams;
+		$this->events     = $events;
+
+		$this->addToolbar_Editeventsbb();
+
+		$this->setLayout('editeventsbb');
+	}
+
+	/**
+	 * Add the page title and toolbar.
+	 *
+	 * @since 1.7
+	 */
+	protected function addToolbar_Editeventsbb(): void
+	{
+		ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_EEBB_TITLE'), 'events');
+		ToolbarHelper::apply('match.saveeventbb');
+		ToolbarHelper::divider();
+		ToolbarHelper::back('back', 'index.php?option=com_sportsmanagement&view=matches&task=match.display');
+	}
+
+	/**
+	 * sportsmanagementViewMatch::initEditStats()
+	 *
+	 * @return
+	 */
+	public function initEditStats(): void
+	{
+		$model  = $this->getModel();
+		$lists  = [];
+
+		$this->useScriptAsset('com_sportsmanagement.sm-functions', Uri::base() . 'components/' . $this->option . '/assets/js/sm_functions.js');
+		$this->useScriptAsset('com_sportsmanagement.editmatchstats', Uri::base() . 'components/' . $this->option . '/assets/js/editmatchstats.js');
+		$teams = $model->getMatchTeams($this->item->id,$this->item->projectteam1_id,$this->item->projectteam2_id,$this->projectws->sports_type_name);
+
+		$positions      = $model->getProjectPositionsOptions(0, 1, $this->project_id);
+		$staffpositions = $model->getProjectPositionsOptions(0, 2, $this->project_id);
+
+		$homeRoster = $model->getMatchPersons($teams->projectteam1_id, 0, $this->item->id, 'player');
+
+		if (count($homeRoster) == 0)
+		{
+			// $homeRoster=$model->getGhostPlayer();
+		}
+
+		$awayRoster = $model->getMatchPersons($teams->projectteam2_id, 0, $this->item->id, 'player');
+
+		if (count($awayRoster) == 0)
+		{
+			// $awayRoster=$model->getGhostPlayer();
+		}
+
+		$homeStaff = $model->getMatchPersons($teams->projectteam1_id, 0, $this->item->id, 'staff');
+		$awayStaff = $model->getMatchPersons($teams->projectteam2_id, 0, $this->item->id, 'staff');
+
+		// Stats
+		$stats = $model->getInputStats($this->project_id);
+
+		if (!$stats)
+		{
+			Log::add('<br />' . Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_STATS_POS') . '<br /><br />', Log::WARNING, 'jsmerror');
+		}
+
+		$playerstats = $model->getMatchStatsInput($this->item->id, $teams->projectteam1_id, $teams->projectteam2_id);
+		$staffstats  = $model->getMatchStaffStatsInput($this->item->id, $teams->projectteam1_id, $teams->projectteam2_id);
+
+		$this->playerstats    = $playerstats;
+		$this->staffstats     = $staffstats;
+		$this->stats          = $stats;
+		$this->homeStaff      = $homeStaff;
+		$this->awayStaff      = $awayStaff;
+		$this->positions      = $positions;
+		$this->staffpositions = $staffpositions;
+		$this->homeRoster     = $homeRoster;
+		$this->awayRoster     = $awayRoster;
+		$this->teams          = $teams;
+		$this->lists          = $lists;
+
+		$this->setLayout('editstats');
+	}
+
+	/**
+	 * sportsmanagementViewMatch::initEditLineup()
+	 *
+	 * @return
+	 */
+	public function initEditLineup(): void
+	{
+		$model               = $this->getModel();
+		$default_name_format = 0;
+        $teamname = '';
+		$lists               = [];
+
+		$this->useStyleAsset('com_sportsmanagement.admin', Uri::base() . '/components/' . $this->option . '/assets/css/sportsmanagement.css');
+		$this->useScriptAsset('com_sportsmanagement.sm-functions', Uri::base() . 'components/' . $this->option . '/assets/js/sm_functions.js');
+		$this->useScriptAsset('com_sportsmanagement.diddioeler', Uri::base() . 'components/' . $this->option . '/assets/js/diddioeler.js');
+		$tid                       = $this->app->getInput()->getInt('team');
+		$match                     = $model->getMatchTeams($this->item->id,$this->item->projectteam1_id,$this->item->projectteam2_id,$this->projectws->sports_type_name);
+        if ( $match )
+        {
+		$teamname                  = ($tid == $match->projectteam1_id) ? $match->team1 : $match->team2;
+        }
+		$this->teamname            = $teamname;
+		$this->preFillSuccess      = false;
+		$this->positions           = [];
+		$this->substitutions       = [];
+		$this->staffpositions      = [];
+		$lists['team_players']     = '';
+		$lists['team_staffs']      = '';
+		$lists['projectpositions'] = '';
+		$playersoptionsout         = [];
+		$playersoptionsout[]       = HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_PLAYER_OUT'));
+		$playersoptionsin          = [];
+		$playersoptionsin[]        = HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_PLAYER_IN'));
+
+		/** Get starters */
+		$starters    = $model->getMatchPersons($tid, 0, $this->item->id, 'player');
+		$starters_id = array_keys($starters);
+
+		/** Get players not already assigned to starter */
+		$not_assigned = $model->getTeamPersons($tid, $starters_id, 1);
+
+		if (!$not_assigned && !$starters_id)
+		{
+			$this->app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_PLAYERS_MATCH'), '');
+			$this->playersoptionsin  = $playersoptionsin;
+			$this->playersoptionsout = $playersoptionsout;
+			$this->lists             = $lists;
+
+			return;
+		}
+
+		$projectpositions = $model->getProjectPositionsOptions(0, 1, $this->project_id);
+
+		if (!$projectpositions)
+		{
+			$this->app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_POS'), '');
+			$this->playersoptionsin  = $playersoptionsin;
+			$this->playersoptionsout = $playersoptionsout;
+			$this->lists             = $lists;
+
+			return;
+		}
+
+		/** Build select list for not assigned players */
+		$not_assigned_options = [];
+
+		foreach ((array) $not_assigned as $p)
+		{
+			$not_assigned_options[] = HTMLHelper::_(
+				'select.option', $p->value, '[' . $p->jerseynumber . '] ' .
+				sportsmanagementHelper::formatName(null, $p->firstname, $p->nickname, $p->lastname, $default_name_format) .
+				' - (' . Text::_($p->positionname) . ')'
+			);
+		}
+
+		$lists['team_players'] = HTMLHelper::_(
+			'select.genericlist', $not_assigned_options, 'roster[]',
+			'style="font-size:12px;height:auto;min-width:15em;" class="inputbox" multiple="true" size="18"',
+			'value', 'text'
+		);
+
+		/** Build position select */
+		$selectpositions[]         = HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_IN_POSITION'));
+		$selectpositions           = array_merge($selectpositions, $model->getProjectPositionsOptions(0, 1, $this->project_id));
+		$lists['projectpositions'] = HTMLHelper::_('select.genericlist', $selectpositions, 'project_position_id', 'class="inputbox" size="1"', 'posid', 'text', null, false, true);
+
+		/** Build player select */
+
+		foreach ((array) $starters as $player)
+		{
+			$playersoptionsout[] = HTMLHelper::_(
+				'select.option', $player->value,
+				sportsmanagementHelper::formatName(null, $player->firstname, $player->nickname, $player->lastname, $default_name_format) . ' - (' . Text::_($player->positionname) . ')'
+			);
+		}
+
+		foreach ((array) $not_assigned as $player)
+		{
+			$playersoptionsin[] = HTMLHelper::_(
+				'select.option', $player->value,
+				sportsmanagementHelper::formatName(null, $player->firstname, $player->nickname, $player->lastname, $default_name_format) . ' - (' . Text::_($player->positionname) . ')'
+			);
+		}
+
+		/** Generate selection list for each position */
+		$starters = [];
+
+		foreach ($projectpositions as $position_id => $pos)
+		{
+			/** Get players assigned to this position */
+			$starters[$position_id] = $model->getRoster($tid, $pos->value, $this->item->id, $pos->text);
+		}
+
+		foreach ($starters as $position_id => $players)
+		{
+			$options = [];
+
+			foreach ((array) $players as $p)
+			{
+				$options[] = HTMLHelper::_(
+					'select.option', $p->value, '[' . $p->jerseynumber . '] ' .
+					sportsmanagementHelper::formatName(null, $p->firstname, $p->nickname, $p->lastname, $default_name_format)
+				);
+			}
+
+			$lists['team_players' . $position_id] = HTMLHelper::_(
+				'select.genericlist', $options, 'position' . $position_id . '[]',
+				'style="font-size:12px;height:auto;min-width:15em;" size="4" class="position-starters" multiple="true" ',
+				'value', 'text'
+			);
+		}
+
+		$substitutions = $model->getSubstitutions($tid, $this->item->id);
+
+		/** staff positions */
+		$staffpositions = $model->getProjectPositionsOptions(0, 2, $this->project_id);    // Get staff not already assigned to starter
+
+		/** Assigned staff */
+		$assigned    = $model->getMatchPersons($tid, 0, $this->item->id, 'staff');
+		$assigned_id = array_keys($assigned);
+
+		/** Not assigned staff */
+		$not_assigned = $model->getTeamPersons($tid, $assigned_id, 2);
+
+		/** Build select list for not assigned */
+		$not_assigned_options = [];
+
+		foreach ((array) $not_assigned as $p)
+		{
+			$not_assigned_options[] = HTMLHelper::_(
+				'select.option', $p->value,
+				sportsmanagementHelper::formatName(null, $p->firstname, $p->nickname, $p->lastname, $default_name_format) . ' - (' . Text::_($p->positionname) . ')'
+			);
+		}
+
+		$lists['team_staffs'] = HTMLHelper::_(
+			'select.genericlist', $not_assigned_options, 'staff[]',
+			'style="font-size:12px;height:auto;min-width:15em;" size="18" class="inputbox" multiple="true" size="18"',
+			'value', 'text'
+		);
+
+		/** Generate selection list for each position */
+		$options = [];
+
+		foreach ($staffpositions as $position_id => $pos)
+		{
+			/** Get players assigned to this position */
+			$options = [];
+
+			foreach ($assigned as $staff)
+			{
+				if ($staff->position_id == $pos->pposid) // If ($staff->pposid == $pos->pposid)
+				{
+					$options[] = HTMLHelper::_(
+						'select.option', $staff->team_staff_id,
+						sportsmanagementHelper::formatName(null, $staff->firstname, $staff->nickname, $staff->lastname, $default_name_format)
+					);
+				}
+			}
+
+			$lists['team_staffs' . $position_id] = HTMLHelper::_(
+				'select.genericlist', $options, 'staffposition' . $position_id . '[]',
+				'style="font-size:12px;height:auto;min-width:15em;" size="4" class="position-staff" multiple="true" ',
+				'value', 'text'
+			);
+		}
+
+		/** Build the html select booleanlist */
+		$myoptions        = [];
+		$myoptions[]      = HTMLHelper::_('select.option', '0', Text::_('JNO'));
+		$myoptions[]      = HTMLHelper::_('select.option', '1', Text::_('JYES'));
+		$lists['captain'] = $myoptions;
+
+		$this->positions         = $projectpositions;
+		$this->staffpositions    = $staffpositions;
+		$this->substitutions     = $substitutions[$tid];
+		$this->playersoptionsin  = $playersoptionsin;
+		$this->playersoptionsout = $playersoptionsout;
+		$this->tid               = $tid;
+
+		$this->starters = $starters;
+		$this->lists    = $lists;
+
+		$javascript = "\n";
+		$javascript .= "var baseajaxurl = '" . Uri::root() . "administrator/index.php?option=com_sportsmanagement';" . "\n";
+		$javascript .= "var matchid = " . $this->item->id . ";" . "\n";
+		$javascript .= "var teamid = " . $this->tid . ";" . "\n";
+		$javascript .= "var projecttime = " . $this->eventsprojecttime . ";" . "\n";
+		$javascript .= "var str_delete = '" . Text::_('JACTION_DELETE') . "';" . "\n";
+		$this->addInlineScript($javascript);
+
+		$this->setLayout('editlineup');
+	}
+
+	/**
+	 * sportsmanagementViewMatch::initEdit()
+	 *
+	 * @return void
+	 */
+	public function initEdit(): void
+	{
+//echo __LINE__.' matchdetails <pre>'.print_r($this->match,true).'</pre>';
+		// Match relation tab
+		$oldmatches[] = HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_OLD_MATCH'));
+		$res           = [];
+		$new_match_id  = $this->item->new_match_id ?? 0;
+
+		if ($res = $this->model->getMatchRelationsOptions($this->project_id, $this->item->id . "," . $new_match_id))
+		{
+			foreach ($res as $m)
+			{
+				if (is_object($m->match_date))
+				{
+					$m->text = '(' . sportsmanagementHelper::getMatchStartTimestamp($m) . ') - ' . $m->t1_name . ' - ' . $m->t2_name;
+				}
+				else
+				{
+					$m->text = '(' . ') - ' . $m->t1_name . ' - ' . $m->t2_name;
+				}
+			}
+
+			$oldmatches = array_merge($oldmatches, $res);
+		}
+
+		$lists['old_match'] = HTMLHelper::_('select.genericlist', $oldmatches, 'old_match_id', 'class="inputbox" size="1"', 'value', 'text', $this->item->old_match_id);
+
+		$newmatches[] = HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NEW_MATCH'));
+		$res           = [];
+		$old_match_id  = $this->item->old_match_id ?? 0;
+
+		if ($res = $this->model->getMatchRelationsOptions($this->project_id, $this->item->id . "," . $old_match_id))
+		{
+			foreach ($res as $m)
+			{
+				if (is_object($m->match_date))
+				{
+					$m->text = '(' . sportsmanagementHelper::getMatchStartTimestamp($m) . ') - ' . $m->t1_name . ' - ' . $m->t2_name;
+				}
+				else
+				{
+					$m->text = '(' . ') - ' . $m->t1_name . ' - ' . $m->t2_name;
+				}
+			}
+
+			$newmatches = array_merge($newmatches, $res);
+		}
+
+		$lists['new_match'] = HTMLHelper::_('select.genericlist', $newmatches, 'new_match_id', 'class="inputbox" size="1"', 'value', 'text', $this->item->new_match_id);
+
+		//        /** build the html select booleanlist which team got the won */
+		//        $myoptions = array();
+		//        $myoptions[] = HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_NO_TEAM'));
+		//        $myoptions[] = HTMLHelper::_('select.option', '1', Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_HOME_TEAM'));
+		//        $myoptions[] = HTMLHelper::_('select.option', '2', Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_AWAY_TEAM'));
+		//        $myoptions[] = HTMLHelper::_('select.option', '3', Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_LOSS_BOTH_TEAMS'));
+		//        $myoptions[] = HTMLHelper::_('select.option', '4', Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_WON_BOTH_TEAMS'));
+		//        $lists['team_won'] = HTMLHelper::_('select.genericlist', $myoptions, 'team_won', 'class="inputbox" size="1"', 'value', 'text', $this->item->team_won);
+$mdlPlayground      = $this->playgroundsModel();
+		$this->playgrounds = $mdlPlayground->getPlaygrounds(true);
+		
+		$this->lists = $lists;
+		$this->setLayout('edit');
+
+	}
+
+	/**
+	 * sportsmanagementViewMatch::initPicture()
+	 *
+	 * @return void
+	 */
+	public function initPicture(): void
+	{
+		$this->setLayout('picture');
+	}
+
+	/**
+	 * sportsmanagementViewMatch::_displayPressebericht()
+	 *
+	 * @param   mixed  $tpl
+	 *
+	 * @return
+	 */
+	public function _displayPressebericht(): void
+	{
+		$this->config = ComponentHelper::getParams('com_media');
+
+		$model             = $this->getModel();
+		$csv_file          = $model->getPressebericht();
+		$this->csv         = $csv_file;
+		$matchnumber       = $model->getPresseberichtMatchnumber($csv_file);
+		$this->matchnumber = $matchnumber;
+
+		if ($matchnumber)
+		{
+			$model->getPresseberichtReadPlayers($csv_file);
+			$this->csvplayers = $model->csv_player;
+			$this->csvinout   = $model->csv_in_out;
+			$this->csvcards   = $model->csv_cards;
+			$this->csvstaff   = $model->csv_staff;
+		}
+
+		// Build the html options for position
+		$position_id = [HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_POSITION'))];
+
+		if ($res = $model->getProjectPositionsOptions(0, 1))
+		{
+			$position_id = array_merge($position_id, $res);
+		}
+
+		$lists['project_position_id'] = $position_id;
+		$lists['inout_position_id']   = $position_id;
+		unset($position_id);
+
+		$position_id = [HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_POSITION'))];
+
+		if ($res = $model->getProjectPositionsOptions(0, 2))
+		{
+			$position_id = array_merge($position_id, $res);
+		}
+
+		$lists['project_staff_position_id'] = $position_id;
+		unset($position_id);
+
+		// Events
+		$events = $model->getEventsOptions($this->project_id);
+
+		if (!$events)
+		{
+			Log::add('<br />' . Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_EVENTS_POS') . '<br /><br />', Log::WARNING, 'jsmerror');
+
+			return;
+		}
+
+		$eventlist   = [];
+		$eventlist[] = HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_EVENT'));
+		$eventlist   = array_merge($eventlist, $events);
+
+		$lists['events'] = $eventlist;
+		unset($eventlist);
+
+		// Build the html select booleanlist
+		$myoptions                 = [];
+		$myoptions[]               = HTMLHelper::_('select.option', '0', Text::_('JNO'));
+		$myoptions[]               = HTMLHelper::_('select.option', '1', Text::_('JYES'));
+		$lists['startaufstellung'] = $myoptions;
+
+		$this->lists = $lists;
+
+		parent::display();
+	}
+
+
+	/**
+	 * Setting the toolbar
+	 */
+	protected function addToolBar(): void
+	{
+		// Set toolbar items for the page
+		$this->useStyleAsset(
+			'com_sportsmanagement.usericons',
+			Uri::root() . 'administrator/components/com_sportsmanagement/assets/css/jlextusericons.css'
+		);
+
+		$jinput = $this->app->getInput();
+		$jinput->set('hidemainmenu', true);
+		$isNew  = $this->item->id == 0;
+		$canDo  = sportsmanagementHelper::getActions($this->item->id);
+		ToolbarHelper::title($isNew ? Text::_('COM_SPORTSMANAGEMENT_MATCH_NEW') : Text::_('COM_SPORTSMANAGEMENT_MATCH_EDIT'), 'match');
+
+		// Built the actions for new and existing records.
+		if ($isNew)
+		{
+			// For new records, check the create permission.
+			if ($canDo->get('core.create'))
+			{
+				ToolbarHelper::apply('match.apply', 'JTOOLBAR_APPLY');
+				ToolbarHelper::save('match.save', 'JTOOLBAR_SAVE');
+				ToolbarHelper::custom('match.save2new', 'save-new.png', 'save-new_f2.png', 'JTOOLBAR_SAVE_AND_NEW', false);
+			}
+
+			ToolbarHelper::cancel('match.cancel', 'JTOOLBAR_CANCEL');
+		}
+		else
+		{
+			if ($canDo->get('core.edit'))
+			{
+				// We can save the new record
+				ToolbarHelper::apply('match.apply', 'JTOOLBAR_APPLY');
+				ToolbarHelper::save('match.save', 'JTOOLBAR_SAVE');
+
+				// We can save this record, but check the create permission to see if we can return to make a new one.
+				if ($canDo->get('core.create'))
+				{
+					ToolbarHelper::custom('match.save2new', 'save-new.png', 'save-new_f2.png', 'JTOOLBAR_SAVE_AND_NEW', false);
+				}
+			}
+
+			if ($canDo->get('core.create'))
+			{
+				ToolbarHelper::custom('match.save2copy', 'save-copy.png', 'save-copy_f2.png', 'JTOOLBAR_SAVE_AS_COPY', false);
+			}
+
+			ToolbarHelper::cancel('match.cancel', 'JTOOLBAR_CLOSE');
+		}
+	}
+
+	private function addInlineScript(string $script): void
+	{
+		$this->document->getWebAssetManager()->addInlineScript($script);
+	}
+
+	private function useScriptAsset(string $name, string $uri): void
+	{
+		$assets = $this->document->getWebAssetManager();
+
+		if (!$assets->assetExists('script', $name)) {
+			$assets->registerScript($name, $uri);
+		}
+
+		$assets->useScript($name);
+	}
+
+	private function useStyleAsset(string $name, string $uri): void
+	{
+		$assets = $this->document->getWebAssetManager();
+
+		if (!$assets->assetExists('style', $name)) {
+			$assets->registerStyle($name, $uri);
+		}
+
+		$assets->useStyle($name);
+	}
+
+	private function playgroundsModel(): object
+	{
+		$model = $this->app
+			->bootComponent('com_sportsmanagement')
+			->getMVCFactory()
+			->createModel('Playgrounds', 'Administrator', ['ignore_request' => true]);
+
+		if ($model === null) {
+			throw new \RuntimeException('SportsManagement native Playgrounds model could not be created.', 500);
+		}
+
+		return $model;
+	}
+
+	private function projectModel(): object
+	{
+		$model = $this->app
+			->bootComponent('com_sportsmanagement')
+			->getMVCFactory()
+			->createModel('Project', 'Administrator', ['ignore_request' => true]);
+
+		if ($model === null) {
+			throw new \RuntimeException('SportsManagement native Project model could not be created.', 500);
+		}
+
+		return $model;
+	}
+
+}
