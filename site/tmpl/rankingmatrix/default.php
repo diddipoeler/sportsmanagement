@@ -22,14 +22,14 @@ $mediawikitable[] = '|-';
 $mediawikitable[] = '! Platz !! Mannschaft !! gespielt !! gewonnen !! unentschieden !! verloren !! Tore !! Tordifferenz !! Punkte';
 
 /** tabelle als mediawiki tabelle*/
-foreach ($this->currentRanking as $division => $cu_rk)
+foreach ($this->standings as $group => $cu_rk)
 {
 
 usort($cu_rk, function ($a, $b) {
     return $a->_finaltablerank <=> $b->_finaltablerank;
 });
 
-//echo __LINE__.'<pre>'.print_r($cu_rk,true).'</pre>';
+//Factory::getApplication()->enqueueMessage(__LINE__.' ranking: <pre>'.print_r($cu_rk,true).'</pre>'   , 'message');
 foreach ($cu_rk as $ptid => $team)
 {
 $color = '';
