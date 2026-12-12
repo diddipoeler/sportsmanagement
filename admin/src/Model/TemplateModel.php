@@ -322,7 +322,13 @@ final class TemplateModel extends SportsManagementAdminModel
         return [];
     }
 
-    /** Validate and persist the params[] payload rendered by the dynamic settings form. */
+    /**
+     * Validate and persist the dynamic settings form and optionally release its lock.
+     * @param int $id Template record identifier.
+     * @param array $params Submitted settings.
+     * @param bool $checkin Release the current editor lock after saving.
+     * @return bool Whether the stored settings were verified.
+     */
     public function saveTemplateParams(int $id, array $params, bool $checkin = false): bool
     {
         $userId = $this->requireTemplateEditUserId();
@@ -355,7 +361,7 @@ final class TemplateModel extends SportsManagementAdminModel
         }
 
         // Preserve settings not rendered by the current XML, including extension values.
-        $item = $this->getItem($id);
+        $item = $this->getTemplateRecord($id);
         if (!$item || (int) ($item->id ?? 0) !== $id) {
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
             return false;

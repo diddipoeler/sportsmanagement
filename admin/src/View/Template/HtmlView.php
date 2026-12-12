@@ -32,6 +32,7 @@ final class HtmlView extends BaseHtmlView
     public string $templatename = '';
     public array $lists = [];
 
+    /** Render the selected project template settings and toolbar. */
     public function display($tpl = null)
     {
         $app = self::administratorApplication();
@@ -89,6 +90,7 @@ final class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /** Populate the ranking color controls from the stored settings. */
     private function prepareRankingForm(TemplateModel $model): void
     {
         if ($this->templatename !== 'ranking') {
@@ -137,6 +139,7 @@ final class HtmlView extends BaseHtmlView
         $this->form->setValue('colors_ranking', null, $colorsRanking);
     }
 
+    /** Build the project and master template navigation selector. */
     private function buildTemplateSelector(TemplateModel $model): void
     {
         $masterId = !empty($this->project->master_template) ? (int) $this->project->master_template : -1;
@@ -151,6 +154,7 @@ final class HtmlView extends BaseHtmlView
             (int) ($this->item->id ?? 0)
         );
     }
+    /** Resolve the active administrator application and validate its client. */
     private static function administratorApplication(): AdministratorApplication
     {
         /** @var AdministratorApplication $app */
