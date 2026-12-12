@@ -234,7 +234,7 @@ final class Dispatcher extends ComponentDispatcher
         } elseif ($view === 'matches') {
             $allowedLayouts = ['default', 'massadd'];
         } elseif ($view === 'match') {
-            $allowedLayouts = ['editeventsbb', 'editeventsbb_3', 'editeventsbb_4', 'editevents', 'editevents_3', 'editevents_4', 'editlineup', 'editlineup_3', 'editlineup_4', 'editstats', 'editstats_3', 'editstats_4', 'editreferees', 'editreferees_3', 'editreferees_4', 'pressebericht', 'pressebericht_3', 'pressebericht_4'];
+            $allowedLayouts = ['editeventsbb', 'editeventsbb_3', 'editeventsbb_4', 'editevents', 'editevents_3', 'editevents_4', 'editlineup', 'editlineup_3', 'editlineup_4', 'editstats', 'editstats_3', 'editstats_4', 'editreferees', 'editreferees_3', 'editreferees_4', 'pressebericht', 'pressebericht_3', 'pressebericht_4', 'readpressebericht', 'readpressebericht_3', 'readpressebericht_4'];
         } elseif ($view === 'project') {
             $allowedLayouts = ['panel', 'panel_3', 'panel_4'];
         } elseif ($view === 'projectpositions') {

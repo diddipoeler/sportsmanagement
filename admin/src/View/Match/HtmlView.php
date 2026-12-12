@@ -15,6 +15,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtendedFormHelp
 use Diddipoeler\Component\SportsManagement\Administrator\Model\MatchModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\PressReportImportService;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
@@ -43,6 +44,10 @@ final class HtmlView extends BaseHtmlView
     public string $tmpl = '';
     public ?Registry $config = null;
     public int $match_id = 0;
+    public ?object $csv = null;
+    public bool $matchnumber = false;
+    public int $projectteamid = 0;
+    public array $csvreferees = [], $csvplayers = [], $csvinout = [], $csvcards = [], $csvstaff = [];
     public string $request_url = '';
     public int $project_id = 0;
     public ?object $teams = null;
@@ -125,6 +130,39 @@ final class HtmlView extends BaseHtmlView
             }
             $matchId = $input->getInt('id', 0) ?: $input->getInt('match_id', 0);
             $this->prepareStatistics($model, $matchId);
+            parent::display($tpl);
+            return;
+        }
+
+        if ($this->getLayout() === 'readpressebericht') {
+            if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            $this->match_id = $input->getInt('match_id', 0);
+            $model = $this->getModel();
+            if (!$model instanceof MatchModel || $this->match_id <= 0) {
+                throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+            }
+            $this->match = $model->getMatchData($this->match_id);
+            $this->projectId = $this->project_id = (int) ($this->match->project_id ?? 0);
+            if ($this->projectId <= 0) {
+                throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+            }
+            $this->projectws = $this->project = ProjectModel::getProject($this->projectId) ?: null;
+            if (!$this->projectws) {
+                throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+            }
+            $this->request_url = 'index.php?option=com_sportsmanagement';
+            try {
+                $preview = PressReportImportService::preparePreview(
+                    PressReportImportService::legacyImportModel(), $this->projectId
+                );
+                foreach ($preview ?? [] as $property => $value) {
+                    $this->$property = $value;
+                }
+            } catch (\RuntimeException | \UnexpectedValueException | \InvalidArgumentException $exception) {
+                $app->enqueueMessage(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 'warning');
+            }
             parent::display($tpl);
             return;
         }

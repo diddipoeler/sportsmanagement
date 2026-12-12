@@ -17,7 +17,6 @@ defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 
 if (empty($this->matchnumber) || empty($this->projectteamid)) {
     echo '<div class="alert alert-warning">' . Text::_('JGLOBAL_NO_MATCHING_RESULTS') . '</div>';
@@ -359,7 +358,7 @@ $lfdnummer = 0;
         <input type="hidden" name="view" value="match"/>
         <input type="hidden" name="tmpl" value="component"/>
         <input type="hidden" name="match_id"
-               value="<?php echo SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getInt('match_id', 0); ?>"/>
+               value="<?php echo (int) ($this->match_id ?? 0) ?: (int) ($this->match->id ?? 0); ?>"/>
         <input type="hidden" name="season_id" value="<?php echo (int) $this->projectws->season_id; ?>"/>
         <input type="hidden" name="fav_team" value="<?php echo (int) $this->projectws->fav_team; ?>"/>
         <input type="hidden" name="projectteamid" value="<?php echo (int) $this->projectteamid; ?>"/>

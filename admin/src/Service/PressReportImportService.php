@@ -14,6 +14,14 @@ final class PressReportImportService
 {
     public const MAX_BYTES = 52428800;
 
+    /** Load the fixed historical import model until its persistence code is migrated. */
+    public static function legacyImportModel(): object
+    {
+        \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap::bootForView('match');
+        require_once dirname(__DIR__, 2) . '/models/match.php';
+        return new \sportsmanagementModelMatch(['ignore_request' => true]);
+    }
+
     /**
      * Validate the size and text content of a report file.
      * @param string $path Report path.
