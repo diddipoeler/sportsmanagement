@@ -323,7 +323,7 @@ $lfdnummer = 0;
             </tr>
             </thead>
             <tbody>
-			<?php foreach ($this->csvcards as $value)
+			<?php foreach ($this->csvcards as $eventKey => $value)
 			:
 			?>
             <tr>
@@ -341,7 +341,7 @@ $lfdnummer = 0;
 						$selectedvalue = $value->event_type_id;
 					}
 
-					echo HTMLHelper::_('select.genericlist', $this->lists['events'], 'project_events_id[' . (int) $value->project_person_id . ']', 'class="inputbox" size="1" ', 'value', 'text', $selectedvalue);
+					echo HTMLHelper::_('select.genericlist', $this->lists['events'], 'project_events_id[' . (int) $eventKey . ']', 'class="inputbox" size="1" ', 'value', 'text', $selectedvalue);
 					?>
                 </td>
 				<?php endforeach; ?>
