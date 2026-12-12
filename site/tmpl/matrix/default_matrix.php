@@ -17,6 +17,7 @@ if (!$this->project) {
     return;
 }
 $escapeMatrix = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$matrixConfig = $this->matrixConfig ?? $this->config;
 $sections = [];
 $showDivisions = $this->divisionid === 0 && count($this->divisions) > 1;
 if ($showDivisions) {
@@ -92,8 +93,8 @@ if ($crossFixtures !== []) {
 
 $projectName = $this->project->name ?? '';
 $projectName = is_string($projectName) ? $projectName : '';
-$showMatrix = !array_key_exists('show_matrix', $this->config) || !empty($this->config['show_matrix']);
-$linkTeams = !empty($this->config['link_teams']);
+$showMatrix = !array_key_exists('show_matrix', $matrixConfig) || !empty($matrixConfig['show_matrix']);
+$linkTeams = !empty($matrixConfig['link_teams']);
 $projectId = max(0, (int) ($this->project->id ?? 0));
 ?>
     <?php if ($showMatrix) : ?>

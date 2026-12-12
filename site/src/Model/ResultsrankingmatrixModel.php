@@ -78,6 +78,8 @@ class ResultsrankingmatrixModel extends ResultsrankingModel
             ? $matrixModel->getDivisions()
             : [];
 
+        $data['matrixConfig'] = $data['roundid'] > 0 ? $matrixModel->getTemplateConfig('matrix') : [];
+
         return $data;
     }
 }

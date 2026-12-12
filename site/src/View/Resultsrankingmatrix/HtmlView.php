@@ -43,6 +43,7 @@ class HtmlView extends SportsManagementProjectHtmlView
     public int $roundid = 0;
     public int $divisionid = 0;
     public int $databaseSelector = 0;
+    public array $matrixConfig = [];
 
     /**
      * Rely on namespaced Joomla views and the shared ranking calculation adapter.
@@ -109,6 +110,17 @@ class HtmlView extends SportsManagementProjectHtmlView
         $this->teams = $data['teams'];
         $this->results = $data['results'];
         $this->divisions = $data['divisions'];
+        $this->matrixConfig = array_merge($this->overallconfig ?? [], $data['matrixConfig'] ?? []);
+        $field = $this->matrixConfig['teamnames'] ?? 'name';
+        if (!is_string($field) || !in_array($field, ['name', 'short_name', 'middle_name'], true)) {
+            $field = 'name';
+        }
+        foreach ($this->teams as $id => $team) {
+            if (is_object($team) && is_string($team->{$field} ?? null) && trim($team->{$field}) !== '') {
+                $this->teams[$id] = clone $team;
+                $this->teams[$id]->name = $team->{$field};
+            }
+        }
         $this->databaseSelector = ResultsrankingmatrixModel::$cfg_which_database === 1 ? 1 : 0;
 
         $name = $this->project->name ?? null;

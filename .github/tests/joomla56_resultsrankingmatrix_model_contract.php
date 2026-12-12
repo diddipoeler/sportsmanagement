@@ -78,6 +78,8 @@ try {
     $season = $triple->getTripleData((object) ['id' => 42], [], $ranking, $matrix);
     if ($season['roundid'] !== 5 || count($season['fixtures']) !== 1
         || count($season['results']) !== 2
+        || $season['matrixConfig']['teamnames'] !== 'short_name'
+        || $season['matrixConfig']['show_matrix_russia'] !== 1
         || $season['results'][1]->roundid !== 3
         || $matrixClass::$roundid !== 5
         || $matrix->calls !== [['teams', 0], ['results', 42, 5, 0], ['results', 42, 0, 0], ['divisions']]) {

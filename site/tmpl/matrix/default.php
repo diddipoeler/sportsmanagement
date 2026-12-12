@@ -18,6 +18,7 @@ if (!$this->project) {
 $escapeMatrix = static fn (string $value): string =>
     htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
+$matrixConfig = $this->matrixConfig ?? $this->config;
 $projectName = $this->project->name ?? '';
 $projectName = is_string($projectName) ? $projectName : '';
 ?>
@@ -28,11 +29,11 @@ $projectName = is_string($projectName) ? $projectName : '';
     <?php endif; ?>
 
     <?php
-    $matrixMirror = !empty($this->config['show_matrix_russia']) && !($this->divisionid === 0 && count($this->divisions) > 1);
+    $matrixMirror = !empty($matrixConfig['show_matrix_russia']) && !($this->divisionid === 0 && count($this->divisions) > 1);
     require __DIR__ . '/default_matrix.php';
     ?>
 
-    <?php if (!empty($this->config['show_help'])) : ?>
+    <?php if (!empty($matrixConfig['show_help'])) : ?>
         <?php require __DIR__ . '/default_hint.php'; ?>
     <?php endif; ?>
 </section>

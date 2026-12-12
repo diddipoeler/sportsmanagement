@@ -113,6 +113,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
         public static int $divisionid = 0;
         public array $calls = [];
 
+        public function getTemplateConfig(string $name): array { return ['teamnames' => 'short_name', 'show_matrix_russia' => 1]; }
+
         /**
          * Return the native project teams used to label match results.
          *

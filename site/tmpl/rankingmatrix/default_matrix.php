@@ -8,4 +8,6 @@
  */
 \defined('_JEXEC') or die;
 
+$matrixConfig = $this->matrixConfig ?? $this->config;
+$matrixMirror = !empty($matrixConfig['show_matrix_russia']) && !($this->divisionid === 0 && count($this->divisions) > 1);
 require dirname(__DIR__) . '/matrix/default_matrix.php';
