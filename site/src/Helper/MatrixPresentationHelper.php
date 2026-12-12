@@ -77,6 +77,26 @@ final class MatrixPresentationHelper
      */
     public static function results(iterable $matches, array $teams, bool $mirror = false): array
     {
+        $cells = self::entries($matches, $teams, $mirror);
+        foreach ($cells as &$row) {
+            foreach ($row as &$entries) {
+                $entries = array_column($entries, 'label');
+            }
+            unset($entries);
+        }
+        unset($row);
+        return $cells;
+    }
+
+    /**
+     * Index individual fixtures with their safe score and routing metadata.
+     * @param iterable $matches Project-scoped matches.
+     * @param array $teams Visible project teams.
+     * @param bool $mirror Include the reverse perspective.
+     * @return array Nested fixture entries indexed by team IDs.
+     */
+    public static function entries(iterable $matches, array $teams, bool $mirror = false): array
+    {
         $cells = [];
 
         foreach ($matches as $match) {
@@ -102,11 +122,24 @@ final class MatrixPresentationHelper
                 ? '–'
                 : ($home ?? '–') . ':' . ($away ?? '–');
 
-            $cells[$homeId][$awayId][] = $label;
+            $cancelled = self::id($match->cancel ?? 0) > 0;
+            $outcome = $cancelled || $home === null || $away === null ? ''
+                : ((float) $home > (float) $away ? 'win' : ((float) $home < (float) $away ? 'loss' : 'draw'));
+            $entry = [
+                'label' => $label,
+                'outcome' => $outcome,
+                'id' => self::id($match->id ?? null),
+                'round' => self::id($match->roundid ?? null),
+                'report' => self::id($match->show_report ?? 0) === 1,
+                'pending' => !$cancelled && $home === null && $away === null,
+                'cancelled' => $cancelled,
+            ];
+            $cells[$homeId][$awayId][] = $entry;
             if ($mirror) {
-                $cells[$awayId][$homeId][] = self::id($match->cancel ?? 0) > 0 || ($home === null && $away === null)
-                    ? '–'
-                    : ($away ?? '–') . ':' . ($home ?? '–');
+                $entry['label'] = $cancelled || ($home === null && $away === null)
+                    ? '–' : ($away ?? '–') . ':' . ($home ?? '–');
+                $entry['outcome'] = match ($outcome) {'win' => 'loss', 'loss' => 'win', default => $outcome};
+                $cells[$awayId][$homeId][] = $entry;
             }
         }
 

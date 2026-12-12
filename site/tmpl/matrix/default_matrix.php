@@ -103,6 +103,31 @@ if (!is_string($tableClass) || (!in_array($tableClass, $allowedTableClasses, tru
     $tableClass = 'table';
 }
 $projectId = max(0, (int) ($this->project->id ?? 0));
+$renderEntry = function (array $entry) use ($matrixConfig, $escapeMatrix, $projectId): string {
+    $label = $escapeMatrix($entry['label']);
+    $color = $matrixConfig['color_' . $entry['outcome']] ?? '';
+    if ($entry['outcome'] !== '' && is_string($color) && preg_match('/^#[0-9a-f]{6}$/iD', $color)) {
+        $label = '<span style="color:' . $escapeMatrix($color) . '">' . $label . '</span>';
+    }
+    $target = '';
+    if (!$entry['cancelled'] && $entry['id'] > 0) {
+        if ($entry['report'] || !empty($matrixConfig['force_link_report'])) {
+            $target = 'matchreport';
+        } elseif ($entry['pending']) {
+            $target = match ((int) ($matrixConfig['which_link'] ?? 0)) {
+                1 => 'nextmatch', 2 => 'matchreport', default => '',
+            };
+        }
+    }
+    if ($target !== '' && $projectId > 0) {
+        $url = SiteRouteHelper::view($target, [
+            'cfg_which_database' => $this->databaseSelector === 1 ? 1 : 0,
+            'p' => $projectId, 'mid' => $entry['id'],
+        ]);
+        return '<a href="' . $escapeMatrix($url) . '">' . $label . '</a>';
+    }
+    return $label;
+};
 $horizontalLogos = !empty($matrixConfig['crosstable_icons_horizontal']);
 $verticalLogos = !empty($matrixConfig['crosstable_icons_vertical']);
 $logoMarkup = static function (array $team) use ($matrixConfig, $escapeMatrix): string {
@@ -135,7 +160,7 @@ $logoMarkup = static function (array $team) use ($matrixConfig, $escapeMatrix): 
             $teams = MatrixPresentationHelper::teams($section['teams']);
             $matrixMatches = $section['results'] ?? $this->results;
             $teamLogos = ($horizontalLogos || $verticalLogos) ? array_map($logoMarkup, $teams) : [];
-            $scores = MatrixPresentationHelper::results($matrixMatches, $teams, !empty($matrixMirror));
+            $scores = MatrixPresentationHelper::entries($matrixMatches, $teams, !empty($matrixMirror));
 
             // Log only counts when valid fixture rows cannot be mapped to visible teams.
             if ($scores === [] && $matrixMatches !== [] && $teams !== [] && defined('JDEBUG') && JDEBUG) {
@@ -187,9 +212,9 @@ $logoMarkup = static function (array $team) use ($matrixConfig, $escapeMatrix): 
                                     <?php
                                     $cell = $row['id'] === $column['id']
                                         ? '—'
-                                        : implode(' / ', $scores[$row['id']][$column['id']] ?? []);
+                                        : implode(' / ', array_map($renderEntry, $scores[$row['id']][$column['id']] ?? []));
                                     ?>
-                                    <td><?= $escapeMatrix($cell !== '' ? $cell : '—') ?></td>
+                                    <td><?= $cell !== '' ? $cell : '—' ?></td>
                                 <?php endforeach; ?>
                             </tr>
                         <?php endforeach; ?>

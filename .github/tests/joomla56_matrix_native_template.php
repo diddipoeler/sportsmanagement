@@ -230,6 +230,27 @@ namespace {
         }
         unset($fixture->config['show_sectionheader'], $fixture->config['table_class']);
 
+        // Individual result links and colors are preserved for repeated fixtures.
+        $fixture->results = [
+            (object) ['id'=>31, 'projectteam1_id'=>11, 'projectteam2_id'=>12, 'e1'=>2, 'e2'=>1, 'show_report'=>1],
+            (object) ['id'=>32, 'projectteam1_id'=>11, 'projectteam2_id'=>12, 'e1'=>1, 'e2'=>1],
+            (object) ['id'=>33, 'projectteam1_id'=>12, 'projectteam2_id'=>11, 'e1'=>null, 'e2'=>null],
+        ];
+        $fixture->config['color_win'] = '#00CC00';
+        $fixture->config['color_draw'] = '#FF9933';
+        $fixture->config['which_link'] = 1;
+        $linked = $fixture->render($path);
+        if (!str_contains($linked, 'view=matchreport') || !str_contains($linked, 'view=nextmatch')
+            || !str_contains($linked, 'color:#00CC00') || !str_contains($linked, 'color:#FF9933')) {
+            throw new \RuntimeException('Matrix lost match links or configured result colors.');
+        }
+        $fixture->config['color_win'] = 'red" onclick="alert(1)';
+        if (str_contains($fixture->render($path), 'onclick=')) {
+            throw new \RuntimeException('Unsafe matrix color reached markup.');
+        }
+        unset($fixture->config['color_win'], $fixture->config['color_draw'], $fixture->config['which_link']);
+        $fixture->results = $matches;
+
         // Independent horizontal and vertical logo settings must be respected.
         $fixture->teams = [
             (object) ['projectteamid'=>11, 'name'=>'Home', 'logo_small'=>'images/home.png'],
