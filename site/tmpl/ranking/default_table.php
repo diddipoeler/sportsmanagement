@@ -85,7 +85,7 @@ $teamIcon = function (object $team, string $target) use ($logoSetting, $logoHeig
         continue;
     }
     $division = $divisionId > 0 ? ($rankingContext['divisions'] ?? $this->divisions)[$divisionId] : null;
-    $colors = ($rankingContext['colorsByDivision'] ?? ($rankingContext['colors'] ?? $this->colors)ByDivision)[$divisionId] ?? ($rankingContext['colors'] ?? $this->colors);
+    $colors = ($rankingContext['colorsByDivision'] ?? $this->colorsByDivision)[$divisionId] ?? ($rankingContext['colors'] ?? $this->colors);
     $tableId = $tableIdBase . ($divisionId > 0 ? '-' . $divisionId : '-all');
     ?>
 
