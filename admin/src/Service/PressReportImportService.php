@@ -17,7 +17,6 @@ final class PressReportImportService
     /** Create the import model using the native match model's resolved connection. */
     public static function importModel(\Diddipoeler\Component\SportsManagement\Administrator\Model\MatchModel $matchModel): object
     {
-        require_once dirname(__DIR__, 2) . '/helpers/csvhelper.php';
         return new \Diddipoeler\Component\SportsManagement\Administrator\Model\PressReportModel($matchModel);
     }
 

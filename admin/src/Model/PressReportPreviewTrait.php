@@ -29,7 +29,7 @@ trait PressReportPreviewTrait
 		$matchId = $this->jsmapp->getInput()->getInt('match_id', 0);
 		$this->_id = $matchId;
 		$this->jsmapp->setUserState('com_sportsmanagement.pressreport.' . $matchId, null);
-		return PressReportImportService::read($matchId, new \JSMparseCSV);
+		return PressReportImportService::read($matchId, new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser);
 	}
 
 	/**
