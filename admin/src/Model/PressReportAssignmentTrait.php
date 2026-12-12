@@ -202,14 +202,23 @@ trait PressReportAssignmentTrait
 	 * @param integer $project_position_id
 	 * @return
 	 */
-	public function getProjectPosition($project_position_id = 0)
+	public function getProjectPosition($project_position_id = 0, int $projectId = 0)
 	{
+        $positionId = filter_var($project_position_id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($positionId === false || $projectId < 0) {
+            return null;
+        }
 		$db = $this->jsmdb;
 
-		$query = $db->getQuery(true);
-		$query->select('*');
-		$query->from('#__sportsmanagement_project_position');
-		$query->where('id = ' . $project_position_id);
+		$query = $db->createQuery()
+            ->select('*')
+            ->from($db->quoteName('#__sportsmanagement_project_position'))
+            ->where($db->quoteName('id') . ' = :positionId')
+            ->bind(':positionId', $positionId, ParameterType::INTEGER);
+        if ($projectId > 0) {
+            $query->where($db->quoteName('project_id') . ' = :positionProjectId')
+                ->bind(':positionProjectId', $projectId, ParameterType::INTEGER);
+        }
 
 		$db->setQuery($query);
 

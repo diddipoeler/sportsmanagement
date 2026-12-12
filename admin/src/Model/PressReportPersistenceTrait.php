@@ -62,6 +62,21 @@ trait PressReportPersistenceTrait
 		$csv_staff_firstnames          = ($post['stafffirstname'] ?? []);
 		$csv_staff_project_position_id = ($post['staff_project_position_id'] ?? []);
 
+        // Reject foreign or malformed position selections before creating any records.
+        foreach ([$csv_referee_project_position_id, $csv_player_project_position_id, $csv_staff_project_position_id] as $positions) {
+            if (!is_array($positions)) {
+                throw new \InvalidArgumentException('Invalid report position selection.', 400);
+            }
+            foreach ($positions as $position) {
+                if ($position === '' || $position === '0' || $position === 0) {
+                    continue;
+                }
+                if (!$this->getProjectPosition($position, $project_id)) {
+                    throw new \InvalidArgumentException('Invalid report project position.', 400);
+                }
+            }
+        }
+
 		$this->csv_referee = $preview['csv_referee'];
 		$this->csv_staff   = $preview['csv_staff'];
 		$this->csv_cards   = $preview['csv_cards'];
@@ -82,7 +97,7 @@ trait PressReportPersistenceTrait
 				// Hat der Schiedsrichter noch keine Person-ID, muss diese Person angelegt werden
 				if (!$ref_person_id)
 				{
-					$staff_position_id = $this->getProjectPosition($ref_project_position_id)->position_id;
+					$staff_position_id = $this->getProjectPosition($ref_project_position_id, $project_id)->position_id;
 					$ref_person_id     = $this->createPerson($ref_firstname, $ref_lastname, $staff_position_id);
 				}
 
@@ -122,7 +137,7 @@ trait PressReportPersistenceTrait
 			if ($player_project_position_id)
 			{
 				// Hat der Spieler noch keine Person-ID, muss diese Person angelegt werden
-				$player_position_id = $this->getProjectPosition($player_project_position_id)->position_id;
+				$player_position_id = $this->getProjectPosition($player_project_position_id, $project_id)->position_id;
 
 				if (!$player_person_id)
 				{
@@ -240,7 +255,7 @@ trait PressReportPersistenceTrait
 			if ($staff_project_position_id)
 			{
 				// Dann schauen wir, ob der Staff als Person schon angelegt ist und legen diese Person ggf. an
-				$staff_position_id = $this->getProjectPosition($staff_project_position_id)->position_id;
+				$staff_position_id = $this->getProjectPosition($staff_project_position_id, $project_id)->position_id;
 
 				if ($staff_person_id == 0)
 				{
