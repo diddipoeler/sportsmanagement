@@ -22,13 +22,30 @@ $matrixConfig = $this->matrixConfig ?? $this->config;
 $projectName = $this->project->name ?? '';
 $projectName = is_string($projectName) ? $projectName : '';
 ?>
-<section class="<?= $escapeMatrix((string) $this->divclasscontainer) ?>" id="matrix">
+<section class="<?= $escapeMatrix((string) $this->divclasscontainer) ?>" id="matrix" data-jsm-ranking data-export-filename="matrix">
     <?php if (!array_key_exists('show_sectionheader', $matrixConfig) || !empty($matrixConfig['show_sectionheader'])) : ?>
     <h2 class="h4"><?= $escapeMatrix(Text::_('COM_SPORTSMANAGEMENT_MATRIX_PAGE_TITLE')) ?></h2>
     <?php if ($projectName !== '') : ?>
         <p class="text-muted"><?= $escapeMatrix($projectName) ?></p>
     <?php endif; ?>
 
+    <?php endif; ?>
+
+    <?php if ((!array_key_exists('show_matrix', $matrixConfig) || !empty($matrixConfig['show_matrix']))
+        && $this->teams !== []) : ?>
+        <div class="d-flex flex-wrap gap-2 mb-3 ranking-export-controls d-print-none">
+            <?php foreach ([
+                'pdf' => ['print', 'PDF'],
+                'excel' => ['excel', 'Excel'],
+                'mediawiki' => ['mediawiki', 'MediaWiki'],
+            ] as $format => [$action, $label]) : ?>
+                <?php if (!empty($matrixConfig['show_button_download_' . $format])) : ?>
+                    <button type="button" class="btn btn-secondary" data-ranking-export="<?= $escapeMatrix($action) ?>">
+                        <?= $escapeMatrix($label) ?>
+                    </button>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </div>
     <?php endif; ?>
 
     <?php

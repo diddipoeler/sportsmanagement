@@ -288,6 +288,19 @@ namespace {
         }
         $fixture->results = $matches;
 
+        // The standalone matrix uses the existing export script's scoped controls.
+        foreach (['pdf'=>'print', 'excel'=>'excel', 'mediawiki'=>'mediawiki'] as $format=>$action) {
+            $key = 'show_button_download_' . $format;
+            $fixture->config[$key] = 1;
+            $exportHtml = $fixture->render($path);
+            if (!str_contains($exportHtml, 'data-export-filename="matrix"')
+                || substr_count($exportHtml, 'data-ranking-export=') !== 1
+                || !str_contains($exportHtml, 'data-ranking-export="' . $action . '"')) {
+                throw new \RuntimeException('Matrix export setting was ignored.');
+            }
+            unset($fixture->config[$key]);
+        }
+
         // Independent horizontal and vertical logo settings must be respected.
         $fixture->teams = [
             (object) ['projectteamid'=>11, 'name'=>'Home', 'logo_small'=>'images/home.png'],

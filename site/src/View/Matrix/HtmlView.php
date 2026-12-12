@@ -118,6 +118,15 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $document->setTitle($pageTitle);
 
         if ($document instanceof HtmlDocument) {
+            if (!empty($this->config['show_button_download_pdf'])
+                || !empty($this->config['show_button_download_excel'])
+                || !empty($this->config['show_button_download_mediawiki'])) {
+                $document->getWebAssetManager()->registerAndUseScript(
+                    'com_sportsmanagement.ranking.export',
+                    'components/com_sportsmanagement/assets/js/ranking-export.js',
+                    ['version' => 'auto'], ['defer' => true]
+                );
+            }
             $base = Uri::root(true);
             $document->getWebAssetManager()->registerAndUseStyle(
                 'com_sportsmanagement.site.matrix',
@@ -176,7 +185,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         foreach ($this->divisions as $division) {
             $divisionId = (int) ($division->id ?? 0);
             if (isset($rankingReasons[$divisionId])) {
-                $division->notes = implode(', ', $rankingReasons[$divisionId]);
+                $division->notes = trim((string) ($division->notes ?? '') . ' ' . implode(', ', $rankingReasons[$divisionId]));
             }
         }
     }

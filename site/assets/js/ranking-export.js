@@ -12,15 +12,15 @@
         URL.revokeObjectURL(url);
     };
 
-    const exportExcel = (tables) => {
+    const exportExcel = (tables, filename) => {
         const html = '<!doctype html><html><head><meta charset="utf-8"></head><body>'
             + tables.map((table) => table.outerHTML).join('<br>')
             + '</body></html>';
 
-        download(html, 'application/vnd.ms-excel;charset=utf-8', 'ranking.xls');
+        download(html, 'application/vnd.ms-excel;charset=utf-8', filename + '.xls');
     };
 
-    const exportMediaWiki = (tables) => {
+    const exportMediaWiki = (tables, filename) => {
         const blocks = tables.map((table) => {
             const rows = Array.from(table.rows).map((row) => {
                 const cells = Array.from(row.cells).map((cell) => cell.innerText.trim().replace(/\|/g, '&#124;'));
@@ -30,7 +30,7 @@
             return '{| class="wikitable"\n' + rows.join('\n') + '\n|}';
         });
 
-        download(blocks.join('\n\n'), 'text/plain;charset=utf-8', 'ranking.mediawiki.txt');
+        download(blocks.join('\n\n'), 'text/plain;charset=utf-8', filename + '.mediawiki.txt');
     };
 
     document.addEventListener('click', (event) => {
@@ -53,12 +53,14 @@
             return;
         }
 
+        const filename = root.dataset.exportFilename === 'matrix' ? 'matrix' : 'ranking';
+
         if (button.dataset.rankingExport === 'print') {
             window.print();
         } else if (button.dataset.rankingExport === 'excel') {
-            exportExcel(tables);
+            exportExcel(tables, filename);
         } else if (button.dataset.rankingExport === 'mediawiki') {
-            exportMediaWiki(tables);
+            exportMediaWiki(tables, filename);
         }
     });
 })();
