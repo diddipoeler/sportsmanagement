@@ -24,6 +24,8 @@ namespace Joomla\Database {
 }
 namespace {
     define('_JEXEC', 1);
+    // The native model checks whether the historical helper has been loaded.
+    class sportsmanagementHelper {}
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlImportIdentifier.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlExportSerializer.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlExportReferenceValidator.php';

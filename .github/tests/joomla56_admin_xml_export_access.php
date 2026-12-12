@@ -116,6 +116,10 @@ namespace {
     $root = dirname(__DIR__, 2);
     require_once $root . '/admin/src/Model/XmlExportModelTrait.php';
     require_once $root . '/admin/src/Model/JlxmlexportsModel.php';
+    require_once $root . '/admin/models/jlxmlexports.php';
+    if (!is_a('sportsmanagementModelJLXMLExports', \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlexportsModel::class, true)) {
+        throw new \RuntimeException('Legacy export model is not a native alias.');
+    }
 
     /** Test the real native model ACL before entering the export operation. */
     class ExportAccessModel extends \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlexportsModel {
@@ -131,6 +135,7 @@ namespace {
     $app = new ExportApp();
     \Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver::$app = $app;
     $app->model = new ExportAccessModel();
+    $legacy = new \sportsmanagementModelJLXMLExports();
     $metadata = (new \ReflectionProperty(\Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlexportsModel::class, 'exportMetadataDatabase'))->getValue($app->model);
     if (!$metadata instanceof ExportDb || $metadata === $app->model->getDatabase() || $app->model->getDatabase() !== sportsmanagementHelper::$db) {
         throw new \RuntimeException('Native model did not preserve the separate local metadata connection.');
@@ -141,6 +146,7 @@ namespace {
     foreach ([
         static fn() => $controller->export(),
         static fn() => $app->model->exportData(),
+        static fn() => $legacy->exportData(),
     ] as $action) {
         try {
             $action();
