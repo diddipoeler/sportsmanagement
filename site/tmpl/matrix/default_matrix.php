@@ -103,6 +103,15 @@ if (!is_string($tableClass) || (!in_array($tableClass, $allowedTableClasses, tru
     $tableClass = 'table';
 }
 $projectId = max(0, (int) ($this->project->id ?? 0));
+$favoriteMode = (int) ($matrixConfig['highlight_fav_team'] ?? 0);
+$favoriteIds = array_map('intval', $this->favteams ?? $this->rankingPresentation['favteams'] ?? []);
+$favoriteStyle = '';
+foreach (['fav_team_text_color' => 'color', 'fav_team_color' => 'background-color'] as $property => $css) {
+    $value = $this->project->{$property} ?? '';
+    if (is_string($value) && preg_match('/^#[0-9a-f]{6}$/iD', $value)) {
+        $favoriteStyle .= $css . ':' . $value . ';';
+    }
+}
 $renderEntry = function (array $entry) use ($matrixConfig, $escapeMatrix, $projectId): string {
     $label = $escapeMatrix($entry['label']);
     $color = $matrixConfig['color_' . $entry['outcome']] ?? '';
@@ -210,11 +219,16 @@ $logoMarkup = static function (array $team) use ($matrixConfig, $escapeMatrix): 
                                 </th>
                                 <?php foreach ($teams as $column) : ?>
                                     <?php
+                                    $favorite = in_array($row['teamId'], $favoriteIds, true)
+                                        || in_array($column['teamId'], $favoriteIds, true);
                                     $cell = $row['id'] === $column['id']
                                         ? '—'
                                         : implode(' / ', array_map($renderEntry, $scores[$row['id']][$column['id']] ?? []));
+                                    if ($favorite && $favoriteMode === 2 && $cell !== '' && $row['id'] !== $column['id']) {
+                                        $cell = '<span class="jsm-matrix-favorite-result" style="' . $escapeMatrix($favoriteStyle) . '">' . $cell . '</span>';
+                                    }
                                     ?>
-                                    <td><?= $cell !== '' ? $cell : '—' ?></td>
+                                    <td<?php if ($favorite && $favoriteMode === 1) : ?> class="jsm-matrix-favorite-cell" style="<?= $escapeMatrix($favoriteStyle) ?>"<?php endif; ?>><?= $cell !== '' ? $cell : '—' ?></td>
                                 <?php endforeach; ?>
                             </tr>
                         <?php endforeach; ?>

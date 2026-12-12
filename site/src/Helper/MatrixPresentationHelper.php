@@ -26,7 +26,7 @@ final class MatrixPresentationHelper
      * slugs and duplicates before rendering a quadratic matrix table.
      *
      * @param iterable<mixed> $teams Teams returned by the native matrix model.
-     * @return array<int,array{id:int,name:string,teamSlug:string,logos:array}> Indexed team metadata.
+     * @return array<int,array{id:int,teamId:int,name:string,teamSlug:string,logos:array}> Indexed team metadata.
      */
     public static function teams(iterable $teams): array
     {
@@ -50,6 +50,7 @@ final class MatrixPresentationHelper
 
             $rows[$id] = [
                 'id' => $id,
+                'teamId' => self::id($team->team_id ?? $team->id ?? null),
                 'name' => is_string($name) ? $name : '',
                 'teamSlug' => is_string($slug) && strlen($slug) <= 128 ? $slug : '',
                 'logos' => array_values(array_filter([
@@ -71,7 +72,7 @@ final class MatrixPresentationHelper
      * fixtures whose teams are not part of the current matrix selection.
      *
      * @param iterable<mixed> $matches Project-scoped match records.
-     * @param array<int,array{id:int,name:string,teamSlug:string,logos:array}> $teams Visible teams.
+     * @param array<int,array{id:int,teamId:int,name:string,teamSlug:string,logos:array}> $teams Visible teams.
      * @param bool $mirror Include reverse-perspective scores for the Russian matrix.
      * @return array<int,array<int,array<int,string>>> Text-only fixture labels.
      */
@@ -157,7 +158,7 @@ final class MatrixPresentationHelper
      * plain data and are escaped by the Joomla template.
      *
      * @param iterable<mixed> $matches Selected project round match records.
-     * @param array<int,array{id:int,name:string,teamSlug:string,logos:array}> $teams Validated project teams.
+     * @param array<int,array{id:int,teamId:int,name:string,teamSlug:string,logos:array}> $teams Validated project teams.
      * @return array<int,array{home:string,away:string,score:string,round:string}> Public fixture rows.
      */
     public static function fixtures(iterable $matches, array $teams): array

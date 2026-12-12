@@ -155,6 +155,7 @@ namespace {
             public array $teams = [];
             public array $results = [];
             public array $divisions = [];
+            public array $favteams = [];
             public int $divisionid = 0;
             public int $databaseSelector = 1;
             public string $divclasscontainer = 'container-fluid';
@@ -250,6 +251,30 @@ namespace {
         }
         unset($fixture->config['color_win'], $fixture->config['color_draw'], $fixture->config['which_link']);
         $fixture->results = $matches;
+
+        // Favorite IDs refer to master teams, not project-team identifiers.
+        $fixture->teams = [
+            (object) ['projectteamid'=>11, 'team_id'=>101, 'name'=>'Home'],
+            (object) ['projectteamid'=>12, 'team_id'=>102, 'name'=>'Away'],
+        ];
+        $fixture->favteams = [101];
+        $fixture->project->fav_team_color = '#123456';
+        $fixture->project->fav_team_text_color = '#FFFFFF';
+        foreach ([0, 1, 2] as $mode) {
+            $fixture->config['highlight_fav_team'] = $mode;
+            $favoriteHtml = $fixture->render($path);
+            if (substr_count($favoriteHtml, 'class="jsm-matrix-favorite-cell"') !== ($mode === 1 ? 3 : 0)
+                || substr_count($favoriteHtml, 'class="jsm-matrix-favorite-result"') !== ($mode === 2 ? 2 : 0)) {
+                throw new \RuntimeException('Matrix favorite highlighting used incorrect team IDs or mode.');
+            }
+        }
+        $fixture->project->fav_team_color = 'red" onclick="alert(1)';
+        if (str_contains($fixture->render($path), 'onclick=')) {
+            throw new \RuntimeException('Unsafe favorite color reached matrix markup.');
+        }
+        $fixture->favteams = [];
+        unset($fixture->config['highlight_fav_team']);
+        $fixture->teams = $teams;
 
         // Independent horizontal and vertical logo settings must be respected.
         $fixture->teams = [
