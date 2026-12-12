@@ -63,7 +63,8 @@ class ResultsrankingModel extends SportsManagementProjectModel
      * Validates selected division membership against published divisions of
      * this project before ranking calculations. Returns the same scoped raw
      * team/match objects as the normalized fixture data so the three-panel
-     * results/ranking/matrix view does not repeat its database reads.
+     * results/ranking/matrix view can reuse the selected matchday records.
+     * The matrix-enabled subclass can expand the match scope independently.
      * Names and numeric statistics are normalized to plain display data.
      *
      * @param object $project Active Joomla SportsManagement project record.

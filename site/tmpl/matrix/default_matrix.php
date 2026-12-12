@@ -53,7 +53,7 @@ if ($showDivisions && $sections !== []) {
         }
     }
     $remaining = array_filter($this->teams, static fn ($team): bool =>
-        (is_object($team) || is_array($team)) && !isset($assigned[(int) ($team->projectteamid ?? 0)]));
+        (is_object($team) || is_array($team)) && !isset($assigned[(int) (((object) $team)->projectteamid ?? 0)]));
     if ($remaining !== []) {
         $sections[] = ['title' => '', 'teams' => $remaining];
     }

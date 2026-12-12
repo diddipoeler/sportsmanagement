@@ -144,18 +144,25 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
          * @return array<int,object> Isolated project-owned fixtures.
          */
         public function getMatrixResults(int $project): array {
-            if ($project !== $this->projectId || self::$roundid !== 5
+            if ($project !== $this->projectId || !in_array(self::$roundid, [0, 5], true)
                 || !in_array(self::$divisionid, [0, 4], true)) {
                 throw new \RuntimeException('Unscoped resultsranking matrix query.');
             }
             $this->calls[] = ['results', $project, self::$roundid, self::$divisionid];
-            return [
+            $matches = [
                 (object) [
                     'projectteam1_id'=>11, 'projectteam2_id'=>12,
                     'e1'=>'2', 'e2'=>'<img onerror=alert(1)>',
-                    'roundname'=>'Matchday 5',
+                    'roundname'=>'Matchday 5', 'roundid'=>5,
                 ],
             ];
+            if (self::$roundid === 0) {
+                $matches[] = (object) [
+                    'projectteam1_id'=>12, 'projectteam2_id'=>11,
+                    'e1'=>'3', 'e2'=>'1', 'roundname'=>'Matchday 3', 'roundid'=>3,
+                ];
+            }
+            return $matches;
         }
     }
 }

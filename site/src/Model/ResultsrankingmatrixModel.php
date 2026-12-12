@@ -12,10 +12,10 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 \defined('_JEXEC') or die;
 
 /**
- * Share one project-bound ranking calculation and match query across panels.
+ * Share one project-bound ranking calculation and independently scoped match panels.
  *
  * Reuses the existing native results/ranking model without introducing a
- * second set of sport-specific points rules or duplicate match retrieval.
+ * second set of sport-specific points rules.
  */
 class ResultsrankingmatrixModel extends ResultsrankingModel
 {
@@ -25,8 +25,9 @@ class ResultsrankingmatrixModel extends ResultsrankingModel
      * Validates the selected project before creating the matrix model. The
      * inherited getCombinedData() checks round membership and division
      * ownership before calculating sport standings and loading any matches.
-     * This method adds only the project-owned division list necessary for
-     * the native matrix layout, avoiding repeated fixture database queries.
+     * With no explicit round, the matrix includes all published project
+     * matches while the results panel remains scoped to the current round.
+     * Explicit round selections retain the shared validated match collection.
      *
      * @param object $project Current native project record.
      * @param array<string,mixed> $config Joomla site template configuration.
@@ -60,6 +61,18 @@ class ResultsrankingmatrixModel extends ResultsrankingModel
 
         $matrixModel ??= new MatrixModel();
         $data = parent::getCombinedData($project, $config, $rankingModel, $matrixModel);
+
+        // The results panel uses the resolved current matchday. The matrix
+        // must behave like the standalone matrix when no round was requested.
+        if ($data['roundid'] > 0 && self::$roundid === 0) {
+            $previousRound = MatrixModel::$roundid;
+            try {
+                MatrixModel::$roundid = 0;
+                $data['results'] = $matrixModel->getMatrixResults((int) $id);
+            } finally {
+                MatrixModel::$roundid = $previousRound;
+            }
+        }
 
         $data['divisions'] = $data['roundid'] > 0 && $data['divisionid'] === 0
             ? $matrixModel->getDivisions()

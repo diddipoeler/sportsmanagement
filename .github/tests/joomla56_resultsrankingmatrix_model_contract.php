@@ -69,6 +69,28 @@ try {
         throw new \RuntimeException('Combined triple model lost project divisions or queried matches twice.');
     }
 
+    // Without a requested matchday, the matrix must include earlier rounds
+    // while the results list and ranking retain the current matchday.
+    $matrix = new $matrixClass();
+    $ranking = new $rankingClass();
+    $triple->choose(42, 0);
+    $tripleClass::$roundid = 0;
+    $season = $triple->getTripleData((object) ['id' => 42], [], $ranking, $matrix);
+    if ($season['roundid'] !== 5 || count($season['fixtures']) !== 1
+        || count($season['results']) !== 2
+        || $season['results'][1]->roundid !== 3
+        || $matrixClass::$roundid !== 5
+        || $matrix->calls !== [['teams', 0], ['results', 42, 5, 0], ['results', 42, 0, 0], ['divisions']]) {
+        throw new \RuntimeException('Combined matrix omitted earlier matchdays or changed the results panel.');
+    }
+    $tripleClass::$roundid = 5;
+    $matrix = new $matrixClass();
+    $explicit = $triple->getTripleData((object) ['id' => 42], [], new $rankingClass(), $matrix);
+    if (count($explicit['results']) !== 1 || count($explicit['fixtures']) !== 1
+        || $matrix->calls !== [['teams', 0], ['results', 42, 5, 0], ['divisions']]) {
+        throw new \RuntimeException('Explicit matrix matchday filter was lost.');
+    }
+
     // Neither an unrelated project nor an invalid division may trigger a
     // sport ranking calculation or access another project's match records.
     foreach ([
