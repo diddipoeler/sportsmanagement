@@ -312,7 +312,7 @@ namespace {
     // Prevent regressions where the transitional template bypasses the
     // shared row resolver and directly reads a nullable array key.
     $layout = file_get_contents(
-        dirname(__DIR__, 2) . '/admin/views/matches/tmpl/default_4_matches.php'
+        dirname(__DIR__, 2) . '/admin/tmpl/matches/default_4_matches.php'
     );
     if (substr_count($layout, '$matchTeamOptions') !== 4
         || str_contains($layout, "\$this->lists['teams_' . \$row->divhomeid]")) {

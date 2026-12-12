@@ -50,5 +50,6 @@ jobs:
             ! grep -Fq -- 'Factory::getDocument()' "$file"
           done
           ! grep -Fq -- 'getQuery(true)' admin/models/jlextsisimport.php
-          grep -Fq -- "require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/csvhelper.php';" admin/models/jlextdbbimport.php
+          grep -Fq -- 'new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser' admin/models/jlextdbbimport.php
+          grep -Fq -- 'new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser' admin/models/jlextdfbnetplayerimport.php
           grep -Fq -- "require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/seasons.php';" admin/models/jlextdfbnetplayerimport.php

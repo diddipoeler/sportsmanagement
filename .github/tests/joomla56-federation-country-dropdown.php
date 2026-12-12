@@ -241,7 +241,7 @@ namespace {
         || !str_contains($model, 'function getCountryOptions(): array')
         || !str_contains($model, '#__sportsmanagement_federations')
         || !str_contains($model, 'CountryOptionsHelper::getOptions($db)')
-        || !str_contains($controllerView, "\$this->get('CountryOptions')")) {
+        || !str_contains($controllerView, '$model->getCountryOptions()')) {
         throw new \RuntimeException('Federation country dropdown data is not connected to the model.');
     }
 

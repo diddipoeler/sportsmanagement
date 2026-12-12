@@ -71,10 +71,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          parser=admin/helpers/csvhelper.php
+          parser=admin/src/Helper/CsvParser.php
           bridge=admin/helpers/csv_parser.php
 
-          grep -Fq 'class JSMparseCSV' "$parser"
+          grep -Fq 'class CsvParser' "$parser"
+          grep -Fq 'class_alias(' admin/helpers/csvhelper.php
+          php tests/csv-parser-migration-smoke.php
           grep -Fq 'public function __construct(' "$parser"
           grep -Fq 'public function parseCSV(' "$parser"
           grep -Fq 'fgetcsv(' "$parser"
