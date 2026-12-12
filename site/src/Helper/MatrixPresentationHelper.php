@@ -129,6 +129,8 @@ final class MatrixPresentationHelper
             $entry = [
                 'label' => $label,
                 'outcome' => $outcome,
+                'resultType' => !$cancelled && !$decision && $home !== null && $away !== null
+                    ? self::id($match->rtype ?? 0) : 0,
                 'id' => self::id($match->id ?? null),
                 'round' => self::id($match->roundid ?? null),
                 'report' => self::id($match->show_report ?? 0) === 1,

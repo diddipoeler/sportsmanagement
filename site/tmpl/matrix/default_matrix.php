@@ -41,6 +41,7 @@ if ($showDivisions) {
         if ($visible !== []) {
             $sections[] = [
                 'title' => is_string($division->name ?? null) ? $division->name : '',
+                'division' => $division,
                 'teams' => $visible,
             ];
         }
@@ -64,6 +65,7 @@ if (!$showDivisions || $sections === []) {
     $sections[] = [
         'title' => '',
         'teams' => $this->teams,
+        'division' => $this->divisionid > 0 ? ($this->division ?? null) : null,
     ];
 }
 
@@ -117,6 +119,14 @@ $renderEntry = function (array $entry) use ($matrixConfig, $escapeMatrix, $proje
     $color = $matrixConfig['color_' . $entry['outcome']] ?? '';
     if ($entry['outcome'] !== '' && is_string($color) && preg_match('/^#[0-9a-f]{6}$/iD', $color)) {
         $label = '<span style="color:' . $escapeMatrix($color) . '">' . $label . '</span>';
+    }
+    $typeLabel = match ($entry['resultType']) {
+        1 => 'COM_SPORTSMANAGEMENT_RESULTS_OVERTIME',
+        2 => 'COM_SPORTSMANAGEMENT_RESULTS_SHOOTOUT',
+        default => '',
+    };
+    if ($typeLabel !== '') {
+        $label .= ' <small>(' . $escapeMatrix(Text::_($typeLabel)) . ')</small>';
     }
     $target = '';
     if (!$entry['cancelled'] && $entry['id'] > 0) {
@@ -182,6 +192,21 @@ $logoMarkup = static function (array $team) use ($matrixConfig, $escapeMatrix): 
             ?>
             <?php if ($section['title'] !== '') : ?>
                 <h3 class="h5"><?= $escapeMatrix($section['title']) ?></h3>
+            <?php endif; ?>
+            <?php
+            $division = $section['division'] ?? null;
+            if (is_object($division)) :
+                $divisionPicture = $division->picture ?? '';
+                $divisionUrl = is_string($divisionPicture) && !in_array(trim($divisionPicture), ['', '0', '-1'], true)
+                    ? PersonImageHelper::url(explode('#joomlaImage://', $divisionPicture, 2)[0]) : '';
+                $divisionNotes = $division->notes ?? '';
+                ?>
+                <?php if (!empty($matrixConfig['show_division_picture']) && $divisionUrl !== '') : ?>
+                    <img class="jsm-matrix-division-picture img-fluid mb-2" src="<?= $escapeMatrix($divisionUrl) ?>" alt="<?= $escapeMatrix((string) ($division->name ?? '')) ?>" loading="lazy" style="max-height:120px;object-fit:contain">
+                <?php endif; ?>
+                <?php if (!empty($matrixConfig['show_division_desc']) && is_string($divisionNotes) && trim($divisionNotes) !== '') : ?>
+                    <p class="jsm-matrix-division-description"><?= $escapeMatrix(html_entity_decode(strip_tags($divisionNotes), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?></p>
+                <?php endif; ?>
             <?php endif; ?>
             <?php if ($teams === []) : ?>
                 <p class="text-muted"><?= $escapeMatrix(Text::_('JGLOBAL_NO_MATCHING_RESULTS')) ?></p>

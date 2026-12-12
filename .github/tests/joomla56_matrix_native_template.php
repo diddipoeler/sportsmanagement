@@ -276,6 +276,18 @@ namespace {
         unset($fixture->config['highlight_fav_team']);
         $fixture->teams = $teams;
 
+        // Match type annotations must not change the text-only results contract.
+        $fixture->results = [
+            (object) ['projectteam1_id'=>11, 'projectteam2_id'=>12, 'e1'=>3, 'e2'=>2, 'rtype'=>1],
+            (object) ['projectteam1_id'=>12, 'projectteam2_id'=>11, 'e1'=>5, 'e2'=>4, 'rtype'=>2],
+        ];
+        $types = $fixture->render($path);
+        if (!str_contains($types, 'COM_SPORTSMANAGEMENT_RESULTS_OVERTIME')
+            || !str_contains($types, 'COM_SPORTSMANAGEMENT_RESULTS_SHOOTOUT')) {
+            throw new \RuntimeException('Matrix lost match result type annotations.');
+        }
+        $fixture->results = $matches;
+
         // Independent horizontal and vertical logo settings must be respected.
         $fixture->teams = [
             (object) ['projectteamid'=>11, 'name'=>'Home', 'logo_small'=>'images/home.png'],
@@ -344,7 +356,7 @@ namespace {
         $fixture->divisionid = 0;
         $fixture->divisions = [
             (object) ['id' => 5, 'name' => '<svg onload=alert(3)>'],
-            (object) ['id' => 6, 'name' => 'Second division'],
+            (object) ['id' => 6, 'name' => 'Second division', 'picture'=>'images/division.png', 'notes'=>'<b>Division notes</b><script>alert(4)</script>'],
         ];
         $fixture->teams = [
             (object) ['projectteamid' => 11, 'name' => 'Team One', 'division_id' => 5],
@@ -352,7 +364,19 @@ namespace {
         ];
         $fixture->teams = array_map(static fn ($team): array => (array) $team, $fixture->teams);
         $fixture->results = array_map(static fn ($match): array => (array) $match, array_filter($matches, 'is_object'));
+        $fixture->config['show_division_picture'] = 1;
+        $fixture->config['show_division_desc'] = 1;
         $divisionHtml = $fixture->render($path);
+        if (!str_contains($divisionHtml, 'images/division.png') || !str_contains($divisionHtml, 'Division notes')
+            || str_contains($divisionHtml, '<script>')) {
+            throw new \RuntimeException('Division metadata was missing or unsafe.');
+        }
+        $fixture->config['show_division_picture'] = 0;
+        $fixture->config['show_division_desc'] = 0;
+        $hiddenDivision = $fixture->render($path);
+        if (str_contains($hiddenDivision, 'images/division.png') || str_contains($hiddenDivision, 'Division notes')) {
+            throw new \RuntimeException('Disabled division metadata was rendered.');
+        }
 
         if (!str_contains($divisionHtml, '&lt;svg onload=alert(3)&gt;')
             || str_contains($divisionHtml, '<svg')
