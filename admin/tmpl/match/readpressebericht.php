@@ -48,22 +48,12 @@ $lfdnummer = 0;
                 <tr>
                     <td>
 						<?php echo htmlspecialchars((string) ($value->csv_position ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                        <input type='hidden' name='referee[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->csv_position ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
-                        <input type='hidden' name='refereepersonid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->person_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
-                        <input type='hidden' name='refereeprojectrefereeid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->project_referee_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td>
 						<?php echo htmlspecialchars((string) ($value->firstname ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                        <input type='hidden' name='refereefirstname[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->firstname ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td>
 						<?php echo htmlspecialchars((string) ($value->lastname ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                        <input type='hidden' name='refereelastname[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->lastname ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td>
 						<?php
@@ -129,26 +119,10 @@ $lfdnummer = 0;
 				?>
                 <tr>
                     <td><?php echo htmlspecialchars((string) ($value->nummer ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                        <input type='hidden' name='csvname[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->name ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
-                        <input type='hidden' name='player[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->nummer ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
-                        <input type='hidden' name='playerpersonid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->person_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
-                        <input type='hidden' name='playerprojectpersonid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->project_person_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
-                        <input type='hidden' name='playerprojectpositionid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->project_position_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
-                        <input type='hidden' name='playerhinweis[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->hinweis ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td><?php echo htmlspecialchars((string) ($value->firstname ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                        <input type='hidden' name='playerfirstname[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->firstname ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td><?php echo htmlspecialchars((string) ($value->lastname ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                        <input type='hidden' name='playerlastname[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->lastname ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td>
 						<?php
@@ -218,20 +192,12 @@ $lfdnummer = 0;
                 <tr>
                     <td>
 						<?php echo htmlspecialchars((string) ($value->position ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                        <input type='hidden' name='staffprojectpersonid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->project_person_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
-                        <input type='hidden' name='staffprojectpositionid[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->project_position_id ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td>
 						<?php echo htmlspecialchars((string) ($value->firstname ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                        <input type='hidden' name='stafffirstname[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->firstname ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td>
 						<?php echo htmlspecialchars((string) ($value->lastname ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                        <input type='hidden' name='stafflastname[<?php echo $lfdnummer; ?>]'
-                               value='<?php echo htmlspecialchars((string) ($value->lastname ?? ''), ENT_QUOTES, 'UTF-8'); ?>'/>
                     </td>
                     <td>
 						<?php

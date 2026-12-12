@@ -45,28 +45,58 @@ trait PressReportPersistenceTrait
 			throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 400);
 		}
 
-		$csv_referee_person_id           = ($post['refereepersonid'] ?? []);
-		$csv_referee_firstname           = ($post['refereefirstname'] ?? []);
-		$csv_referee_lastname            = ($post['refereelastname'] ?? []);
-		$csv_referee_project_position_id = ($post['referee_project_position_id'] ?? []);
-		$csv_referee_season_person_id    = ($post['season_person_id'] ?? []);
-		$csv_referee_project_referee_id  = ($post['refereeprojectrefereeid'] ?? []);
+        // Recreate the same sequential row keys used by the preview template.
+        // Names and database identifiers must come from the server session.
+        $csv_referee_person_id = $csv_referee_firstname = $csv_referee_lastname = [];
+        $csv_player_number = $csv_player_csvname = $csv_player_firstname = $csv_player_lastname = [];
+        $csv_player_person_id = $csv_player_project_person_id = $csv_player_hinweis = [];
+        $csv_staff_lastnames = $csv_staff_firstnames = [];
+        $row = 0;
+        foreach ($preview['csv_referee'] as $referee) {
+            $csv_referee_person_id[$row] = (int) ($referee->person_id ?? 0);
+            $csv_referee_firstname[$row] = (string) ($referee->firstname ?? '');
+            $csv_referee_lastname[$row] = (string) ($referee->lastname ?? '');
+            ++$row;
+        }
+        foreach ($preview['csv_player'] as $player) {
+            $csv_player_number[$row] = $player->nummer ?? 0;
+            $csv_player_csvname[$row] = (string) ($player->name ?? '');
+            $csv_player_firstname[$row] = (string) ($player->firstname ?? '');
+            $csv_player_lastname[$row] = (string) ($player->lastname ?? '');
+            $csv_player_person_id[$row] = (int) ($player->person_id ?? 0);
+            $csv_player_project_person_id[$row] = (int) ($player->project_person_id ?? 0);
+            $csv_player_hinweis[$row] = (string) ($player->hinweis ?? '');
+            ++$row;
+        }
+        foreach ($preview['csv_staff'] as $staff) {
+            $csv_staff_firstnames[$row] = (string) ($staff->firstname ?? '');
+            $csv_staff_lastnames[$row] = (string) ($staff->lastname ?? '');
+            ++$row;
+        }
 
-		$csv_player_number                    = ($post['player'] ?? []);
-        $csv_player_csvname                   = ($post['csvname'] ?? []);
-		$csv_player_firstname                 = ($post['playerfirstname'] ?? []);
-		$csv_player_lastname                  = ($post['playerlastname'] ?? []);
-		$csv_player_person_id                 = ($post['playerpersonid'] ?? []);
-		$csv_player_project_person_id         = ($post['playerprojectpersonid'] ?? []);
-		$csv_player_project_position_id       = ($post['player_project_position_id'] ?? []);
-		$csv_player_startaufstellung          = ($post['startaufstellung'] ?? []);
-		$csv_player_inout_project_position_id = ($post['player_inout_project_position_id'] ?? []);
-		$csv_player_project_events_id         = ($post['project_events_id'] ?? []);
-		$csv_player_hinweis                   = ($post['playerhinweis'] ?? []);
+        $csv_referee_project_position_id = $post['referee_project_position_id'] ?? [];
+        $csv_player_project_position_id = $post['player_project_position_id'] ?? [];
+        $csv_player_startaufstellung = $post['startaufstellung'] ?? [];
+        $csv_player_inout_project_position_id = $post['player_inout_project_position_id'] ?? [];
+        $csv_player_project_events_id = $post['project_events_id'] ?? [];
+        $csv_staff_project_position_id = $post['staff_project_position_id'] ?? [];
 
-		$csv_staff_lastnames           = ($post['stafflastname'] ?? []);
-		$csv_staff_firstnames          = ($post['stafffirstname'] ?? []);
-		$csv_staff_project_position_id = ($post['staff_project_position_id'] ?? []);
+        foreach ([
+            [$csv_referee_project_position_id, $csv_referee_lastname],
+            [$csv_player_project_position_id, $csv_player_csvname],
+            [$csv_staff_project_position_id, $csv_staff_lastnames],
+            [$csv_player_startaufstellung, $csv_player_csvname],
+        ] as [$selection, $expectedRows]) {
+            if (!is_array($selection) || array_diff_key($selection, $expectedRows) !== []
+                || array_diff_key($expectedRows, $selection) !== []) {
+                throw new \InvalidArgumentException('Report preview rows changed.', 400);
+            }
+        }
+        foreach ($csv_player_startaufstellung as $starter) {
+            if (!in_array($starter, [0, 1, '0', '1'], true)) {
+                throw new \InvalidArgumentException('Invalid report lineup selection.', 400);
+            }
+        }
 
         // Event choices must be published and available to this project.
         if (!is_array($csv_player_project_events_id)) {

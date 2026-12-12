@@ -43,7 +43,7 @@ namespace {
                 public function getInt(string $key, int $default): int { return 7; }
                 public function getUserState(string $key): array {
                     return ['project_id'=>42, 'season_id'=>3, 'fav_team'=>8, 'projectteamid'=>11,
-                        'csv_referee'=>[], 'csv_staff'=>[], 'csv_cards'=>[], 'csv_in_out'=>[], 'csv_player'=>[]];
+                        'csv_referee'=>[(object) ['firstname'=>'Test', 'lastname'=>'Example', 'person_id'=>0]], 'csv_staff'=>[], 'csv_cards'=>[], 'csv_in_out'=>[], 'csv_player'=>[]];
                 }
             };
         }
@@ -51,7 +51,10 @@ namespace {
             return (int) $id === 5 && $project === 42 ? (object) ['position_id'=>2] : null;
         }
         public function getEventsOptions(int $project): array { return [(object) ['value'=>9]]; }
-        public function createPerson(...$args): int { $this->jsmdb->rows[] = 'person'; return 21; }
+        public function createPerson(...$args): int {
+            if ($args !== ['Test', 'Example', 2]) { throw new \RuntimeException('Untrusted person data used.'); }
+            $this->jsmdb->rows[] = 'person'; return 21;
+        }
         public function createSeasonPersonAssignment(...$args): int { return 22; }
         public function getProjectReferee(...$args): ?object { return null; }
         public function createProjectReferee(...$args): int { return 23; }
@@ -60,8 +63,8 @@ namespace {
             $this->jsmdb->rows[] = 'referee'; return 24;
         }
     };
-    $post = ['refereelastname'=>['Example'], 'refereefirstname'=>['Test'],
-        'refereepersonid'=>[0], 'refereeprojectrefereeid'=>[999], 'referee_project_position_id'=>[5]];
+    $post = ['refereelastname'=>['Changed'], 'refereefirstname'=>['Tampered'],
+        'refereepersonid'=>[999], 'refereeprojectrefereeid'=>[999], 'referee_project_position_id'=>[5]];
     $model->fail = true;
     try {
         $model->savePressebericht($post);
@@ -86,5 +89,11 @@ namespace {
         } catch (\InvalidArgumentException $expected) {}
         if ($db->calls !== []) { throw new \RuntimeException('Foreign selection reached transaction.'); }
     }
+    $db->calls = [];
+    try {
+        $model->savePressebericht(array_replace($post, ['referee_project_position_id'=>[5, 5]]));
+        throw new \LogicException('Unknown preview row was accepted.');
+    } catch (\InvalidArgumentException $expected) {}
+    if ($db->calls !== []) { throw new \RuntimeException('Unknown preview row reached transaction.'); }
     echo "Press report commit, rollback and project validation OK\n";
 }
