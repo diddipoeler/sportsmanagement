@@ -7,6 +7,7 @@ on:
       - 'admin/models/jlxmlexports.php'
       - 'admin/src/Model/JlxmlexportsModel.php'
       - 'admin/models/joomleagueimport.php'
+      - 'admin/src/Model/JoomleagueimportModel.php'
       - '.github/workflows/joomla5-6-legacy-export-import-apis-batch369.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/models/jlxmlexports.php'
       - 'admin/src/Model/JlxmlexportsModel.php'
       - 'admin/models/joomleagueimport.php'
+      - 'admin/src/Model/JoomleagueimportModel.php'
       - '.github/workflows/joomla5-6-legacy-export-import-apis-batch369.yml'
 
 permissions:
@@ -32,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(admin/models/jlxmlexports.php admin/models/joomleagueimport.php)
+          files=(admin/models/jlxmlexports.php admin/models/joomleagueimport.php admin/src/Model/JoomleagueimportModel.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -52,6 +54,7 @@ jobs:
           ! grep -Fq -- 'setDbo(' admin/models/jlxmlexports.php
           ! grep -Fq -- 'getDbo()' admin/models/jlxmlexports.php
           ! grep -Fq -- 'getQuery(true)' admin/models/jlxmlexports.php
-          ! grep -Fq -- 'Factory::getDbo' admin/models/joomleagueimport.php
-          ! grep -Fq -- 'Table::getInstance' admin/models/joomleagueimport.php
-          grep -Fq -- 'new ProjectteamTable($db)' admin/models/joomleagueimport.php
+          grep -Fq -- 'class_alias(JoomleagueimportModel::class' admin/models/joomleagueimport.php
+          ! grep -Fq -- 'Factory::getDbo' admin/src/Model/JoomleagueimportModel.php
+          ! grep -Fq -- 'Table::getInstance' admin/src/Model/JoomleagueimportModel.php
+          grep -Fq -- 'new ProjectteamTable($db)' admin/src/Model/JoomleagueimportModel.php
