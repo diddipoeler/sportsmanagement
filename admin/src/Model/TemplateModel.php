@@ -279,7 +279,7 @@ final class TemplateModel extends SportsManagementAdminModel
     }
 
     /** Validate and persist the params[] payload rendered by the dynamic settings form. */
-    public function saveTemplateParams(int $id, array $params): bool
+    public function saveTemplateParams(int $id, array $params, bool $checkin = false): bool
     {
         $userId = $this->requireTemplateEditUserId();
 
@@ -316,6 +316,11 @@ final class TemplateModel extends SportsManagementAdminModel
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
             return false;
         }
+        $owner = (int) ($item->checked_out ?? 0);
+        if ($owner !== 0 && $owner !== $userId) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_CHECKIN_USER_MISMATCH'));
+            return false;
+        }
         $current = json_decode((string) ($item->params ?? ''), true);
         $merged = array_replace(is_array($current) ? $current : [], $filtered);
         $encoded = json_encode($merged, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -333,8 +338,14 @@ final class TemplateModel extends SportsManagementAdminModel
             'modified_by' => $userId,
         ];
 
+        // Save and release the editor's lock in the same database update.
+        if ($checkin) {
+            $row->checked_out = 0;
+            $row->checked_out_time = null;
+        }
+
         try {
-            if (!$this->getDatabase()->updateObject('#__sportsmanagement_template_config', $row, 'id')) {
+            if (!$this->getDatabase()->updateObject('#__sportsmanagement_template_config', $row, 'id', true)) {
                 $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
                 return false;
             }

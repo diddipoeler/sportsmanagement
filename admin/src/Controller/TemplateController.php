@@ -48,7 +48,8 @@ final class TemplateController extends SportsManagementFormController
             $this->setRedirect($this->templatesUrl($projectId), Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'), 'error');
             return false;
         }
-        $result = $model->saveTemplateParams($id, $params);
+        $keepEditing = $this->getTask() === 'apply';
+        $result = $model->saveTemplateParams($id, $params, !$keepEditing);
 
         if (!$result) {
             $message = $model->getError() ?: Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED');
@@ -68,7 +69,7 @@ final class TemplateController extends SportsManagementFormController
         $message = Text::_('JLIB_APPLICATION_SAVE_SUCCESS');
         $tmpl = $input->getCmd('tmpl');
 
-        if ($this->getTask() === 'apply') {
+        if ($keepEditing) {
             $this->setRedirect(
                 Route::_(
                     'index.php?option=com_sportsmanagement&view=template&layout=edit&id=' . $id
@@ -81,6 +82,8 @@ final class TemplateController extends SportsManagementFormController
 
             return true;
         }
+
+        $this->releaseEditId($this->option . '.edit.template', $id);
 
         if ($tmpl) {
             $this->setRedirect('index.php?option=com_sportsmanagement&view=close&tmpl=component', $message);

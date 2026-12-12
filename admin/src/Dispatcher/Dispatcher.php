@@ -60,7 +60,7 @@ final class Dispatcher extends ComponentDispatcher
         'jlextassociation.export', 'jlextassociations.import',
         'jlextcountry.import', 'jlextcountry.export', 'jlextcountries.importplz', 'jlextcountries.delete',
         'jlextfederation.import', 'jlextfederation.export',
-        'template.apply', 'template.save', 'template.cancel', 'templates.changetemplate',
+        'template.edit', 'template.apply', 'template.save', 'template.cancel', 'templates.changetemplate',
     ];
     private const LEGACY_DEFAULT_VIEWS = ['club', 'league', 'playground', 'position', 'rosterposition', 'team'];
 
