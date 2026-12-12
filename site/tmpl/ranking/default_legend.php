@@ -25,7 +25,7 @@ $safeColor = static function (string $value): string {
 <section class="ranking-color-legend my-3" aria-labelledby="ranking-color-legend-title">
     <h3 class="h6" id="ranking-color-legend-title"><?php echo Text::_('COM_SPORTSMANAGEMENT_RANKING_LEGEND'); ?></h3>
     <div class="d-flex flex-wrap gap-3">
-        <?php foreach ($this->colorsByDivision as $divisionId => $colors) : ?>
+        <?php foreach (($rankingContext['colorsByDivision'] ?? $this->colorsByDivision) as $divisionId => $colors) : ?>
             <?php foreach ($colors as $color) : ?>
                 <?php
                 $value = $safeColor((string) ($color['color'] ?? ''));

@@ -11,11 +11,11 @@
 
 use Joomla\CMS\Language\Text;
 ?>
-    <?php if (!empty($this->config['show_explanation']) && $this->columns !== []) : ?>
+    <?php if (!empty(($rankingContext['config'] ?? $this->config)['show_explanation']) && ($rankingContext['columns'] ?? $this->columns) !== []) : ?>
         <section class="ranking-explanation my-3" aria-labelledby="ranking-explanation-title">
             <h3 class="h6" id="ranking-explanation-title"><?php echo Text::_('COM_SPORTSMANAGEMENT_RANKING_EXPLANATION'); ?></h3>
             <dl class="row mb-0">
-                <?php foreach ($this->columns as $column) : ?>
+                <?php foreach (($rankingContext['columns'] ?? $this->columns) as $column) : ?>
                     <dt class="col-sm-2"><?php echo $this->escape((string) $column['label']); ?></dt>
                     <dd class="col-sm-10"><?php
                         $key = 'COM_SPORTSMANAGEMENT_' . $column['code'];

@@ -17,12 +17,21 @@ if (isset($this->rankingPresentation)) {
     $rankingContext = $this->rankingPresentation;
     $rankingContext['columns'] = RankingPresentationHelper::columns($rankingContext['config']);
     $rankingContext['activeTableId'] = 'combined-ranking';
-    $rankingContext['sortOrder'] = '';
-    $rankingContext['sortDirection'] = 'ASC';
-    // Combined pages do not yet apply interactive column sorting.
-    $rankingContext['config']['column_sorting'] = 0;
+    $rankingContext['sortOrder'] = $this->input->getCmd('order', '');
+    $rankingContext['sortDirection'] = strtoupper($this->input->getCmd('dir', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+    if (!empty($rankingContext['config']['column_sorting']) && $rankingContext['sortOrder'] !== '') {
+        foreach ($rankingContext['activeRanking'] as $divisionId => $ranking) {
+            $rankingContext['activeRanking'][$divisionId] = RankingPresentationHelper::sort(
+                (array) $ranking, $rankingContext['sortOrder'], $rankingContext['sortDirection'], $rankingContext['teams']
+            );
+        }
+    }
     if ($rankingContext['activeRanking'] !== []) {
         require dirname(__DIR__) . '/ranking/default_table.php';
+        if (!empty($rankingContext['config']['show_colorlegend'])) {
+            require dirname(__DIR__) . '/ranking/default_legend.php';
+        }
+        require dirname(__DIR__) . '/ranking/default_explanation.php';
         return;
     }
 }
