@@ -106,6 +106,21 @@ namespace {
             }
         }
 
+        $numericTeams = $helper::teams([
+            ['projectteamid' => '2722711.000', 'name' => 'Home'],
+            ['projectteamid' => 2722721.0, 'name' => 'Away'],
+            ['projectteamid' => '2722722.5', 'name' => 'Invalid'],
+        ]);
+        $numericMatches = [
+            ['projectteam1_id' => 2722711.0, 'projectteam2_id' => '2722721.00', 'e1' => 3, 'e2' => 1],
+            ['projectteam1_id' => '2722711.5', 'projectteam2_id' => '2722721', 'e1' => 9, 'e2' => 9],
+        ];
+        if (count($numericTeams) !== 2
+            || $helper::results($numericMatches, $numericTeams) !== [2722711 => [2722721 => ['3:1']]]
+            || count($helper::fixtures($numericMatches, $numericTeams)) !== 1) {
+            throw new \RuntimeException('Integral database identifiers must retain their exact team mapping.');
+        }
+
         $mirrored = $helper::results($matches, $normalized, true);
         if ($mirrored[11][12] !== ['2:0', '–:3', '3:4', '–']
             || $mirrored[12][11] !== ['0:2', '3:–', '4:3', '–']) {
@@ -196,6 +211,8 @@ namespace {
             (object) ['projectteamid' => 11, 'name' => 'Team One', 'division_id' => 5],
             (object) ['projectteamid' => 12, 'name' => 'Team Two', 'division_id' => 6],
         ];
+        $fixture->teams = array_map(static fn ($team): array => (array) $team, $fixture->teams);
+        $fixture->results = array_map(static fn ($match): array => (array) $match, array_filter($matches, 'is_object'));
         $divisionHtml = $fixture->render($path);
 
         if (!str_contains($divisionHtml, '&lt;svg onload=alert(3)&gt;')

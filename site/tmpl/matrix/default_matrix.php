@@ -32,8 +32,8 @@ if ($showDivisions) {
 
         $visible = array_filter(
             $this->teams,
-            static fn ($team): bool => is_object($team)
-                && (int) ($team->division_id ?? 0) === $divisionId
+            static fn ($team): bool => (is_object($team) || is_array($team))
+                && (int) (((object) $team)->division_id ?? 0) === $divisionId
         );
 
         if ($visible !== []) {
@@ -49,11 +49,11 @@ if ($showDivisions && $sections !== []) {
     $assigned = [];
     foreach ($sections as $section) {
         foreach ($section['teams'] as $team) {
-            $assigned[(int) ($team->projectteamid ?? 0)] = true;
+            $assigned[(int) (((object) $team)->projectteamid ?? 0)] = true;
         }
     }
     $remaining = array_filter($this->teams, static fn ($team): bool =>
-        is_object($team) && !isset($assigned[(int) ($team->projectteamid ?? 0)]));
+        (is_object($team) || is_array($team)) && !isset($assigned[(int) ($team->projectteamid ?? 0)]));
     if ($remaining !== []) {
         $sections[] = ['title' => '', 'teams' => $remaining];
     }
@@ -74,6 +74,9 @@ foreach ($sections as $index => $section) {
 }
 $crossFixtures = [];
 foreach ($this->results as $match) {
+    if (is_array($match)) {
+        $match = (object) $match;
+    }
     if (!is_object($match)) {
         continue;
     }

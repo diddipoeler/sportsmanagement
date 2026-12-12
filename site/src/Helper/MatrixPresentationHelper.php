@@ -170,7 +170,7 @@ final class MatrixPresentationHelper
     }
 
     /**
-     * Normalize positive decimal database IDs, including padded legacy strings.
+     * Normalize positive integral database IDs, including padded and decimal-form values.
      *
      * @param mixed $value Raw numeric team identifier.
      * @return int Valid positive ID or zero.
@@ -181,10 +181,22 @@ final class MatrixPresentationHelper
             return $value > 0 ? $value : 0;
         }
 
+        if (is_float($value)) {
+            // Avoid rounding a fractional or out-of-range database identifier.
+            if (!is_finite($value) || $value < 1 || $value > 9007199254740991
+                || floor($value) !== $value) {
+                return 0;
+            }
+            $value = sprintf('%.0F', $value);
+        }
         if (!is_string($value)) {
             return 0;
         }
-        $value = ltrim(trim($value), '0');
+        $value = trim($value);
+        if (preg_match('/^([0-9]+)\.0+$/D', $value, $parts) === 1) {
+            $value = $parts[1];
+        }
+        $value = ltrim($value, '0');
         if (preg_match('/^[1-9][0-9]*$/D', $value) !== 1) {
             return 0;
         }
