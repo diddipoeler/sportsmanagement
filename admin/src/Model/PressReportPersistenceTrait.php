@@ -16,6 +16,12 @@ use Joomla\CMS\Language\Text;
 /** Shares the existing write workflow while its model dependencies are migrated. */
 trait PressReportPersistenceTrait
 {
+    /**
+     * Persist the validated press report assignments atomically.
+     * @param array|null $post Submitted import selections.
+     * @return void
+     * @throws \Throwable If validation or persistence fails.
+     */
 	public function savePressebericht($post = null)
 	{
 		$app    = $this->jsmapp;
@@ -63,7 +69,7 @@ trait PressReportPersistenceTrait
 		$csv_staff_project_position_id = ($post['staff_project_position_id'] ?? []);
 
         // Reject foreign or malformed position selections before creating any records.
-        foreach ([$csv_referee_project_position_id, $csv_player_project_position_id, $csv_staff_project_position_id] as $positions) {
+        foreach ([$csv_referee_project_position_id, $csv_player_project_position_id, $csv_staff_project_position_id, $csv_player_inout_project_position_id] as $positions) {
             if (!is_array($positions)) {
                 throw new \InvalidArgumentException('Invalid report position selection.', 400);
             }
@@ -83,6 +89,8 @@ trait PressReportPersistenceTrait
 		$this->csv_in_out  = $preview['csv_in_out'];
 		$this->csv_player  = $preview['csv_player'];
 
+		$db->transactionStart();
+        try {
 		// Schiedsrichter verarbeiten
 		foreach ($csv_referee_lastname as $referee_key => $referee_lastname)
 		{
@@ -279,6 +287,12 @@ trait PressReportPersistenceTrait
 				}
 			}
 		}
+
+        $db->transactionCommit();
+        } catch (\Throwable $exception) {
+            $db->transactionRollback();
+            throw $exception;
+        }
 
 		$my_text                                               = 'Pressebericht imported successfully ';
 		$this->_success_text['Importing general Person data:'] = $my_text;

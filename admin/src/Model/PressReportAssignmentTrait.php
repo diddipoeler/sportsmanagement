@@ -35,7 +35,7 @@ trait PressReportAssignmentTrait
 		$person_id = 0;
 
 		// Create a new query object.
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('id');
 
 		// From the table
@@ -78,7 +78,7 @@ trait PressReportAssignmentTrait
 		}
 
 		$db = $this->jsmdb;
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('*')
 			->from($db->quoteName('#__sportsmanagement_season_person_id'))
 			->where($db->quoteName('person_id') . ' = :assignmentPersonId')
@@ -104,11 +104,21 @@ trait PressReportAssignmentTrait
 	{
 		$db = $this->jsmdb;
 
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('*');
 		$query->from('#__sportsmanagement_project_referee');
-		$query->where('project_id = ' . $project_id);
-		$query->where('person_id = ' . $person_id);
+		$pressParam1 = filter_var($project_id, FILTER_VALIDATE_INT);
+		if ($pressParam1 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('project_id') . ' = :pressParam1')
+		    ->bind(':pressParam1', $pressParam1, ParameterType::INTEGER);
+		$pressParam2 = filter_var($person_id, FILTER_VALIDATE_INT);
+		if ($pressParam2 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('person_id') . ' = :pressParam2')
+		    ->bind(':pressParam2', $pressParam2, ParameterType::INTEGER);
 
 		$db->setQuery($query);
 
@@ -133,14 +143,29 @@ trait PressReportAssignmentTrait
 		$db = $this->jsmdb;
 
 		// Create a new query object.
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('id,project_position_id');
 
 		// From the table
 		$query->from('#__sportsmanagement_season_team_person_id');
-		$query->where('person_id = ' . $person_id);
-		$query->where('team_id = ' . $favteam);
-		$query->where('season_id = ' . $season_id);
+		$pressParam3 = filter_var($person_id, FILTER_VALIDATE_INT);
+		if ($pressParam3 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('person_id') . ' = :pressParam3')
+		    ->bind(':pressParam3', $pressParam3, ParameterType::INTEGER);
+		$pressParam4 = filter_var($favteam, FILTER_VALIDATE_INT);
+		if ($pressParam4 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('team_id') . ' = :pressParam4')
+		    ->bind(':pressParam4', $pressParam4, ParameterType::INTEGER);
+		$pressParam5 = filter_var($season_id, FILTER_VALIDATE_INT);
+		if ($pressParam5 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('season_id') . ' = :pressParam5')
+		    ->bind(':pressParam5', $pressParam5, ParameterType::INTEGER);
 
 		$db->setQuery($query);
 
@@ -167,7 +192,12 @@ trait PressReportAssignmentTrait
 		$query->clear('');
 		$query->select('position_id');
 		$query->from('#__sportsmanagement_project_position');
-		$query->where('id = ' . $projectpersonid->project_position_id);
+		$pressParam6 = filter_var($projectpersonid->project_position_id, FILTER_VALIDATE_INT);
+		if ($pressParam6 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('id') . ' = :pressParam6')
+		    ->bind(':pressParam6', $pressParam6, ParameterType::INTEGER);
 		$db->setQuery($query);
 		$projectpersonid->position_id = $db->loadResult();
 
@@ -185,7 +215,7 @@ trait PressReportAssignmentTrait
 	{
 		$db = $this->jsmdb;
 
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('*');
 		$query->from('#__sportsmanagement_eventtype');
 		$query->where('name = ' . $db->quote($event_type_name));
@@ -200,7 +230,8 @@ trait PressReportAssignmentTrait
 	 * sportsmanagementModelMatch::getProjectPosition()
 	 *
 	 * @param integer $project_position_id
-	 * @return
+	 * @param int $projectId Optional owning project identifier.
+	 * @return object|null
 	 */
 	public function getProjectPosition($project_position_id = 0, int $projectId = 0)
 	{
@@ -262,14 +293,15 @@ trait PressReportAssignmentTrait
 
 		try
 		{
-			$db->insertObject('#__sportsmanagement_person', $temp, 'id');
+			if (!$db->insertObject('#__sportsmanagement_person', $temp, 'id')) {
+                throw new \RuntimeException('Press report person write failed.');
+            }
 
 			return $temp->id;
 		}
 		catch (\Exception $e)
 		{
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getMessage()), 'Error');
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getCode()), 'Error');
+			throw new \RuntimeException('Press report assignment failed.', 0, $e);
 		}
 
 		return null;
@@ -299,9 +331,9 @@ trait PressReportAssignmentTrait
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
-		$insertquery = $db->getQuery(true);
+		$insertquery = $db->createQuery();
 		$columns     = array('person_id', 'season_id', 'persontype', 'position_id', 'modified', 'modified_by');
-		$values      = array($person_id, $season_id, $person_type, $position_id, $db->quote($date->toSql()), $user->id);
+		$values = array((int) $person_id, (int) $season_id, (int) $person_type, (int) $position_id, $db->quote($date->toSql()), (int) $user->id);
 		$insertquery
 			->insert($db->quoteName('#__sportsmanagement_season_person_id'))
 			->columns($db->quoteName($columns))
@@ -310,14 +342,15 @@ trait PressReportAssignmentTrait
 		try
 		{
 			$db->setQuery($insertquery);
-			$db->execute();
+			if (!$db->execute()) {
+                throw new \RuntimeException('Press report write failed.');
+            }
 
 			return $db->insertid();
 		}
 		catch (\Exception $e)
 		{
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getMessage()), 'Error');
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getCode()), 'Error');
+			throw new \RuntimeException('Press report assignment failed.', 0, $e);
 		}
 
 		return null;
@@ -338,9 +371,9 @@ trait PressReportAssignmentTrait
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
-		$insertquery = $db->getQuery(true);
+		$insertquery = $db->createQuery();
 		$columns     = array('project_id', 'person_id', 'project_position_id', 'modified', 'modified_by');
-		$values      = array($project_id, $season_person_id, $position_id, $db->quote($date->toSql()), $user->id);
+		$values = array((int) $project_id, (int) $season_person_id, (int) $position_id, $db->quote($date->toSql()), (int) $user->id);
 		$insertquery
 			->insert($db->quoteName('#__sportsmanagement_project_referee'))
 			->columns($db->quoteName($columns))
@@ -349,14 +382,15 @@ trait PressReportAssignmentTrait
 		try
 		{
 			$db->setQuery($insertquery);
-			$db->execute();
+			if (!$db->execute()) {
+                throw new \RuntimeException('Press report write failed.');
+            }
 
 			return $db->insertid();
 		}
 		catch (\Exception $e)
 		{
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getMessage()), 'Error');
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getCode()), 'Error');
+			throw new \RuntimeException('Press report assignment failed.', 0, $e);
 		}
 
 		return null;
@@ -384,9 +418,9 @@ trait PressReportAssignmentTrait
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
-		$insertquery = $db->getQuery(true);
+		$insertquery = $db->createQuery();
 		$columns     = array('match_id', 'project_referee_id', 'project_position_id', 'modified', 'modified_by');
-		$values      = array($match_id, $project_referee_id, $position_id, $db->quote($date->toSql()), $user->id);
+		$values = array((int) $match_id, (int) $project_referee_id, (int) $position_id, $db->quote($date->toSql()), (int) $user->id);
 		$insertquery
 			->insert($db->quoteName('#__sportsmanagement_match_referee'))
 			->columns($db->quoteName($columns))
@@ -395,14 +429,15 @@ trait PressReportAssignmentTrait
 		try
 		{
 			$db->setQuery($insertquery);
-			$db->execute();
+			if (!$db->execute()) {
+                throw new \RuntimeException('Press report write failed.');
+            }
 
 			return $db->insertid();
 		}
 		catch (\Exception $e)
 		{
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getMessage()), 'Error');
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getCode()), 'Error');
+			throw new \RuntimeException('Press report assignment failed.', 0, $e);
 		}
 
 		return null;
@@ -420,12 +455,27 @@ trait PressReportAssignmentTrait
 	{
 		$db = $this->jsmdb;
 
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('*');
 		$query->from('#__sportsmanagement_match_referee');
-		$query->where('match_id = ' . $match_id);
-		$query->where('project_referee_id = ' . $project_referee_id);
-		$query->where('project_position_id = ' . $position_id);
+		$pressParam7 = filter_var($match_id, FILTER_VALIDATE_INT);
+		if ($pressParam7 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('match_id') . ' = :pressParam7')
+		    ->bind(':pressParam7', $pressParam7, ParameterType::INTEGER);
+		$pressParam8 = filter_var($project_referee_id, FILTER_VALIDATE_INT);
+		if ($pressParam8 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('project_referee_id') . ' = :pressParam8')
+		    ->bind(':pressParam8', $pressParam8, ParameterType::INTEGER);
+		$pressParam9 = filter_var($position_id, FILTER_VALIDATE_INT);
+		if ($pressParam9 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('project_position_id') . ' = :pressParam9')
+		    ->bind(':pressParam9', $pressParam9, ParameterType::INTEGER);
 
 		$db->setQuery($query);
 
@@ -455,9 +505,9 @@ trait PressReportAssignmentTrait
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
-		$insertquery = $db->getQuery(true);
+		$insertquery = $db->createQuery();
 		$columns     = array('person_id', 'project_id', 'persontype', 'project_position_id', 'modified', 'modified_by');
-		$values      = array($person_id, $project_id, $person_type, $project_position_id, $db->quote($date->toSql()), $user->id);
+		$values = array((int) $person_id, (int) $project_id, (int) $person_type, (int) $project_position_id, $db->quote($date->toSql()), (int) $user->id);
 		$insertquery
 			->insert($db->quoteName('#__sportsmanagement_person_project_position'))
 			->columns($db->quoteName($columns))
@@ -466,14 +516,15 @@ trait PressReportAssignmentTrait
 		try
 		{
 			$db->setQuery($insertquery);
-			$db->execute();
+			if (!$db->execute()) {
+                throw new \RuntimeException('Press report write failed.');
+            }
 
 			return $db->insertid();
 		}
 		catch (\Exception $e)
 		{
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getMessage()), 'Error');
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getCode()), 'Error');
+			throw new \RuntimeException('Press report assignment failed.', 0, $e);
 		}
 	}
 
@@ -490,13 +541,33 @@ trait PressReportAssignmentTrait
 	{
 		$db = $this->jsmdb;
 
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('*');
 		$query->from('#__sportsmanagement_person_project_position');
-		$query->where('person_id = ' . $person_id);
-		$query->where('project_id = ' . $project_id);
-		$query->where('persontype = ' . $person_type);
-		$query->where('project_position_id = ' . $project_position_id);
+		$pressParam10 = filter_var($person_id, FILTER_VALIDATE_INT);
+		if ($pressParam10 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('person_id') . ' = :pressParam10')
+		    ->bind(':pressParam10', $pressParam10, ParameterType::INTEGER);
+		$pressParam11 = filter_var($project_id, FILTER_VALIDATE_INT);
+		if ($pressParam11 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('project_id') . ' = :pressParam11')
+		    ->bind(':pressParam11', $pressParam11, ParameterType::INTEGER);
+		$pressParam12 = filter_var($person_type, FILTER_VALIDATE_INT);
+		if ($pressParam12 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('persontype') . ' = :pressParam12')
+		    ->bind(':pressParam12', $pressParam12, ParameterType::INTEGER);
+		$pressParam13 = filter_var($project_position_id, FILTER_VALIDATE_INT);
+		if ($pressParam13 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('project_position_id') . ' = :pressParam13')
+		    ->bind(':pressParam13', $pressParam13, ParameterType::INTEGER);
 
 		$db->setQuery($query);
 
@@ -528,9 +599,9 @@ trait PressReportAssignmentTrait
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
-		$insertquery = $db->getQuery(true);
+		$insertquery = $db->createQuery();
 		$columns     = array('person_id', 'season_id', 'team_id', 'persontype', 'project_position_id', 'jerseynumber', 'published', 'modified', 'modified_by');
-		$values      = array($person_id, $season_id, $team_id, $person_type, $project_position_id, $jerseynumber, 1, $db->quote($date->toSql()), $user->id);
+		$values = array((int) $person_id, (int) $season_id, (int) $team_id, (int) $person_type, (int) $project_position_id, (int) $jerseynumber, (int) 1, $db->quote($date->toSql()), (int) $user->id);
 		$insertquery
 			->insert($db->quoteName('#__sportsmanagement_season_team_person_id'))
 			->columns($db->quoteName($columns))
@@ -539,14 +610,15 @@ trait PressReportAssignmentTrait
 		try
 		{
 			$db->setQuery($insertquery);
-			$db->execute();
+			if (!$db->execute()) {
+                throw new \RuntimeException('Press report write failed.');
+            }
 
 			return $db->insertid();
 		}
 		catch (\Exception $e)
 		{
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getMessage()), 'Error');
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getCode()), 'Error');
+			throw new \RuntimeException('Press report assignment failed.', 0, $e);
 		}
 	}
 
@@ -564,17 +636,42 @@ trait PressReportAssignmentTrait
 	{
 		$db = $this->jsmdb;
 
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('*');
 		$query->from('#__sportsmanagement_season_team_person_id');
-		$query->where('person_id = ' . $person_id);
-		$query->where('season_id = ' . $season_id);
-		$query->where('team_id = ' . $team_id);
-		$query->where('persontype = ' . $person_type);
+		$pressParam14 = filter_var($person_id, FILTER_VALIDATE_INT);
+		if ($pressParam14 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('person_id') . ' = :pressParam14')
+		    ->bind(':pressParam14', $pressParam14, ParameterType::INTEGER);
+		$pressParam15 = filter_var($season_id, FILTER_VALIDATE_INT);
+		if ($pressParam15 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('season_id') . ' = :pressParam15')
+		    ->bind(':pressParam15', $pressParam15, ParameterType::INTEGER);
+		$pressParam16 = filter_var($team_id, FILTER_VALIDATE_INT);
+		if ($pressParam16 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('team_id') . ' = :pressParam16')
+		    ->bind(':pressParam16', $pressParam16, ParameterType::INTEGER);
+		$pressParam17 = filter_var($person_type, FILTER_VALIDATE_INT);
+		if ($pressParam17 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('persontype') . ' = :pressParam17')
+		    ->bind(':pressParam17', $pressParam17, ParameterType::INTEGER);
 
 		if ($project_position_id > 0)
 		{
-			$query->where('project_position_id = ' . $project_position_id);
+			$pressParam18 = filter_var($project_position_id, FILTER_VALIDATE_INT);
+			if ($pressParam18 === false) {
+			    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+			}
+			$query->where($db->quoteName('project_position_id') . ' = :pressParam18')
+			    ->bind(':pressParam18', $pressParam18, ParameterType::INTEGER);
 		}
 
 		$db->setQuery($query);
@@ -609,9 +706,9 @@ trait PressReportAssignmentTrait
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
-		$insertquery = $db->getQuery(true);
+		$insertquery = $db->createQuery();
 		$columns     = array('match_id', 'teamplayer_id', 'project_position_id', 'trikot_number', 'came_in', 'in_for', 'in_out_time', 'captain', 'modified', 'modified_by');
-		$values      = array($match_id, $season_team_person_id, $project_position_id, $jerseynumber, $came_in, $in_for, $in_out_time, $captain, $db->quote($date->toSql()), $user->id);
+		$values = array((int) $match_id, (int) $season_team_person_id, (int) $project_position_id, (int) $jerseynumber, (int) $came_in, (int) $in_for, (int) $in_out_time, (int) $captain, $db->quote($date->toSql()), (int) $user->id);
 		$insertquery
 			->insert($db->quoteName('#__sportsmanagement_match_player'))
 			->columns($db->quoteName($columns))
@@ -620,14 +717,15 @@ trait PressReportAssignmentTrait
 		try
 		{
 			$db->setQuery($insertquery);
-			$db->execute();
+			if (!$db->execute()) {
+                throw new \RuntimeException('Press report write failed.');
+            }
 
 			return $db->insertid();
 		}
 		catch (\Exception $e)
 		{
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getMessage()), 'Error');
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getCode()), 'Error');
+			throw new \RuntimeException('Press report assignment failed.', 0, $e);
 		}
 	}
 
@@ -643,12 +741,27 @@ trait PressReportAssignmentTrait
 	{
 		$db = $this->jsmdb;
 
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('*');
 		$query->from('#__sportsmanagement_match_player');
-		$query->where('match_id = ' . $match_id);
-		$query->where('teamplayer_id = ' . $season_team_person_id);
-		$query->where('project_position_id = ' . $project_position_id);
+		$pressParam19 = filter_var($match_id, FILTER_VALIDATE_INT);
+		if ($pressParam19 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('match_id') . ' = :pressParam19')
+		    ->bind(':pressParam19', $pressParam19, ParameterType::INTEGER);
+		$pressParam20 = filter_var($season_team_person_id, FILTER_VALIDATE_INT);
+		if ($pressParam20 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('teamplayer_id') . ' = :pressParam20')
+		    ->bind(':pressParam20', $pressParam20, ParameterType::INTEGER);
+		$pressParam21 = filter_var($project_position_id, FILTER_VALIDATE_INT);
+		if ($pressParam21 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('project_position_id') . ' = :pressParam21')
+		    ->bind(':pressParam21', $pressParam21, ParameterType::INTEGER);
 
 		$db->setQuery($query);
 
@@ -680,9 +793,9 @@ trait PressReportAssignmentTrait
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
-		$insertquery = $db->getQuery(true);
+		$insertquery = $db->createQuery();
 		$columns     = array('match_id', 'projectteam_id', 'teamplayer_id', 'event_time', 'event_type_id', 'event_sum', 'notice', 'modified', 'modified_by');
-		$values      = array($match_id, $project_team_id, $season_team_person_id, $event_time, $event_type, 1, $db->quote($notice), $db->quote($date->toSql()), $user->id);
+		$values = array((int) $match_id, (int) $project_team_id, (int) $season_team_person_id, (int) $event_time, (int) $event_type, (int) 1, $db->quote($notice), $db->quote($date->toSql()), (int) $user->id);
 		$insertquery
 			->insert($db->quoteName('#__sportsmanagement_match_event'))
 			->columns($db->quoteName($columns))
@@ -691,14 +804,15 @@ trait PressReportAssignmentTrait
 		try
 		{
 			$db->setQuery($insertquery);
-			$db->execute();
+			if (!$db->execute()) {
+                throw new \RuntimeException('Press report write failed.');
+            }
 
 			return $db->insertid();
 		}
 		catch (\Exception $e)
 		{
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getMessage()), 'Error');
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getCode()), 'Error');
+			throw new \RuntimeException('Press report assignment failed.', 0, $e);
 		}
 	}
 
@@ -716,14 +830,39 @@ trait PressReportAssignmentTrait
 	{
 		$db = $this->jsmdb;
 
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('*');
 		$query->from('#__sportsmanagement_match_event');
-		$query->where('match_id = ' . $match_id);
-		$query->where('projectteam_id = ' . $project_team_id);
-		$query->where('teamplayer_id = ' . $season_team_person_id);
-		$query->where('event_time = ' . $event_time);
-		$query->where('event_type_id = ' . $event_type);
+		$pressParam22 = filter_var($match_id, FILTER_VALIDATE_INT);
+		if ($pressParam22 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('match_id') . ' = :pressParam22')
+		    ->bind(':pressParam22', $pressParam22, ParameterType::INTEGER);
+		$pressParam23 = filter_var($project_team_id, FILTER_VALIDATE_INT);
+		if ($pressParam23 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('projectteam_id') . ' = :pressParam23')
+		    ->bind(':pressParam23', $pressParam23, ParameterType::INTEGER);
+		$pressParam24 = filter_var($season_team_person_id, FILTER_VALIDATE_INT);
+		if ($pressParam24 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('teamplayer_id') . ' = :pressParam24')
+		    ->bind(':pressParam24', $pressParam24, ParameterType::INTEGER);
+		$pressParam25 = filter_var($event_time, FILTER_VALIDATE_INT);
+		if ($pressParam25 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('event_time') . ' = :pressParam25')
+		    ->bind(':pressParam25', $pressParam25, ParameterType::INTEGER);
+		$pressParam26 = filter_var($event_type, FILTER_VALIDATE_INT);
+		if ($pressParam26 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('event_type_id') . ' = :pressParam26')
+		    ->bind(':pressParam26', $pressParam26, ParameterType::INTEGER);
 
 		$db->setQuery($query);
 
@@ -752,9 +891,9 @@ trait PressReportAssignmentTrait
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
-		$insertquery = $db->getQuery(true);
+		$insertquery = $db->createQuery();
 		$columns     = array('match_id', 'team_staff_id', 'project_position_id', 'modified', 'modified_by');
-		$values      = array($match_id, $team_staff_id, $project_position_id, $db->quote($date->toSql()), $user->id);
+		$values = array((int) $match_id, (int) $team_staff_id, (int) $project_position_id, $db->quote($date->toSql()), (int) $user->id);
 		$insertquery
 			->insert($db->quoteName('#__sportsmanagement_match_staff'))
 			->columns($db->quoteName($columns))
@@ -763,14 +902,15 @@ trait PressReportAssignmentTrait
 		try
 		{
 			$db->setQuery($insertquery);
-			$db->execute();
+			if (!$db->execute()) {
+                throw new \RuntimeException('Press report write failed.');
+            }
 
 			return $db->insertid();
 		}
 		catch (\Exception $e)
 		{
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getMessage()), 'Error');
-			$app->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' ' . Text::_($e->getCode()), 'Error');
+			throw new \RuntimeException('Press report assignment failed.', 0, $e);
 		}
 	}
 
@@ -786,12 +926,27 @@ trait PressReportAssignmentTrait
 	{
 		$db = $this->jsmdb;
 
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('*');
 		$query->from('#__sportsmanagement_match_staff');
-		$query->where('match_id = ' . $match_id);
-		$query->where('team_staff_id = ' . $team_staff_id);
-		$query->where('project_position_id = ' . $project_position_id);
+		$pressParam27 = filter_var($match_id, FILTER_VALIDATE_INT);
+		if ($pressParam27 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('match_id') . ' = :pressParam27')
+		    ->bind(':pressParam27', $pressParam27, ParameterType::INTEGER);
+		$pressParam28 = filter_var($team_staff_id, FILTER_VALIDATE_INT);
+		if ($pressParam28 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('team_staff_id') . ' = :pressParam28')
+		    ->bind(':pressParam28', $pressParam28, ParameterType::INTEGER);
+		$pressParam29 = filter_var($project_position_id, FILTER_VALIDATE_INT);
+		if ($pressParam29 === false) {
+		    throw new \InvalidArgumentException('Invalid report identifier.', 400);
+		}
+		$query->where($db->quoteName('project_position_id') . ' = :pressParam29')
+		    ->bind(':pressParam29', $pressParam29, ParameterType::INTEGER);
 
 		$db->setQuery($query);
 
