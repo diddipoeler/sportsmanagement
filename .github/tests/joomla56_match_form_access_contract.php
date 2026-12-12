@@ -47,6 +47,7 @@ namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
 
+    require_once $root . '/admin/src/Service/PressReportImportService.php';
     require_once $root . '/admin/src/Controller/MatchController.php';
 
     $identity = new class {
@@ -105,6 +106,7 @@ namespace {
         'addmatch' => 'core.create',
         'insertgooglecalendar' => 'core.edit',
         'savepressebericht' => 'core.edit',
+        'confirmpressreport' => 'core.edit',
     ] as $method => $permission) {
         $identity->expected = $permission;
         \Joomla\CMS\Session\Session::$valid = false;

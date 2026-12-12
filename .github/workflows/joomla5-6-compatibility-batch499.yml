@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/PressReport*Trait.php'
       - '.github/workflows/joomla5-6-compatibility-batch499.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/PressReport*Trait.php'
       - '.github/workflows/joomla5-6-compatibility-batch499.yml'
 
 permissions:
@@ -30,27 +32,31 @@ jobs:
           set -euo pipefail
           file=admin/models/match.php
           php -l "$file"
+          preview=admin/src/Model/PressReportPreviewTrait.php
+          persistence=admin/src/Model/PressReportPersistenceTrait.php
+          php -l "$preview"
+          php -l "$persistence"
 
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"
           done
 
           grep -Fq -- '@version    5.6.0' "$file"
-          grep -Fq -- 'use Diddipoeler\Component\SportsManagement\Administrator\Table\ProjectTable;' "$file"
-          grep -Fq -- 'use Diddipoeler\Component\SportsManagement\Administrator\Table\TeamTable;' "$file"
-          grep -Fq -- 'new MatchTable($db)' "$file"
-          grep -Fq -- 'new ProjectTable($db)' "$file"
-          grep -Fq -- 'new TeamTable($db)' "$file"
+          grep -Fq -- 'use Diddipoeler\Component\SportsManagement\Administrator\Table\ProjectTable;' "$preview"
+          grep -Fq -- 'use Diddipoeler\Component\SportsManagement\Administrator\Table\TeamTable;' "$preview"
+          grep -Fq -- 'new MatchTable($db, true)' "$persistence"
+          grep -Fq -- 'new ProjectTable($db, true)' "$preview"
+          grep -Fq -- 'new TeamTable($db, true)' "$preview"
 
-          if grep -Fq -- 'Table::getInstance("match", "sportsmanagementTable")' "$file"; then
+          if grep -Fq -- 'Table::getInstance("match", "sportsmanagementTable")' "$file" "$preview" "$persistence"; then
             echo 'Legacy Match table factory remains in CSV path' >&2
             exit 1
           fi
-          if grep -Fq -- 'Table::getInstance("project", "sportsmanagementTable")' "$file"; then
+          if grep -Fq -- 'Table::getInstance("project", "sportsmanagementTable")' "$file" "$preview" "$persistence"; then
             echo 'Legacy Project table factory remains in CSV path' >&2
             exit 1
           fi
-          if grep -Fq -- 'Table::getInstance("team", "sportsmanagementTable")' "$file"; then
+          if grep -Fq -- 'Table::getInstance("team", "sportsmanagementTable")' "$file" "$preview" "$persistence"; then
             echo 'Legacy Team table factory remains in CSV path' >&2
             exit 1
           fi

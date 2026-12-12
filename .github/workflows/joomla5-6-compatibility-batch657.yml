@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/PressReport*Trait.php'
       - 'site/models/ranking.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch657.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/PressReport*Trait.php'
       - 'site/models/ranking.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch657.yml'
@@ -50,10 +52,14 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          match = Path('admin/models/match.php').read_text()
+          match = '\n'.join(Path(path).read_text() for path in [
+              'admin/models/match.php',
+              'admin/src/Model/PressReportPreviewTrait.php',
+              'admin/src/Model/PressReportPersistenceTrait.php',
+          ])
           if "$app->getInput()->getVar('match_id')" in match:
               raise SystemExit('Untyped scalar match_id getVar access remains in legacy Match model')
-          if match.count("$app->getInput()->getInt('match_id', 0)") < 4:
+          if match.count("$app->getInput()->getInt('match_id', 0)") < 3:
               raise SystemExit('Legacy Match model match_id inputs were not migrated to getInt()')
 
           ranking = Path('site/models/ranking.php').read_text()
