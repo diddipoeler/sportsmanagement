@@ -56,7 +56,7 @@ final class TemplateModel extends SportsManagementAdminModel
             return false;
         }
 
-        $item = $this->getItem($id);
+        $item = $this->getTemplateRecord($id);
 
         if (!$item || empty($item->template)) {
             return false;
@@ -80,7 +80,7 @@ final class TemplateModel extends SportsManagementAdminModel
             }
 
             if ($loadData) {
-                $params = $data['params'] ?? json_decode((string) ($item->params ?? ''), true);
+                $params = $data['params'] ?? self::decodeTemplateParams($item->params ?? '');
                 $form->bind(is_array($params) ? $params : []);
             }
 
@@ -278,6 +278,50 @@ final class TemplateModel extends SportsManagementAdminModel
         return true;
     }
 
+    /**
+     * Read the actual stored template row without Joomla AdminModel's
+     * automatic params-to-array conversion or cached item state.
+     * @param int $id Template record identifier.
+     * @return object|null Stored configuration row.
+     */
+    public function getTemplateRecord(int $id): ?object
+    {
+        if ($id <= 0) {
+            return null;
+        }
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select('*')
+            ->from($db->quoteName('#__sportsmanagement_template_config'))
+            ->where($db->quoteName('id') . ' = :recordId')
+            ->bind(':recordId', $id, ParameterType::INTEGER);
+        $db->setQuery($query, 0, 1);
+        return $db->loadObject() ?: null;
+    }
+
+    /**
+     * Normalize stored JSON or Joomla's already decoded parameter values.
+     * @param mixed $value Stored template parameters.
+     * @return array Decoded parameters.
+     */
+    private static function decodeTemplateParams(mixed $value): array
+    {
+        if ($value instanceof \Joomla\Registry\Registry) {
+            return $value->toArray();
+        }
+        if (is_array($value)) {
+            return $value;
+        }
+        if (is_string($value) && trim($value) !== '') {
+            $decoded = json_decode($value, true);
+            if (!is_array($decoded)) {
+                throw new \UnexpectedValueException('Invalid stored template parameters.');
+            }
+            return $decoded;
+        }
+        return [];
+    }
+
     /** Validate and persist the params[] payload rendered by the dynamic settings form. */
     public function saveTemplateParams(int $id, array $params, bool $checkin = false): bool
     {
@@ -321,7 +365,7 @@ final class TemplateModel extends SportsManagementAdminModel
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_CHECKIN_USER_MISMATCH'));
             return false;
         }
-        $current = json_decode((string) ($item->params ?? ''), true);
+        $current = self::decodeTemplateParams($item->params ?? '');
         $merged = array_replace(is_array($current) ? $current : [], $filtered);
         $encoded = json_encode($merged, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
@@ -349,7 +393,19 @@ final class TemplateModel extends SportsManagementAdminModel
                 $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
                 return false;
             }
-            $this->cleanCache();
+            $saved = $this->getTemplateRecord($id);
+            if (!$saved || self::decodeTemplateParams($saved->params ?? '') != $merged
+                || ($checkin && (int) ($saved->checked_out ?? -1) !== 0)) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+                return false;
+            }
+            // Cache invalidation must not turn a verified write into a failed save.
+            try {
+                $this->cleanCache('com_sportsmanagement');
+            } catch (\Throwable $cacheError) {
+                \Joomla\CMS\Log\Log::add('Template cache cleanup failed: ' . get_class($cacheError),
+                    \Joomla\CMS\Log\Log::WARNING, 'com_sportsmanagement');
+            }
 
             return true;
         } catch (\Throwable $e) {

@@ -43,7 +43,7 @@ final class HtmlView extends BaseHtmlView
         }
 
         $this->form = $model->getForm();
-        $this->item = $model->getItem();
+        $this->item = $model->getTemplateRecord($app->getInput()->getInt('id'));
         $this->state = $model->getState();
 
         if ($errors = $model->getErrors()) {

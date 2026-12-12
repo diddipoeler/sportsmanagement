@@ -3,6 +3,9 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Model/TemplateModel.php'
+      - 'admin/src/Controller/TemplateController.php'
+      - 'admin/src/View/Template/HtmlView.php'
       - 'site/src/Service/MatchReport*.php'
       - 'site/src/Service/MatchPictureResolver.php'
       - 'site/tmpl/matchreport/**'
@@ -46,3 +49,4 @@ jobs:
           php tests/matchreport-video-smoke.php
           php tests/search-plugin-activation-smoke.php
           php tests/matchreport-template-smoke.php
+          php tests/project-template-save-smoke.php

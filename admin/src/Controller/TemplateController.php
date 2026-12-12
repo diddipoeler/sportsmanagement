@@ -49,7 +49,13 @@ final class TemplateController extends SportsManagementFormController
             return false;
         }
         $keepEditing = $this->getTask() === 'apply';
-        $result = $model->saveTemplateParams($id, $params, !$keepEditing);
+        try {
+            $result = $model->saveTemplateParams($id, $params, !$keepEditing);
+        } catch (\Throwable $exception) {
+            \Joomla\CMS\Log\Log::add('Template save failed for record ' . $id . ': ' . get_class($exception),
+                \Joomla\CMS\Log\Log::ERROR, 'com_sportsmanagement');
+            $result = false;
+        }
 
         if (!$result) {
             $message = $model->getError() ?: Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED');
@@ -83,7 +89,7 @@ final class TemplateController extends SportsManagementFormController
             return true;
         }
 
-        $this->releaseEditId($this->option . '.edit.template', $id);
+        $this->releaseEditId($this->option . '.edit.' . $this->context, $id);
 
         if ($tmpl) {
             $this->setRedirect('index.php?option=com_sportsmanagement&view=close&tmpl=component', $message);
