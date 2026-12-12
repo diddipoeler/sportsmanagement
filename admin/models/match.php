@@ -36,6 +36,11 @@ use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
+// Legacy entry points can load this file before the component namespace is registered.
+require_once dirname(__DIR__) . '/src/Model/PressReportPersistenceTrait.php';
+require_once dirname(__DIR__) . '/src/Model/PressReportPreviewTrait.php';
+require_once dirname(__DIR__) . '/src/Model/PressReportAssignmentTrait.php';
+
 $googleAutoload = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/libraries/google-php/vendor/autoload.php';
 
 if (is_file($googleAutoload)) {

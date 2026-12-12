@@ -38,6 +38,7 @@ jobs:
             admin/views/jlextcountry/view.html.php
             admin/views/jlextcountries/view.html.php
             admin/tmpl/jlextcountries/default.php
+            admin/tmpl/jlextcountries/default_data.php
             admin/views/jlextcountries/tmpl/default.php
             admin/views/jlextcountries/tmpl/default_data.php
           )
@@ -104,9 +105,10 @@ jobs:
           grep -Fq "HTMLHelper::_('form.token')" admin/tmpl/jlextcountries/default.php
           grep -Fq "HTMLHelper::_('grid.checkall')" admin/tmpl/jlextcountries/default.php
           grep -Fq "task=jlextcountry.edit" admin/tmpl/jlextcountries/default.php
-          grep -Fq 'Session::getFormToken' admin/views/jlextcountries/tmpl/default_data.php
-          grep -Fq 'is_file' admin/views/jlextcountries/tmpl/default_data.php
-          grep -Fq "'objcountry.published'" admin/views/jlextcountries/tmpl/default_data.php
+          grep -Fq "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/jlextcountries/default_data.php'" admin/views/jlextcountries/tmpl/default_data.php
+          grep -Fq 'Session::getFormToken' admin/tmpl/jlextcountries/default_data.php
+          grep -Fq 'is_file' admin/tmpl/jlextcountries/default_data.php
+          grep -Fq "'objcountry.published'" admin/tmpl/jlextcountries/default_data.php
 
           grep -Fq 'Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver' admin/src/Model/SportsManagementAdminModel.php
           grep -Fq 'Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver' admin/src/Model/SportsManagementListModel.php
