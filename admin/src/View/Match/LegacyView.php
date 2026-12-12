@@ -183,51 +183,31 @@ class sportsmanagementViewMatch extends sportsmanagementView
 	 *
 	 * @return
 	 */
-	public function initPressebericht(): void
-	{
-		$app   = $this->app;
-		$model = $this->getModel();
+    public function initPressebericht(): void
+    {
+        $this->setLayout('readpressebericht');
+        $this->matchnumber = false;
+        $model = $this->getModel();
 
-		try {
-            $csv_file = $model->getPressebericht();
+        try {
+            $preview = PressReportImportService::preparePreview($model, (int) $this->project_id);
         } catch (\RuntimeException | \UnexpectedValueException | \InvalidArgumentException $exception) {
-            $this->matchnumber = false;
-            $app->enqueueMessage(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 'warning');
-            $this->setLayout('readpressebericht');
+            $this->app->enqueueMessage(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 'warning');
             return;
         }
-		$this->csv         = $csv_file;
-		$matchnumber       = $model->getPresseberichtMatchnumber($csv_file);
-		$this->matchnumber = $matchnumber;
-		$lists             = [];
 
-		if ($matchnumber)
-		{
-			if ($model->getPresseberichtReadPlayers($csv_file) !== true) {
-                $this->matchnumber = false;
-                $this->setLayout('readpressebericht');
-                return;
-            }
-			$this->csvreferees = $model->csv_referee;
-			$this->csvplayers  = $model->csv_player;
-			$this->csvinout    = $model->csv_in_out;
-			$this->csvcards    = $model->csv_cards;
-			$this->csvstaff    = $model->csv_staff;
-		}
-
-        $events = $model->getEventsOptions($this->project_id);
-        if (!$events) {
-            $app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_EVENTS_POS'), 'warning');
+        if ($preview === null) {
+            return;
         }
-        $lists = PressReportImportService::previewLists(
-            fn (int $type) => $model->getProjectPositionsOptions(0, $type, $this->project_id),
-            (array) $events
-        );
 
-		$this->projectteamid = $model->projectteamid;
-		$this->lists         = $lists;
-		$this->setLayout('readpressebericht');
-	}
+        foreach ($preview as $property => $value) {
+            $this->$property = $value;
+        }
+
+        if (count($this->lists['events']) <= 1) {
+            $this->app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_NO_EVENTS_POS'), 'warning');
+        }
+    }
 
 	/**
 	 * sportsmanagementViewMatch::initEditReferees()

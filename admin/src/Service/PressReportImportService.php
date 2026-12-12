@@ -77,6 +77,41 @@ final class PressReportImportService
     }
 
     /**
+     * Prepare the report preview using the existing import model contract.
+     * Return null when the fixture number or parsed roster is rejected.
+     * @param object $model Report import model.
+     * @param int $projectId Persisted fixture project.
+     * @return array|null Preview presentation data.
+     */
+    public static function preparePreview(object $model, int $projectId): ?array
+    {
+        if ($projectId <= 0) {
+            return null;
+        }
+
+        $csv = $model->getPressebericht();
+        if (!$model->getPresseberichtMatchnumber($csv)
+            || $model->getPresseberichtReadPlayers($csv) !== true) {
+            return null;
+        }
+
+        return [
+            'csv' => $csv,
+            'matchnumber' => true,
+            'csvreferees' => (array) $model->csv_referee,
+            'csvplayers' => (array) $model->csv_player,
+            'csvinout' => (array) $model->csv_in_out,
+            'csvcards' => (array) $model->csv_cards,
+            'csvstaff' => (array) $model->csv_staff,
+            'projectteamid' => (int) $model->projectteamid,
+            'lists' => self::previewLists(
+                fn (int $type) => $model->getProjectPositionsOptions(0, $type, $projectId),
+                (array) $model->getEventsOptions($projectId)
+            ),
+        ];
+    }
+
+    /**
      * Build the shared preview select options without depending on a legacy view.
      * @param callable $positions Loads position options for a person type.
      * @param array $events Project event options.

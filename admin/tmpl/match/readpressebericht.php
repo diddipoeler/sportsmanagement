@@ -19,7 +19,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 
-if (empty($this->matchnumber)) {
+if (empty($this->matchnumber) || empty($this->projectteamid)) {
     echo '<div class="alert alert-warning">' . Text::_('JGLOBAL_NO_MATCHING_RESULTS') . '</div>';
     return;
 }
