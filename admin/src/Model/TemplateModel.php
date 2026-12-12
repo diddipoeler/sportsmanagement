@@ -14,8 +14,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormFactoryInterface;
+use Joomla\CMS\Form\FormHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Table\TemplateTable;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Table\Table;
 use Joomla\Database\ParameterType;
 
 /** Native Joomla 5/6 administrator form model for project templates. */
@@ -31,9 +32,11 @@ final class TemplateModel extends SportsManagementAdminModel
      */
     public function getTable($type = 'template', $prefix = 'sportsmanagementTable', $config = [])
     {
-        $config['dbo'] = $this->getDatabase();
+        if (strcasecmp((string) $type, 'template') === 0) {
+            return $this->createResolvedTable(TemplateTable::class);
+        }
 
-        return Table::getInstance($type, $prefix, $config);
+        return parent::getTable($type, $prefix, $config);
     }
 
     /**
@@ -68,6 +71,7 @@ final class TemplateModel extends SportsManagementAdminModel
         }
 
         try {
+            FormHelper::addFieldPrefix('Diddipoeler\\Component\\SportsManagement\\Administrator\\Field');
             $formFactory = Factory::getContainer()->get(FormFactoryInterface::class);
             $form = $formFactory->createForm((string) $item->template, ['control' => 'params']);
 
@@ -279,7 +283,7 @@ final class TemplateModel extends SportsManagementAdminModel
     {
         $userId = $this->requireTemplateEditUserId();
 
-        if ($id <= 0) {
+        if ($id <= 0 || $params === []) {
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
 
             return false;
@@ -293,6 +297,11 @@ final class TemplateModel extends SportsManagementAdminModel
 
         $filtered = $form->filter($params);
 
+        if (!is_array($filtered) || $filtered === []) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+            return false;
+        }
+
         if (!$form->validate($filtered)) {
             foreach ($form->getErrors() as $error) {
                 $this->setError($error instanceof \Throwable ? $error->getMessage() : (string) $error);
@@ -301,7 +310,15 @@ final class TemplateModel extends SportsManagementAdminModel
             return false;
         }
 
-        $encoded = json_encode($filtered, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        // Preserve settings not rendered by the current XML, including extension values.
+        $item = $this->getItem($id);
+        if (!$item || (int) ($item->id ?? 0) !== $id) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+            return false;
+        }
+        $current = json_decode((string) ($item->params ?? ''), true);
+        $merged = array_replace(is_array($current) ? $current : [], $filtered);
+        $encoded = json_encode($merged, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         if ($encoded === false) {
             $this->setError(json_last_error_msg());
@@ -317,7 +334,10 @@ final class TemplateModel extends SportsManagementAdminModel
         ];
 
         try {
-            $this->getDatabase()->updateObject('#__sportsmanagement_template_config', $row, 'id');
+            if (!$this->getDatabase()->updateObject('#__sportsmanagement_template_config', $row, 'id')) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+                return false;
+            }
             $this->cleanCache();
 
             return true;

@@ -23,7 +23,7 @@ final class Dispatcher extends ComponentDispatcher
         'club', 'clubname', 'eventtype', 'extrafield',
         'jlextassociation', 'jlextcountry', 'jlextfederation',
         'league', 'match', 'player', 'playground', 'position', 'project',
-        'rosterposition', 'round', 'season', 'smquote', 'sportstype', 'team', 'teamplayer', 'projectreferee', 'projectteam',
+        'rosterposition', 'round', 'season', 'smquote', 'sportstype', 'team', 'teamplayer', 'projectreferee', 'projectteam', 'template',
     ];
     private const SAFE_STANDARD_CRUD_CONTROLLERS = [
         'club', 'clubname', 'clubnames',
@@ -60,6 +60,7 @@ final class Dispatcher extends ComponentDispatcher
         'jlextassociation.export', 'jlextassociations.import',
         'jlextcountry.import', 'jlextcountry.export', 'jlextcountries.importplz', 'jlextcountries.delete',
         'jlextfederation.import', 'jlextfederation.export',
+        'template.apply', 'template.save', 'template.cancel', 'templates.changetemplate',
     ];
     private const LEGACY_DEFAULT_VIEWS = ['club', 'league', 'playground', 'position', 'rosterposition', 'team'];
 

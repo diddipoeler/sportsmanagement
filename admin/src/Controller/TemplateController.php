@@ -28,11 +28,12 @@ final class TemplateController extends SportsManagementFormController
         $this->checkToken();
 
         $input = $this->app->getInput();
-        $id = $input->getInt('id');
-        $params = $input->post->get('params', [], 'array');
+        $id = $input->post->getInt('id', 0);
+        $params = $input->post->get('params', null, 'raw');
         $model = $this->getModel('Template', 'Administrator', ['ignore_request' => false]);
 
-        if ($model === false || $id <= 0) {
+        if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\TemplateModel
+            || $id <= 0 || !is_array($params) || $params === []) {
             $this->setRedirect(
                 'index.php?option=com_sportsmanagement&view=templates',
                 Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'),
@@ -43,6 +44,10 @@ final class TemplateController extends SportsManagementFormController
         }
 
         $projectId = $model->getProjectIdForTemplate($id);
+        if ($projectId <= 0 || ($input->post->getInt('pid', 0) > 0 && $input->post->getInt('pid') !== $projectId)) {
+            $this->setRedirect($this->templatesUrl($projectId), Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'), 'error');
+            return false;
+        }
         $result = $model->saveTemplateParams($id, $params);
 
         if (!$result) {

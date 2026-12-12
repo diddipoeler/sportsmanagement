@@ -20,7 +20,7 @@ $id = (int) ($this->item->id ?? 0);
 $fieldsets = $this->form->getFieldsets();
 ?>
 <form action="<?php echo Route::_('index.php?option=com_sportsmanagement&view=template&layout=edit&id=' . $id . '&pid=' . (int) $this->project_id); ?>"
-      method="post" name="adminForm" id="template-form" class="form-validate">
+      method="post" name="adminForm" id="adminForm" class="form-validate">
     <div class="row g-3 mb-4">
         <div class="col-lg-6">
             <label class="form-label fw-semibold" for="new_id"><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_TEMPLATES_TEMPLATE'); ?></label>
