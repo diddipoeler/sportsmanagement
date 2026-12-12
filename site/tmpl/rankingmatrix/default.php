@@ -142,6 +142,10 @@ $mediawikitable[] = '[[Kategorie:Tabellen Saison '.$this->project->season_name.'
 $mediawikitext = implode(",",$mediawikitable);
 
 if(isset($_POST['insertwikipage'])) {
+$params = ComponentHelper::getParams('com_sportsmanagement');
+$apiUrl = $params->get('mediawikilink');
+$username = $params->get('mediawikiusername');
+$password = $params->get('mediawikipassword');      
             //echo "This is Button1 that is selected";
 //Factory::getApplication()->enqueueMessage('mediawikilink: '.$apiUrl, 'message');
 
