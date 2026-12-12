@@ -155,7 +155,7 @@ final class HtmlView extends BaseHtmlView
             $this->request_url = 'index.php?option=com_sportsmanagement';
             try {
                 $preview = PressReportImportService::preparePreview(
-                    PressReportImportService::legacyImportModel(), $this->projectId
+                    PressReportImportService::importModel($model), $this->projectId
                 );
                 foreach ($preview ?? [] as $property => $value) {
                     $this->$property = $value;

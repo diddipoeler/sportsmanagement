@@ -14,7 +14,14 @@ final class PressReportImportService
 {
     public const MAX_BYTES = 52428800;
 
-    /** Load the fixed historical import model until its persistence code is migrated. */
+    /** Create the import model using the native match model's resolved connection. */
+    public static function importModel(\Diddipoeler\Component\SportsManagement\Administrator\Model\MatchModel $matchModel): object
+    {
+        require_once dirname(__DIR__, 2) . '/helpers/csvhelper.php';
+        return new \Diddipoeler\Component\SportsManagement\Administrator\Model\PressReportModel($matchModel);
+    }
+
+    /** Load the fixed historical import model for retained compatibility callers. */
     public static function legacyImportModel(): object
     {
         \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap::bootForView('match');

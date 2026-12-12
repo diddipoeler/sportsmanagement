@@ -25,8 +25,8 @@ trait PressReportPersistenceTrait
 		$match_id        = $app->getInput()->getInt('match_id', 0);
 		$stateKey = $option . '.pressreport.' . $match_id;
 		$preview = $app->getUserState($stateKey);
-		$db = self::sportsManagementDatabase();
-		$match = new MatchTable($db);
+		$db = $this->jsmdb;
+		$match = new MatchTable($db, true);
 		if ($match_id <= 0 || !is_array($preview) || !$match->load($match_id)
 			|| (int) $match->project_id !== (int) $preview['project_id']) {
 			throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 400);

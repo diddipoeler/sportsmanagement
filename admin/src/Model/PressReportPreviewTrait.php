@@ -44,7 +44,7 @@ trait PressReportPreviewTrait
 		$app      = $this->jsmapp;
 		$option   = $app->getInput()->getCmd('option');
 		$match_id = $app->getInput()->getInt('match_id', 0);
-		$tblmatch = new MatchTable(self::sportsManagementDatabase());
+		$tblmatch = new MatchTable($this->jsmdb, true);
 		if ($match_id <= 0 || !$tblmatch->load($match_id)) {
 			return false;
 		}
@@ -80,14 +80,14 @@ trait PressReportPreviewTrait
 	{
 		$app    = $this->jsmapp;
 		$option = $app->getInput()->getCmd('option');
-		$db     = self::sportsManagementDatabase();
+		$db     = $this->jsmdb;
 		$query  = $db->getQuery(true);
 
 		$csv_player_count = 40;
 		$find_csv = '';
 		
 		$match_id         = $app->getInput()->getInt('match_id', 0);
-		$tblmatch         = new MatchTable($db);
+		$tblmatch         = new MatchTable($db, true);
 		$stateKey = $option . '.pressreport.' . $match_id;
 		$app->setUserState($stateKey, null);
 		$this->csv_referee = $this->csv_player = $this->csv_staff = $this->csv_cards = $this->csv_in_out = [];
@@ -96,7 +96,7 @@ trait PressReportPreviewTrait
 			return false;
 		}
 		$project_id = (int) $tblmatch->project_id;
-		$tblproject = new ProjectTable($db);
+		$tblproject = new ProjectTable($db, true);
 		if ($project_id <= 0 || !$tblproject->load($project_id)) {
 			return false;
 		}
@@ -125,7 +125,7 @@ trait PressReportPreviewTrait
 			return false;
 		}
 
-		$tblteam = new TeamTable($db);
+		$tblteam = new TeamTable($db, true);
 		$tblteam->load($favteam);
 
 		// Select some fields

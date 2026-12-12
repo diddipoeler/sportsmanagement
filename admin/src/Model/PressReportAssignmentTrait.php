@@ -31,7 +31,7 @@ trait PressReportAssignmentTrait
 		$app = $this->jsmapp;
 
 		// Get a db connection.
-		$db        = self::sportsManagementDatabase();
+		$db        = $this->jsmdb;
 		$person_id = 0;
 
 		// Create a new query object.
@@ -130,7 +130,7 @@ trait PressReportAssignmentTrait
 		$app = $this->jsmapp;
 
 		// Get a db connection.
-		$db = self::sportsManagementDatabase();
+		$db = $this->jsmdb;
 
 		// Create a new query object.
 		$query = $db->getQuery(true);
@@ -409,7 +409,7 @@ trait PressReportAssignmentTrait
 	 */
 	public function getMatchReferee($match_id = 0, $project_referee_id = 0, $position_id = 0)
 	{
-		$db = self::joomlaDatabase();
+		$db = $this->jsmdb;
 
 		$query = $db->getQuery(true);
 		$query->select('*');
@@ -442,7 +442,7 @@ trait PressReportAssignmentTrait
 		}
 
 		$app  = $this->jsmapp;
-		$db   = self::joomlaDatabase();
+		$db   = $this->jsmdb;
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
@@ -479,7 +479,7 @@ trait PressReportAssignmentTrait
 	 */
 	public function getPersonProjektPositionAssignment($person_id = 0, $project_id = 0, $person_type = 0, $project_position_id = 0)
 	{
-		$db = self::joomlaDatabase();
+		$db = $this->jsmdb;
 
 		$query = $db->getQuery(true);
 		$query->select('*');
@@ -515,7 +515,7 @@ trait PressReportAssignmentTrait
 		}
 
 		$app  = $this->jsmapp;
-		$db   = self::joomlaDatabase();
+		$db   = $this->jsmdb;
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
@@ -553,7 +553,7 @@ trait PressReportAssignmentTrait
 	 */
 	public function getSeasonTeamPersonAssignment($person_id = 0, $season_id = 0, $team_id = 0, $person_type = 0, $project_position_id = 0)
 	{
-		$db = self::joomlaDatabase();
+		$db = $this->jsmdb;
 
 		$query = $db->getQuery(true);
 		$query->select('*');
@@ -596,7 +596,7 @@ trait PressReportAssignmentTrait
 		}
 
 		$app  = $this->jsmapp;
-		$db   = self::joomlaDatabase();
+		$db   = $this->jsmdb;
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
@@ -632,7 +632,7 @@ trait PressReportAssignmentTrait
 	 */
 	public function getMatchPlayer($match_id = 0, $season_team_person_id = 0, $project_position_id = 0)
 	{
-		$db = self::joomlaDatabase();
+		$db = $this->jsmdb;
 
 		$query = $db->getQuery(true);
 		$query->select('*');
@@ -667,7 +667,7 @@ trait PressReportAssignmentTrait
 		}
 
 		$app  = $this->jsmapp;
-		$db   = self::joomlaDatabase();
+		$db   = $this->jsmdb;
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
@@ -705,7 +705,7 @@ trait PressReportAssignmentTrait
 	 */
 	public function getMatchEvent($match_id = 0, $project_team_id = 0, $season_team_person_id = 0, $event_time = 0, $event_type = 0)
 	{
-		$db = self::joomlaDatabase();
+		$db = $this->jsmdb;
 
 		$query = $db->getQuery(true);
 		$query->select('*');
@@ -739,7 +739,7 @@ trait PressReportAssignmentTrait
 		}
 
 		$app  = $this->jsmapp;
-		$db   = self::joomlaDatabase();
+		$db   = $this->jsmdb;
 		$date = $this->jsmdate;
 		$user = $app->getIdentity();
 
@@ -775,7 +775,7 @@ trait PressReportAssignmentTrait
 	 */
 	public function getMatchStaff($match_id = 0, $team_staff_id = 0, $project_position_id = 0)
 	{
-		$db = self::joomlaDatabase();
+		$db = $this->jsmdb;
 
 		$query = $db->getQuery(true);
 		$query->select('*');

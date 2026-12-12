@@ -637,7 +637,7 @@ final class MatchController extends SportsManagementFormController
                 || !is_array($this->app->getUserState($stateKey))) {
                 throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 400);
             }
-            $import = PressReportImportService::legacyImportModel();
+            $import = PressReportImportService::importModel($model);
             $import->savePressebericht($input->post->getArray());
             $this->app->setUserState($stateKey, null);
             $this->setRedirect($redirect, Text::_('JSAVED'), 'message');
