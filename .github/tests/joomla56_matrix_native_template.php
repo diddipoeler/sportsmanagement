@@ -210,6 +210,26 @@ namespace {
             throw new \RuntimeException('Native matrix failed HTML escaping, scores, links or help rendering.');
         }
 
+        // Saved table style and section heading settings must be respected.
+        $fixture->config['show_sectionheader'] = 0;
+        $fixture->config['table_class'] = 'table table-hover';
+        $styled = $fixture->render($path);
+        if (str_contains($styled, '<h2') || !str_contains($styled, 'class="table table-hover jsm-native-matrix')
+            || !str_contains($styled, '2:0 / –:3')) {
+            throw new \RuntimeException('Matrix lost saved heading or table style settings.');
+        }
+        foreach ([dirname(__DIR__, 2) . '/site/tmpl/rankingmatrix/default_matrix.php',
+            dirname(__DIR__, 2) . '/site/tmpl/resultsrankingmatrix/default_matrix.php'] as $layout) {
+            if (!str_contains($fixture->render($layout), 'class="table table-hover jsm-native-matrix')) {
+                throw new \RuntimeException('Combined matrix ignored saved table style.');
+            }
+        }
+        $fixture->config['table_class'] = 'table" onclick="alert(1)';
+        if (str_contains($fixture->render($path), 'onclick=')) {
+            throw new \RuntimeException('Invalid matrix class reached markup.');
+        }
+        unset($fixture->config['show_sectionheader'], $fixture->config['table_class']);
+
         // Independent horizontal and vertical logo settings must be respected.
         $fixture->teams = [
             (object) ['projectteamid'=>11, 'name'=>'Home', 'logo_small'=>'images/home.png'],

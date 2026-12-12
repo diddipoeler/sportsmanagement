@@ -23,9 +23,12 @@ $projectName = $this->project->name ?? '';
 $projectName = is_string($projectName) ? $projectName : '';
 ?>
 <section class="<?= $escapeMatrix((string) $this->divclasscontainer) ?>" id="matrix">
+    <?php if (!array_key_exists('show_sectionheader', $matrixConfig) || !empty($matrixConfig['show_sectionheader'])) : ?>
     <h2 class="h4"><?= $escapeMatrix(Text::_('COM_SPORTSMANAGEMENT_MATRIX_PAGE_TITLE')) ?></h2>
     <?php if ($projectName !== '') : ?>
         <p class="text-muted"><?= $escapeMatrix($projectName) ?></p>
+    <?php endif; ?>
+
     <?php endif; ?>
 
     <?php

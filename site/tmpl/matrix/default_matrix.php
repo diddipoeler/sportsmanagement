@@ -96,6 +96,12 @@ $projectName = $this->project->name ?? '';
 $projectName = is_string($projectName) ? $projectName : '';
 $showMatrix = !array_key_exists('show_matrix', $matrixConfig) || !empty($matrixConfig['show_matrix']);
 $linkTeams = !empty($matrixConfig['link_teams']);
+$allowedTableClasses = ['table', 'table table-striped', 'table table-bordered', 'table table-hover', 'table table-sm'];
+$tableClass = $matrixConfig['table_class'] ?? 'table table-striped table-bordered table-sm';
+if (!is_string($tableClass) || (!in_array($tableClass, $allowedTableClasses, true)
+    && $tableClass !== 'table table-striped table-bordered table-sm')) {
+    $tableClass = 'table';
+}
 $projectId = max(0, (int) ($this->project->id ?? 0));
 $horizontalLogos = !empty($matrixConfig['crosstable_icons_horizontal']);
 $verticalLogos = !empty($matrixConfig['crosstable_icons_vertical']);
@@ -148,7 +154,7 @@ $logoMarkup = static function (array $team) use ($matrixConfig, $escapeMatrix): 
             <?php else : ?>
                 <?php foreach (array_chunk($teams, 128, true) as $matrixRows) : ?>
                 <div class="table-responsive mb-4">
-                    <table class="table table-striped table-bordered table-sm jsm-native-matrix ranking-exportable">
+                    <table class="<?= $escapeMatrix($tableClass) ?> jsm-native-matrix ranking-exportable">
                         <caption><?= $escapeMatrix($section['title'] !== '' ? $section['title'] : $projectName) ?></caption>
                         <thead>
                         <tr>
