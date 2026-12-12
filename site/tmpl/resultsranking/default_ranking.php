@@ -20,15 +20,15 @@ $escapeRanking = static fn (string $value): string =>
     <?php foreach ($this->standings as $group) : ?>
         <?php if ($group['division'] > 0) : ?>
             <h3 class="h5">
-                <?= $escapeRanking(Text::_('COM_SPORTSMANAGEMENT_DIVISION')) ?>
+                <?= $escapeRanking(Text::_('COM_SPORTSMANAGEMENT_RANKING_DIVISION')) ?>
                 <?= (int) $group['division'] ?>
             </h3>
         <?php endif; ?>
         <div class="table-responsive mb-3">
             <table class="table table-striped table-sm">
                 <thead><tr>
-                    <th scope="col"><?= $escapeRanking(Text::_('COM_SPORTSMANAGEMENT_RANKING_RANK')) ?></th>
-                    <th scope="col"><?= $escapeRanking(Text::_('COM_SPORTSMANAGEMENT_TEAM')) ?></th>
+                    <th scope="col"><?= $escapeRanking(Text::_('COM_SPORTSMANAGEMENT_RANKING_POSITION')) ?></th>
+                    <th scope="col"><?= $escapeRanking(Text::_('COM_SPORTSMANAGEMENT_RANKING_TEAM')) ?></th>
                     <th scope="col"><?= $escapeRanking(Text::_('COM_SPORTSMANAGEMENT_PLAYED')) ?></th>
                     <th scope="col"><?= $escapeRanking(Text::_('COM_SPORTSMANAGEMENT_WINS')) ?></th>
                     <th scope="col"><?= $escapeRanking(Text::_('COM_SPORTSMANAGEMENT_TIES')) ?></th>

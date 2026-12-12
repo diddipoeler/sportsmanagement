@@ -4,6 +4,11 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/tmpl/rankingmatrix/**'
+      - 'site/tmpl/resultsranking/**'
+      - 'site/language/de-DE/de-DE.com_sportsmanagement.ini'
+      - 'site/language/en-GB/en-GB.com_sportsmanagement.ini'
+      - '.github/tests/joomla56_ranking_language_keys.php'
       - 'site/src/Model/ResultsrankingModel.php'
       - 'site/src/Model/ResultsrankingmatrixModel.php'
       - 'site/src/View/Resultsrankingmatrix/HtmlView.php'
@@ -76,6 +81,9 @@ jobs:
 
       - name: Confirm native Joomla menu links for restored triple view
         run: php -d error_reporting=-1 .github/tests/joomla56_native_navigation_route_contract.php
+
+      - name: Verify combined ranking frontend language keys
+        run: php .github/tests/joomla56_ranking_language_keys.php
 
       - name: Require detailed function-level PHPDocs
         run: php -d error_reporting=-1 .github/tests/joomla56_selected_function_phpdoc.php
