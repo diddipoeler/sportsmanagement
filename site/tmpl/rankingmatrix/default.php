@@ -14,6 +14,17 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Session\Session;
+
+if (!$this->project) {
+    return;
+}
+
+$wikiApp = Factory::getApplication();
+$wikiIdentity = $wikiApp->getIdentity();
+$canPublishWiki = !empty($this->config['show_button_download_mediawiki'])
+    && $wikiIdentity && !$wikiIdentity->guest
+    && $wikiIdentity->authorise('core.edit', 'com_sportsmanagement');
 
 $mediawikitable = array();
 $mediawikitable[] = '{| class="wikitable sortable"';
@@ -22,7 +33,7 @@ $mediawikitable[] = '|-';
 $mediawikitable[] = '! Platz !! Mannschaft !! gespielt !! gewonnen !! unentschieden !! verloren !! Tore !! Tordifferenz !! Punkte';
 
 /** tabelle als mediawiki tabelle*/
-foreach ($this->rankingPresentation['activeRanking'] as $group => $cu_rk)
+foreach (($this->rankingPresentation['activeRanking'] ?? []) as $group => $cu_rk)
 {
 
 usort($cu_rk, function ($a, $b) {
@@ -34,7 +45,7 @@ foreach ($cu_rk as $ptid => $team)
 {
 $color = '';
 
-foreach($this->colors as $number => $rankingcolors )
+foreach (($this->rankingPresentation['colorsByDivision'][$group] ?? $this->rankingPresentation['colors'] ?? []) as $number => $rankingcolors)
 {
 if ( $team->_finaltablerank >= $rankingcolors['from'] && $team->_finaltablerank <= $rankingcolors['to']  )
 {
@@ -141,7 +152,10 @@ $mediawikitable[] = '[[Kategorie:Tabellen '.$this->project->league_name.']]';
 $mediawikitable[] = '[[Kategorie:Tabellen Saison '.$this->project->season_name.']]';
 $mediawikitext = implode(",",$mediawikitable);
 
-if(isset($_POST['insertwikipage'])) {
+if ($wikiApp->getInput()->post->get('insertwikipage', null, 'raw') !== null) {
+if (!$canPublishWiki || !Session::checkToken('post')) {
+    throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+}
 $params = ComponentHelper::getParams('com_sportsmanagement');
 $apiUrl = $params->get('mediawikilink');
 $username = $params->get('mediawikiusername');
@@ -225,7 +239,7 @@ if (
 } else {
     //echo "Unbekannter Fehler\n";
 //    print_r($result);
-    Factory::getApplication()->enqueueMessage('Unbekannter Fehler: <pre>'.print_r($result,true).'</pre>', 'error');
+    Factory::getApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
 }
 
 curl_close($ch);
@@ -248,10 +262,11 @@ $sections = (int) $this->params->get('what_to_show_first', 0) === 1 ? ['matrix',
 <?php
 
 /** mediawiki download */
-if ( $this->config['show_button_download_mediawiki'] )
+if ($canPublishWiki)
 {
 ?>
-<button name="insertwikipage" onclick="javascript:downmediwiki()"><?php echo HTMLHelper::_('image', 'media/com_sportsmanagement/jl_images/mediawiki.png', Text::_('COM_SPORTSMANAGEMENT_FES_OVERALL_PARAM_LABEL_SHOW_BUTTON_DOWNLOAD_MEDIAWIKI'), array('width' => 40) );?>  Mediawiki</button>
+<?php echo HTMLHelper::_('form.token'); ?>
+<button type="submit" name="insertwikipage" value="1"><?php echo HTMLHelper::_('image', 'media/com_sportsmanagement/jl_images/mediawiki.png', Text::_('COM_SPORTSMANAGEMENT_FES_OVERALL_PARAM_LABEL_SHOW_BUTTON_DOWNLOAD_MEDIAWIKI'), array('width' => 40) );?>  Mediawiki</button>
 <?php
 }
 
