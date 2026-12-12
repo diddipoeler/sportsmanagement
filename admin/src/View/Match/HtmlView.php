@@ -313,18 +313,18 @@ final class HtmlView extends BaseHtmlView
     private function prepareLineup(MatchModel $model, int $matchId, int $teamId): void
     {
         $match = $model->getMatchTeams($matchId);
-        if (!$match || $teamId <= 0 || !in_array($teamId, [$match->projectteam1_id, $match->projectteam2_id], true)
+        if (!$match || $teamId <= 0 || !in_array($teamId, [(int) $match->projectteam1_id, (int) $match->projectteam2_id], true)
             || (int) $match->project_id <= 0) {
             throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
         }
         $this->match = $this->item = $this->teams = $match;
         $this->projectId = $this->project_id = (int) $match->project_id;
-        $this->projectws = $this->project = ProjectModel::getProject($this->projectId);
+        $this->projectws = $this->project = ProjectModel::getProject($this->projectId) ?: null;
         if (!$this->projectws) {
             throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
         }
         $this->tid = $teamId;
-        $this->teamname = (string) ($teamId === $match->projectteam1_id ? $match->team1 : $match->team2);
+        $this->teamname = (string) ($teamId === (int) $match->projectteam1_id ? $match->team1 : $match->team2);
         $this->positions = $model->getProjectPositionsOptions(0, 1, $this->projectId);
         $this->staffpositions = $model->getProjectPositionsOptions(0, 2, $this->projectId);
         if (!$this->positions) {
