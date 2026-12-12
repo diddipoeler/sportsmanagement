@@ -11,6 +11,7 @@ on:
       - '.github/tests/joomla56_ranking_language_keys.php'
       - 'site/src/Model/ResultsrankingModel.php'
       - 'site/src/Model/ResultsrankingmatrixModel.php'
+      - 'site/src/Model/RankingmatrixModel.php'
       - 'site/src/View/Resultsrankingmatrix/HtmlView.php'
       - 'site/tmpl/resultsrankingmatrix/**'
       - '.github/tests/joomla56_resultsranking_model_contract.php'

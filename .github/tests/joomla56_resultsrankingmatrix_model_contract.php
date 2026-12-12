@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/joomla56_resultsranking_model_contract.php';
 require dirname(__DIR__, 2) . '/site/src/Model/ResultsrankingmatrixModel.php';
+require dirname(__DIR__, 2) . '/site/src/Model/RankingmatrixModel.php';
 
 $tripleClass = \Diddipoeler\Component\SportsManagement\Site\Model\ResultsrankingmatrixModel::class;
 $matrixClass = \Diddipoeler\Component\SportsManagement\Site\Model\MatrixModel::class;
@@ -91,6 +92,22 @@ try {
     if (count($explicit['results']) !== 1 || count($explicit['fixtures']) !== 1
         || $matrix->calls !== [['teams', 0], ['results', 42, 5, 0], ['divisions']]) {
         throw new \RuntimeException('Explicit matrix matchday filter was lost.');
+    }
+
+    // Rankingmatrix must show the entire season even when its menu item
+    // supplies a particular ranking matchday.
+    $rankingMatrix = (new \ReflectionClass(\Diddipoeler\Component\SportsManagement\Site\Model\RankingmatrixModel::class))->newInstanceWithoutConstructor();
+    foreach ([0, 4] as $division) {
+        $rankingMatrix->choose(42, $division);
+        $tripleClass::$roundid = 5;
+        $matrix = new $matrixClass();
+        $combined = $rankingMatrix->getTripleData((object) ['id' => 42], [], new $rankingClass(), $matrix);
+        if ($combined['roundid'] !== 5 || count($combined['fixtures']) !== 1
+            || count($combined['results']) !== 2 || $combined['results'][1]->roundid !== 3
+            || !in_array(['results', 42, 0, $division], $matrix->calls, true)
+            || $matrixClass::$roundid !== 5) {
+            throw new \RuntimeException('Rankingmatrix menu matchday limited the season matrix.');
+        }
     }
 
     // Neither an unrelated project nor an invalid division may trigger a

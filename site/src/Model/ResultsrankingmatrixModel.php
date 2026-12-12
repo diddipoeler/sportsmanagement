@@ -27,7 +27,8 @@ class ResultsrankingmatrixModel extends ResultsrankingModel
      * ownership before calculating sport standings and loading any matches.
      * With no explicit round, the matrix includes all published project
      * matches while the results panel remains scoped to the current round.
-     * Explicit round selections retain the shared validated match collection.
+     * Explicit round selections retain the shared validated match collection
+     * unless the rankingmatrix subclass requests the full season.
      *
      * @param object $project Current native project record.
      * @param array<string,mixed> $config Joomla site template configuration.
@@ -64,7 +65,7 @@ class ResultsrankingmatrixModel extends ResultsrankingModel
 
         // The results panel uses the resolved current matchday. The matrix
         // must behave like the standalone matrix when no round was requested.
-        if ($data['roundid'] > 0 && self::$roundid === 0) {
+        if ($data['roundid'] > 0 && $this->usesFullSeasonMatrix()) {
             $previousRound = MatrixModel::$roundid;
             try {
                 MatrixModel::$roundid = 0;
@@ -81,5 +82,14 @@ class ResultsrankingmatrixModel extends ResultsrankingModel
         $data['matrixConfig'] = $data['roundid'] > 0 ? $matrixModel->getTemplateConfig('matrix') : [];
 
         return $data;
+    }
+
+    /**
+     * Determine whether the matrix is independent of the selected matchday.
+     * @return bool True when all published rounds should be loaded.
+     */
+    protected function usesFullSeasonMatrix(): bool
+    {
+        return self::$roundid === 0;
     }
 }

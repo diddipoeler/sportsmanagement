@@ -12,4 +12,12 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 /** Shared project-scoped ranking and matrix data. */
 final class RankingmatrixModel extends ResultsrankingmatrixModel
 {
+    /**
+     * Keep the cross-table complete even when the ranking selects a round.
+     * @return bool Always true for the ranking and matrix combination.
+     */
+    protected function usesFullSeasonMatrix(): bool
+    {
+        return true;
+    }
 }
