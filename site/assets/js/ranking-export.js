@@ -53,7 +53,9 @@
             return;
         }
 
-        if (button.dataset.rankingExport === 'excel') {
+        if (button.dataset.rankingExport === 'print') {
+            window.print();
+        } else if (button.dataset.rankingExport === 'excel') {
             exportExcel(tables);
         } else if (button.dataset.rankingExport === 'mediawiki') {
             exportMediaWiki(tables);

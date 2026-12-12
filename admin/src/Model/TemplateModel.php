@@ -341,7 +341,7 @@ final class TemplateModel extends SportsManagementAdminModel
         // Save and release the editor's lock in the same database update.
         if ($checkin) {
             $row->checked_out = 0;
-            $row->checked_out_time = null;
+            $row->checked_out_time = $this->getDatabase()->getNullDate();
         }
 
         try {

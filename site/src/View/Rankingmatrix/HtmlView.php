@@ -10,6 +10,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Rankingmatrix;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Document\HtmlDocument;
 
 /** Native read-only combined standings and cross-table. */
 final class HtmlView extends \Diddipoeler\Component\SportsManagement\Site\View\Resultsrankingmatrix\HtmlView
@@ -18,6 +19,16 @@ final class HtmlView extends \Diddipoeler\Component\SportsManagement\Site\View\R
     protected function prepareView(): void
     {
         parent::prepareView();
+        $document = $this->getDocument();
+        if ($this->project && $document instanceof HtmlDocument
+            && (!empty($this->config['show_button_download_pdf'])
+                || !empty($this->config['show_button_download_excel'])
+                || !empty($this->config['show_button_download_mediawiki']))) {
+            $wa = $document->getWebAssetManager();
+            $wa->registerAndUseScript('com_sportsmanagement.ranking.export',
+                'components/com_sportsmanagement/assets/js/ranking-export.js',
+                ['version' => 'auto'], ['defer' => true]);
+        }
         $this->getDocument()->setTitle(Text::_('COM_SPORTSMANAGEMENT_XML_RANKING_MATRIX_LAYOUT_TITLE') . ($this->project ? ': ' . (string) $this->project->name : ''));
     }
 }

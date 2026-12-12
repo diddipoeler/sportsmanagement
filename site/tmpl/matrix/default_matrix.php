@@ -122,7 +122,7 @@ $projectId = max(0, (int) ($this->project->id ?? 0));
                 <p class="text-muted"><?= $escapeMatrix(Text::_('JGLOBAL_NO_MATCHING_RESULTS')) ?></p>
             <?php else : ?>
                 <div class="table-responsive mb-4">
-                    <table class="table table-striped table-bordered table-sm jsm-native-matrix">
+                    <table class="table table-striped table-bordered table-sm jsm-native-matrix ranking-exportable">
                         <caption><?= $escapeMatrix($section['title'] !== '' ? $section['title'] : $projectName) ?></caption>
                         <thead>
                         <tr>

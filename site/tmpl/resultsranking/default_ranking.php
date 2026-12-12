@@ -25,7 +25,7 @@ $escapeRanking = static fn (string $value): string =>
             </h3>
         <?php endif; ?>
         <div class="table-responsive mb-3">
-            <table class="table table-striped table-sm">
+            <table class="table table-striped table-sm ranking-exportable">
                 <thead><tr>
                     <th scope="col"><?= $escapeRanking(Text::_('COM_SPORTSMANAGEMENT_RANKING_POSITION')) ?></th>
                     <th scope="col"><?= $escapeRanking(Text::_('COM_SPORTSMANAGEMENT_RANKING_TEAM')) ?></th>
