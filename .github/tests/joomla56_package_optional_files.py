@@ -103,6 +103,14 @@ class OptionalFilesTest(unittest.TestCase):
                 stream.write("echo 'extra logic';\n")
             self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
 
+    def test_reviewed_admin_list_layout_bridges(self):
+        expected = {
+            PurePosixPath("admin/views") / view / "tmpl/default.php"
+            for view in ("leagues", "teams", "players", "playgrounds", "clubs",
+                         "sportstypes", "projects", "positions")
+        }
+        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
+
     def test_current_season_layout_bridges(self):
         self.assertEqual(BUILDER.legacy_season_layout_bridges(ROOT), {
             PurePosixPath("admin/views/seasons/tmpl/default.php"),
