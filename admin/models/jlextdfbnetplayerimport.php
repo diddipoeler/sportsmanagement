@@ -26,7 +26,6 @@ $maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
 $maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
 ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
 
-require_once __DIR__ . '/seasons.php';
 require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
 
 
@@ -118,6 +117,23 @@ class sportsmanagementModeljlextdfbnetplayerimport extends BaseDatabaseModel
 
 		$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 		$this->debug_info = (bool) ComponentHelper::getParams($option)->get('show_debug_info', 0);
+	}
+
+	/**
+	 * Resolve a native administrator model using the component MVC factory.
+	 * Preserve the importer's database connection for all related queries.
+	 */
+	private function createImportModel(string $name): BaseDatabaseModel
+	{
+		$model = SportsManagementAdministratorApplicationResolver::resolve()
+			->bootComponent('com_sportsmanagement')->getMVCFactory()
+			->createModel($name, 'Administrator', ['ignore_request' => true]);
+		if (!$model instanceof BaseDatabaseModel)
+		{
+			throw new RuntimeException('SportsManagement import model unavailable: ' . $name);
+		}
+		$model->setDatabase($this->getDatabase());
+		return $model;
 	}
 
 	/**
@@ -260,7 +276,7 @@ $post = SportsManagementAdministratorApplicationResolver::resolve()->getInput()-
 
 			foreach ($updatedata as $row)
 			{
-				$mdl     = BaseDatabaseModel::getInstance("match", "sportsmanagementModel");
+				$mdl     = $this->createImportModel('Match');
 				$p_match = $mdl->getTable();
 
 
@@ -274,8 +290,8 @@ where ma.round_id = '$row->round_id'
 and ma.projectteam1_id = '$row->projectteam1_id'
 and ma.projectteam2_id = '$row->projectteam2_id'
 ";
-					$this->_db->setQuery($query);
-					$tempid = $this->_db->loadResult();
+					$this->getDatabase()->setQuery($query);
+					$tempid = $this->getDatabase()->loadResult();
 
 					if ($tempid)
 					{
@@ -660,7 +676,7 @@ $projectname = $events[$a]->description;
 
 						$temp                   = new stdClass();
 		    $temp->id = $season_id;
-		    $mdl          = BaseDatabaseModel::getInstance('seasons', 'sportsmanagementModel');
+		    $mdl          = $this->createImportModel('Seasons');
 				$temp->name = $mdl->getSeasonName($season_id);
 						//$temp->name             = '';
 						$this->_datas['season'] = $temp;
@@ -2535,8 +2551,8 @@ from #__sportsmanagement_round as r
 where r.project_id = '$project'
 and r.roundcode = '$row->round_id'
 ";
-			$this->_db->setQuery($query);
-			$tempmatch->round_id = $this->_db->loadResult();
+			$this->getDatabase()->setQuery($query);
+			$tempmatch->round_id = $this->getDatabase()->loadResult();
 
 			$tempmatch->roundcode          = $row->round_id;
 			$tempmatch->match_date         = $row->match_date;
@@ -2557,8 +2573,8 @@ on te.id = pt.team_id
 where pt.project_id = '$project'
 and te.name like '$row->projectteam1_dfbnet'
 ";
-			$this->_db->setQuery($query);
-			$tempmatch->projectteam1_id = $this->_db->loadResult();
+			$this->getDatabase()->setQuery($query);
+			$tempmatch->projectteam1_id = $this->getDatabase()->loadResult();
 
 			// projectteam2_id suchen
 			$query = "SELECT pt.id
@@ -2568,8 +2584,8 @@ on te.id = pt.team_id
 where pt.project_id = '$project'
 and te.name like '$row->projectteam2_dfbnet'
 ";
-			$this->_db->setQuery($query);
-			$tempmatch->projectteam2_id = $this->_db->loadResult();
+			$this->getDatabase()->setQuery($query);
+			$tempmatch->projectteam2_id = $this->getDatabase()->loadResult();
 
 			$tempmatch->team1_result = $row->team1_result;
 			$tempmatch->team2_result = $row->team2_result;
@@ -2581,8 +2597,8 @@ where ma.round_id = '$tempmatch->round_id'
 and ma.projectteam1_id = '$tempmatch->projectteam1_id'
 and ma.projectteam2_id = '$tempmatch->projectteam2_id'
 ";
-			$this->_db->setQuery($query);
-			$tempmatch->id = $this->_db->loadResult();
+			$this->getDatabase()->setQuery($query);
+			$tempmatch->id = $this->getDatabase()->loadResult();
 
 			$exportmatch[] = $tempmatch;
 
