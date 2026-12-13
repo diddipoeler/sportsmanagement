@@ -125,6 +125,8 @@ jobs:
           done < <(find admin/libraries/github -type f -name '*.php' -print0)
       - name: Verify independent package versions
         run: python3 .github/tests/joomla56_independent_package_versions.py
+      - name: Verify optional installer payload exclusions
+        run: python3 .github/tests/joomla56_package_optional_files.py
       - name: Build and verify Joomla ZIP
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Build separate component and module packages
