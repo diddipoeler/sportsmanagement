@@ -110,6 +110,7 @@ jobs:
             admin/helpers/sepa_helper.php
             admin/helpers/SepaDirectDebit.php
             admin/helpers/transifex.php
+            admin/src/Helper/TransifexHelper.php
             admin/helpers/ical.php
             admin/models/ajax.php
             admin/models/agegroup.php
@@ -168,9 +169,10 @@ jobs:
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/legacy/resultsmatch.php
           ! grep -Fq 'Factory::getApplication()' site/legacy/resultsmatch.php
           grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/sportsmanagement.php
-          grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/helpers/transifex.php
-          grep -Fq 'use Joomla\Filesystem\File;' admin/helpers/transifex.php
-          grep -Fq 'use Joomla\Filesystem\Folder;' admin/helpers/transifex.php
+          grep -Fq 'class_alias($native,' admin/helpers/transifex.php
+          grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/Helper/TransifexHelper.php
+          grep -Fq 'use Joomla\Filesystem\File;' admin/src/Helper/TransifexHelper.php
+          grep -Fq 'use Joomla\Filesystem\Folder;' admin/src/Helper/TransifexHelper.php
           grep -Fq 'use Joomla\Filesystem\File;' site/helpers/simpleGMapGeocoder.php
           # The Joomla 5/6 score-sheet bridge lazily loads each class from a
           # guarded, absolute-path dependency map rather than unconditionally
