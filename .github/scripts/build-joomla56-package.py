@@ -147,6 +147,15 @@ DEVELOPMENT_FILES = frozenset({
 })
 
 
+# Optional documentation-only files from the bundled PDF dependency tree.
+# Retain licenses, notices, authorship, Composer metadata and all runtime assets.
+PDF_README_FILES = frozenset(
+    PurePosixPath("site/libraries/dompdf/vendor") / package / "README.md"
+    for package in ("dompdf/dompdf", "dompdf/php-font-lib", "dompdf/php-svg-lib",
+                    "masterminds/html5", "sabberworm/php-css-parser")
+)
+
+
 # Duplicate optional JComments archives: omit only when the retained copy is
 # present and byte-identical. Keep the complete package and its manifest.
 JCOMMENTS_DUPLICATES = {
@@ -266,7 +275,7 @@ def reviewed_admin_list_layout_bridges(root):
 
 
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
-          prune_admin_layouts=False):
+          prune_admin_layouts=False, prune_pdf_readmes=False):
     """Create and verify a ZIP with no repository wrapper directory."""
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
@@ -278,6 +287,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         redundant.update(legacy_agegroup_layout_bridges(root))
         redundant.update(legacy_season_layout_bridges(root))
         redundant.update(reviewed_admin_list_layout_bridges(root))
+    if prune_pdf_readmes:
+        redundant.update(PDF_README_FILES)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -366,9 +377,11 @@ def main():
                         help="Experimental: omit identical legacy frontend menu XML copies")
     parser.add_argument("--prune-admin-layouts", action="store_true",
                         help="Experimental: omit reviewed administrator PHP layout bridges")
+    parser.add_argument("--prune-pdf-readmes", action="store_true",
+                        help="Experimental: omit reviewed PDF dependency README files")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
-          args.prune_admin_layouts)
+          args.prune_admin_layouts, args.prune_pdf_readmes)
 
 
 if __name__ == "__main__":
