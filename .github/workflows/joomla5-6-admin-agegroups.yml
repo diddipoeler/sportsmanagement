@@ -63,7 +63,7 @@ jobs:
           php -l admin/src/Dispatcher/Dispatcher.php
           php -r '
             $source = file_get_contents("admin/src/Dispatcher/Dispatcher.php");
-            foreach (["NATIVE_EDIT_VIEWS" => ["agegroup"], "SAFE_STANDARD_CRUD_CONTROLLERS" => ["agegroup"], "NATIVE_SPECIAL_TASKS" => ["agegroups.saveshort", "agegroups.import"]] as $name => $values) {
+            foreach (["NATIVE_EDIT_VIEWS" => ["agegroup"], "SAFE_STANDARD_CRUD_CONTROLLERS" => ["agegroup"], "NATIVE_SPECIAL_TASKS" => ["agegroup.export", "agegroups.saveshort", "agegroups.import"]] as $name => $values) {
                 if (!preg_match("/private const " . $name . " = \\[(.*?)\\];/s", $source, $matches)) exit(1);
                 foreach ($values as $value) {
                     if (!str_contains($matches[1], chr(39) . $value . chr(39))) exit(1);
