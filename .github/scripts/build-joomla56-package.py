@@ -118,6 +118,24 @@ def package_sources(manifest, declared_only=False):
     return list(dict.fromkeys(sources))
 
 
+def omitted_companion_footprint(root, sources):
+    """Measure files outside selected standalone extension roots."""
+    selected = {PurePosixPath(name) for name in sources}
+    counts = {}
+    for group in ("modules", "plugins", "plugins_cb"):
+        count = size = 0
+        for file in (root / group).rglob("*"):
+            if file.is_symlink() or not file.is_file():
+                continue
+            relative = PurePosixPath(file.relative_to(root).as_posix())
+            if relative in selected or any(parent in selected for parent in relative.parents):
+                continue
+            count += 1
+            size += file.stat().st_size
+        counts[group] = (count, size)
+    return counts
+
+
 # Repository-only media collections are not installed by the current manifest.
 # Keep them in Git for optional downloads, but not in routine installer ZIPs.
 OPTIONAL_MEDIA = ("flag_maps_world", "description")
@@ -260,12 +278,13 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         redundant.update(legacy_agegroup_layout_bridges(root))
         redundant.update(legacy_season_layout_bridges(root))
         redundant.update(reviewed_admin_list_layout_bridges(root))
+    sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".tmp")
     try:
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-            for name in package_sources(manifest, declared_only):
+            for name in sources:
                 source = root / name
                 require(source.exists(), f"Missing package source: {name}")
                 files = sorted(source.rglob("*")) if source.is_dir() else [source]
@@ -324,6 +343,10 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         groups[group][1] += info.file_size
         groups[group][2] += info.compress_size
     print(f"Optional media, development and duplicate archives omitted: {omitted_count:,} files, {omitted_bytes:,} bytes")
+    if declared_only:
+        print("Undeclared standalone extensions omitted (files, extracted bytes):")
+        for group, (count, size) in omitted_companion_footprint(root, sources).items():
+            print(f"  {group}: {count:,} files, {size:,} B")
     print("Largest payload groups (files, extracted bytes, compressed payload bytes):")
     for group, (count, extracted, compressed) in sorted(
             groups.items(), key=lambda item: (-item[1][1], item[0]))[:20]:
