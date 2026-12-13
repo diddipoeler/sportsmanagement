@@ -248,6 +248,51 @@ jobs:
           path: dist/com_sportsmanagement-native-menu-test.zip
           if-no-files-found: error
           retention-days: 7
+      - name: Build combined experimental reduced package
+        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --output dist/com_sportsmanagement-reduced-test.zip
+      - name: Verify combined reduced package footprint
+        shell: bash
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import importlib.util
+          from pathlib import Path
+          from zipfile import ZipFile
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          full_path = Path("dist/com_sportsmanagement-joomla5-6.zip")
+          compact_path = Path("dist/com_sportsmanagement-compact.zip")
+          reduced_path = Path("dist/com_sportsmanagement-reduced-test.zip")
+          with ZipFile(full_path) as full, ZipFile(compact_path) as compact, ZipFile(reduced_path) as reduced:
+              original = set(full.namelist())
+              retained = set(reduced.namelist())
+              expected = set(compact.namelist())
+              for exclusions in (builder.duplicate_legacy_menu_metadata(root),
+                                 builder.legacy_agegroup_layout_bridges(root),
+                                 builder.legacy_season_layout_bridges(root),
+                                 builder.reviewed_admin_list_layout_bridges(root),
+                                 builder.PDF_README_FILES):
+                  expected.difference_update(str(path) for path in exclusions)
+              assert retained == expected, "Unexpected combined exclusions"
+              assert retained <= original, "Unexpected entries"
+              for name in retained:
+                  assert full.read(name) == reduced.read(name), name
+              removed = original - retained
+              print("## Combined experimental reduced package")
+              print(f"- Files: {len(original):,} → {len(retained):,}")
+              print(f"- Files saved: {len(removed):,}")
+              print(f"- Extracted bytes saved: {sum(full.getinfo(n).file_size for n in removed):,}")
+              print(f"- ZIP bytes saved: {full_path.stat().st_size - reduced_path.stat().st_size:,}")
+              print("- All retained files are byte-identical. Not approved for production installation.")
+          PY
+      - name: Upload combined experimental reduced package
+        uses: actions/upload-artifact@v4
+        with:
+          name: com_sportsmanagement-reduced-test
+          path: dist/com_sportsmanagement-reduced-test.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Inventory identical package files
         run: python3 .github/scripts/audit-joomla56-duplicates.py dist/com_sportsmanagement-joomla5-6.zip --output dist/duplicate-inventory.md
       - name: Upload duplicate inventory
