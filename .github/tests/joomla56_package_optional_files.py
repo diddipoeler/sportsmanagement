@@ -14,6 +14,19 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
+    def test_pruning_preserves_explicit_manifest_files(self):
+        manifest = ET.fromstring(
+            '<extension><files folder="site"><filename>entry.php</filename>'
+            '<folder>tmpl</folder></files><languages folder="site/language">'
+            '<language tag="de-DE">de-DE/messages.ini</language>'
+            '</languages></extension>')
+        names = {"site/entry.php", "site/language/de-DE/messages.ini"}
+        BUILDER.validate_archived_manifest_files(manifest, names)
+        for missing in names:
+            with self.subTest(missing=missing):
+                with self.assertRaisesRegex(ValueError, "Declared manifest file missing"):
+                    BUILDER.validate_archived_manifest_files(manifest, names - {missing})
+
     def test_undeclared_media(self):
         manifest = ET.fromstring('<extension><media folder="media/com_sportsmanagement">'
                                  '<folder>flags</folder></media></extension>')
