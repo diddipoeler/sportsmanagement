@@ -155,6 +155,53 @@ then
   failed=1
 fi
 request resultsranking "$base&view=resultsranking&r=$r" 'id="resultsranking"' || failed=1
+# Verify the actual fixture row in the combined results section, not the ranking.
+if ! python3 - frontend-reports/resultsranking.html <<'PY'
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+class FixtureRows(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.active = False
+        self.row = None
+        self.cell = None
+        self.rows = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "section" and dict(attrs).get("id") == "resultsranking-results":
+            self.active = True
+        elif self.active and tag == "tr":
+            self.row = []
+        elif self.row is not None and tag == "td":
+            self.cell = []
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "td" and self.cell is not None:
+            self.row.append(" ".join("".join(self.cell).split()))
+            self.cell = None
+        elif tag == "tr" and self.row is not None:
+            self.rows.append(self.row)
+            self.row = None
+        elif tag == "section" and self.active:
+            self.active = False
+
+parser = FixtureRows()
+parser.feed(Path(sys.argv[1]).read_text(encoding="utf-8"))
+assert any(len(row) == 4 and "CI Historical Home" in row[1]
+           and re.fullmatch(r"3\s*:\s*2", row[2])
+           and "CI Away" in row[3] for row in parser.rows), parser.rows
+print("resultsranking: home team, 3:2 result and away team confirmed in one fixture row")
+PY
+then
+  failed=1
+fi
 request teaminfo "$base&view=teaminfo&tid=$tid&ptid=$ptid" 'CI Home' || failed=1
 request player "$base&view=player&tid=$tid&pid=$pid" 'Player' || failed=1
 request nextmatch "$base&view=nextmatch&mid=$mid" 'CI Away' || failed=1
