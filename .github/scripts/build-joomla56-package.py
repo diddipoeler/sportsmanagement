@@ -62,6 +62,21 @@ def validate_manifest(root, manifest):
                 f"Incorrect bundled manifest type: {file.relative_to(root)}")
 
 
+def validate_archived_manifest_files(manifest, names):
+    """Ensure pruning never removes a file explicitly named by the manifest."""
+    names = set(names)
+    for section in manifest.iter():
+        if section.tag not in ("files", "media", "languages"):
+            continue
+        base = relative_path(section.get("folder", "."))
+        for child in section:
+            if child.tag not in ("filename", "language"):
+                continue
+            path = base / relative_path(child.text or "")
+            require(path.as_posix() in names,
+                    f"Declared manifest file missing from ZIP: {path}")
+
+
 def package_sources(manifest, declared_only=False):
     """Select package roots; optional compact mode omits only undeclared companion packages.
 
@@ -220,6 +235,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         with zipfile.ZipFile(temporary) as archive:
             names = archive.namelist()
             require(len(names) == len(set(names)), "Duplicate ZIP entries")
+            validate_archived_manifest_files(manifest, names)
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
             require(archive.testzip() is None, "ZIP integrity check failed")
