@@ -249,7 +249,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Build combined experimental reduced package
-        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --output dist/com_sportsmanagement-reduced-test.zip
+        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --output dist/com_sportsmanagement-reduced-test.zip
       - name: Verify combined reduced package footprint
         shell: bash
         run: |
@@ -272,6 +272,7 @@ jobs:
                                  builder.legacy_agegroup_layout_bridges(root),
                                  builder.legacy_season_layout_bridges(root),
                                  builder.reviewed_admin_list_layout_bridges(root),
+                                 builder.reviewed_site_layout_bridges(root),
                                  builder.PDF_README_FILES):
                   expected.difference_update(str(path) for path in exclusions)
               assert retained == expected, "Unexpected combined exclusions"
