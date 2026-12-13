@@ -141,12 +141,27 @@ def optional_media_roots(manifest):
     return excluded
 
 
-def build(root, output, declared_only=False):
+def duplicate_legacy_menu_metadata(root):
+    """Find identical old frontend menu definitions with native counterparts."""
+    excluded = set()
+    for source in (root / "site/views").glob("*/tmpl/default.xml"):
+        relative = source.relative_to(root)
+        target = root / "site/tmpl" / relative.parts[2] / "default.xml"
+        if (source.is_file() and target.is_file()
+                and not source.is_symlink() and not target.is_symlink()
+                and source.read_bytes() == target.read_bytes()):
+            excluded.add(PurePosixPath(relative.as_posix()))
+    return excluded
+
+
+def build(root, output, declared_only=False, prune_legacy_metadata=False):
     """Create and verify a ZIP with no repository wrapper directory."""
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
     excluded = optional_media_roots(manifest)
     redundant = duplicate_jcomments_files(root)
+    if prune_legacy_metadata:
+        redundant.update(duplicate_legacy_menu_metadata(root))
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".tmp")
@@ -225,8 +240,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--declared-only", action="store_true",
                         help="Omit undeclared standalone modules and Community Builder plugins; experimental")
+    parser.add_argument("--prune-legacy-metadata", action="store_true",
+                        help="Experimental: omit identical legacy frontend menu XML copies")
     args = parser.parse_args()
-    build(args.root.resolve(), args.output.resolve(), args.declared_only)
+    build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata)
 
 
 if __name__ == "__main__":
