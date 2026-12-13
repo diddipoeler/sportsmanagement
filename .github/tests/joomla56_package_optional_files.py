@@ -159,7 +159,9 @@ class OptionalFilesTest(unittest.TestCase):
             for view in ("leagues", "teams", "players", "playgrounds", "clubs",
                          "sportstypes", "projects", "positions",
                          "matches", "rounds", "eventtypes", "divisions", "extrafields",
-                         "jlextcountries", "projectteams", "predictiongames")
+                         "jlextcountries", "projectteams", "predictiongames",
+                         "clubnames", "currentseasons", "databasetools", "jlextassociations",
+                         "jlextfederations", "projectreferees", "rosterpositions", "statistics")
         }
         expected.update(PurePosixPath('admin/views') / view / 'tmpl/default_data.php'
                         for view in ('players', 'projects'))
