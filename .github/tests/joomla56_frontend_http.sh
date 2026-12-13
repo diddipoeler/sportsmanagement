@@ -127,6 +127,8 @@ class MatrixCells(HTMLParser):
         self.depth = 0
         self.cell = None
         self.cells = []
+        self.axis = None
+        self.logo_axes = set()
 
     def handle_starttag(self, tag, attrs):
         if tag == "table":
@@ -136,6 +138,12 @@ class MatrixCells(HTMLParser):
                 self.depth = 1
         elif self.depth == 1 and tag == "td":
             self.cell = []
+        elif self.depth == 1 and tag == "th":
+            self.axis = dict(attrs).get("scope")
+        elif self.depth == 1 and tag == "img" and self.axis in ("row", "col"):
+            attributes = dict(attrs)
+            if "jsm-matrix-logo" in attributes.get("class", "").split() and attributes.get("src"):
+                self.logo_axes.add(self.axis)
 
     def handle_data(self, data):
         if self.cell is not None:
@@ -145,6 +153,8 @@ class MatrixCells(HTMLParser):
         if tag == "td" and self.cell is not None:
             self.cells.append("".join(self.cell).strip())
             self.cell = None
+        elif tag == "th":
+            self.axis = None
         elif tag == "table" and self.depth:
             self.depth -= 1
 
@@ -154,7 +164,7 @@ for filename in sys.argv[1:]:
     assert any(re.search(r"(?<![0-9])3\s*:\s*2(?![0-9])", cell)
                for cell in parser.cells), f"{filename}: seeded 3:2 score missing in matrix cells"
     print(f"{filename}: seeded 3:2 matrix result confirmed")
-    assert "jsm-matrix-logo" in Path(filename).read_text(encoding="utf-8"), f"{filename}: enabled matrix logos missing"
+    assert parser.logo_axes == {"row", "col"}, f"{filename}: missing logo axes: {parser.logo_axes}"
 PY
 then
   failed=1
