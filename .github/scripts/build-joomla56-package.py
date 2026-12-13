@@ -64,18 +64,40 @@ def validate_manifest(root, manifest):
 
 
 def validate_archived_manifest_files(manifest, names):
-    """Ensure pruning never removes a file explicitly named by the manifest."""
+    """Ensure pruning preserves declared files, folders and companion manifests."""
     names = set(names)
+    directories = {parent.as_posix() for name in names
+                   for parent in PurePosixPath(name).parents}
     for section in manifest.iter():
         if section.tag not in ("files", "media", "languages"):
             continue
         base = relative_path(section.get("folder", "."))
         for child in section:
-            if child.tag not in ("filename", "language"):
+            if child.tag not in ("filename", "language", "folder"):
                 continue
             path = base / relative_path(child.text or "")
-            require(path.as_posix() in names,
-                    f"Declared manifest file missing from ZIP: {path}")
+            if child.tag == "folder":
+                require(path.as_posix() in directories,
+                        f"Declared manifest folder missing from ZIP: {path}")
+            else:
+                require(path.as_posix() in names,
+                        f"Declared manifest file missing from ZIP: {path}")
+    for section in ("install/sql/file", "uninstall/sql/file", "update/schemas/schemapath"):
+        for child in manifest.findall(section):
+            path = PurePosixPath("admin") / relative_path(child.text or "")
+            expected = directories if child.tag == "schemapath" else names
+            require(path.as_posix() in expected, f"Declared SQL source missing from ZIP: {path}")
+    for tag in manifest.findall("modules/module") + manifest.findall("plugins/plugin"):
+        if tag.tag == "module":
+            name = tag.get("module", "")
+            base = "admin/modules" if tag.get("client") == "administrator" else "modules"
+            element = name
+        else:
+            name = tag.get("plugin", "")
+            base = "plugins"
+            element = tag.get("element", name)
+        path = PurePosixPath(base) / relative_path(name) / (str(relative_path(element)) + ".xml")
+        require(path.as_posix() in names, f"Bundled manifest missing from ZIP: {path}")
 
 
 def package_sources(manifest, declared_only=False):
