@@ -37,6 +37,11 @@ on:
       - 'plugins/**'
   workflow_dispatch:
   workflow_call:
+    inputs:
+      reduced:
+        description: Test experimental reduced archives instead of release archives
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -47,7 +52,7 @@ jobs:
       fail-fast: false
       matrix:
         joomla: ['5', '6']
-        package_mode: ['full', 'split']
+        package_mode: ${{ fromJSON(inputs.reduced && '["full"]' || '["full","split"]') }}
         scenario: ['reinstall', 'upgrade']
     services:
       db:
@@ -67,7 +72,15 @@ jobs:
           bash -n .github/tests/joomla56_upgrade_fixture.sh
           bash -n .github/tests/joomla56_frontend_http.sh
       - name: Build verified component package
-        run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
+        env:
+          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [[ "$REDUCED" == "true" ]]; then
+            flags=(--declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes)
+          fi
+          python3 .github/scripts/build-joomla56-package.py "${flags[@]}" --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Build split component and modules
         run: python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist
       - name: Build pinned 4.24.03 baseline
@@ -415,7 +428,7 @@ jobs:
         if: always() && matrix.scenario == 'upgrade'
         uses: actions/upload-artifact@v4
         with:
-          name: frontend-http-${{ matrix.joomla }}-${{ matrix.package_mode }}
+          name: ${{ inputs.reduced && 'reduced-frontend-http' || 'frontend-http' }}-${{ matrix.joomla }}-${{ matrix.package_mode }}
           path: frontend-reports/
           if-no-files-found: ignore
           retention-days: 7
@@ -457,7 +470,7 @@ jobs:
       - name: Archive successful installation test checksums
         uses: actions/upload-artifact@v4
         with:
-          name: tested-packages-${{ matrix.joomla }}-${{ matrix.package_mode }}${{ matrix.scenario == 'upgrade' && '-upgrade' || '' }}
+          name: ${{ inputs.reduced && 'experimental-reduced-checksums' || 'tested-packages' }}-${{ matrix.joomla }}-${{ matrix.package_mode }}${{ matrix.scenario == 'upgrade' && '-upgrade' || '' }}
           path: dist/tested-packages.sha256
           if-no-files-found: error
           retention-days: 7
