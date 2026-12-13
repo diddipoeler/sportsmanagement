@@ -78,7 +78,7 @@ jobs:
           set -euo pipefail
           flags=()
           if [[ "$REDUCED" == "true" ]]; then
-            flags=(--declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes)
+            flags=(--declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts)
           fi
           python3 .github/scripts/build-joomla56-package.py "${flags[@]}" --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Build split component and modules
