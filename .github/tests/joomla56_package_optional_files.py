@@ -99,6 +99,11 @@ class OptionalFilesTest(unittest.TestCase):
             target.touch()
             view.touch()
             self.assertEqual(BUILDER.legacy_agegroup_layout_bridges(root), {relative})
+            original = source.read_text(encoding="utf-8")
+            for prefix in ("<?php echo 'extra';\n", "<?php\n/** note */ echo 'extra';\n"):
+                source.write_text(prefix + original.split("\n", 1)[1], encoding="utf-8")
+                self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
+            source.write_text(original, encoding="utf-8")
             with source.open("a", encoding="utf-8") as stream:
                 stream.write("echo 'extra logic';\n")
             self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
@@ -109,6 +114,8 @@ class OptionalFilesTest(unittest.TestCase):
             for view in ("leagues", "teams", "players", "playgrounds", "clubs",
                          "sportstypes", "projects", "positions")
         }
+        expected.update(PurePosixPath('admin/views') / view / 'tmpl/default_data.php'
+                        for view in ('players', 'projects'))
         self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
 
     def test_current_season_layout_bridges(self):
