@@ -107,6 +107,10 @@ base="option=com_sportsmanagement&cfg_which_database=0&s=$sid&p=$p"
 failed=0
 request ranking "$base&view=ranking&r=$r" 'CI Historical Home' || failed=1
 request results "$base&view=results&r=$r" 'CI Away' || failed=1
+# Cover the combined views and the cross-table on actual Joomla HTTP responses.
+request matrix "$base&view=matrix&r=$r" 'jsm-native-matrix' || failed=1
+request rankingmatrix "$base&view=rankingmatrix&r=$r" 'jsm-native-matrix' || failed=1
+request resultsranking "$base&view=resultsranking&r=$r" 'id="resultsranking"' || failed=1
 request teaminfo "$base&view=teaminfo&tid=$tid&ptid=$ptid" 'CI Home' || failed=1
 request player "$base&view=player&tid=$tid&pid=$pid" 'Player' || failed=1
 request nextmatch "$base&view=nextmatch&mid=$mid" 'CI Away' || failed=1
