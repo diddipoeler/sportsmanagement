@@ -265,6 +265,8 @@ REVIEWED_ADMIN_LIST_VIEWS = (
     "sportstypes", "projects", "positions",
     "matches", "rounds", "eventtypes", "divisions", "extrafields",
     "jlextcountries", "projectteams", "predictiongames",
+    "clubnames", "currentseasons", "databasetools", "jlextassociations",
+    "jlextfederations", "projectreferees", "rosterpositions", "statistics",
 )
 
 
