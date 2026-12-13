@@ -146,6 +146,8 @@ class OptionalFilesTest(unittest.TestCase):
             for prefix in ("<?php echo 'extra';\n", "<?php\n/** note */ echo 'extra';\n"):
                 source.write_text(prefix + original.split("\n", 1)[1], encoding="utf-8")
                 self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
+            source.write_text(original.split("\n", 1)[1], encoding="utf-8")
+            self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
             source.write_text(original, encoding="utf-8")
             with source.open("a", encoding="utf-8") as stream:
                 stream.write("echo 'extra logic';\n")
@@ -155,7 +157,9 @@ class OptionalFilesTest(unittest.TestCase):
         expected = {
             PurePosixPath("admin/views") / view / "tmpl/default.php"
             for view in ("leagues", "teams", "players", "playgrounds", "clubs",
-                         "sportstypes", "projects", "positions")
+                         "sportstypes", "projects", "positions",
+                         "matches", "rounds", "eventtypes", "divisions", "extrafields",
+                         "jlextcountries", "projectteams", "predictiongames")
         }
         expected.update(PurePosixPath('admin/views') / view / 'tmpl/default_data.php'
                         for view in ('players', 'projects'))
