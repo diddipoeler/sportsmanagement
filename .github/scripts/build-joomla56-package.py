@@ -84,6 +84,12 @@ def package_sources(manifest, declared_only=False):
 # Keep them in Git for optional downloads, but not in routine installer ZIPs.
 OPTIONAL_MEDIA = ("flag_maps_world", "description")
 
+# Exact development-only files; retain library licenses, fonts and runtime assets.
+DEVELOPMENT_FILES = frozenset({
+    PurePosixPath("site/assets/css/highslide/graphics/outlines/Outlines.psd"),
+    PurePosixPath("site/libraries/dompdf/vendor/dompdf/dompdf/phpunit.xml"),
+})
+
 
 def optional_media_roots(manifest):
     """Exclude only known optional collections not declared for installation."""
@@ -121,7 +127,8 @@ def build(root, output, declared_only=False):
                     require(not file.is_symlink(), f"Unexpected symlink: {file}")
                     if file.is_file():
                         relative = PurePosixPath(file.relative_to(root).as_posix())
-                        if any(path in relative.parents for path in excluded):
+                        if (relative in DEVELOPMENT_FILES
+                                or any(path in relative.parents for path in excluded)):
                             omitted_count += 1
                             omitted_bytes += file.stat().st_size
                             continue
@@ -169,7 +176,7 @@ def build(root, output, declared_only=False):
         groups[group][0] += 1
         groups[group][1] += info.file_size
         groups[group][2] += info.compress_size
-    print(f"Optional repository media omitted: {omitted_count:,} files, {omitted_bytes:,} bytes")
+    print(f"Optional media and development files omitted: {omitted_count:,} files, {omitted_bytes:,} bytes")
     print("Largest payload groups (files, extracted bytes, compressed payload bytes):")
     for group, (count, extracted, compressed) in sorted(
             groups.items(), key=lambda item: (-item[1][1], item[0]))[:20]:
