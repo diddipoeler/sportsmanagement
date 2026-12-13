@@ -9,6 +9,8 @@
  */
 declare(strict_types=1);
 
+namespace Joomla\CMS\Application { interface CMSApplicationInterface {} }
+namespace Joomla\Input { class Input {} }
 namespace Joomla\Database {
     interface DatabaseInterface {}
     interface DatabaseAwareInterface {
@@ -28,6 +30,11 @@ namespace Joomla\CMS\MVC\Factory {
         public static object $next;
         public static array $config;
         public static string $prefix;
+        public static array $controllerRequest;
+        public function createController($name, $prefix, array $config, \Joomla\CMS\Application\CMSApplicationInterface $app, \Joomla\Input\Input $input) {
+            self::$controllerRequest = [$name, $prefix, $config, $app, $input];
+            return new \stdClass();
+        }
         /** Simulate Joomla's normal model creation and database injection. */
         public function createModel($name, $prefix = '', array $config = []) {
             self::$config = $config;
@@ -143,6 +150,12 @@ namespace {
         public function get(string $key): DatabaseInterface { return $this->db; }
     };
     $factory = new SportsManagementMVCFactory();
+    $app = new class implements \Joomla\CMS\Application\CMSApplicationInterface {};
+    $input = new \Joomla\Input\Input();
+    foreach ([['ajaxcalls', 'admin', 'Matches', 'Administrator'], ['AjaxCalls', 'Administrator', 'Matches', 'Administrator'], ['ajaxcalls', 'site', 'ajaxcalls', 'Site'], ['Ajax', 'admin', 'Ajax', 'Administrator']] as [$name, $client, $expectedName, $expectedClient]) {
+        $factory->createController($name, $client, ['custom' => 1], $app, $input);
+        verify(MVCFactory::$controllerRequest === [$expectedName, $expectedClient, ['custom' => 1], $app, $input], 'Controller routing changed: ' . $client . '/' . $name);
+    }
 
     foreach ([
         'Administrator' => [
