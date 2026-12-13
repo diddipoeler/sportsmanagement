@@ -52,6 +52,25 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual(len(BUILDER.duplicate_jcomments_files(ROOT)),
                          len(BUILDER.JCOMMENTS_DUPLICATES))
 
+    def test_legacy_menu_metadata_requires_identical_native_copy(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            relative = PurePosixPath("site/views/matrix/tmpl/default.xml")
+            source = root / relative
+            target = root / "site/tmpl/matrix/default.xml"
+            source.parent.mkdir(parents=True)
+            target.parent.mkdir(parents=True)
+            source.write_bytes(b"<metadata/>")
+            self.assertFalse(BUILDER.duplicate_legacy_menu_metadata(root))
+            target.write_bytes(b"<different/>")
+            self.assertFalse(BUILDER.duplicate_legacy_menu_metadata(root))
+            target.write_bytes(source.read_bytes())
+            self.assertEqual(BUILDER.duplicate_legacy_menu_metadata(root), {relative})
+            other = source.with_name("form.xml")
+            other.write_bytes(source.read_bytes())
+            target.with_name("form.xml").write_bytes(source.read_bytes())
+            self.assertEqual(BUILDER.duplicate_legacy_menu_metadata(root), {relative})
+
     def test_development_exclusions_are_exact(self):
         self.assertEqual({p.name for p in BUILDER.DEVELOPMENT_FILES},
                          {"Outlines.psd", "phpunit.xml"})
