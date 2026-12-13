@@ -20,13 +20,13 @@ final class Dispatcher extends ComponentDispatcher
 {
     private const NATIVE_CRUD_CONTROLLERS = ['eventtype', 'eventtypes', 'extrafield', 'extrafields'];
     private const NATIVE_EDIT_VIEWS = [
-        'club', 'clubname', 'eventtype', 'extrafield',
+        'agegroup', 'club', 'clubname', 'eventtype', 'extrafield',
         'jlextassociation', 'jlextcountry', 'jlextfederation',
         'league', 'match', 'player', 'playground', 'position', 'project',
         'rosterposition', 'round', 'season', 'smquote', 'sportstype', 'team', 'teamplayer', 'projectreferee', 'projectteam', 'template',
     ];
     private const SAFE_STANDARD_CRUD_CONTROLLERS = [
-        'club', 'clubname', 'clubnames',
+        'agegroup', 'club', 'clubname', 'clubnames',
         'jlextassociation', 'jlextcountry', 'jlextfederation',
         'league', 'player', 'playground', 'position', 'project', 'rosterposition',
         'round', 'season', 'seasons', 'smquote', 'sportstype', 'sportstypes', 'team', 'teamplayer',
@@ -39,6 +39,7 @@ final class Dispatcher extends ComponentDispatcher
     private const NATIVE_LIST_ACTIONS = ['publish', 'unpublish', 'archive', 'trash', 'checkin', 'saveorder', 'saveorderajax', 'reorder'];
     private const SAFE_STANDARD_CRUD_ACTIONS = ['add', 'edit', 'apply', 'save', 'save2new', 'save2copy', 'cancel', 'publish', 'unpublish', 'archive', 'trash', 'checkin', 'saveorder', 'saveorderajax', 'reorder'];
     private const NATIVE_SPECIAL_TASKS = [
+        'agegroups.saveshort', 'agegroups.import',
         'leagues.saveshort', 'positions.saveshort', 'rosterpositions.addhome', 'rosterpositions.addaway', 'teams.saveshort', 'teams.copysave',
         'round.startpopulate', 'rounds.populate', 'rounds.massadd', 'rounds.saveshort', 'rounds.deleteroundmatches',
         'matches.saveshort', 'matches.count_result_yes', 'matches.count_result_no', 'matches.savereferees', 'matches.savestats', 'matches.saveroster', 'matches.savesubst', 'matches.removesubst', 'matches.saveevent', 'matches.savecomment', 'matches.removeevent', 'matches.removecommentary',
