@@ -44,6 +44,32 @@ class OptionalFilesTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "missing from ZIP"):
                     BUILDER.validate_archived_manifest_files(manifest, names - {missing})
 
+    def test_omitted_companion_footprint(self):
+        manifest = ET.fromstring(
+            '<extension><modules><module module="mod_keep" client="site"/>'
+            '</modules><plugins><plugin plugin="jsm_search"/></plugins></extension>')
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, payload in {
+                "modules/mod_keep/tmpl/default.php": b"keep",
+                "modules/mod_keep_extra/default.php": b"omit",
+                "plugins/jsm_search/jsm_search.xml": b"keep",
+                "plugins/old/old.xml": b"old",
+                "plugins_cb/example.xml": b"optional",
+                "admin/modules/mod_admin/default.php": b"keep",
+            }.items():
+                file = root / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(payload)
+            compact = BUILDER.package_sources(manifest, declared_only=True)
+            self.assertEqual(BUILDER.omitted_companion_footprint(root, compact), {
+                "modules": (1, 4), "plugins": (1, 3), "plugins_cb": (1, 8),
+            })
+            full = BUILDER.package_sources(manifest)
+            self.assertEqual(BUILDER.omitted_companion_footprint(root, full), {
+                "modules": (0, 0), "plugins": (0, 0), "plugins_cb": (0, 0),
+            })
+
     def test_undeclared_media(self):
         manifest = ET.fromstring('<extension><media folder="media/com_sportsmanagement">'
                                  '<folder>flags</folder></media></extension>')
