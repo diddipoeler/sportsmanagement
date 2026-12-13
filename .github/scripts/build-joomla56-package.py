@@ -187,10 +187,10 @@ def legacy_layout_bridges(root, view, native_class, names):
         code = source.read_text(encoding="utf-8")
         # Strip only a complete leading PHP docblock, not arbitrary lines
         # beginning with a comment marker or PHP opening tag.
-        code = re.sub(r"\\A<\\?php[ \\t]*\\r?\\n", "", code, count=1)
-        code = re.sub(r"\\A\\s*/\\*\\*(?:(?!\\*/)[\\s\\S])*\\*/", "", code, count=1)
+        code = re.sub(r"\A<\?php[ \t]*\r?\n", "", code, count=1)
+        code = re.sub(r"\A\s*/\*\*(?:(?!\*/)[\s\S])*\*/", "", code, count=1)
         statements = [line.strip() for line in code.splitlines() if line.strip()]
-        expected = ["\\\\defined('_JEXEC') or die;",
+        expected = ["\\defined('_JEXEC') or die;",
                     "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/" + view + "/"
                     + name + "';"]
         if statements == expected:
