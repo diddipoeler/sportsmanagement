@@ -3,6 +3,7 @@
 import importlib.util
 from pathlib import Path, PurePosixPath
 import unittest
+from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,6 +32,25 @@ class OptionalFilesTest(unittest.TestCase):
         manifest = ET.fromstring('<extension><media folder="media">'
                                  '<folder>com_sportsmanagement</folder></media></extension>')
         self.assertFalse(BUILDER.optional_media_roots(manifest))
+
+    def test_jcomments_duplicate_requires_identical_retained_copy(self):
+        duplicate, retained = next(iter(BUILDER.JCOMMENTS_DUPLICATES.items()))
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, target = root / duplicate, root / retained
+            source.parent.mkdir(parents=True)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            source.write_bytes(b"archive")
+            self.assertFalse(BUILDER.duplicate_jcomments_files(root))
+            target.write_bytes(b"different")
+            self.assertFalse(BUILDER.duplicate_jcomments_files(root))
+            target.write_bytes(b"archive")
+            self.assertEqual(BUILDER.duplicate_jcomments_files(root),
+                             {PurePosixPath(duplicate)})
+
+    def test_current_jcomments_duplicates(self):
+        self.assertEqual(len(BUILDER.duplicate_jcomments_files(ROOT)),
+                         len(BUILDER.JCOMMENTS_DUPLICATES))
 
     def test_development_exclusions_are_exact(self):
         self.assertEqual({p.name for p in BUILDER.DEVELOPMENT_FILES},
