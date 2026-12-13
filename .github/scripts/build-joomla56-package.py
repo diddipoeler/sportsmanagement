@@ -2,6 +2,7 @@
 """Build a flat Joomla component ZIP and validate its declared package contents."""
 
 import argparse
+import re
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 import xml.etree.ElementTree as ET
@@ -183,11 +184,13 @@ def legacy_layout_bridges(root, view, native_class, names):
                 and not source.is_symlink() and not target.is_symlink()):
             continue
         # Do not omit a bridge if it has acquired any additional PHP logic.
-        code = source.read_text(encoding="utf-8").splitlines()
-        statements = [line.strip() for line in code
-                      if line.strip() and not line.strip().startswith(
-                          ("<?php", "/**", "*", "*/"))]
-        expected = ["\\defined('_JEXEC') or die;",
+        code = source.read_text(encoding="utf-8")
+        # Strip only a complete leading PHP docblock, not arbitrary lines
+        # beginning with a comment marker or PHP opening tag.
+        code = re.sub(r"\\A<\\?php[ \\t]*\\r?\\n", "", code, count=1)
+        code = re.sub(r"\\A\\s*/\\*\\*(?:(?!\\*/)[\\s\\S])*\\*/", "", code, count=1)
+        statements = [line.strip() for line in code.splitlines() if line.strip()]
+        expected = ["\\\\defined('_JEXEC') or die;",
                     "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/" + view + "/"
                     + name + "';"]
         if statements == expected:
@@ -205,7 +208,7 @@ def legacy_season_layout_bridges(root):
     return legacy_layout_bridges(root, "seasons", "Seasons", ("default.php",))
 
 
-# Explicitly reviewed native list views. Keep legacy partials and view aliases.
+# Explicitly reviewed native list views. Keep partials with extra logic and all view aliases.
 REVIEWED_ADMIN_LIST_VIEWS = (
     "leagues", "teams", "players", "playgrounds", "clubs",
     "sportstypes", "projects", "positions",
@@ -216,7 +219,9 @@ def reviewed_admin_list_layout_bridges(root):
     excluded = set()
     for view in REVIEWED_ADMIN_LIST_VIEWS:
         excluded.update(legacy_layout_bridges(
-            root, view, view.capitalize(), ("default.php",)))
+            root, view, view.capitalize(),
+            ("default.php", "default_data.php") if view in ("players", "projects")
+            else ("default.php",)))
     return excluded
 
 
