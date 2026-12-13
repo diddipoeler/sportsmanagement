@@ -205,6 +205,21 @@ def legacy_season_layout_bridges(root):
     return legacy_layout_bridges(root, "seasons", "Seasons", ("default.php",))
 
 
+# Explicitly reviewed native list views. Keep legacy partials and view aliases.
+REVIEWED_ADMIN_LIST_VIEWS = (
+    "leagues", "teams", "players", "playgrounds", "clubs",
+    "sportstypes", "projects", "positions",
+)
+
+
+def reviewed_admin_list_layout_bridges(root):
+    excluded = set()
+    for view in REVIEWED_ADMIN_LIST_VIEWS:
+        excluded.update(legacy_layout_bridges(
+            root, view, view.capitalize(), ("default.php",)))
+    return excluded
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False):
     """Create and verify a ZIP with no repository wrapper directory."""
@@ -217,6 +232,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     if prune_admin_layouts:
         redundant.update(legacy_agegroup_layout_bridges(root))
         redundant.update(legacy_season_layout_bridges(root))
+        redundant.update(reviewed_admin_list_layout_bridges(root))
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".tmp")
