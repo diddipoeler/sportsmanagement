@@ -31,6 +31,7 @@ namespace Joomla\CMS\MVC\Factory {
         public static array $config;
         public static string $prefix;
         public static array $controllerRequest;
+        /** Record native controller routing and preserve the supplied request configuration. */
         public function createController($name, $prefix, array $config, \Joomla\CMS\Application\CMSApplicationInterface $app, \Joomla\Input\Input $input) {
             self::$controllerRequest = [$name, $prefix, $config, $app, $input];
             return new \stdClass();
