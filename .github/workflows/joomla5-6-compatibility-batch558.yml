@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/joomleagueimport.php'
+      - 'admin/src/Model/JoomleagueimportModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch558.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/joomleagueimport.php'
+      - 'admin/src/Model/JoomleagueimportModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch558.yml'
 
 permissions:
@@ -29,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          file=admin/models/joomleagueimport.php
+          file=admin/src/Model/JoomleagueimportModel.php
           php -l "$file"
 
           for tag in '@version' '@author' '@copyright' '@license'; do
@@ -39,7 +41,8 @@ jobs:
 
           grep -Fq -- 'SportsManagementTable::class =>' "$file"
           grep -Fq -- 'ProjectteamTable::class =>' "$file"
-          grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' "$file"
+          grep -Fq -- 'if (!is_file($file))' "$file"
+          grep -Fq -- 'require_once $file;' "$file"
 
           if grep -Eq '^[[[:space:]]]*\$my_text;[[[:space:]]]*$' "$file"; then
             echo 'Uninitialised $my_text statement remains.'

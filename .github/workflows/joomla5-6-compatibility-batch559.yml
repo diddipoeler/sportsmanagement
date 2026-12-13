@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/joomleagueimport.php'
+      - 'admin/src/Model/JoomleagueimportModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch559.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/joomleagueimport.php'
+      - 'admin/src/Model/JoomleagueimportModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch559.yml'
 
 permissions:
@@ -29,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          file=admin/models/joomleagueimport.php
+          file=admin/src/Model/JoomleagueimportModel.php
           php -l "$file"
 
           for tag in '@version' '@author' '@copyright' '@license'; do
