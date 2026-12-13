@@ -80,10 +80,35 @@ def package_sources(manifest, declared_only=False):
     return list(dict.fromkeys(sources))
 
 
+# Repository-only media collections are not installed by the current manifest.
+# Keep them in Git for optional downloads, but not in routine installer ZIPs.
+OPTIONAL_MEDIA = ("flag_maps_world", "description")
+
+
+def optional_media_roots(manifest):
+    """Exclude only known optional collections not declared for installation."""
+    base = PurePosixPath("media/com_sportsmanagement")
+    excluded = {base / name for name in OPTIONAL_MEDIA}
+    for section in manifest.iter():
+        if section.tag not in ("files", "media", "languages"):
+            continue
+        folder = relative_path(section.get("folder", "."))
+        for child in section:
+            if child.tag not in ("filename", "folder", "language"):
+                continue
+            declared = folder / relative_path(child.text or "")
+            excluded = {path for path in excluded
+                        if path != declared and path not in declared.parents
+                        and declared not in path.parents}
+    return excluded
+
+
 def build(root, output, declared_only=False):
     """Create and verify a ZIP with no repository wrapper directory."""
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
+    excluded = optional_media_roots(manifest)
+    omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".tmp")
     try:
@@ -95,6 +120,11 @@ def build(root, output, declared_only=False):
                 for file in files:
                     require(not file.is_symlink(), f"Unexpected symlink: {file}")
                     if file.is_file():
+                        relative = PurePosixPath(file.relative_to(root).as_posix())
+                        if any(path in relative.parents for path in excluded):
+                            omitted_count += 1
+                            omitted_bytes += file.stat().st_size
+                            continue
                         # Normalise ZIP metadata so checkout times and local
                         # umask do not change the checksum of unchanged files.
                         info = zipfile.ZipInfo(file.relative_to(root).as_posix(), (1980, 1, 1, 0, 0, 0))
@@ -139,6 +169,7 @@ def build(root, output, declared_only=False):
         groups[group][0] += 1
         groups[group][1] += info.file_size
         groups[group][2] += info.compress_size
+    print(f"Optional repository media omitted: {omitted_count:,} files, {omitted_bytes:,} bytes")
     print("Largest payload groups (files, extracted bytes, compressed payload bytes):")
     for group, (count, extracted, compressed) in sorted(
             groups.items(), key=lambda item: (-item[1][1], item[0]))[:20]:
