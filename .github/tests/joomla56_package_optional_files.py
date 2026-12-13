@@ -169,6 +169,14 @@ class OptionalFilesTest(unittest.TestCase):
         expected.add(PurePosixPath('admin/views/currentseasons/tmpl/default_3.php'))
         self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
 
+    def test_reviewed_site_layout_bridges(self):
+        expected = {
+            PurePosixPath("site/views") / view / "tmpl/default.php"
+            for view in ("about", "allclubs", "allleagues", "allpersons",
+                         "allplaygrounds", "allprojectrounds", "allprojects", "allteams")
+        }
+        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
+
     def test_current_season_layout_bridges(self):
         self.assertEqual(BUILDER.legacy_season_layout_bridges(ROOT), {
             PurePosixPath("admin/views/seasons/tmpl/default.php"),
