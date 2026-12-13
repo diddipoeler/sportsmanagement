@@ -275,7 +275,10 @@ def reviewed_admin_list_layout_bridges(root):
     for view in REVIEWED_ADMIN_LIST_VIEWS:
         excluded.update(legacy_layout_bridges(
             root, view, view.capitalize(),
-            ("default.php", "default_data.php") if view in ("players", "projects")
+            ("default.php", "default_3.php") if view == "currentseasons"
+            else ("default.php", "default_data.php") if view in (
+                "players", "projects", "databasetools", "jlextassociations",
+                "jlextfederations", "projectreferees", "statistics")
             else ("default.php",)))
     return excluded
 
