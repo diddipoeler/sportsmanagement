@@ -71,6 +71,28 @@ class OptionalFilesTest(unittest.TestCase):
             target.with_name("form.xml").write_bytes(source.read_bytes())
             self.assertEqual(BUILDER.duplicate_legacy_menu_metadata(root), {relative})
 
+    def test_agegroup_layout_bridge_requires_native_files_and_exact_code(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            relative = PurePosixPath("admin/views/agegroups/tmpl/default.php")
+            source = root / relative
+            target = root / "admin/tmpl/agegroups/default.php"
+            view = root / "admin/src/View/Agegroups/HtmlView.php"
+            for file in (source, target, view):
+                file.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text("<?php\n\\defined('_JEXEC') or die;\n"
+                              "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/agegroups/default.php';\n", encoding="utf-8")
+            self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
+            target.touch()
+            view.touch()
+            self.assertEqual(BUILDER.legacy_agegroup_layout_bridges(root), {relative})
+            with source.open("a", encoding="utf-8") as stream:
+                stream.write("echo 'extra logic';\n")
+            self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
+
+    def test_current_agegroup_layout_bridges(self):
+        self.assertEqual(len(BUILDER.legacy_agegroup_layout_bridges(ROOT)), 2)
+
     def test_development_exclusions_are_exact(self):
         self.assertEqual({p.name for p in BUILDER.DEVELOPMENT_FILES},
                          {"Outlines.psd", "phpunit.xml"})
