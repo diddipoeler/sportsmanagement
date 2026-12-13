@@ -164,7 +164,9 @@ class OptionalFilesTest(unittest.TestCase):
                          "jlextfederations", "projectreferees", "rosterpositions", "statistics")
         }
         expected.update(PurePosixPath('admin/views') / view / 'tmpl/default_data.php'
-                        for view in ('players', 'projects'))
+                        for view in ('players', 'projects', 'databasetools', 'jlextassociations',
+                                     'jlextfederations', 'projectreferees', 'statistics'))
+        expected.add(PurePosixPath('admin/views/currentseasons/tmpl/default_3.php'))
         self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
 
     def test_current_season_layout_bridges(self):
