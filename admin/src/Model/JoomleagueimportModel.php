@@ -80,6 +80,15 @@ class JoomleagueimportModel extends ListModel
 		$jl_fields[$jl_table] = $jl_fields;
 		$jsm_fields[$jsm_table] = $jsm_fields;
 
+        // Restore shared import state as well as SQL writes if conversion fails.
+        $snapshot = [
+            \sportsmanagementModeljoomleagueimports::$_success,
+            \sportsmanagementModeljoomleagueimports::$team_player,
+            \sportsmanagementModeljoomleagueimports::$team_staff,
+            \sportsmanagementModeljoomleagueimports::$project_referee,
+        ];
+        $db->transactionStart(true);
+        try {
 		/** umsetzung der project teams */
 		if (preg_match("/project_team/i", $jsm_table))
 		{
@@ -99,7 +108,6 @@ class JoomleagueimportModel extends ListModel
 
 			if ($season_id)
 			{
-				$query->select('p.season_id');
 				$query->where($db->quoteName('p.season_id') . ' = :conversion2');
 			$conversion2 = (int) $season_id;
 			$query->bind(':conversion2', $conversion2, ParameterType::INTEGER);
@@ -112,7 +120,7 @@ class JoomleagueimportModel extends ListModel
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
-			$query->select('pt.*');
+			$query->select('pt.*, p.season_id');
 			$query->select('p.name as importprojectname');
 			$query->from($db->quoteName($jl_table, 'pt'));
 			$query->join('INNER', '#__sportsmanagement_project AS p ON p.id = pt.project_id');
@@ -122,7 +130,6 @@ class JoomleagueimportModel extends ListModel
 
 			if ($season_id)
 			{
-				$query->select('p.season_id');
 				$query->where($db->quoteName('p.season_id') . ' = :conversion4');
 			$conversion4 = (int) $season_id;
 			$query->bind(':conversion4', $conversion4, ParameterType::INTEGER);
@@ -154,6 +161,9 @@ class JoomleagueimportModel extends ListModel
 					$temp->team_id   = $row->team_id;
 
 					$result = $db->insertObject('#__sportsmanagement_season_team_id', $temp);
+                    if (!$result) {
+                        throw new \RuntimeException('Season team conversion failed.');
+                    }
 
 					if ($result)
 					{
@@ -172,7 +182,10 @@ class JoomleagueimportModel extends ListModel
 					}
 				}
 
-				/** Jetzt die neue team_id */
+				if ((int) $new_id <= 0) {
+                    throw new \RuntimeException('Missing converted season team ID.');
+                }
+                /** Jetzt die neue team_id */
 				$object->team_id = $new_id;
 				$result2 = $db->insertObject($jsm_table, $object);
 
@@ -211,9 +224,9 @@ class JoomleagueimportModel extends ListModel
 					{
 						$tblProjectteam->team_id = $new_id;
 
-						if (!$tblProjectteam->store())
-						{
-						}
+						if (!$tblProjectteam->store()) {
+                            throw new \RuntimeException('Project team update failed.');
+                        }
 					}
 				}
 
@@ -247,7 +260,7 @@ class JoomleagueimportModel extends ListModel
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
-			$query->select('tp.*,st.team_id');
+			$query->select('tp.*,st.team_id,p.season_id');
 			$query->select('pers.firstname,pers.lastname');
 			$query->from($db->quoteName($jl_table, 'tp'));
 			$query->join('INNER', '#__sportsmanagement_project_team AS pt ON pt.id = tp.projectteam_id');
@@ -261,7 +274,6 @@ class JoomleagueimportModel extends ListModel
 
 			if ($season_id)
 			{
-				$query->select('p.season_id');
 				$query->where($db->quoteName('p.season_id') . ' = :conversion9');
 			$conversion9 = (int) $season_id;
 			$query->bind(':conversion9', $conversion9, ParameterType::INTEGER);
@@ -317,6 +329,7 @@ class JoomleagueimportModel extends ListModel
 				$query->where($db->quoteName('team_id') . ' = :conversion15');
 			$conversion15 = (int) $row->team_id;
 			$query->bind(':conversion15', $conversion15, ParameterType::INTEGER);
+                $query->where('persontype = 1');
 				$db->setQuery($query);
 				$new_id = $db->loadResult();
 
@@ -359,6 +372,9 @@ class JoomleagueimportModel extends ListModel
                 /** Kein update, sondern den datensatz aus der importierten tabelle löschen */
 				$query = $db->createQuery();
 				$legacyId = (int) $row->id;
+                if ($legacyId <= 0 || (int) $new_id <= 0) {
+                    throw new \RuntimeException('Invalid legacy or converted assignment ID.');
+                }
                 $conditions = $db->quoteName('id') . ' = :legacyId';
 
 				$query->delete($db->quoteName($jsm_table));
@@ -403,7 +419,7 @@ class JoomleagueimportModel extends ListModel
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
-			$query->select('tp.*,st.team_id');
+			$query->select('tp.*,st.team_id,p.season_id');
 			$query->from($db->quoteName($jl_table, 'tp'));
 			$query->select('pers.firstname,pers.lastname');
 			$query->join('INNER', '#__sportsmanagement_project_team AS pt ON pt.id = tp.projectteam_id');
@@ -416,7 +432,6 @@ class JoomleagueimportModel extends ListModel
 
 			if ($season_id)
 			{
-				$query->select('p.season_id');
 				$query->where($db->quoteName('p.season_id') . ' = :conversion18');
 			$conversion18 = (int) $season_id;
 			$query->bind(':conversion18', $conversion18, ParameterType::INTEGER);
@@ -473,6 +488,7 @@ class JoomleagueimportModel extends ListModel
 				$query->where($db->quoteName('team_id') . ' = :conversion24');
 			$conversion24 = (int) $row->team_id;
 			$query->bind(':conversion24', $conversion24, ParameterType::INTEGER);
+                $query->where('persontype = 2');
 				$db->setQuery($query);
 				$new_id = $db->loadResult();
 
@@ -511,6 +527,9 @@ class JoomleagueimportModel extends ListModel
 
 				$query = $db->createQuery();
 				$legacyId = (int) $row->id;
+                if ($legacyId <= 0 || (int) $new_id <= 0) {
+                    throw new \RuntimeException('Invalid legacy or converted assignment ID.');
+                }
                 $conditions = $db->quoteName('id') . ' = :legacyId';
 
 				$query->delete($db->quoteName($jsm_table));
@@ -552,7 +571,7 @@ class JoomleagueimportModel extends ListModel
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
-			$query->select('tp.*');
+			$query->select('tp.*,p.season_id');
 			$query->select('pers.firstname,pers.lastname');
 			$query->from($db->quoteName($jl_table, 'tp'));
 			$query->join('INNER', '#__sportsmanagement_project AS p ON p.id = tp.project_id');
@@ -563,7 +582,6 @@ class JoomleagueimportModel extends ListModel
 
 			if ($season_id)
 			{
-				$query->select('p.season_id');
 				$query->where($db->quoteName('p.season_id') . ' = :conversion27');
 			$conversion27 = (int) $season_id;
 			$query->bind(':conversion27', $conversion27, ParameterType::INTEGER);
@@ -601,33 +619,12 @@ class JoomleagueimportModel extends ListModel
 					if (!$db->insertObject('#__sportsmanagement_season_person_id', $temp)) {
                         throw new \RuntimeException('Season person conversion failed.');
                     }
-                    $result = true;
-				}
-
-				if ($result)
-				{
-					$new_id  = $db->insertid();
-					$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$storeSuccessColor . '"<strong>Project Referee: [' . $row->firstname . ' - ' . $row->lastname . ' ] person_id: ( ' . $row->person_id . ' ) mit ( ' . $new_id . ' ) umgesetzt!</strong>' . '</span>';
-					$my_text .= '<br />';
-				}
-				else
-				{
-					$query = $db->createQuery();
-					$query = $db->createQuery();
-					$query->select('id');
-					$query->from('#__sportsmanagement_season_person_id');
-					$query->where($db->quoteName('person_id') . ' = :conversion30');
-			$conversion30 = (int) $row->person_id;
-			$query->bind(':conversion30', $conversion30, ParameterType::INTEGER);
-					$query->where($db->quoteName('season_id') . ' = :conversion31');
-			$conversion31 = (int) $row->season_id;
-			$query->bind(':conversion31', $conversion31, ParameterType::INTEGER);
-					$query->where('persontype = 3');
-					$db->setQuery($query);
-					$new_id  = $db->loadResult();
-					$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$existingInDbColor . '"<strong>Project Referee: [' . $row->firstname . ' - ' . $row->lastname . ' ] person_id: ( ' . $row->person_id . ' ) mit ( ' . $new_id . ' ) vorhanden!</strong>' . '</span>';
-					$my_text .= '<br />';
-				}
+                    $new_id = $db->insertid();
+                }
+                if ((int) $new_id <= 0) {
+                    throw new \RuntimeException('Missing converted referee assignment.');
+                }
+                $my_text .= '<br />Project Referee: ' . (int) $row->person_id . ' -> ' . (int) $new_id . '<br />';
 
 				\sportsmanagementModeljoomleagueimports::$project_referee[$project_id][$row->person_id] = $new_id;
 			}
@@ -635,7 +632,16 @@ class JoomleagueimportModel extends ListModel
 			\sportsmanagementModeljoomleagueimports::$_success['Project Referee neue Struktur (' . $project_id . '):'] .= $my_text;
 		}
 
-	}
-
+            $db->transactionCommit(true);
+        } catch (\Throwable $error) {
+            [
+                \sportsmanagementModeljoomleagueimports::$_success,
+                \sportsmanagementModeljoomleagueimports::$team_player,
+                \sportsmanagementModeljoomleagueimports::$team_staff,
+                \sportsmanagementModeljoomleagueimports::$project_referee,
+            ] = $snapshot;
+            $db->transactionRollback(true);
+            throw $error;
+        }
+    }
 }
-
