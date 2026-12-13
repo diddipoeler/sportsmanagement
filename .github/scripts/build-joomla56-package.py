@@ -219,16 +219,19 @@ def duplicate_legacy_menu_metadata(root):
     return excluded
 
 
-def legacy_layout_bridges(root, view, native_class, names):
-    """Select reviewed administrator forwarding layouts with no extra logic."""
+def legacy_layout_bridges(root, view, native_class, names, client='admin'):
+    """Select reviewed forwarding layouts with no extra logic."""
     excluded = set()
-    native_view = root / "admin/src/View" / native_class / "HtmlView.php"
+    if client not in ("admin", "site"):
+        raise ValueError("Invalid layout client")
+    path_constant = "JPATH_ADMINISTRATOR" if client == "admin" else "JPATH_SITE"
+    native_view = root / client / "src/View" / native_class / "HtmlView.php"
     if not native_view.is_file() or native_view.is_symlink():
         return excluded
     for name in names:
-        relative = PurePosixPath("admin/views") / view / "tmpl" / name
+        relative = PurePosixPath(client) / "views" / view / "tmpl" / name
         source = root / relative
-        target = root / "admin/tmpl" / view / name
+        target = root / client / "tmpl" / view / name
         if not (source.is_file() and target.is_file()
                 and not source.is_symlink() and not target.is_symlink()):
             continue
@@ -242,7 +245,7 @@ def legacy_layout_bridges(root, view, native_class, names):
         code = re.sub(r"\A\s*/\*\*(?:(?!\*/)[\s\S])*\*/", "", code, count=1)
         statements = [line.strip() for line in code.splitlines() if line.strip()]
         expected = ["\\defined('_JEXEC') or die;",
-                    "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/" + view + "/"
+                    "require " + path_constant + " . '/components/com_sportsmanagement/tmpl/" + view + "/"
                     + name + "';"]
         if statements == expected:
             excluded.add(relative)
@@ -283,8 +286,22 @@ def reviewed_admin_list_layout_bridges(root):
     return excluded
 
 
+REVIEWED_SITE_VIEWS = (
+    "about", "allclubs", "allleagues", "allpersons", "allplaygrounds",
+    "allprojectrounds", "allprojects", "allteams",
+)
+
+
+def reviewed_site_layout_bridges(root):
+    excluded = set()
+    for view in REVIEWED_SITE_VIEWS:
+        excluded.update(legacy_layout_bridges(
+            root, view, view.capitalize(), ("default.php",), client="site"))
+    return excluded
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
-          prune_admin_layouts=False, prune_pdf_readmes=False):
+          prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False):
     """Create and verify a ZIP with no repository wrapper directory."""
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
@@ -296,6 +313,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         redundant.update(legacy_agegroup_layout_bridges(root))
         redundant.update(legacy_season_layout_bridges(root))
         redundant.update(reviewed_admin_list_layout_bridges(root))
+    if prune_site_layouts:
+        redundant.update(reviewed_site_layout_bridges(root))
     if prune_pdf_readmes:
         redundant.update(PDF_README_FILES)
     sources = package_sources(manifest, declared_only)
@@ -388,9 +407,11 @@ def main():
                         help="Experimental: omit reviewed administrator PHP layout bridges")
     parser.add_argument("--prune-pdf-readmes", action="store_true",
                         help="Experimental: omit reviewed PDF dependency README files")
+    parser.add_argument("--prune-site-layouts", action="store_true",
+                        help="Experimental: omit reviewed frontend PHP layout bridges")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
-          args.prune_admin_layouts, args.prune_pdf_readmes)
+          args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts)
 
 
 if __name__ == "__main__":
