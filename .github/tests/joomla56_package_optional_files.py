@@ -20,11 +20,28 @@ class OptionalFilesTest(unittest.TestCase):
             '<folder>tmpl</folder></files><languages folder="site/language">'
             '<language tag="de-DE">de-DE/messages.ini</language>'
             '</languages></extension>')
-        names = {"site/entry.php", "site/language/de-DE/messages.ini"}
+        names = {"site/entry.php", "site/language/de-DE/messages.ini", "site/tmpl/default.php"}
+        BUILDER.validate_archived_manifest_files(manifest, names)
+        for missing in names - {'site/tmpl/default.php'}:
+            with self.subTest(missing=missing):
+                with self.assertRaisesRegex(ValueError, "Declared manifest file missing"):
+                    BUILDER.validate_archived_manifest_files(manifest, names - {missing})
+
+    def test_archive_preserves_sql_and_companion_packages(self):
+        manifest = ET.fromstring(
+            '<extension><files folder="site"><folder>tmpl</folder></files>'
+            '<install><sql><file>sql/install.sql</file></sql></install>'
+            '<update><schemas><schemapath>sql/updates</schemapath></schemas></update>'
+            '<modules><module module="mod_test" client="administrator"/></modules>'
+            '<plugins><plugin plugin="jsm_search" element="jsm_search"/></plugins>'
+            '</extension>')
+        names = {"site/tmpl/default.php", "admin/sql/install.sql",
+                 "admin/sql/updates/1.sql", "admin/modules/mod_test/mod_test.xml",
+                 "plugins/jsm_search/jsm_search.xml"}
         BUILDER.validate_archived_manifest_files(manifest, names)
         for missing in names:
             with self.subTest(missing=missing):
-                with self.assertRaisesRegex(ValueError, "Declared manifest file missing"):
+                with self.assertRaisesRegex(ValueError, "missing from ZIP"):
                     BUILDER.validate_archived_manifest_files(manifest, names - {missing})
 
     def test_undeclared_media(self):
