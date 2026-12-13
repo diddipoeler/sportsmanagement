@@ -8,6 +8,7 @@ on:
       - 'admin/src/Model/JlxmlexportsModel.php'
       - 'admin/models/joomleagueimport.php'
       - 'admin/src/Model/JoomleagueimportModel.php'
+      - '.github/tests/joomla56_joomleague_conversion_transaction.php'
       - '.github/workflows/joomla5-6-legacy-export-import-apis-batch369.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'admin/src/Model/JlxmlexportsModel.php'
       - 'admin/models/joomleagueimport.php'
       - 'admin/src/Model/JoomleagueimportModel.php'
+      - '.github/tests/joomla56_joomleague_conversion_transaction.php'
       - '.github/workflows/joomla5-6-legacy-export-import-apis-batch369.yml'
 
 permissions:
@@ -58,3 +60,5 @@ jobs:
           ! grep -Fq -- 'Factory::getDbo' admin/src/Model/JoomleagueimportModel.php
           ! grep -Fq -- 'Table::getInstance' admin/src/Model/JoomleagueimportModel.php
           grep -Fq -- 'new ProjectteamTable($db)' admin/src/Model/JoomleagueimportModel.php
+      - name: Conversion transaction regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_joomleague_conversion_transaction.php
