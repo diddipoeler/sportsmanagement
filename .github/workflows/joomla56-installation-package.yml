@@ -209,6 +209,45 @@ jobs:
               print(f"| {label} | {x:,} | {y:,} | {x-y:,} |")
           print("\nCompact mode is experimental. Hosting quotas and installed footprint are not measured.")
           PY
+      - name: Build experimental native menu metadata package
+        run: python3 .github/scripts/build-joomla56-package.py --prune-legacy-metadata --output dist/com_sportsmanagement-native-menu-test.zip
+      - name: Verify native menu metadata package footprint
+        shell: bash
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path
+          from zipfile import ZipFile
+          full_path = Path("dist/com_sportsmanagement-joomla5-6.zip")
+          test_path = Path("dist/com_sportsmanagement-native-menu-test.zip")
+          with ZipFile(full_path) as full, ZipFile(test_path) as test:
+              original = set(full.namelist())
+              reduced = set(test.namelist())
+              assert reduced <= original, "Unexpected new entries"
+              removed = original - reduced
+              expected = set()
+              for name in original:
+                  parts = name.split("/")
+                  if len(parts) != 5 or parts[:2] != ["site", "views"] or parts[3:] != ["tmpl", "default.xml"]:
+                      continue
+                  native = f"site/tmpl/{parts[2]}/default.xml"
+                  if native in original and full.read(name) == full.read(native):
+                      expected.add(name)
+              assert removed == expected, "Unexpected metadata exclusions"
+              for name in reduced:
+                  assert full.read(name) == test.read(name), name
+              print("## Experimental native menu metadata package")
+              print(f"- Removed files: {len(removed):,}")
+              print(f"- Extracted bytes saved: {sum(full.getinfo(n).file_size for n in removed):,}")
+              print(f"- ZIP bytes saved: {full_path.stat().st_size - test_path.stat().st_size:,}")
+              print("- All retained files are byte-identical. Runtime menu checks are still required.")
+          PY
+      - name: Upload experimental native menu metadata package
+        uses: actions/upload-artifact@v4
+        with:
+          name: com_sportsmanagement-native-menu-test
+          path: dist/com_sportsmanagement-native-menu-test.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Inventory identical package files
         run: python3 .github/scripts/audit-joomla56-duplicates.py dist/com_sportsmanagement-joomla5-6.zip --output dist/duplicate-inventory.md
       - name: Upload duplicate inventory
