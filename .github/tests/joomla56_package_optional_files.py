@@ -103,6 +103,11 @@ class OptionalFilesTest(unittest.TestCase):
                 stream.write("echo 'extra logic';\n")
             self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
 
+    def test_current_season_layout_bridges(self):
+        self.assertEqual(BUILDER.legacy_season_layout_bridges(ROOT), {
+            PurePosixPath("admin/views/seasons/tmpl/default.php"),
+        })
+
     def test_current_agegroup_layout_bridges(self):
         self.assertEqual(len(BUILDER.legacy_agegroup_layout_bridges(ROOT)), 2)
 
