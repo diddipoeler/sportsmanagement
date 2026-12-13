@@ -2,6 +2,7 @@
 """Build a flat Joomla component ZIP and validate its declared package contents."""
 
 import argparse
+from collections import defaultdict
 from pathlib import Path, PurePosixPath
 import xml.etree.ElementTree as ET
 import zipfile
@@ -127,6 +128,21 @@ def build(root, output, declared_only=False):
     print(f"Verified Joomla installation archive: {output} ({output.stat().st_size} bytes)")
     print(f"Extracted footprint: {file_count} files, {len(directories)} directories, "
           f"{unpacked_bytes / 1048576:.1f} MiB")
+    # Report the largest payload groups without excluding runtime files.
+    groups = defaultdict(lambda: [0, 0, 0])
+    for info in infos:
+        if info.is_dir():
+            continue
+        parts = PurePosixPath(info.filename).parts
+        depth = 3 if parts[0] == "media" else 2
+        group = "/".join(parts[:depth])
+        groups[group][0] += 1
+        groups[group][1] += info.file_size
+        groups[group][2] += info.compress_size
+    print("Largest payload groups (files, extracted bytes, compressed payload bytes):")
+    for group, (count, extracted, compressed) in sorted(
+            groups.items(), key=lambda item: (-item[1][1], item[0]))[:20]:
+        print(f"  {group}: {count:,} files, {extracted:,} B, {compressed:,} B")
     print("Allow additional space and file entries for installed copies and bundled extensions; "
           "hosting account quotas are not measured by this build.")
 
