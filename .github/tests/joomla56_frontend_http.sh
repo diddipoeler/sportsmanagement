@@ -110,6 +110,50 @@ request results "$base&view=results&r=$r" 'CI Away' || failed=1
 # Cover the combined views and the cross-table on actual Joomla HTTP responses.
 request matrix "$base&view=matrix&r=$r" 'jsm-native-matrix' || failed=1
 request rankingmatrix "$base&view=rankingmatrix&r=$r" 'jsm-native-matrix' || failed=1
+# A matrix shell is not sufficient: confirm the seeded score in its actual cell.
+if ! python3 - frontend-reports/matrix.html frontend-reports/rankingmatrix.html <<'PY'
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+class MatrixCells(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.depth = 0
+        self.cell = None
+        self.cells = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "table":
+            if self.depth:
+                self.depth += 1
+            elif "jsm-native-matrix" in dict(attrs).get("class", "").split():
+                self.depth = 1
+        elif self.depth == 1 and tag == "td":
+            self.cell = []
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "td" and self.cell is not None:
+            self.cells.append("".join(self.cell).strip())
+            self.cell = None
+        elif tag == "table" and self.depth:
+            self.depth -= 1
+
+for filename in sys.argv[1:]:
+    parser = MatrixCells()
+    parser.feed(Path(filename).read_text(encoding="utf-8"))
+    assert any(re.search(r"(?<![0-9])3\s*:\s*2(?![0-9])", cell)
+               for cell in parser.cells), f"{filename}: seeded 3:2 score missing in matrix cells"
+    print(f"{filename}: seeded 3:2 matrix result confirmed")
+PY
+then
+  failed=1
+fi
 request resultsranking "$base&view=resultsranking&r=$r" 'id="resultsranking"' || failed=1
 request teaminfo "$base&view=teaminfo&tid=$tid&ptid=$ptid" 'CI Home' || failed=1
 request player "$base&view=player&tid=$tid&pid=$pid" 'Player' || failed=1
