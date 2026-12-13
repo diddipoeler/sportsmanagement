@@ -39,7 +39,7 @@ final class Dispatcher extends ComponentDispatcher
     private const NATIVE_LIST_ACTIONS = ['publish', 'unpublish', 'archive', 'trash', 'checkin', 'saveorder', 'saveorderajax', 'reorder'];
     private const SAFE_STANDARD_CRUD_ACTIONS = ['add', 'edit', 'apply', 'save', 'save2new', 'save2copy', 'cancel', 'publish', 'unpublish', 'archive', 'trash', 'checkin', 'saveorder', 'saveorderajax', 'reorder'];
     private const NATIVE_SPECIAL_TASKS = [
-        'agegroups.saveshort', 'agegroups.import',
+        'agegroup.export', 'agegroups.saveshort', 'agegroups.import',
         'leagues.saveshort', 'positions.saveshort', 'rosterpositions.addhome', 'rosterpositions.addaway', 'teams.saveshort', 'teams.copysave',
         'round.startpopulate', 'rounds.populate', 'rounds.massadd', 'rounds.saveshort', 'rounds.deleteroundmatches',
         'matches.saveshort', 'matches.count_result_yes', 'matches.count_result_no', 'matches.savereferees', 'matches.savestats', 'matches.saveroster', 'matches.savesubst', 'matches.removesubst', 'matches.saveevent', 'matches.savecomment', 'matches.removeevent', 'matches.removecommentary',
