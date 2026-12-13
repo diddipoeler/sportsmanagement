@@ -91,6 +91,38 @@ DEVELOPMENT_FILES = frozenset({
 })
 
 
+# Duplicate optional JComments archives: omit only when the retained copy is
+# present and byte-identical. Keep the complete package and its manifest.
+JCOMMENTS_DUPLICATES = {
+    "admin/pkg/jcomments/components/modules/mod_jcomments_latest_4.0.2.zip":
+        "admin/pkg/jcomments/components/packages/mod_jcomments_latest.zip",
+    "admin/pkg/jcomments/components/modules/mod_jcomments_latest_backend_4.0.3.zip":
+        "admin/pkg/jcomments/components/packages/mod_jcomments_latest_backend.zip",
+    "admin/pkg/jcomments/components/modules/mod_jcomments_latest_commented_4.0.3.zip":
+        "admin/pkg/jcomments/components/packages/mod_jcomments_latest_commented.zip",
+    "admin/pkg/jcomments/components/modules/mod_jcomments_most_commented_4.0.2.zip":
+        "admin/pkg/jcomments/mod_jcomments_most_commented_4.0.2.zip",
+    "admin/pkg/jcomments/components/modules/mod_jcomments_top_posters_4.0.4.zip":
+        "admin/pkg/jcomments/components/packages/mod_jcomments_top_posters.zip",
+    "admin/pkg/jcomments/components/plugins/plg_jcomments_avatar_4.2.4.zip":
+        "admin/pkg/jcomments/components/packages/plg_jcomments_avatar.zip",
+    "admin/pkg/jcomments/components/plugins/plug_cbjcomments_v2.7.zip":
+        "admin/pkg/jcomments/components/packages/plug_cbjcomments.zip",
+}
+
+
+def duplicate_jcomments_files(root):
+    """Return redundant archive paths without risking a unique payload."""
+    excluded = set()
+    for duplicate, retained in JCOMMENTS_DUPLICATES.items():
+        source, target = root / duplicate, root / retained
+        if (source.is_file() and target.is_file()
+                and not source.is_symlink() and not target.is_symlink()
+                and source.read_bytes() == target.read_bytes()):
+            excluded.add(PurePosixPath(duplicate))
+    return excluded
+
+
 def optional_media_roots(manifest):
     """Exclude only known optional collections not declared for installation."""
     base = PurePosixPath("media/com_sportsmanagement")
@@ -114,6 +146,7 @@ def build(root, output, declared_only=False):
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
     excluded = optional_media_roots(manifest)
+    redundant = duplicate_jcomments_files(root)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".tmp")
@@ -127,7 +160,7 @@ def build(root, output, declared_only=False):
                     require(not file.is_symlink(), f"Unexpected symlink: {file}")
                     if file.is_file():
                         relative = PurePosixPath(file.relative_to(root).as_posix())
-                        if (relative in DEVELOPMENT_FILES
+                        if (relative in DEVELOPMENT_FILES or relative in redundant
                                 or any(path in relative.parents for path in excluded)):
                             omitted_count += 1
                             omitted_bytes += file.stat().st_size
@@ -176,7 +209,7 @@ def build(root, output, declared_only=False):
         groups[group][0] += 1
         groups[group][1] += info.file_size
         groups[group][2] += info.compress_size
-    print(f"Optional media and development files omitted: {omitted_count:,} files, {omitted_bytes:,} bytes")
+    print(f"Optional media, development and duplicate archives omitted: {omitted_count:,} files, {omitted_bytes:,} bytes")
     print("Largest payload groups (files, extracted bytes, compressed payload bytes):")
     for group, (count, extracted, compressed) in sorted(
             groups.items(), key=lambda item: (-item[1][1], item[0]))[:20]:
