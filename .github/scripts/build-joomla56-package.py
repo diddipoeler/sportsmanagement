@@ -154,7 +154,34 @@ def duplicate_legacy_menu_metadata(root):
     return excluded
 
 
-def build(root, output, declared_only=False, prune_legacy_metadata=False):
+def legacy_agegroup_layout_bridges(root):
+    """Select only the reviewed administrator agegroups forwarding layouts."""
+    excluded = set()
+    native_view = root / "admin/src/View/Agegroups/HtmlView.php"
+    if not native_view.is_file() or native_view.is_symlink():
+        return excluded
+    for name in ("default.php", "default_data.php"):
+        relative = PurePosixPath("admin/views/agegroups/tmpl") / name
+        source = root / relative
+        target = root / "admin/tmpl/agegroups" / name
+        if not (source.is_file() and target.is_file()
+                and not source.is_symlink() and not target.is_symlink()):
+            continue
+        # Do not omit a bridge if it has acquired any additional PHP logic.
+        code = source.read_text(encoding="utf-8").splitlines()
+        statements = [line.strip() for line in code
+                      if line.strip() and not line.strip().startswith(
+                          ("<?php", "/**", "*", "*/"))]
+        expected = ["\\defined('_JEXEC') or die;",
+                    "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/agegroups/"
+                    + name + "';"]
+        if statements == expected:
+            excluded.add(relative)
+    return excluded
+
+
+def build(root, output, declared_only=False, prune_legacy_metadata=False,
+          prune_admin_layouts=False):
     """Create and verify a ZIP with no repository wrapper directory."""
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
@@ -162,6 +189,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False):
     redundant = duplicate_jcomments_files(root)
     if prune_legacy_metadata:
         redundant.update(duplicate_legacy_menu_metadata(root))
+    if prune_admin_layouts:
+        redundant.update(legacy_agegroup_layout_bridges(root))
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".tmp")
@@ -242,8 +271,11 @@ def main():
                         help="Omit undeclared standalone modules and Community Builder plugins; experimental")
     parser.add_argument("--prune-legacy-metadata", action="store_true",
                         help="Experimental: omit identical legacy frontend menu XML copies")
+    parser.add_argument("--prune-admin-layouts", action="store_true",
+                        help="Experimental: omit reviewed agegroups PHP layout bridges")
     args = parser.parse_args()
-    build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata)
+    build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
+          args.prune_admin_layouts)
 
 
 if __name__ == "__main__":
