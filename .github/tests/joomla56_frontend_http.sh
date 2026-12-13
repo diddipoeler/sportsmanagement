@@ -108,6 +108,10 @@ failed=0
 request ranking "$base&view=ranking&r=$r" 'CI Historical Home' || failed=1
 request results "$base&view=results&r=$r" 'CI Away' || failed=1
 # Cover the combined views and the cross-table on actual Joomla HTTP responses.
+# Enable both logo axes only in the disposable upgrade fixture.
+db "DELETE FROM ${t}template_config WHERE project_id=$p AND template='matrix';
+INSERT INTO ${t}template_config(project_id,template,params,checked_out_time)
+VALUES ($p,'matrix','{\"crosstable_icons_horizontal\":1,\"crosstable_icons_vertical\":1,\"show_matrix\":1}','2026-01-01');"
 request matrix "$base&view=matrix&r=$r" 'jsm-native-matrix' || failed=1
 request rankingmatrix "$base&view=rankingmatrix&r=$r" 'jsm-native-matrix' || failed=1
 # A matrix shell is not sufficient: confirm the seeded score in its actual cell.
@@ -150,6 +154,7 @@ for filename in sys.argv[1:]:
     assert any(re.search(r"(?<![0-9])3\s*:\s*2(?![0-9])", cell)
                for cell in parser.cells), f"{filename}: seeded 3:2 score missing in matrix cells"
     print(f"{filename}: seeded 3:2 matrix result confirmed")
+    assert "jsm-matrix-logo" in Path(filename).read_text(encoding="utf-8"), f"{filename}: enabled matrix logos missing"
 PY
 then
   failed=1
