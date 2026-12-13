@@ -169,6 +169,17 @@ class OptionalFilesTest(unittest.TestCase):
     def test_current_agegroup_layout_bridges(self):
         self.assertEqual(len(BUILDER.legacy_agegroup_layout_bridges(ROOT)), 2)
 
+    def test_pdf_readme_exclusions_are_exact(self):
+        packages = ("dompdf/dompdf", "dompdf/php-font-lib", "dompdf/php-svg-lib",
+                    "masterminds/html5", "sabberworm/php-css-parser")
+        expected = {
+            PurePosixPath("site/libraries/dompdf/vendor") / package / "README.md"
+            for package in packages
+        }
+        self.assertEqual(BUILDER.PDF_README_FILES, expected)
+        self.assertTrue(all((ROOT / path).is_file() for path in expected))
+        self.assertFalse(BUILDER.PDF_README_FILES & BUILDER.DEVELOPMENT_FILES)
+
     def test_development_exclusions_are_exact(self):
         self.assertEqual({p.name for p in BUILDER.DEVELOPMENT_FILES},
                          {"Outlines.psd", "phpunit.xml"})
