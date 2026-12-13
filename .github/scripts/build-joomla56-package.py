@@ -169,16 +169,16 @@ def duplicate_legacy_menu_metadata(root):
     return excluded
 
 
-def legacy_agegroup_layout_bridges(root):
-    """Select only the reviewed administrator agegroups forwarding layouts."""
+def legacy_layout_bridges(root, view, native_class, names):
+    """Select reviewed administrator forwarding layouts with no extra logic."""
     excluded = set()
-    native_view = root / "admin/src/View/Agegroups/HtmlView.php"
+    native_view = root / "admin/src/View" / native_class / "HtmlView.php"
     if not native_view.is_file() or native_view.is_symlink():
         return excluded
-    for name in ("default.php", "default_data.php"):
-        relative = PurePosixPath("admin/views/agegroups/tmpl") / name
+    for name in names:
+        relative = PurePosixPath("admin/views") / view / "tmpl" / name
         source = root / relative
-        target = root / "admin/tmpl/agegroups" / name
+        target = root / "admin/tmpl" / view / name
         if not (source.is_file() and target.is_file()
                 and not source.is_symlink() and not target.is_symlink()):
             continue
@@ -188,11 +188,21 @@ def legacy_agegroup_layout_bridges(root):
                       if line.strip() and not line.strip().startswith(
                           ("<?php", "/**", "*", "*/"))]
         expected = ["\\defined('_JEXEC') or die;",
-                    "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/agegroups/"
+                    "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/" + view + "/"
                     + name + "';"]
         if statements == expected:
             excluded.add(relative)
     return excluded
+
+
+def legacy_agegroup_layout_bridges(root):
+    return legacy_layout_bridges(root, "agegroups", "Agegroups",
+                                 ("default.php", "default_data.php"))
+
+
+def legacy_season_layout_bridges(root):
+    # The legacy default_data.php initializes local variables; retain it.
+    return legacy_layout_bridges(root, "seasons", "Seasons", ("default.php",))
 
 
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
@@ -206,6 +216,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         redundant.update(duplicate_legacy_menu_metadata(root))
     if prune_admin_layouts:
         redundant.update(legacy_agegroup_layout_bridges(root))
+        redundant.update(legacy_season_layout_bridges(root))
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".tmp")
@@ -288,7 +299,7 @@ def main():
     parser.add_argument("--prune-legacy-metadata", action="store_true",
                         help="Experimental: omit identical legacy frontend menu XML copies")
     parser.add_argument("--prune-admin-layouts", action="store_true",
-                        help="Experimental: omit reviewed agegroups PHP layout bridges")
+                        help="Experimental: omit reviewed administrator PHP layout bridges")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts)
