@@ -52,4 +52,10 @@ jobs:
           ! grep -Fq -- 'getQuery(true)' admin/models/jlextsisimport.php
           grep -Fq -- 'new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser' admin/models/jlextdbbimport.php
           grep -Fq -- 'new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser' admin/models/jlextdfbnetplayerimport.php
-          grep -Fq -- "require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/seasons.php';" admin/models/jlextdfbnetplayerimport.php
+          grep -Fq -- "->createModel(\$name, 'Administrator', ['ignore_request' => true])" admin/models/jlextdfbnetplayerimport.php
+          grep -Fq -- "\$this->createImportModel('Match')" admin/models/jlextdfbnetplayerimport.php
+          grep -Fq -- "\$this->createImportModel('Seasons')" admin/models/jlextdfbnetplayerimport.php
+          if grep -Fq -e 'BaseDatabaseModel::getInstance' -e '$this->_db' -e "models/seasons.php" -e "'/seasons.php'" admin/models/jlextdfbnetplayerimport.php; then
+            echo 'DFB.net importer regressed to legacy MVC or database access' >&2
+            exit 1
+          fi
