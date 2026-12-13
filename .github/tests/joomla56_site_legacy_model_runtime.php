@@ -114,7 +114,7 @@ namespace {
         }
     );
     try {
-        $admin = new \JSMModelAdmin();
+        $admin = new \JSMModelSite();
         if ($admin->jsmapp !== $app || $admin->jsmjinput !== $input
             || $admin->jsmoption !== 'com_sportsmanagement' || $admin->jsmview !== 'results') {
             throw new \RuntimeException('Legacy admin-style site context changed.');
@@ -126,7 +126,7 @@ namespace {
             ['1junk', 0], ['1.5', 0], [' 1', 0], [true, 0], [1.0, 0], [['1'], 0],
         ] as [$raw, $selector]) {
             $input->raw = $raw;
-            foreach ([\JSMModelList::class, \JSMModelLegacy::class] as $class) {
+            foreach ([\JSMModelListSite::class, \JSMModelLegacySite::class] as $class) {
                 $before = count(Resolver::$selectors);
                 $model = new $class();
                 $expected = $selector === 1 ? Resolver::$external : $local;
@@ -137,7 +137,7 @@ namespace {
                     || $model->jsmapp !== $app || $model->jsmjinput !== $input) {
                     throw new \RuntimeException('Legacy model database or context regression: ' . $class);
                 }
-                if ($model instanceof \JSMModelList) {
+                if ($model instanceof \JSMModelListSite) {
                     foreach (['jsmsubquery1', 'jsmsubquery2', 'jsmsubquery3'] as $name) {
                         if ($model->{$name}->driver !== $expected) {
                             throw new \RuntimeException('Legacy subquery driver changed: ' . $name);
