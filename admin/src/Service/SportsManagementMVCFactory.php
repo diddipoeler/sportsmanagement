@@ -53,6 +53,13 @@ final class SportsManagementMVCFactory extends MVCFactory
         Input $input
     ) {
         $prefix = $this->normalisePrefix((string) $prefix);
+        // Preserve the historical match AJAX task prefix without loading
+        // the global legacy controller or its bootstrap. Joomla still
+        // performs normal controller construction and task dispatch.
+        if ($prefix === 'Administrator' && strtolower((string) $name) === 'ajaxcalls') {
+            $name = 'Matches';
+        }
+
         $controller = parent::createController($name, $prefix, $config, $app, $input);
 
         if ($controller !== null) {
