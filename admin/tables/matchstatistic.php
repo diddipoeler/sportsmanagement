@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\MatchstatisticTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(MatchstatisticTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/MatchstatisticTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(MatchstatisticTable::class)) {
-    throw new \RuntimeException('SportsManagement native Matchstatistic table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTableMatchStatistic', false)) {
-    class_alias(MatchstatisticTable::class, 'sportsmanagementTableMatchStatistic');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('MatchstatisticTable', 'sportsmanagementTableMatchStatistic');

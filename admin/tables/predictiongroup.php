@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\PredictiongroupTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(PredictiongroupTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/PredictiongroupTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(PredictiongroupTable::class)) {
-    throw new \RuntimeException('SportsManagement native Predictiongroup table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTablePredictionGroup', false)) {
-    class_alias(PredictiongroupTable::class, 'sportsmanagementTablePredictionGroup');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('PredictiongroupTable', 'sportsmanagementTablePredictionGroup');
