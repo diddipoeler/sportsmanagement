@@ -9,29 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Model\RefereeModel;
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';
 
-if (!class_exists(RefereeModel::class)) {
-    foreach ([
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/PersonModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/RefereeModel.php',
-    ] as $nativeFile) {
-        if (is_file($nativeFile)) {
-            require_once $nativeFile;
-        }
-    }
-}
-
-if (!class_exists(RefereeModel::class)) {
-    throw new \RuntimeException('SportsManagement native Referee model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelReferee', false)) {
-    class_alias(RefereeModel::class, 'sportsmanagementModelReferee');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('referee');

@@ -418,10 +418,10 @@ def reviewed_site_model_bridges(root, extended=False):
     # Seven bridges passed all reduced installations in run 49367033837.
     names = ("about", "allclubs", "allleagues", "allpersons", "allplaygrounds",
              "allprojects", "allteams")
-    if extended:
-        names += ("allprojectrounds", "event", "hitlist", "eventsranking", "clubplan",
-                  "curve", "matrix", "resultsranking", "clubinfo", "teaminfo",
-                  "teamplan", "nextmatch", "person", "roster")
+    # Fourteen further bridges passed reduced installation run 49368546743.
+    names += ("allprojectrounds", "event", "hitlist", "eventsranking", "clubplan",
+              "curve", "matrix", "resultsranking", "clubinfo", "teaminfo",
+              "teamplan", "nextmatch", "person", "roster")
     for name in names:
         relative = PurePosixPath("site/models") / (name + ".php")
         source = root / relative

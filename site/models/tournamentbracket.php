@@ -9,27 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Model\TournamentbracketModel;
+require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';
 
-if (!class_exists(TournamentbracketModel::class)) {
-    foreach ([
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/TournamentbracketResultNormalizer.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/TournamentbracketModel.php',
-    ] as $nativeFile) {
-        if (is_file($nativeFile)) {
-            require_once $nativeFile;
-        }
-    }
-}
-
-if (!class_exists(TournamentbracketModel::class)) {
-    throw new \RuntimeException('SportsManagement native Tournamentbracket model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModeltournamentbracket', false)) {
-    class_alias(TournamentbracketModel::class, 'sportsmanagementModeltournamentbracket');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('tournamentbracket');

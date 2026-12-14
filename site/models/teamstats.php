@@ -9,26 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Model\TeamstatsModel;
+require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';
 
-if (!class_exists(TeamstatsModel::class)) {
-    foreach ([
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/TeamstatsModel.php',
-    ] as $nativeFile) {
-        if (is_file($nativeFile)) {
-            require_once $nativeFile;
-        }
-    }
-}
-
-if (!class_exists(TeamstatsModel::class)) {
-    throw new \RuntimeException('SportsManagement native Teamstats model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelTeamStats', false)) {
-    class_alias(TeamstatsModel::class, 'sportsmanagementModelTeamStats');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('teamstats');

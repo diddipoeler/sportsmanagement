@@ -9,26 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Model\RankingalltimeCalculatorModel;
+require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';
 
-if (!class_exists(RankingalltimeCalculatorModel::class)) {
-    foreach ([
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/RankingalltimeModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/RankingalltimeCalculatorModel.php',
-    ] as $nativeFile) {
-        if (is_file($nativeFile)) {
-            require_once $nativeFile;
-        }
-    }
-}
-
-if (!class_exists(RankingalltimeCalculatorModel::class)) {
-    throw new \RuntimeException('SportsManagement native Rankingalltime model stack could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelRankingAllTime', false)) {
-    class_alias(RankingalltimeCalculatorModel::class, 'sportsmanagementModelRankingAllTime');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('rankingalltime');

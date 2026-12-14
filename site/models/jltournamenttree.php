@@ -9,27 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Model\JltournamenttreeModel;
+require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';
 
-if (!class_exists(JltournamenttreeModel::class)) {
-    foreach ([
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/TreetonodeModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/JltournamenttreeModel.php',
-    ] as $nativeFile) {
-        if (is_file($nativeFile)) {
-            require_once $nativeFile;
-        }
-    }
-}
-
-if (!class_exists(JltournamenttreeModel::class)) {
-    throw new \RuntimeException('SportsManagement native Jltournamenttree model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModeljltournamenttree', false)) {
-    class_alias(JltournamenttreeModel::class, 'sportsmanagementModeljltournamenttree');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('jltournamenttree');

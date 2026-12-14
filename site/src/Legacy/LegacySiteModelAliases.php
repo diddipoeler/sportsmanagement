@@ -39,6 +39,19 @@ final class LegacySiteModelAliases
         'player' => 'PlayerLegacyModel',
         'person' => 'PersonModel',
         'roster' => 'RosterModel',
+        'rankingalltime' => 'RankingalltimeCalculatorModel',
+        'rosteralltime' => 'RosteralltimeModel',
+        'stats' => 'StatsModel',
+        'statsranking' => 'StatsrankingModel',
+        'statsrankingteams' => 'StatsrankingteamsModel',
+        'staff' => 'StaffModel',
+        'referee' => 'RefereeModel',
+        'teamstats' => 'TeamstatsModel',
+        'teamstree' => 'TeamstreeModel',
+        'rivals' => 'RivalsModel',
+        'sishandball' => 'SishandballModel',
+        'tournamentbracket' => 'TournamentbracketModel',
+        'jltournamenttree' => 'JltournamenttreeModel',
     ];
 
     private static bool $registered = false;
@@ -85,11 +98,17 @@ final class LegacySiteModelAliases
         $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\Model\\' . $target;
         if (!class_exists($native)) {
             $bases = match ($name) {
-                'about', 'event', 'hitlist' => ['SportsManagementModel'],
+                'about', 'event', 'hitlist', 'rankingalltime' => ['SportsManagementModel'],
+                'sishandball' => [],
                 'allclubs', 'allleagues', 'allpersons', 'allplaygrounds', 'allprojects', 'allteams' => ['SportsManagementListModel'],
                 default => ['SportsManagementModel', 'SportsManagementProjectModel'],
             };
             $dependencies = match ($name) {
+                'rankingalltime' => ['Model/RankingalltimeModel.php'],
+                'statsranking', 'statsrankingteams' => ['Model/SportsManagementStatsRankingModel.php'],
+                'staff', 'referee' => ['Model/PersonModel.php'],
+                'tournamentbracket' => ['Model/TournamentbracketResultNormalizer.php'],
+                'jltournamenttree' => ['Model/TreetonodeModel.php'],
                 'teamplan' => ['Model/TeamplanEventDataTrait.php'],
                 'nextmatch' => ['Legacy/LegacyBootstrap.php'],
                 'player' => ['Model/PlayerModel.php', 'Model/PlayerMatchDataModel.php',
@@ -97,7 +116,7 @@ final class LegacySiteModelAliases
                 default => [],
             };
             foreach ([
-                'Service/SportsManagementDatabaseResolver.php',
+                ...($name === 'sishandball' ? [] : ['Service/SportsManagementDatabaseResolver.php']),
                 'Service/SportsManagementSiteApplicationResolver.php',
                 ...array_map(static fn (string $base): string => 'Model/' . $base . '.php', $bases),
                 ...$dependencies,
