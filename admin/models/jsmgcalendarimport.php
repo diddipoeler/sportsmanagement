@@ -9,17 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\JsmgcalendarimportModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-if (!class_exists(JsmgcalendarimportModel::class)) {
-    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Model/SportsManagementListModel.php';
-    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Model/JsmgcalendarimportModel.php';
-}
-
-if (!class_exists(JsmgcalendarimportModel::class)) {
-    throw new \RuntimeException('SportsManagement native Jsmgcalendarimport model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModeljsmgcalendarImport', false)) {
-    class_alias(JsmgcalendarimportModel::class, 'sportsmanagementModeljsmgcalendarImport');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadListBridge('JsmgcalendarimportModel', 'sportsmanagementModeljsmgcalendarImport');

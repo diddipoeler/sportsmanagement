@@ -9,24 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamstaffsModel;
-use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementListModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-$nativeDependencies = [
-    SportsManagementListModel::class => __DIR__ . '/../src/Model/SportsManagementListModel.php',
-    TeamstaffsModel::class => __DIR__ . '/../src/Model/TeamstaffsModel.php',
-];
-
-foreach ($nativeDependencies as $class => $file) {
-    if (!class_exists($class, false) && is_file($file)) {
-        require_once $file;
-    }
-}
-
-if (!class_exists(TeamstaffsModel::class)) {
-    throw new \RuntimeException('SportsManagement native Teamstaffs model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelTeamStaffs', false)) {
-    class_alias(TeamstaffsModel::class, 'sportsmanagementModelTeamStaffs');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadListBridge('TeamstaffsModel', 'sportsmanagementModelTeamStaffs');

@@ -9,12 +9,6 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\SmquotetxtModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-if (!class_exists(SmquotetxtModel::class)) {
-    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Model/SmquotetxtModel.php';
-}
-
-if (!class_exists('sportsmanagementModelsmquotetxt', false)) {
-    class_alias(SmquotetxtModel::class, 'sportsmanagementModelsmquotetxt');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadNativeBridge('SmquotetxtModel', 'sportsmanagementModelsmquotetxt');
