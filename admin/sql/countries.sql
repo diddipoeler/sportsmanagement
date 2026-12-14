@@ -150,7 +150,7 @@ INSERT INTO `#__sportsmanagement_countries` (`id`, `name`, `alpha2`, `alpha3`, `
 (NULL, 'MOLDOVA__REPUBLIC_OF', 'MD', 'MDA', 0, 0, '0000-00-00 00:00:00', 'MDA', 'MD', 'MDA', 'images/com_sportsmanagement/database/flags/md.png', 'MDA', 'MD', 'RM'),
 (NULL, 'MONACO__PRINCIPALITY_OF', 'MC', 'MCO', 0, 0, '0000-00-00 00:00:00', 'MCO', 'MN', 'MON', 'images/com_sportsmanagement/database/flags/mc.png', 'MON', 'MC', ''),
 (NULL, 'MONGOLIA', 'MN', 'MNG', 0, 0, '0000-00-00 00:00:00', 'MNG', 'MG', 'MGL', 'images/com_sportsmanagement/database/flags/mn.png', 'MNG', 'MGL', 'MO'),
-(NULL, 'MONTENEGRO__REPUBLIC_OF', 'ME', 'MNE', 0, 0, '0000-00-00 00:00:00', 'MNE', 'MJ', 'MGO', 'images/com_sportsmanagement/database/flags/me.png', 'MNE', '(NULLSe', ''),
+(NULL, 'MONTENEGRO__REPUBLIC_OF', 'ME', 'MNE', 0, 0, '0000-00-00 00:00:00', 'MNE', 'MJ', 'MGO', 'images/com_sportsmanagement/database/flags/me.png', 'MNE', '', ''),
 (NULL, 'MONTSERRAT', 'MS', 'MSR', 0, 0, '0000-00-00 00:00:00', 'MSR', 'MH', 'MNT', 'images/com_sportsmanagement/database/flags/ms.png', 'MSR', '', ''),
 (NULL, 'MOROCCO__KINGDOM_OF', 'MA', 'MAR', 0, 0, '0000-00-00 00:00:00', 'MRC', 'MO', 'MAR', 'images/com_sportsmanagement/database/flags/ma.png', 'MAR', 'MA', 'MC'),
 (NULL, 'MOZAMBIQUE__REPUBLIC_OF', 'MZ', 'MOZ', 0, 0, '0000-00-00 00:00:00', 'MOZ', 'MZ', 'MOZ', 'images/com_sportsmanagement/database/flags/mz.png', 'MOZ', 'MOC', 'MZ'),
