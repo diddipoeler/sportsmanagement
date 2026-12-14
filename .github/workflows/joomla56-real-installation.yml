@@ -210,8 +210,8 @@ jobs:
             fi
             docker exec jsm-joomla grep -Fq "JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php'" "$implementation"
           done
-      - name: Verify reviewed frontend layout exclusions on clean reduced installation
-        if: inputs.reduced && matrix.scenario == 'reinstall'
+      - name: Verify reviewed frontend layout exclusions on clean installation
+        if: matrix.scenario == 'reinstall'
         run: |
           set -euo pipefail
           base=/var/www/html/components/com_sportsmanagement

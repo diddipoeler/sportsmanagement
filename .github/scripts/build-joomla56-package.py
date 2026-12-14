@@ -441,13 +441,10 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         redundant.update(reviewed_administrator_mvc_bridges(root))
     # All four reduced installation scenarios passed without these bridges (49307195138).
     redundant.update(reviewed_table_bridges(root, extended=prune_admin_layouts))
-    # These views passed HTTP checks after removal of legacy layouts in
-    # reduced upgrades on Joomla 5 and 6 (run 49245844038).
-    for view in ("ranking", "results", "teaminfo", "player", "nextmatch"):
-        redundant.update(legacy_layout_bridges(
-            root, view, view.capitalize(), ("default.php",), client="site"))
-    if prune_site_layouts:
-        redundant.update(reviewed_site_layout_bridges(root))
+    # All reviewed forwarding-only frontend layouts were absent during the
+    # successful four-scenario reduced installation run (49331441770).
+    # Native templates and all non-forwarding partials remain in every package.
+    redundant.update(reviewed_site_layout_bridges(root))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
