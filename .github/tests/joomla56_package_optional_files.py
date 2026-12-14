@@ -65,7 +65,10 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_current_reviewed_administrator_mvc_bridges(self):
         excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
-        self.assertEqual(len(excluded), 20)
+        self.assertEqual(len(excluded), 60)
+        self.assertEqual(excluded, BUILDER.reviewed_administrator_mvc_bridges(ROOT, extended=True))
+        self.assertIn(PurePosixPath('admin/models/statistics.php'), excluded)
+        self.assertIn(PurePosixPath('admin/controllers/season.php'), excluded)
         self.assertIn(PurePosixPath("admin/models/agegroups.php"), excluded)
         self.assertIn(PurePosixPath("admin/controllers/clubs.php"), excluded)
         self.assertNotIn(PurePosixPath("admin/models/match.php"), excluded)
