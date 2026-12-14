@@ -65,14 +65,13 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_current_reviewed_administrator_mvc_bridges(self):
         excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
-        self.assertEqual(len(excluded), 112)
+        self.assertEqual(len(excluded), 128)
         extended = BUILDER.reviewed_administrator_mvc_bridges(ROOT, extended=True)
-        self.assertEqual(len(extended), 128)
-        self.assertTrue(excluded < extended)
+        self.assertEqual(excluded, extended)
         self.assertIn(PurePosixPath('admin/models/teamplayers.php'), excluded)
         self.assertIn(PurePosixPath('admin/controllers/predictiontemplates.php'), excluded)
-        self.assertIn(PurePosixPath('admin/models/treetonode.php'), extended - excluded)
-        self.assertIn(PurePosixPath('admin/controllers/smimageimports.php'), extended - excluded)
+        self.assertIn(PurePosixPath('admin/models/treetonode.php'), excluded)
+        self.assertIn(PurePosixPath('admin/controllers/smimageimports.php'), excluded)
         self.assertNotIn(PurePosixPath('admin/models/treetomatch.php'), extended)
         self.assertNotIn(PurePosixPath('admin/models/predictiontemplate.php'), extended)
         self.assertNotIn(PurePosixPath('admin/models/predictionround.php'), extended)

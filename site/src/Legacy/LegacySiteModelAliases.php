@@ -1,0 +1,50 @@
+<?php
+/** Shared loader for reviewed native site model aliases.
+ * @license GNU General Public License version 2 or later; see LICENSE.txt
+ */
+namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
+
+\defined('_JEXEC') or die;
+
+final class LegacySiteModelAliases
+{
+    private const MODELS = [
+        'about' => 'AboutModel',
+        'allclubs' => 'AllclubsModel',
+        'allleagues' => 'AllleaguesModel',
+        'allpersons' => 'AllpersonsModel',
+        'allplaygrounds' => 'AllplaygroundsModel',
+        'allprojects' => 'AllprojectsModel',
+        'allteams' => 'AllteamsModel',
+    ];
+
+    public static function load(string $name): void
+    {
+        $target = self::MODELS[$name] ?? null;
+        if ($target === null) {
+            throw new \InvalidArgumentException('Unknown site model bridge.');
+        }
+        $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\Model\\' . $target;
+        if (!class_exists($native)) {
+            $base = $name === 'about' ? 'SportsManagementModel' : 'SportsManagementListModel';
+            foreach ([
+                'Service/SportsManagementDatabaseResolver.php',
+                'Service/SportsManagementSiteApplicationResolver.php',
+                'Model/' . $base . '.php',
+                'Model/' . $target . '.php',
+            ] as $file) {
+                $path = dirname(__DIR__) . '/' . $file;
+                if (is_file($path)) {
+                    require_once $path;
+                }
+            }
+        }
+        if (!class_exists($native)) {
+            throw new \RuntimeException('SportsManagement native site model could not be loaded: ' . $target, 500);
+        }
+        $legacy = 'sportsmanagementModel' . $name;
+        if (!class_exists($legacy, false)) {
+            class_alias($native, $legacy);
+        }
+    }
+}

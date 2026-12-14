@@ -11,27 +11,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Model\AllplaygroundsModel;
+require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';
 
-if (!class_exists(AllplaygroundsModel::class)) {
-    $nativeModels = [
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementListModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/AllplaygroundsModel.php',
-    ];
-
-    foreach ($nativeModels as $nativeModel) {
-        if (is_file($nativeModel)) {
-            require_once $nativeModel;
-        }
-    }
-}
-
-if (!class_exists(AllplaygroundsModel::class)) {
-    throw new \RuntimeException('SportsManagement native Allplaygrounds model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelallplaygrounds', false)) {
-    class_alias(AllplaygroundsModel::class, 'sportsmanagementModelallplaygrounds');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('allplaygrounds');
