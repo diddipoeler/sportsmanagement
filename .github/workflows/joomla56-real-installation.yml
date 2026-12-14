@@ -552,6 +552,33 @@ jobs:
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
           print("Verified", len(excluded), "absent table bridges")
           PY
+      - name: Verify experimental administrator MVC bridge exclusions
+        if: inputs.reduced
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          import os
+          from pathlib import Path
+          import subprocess
+          from zipfile import ZipFile
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          excluded = builder.reviewed_administrator_mvc_bridges(root)
+          assert len(excluded) == 20, excluded
+          with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
+              names = set(archive.namelist())
+              for path in sorted(excluded):
+                  assert path.as_posix() not in names, path
+                  target = "/var/www/html/administrator/components/com_sportsmanagement/" + path.relative_to("admin").as_posix()
+                  if os.environ["SCENARIO"] == "upgrade":
+                      subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
+          print("Verified", len(excluded), "absent administrator MVC bridges")
+          PY
       - name: Exercise frontend without reviewed legacy layouts after reduced upgrade
         if: inputs.reduced && matrix.scenario == 'upgrade'
         run: |

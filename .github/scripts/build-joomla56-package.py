@@ -305,6 +305,40 @@ def reviewed_table_bridges(root, extended=False):
     return excluded
 
 
+def reviewed_administrator_mvc_bridges(root):
+    """Select reviewed forwarding-only MVC files with native targets and alias registry."""
+    registry = root / "admin/src/Legacy/LegacyAdministratorMvcAliases.php"
+    if not registry.is_file() or registry.is_symlink():
+        return set()
+
+    excluded = set()
+    for name in ("agegroup", "agegroups", "club", "clubs", "league", "leagues",
+                 "position", "positions", "playground", "playgrounds"):
+        for kind, directory in (("Model", "models"), ("Controller", "controllers")):
+            relative = PurePosixPath("admin") / directory / (name + ".php")
+            source = root / relative
+            target = name.capitalize() + kind
+            native = root / "admin/src" / kind / (target + ".php")
+            loader = root / "admin/src/Legacy" / ("Legacy" + kind + "Aliases.php")
+            if any(not p.is_file() or p.is_symlink() for p in (source, native, loader)):
+                continue
+            code = source.read_text(encoding="utf-8")
+            code = re.sub(r"\A<\?php\s*", "", code, count=1)
+            code = re.sub(r"\A/\*\*.*?\*/\s*", "", code, count=1, flags=re.S)
+            method = ("loadListBridge" if name.endswith("s") else "loadAdminBridge") if kind == "Model" else (
+                "loadAdminBridge" if name.endswith("s") else "loadFormBridge")
+            expected = (
+                r"\defined('_JEXEC') or die;" + "\n\n"
+                "require_once __DIR__ . '/../src/Legacy/Legacy" + kind + "Aliases.php';\n\n"
+                r"\Diddipoeler\Component\SportsManagement\Administrator\Legacy\Legacy"
+                + kind + "Aliases::" + method + "('" + target + "', 'sportsmanagement"
+                + kind + name + "');"
+            )
+            if code.strip().lower() == expected.lower():
+                excluded.add(relative)
+    return excluded
+
+
 def legacy_agegroup_layout_bridges(root):
     return legacy_layout_bridges(root, "agegroups", "Agegroups",
                                  ("default.php", "default_data.php"))
@@ -404,6 +438,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             root, view, view.capitalize(), ("default.php", "default_data.php")))
     if prune_admin_layouts:
         redundant.update(reviewed_admin_list_layout_bridges(root))
+        redundant.update(reviewed_administrator_mvc_bridges(root))
     # All four reduced installation scenarios passed without these bridges (49307195138).
     redundant.update(reviewed_table_bridges(root, extended=prune_admin_layouts))
     # These views passed HTTP checks after removal of legacy layouts in

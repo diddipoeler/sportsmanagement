@@ -63,6 +63,13 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT)), 63)
         self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT, extended=True)), 63)
 
+    def test_current_reviewed_administrator_mvc_bridges(self):
+        excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
+        self.assertEqual(len(excluded), 20)
+        self.assertIn(PurePosixPath("admin/models/agegroups.php"), excluded)
+        self.assertIn(PurePosixPath("admin/controllers/clubs.php"), excluded)
+        self.assertNotIn(PurePosixPath("admin/models/match.php"), excluded)
+
     def test_pruning_preserves_explicit_manifest_files(self):
         manifest = ET.fromstring(
             '<extension><files folder="site"><filename>entry.php</filename>'
