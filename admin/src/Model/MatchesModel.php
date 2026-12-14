@@ -38,6 +38,27 @@ final class MatchesModel extends SportsManagementListModel
         parent::__construct($config, $factory);
     }
 
+    /** Return individual-game counts indexed by visible fixture ID. */
+    public function getSingleMatchCounts(array $matchIds): array
+    {
+        $matchIds = array_values(array_unique(array_filter(array_map('intval', $matchIds),
+            static fn (int $id): bool => $id > 0)));
+        if ($matchIds === []) {
+            return [];
+        }
+
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName('match_id'))
+            ->select('COUNT(*) AS ' . $db->quoteName('total'))
+            ->from($db->quoteName('#__sportsmanagement_match_single'))
+            ->where($db->quoteName('match_id') . ' IN (' . implode(',', $matchIds) . ')')
+            ->group($db->quoteName('match_id'));
+        $db->setQuery($query);
+
+        return array_map('intval', $db->loadAssocList('match_id', 'total') ?: []);
+    }
+
     /**
      * Restore match-list project, round, team and season context.
      * Reads administrator request selections or remembered Joomla user

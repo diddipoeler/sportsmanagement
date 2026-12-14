@@ -45,6 +45,7 @@ final class HtmlView extends BaseHtmlView
 
     public array $items = [];
     public array $matches = [];
+    public array $singleMatchCounts = [];
     public $pagination;
     public $state;
     public $filterForm;
@@ -170,6 +171,13 @@ final class HtmlView extends BaseHtmlView
         // Zero/missing divisions and mixed-division fixtures must still show
         // every available team instead of looking up the undefined "teams_" key.
         $this->lists['teams_0'] = $this->lists['projectteams'];
+
+        // Load counts for the visible fixtures in a single query, outside the layout.
+        if ($this->project_art_id === 2) {
+            $this->singleMatchCounts = $this->model->getSingleMatchCounts(
+                array_map(static fn ($row): int => (int) ($row->id ?? 0), $this->items)
+            );
+        }
 
         foreach ($this->items as $row) {
             if (!is_object($row)) {

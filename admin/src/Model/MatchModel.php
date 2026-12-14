@@ -135,6 +135,26 @@ final class MatchModel extends SportsManagementAdminModel
     }
 
     /**
+     * Load individual games belonging to a match using the selected database.
+     */
+    public function getSingleMatchDatas(int $matchId = 0): array
+    {
+        if ($matchId <= 0) {
+            return [];
+        }
+
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select('*')
+            ->from($db->quoteName('#__sportsmanagement_match_single'))
+            ->where($db->quoteName('match_id') . ' = :matchId')
+            ->bind(':matchId', $matchId, ParameterType::INTEGER);
+        $db->setQuery($query);
+
+        return $db->loadObjectList() ?: [];
+    }
+
+    /**
      * Return the persisted match and its team labels for the assignment editors.
      * A missing opponent is permitted for individual sports.
      */

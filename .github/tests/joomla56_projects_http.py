@@ -202,6 +202,22 @@ def main():
             form.token()
         print(f"PASS: native administrator list {view}", flush=True)
 
+    # Reproduce the individual-sport branch using the disposable upgrade fixture.
+    match_id = db(f"SELECT m.id FROM {t}match m JOIN {t}round r ON r.id=m.round_id WHERE r.project_id={project_id} AND m.match_number='ci-upgrade-match'")
+    assert match_id.isdigit()
+    round_id = db(f"SELECT round_id FROM {t}match WHERE id={match_id}")
+    db(f"UPDATE {t}project SET project_art_id=2 WHERE id={project_id}")
+    url = BASE + f"?option=com_sportsmanagement&view=matches&pid={project_id}&rid={round_id}"
+    marker = f'class="jsm-single-match-count" data-match-id="{match_id}">'
+    try:
+        assert marker + "(0)</span>" in request(url), "Empty individual games count missing"
+        db(f"INSERT INTO {t}match_single (match_id,round_id,teamplayer1_id,teamplayer2_id,match_date,checked_out_time) VALUES ({match_id},{round_id},0,0,'2026-01-01','2026-01-01'),({match_id},{round_id},0,0,'2026-01-01','2026-01-01')")
+        assert marker + "(2)</span>" in request(url), "Stored individual games count missing"
+        print("PASS: individual-sport match list with zero and two games", flush=True)
+    finally:
+        db(f"DELETE FROM {t}match_single WHERE match_id={match_id}")
+        db(f"UPDATE {t}project SET project_art_id=1 WHERE id={project_id}")
+
 
 if __name__ == "__main__":
     try:
