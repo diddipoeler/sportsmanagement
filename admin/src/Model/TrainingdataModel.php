@@ -30,7 +30,7 @@ final class TrainingdataModel extends SportsManagementAdminModel
     public function getTable($type = 'TeamTrainingData', $prefix = 'sportsmanagementTable', $config = [])
     {
         if (strcasecmp((string) $type, 'TeamTrainingData') === 0) {
-            return new TeamTrainingDataTable($this->getDatabase());
+            return $this->createResolvedTable(TeamTrainingDataTable::class);
         }
 
         return parent::getTable($type, $prefix, $config);
