@@ -333,6 +333,11 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             ("default.php", "default_data.php") if view in (
                 "jlextassociations", "jlextfederations", "statistics")
             else ("default.php",)))
+    # Verified with legacy layouts absent in all four reduced install/upgrade
+    # jobs on Joomla 5 and 6 (run 49292262649, before dashboard assertion).
+    for view in ("matches", "rounds", "divisions", "projectteams", "predictiongames"):
+        redundant.update(legacy_layout_bridges(
+            root, view, view.capitalize(), ("default.php",)))
     if prune_admin_layouts:
         redundant.update(reviewed_admin_list_layout_bridges(root))
     # These views passed HTTP checks after removal of legacy layouts in
