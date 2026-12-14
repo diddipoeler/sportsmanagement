@@ -9,22 +9,6 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\JlextdbbimportController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(JlextdbbimportController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/JlextdbbimportController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Jlextdbbimport controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(JlextdbbimportController::class)) {
-    throw new \RuntimeException('SportsManagement native Jlextdbbimport controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerjlextdbbimport', false)) {
-    class_alias(JlextdbbimportController::class, 'sportsmanagementControllerjlextdbbimport');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadNativeBridge('JlextdbbimportController', 'sportsmanagementControllerjlextdbbimport');

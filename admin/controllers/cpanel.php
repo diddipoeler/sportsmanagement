@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\CpanelController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(CpanelController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/CpanelController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native administrator Cpanel controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(CpanelController::class)) {
-    throw new \RuntimeException('SportsManagement native administrator Cpanel controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllercpanel', false)) {
-    class_alias(CpanelController::class, 'sportsmanagementControllercpanel');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadNativeBridge('CpanelController', 'sportsmanagementControllercpanel');

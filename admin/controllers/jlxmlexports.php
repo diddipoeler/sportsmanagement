@@ -9,22 +9,6 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\JlxmlexportsController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(JlxmlexportsController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/JlxmlexportsController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native XML export controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(JlxmlexportsController::class)) {
-    throw new \RuntimeException('SportsManagement native XML export controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerjlxmlexports', false)) {
-    class_alias(JlxmlexportsController::class, 'sportsmanagementControllerjlxmlexports');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadNativeBridge('JlxmlexportsController', 'sportsmanagementControllerjlxmlexports');

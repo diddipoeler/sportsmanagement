@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\JlextprofleagimportController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(JlextprofleagimportController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/JlextprofleagimportController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Jlextprofleagimport controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(JlextprofleagimportController::class)) {
-    throw new \RuntimeException('SportsManagement native Jlextprofleagimport controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerjlextprofleagimport', false)) {
-    class_alias(JlextprofleagimportController::class, 'sportsmanagementControllerjlextprofleagimport');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadNativeBridge('JlextprofleagimportController', 'sportsmanagementControllerjlextprofleagimport');

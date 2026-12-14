@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\JlxmlimportController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(JlxmlimportController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/JlxmlimportController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Jlxmlimport controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(JlxmlimportController::class)) {
-    throw new \RuntimeException('SportsManagement native Jlxmlimport controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerJLXMLImport', false)) {
-    class_alias(JlxmlimportController::class, 'sportsmanagementControllerJLXMLImport');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadNativeBridge('JlxmlimportController', 'sportsmanagementControllerJLXMLImport');

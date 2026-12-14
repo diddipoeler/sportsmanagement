@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\DatabasetoolsController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(DatabasetoolsController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/DatabasetoolsController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement administrator Databasetools controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(DatabasetoolsController::class)) {
-    throw new \RuntimeException('SportsManagement native Databasetools controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerDatabaseTools', false)) {
-    class_alias(DatabasetoolsController::class, 'sportsmanagementControllerDatabaseTools');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadNativeBridge('DatabasetoolsController', 'sportsmanagementControllerDatabaseTools');

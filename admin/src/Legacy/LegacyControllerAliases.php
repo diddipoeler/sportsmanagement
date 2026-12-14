@@ -35,6 +35,17 @@ final class LegacyControllerAliases
     }
 
     /**
+     * Resolve a standalone native controller without a component-specific base.
+     * @param string $target Native controller class basename.
+     * @param string $legacy Historical controller class name.
+     * @return void
+     */
+    public static function loadNativeBridge(string $target, string $legacy): void
+    {
+        self::loadBridge($target, $legacy, '');
+    }
+
+    /**
      * Load the fixed native dependency chain and preserve the historical alias.
      * @param string $target Native controller class basename.
      * @param string $legacy Historical controller class name.
@@ -50,7 +61,7 @@ final class LegacyControllerAliases
 
         $namespace = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Controller\\';
         if (!class_exists($namespace . $target)) {
-            foreach ([$base, $target] as $dependency) {
+            foreach (array_filter([$base, $target]) as $dependency) {
                 if (class_exists($namespace . $dependency, false)) {
                     continue;
                 }

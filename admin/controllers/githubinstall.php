@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\GithubinstallController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(GithubinstallController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/GithubinstallController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native administrator Githubinstall controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(GithubinstallController::class)) {
-    throw new \RuntimeException('SportsManagement native Githubinstall controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllergithubinstall', false)) {
-    class_alias(GithubinstallController::class, 'sportsmanagementControllergithubinstall');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadNativeBridge('GithubinstallController', 'sportsmanagementControllergithubinstall');

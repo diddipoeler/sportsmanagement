@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\JlexthandballnetController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(JlexthandballnetController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/JlexthandballnetController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Jlexthandballnet controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(JlexthandballnetController::class)) {
-    throw new \RuntimeException('SportsManagement native Jlexthandballnet controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerjlexthandballnet', false)) {
-    class_alias(JlexthandballnetController::class, 'sportsmanagementControllerjlexthandballnet');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadNativeBridge('JlexthandballnetController', 'sportsmanagementControllerjlexthandballnet');
