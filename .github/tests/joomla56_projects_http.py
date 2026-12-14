@@ -131,7 +131,9 @@ def main():
     # Exercise additional native administrator list layouts in the same authenticated session.
     # These are read-only requests; no publication or deletion tasks are submitted.
     for view in ("leagues", "teams", "players", "playgrounds", "clubs",
-                 "sportstypes", "positions", "agegroups", "seasons"):
+                 "sportstypes", "positions", "agegroups", "seasons",
+                 "eventtypes", "extrafields", "jlextcountries", "clubnames",
+                 "jlextassociations", "jlextfederations", "rosterpositions", "statistics"):
         source = request(BASE + "?option=com_sportsmanagement&view=" + view)
         form = FormParser(source)
         assert "boxchecked" in form.inputs, f"{view}: administrator list form missing"
