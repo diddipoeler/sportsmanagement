@@ -9,25 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\SmimageimportsController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(SmimageimportsController::class)) {
-    foreach ([
-        __DIR__ . '/../src/Controller/SportsManagementAdminController.php',
-        __DIR__ . '/../src/Controller/SmimageimportsController.php',
-    ] as $dependency) {
-        if (!is_file($dependency)) {
-            throw new \RuntimeException('SportsManagement administrator controller dependency is missing: ' . basename($dependency), 500);
-        }
-
-        require_once $dependency;
-    }
-}
-
-if (!class_exists(SmimageimportsController::class)) {
-    throw new \RuntimeException('SportsManagement native Smimageimports controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllersmimageimports', false)) {
-    class_alias(SmimageimportsController::class, 'sportsmanagementControllersmimageimports');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadAdminBridge('SmimageimportsController', 'sportsmanagementControllersmimageimports');
