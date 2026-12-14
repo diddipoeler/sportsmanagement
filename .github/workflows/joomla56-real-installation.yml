@@ -202,6 +202,37 @@ jobs:
             docker exec jsm-joomla test -f "$base/tmpl/$view/default.php"
             docker exec jsm-joomla php -l "$base/src/View/${view^}/HtmlView.php"
           done
+      - name: Verify reviewed administrator layout exclusions on clean reduced installation
+        if: inputs.reduced && matrix.scenario == 'reinstall'
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          from pathlib import Path
+          import subprocess
+          from zipfile import ZipFile
+
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          excluded = (builder.legacy_agegroup_layout_bridges(root)
+                      | builder.legacy_season_layout_bridges(root)
+                      | builder.reviewed_admin_list_layout_bridges(root))
+          assert excluded, "No reviewed administrator layouts selected"
+          base = "/var/www/html/administrator/components/com_sportsmanagement"
+          with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
+              names = set(archive.namelist())
+              for path in sorted(excluded):
+                  _, _, view, _, filename = path.parts
+                  native = f"admin/tmpl/{view}/{filename}"
+                  assert path.as_posix() not in names, path
+                  assert native in names, native
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e",
+                                  f"{base}/views/{view}/tmpl/{filename}"], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "php", "-l",
+                                  f"{base}/tmpl/{view}/{filename}"], check=True)
+          print(f"Verified {len(excluded)} removed administrator forwarding layouts and native replacements")
+          PY
       - name: Seed existing project and capture component identity
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
