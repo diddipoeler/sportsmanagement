@@ -267,18 +267,27 @@ def reviewed_table_bridges(root, extended=False):
              "confidential", "match", "matchcommentary", "matchevent",
              "matchplayer", "matchreferee", "matchstaff", "matchstatistic",
              "matchstaffstatistic", "pictures", "positioneventtype",
-             "positionstatistic", "seasonperson", "seasonteam", "seasonteamperson")
-    # Third batch passed all four reduced install scenarios (49323453884).
+             "positionstatistic", "seasonperson", "seasonteam", "seasonteamperson",
+             "predictionadmin", "predictionentry", "predictiongroup",
+             "predictionmember", "predictionproject", "predictionresult",
+             "predictionround", "predictiontemplate", "smquote", "teamplayer",
+             "teamstaff", "template", "trainingdata", "treeto", "treetomatch",
+             "treetonode", "userextrafieldsvalues")
+    # Fourth batch passed all four reduced installation scenarios (49325887305).
     if extended:
-        names += ("predictionadmin", "predictionentry", "predictiongroup",
-                  "predictionmember", "predictionproject", "predictionresult",
-                  "predictionround", "predictiontemplate", "smquote", "teamplayer",
-                  "teamstaff", "template", "trainingdata", "treeto", "treetomatch",
-                  "treetonode", "userextrafieldsvalues")
+        names += ("jsmgcalendar", "jsmgcalendarap", "jsmgcalendarcomment",
+                  "jsmgcalendarimport", "matchsingle", "sportsmanagement", "teamtrainingdata")
     for name in names:
         relative = PurePosixPath("admin/tables") / (name + ".php")
         source = root / relative
-        target = "PersonTable" if name == "player" else name.capitalize() + "Table"
+        target = {
+            "player": "PersonTable",
+            "jsmgcalendarimport": "JsmgcalendarTable",
+            "matchsingle": "MatchSingleTable",
+            "sportsmanagement": "LegacySportsmanagementTable",
+            "teamtrainingdata": "TeamTrainingDataTable",
+        }.get(name, name.capitalize() + "Table")
+        alias = "GCalendarTableImport" if name == "jsmgcalendarimport" else "sportsmanagementTable" + name
         native = root / "admin/src/Table" / (target + ".php")
         if not source.is_file() or source.is_symlink() or not native.is_file() or native.is_symlink():
             continue
@@ -289,7 +298,7 @@ def reviewed_table_bridges(root, extended=False):
             r"\defined('_JEXEC') or die;" + "\n\n"
             "require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';" + "\n\n"
             r"\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge("
-            + "'" + target + "', 'sportsmanagementTable" + name + "');"
+            + "'" + target + "', '" + alias + "');"
         )
         if code.strip().lower() == expected.lower():
             excluded.add(relative)
