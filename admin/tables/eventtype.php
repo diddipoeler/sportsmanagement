@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\EventtypeTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(EventtypeTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/EventtypeTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(EventtypeTable::class)) {
-    throw new \RuntimeException('SportsManagement native Eventtype table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTableEventtype', false)) {
-    class_alias(EventtypeTable::class, 'sportsmanagementTableEventtype');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('EventtypeTable', 'sportsmanagementTableEventtype');

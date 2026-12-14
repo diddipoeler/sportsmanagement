@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\AgegroupTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(AgegroupTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/AgegroupTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(AgegroupTable::class)) {
-    throw new \RuntimeException('SportsManagement native Agegroup table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTableagegroup', false)) {
-    class_alias(AgegroupTable::class, 'sportsmanagementTableagegroup');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('AgegroupTable', 'sportsmanagementTableagegroup');
