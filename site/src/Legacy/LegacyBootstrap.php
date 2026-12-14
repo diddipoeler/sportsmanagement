@@ -38,6 +38,8 @@ final class LegacyBootstrap
         }
 
         self::$booted = true;
+        require_once __DIR__ . '/LegacySiteModelAliases.php';
+        LegacySiteModelAliases::register();
 
         if (!\defined('JSM_PATH')) {
             \define('JSM_PATH', 'components/com_sportsmanagement');

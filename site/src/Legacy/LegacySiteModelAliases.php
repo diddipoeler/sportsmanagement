@@ -41,6 +41,29 @@ final class LegacySiteModelAliases
         'roster' => 'RosterModel',
     ];
 
+    private static bool $registered = false;
+
+    /** Register only unambiguous site aliases in the site client. */
+    public static function register(): void
+    {
+        if (self::$registered) {
+            return;
+        }
+        self::$registered = true;
+        spl_autoload_register(static function (string $class): void {
+            $prefix = 'sportsmanagementmodel';
+            $class = strtolower($class);
+            if (!str_starts_with($class, $prefix)) {
+                return;
+            }
+            $name = substr($class, strlen($prefix));
+            if (in_array($name, ['about', 'allclubs', 'allleagues', 'allpersons',
+                'allplaygrounds', 'allprojects', 'allteams'], true)) {
+                self::load($name);
+            }
+        });
+    }
+
     public static function load(string $name): void
     {
         $target = self::MODELS[$name] ?? null;

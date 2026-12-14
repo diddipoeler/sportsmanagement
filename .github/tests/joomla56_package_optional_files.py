@@ -63,6 +63,12 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT)), 63)
         self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT, extended=True)), 63)
 
+    def test_current_reviewed_site_model_bridges(self):
+        excluded = BUILDER.reviewed_site_model_bridges(ROOT)
+        self.assertEqual(len(excluded), 7)
+        self.assertIn(PurePosixPath("site/models/allprojects.php"), excluded)
+        self.assertNotIn(PurePosixPath("site/models/player.php"), excluded)
+
     def test_current_reviewed_administrator_mvc_bridges(self):
         excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
         self.assertEqual(len(excluded), 128)

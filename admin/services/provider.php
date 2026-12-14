@@ -78,6 +78,8 @@ return new class implements ServiceProviderInterface
             $app = Factory::getApplication();
             if ($app->isClient('administrator')) {
                 \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorMvcAliases::register();
+            } elseif ($app->isClient('site')) {
+                \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::register();
             }
             $factory = $app->isClient('api')
                 ? new ApiMVCFactory('\\Diddipoeler\\Component\\SportsManagement')
