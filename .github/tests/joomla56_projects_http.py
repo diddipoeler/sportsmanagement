@@ -128,6 +128,18 @@ def main():
             print(f"PASS: {label}", flush=True)
     assert not failures, "Project search regression: " + "; ".join(failures)
 
+    # Exercise additional native administrator list layouts in the same authenticated session.
+    # These are read-only requests; no publication or deletion tasks are submitted.
+    for view in ("leagues", "teams", "players", "playgrounds", "clubs",
+                 "sportstypes", "positions", "agegroups", "seasons"):
+        source = request(BASE + "?option=com_sportsmanagement&view=" + view)
+        form = FormParser(source)
+        assert "boxchecked" in form.inputs, f"{view}: administrator list form missing"
+        assert not re.search(r"Fatal error|Call to undefined method|Class .* not found|Layout .* not found",
+                             source, re.I), f"{view}: runtime error"
+        form.token()
+        print(f"PASS: native administrator list {view}", flush=True)
+
 
 if __name__ == "__main__":
     try:
