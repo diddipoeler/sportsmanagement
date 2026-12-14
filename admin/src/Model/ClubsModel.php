@@ -168,7 +168,7 @@ class ClubsModel extends SportsManagementListModel
         $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
 
         if ($search !== '') {
-            $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $token = '%' . strtr($search, ['!' => '!!', '_' => '!_']) . '%';
             $conditions = [
                 'LOWER(' . $db->quoteName('a.name') . ') LIKE LOWER(:clubNameSearch) ESCAPE \'!\'',
                 'LOWER(' . $db->quoteName('a.unique_id') . ') LIKE LOWER(:clubUniqueSearch) ESCAPE \'!\'',
