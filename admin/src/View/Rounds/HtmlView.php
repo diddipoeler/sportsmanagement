@@ -71,10 +71,6 @@ final class HtmlView extends BaseHtmlView
         $this->project = $model->getProject($this->project_id);
         $this->projectws = $this->project;
 
-        if ($errors = $model->getErrors()) {
-            throw new \RuntimeException(implode("\n", $errors), 500);
-        }
-
         if (!$this->project && $this->project_id > 0) {
             throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECT_ERROR'), 404);
         }
