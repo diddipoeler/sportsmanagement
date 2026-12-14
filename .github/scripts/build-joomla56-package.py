@@ -319,10 +319,10 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
               "season", "seasons", "division", "divisions", "eventtype", "eventtypes",
               "clubname", "clubnames", "rosterposition", "rosterpositions",
               "extrafield", "extrafields", "statistic", "statistics")
-    if extended:
-        names += ("round", "rounds", "predictiongame", "predictiongames",
-                  "jlextcountry", "jlextcountries", "projectreferee", "projectreferees",
-                  "jlextassociation", "jlextassociations")
+    # Twenty more bridges passed all four reduced installations (49348828736).
+    names += ("round", "rounds", "predictiongame", "predictiongames",
+              "jlextcountry", "jlextcountries", "projectreferee", "projectreferees",
+              "jlextassociation", "jlextassociations")
     for name in names:
         for kind, directory in (("Model", "models"), ("Controller", "controllers")):
             relative = PurePosixPath("admin") / directory / (name + ".php")
@@ -416,38 +416,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # their legacy layouts absent on both supported Joomla majors.
     redundant.update(legacy_agegroup_layout_bridges(root))
     redundant.update(legacy_season_layout_bridges(root))
-    for view in ("leagues", "teams", "players", "playgrounds", "clubs",
-                 "sportstypes", "positions"):
-        redundant.update(legacy_layout_bridges(
-            root, view, view.capitalize(),
-            ("default.php", "default_data.php") if view == "players" else ("default.php",)))
-    # These additional lists passed clean reduced-installation HTTP checks
-    # before the later project-scoped test failed (run 49286582565).
-    for view in ("eventtypes", "extrafields", "jlextcountries", "clubnames",
-                 "jlextassociations", "jlextfederations", "rosterpositions", "statistics"):
-        redundant.update(legacy_layout_bridges(
-            root, view, view.capitalize(),
-            ("default.php", "default_data.php") if view in (
-                "jlextassociations", "jlextfederations", "statistics")
-            else ("default.php",)))
-    # Verified with legacy layouts absent in all four reduced install/upgrade
-    # jobs on Joomla 5 and 6 (run 49292262649, before dashboard assertion).
-    for view in ("matches", "rounds", "divisions", "projectteams", "predictiongames"):
-        redundant.update(legacy_layout_bridges(
-            root, view, view.capitalize(), ("default.php",)))
-    # Native dashboard and database tools passed the reduced clean-install
-    # checks on both Joomla majors (run 49294291207).
-    redundant.update(legacy_layout_bridges(
-        root, "currentseasons", "Currentseasons", ("default.php", "default_3.php")))
-    redundant.update(legacy_layout_bridges(
-        root, "databasetools", "Databasetools", ("default.php", "default_data.php")))
-    # Both lists passed the complete reduced Joomla 5/6 installation matrix
-    # (run 49303702545), including authenticated project search and referees.
-    for view in ("projects", "projectreferees"):
-        redundant.update(legacy_layout_bridges(
-            root, view, view.capitalize(), ("default.php", "default_data.php")))
-    # Reviewed administrator layouts passed run 49331441770; all sixty MVC
-    # exclusions passed the reduced installation matrix in run 49344104994.
+    # One reviewed list replaces the former overlapping per-view exclusions.
+    # Layouts passed run 49331441770; all eighty MVC bridges passed run 49348828736.
     redundant.update(reviewed_admin_list_layout_bridges(root))
     redundant.update(reviewed_administrator_mvc_bridges(root, extended=prune_admin_layouts))
     # All four reduced installation scenarios passed without these bridges (49307195138).
@@ -543,7 +513,7 @@ def main():
     parser.add_argument("--prune-legacy-metadata", action="store_true",
                         help="Compatibility option: identical legacy menu XML copies are omitted by default")
     parser.add_argument("--prune-admin-layouts", action="store_true",
-                        help="Experimental: omit additional reviewed administrator MVC bridges")
+                        help="Compatibility option: reviewed administrator MVC bridges are omitted by default")
     parser.add_argument("--prune-pdf-readmes", action="store_true",
                         help="Compatibility option: reviewed PDF README files are already omitted by default")
     parser.add_argument("--prune-site-layouts", action="store_true",
