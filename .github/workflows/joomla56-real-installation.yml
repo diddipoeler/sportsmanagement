@@ -7,6 +7,8 @@ on:
       - '.github/tests/joomla56_upgrade_fixture.sh'
       - '.github/tests/joomla56_frontend_http.sh'
       - '.github/tests/joomla56_projects_http.py'
+      - 'admin/src/Legacy/**'
+      - 'admin/tables/**'
       - 'admin/tmpl/projects/**'
       - 'admin/forms/filter_projects.xml'
       - 'admin/src/Field/**'
@@ -467,6 +469,12 @@ jobs:
                 echo "Resolved " . $prefix . $class . PHP_EOL;
             }
             if (!$provider instanceof \Joomla\DI\ServiceProviderInterface) { exit(1); }
+            foreach (["sportsmanagementTableagegroup" => "AgegroupTable", "sportsmanagementTableplayer" => "PersonTable", "sportsmanagementTableMatchSingle" => "MatchSingleTable", "GCalendarTableImport" => "JsmgcalendarTable"] as $legacy => $native) {
+                if (!class_exists($legacy) || (new ReflectionClass($legacy))->getName() !== $prefix . "Administrator\\Table\\" . $native) {
+                    throw new RuntimeException("Legacy table alias failed: " . $legacy);
+                }
+                echo "Resolved native table alias " . $legacy . PHP_EOL;
+            }
           '
       - name: Exercise frontend without reviewed legacy layouts after reduced upgrade
         if: inputs.reduced && matrix.scenario == 'upgrade'
