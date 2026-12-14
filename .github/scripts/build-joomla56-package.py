@@ -310,7 +310,9 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
     excluded = optional_media_roots(manifest)
-    redundant = duplicate_jcomments_files(root)
+    # Reviewed documentation-only exclusions now apply to every installer.
+    # The combined reduced Joomla 5/6 install and upgrade checks passed.
+    redundant = duplicate_jcomments_files(root) | PDF_README_FILES
     if prune_legacy_metadata:
         redundant.update(duplicate_legacy_menu_metadata(root))
     if prune_admin_layouts:
@@ -319,8 +321,6 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         redundant.update(reviewed_admin_list_layout_bridges(root))
     if prune_site_layouts:
         redundant.update(reviewed_site_layout_bridges(root))
-    if prune_pdf_readmes:
-        redundant.update(PDF_README_FILES)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -410,7 +410,7 @@ def main():
     parser.add_argument("--prune-admin-layouts", action="store_true",
                         help="Experimental: omit reviewed administrator PHP layout bridges")
     parser.add_argument("--prune-pdf-readmes", action="store_true",
-                        help="Experimental: omit reviewed PDF dependency README files")
+                        help="Compatibility option: reviewed PDF README files are already omitted by default")
     parser.add_argument("--prune-site-layouts", action="store_true",
                         help="Experimental: omit reviewed frontend PHP layout bridges")
     args = parser.parse_args()
