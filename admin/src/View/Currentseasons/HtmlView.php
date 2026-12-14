@@ -46,13 +46,11 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException('Currentseasons view requires CurrentseasonsModel.', 500);
         }
 
+        // Render the same native dashboard for historical layout suffixes.
+        $this->setLayout('default');
         $this->items = $model->getItems() ?: [];
         $this->pagination = $model->getPagination();
         $this->state = $model->getState();
-
-        if ($errors = $model->getErrors()) {
-            throw new \RuntimeException(implode("\n", $errors), 500);
-        }
 
         $document = $this->getDocument();
 
