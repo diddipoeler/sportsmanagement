@@ -489,7 +489,7 @@ jobs:
           builder = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(builder)
           excluded = builder.reviewed_table_bridges(root, extended=True)
-          assert len(excluded) == 24, excluded
+          assert len(excluded) == 39, excluded
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               for path in sorted(excluded):

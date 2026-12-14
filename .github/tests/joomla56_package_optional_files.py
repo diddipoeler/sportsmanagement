@@ -38,8 +38,8 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertFalse(BUILDER.reviewed_table_bridges(root))
 
     def test_current_reviewed_table_bridges(self):
-        self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT)), 10)
-        self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT, extended=True)), 24)
+        self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT)), 24)
+        self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT, extended=True)), 39)
 
     def test_pruning_preserves_explicit_manifest_files(self):
         manifest = ET.fromstring(

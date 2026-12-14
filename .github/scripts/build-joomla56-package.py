@@ -260,12 +260,16 @@ def reviewed_table_bridges(root, extended=False):
     excluded = set()
     # First batch: standard table aliases already covered by native list tests.
     names = ("agegroup", "club", "clubname", "division", "eventtype",
-             "league", "player", "playground", "position", "sportstype")
+             "league", "player", "playground", "position", "sportstype",
+             "extrafield", "jlextassociation", "jlextcountry", "jlextfederation",
+             "project", "projectposition", "projectreferee", "projectteam",
+             "rosterposition", "round", "season", "statistic", "team", "predictiongame")
+    # Second batch validated in all four reduced install scenarios (49320936777).
     if extended:
-        names += ("extrafield", "jlextassociation", "jlextcountry", "jlextfederation",
-                  "project", "projectposition", "projectreferee", "projectteam",
-                  "rosterposition", "round", "season", "statistic", "team",
-                  "predictiongame")
+        names += ("confidential", "match", "matchcommentary", "matchevent",
+                  "matchplayer", "matchreferee", "matchstaff", "matchstatistic",
+                  "matchstaffstatistic", "pictures", "positioneventtype",
+                  "positionstatistic", "seasonperson", "seasonteam", "seasonteamperson")
     for name in names:
         relative = PurePosixPath("admin/tables") / (name + ".php")
         source = root / relative
