@@ -629,17 +629,13 @@ jobs:
           print(f"Removed {len(excluded)} reviewed legacy paths from disposable upgrade container before HTTP checks")
           PY
       - name: Verify reviewed frontend model exclusions
-        env:
-          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           set -euo pipefail
           base=/var/www/html/components/com_sportsmanagement
           models=(about allclubs allleagues allpersons allplaygrounds allprojects allteams
                   allprojectrounds event hitlist eventsranking clubplan curve matrix resultsranking
                   clubinfo teaminfo teamplan nextmatch person roster)
-          if [[ "$REDUCED" == "true" ]]; then
-            models+=(rankingalltime rosteralltime stats statsranking statsrankingteams staff referee teamstats teamstree rivals sishandball tournamentbracket jltournamenttree)
-          fi
+          models+=(rankingalltime rosteralltime stats statsranking statsrankingteams staff referee teamstats teamstree rivals sishandball tournamentbracket jltournamenttree)
           unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-zip-entries
           for model in "${models[@]}"; do
             if grep -Fxq "site/models/$model.php" /tmp/jsm-zip-entries; then exit 1; fi
