@@ -313,8 +313,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # Reviewed documentation-only exclusions now apply to every installer.
     # The combined reduced Joomla 5/6 install and upgrade checks passed.
     redundant = duplicate_jcomments_files(root) | PDF_README_FILES
-    if prune_legacy_metadata:
-        redundant.update(duplicate_legacy_menu_metadata(root))
+    # Identical legacy menu XML files have native Joomla metadata counterparts.
+    redundant.update(duplicate_legacy_menu_metadata(root))
     if prune_admin_layouts:
         redundant.update(legacy_agegroup_layout_bridges(root))
         redundant.update(legacy_season_layout_bridges(root))
@@ -406,7 +406,7 @@ def main():
     parser.add_argument("--declared-only", action="store_true",
                         help="Omit undeclared standalone modules and Community Builder plugins; experimental")
     parser.add_argument("--prune-legacy-metadata", action="store_true",
-                        help="Experimental: omit identical legacy frontend menu XML copies")
+                        help="Compatibility option: identical legacy menu XML copies are omitted by default")
     parser.add_argument("--prune-admin-layouts", action="store_true",
                         help="Experimental: omit reviewed administrator PHP layout bridges")
     parser.add_argument("--prune-pdf-readmes", action="store_true",
