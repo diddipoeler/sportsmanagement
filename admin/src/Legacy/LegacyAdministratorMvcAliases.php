@@ -36,6 +36,10 @@ final class LegacyAdministratorMvcAliases
             'Round', 'Rounds', 'Predictiongame', 'Predictiongames',
             'Jlextcountry', 'Jlextcountries', 'Projectreferee', 'Projectreferees',
             'Jlextassociation', 'Jlextassociations',
+            'Jlextfederation', 'Jlextfederations', 'Predictiongroup', 'Predictiongroups',
+            'Predictionmember', 'Predictionmembers', 'Projectposition', 'Projectpositions',
+            'Template', 'Templates', 'Smquote', 'Smquotes', 'Teamplayer', 'Teamplayers',
+            'Predictionrounds', 'Predictiontemplates',
         ] as $name) {
             $aliases['sportsmanagementmodel' . strtolower($name)] = 'Model\\' . $name . 'Model';
             $aliases['sportsmanagementcontroller' . strtolower($name)] = 'Controller\\' . $name . 'Controller';

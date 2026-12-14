@@ -323,6 +323,11 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
     names += ("round", "rounds", "predictiongame", "predictiongames",
               "jlextcountry", "jlextcountries", "projectreferee", "projectreferees",
               "jlextassociation", "jlextassociations")
+    if extended:
+        names += ("jlextfederation", "jlextfederations", "predictiongroup", "predictiongroups",
+                  "predictionmember", "predictionmembers", "projectposition", "projectpositions",
+                  "template", "templates", "smquote", "smquotes", "teamplayer", "teamplayers",
+                  "predictionrounds", "predictiontemplates")
     for name in names:
         for kind, directory in (("Model", "models"), ("Controller", "controllers")):
             relative = PurePosixPath("admin") / directory / (name + ".php")
@@ -513,7 +518,7 @@ def main():
     parser.add_argument("--prune-legacy-metadata", action="store_true",
                         help="Compatibility option: identical legacy menu XML copies are omitted by default")
     parser.add_argument("--prune-admin-layouts", action="store_true",
-                        help="Compatibility option: reviewed administrator MVC bridges are omitted by default")
+                        help="Experimental: omit additional reviewed administrator MVC bridges")
     parser.add_argument("--prune-pdf-readmes", action="store_true",
                         help="Compatibility option: reviewed PDF README files are already omitted by default")
     parser.add_argument("--prune-site-layouts", action="store_true",
