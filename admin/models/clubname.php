@@ -9,30 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\ClubnameModel;
-use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementAdminModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-$nativeDependencies = [
-    SportsManagementAdminModel::class => __DIR__ . '/../src/Model/SportsManagementAdminModel.php',
-    ClubnameModel::class => __DIR__ . '/../src/Model/ClubnameModel.php',
-];
-
-foreach ($nativeDependencies as $class => $file) {
-    if (class_exists($class, false)) {
-        continue;
-    }
-
-    if (!is_file($file)) {
-        throw new \RuntimeException('SportsManagement administrator model dependency is missing: ' . basename($file), 500);
-    }
-
-    require_once $file;
-}
-
-if (!class_exists(ClubnameModel::class)) {
-    throw new \RuntimeException('SportsManagement native administrator Clubname model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelclubname', false)) {
-    class_alias(ClubnameModel::class, 'sportsmanagementModelclubname');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadAdminBridge('ClubnameModel', 'sportsmanagementModelclubname');

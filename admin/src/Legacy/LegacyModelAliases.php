@@ -20,13 +20,36 @@ final class LegacyModelAliases
      */
     public static function loadListBridge(string $target, string $legacy): void
     {
+        self::loadBridge($target, $legacy, 'SportsManagementListModel');
+    }
+
+    /**
+     * Load the native edit model and its administrator base class.
+     * @param string $target Native model class basename.
+     * @param string $legacy Historical model class name.
+     * @return void
+     */
+    public static function loadAdminBridge(string $target, string $legacy): void
+    {
+        self::loadBridge($target, $legacy, 'SportsManagementAdminModel');
+    }
+
+    /**
+     * Resolve a fixed native model dependency chain and register its alias.
+     * @param string $target Native model class basename.
+     * @param string $legacy Historical model class name.
+     * @param string $base Native base model class basename.
+     * @return void
+     */
+    private static function loadBridge(string $target, string $legacy, string $base): void
+    {
         if (!preg_match('/^[A-Za-z][A-Za-z0-9]*Model$/D', $target)
             || !preg_match('/^sportsmanagementModel[A-Za-z0-9]+$/iD', $legacy)) {
             throw new \InvalidArgumentException('Invalid administrator model bridge name.');
         }
 
         $namespace = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Model\\';
-        foreach (['SportsManagementListModel', $target] as $dependency) {
+        foreach ([$base, $target] as $dependency) {
             if (class_exists($namespace . $dependency, false)) {
                 continue;
             }
