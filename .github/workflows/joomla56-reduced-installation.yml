@@ -9,6 +9,13 @@ on:
       - '.github/scripts/build-joomla56-package.py'
       - '.github/scripts/build-joomla56-split-packages.py'
       - '.github/tests/joomla56_frontend_http.sh'
+      - '.github/tests/joomla56_projects_http.py'
+      - 'admin/src/View/**'
+      - 'admin/tmpl/**'
+      - 'admin/views/**'
+      - 'site/src/View/**'
+      - 'site/tmpl/**'
+      - 'site/views/**'
 permissions:
   contents: read
 jobs:
