@@ -193,7 +193,7 @@ curl_close($ch);
 
 
 
-
+//data-jsm-mediawiki-content=""
 ?>
     <form action="" method="post"> 
 <button
@@ -202,7 +202,7 @@ curl_close($ch);
     onclick=""
     class="btn btn-outline-secondary mb-3"
     data-jsm-mediawiki
-    data-jsm-mediawiki-content="<?php echo $escape($mediaWikiContent); ?>"
+    
 >
     <?php echo HTMLHelper::_('image', 'media/com_sportsmanagement/jl_images/mediawiki.png', Text::_('COM_SPORTSMANAGEMENT_FES_OVERALL_PARAM_LABEL_SHOW_BUTTON_DOWNLOAD_MEDIAWIKI'), ['width' => 40]); ?>
     Mediawiki
