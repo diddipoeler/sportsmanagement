@@ -133,7 +133,9 @@ def main():
     for view in ("leagues", "teams", "players", "playgrounds", "clubs",
                  "sportstypes", "positions", "agegroups", "seasons",
                  "eventtypes", "extrafields", "jlextcountries", "clubnames",
-                 "jlextassociations", "jlextfederations", "rosterpositions", "statistics"):
+                 "jlextassociations", "jlextfederations", "rosterpositions", "statistics",
+                 "matches", "rounds", "divisions", "projectteams", "predictiongames",
+                 "currentseasons", "databasetools", "projectreferees"):
         source = request(BASE + "?option=com_sportsmanagement&view=" + view)
         form = FormParser(source)
         assert "boxchecked" in form.inputs, f"{view}: administrator list form missing"
