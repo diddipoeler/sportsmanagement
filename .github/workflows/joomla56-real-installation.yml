@@ -25,6 +25,8 @@ on:
       - 'admin/src/Table/**'
       - 'admin/src/Model/**'
       - 'admin/models/**'
+      - 'admin/src/Controller/**'
+      - 'admin/controllers/**'
       - 'site/helpers/**'
       - 'admin/src/Service/**'
       - 'admin/src/Extension/**'
@@ -530,9 +532,12 @@ jobs:
           '
       - name: Verify experimental table bridge exclusions
         if: inputs.reduced
+        env:
+          SCENARIO: ${{ matrix.scenario }}
         run: |
           python3 - <<'PY'
           import importlib.util
+          import os
           from pathlib import Path
           import subprocess
           from zipfile import ZipFile
@@ -548,7 +553,8 @@ jobs:
                   assert path.as_posix() not in names, path
                   target = "/var/www/html/administrator/components/com_sportsmanagement/tables/" + path.name
                   # Upgrade fixtures may retain files from the baseline.
-                  subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
+                  if os.environ["SCENARIO"] == "upgrade":
+                      subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
           print("Verified", len(excluded), "absent table bridges")
           PY
