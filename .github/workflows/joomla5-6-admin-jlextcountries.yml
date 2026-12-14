@@ -87,10 +87,10 @@ jobs:
           grep -Fq 'checkToken' admin/src/Controller/JlextcountriesController.php
           grep -Fq '$this->app->getInput()' admin/src/Controller/JlextcountriesController.php
 
-          grep -Fq "class_alias(JlextcountryModel::class, 'sportsmanagementModeljlextcountry')" admin/models/jlextcountry.php
-          grep -Fq "class_alias(JlextcountriesModel::class, 'sportsmanagementModeljlextcountries')" admin/models/jlextcountries.php
-          grep -Fq "class_alias(JlextcountryController::class, 'sportsmanagementControllerjlextcountry')" admin/controllers/jlextcountry.php
-          grep -Fq "class_alias(JlextcountriesController::class, 'sportsmanagementControllerjlextcountries')" admin/controllers/jlextcountries.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextcountry.php JlextcountryModel sportsmanagementModeljlextcountry
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextcountries.php JlextcountriesModel sportsmanagementModeljlextcountries
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/jlextcountry.php JlextcountryController sportsmanagementControllerjlextcountry
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/jlextcountries.php JlextcountriesController sportsmanagementControllerjlextcountries
 
           grep -Fq 'final class HtmlView extends BaseHtmlView' admin/src/View/Jlextcountry/HtmlView.php
           grep -Fq 'Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver' admin/src/View/Jlextcountry/HtmlView.php

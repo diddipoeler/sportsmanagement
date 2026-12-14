@@ -91,9 +91,9 @@ jobs:
           grep -q 'ensureProjectTeamId' admin/src/Model/ProjectteamsModel.php
           grep -q 'copyLegacyProjectTeamPeople' admin/src/Model/ProjectteamsModel.php
 
-          grep -q "class_alias(ProjectteamsModel::class, 'sportsmanagementModelProjectteams')" admin/models/projectteams.php
-          grep -q 'SportsManagementListModel.php' admin/models/projectteams.php
-          grep -q 'ProjectRelationService.php' admin/models/projectteams.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectteams.php ProjectteamsModel sportsmanagementModelProjectteams
+          grep -q 'Model/SportsManagementListModel.php' admin/src/Legacy/LegacyModelAliases.php
+          grep -q 'Service/ProjectRelationService.php' admin/src/Legacy/LegacyModelAliases.php
 
           grep -q 'class ProjectteamsController extends SportsManagementAdminController' admin/src/Controller/ProjectteamsController.php
           for method in addteam assign delete checkin copy storecopy saveshort set_playground set_playground_match setseasonid matchgroups
@@ -104,14 +104,14 @@ jobs:
           grep -q "project_teamslist.*\?\? \[\]" admin/src/Controller/ProjectteamsController.php
           grep -q "\$model->store(\[" admin/src/Controller/ProjectteamsController.php
           grep -q 'layout=copy&tmpl=component' admin/src/Controller/ProjectteamsController.php
-          grep -q "class_alias(ProjectteamsController::class, 'sportsmanagementControllerprojectteams')" admin/controllers/projectteams.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/projectteams.php ProjectteamsController sportsmanagementControllerprojectteams
 
           # Team replacement consumes the historic season-team relation ids and validates/remaps their season.
           grep -q 'function storechangeteams' admin/src/Controller/ProjectteamController.php
           grep -q 'function resolveSeasonTeamSelection' admin/src/Controller/ProjectteamController.php
           grep -q "#__sportsmanagement_season_team_id" admin/src/Controller/ProjectteamController.php
           grep -q 'expectedSeasonId' admin/src/Controller/ProjectteamController.php
-          grep -q "class_alias(ProjectteamController::class, 'sportsmanagementControllerprojectteam')" admin/controllers/projectteam.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/projectteam.php ProjectteamController sportsmanagementControllerprojectteam
 
           # The legacy view and template entry points are passive; active data/rendering comes from the native Joomla 5/6 paths.
           grep -q "class_alias(HtmlView::class, 'sportsmanagementViewprojectteams')" admin/views/projectteams/view.html.php

@@ -45,6 +45,5 @@ jobs:
           grep -Fq -- "parent::__construct('#__sportsmanagement_user_extra_fields_values', 'id', \$db)" admin/src/Table/UserextrafieldsvaluesTable.php
           grep -Fq -- 'class sportsmanagementTablesmquotestxt' admin/tables/smquotestxt.php
           for file in admin/tables/userextrafieldsvalues.php admin/tables/predictionmember.php admin/tables/predictionresult.php admin/tables/smquote.php admin/tables/sportsmanagement.php; do
-            grep -Fq -- 'class_alias(' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done
