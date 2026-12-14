@@ -1,0 +1,50 @@
+<?php
+/**
+ * Lazy compatibility aliases for reviewed native administrator MVC classes.
+ * @version    5.6.0
+ * @author     diddipoeler
+ * @copyright  Copyright (C) diddipoeler
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+namespace Diddipoeler\Component\SportsManagement\Administrator\Legacy;
+
+\defined('_JEXEC') or die;
+
+final class LegacyAdministratorMvcAliases
+{
+    private static bool $registered = false;
+
+    /**
+     * Register only reviewed administrator aliases.
+     * Call exclusively in the administrator client, never in the frontend.
+     * @return void
+     */
+    public static function register(): void
+    {
+        if (self::$registered) {
+            return;
+        }
+
+        $aliases = [];
+        foreach ([
+            'Agegroup', 'Agegroups', 'Club', 'Clubs', 'League', 'Leagues',
+            'Position', 'Positions', 'Playground', 'Playgrounds',
+        ] as $name) {
+            $aliases['sportsmanagementmodel' . strtolower($name)] = 'Model\\' . $name . 'Model';
+            $aliases['sportsmanagementcontroller' . strtolower($name)] = 'Controller\\' . $name . 'Controller';
+        }
+
+        spl_autoload_register(static function (string $class) use ($aliases): void {
+            $target = $aliases[strtolower($class)] ?? null;
+            if ($target === null || class_exists($class, false)) {
+                return;
+            }
+
+            $native = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\' . $target;
+            if (class_exists($native)) {
+                class_alias($native, $class);
+            }
+        });
+        self::$registered = true;
+    }
+}

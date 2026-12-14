@@ -75,7 +75,11 @@ return new class implements ServiceProviderInterface
     public function register(Container $container): void
     {
         $container->set(MVCFactoryInterface::class, static function (Container $container): MVCFactoryInterface {
-            $factory = Factory::getApplication()->isClient('api')
+            $app = Factory::getApplication();
+            if ($app->isClient('administrator')) {
+                \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorMvcAliases::register();
+            }
+            $factory = $app->isClient('api')
                 ? new ApiMVCFactory('\\Diddipoeler\\Component\\SportsManagement')
                 : new SportsManagementMVCFactory('\\Diddipoeler\\Component\\SportsManagement');
             $factory->setFormFactory($container->get(FormFactoryInterface::class));

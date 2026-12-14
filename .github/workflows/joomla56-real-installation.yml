@@ -509,6 +509,18 @@ jobs:
                 echo "Resolved " . $prefix . $class . PHP_EOL;
             }
             if (!$provider instanceof \Joomla\DI\ServiceProviderInterface) { exit(1); }
+            if (class_exists("sportsmanagementModelAgegroups", false)) { throw new RuntimeException("Unexpected administrator model alias in shared provider"); }
+            \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorMvcAliases::register();
+            foreach (["Agegroup", "Agegroups", "Club", "Clubs", "League", "Leagues", "Position", "Positions", "Playground", "Playgrounds"] as $name) {
+                foreach (["Model", "Controller"] as $type) {
+                    $legacy = "sportsmanagement" . $type . $name;
+                    $native = $prefix . "Administrator\\" . $type . "\\" . $name . $type;
+                    if (!class_exists($legacy) || (new ReflectionClass($legacy))->getName() !== $native) {
+                        throw new RuntimeException("Legacy administrator MVC alias failed: " . $legacy);
+                    }
+                    echo "Resolved native administrator MVC alias " . $legacy . PHP_EOL;
+                }
+            }
             foreach (["sportsmanagementTableagegroup" => "AgegroupTable", "sportsmanagementTableplayer" => "PersonTable", "sportsmanagementTableMatchSingle" => "MatchSingleTable", "GCalendarTableImport" => "JsmgcalendarTable"] as $legacy => $native) {
                 if (!class_exists($legacy) || (new ReflectionClass($legacy))->getName() !== $prefix . "Administrator\\Table\\" . $native) {
                     throw new RuntimeException("Legacy table alias failed: " . $legacy);
