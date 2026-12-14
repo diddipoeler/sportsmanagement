@@ -9,27 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextfederationsModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-if (!class_exists(JlextfederationsModel::class)) {
-    $nativeFiles = [
-        __DIR__ . '/../src/Model/SportsManagementListModel.php',
-        __DIR__ . '/../src/Model/JlextfederationsModel.php',
-    ];
-
-    foreach ($nativeFiles as $nativeFile) {
-        if (!is_file($nativeFile)) {
-            throw new \RuntimeException('SportsManagement administrator model dependency is missing: ' . basename($nativeFile), 500);
-        }
-
-        require_once $nativeFile;
-    }
-}
-
-if (!class_exists(JlextfederationsModel::class)) {
-    throw new \RuntimeException('SportsManagement native Jlextfederations model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModeljlextfederations', false)) {
-    class_alias(JlextfederationsModel::class, 'sportsmanagementModeljlextfederations');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadListBridge('JlextfederationsModel', 'sportsmanagementModeljlextfederations');
