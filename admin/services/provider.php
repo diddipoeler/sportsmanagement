@@ -40,6 +40,9 @@ $loader->addPsr4($namespace . '\\Administrator\\', $adminRoot);
 $loader->addPsr4($namespace . '\\Site\\', $siteRoot);
 $loader->register(true);
 
+// Resolve historical table class names lazily through native PSR-4 classes.
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::register();
+
 foreach ([
     SportsManagementComponent::class => $adminRoot . '/Extension/SportsManagementComponent.php',
     SportsManagementMVCFactory::class => $adminRoot . '/Service/SportsManagementMVCFactory.php',
