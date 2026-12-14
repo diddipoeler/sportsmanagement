@@ -556,6 +556,7 @@ final class SportsManagementMVCFactory extends MVCFactory
                 || $model instanceof \JSMModelLegacy
                 || ($prefix === 'Administrator'
                     && ($model instanceof \sportsmanagementModeljlextprofleagimport
+                        || $model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\JlextprofleagimportModel
                         || $model instanceof \sportsmanagementModeljlextdbbimport
                         || $model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\JlextdbbimportModel)))
             && ($model->jsmdb ?? null) instanceof DatabaseInterface) {

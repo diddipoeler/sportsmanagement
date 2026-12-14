@@ -8,7 +8,9 @@ on:
       - 'admin/models/jlextdbbimport.php'
       - 'admin/src/Model/JlextdfbnetplayerimportModel.php'
       - 'admin/models/jlextdfbnetplayerimport.php'
+      - 'admin/src/Model/JlextlmoimportsModel.php'
       - 'admin/models/jlextlmoimports.php'
+      - 'admin/src/Model/JlextprofleagimportModel.php'
       - 'admin/models/jlextprofleagimport.php'
       - 'admin/src/Model/JlextsisimportModel.php'
       - 'admin/models/jlextsisimport.php'
@@ -20,7 +22,9 @@ on:
       - 'admin/models/jlextdbbimport.php'
       - 'admin/src/Model/JlextdfbnetplayerimportModel.php'
       - 'admin/models/jlextdfbnetplayerimport.php'
+      - 'admin/src/Model/JlextlmoimportsModel.php'
       - 'admin/models/jlextlmoimports.php'
+      - 'admin/src/Model/JlextprofleagimportModel.php'
       - 'admin/models/jlextprofleagimport.php'
       - 'admin/src/Model/JlextsisimportModel.php'
       - 'admin/models/jlextsisimport.php'
@@ -45,8 +49,8 @@ jobs:
           files=(
             admin/src/Model/JlextdbbimportModel.php
             admin/src/Model/JlextdfbnetplayerimportModel.php
-            admin/models/jlextlmoimports.php
-            admin/models/jlextprofleagimport.php
+            admin/src/Model/JlextlmoimportsModel.php
+            admin/src/Model/JlextprofleagimportModel.php
             admin/src/Model/JlextsisimportModel.php
           )
           for file in "${files[@]}"; do
@@ -59,10 +63,10 @@ jobs:
             ! grep -Fq -- "jimport('joomla.html.pane')" "$file"
             ! grep -Fq -- "jimport('joomla.utilities.utility')" "$file"
           done
-          for file in admin/src/Model/JlextdbbimportModel.php admin/src/Model/JlextdfbnetplayerimportModel.php admin/models/jlextlmoimports.php admin/models/jlextprofleagimport.php; do
+          for file in admin/src/Model/JlextdbbimportModel.php admin/src/Model/JlextdfbnetplayerimportModel.php admin/src/Model/JlextlmoimportsModel.php admin/src/Model/JlextprofleagimportModel.php; do
             grep -Fq -- 'public function __construct($config = [], ?MVCFactoryInterface $factory = null)' "$file"
             grep -Fq -- 'parent::__construct($config, $factory);' "$file"
           done
-          ! grep -Fq -- 'parent::__construct($config);' admin/models/jlextprofleagimport.php
+          ! grep -Fq -- 'parent::__construct($config);' admin/src/Model/JlextprofleagimportModel.php
           ! grep -Fq -- 'getQuery(true)' admin/src/Model/JlextdbbimportModel.php
-          ! grep -Fq -- 'getQuery(true)' admin/models/jlextprofleagimport.php
+          ! grep -Fq -- 'getQuery(true)' admin/src/Model/JlextprofleagimportModel.php

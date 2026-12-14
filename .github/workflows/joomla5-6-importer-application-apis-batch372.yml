@@ -4,13 +4,17 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Model/JlextlmoimportsModel.php'
       - 'admin/models/jlextlmoimports.php'
+      - 'admin/src/Model/JlextprofleagimportModel.php'
       - 'admin/models/jlextprofleagimport.php'
       - '.github/workflows/joomla5-6-importer-application-apis-batch372.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Model/JlextlmoimportsModel.php'
       - 'admin/models/jlextlmoimports.php'
+      - 'admin/src/Model/JlextprofleagimportModel.php'
       - 'admin/models/jlextprofleagimport.php'
       - '.github/workflows/joomla5-6-importer-application-apis-batch372.yml'
 
@@ -30,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(admin/models/jlextlmoimports.php admin/models/jlextprofleagimport.php)
+          files=(admin/src/Model/JlextlmoimportsModel.php admin/src/Model/JlextprofleagimportModel.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -41,4 +45,4 @@ jobs:
             ! grep -Fq -- 'Factory::getApplication()->input' "$file"
             ! grep -Fq -- 'Factory::getDocument()' "$file"
           done
-          ! grep -Fq -- 'Factory::getUser()' admin/models/jlextlmoimports.php
+          ! grep -Fq -- 'Factory::getUser()' admin/src/Model/JlextlmoimportsModel.php
