@@ -94,7 +94,11 @@ def main():
         ("league only", "", "", german, [True, False, True]),
         ("country and league", "", "DEU", german, [True, False, True]),
         ("combined text and filters", "alpha", "DEU", german, [True, False, False]),
-        ("literal punctuation", "100%_!", "", "0", [True, False, False]),
+        ("wildcard substring", "needle%alpha", "", "0", [True, False, False]),
+        ("wildcard multiple matches", "CI%Needle%", "", "0", [True, True, False]),
+        ("wildcard reversed order", "alpha%needle", "", "0", [False, False, False]),
+        ("wildcard combined with country", "CI%Needle", "AUT", "0", [False, True, False]),
+        ("wildcard with literal underscore and escape", "100%_!", "", "0", [True, False, False]),
         ("no match", "CI-impossible-search-xyz", "", "0", [False, False, False]),
         ("clear", "", "", "0", [True, True, True]),
     ]
