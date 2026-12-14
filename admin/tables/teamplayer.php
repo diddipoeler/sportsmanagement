@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\TeamplayerTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(TeamplayerTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/TeamplayerTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(TeamplayerTable::class)) {
-    throw new \RuntimeException('SportsManagement native Teamplayer table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTableteamplayer', false)) {
-    class_alias(TeamplayerTable::class, 'sportsmanagementTableteamplayer');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('TeamplayerTable', 'sportsmanagementTableteamplayer');

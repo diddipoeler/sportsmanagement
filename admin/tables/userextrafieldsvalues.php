@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\UserextrafieldsvaluesTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(UserextrafieldsvaluesTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/UserextrafieldsvaluesTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(UserextrafieldsvaluesTable::class)) {
-    throw new \RuntimeException('SportsManagement native Userextrafieldsvalues table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTableuserextrafieldsvalues', false)) {
-    class_alias(UserextrafieldsvaluesTable::class, 'sportsmanagementTableuserextrafieldsvalues');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('UserextrafieldsvaluesTable', 'sportsmanagementTableuserextrafieldsvalues');

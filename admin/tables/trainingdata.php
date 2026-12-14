@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\TrainingdataTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(TrainingdataTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/TrainingdataTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(TrainingdataTable::class)) {
-    throw new \RuntimeException('SportsManagement native Trainingdata table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTableTrainingData', false)) {
-    class_alias(TrainingdataTable::class, 'sportsmanagementTableTrainingData');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('TrainingdataTable', 'sportsmanagementTableTrainingData');

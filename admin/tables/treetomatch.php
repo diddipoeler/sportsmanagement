@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\TreetomatchTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(TreetomatchTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/TreetomatchTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(TreetomatchTable::class)) {
-    throw new \RuntimeException('SportsManagement native Treetomatch table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTableTreetoMatch', false)) {
-    class_alias(TreetomatchTable::class, 'sportsmanagementTableTreetoMatch');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('TreetomatchTable', 'sportsmanagementTableTreetoMatch');
