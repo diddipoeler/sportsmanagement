@@ -252,6 +252,35 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
     return excluded
 
 
+def reviewed_table_bridges(root):
+    """Select only exact forwarding files with native targets and alias registry."""
+    registry = root / "admin/src/Legacy/LegacyTableAliases.php"
+    if not registry.is_file() or registry.is_symlink():
+        return set()
+    excluded = set()
+    # First batch: standard table aliases already covered by native list tests.
+    for name in ("agegroup", "club", "clubname", "division", "eventtype",
+                 "league", "player", "playground", "position", "sportstype"):
+        relative = PurePosixPath("admin/tables") / (name + ".php")
+        source = root / relative
+        target = "PersonTable" if name == "player" else name.capitalize() + "Table"
+        native = root / "admin/src/Table" / (target + ".php")
+        if not source.is_file() or source.is_symlink() or not native.is_file() or native.is_symlink():
+            continue
+        code = source.read_text(encoding="utf-8")
+        code = re.sub(r"\A<\?php\s*", "", code, count=1)
+        code = re.sub(r"\A/\*\*.*?\*/\s*", "", code, count=1, flags=re.S)
+        expected = (
+            r"\defined('_JEXEC') or die;" + "\n\n"
+            "require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';" + "\n\n"
+            r"\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge("
+            + "'" + target + "', 'sportsmanagementTable" + name + "');"
+        )
+        if code.strip().lower() == expected.lower():
+            excluded.add(relative)
+    return excluded
+
+
 def legacy_agegroup_layout_bridges(root):
     return legacy_layout_bridges(root, "agegroups", "Agegroups",
                                  ("default.php", "default_data.php"))
@@ -346,6 +375,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         root, "databasetools", "Databasetools", ("default.php", "default_data.php")))
     if prune_admin_layouts:
         redundant.update(reviewed_admin_list_layout_bridges(root))
+        redundant.update(reviewed_table_bridges(root))
     # These views passed HTTP checks after removal of legacy layouts in
     # reduced upgrades on Joomla 5 and 6 (run 49245844038).
     for view in ("ranking", "results", "teaminfo", "player", "nextmatch"):
