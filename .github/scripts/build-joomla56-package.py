@@ -263,13 +263,18 @@ def reviewed_table_bridges(root, extended=False):
              "league", "player", "playground", "position", "sportstype",
              "extrafield", "jlextassociation", "jlextcountry", "jlextfederation",
              "project", "projectposition", "projectreferee", "projectteam",
-             "rosterposition", "round", "season", "statistic", "team", "predictiongame")
-    # Second batch validated in all four reduced install scenarios (49320936777).
+             "rosterposition", "round", "season", "statistic", "team", "predictiongame",
+             "confidential", "match", "matchcommentary", "matchevent",
+             "matchplayer", "matchreferee", "matchstaff", "matchstatistic",
+             "matchstaffstatistic", "pictures", "positioneventtype",
+             "positionstatistic", "seasonperson", "seasonteam", "seasonteamperson")
+    # Third batch passed all four reduced install scenarios (49323453884).
     if extended:
-        names += ("confidential", "match", "matchcommentary", "matchevent",
-                  "matchplayer", "matchreferee", "matchstaff", "matchstatistic",
-                  "matchstaffstatistic", "pictures", "positioneventtype",
-                  "positionstatistic", "seasonperson", "seasonteam", "seasonteamperson")
+        names += ("predictionadmin", "predictionentry", "predictiongroup",
+                  "predictionmember", "predictionproject", "predictionresult",
+                  "predictionround", "predictiontemplate", "smquote", "teamplayer",
+                  "teamstaff", "template", "trainingdata", "treeto", "treetomatch",
+                  "treetonode", "userextrafieldsvalues")
     for name in names:
         relative = PurePosixPath("admin/tables") / (name + ".php")
         source = root / relative
