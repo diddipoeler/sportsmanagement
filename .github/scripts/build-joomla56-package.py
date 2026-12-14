@@ -323,11 +323,14 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
     names += ("round", "rounds", "predictiongame", "predictiongames",
               "jlextcountry", "jlextcountries", "projectreferee", "projectreferees",
               "jlextassociation", "jlextassociations")
+    # All 32 additional bridges passed reduced installation run 49358349094.
+    names += ("jlextfederation", "jlextfederations", "predictiongroup", "predictiongroups",
+              "predictionmember", "predictionmembers", "projectposition", "projectpositions",
+              "template", "templates", "smquote", "smquotes", "teamplayer", "teamplayers",
+              "predictionrounds", "predictiontemplates")
     if extended:
-        names += ("jlextfederation", "jlextfederations", "predictiongroup", "predictiongroups",
-                  "predictionmember", "predictionmembers", "projectposition", "projectpositions",
-                  "template", "templates", "smquote", "smquotes", "teamplayer", "teamplayers",
-                  "predictionrounds", "predictiontemplates")
+        names += ("smimageimport", "smimageimports", "treeto", "treetos", "treetonode",
+                  "sportsmanagement", "sportsmanagements", "jsmgcalendars")
     for name in names:
         for kind, directory in (("Model", "models"), ("Controller", "controllers")):
             relative = PurePosixPath("admin") / directory / (name + ".php")

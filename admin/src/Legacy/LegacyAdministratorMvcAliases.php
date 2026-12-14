@@ -40,6 +40,8 @@ final class LegacyAdministratorMvcAliases
             'Predictionmember', 'Predictionmembers', 'Projectposition', 'Projectpositions',
             'Template', 'Templates', 'Smquote', 'Smquotes', 'Teamplayer', 'Teamplayers',
             'Predictionrounds', 'Predictiontemplates',
+            'Smimageimport', 'Smimageimports', 'Treeto', 'Treetos', 'Treetonode',
+            'Sportsmanagement', 'Sportsmanagements', 'Jsmgcalendars',
         ] as $name) {
             $aliases['sportsmanagementmodel' . strtolower($name)] = 'Model\\' . $name . 'Model';
             $aliases['sportsmanagementcontroller' . strtolower($name)] = 'Controller\\' . $name . 'Controller';
