@@ -252,15 +252,21 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
     return excluded
 
 
-def reviewed_table_bridges(root):
+def reviewed_table_bridges(root, extended=False):
     """Select only exact forwarding files with native targets and alias registry."""
     registry = root / "admin/src/Legacy/LegacyTableAliases.php"
     if not registry.is_file() or registry.is_symlink():
         return set()
     excluded = set()
     # First batch: standard table aliases already covered by native list tests.
-    for name in ("agegroup", "club", "clubname", "division", "eventtype",
-                 "league", "player", "playground", "position", "sportstype"):
+    names = ("agegroup", "club", "clubname", "division", "eventtype",
+             "league", "player", "playground", "position", "sportstype")
+    if extended:
+        names += ("extrafield", "jlextassociation", "jlextcountry", "jlextfederation",
+                  "project", "projectposition", "projectreferee", "projectteam",
+                  "rosterposition", "round", "season", "statistic", "team",
+                  "predictiongame")
+    for name in names:
         relative = PurePosixPath("admin/tables") / (name + ".php")
         source = root / relative
         target = "PersonTable" if name == "player" else name.capitalize() + "Table"
@@ -381,7 +387,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     if prune_admin_layouts:
         redundant.update(reviewed_admin_list_layout_bridges(root))
     # All four reduced installation scenarios passed without these bridges (49307195138).
-    redundant.update(reviewed_table_bridges(root))
+    redundant.update(reviewed_table_bridges(root, extended=prune_admin_layouts))
     # These views passed HTTP checks after removal of legacy layouts in
     # reduced upgrades on Joomla 5 and 6 (run 49245844038).
     for view in ("ranking", "results", "teaminfo", "player", "nextmatch"):
