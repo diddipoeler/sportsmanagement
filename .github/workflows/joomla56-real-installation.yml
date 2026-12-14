@@ -137,6 +137,17 @@ jobs:
           set -euo pipefail
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm.zip --no-interaction 2>&1 | tee install.txt
           if grep -E '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' install.txt; then exit 1; fi
+      - name: Verify fresh country catalogue
+        if: matrix.scenario == 'reinstall'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          test "$(db "SELECT COUNT(*) FROM ${prefix}sportsmanagement_countries")" = 259
+          test "$(db "SELECT COUNT(*) FROM ${prefix}sportsmanagement_countries WHERE alpha3 IN ('DEU','AUT','CHE','DDR') AND published=1")" = 4
       - name: Verify Finder activation on fresh installation
         if: matrix.scenario == 'reinstall'
         env:
@@ -324,12 +335,41 @@ jobs:
           db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
           db "UPDATE ${prefix}extensions SET enabled=0 WHERE type='plugin' AND folder='finder' AND element='jsm_search'"
           test "$(db "SELECT COUNT(*) FROM ${prefix}extensions WHERE type='plugin' AND folder='finder' AND element='jsm_search' AND enabled=1")" = 0
+      - name: Prepare empty or existing country catalogue for update
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          if [[ "${{ matrix.scenario }}" == "upgrade" ]]; then
+            db "DELETE FROM ${prefix}sportsmanagement_countries"
+          else
+            db "UPDATE ${prefix}sportsmanagement_countries SET name='CI custom Germany', published=0 WHERE alpha3='DEU'"
+            db "SELECT id,name,alpha3,published FROM ${prefix}sportsmanagement_countries ORDER BY id" > countries-before.txt
+          fi
       - name: Reinstall or upgrade JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
           docker exec jsm-joomla cp /tmp/jsm.zip /tmp/jsm-update.zip
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-update.zip --no-interaction 2>&1 | tee update.txt
           if grep -Ei '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' update.txt; then exit 1; fi
+      - name: Verify restored or preserved country catalogue
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          test "$(db "SELECT COUNT(*) FROM ${prefix}sportsmanagement_countries")" = 259
+          if [[ "${{ matrix.scenario }}" == "reinstall" ]]; then
+            db "SELECT id,name,alpha3,published FROM ${prefix}sportsmanagement_countries ORDER BY id" > countries-after.txt
+            diff -u countries-before.txt countries-after.txt
+          else
+            test "$(db "SELECT COUNT(*) FROM ${prefix}sportsmanagement_countries WHERE alpha3='DEU' AND published=1")" = 1
+          fi
       - name: Verify Finder activation after update
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
