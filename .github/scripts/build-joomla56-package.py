@@ -338,6 +338,12 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     for view in ("matches", "rounds", "divisions", "projectteams", "predictiongames"):
         redundant.update(legacy_layout_bridges(
             root, view, view.capitalize(), ("default.php",)))
+    # Native dashboard and database tools passed the reduced clean-install
+    # checks on both Joomla majors (run 49294291207).
+    redundant.update(legacy_layout_bridges(
+        root, "currentseasons", "Currentseasons", ("default.php", "default_3.php")))
+    redundant.update(legacy_layout_bridges(
+        root, "databasetools", "Databasetools", ("default.php", "default_data.php")))
     if prune_admin_layouts:
         redundant.update(reviewed_admin_list_layout_bridges(root))
     # These views passed HTTP checks after removal of legacy layouts in
