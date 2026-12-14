@@ -326,6 +326,11 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             ("default.php", "default_data.php") if view == "players" else ("default.php",)))
     if prune_admin_layouts:
         redundant.update(reviewed_admin_list_layout_bridges(root))
+    # These views passed HTTP checks after removal of legacy layouts in
+    # reduced upgrades on Joomla 5 and 6 (run 49245844038).
+    for view in ("ranking", "results", "teaminfo", "player", "nextmatch"):
+        redundant.update(legacy_layout_bridges(
+            root, view, view.capitalize(), ("default.php",), client="site"))
     if prune_site_layouts:
         redundant.update(reviewed_site_layout_bridges(root))
     sources = package_sources(manifest, declared_only)
