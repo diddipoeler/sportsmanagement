@@ -324,6 +324,15 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         redundant.update(legacy_layout_bridges(
             root, view, view.capitalize(),
             ("default.php", "default_data.php") if view == "players" else ("default.php",)))
+    # These additional lists passed clean reduced-installation HTTP checks
+    # before the later project-scoped test failed (run 49286582565).
+    for view in ("eventtypes", "extrafields", "jlextcountries", "clubnames",
+                 "jlextassociations", "jlextfederations", "rosterpositions", "statistics"):
+        redundant.update(legacy_layout_bridges(
+            root, view, view.capitalize(),
+            ("default.php", "default_data.php") if view in (
+                "jlextassociations", "jlextfederations", "statistics")
+            else ("default.php",)))
     if prune_admin_layouts:
         redundant.update(reviewed_admin_list_layout_bridges(root))
     # These views passed HTTP checks after removal of legacy layouts in
