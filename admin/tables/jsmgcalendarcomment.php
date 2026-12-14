@@ -9,24 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\JsmgcalendarcommentTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(JsmgcalendarcommentTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Helper/SportsManagementDatabaseResolver.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/JsmgcalendarcommentTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(JsmgcalendarcommentTable::class)) {
-    throw new \RuntimeException('SportsManagement native Jsmgcalendarcomment table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTablejsmgcalendarComment', false)) {
-    class_alias(JsmgcalendarcommentTable::class, 'sportsmanagementTablejsmgcalendarComment');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('JsmgcalendarcommentTable', 'sportsmanagementTablejsmgcalendarComment');

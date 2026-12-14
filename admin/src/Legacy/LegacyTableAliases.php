@@ -24,13 +24,15 @@ final class LegacyTableAliases
     public static function loadBridge(string $target, string $legacy): void
     {
         if (!preg_match('/^[A-Za-z][A-Za-z0-9]*Table$/D', $target)
-            || !preg_match('/^sportsmanagementTable[A-Za-z0-9]+$/iD', $legacy)) {
+            || (!preg_match('/^sportsmanagementTable[A-Za-z0-9]+$/iD', $legacy)
+                && !($legacy === 'GCalendarTableImport' && $target === 'JsmgcalendarTable'))) {
             throw new \InvalidArgumentException('Invalid table bridge name.');
         }
 
         $native = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Table\\' . $target;
         if (!class_exists($native)) {
-            foreach ([dirname(__DIR__) . '/Table/SportsManagementTable.php',
+            foreach ([dirname(__DIR__) . '/Helper/SportsManagementDatabaseResolver.php',
+                      dirname(__DIR__) . '/Table/SportsManagementTable.php',
                       dirname(__DIR__) . '/Table/' . $target . '.php'] as $file) {
                 if (is_file($file)) {
                     require_once $file;

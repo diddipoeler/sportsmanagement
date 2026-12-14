@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\JsmgcalendarapTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(JsmgcalendarapTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/JsmgcalendarapTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(JsmgcalendarapTable::class)) {
-    throw new \RuntimeException('SportsManagement native Jsmgcalendarap table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTablejsmGCalendarAP', false)) {
-    class_alias(JsmgcalendarapTable::class, 'sportsmanagementTablejsmGCalendarAP');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('JsmgcalendarapTable', 'sportsmanagementTablejsmGCalendarAP');
