@@ -25,10 +25,10 @@ final class LegacyTableAliases
     {
         if (!preg_match('/^[A-Za-z][A-Za-z0-9]*Table$/D', $target)
             || !preg_match('/^sportsmanagementTable[A-Za-z0-9]+$/iD', $legacy)) {
-            throw new \\InvalidArgumentException('Invalid table bridge name.');
+            throw new \InvalidArgumentException('Invalid table bridge name.');
         }
 
-        $native = 'Diddipoeler\\\\Component\\\\SportsManagement\\\\Administrator\\\\Table\\\\' . $target;
+        $native = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Table\\' . $target;
         if (!class_exists($native)) {
             foreach ([dirname(__DIR__) . '/Table/SportsManagementTable.php',
                       dirname(__DIR__) . '/Table/' . $target . '.php'] as $file) {
@@ -39,7 +39,7 @@ final class LegacyTableAliases
         }
 
         if (!class_exists($native)) {
-            throw new \\RuntimeException('SportsManagement native table could not be loaded: ' . $target, 500);
+            throw new \RuntimeException('SportsManagement native table could not be loaded: ' . $target, 500);
         }
 
         if (!class_exists($legacy, false)) {
