@@ -14,6 +14,9 @@ defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
 
 $selectedDivision = $this->input->getInt('division', 0);
+if ($this->rounds === [] && $this->divisions === []) {
+    return;
+}
 ?>
 <div class="ranking-navigation card card-body mb-3">
     <form action="index.php" method="get" class="row g-2 align-items-end">
@@ -23,6 +26,7 @@ $selectedDivision = $this->input->getInt('division', 0);
         <input type="hidden" name="s" value="<?php echo $this->season_id; ?>">
         <input type="hidden" name="p" value="<?php echo (int) ($this->project->id ?? 0); ?>">
 
+        <?php if ($this->rounds !== []) : ?>
         <div class="col-12 col-md-3">
             <label class="form-label" for="ranking-from"><?php echo Text::_('COM_SPORTSMANAGEMENT_RANKING_FROM_MATCHDAY'); ?></label>
             <select class="form-select" id="ranking-from" name="from">
@@ -57,6 +61,8 @@ $selectedDivision = $this->input->getInt('division', 0);
                 <?php endforeach; ?>
             </select>
         </div>
+
+        <?php endif; ?>
 
         <?php if ($this->divisions !== []) : ?>
             <div class="col-12 col-md-3">

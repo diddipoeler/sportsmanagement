@@ -47,6 +47,23 @@ final class RankingCalculationAdapter
         $rounds = $model->getRounds('ASC', false);
 
         if ($rounds === []) {
+            // Historical leagues can contain only imported final standings.
+            // Zero means no round restriction; never invent fixtures or halves.
+            $divisionLevel ??= (int) ($config['default_division_view'] ?? 0);
+            [$divisionLevel, $divisionIds] = self::resolveDivisions(
+                $model, $project, $config, $selectedDivision, $divisionLevel
+            );
+            $result['divLevel'] = $divisionLevel;
+            $result['divisionIds'] = $divisionIds;
+            $engine = self::createEngine($model, $project, $databaseSelector);
+            if ($engine) {
+                foreach ($divisionIds as $divisionId) {
+                    $result['currentRanking'][$divisionId] = (array) $engine->getRanking(
+                        0, 0, $divisionId, $databaseSelector, (string) ($project->sport_type_name ?? '')
+                    );
+                }
+            }
+
             return $result;
         }
 

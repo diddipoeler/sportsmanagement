@@ -32,7 +32,7 @@ if ($this->type === 1) {
         || !empty($this->config['show_table_4'])
         || !empty($this->config['show_table_5']);
 
-    if (!$configured || !empty($this->config['show_table_1'])) {
+    if ($this->rounds === [] || !$configured || !empty($this->config['show_table_1'])) {
         $tables[] = [
             'id' => 'ranking-current',
             'title' => Text::_((string) ($this->config['table_text_1'] ?? 'COM_SPORTSMANAGEMENT_XML_RANKING_LAYOUT_TITLE')),

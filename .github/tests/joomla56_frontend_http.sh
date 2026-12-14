@@ -243,4 +243,62 @@ then
   failed=1
 fi
 request tournamentbracket_print "$base&view=tournamentbracket&print=1&tmpl=component" 'id="tournamentbracket"' || failed=1
+# Separate project with stored final standings and no rounds or matches.
+db "INSERT INTO ${t}project (name,alias,start_date,checked_out_time,published,sports_type_id,league_id,season_id,project_type,current_round)
+SELECT 'CI final standings only','ci-final-standings-only',start_date,checked_out_time,1,sports_type_id,league_id,season_id,'SIMPLE_LEAGUE',0 FROM ${t}project WHERE id=$p;
+SET @final=LAST_INSERT_ID();
+INSERT INTO ${t}project_team (project_id,team_id,checked_out_time,is_in_score,use_finally,finaltablerank,points_finally,matches_finally,won_finally,draws_finally,lost_finally,homegoals_finally,guestgoals_finally,diffgoals_finally)
+SELECT @final,team_id,checked_out_time,1,1,IF(id=$ptid,1,2),IF(id=$ptid,37,19),20,IF(id=$ptid,11,5),4,IF(id=$ptid,5,11),IF(id=$ptid,42,21),IF(id=$ptid,25,35),IF(id=$ptid,17,-14) FROM ${t}project_team WHERE project_id=$p;
+INSERT INTO ${t}template_config (project_id,template,params,checked_out_time) VALUES (@final,'ranking',JSON_OBJECT('show_ranking',1,'show_table_1',1,'show_rankingnav',1,'ordered_columns','PLAYED,POINTS','ranking_order','POINTS','ranking_sort_order','DESC'),'2026-01-01');"
+finalp="$(db "SELECT id FROM ${t}project WHERE alias='ci-final-standings-only'")"
+[[ "$finalp" =~ ^[1-9][0-9]*$ ]]
+test "$(db "SELECT COUNT(*) FROM ${t}round WHERE project_id=$finalp")" = 0
+test "$(db "SELECT COUNT(*) FROM ${t}match m JOIN ${t}project_team pt ON pt.id=m.projectteam1_id WHERE pt.project_id=$finalp")" = 0
+finalbase="option=com_sportsmanagement&cfg_which_database=0&s=$sid&p=$finalp&view=ranking"
+for suffix in normal stale_filter; do
+  query="$finalbase"
+  if [[ "$suffix" == stale_filter ]]; then query+="&r=$r&from=$r&to=$r&type=1&part=2"; fi
+  request "ranking_final_$suffix" "$query" 'id="ranking-current-all"' || failed=1
+  if ! python3 - "frontend-reports/ranking_final_$suffix.html" <<'PY'
+from html.parser import HTMLParser
+from pathlib import Path
+import sys
+
+class Standings(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.active = False
+        self.row = None
+        self.cell = None
+        self.rows = []
+    def handle_starttag(self, tag, attrs):
+        if tag == "table" and dict(attrs).get("id") == "ranking-current-all":
+            self.active = True
+        elif self.active and tag == "tr":
+            self.row = []
+        elif self.row is not None and tag == "td":
+            self.cell = []
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+    def handle_endtag(self, tag):
+        if tag == "td" and self.cell is not None:
+            self.row.append(" ".join("".join(self.cell).split()))
+            self.cell = None
+        elif tag == "tr" and self.row is not None:
+            self.rows.append(self.row)
+            self.row = None
+        elif tag == "table" and self.active:
+            self.active = False
+
+source = Path(sys.argv[1]).read_text(encoding="utf-8")
+parser = Standings()
+parser.feed(source)
+assert any("CI Historical Home" in " ".join(row) and "37" in row and "20" in row for row in parser.rows), parser.rows
+assert any("CI Away" in " ".join(row) and "19" in row and "20" in row for row in parser.rows), parser.rows
+assert 'id="ranking-from"' not in source and 'id="ranking-type"' not in source
+print("Stored final standings without fixtures confirmed")
+PY
+  then failed=1; fi
+done
 exit "$failed"
