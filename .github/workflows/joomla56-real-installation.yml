@@ -203,7 +203,10 @@ jobs:
             else
               implementation="$base/src/Model/${model^}Model.php"
               docker exec jsm-joomla php -l "$implementation"
-              docker exec jsm-joomla grep -Fq "class_alias(" "$base/models/$model.php"
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "admin/models/$model.php" "${model^}Model" "sportsmanagementModel$model"
+            docker exec jsm-joomla grep -Fq "LegacyModelAliases::loadNativeBridge(" "$base/models/$model.php"
+            docker exec jsm-joomla php -l "$base/src/Legacy/LegacyModelAliases.php"
+            test "$(sha256sum "admin/models/$model.php" | cut -d' ' -f1)" = "$(docker exec jsm-joomla sha256sum "$base/models/$model.php" | cut -d' ' -f1)"
             fi
             docker exec jsm-joomla grep -Fq "JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php'" "$implementation"
           done
