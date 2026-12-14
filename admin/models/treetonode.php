@@ -9,24 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementAdminModel;
-use Diddipoeler\Component\SportsManagement\Administrator\Model\TreetonodeModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-$nativeDependencies = [
-    SportsManagementAdminModel::class => __DIR__ . '/../src/Model/SportsManagementAdminModel.php',
-    TreetonodeModel::class => __DIR__ . '/../src/Model/TreetonodeModel.php',
-];
-
-foreach ($nativeDependencies as $class => $file) {
-    if (!class_exists($class, false) && is_file($file)) {
-        require_once $file;
-    }
-}
-
-if (!class_exists(TreetonodeModel::class)) {
-    throw new \RuntimeException('SportsManagement native Treetonode model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelTreetonode', false)) {
-    class_alias(TreetonodeModel::class, 'sportsmanagementModelTreetonode');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadAdminBridge('TreetonodeModel', 'sportsmanagementModelTreetonode');

@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportsModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-if (!class_exists(JlxmlimportsModel::class)) {
-    $nativeModel = __DIR__ . '/../src/Model/JlxmlimportsModel.php';
-
-    if (!is_file($nativeModel)) {
-        throw new \RuntimeException('SportsManagement native Jlxmlimports model file is missing.', 500);
-    }
-
-    require_once $nativeModel;
-}
-
-if (!class_exists(JlxmlimportsModel::class)) {
-    throw new \RuntimeException('SportsManagement native Jlxmlimports model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelJLXMLImports', false)) {
-    class_alias(JlxmlimportsModel::class, 'sportsmanagementModelJLXMLImports');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadNativeBridge('JlxmlimportsModel', 'sportsmanagementModelJLXMLImports');

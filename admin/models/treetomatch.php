@@ -9,20 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\TreetomatchModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-if (!class_exists(TreetomatchModel::class)) {
-    $nativeModel = __DIR__ . '/../src/Model/TreetomatchModel.php';
-
-    if (is_file($nativeModel)) {
-        require_once $nativeModel;
-    }
-}
-
-if (!class_exists(TreetomatchModel::class)) {
-    throw new \RuntimeException('SportsManagement native Treetomatch model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelTreetomatch', false)) {
-    class_alias(TreetomatchModel::class, 'sportsmanagementModelTreetomatch');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadNativeBridge('TreetomatchModel', 'sportsmanagementModelTreetomatch');
