@@ -501,6 +501,18 @@ jobs:
                                   f"{base}/tmpl/{view}/{filename}"], check=True)
           print(f"Removed {len(excluded)} reviewed legacy paths from disposable upgrade container before HTTP checks")
           PY
+      - name: Probe native models without reviewed compatibility files
+        if: inputs.reduced
+        run: |
+          set -euo pipefail
+          base=/var/www/html/administrator/components/com_sportsmanagement
+          for model in agegroups leagues teams players clubs positions sportstypes; do
+            docker exec jsm-joomla test -f "$base/src/Model/${model^}Model.php"
+            docker exec jsm-joomla php -l "$base/src/Model/${model^}Model.php"
+            docker exec jsm-joomla rm -f -- "$base/models/$model.php"
+            docker exec jsm-joomla test ! -e "$base/models/$model.php"
+          done
+          echo 'Seven reviewed compatibility model files removed in disposable CI only; authenticated administrator checks follow.'
       - name: Verify native frontend HTTP responses after upgrade
         if: matrix.scenario == 'upgrade'
         env:
