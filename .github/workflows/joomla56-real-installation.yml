@@ -468,6 +468,39 @@ jobs:
             }
             if (!$provider instanceof \Joomla\DI\ServiceProviderInterface) { exit(1); }
           '
+      - name: Exercise frontend without reviewed legacy layouts after reduced upgrade
+        if: inputs.reduced && matrix.scenario == 'upgrade'
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          from pathlib import Path
+          import subprocess
+          from zipfile import ZipFile
+
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          excluded = (builder.legacy_agegroup_layout_bridges(root)
+                      | builder.legacy_season_layout_bridges(root)
+                      | builder.reviewed_admin_list_layout_bridges(root)
+                      | builder.reviewed_site_layout_bridges(root)
+                      | builder.duplicate_legacy_menu_metadata(root))
+          with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
+              names = set(archive.namelist())
+              for path in sorted(excluded):
+                  assert path.as_posix() not in names, path
+                  client, _, view, _, filename = path.parts
+                  native = f"{client}/tmpl/{view}/{filename}"
+                  assert native in names, native
+                  base = "/var/www/html/" + ("administrator/" if client == "admin" else "") + "components/com_sportsmanagement"
+                  target = f"{base}/views/{view}/tmpl/{filename}"
+                  # Disposable CI container only; never modify a production installation.
+                  subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f",
+                                  f"{base}/tmpl/{view}/{filename}"], check=True)
+          print(f"Removed {len(excluded)} reviewed legacy paths from disposable upgrade container before HTTP checks")
+          PY
       - name: Verify native frontend HTTP responses after upgrade
         if: matrix.scenario == 'upgrade'
         env:
