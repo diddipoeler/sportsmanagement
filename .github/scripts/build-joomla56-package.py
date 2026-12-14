@@ -436,9 +436,10 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     for view in ("projects", "projectreferees"):
         redundant.update(legacy_layout_bridges(
             root, view, view.capitalize(), ("default.php", "default_data.php")))
-    if prune_admin_layouts:
-        redundant.update(reviewed_admin_list_layout_bridges(root))
-        redundant.update(reviewed_administrator_mvc_bridges(root))
+    # Reviewed administrator layout and MVC exclusions passed the complete
+    # reduced Joomla 5/6 installation matrix (49331441770).
+    redundant.update(reviewed_admin_list_layout_bridges(root))
+    redundant.update(reviewed_administrator_mvc_bridges(root))
     # All four reduced installation scenarios passed without these bridges (49307195138).
     redundant.update(reviewed_table_bridges(root, extended=prune_admin_layouts))
     # All reviewed forwarding-only frontend layouts were absent during the

@@ -220,8 +220,8 @@ jobs:
             docker exec jsm-joomla test -f "$base/tmpl/$view/default.php"
             docker exec jsm-joomla php -l "$base/src/View/${view^}/HtmlView.php"
           done
-      - name: Verify reviewed administrator layout exclusions on clean reduced installation
-        if: inputs.reduced && matrix.scenario == 'reinstall'
+      - name: Verify reviewed administrator layout exclusions on clean installation
+        if: matrix.scenario == 'reinstall'
         run: |
           python3 - <<'PY'
           import importlib.util
@@ -533,8 +533,7 @@ jobs:
                 echo "Resolved native table alias " . $legacy . PHP_EOL;
             }
           '
-      - name: Verify experimental table bridge exclusions
-        if: inputs.reduced
+      - name: Verify reviewed table bridge exclusions
         env:
           SCENARIO: ${{ matrix.scenario }}
         run: |
@@ -561,8 +560,7 @@ jobs:
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
           print("Verified", len(excluded), "absent table bridges")
           PY
-      - name: Verify experimental administrator MVC bridge exclusions
-        if: inputs.reduced
+      - name: Verify reviewed administrator MVC bridge exclusions
         env:
           SCENARIO: ${{ matrix.scenario }}
         run: |
@@ -588,8 +586,8 @@ jobs:
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
           print("Verified", len(excluded), "absent administrator MVC bridges")
           PY
-      - name: Exercise frontend without reviewed legacy layouts after reduced upgrade
-        if: inputs.reduced && matrix.scenario == 'upgrade'
+      - name: Exercise frontend without reviewed legacy layouts after upgrade
+        if: matrix.scenario == 'upgrade'
         run: |
           python3 - <<'PY'
           import importlib.util
@@ -622,7 +620,6 @@ jobs:
           print(f"Removed {len(excluded)} reviewed legacy paths from disposable upgrade container before HTTP checks")
           PY
       - name: Probe native models without reviewed compatibility files
-        if: inputs.reduced
         run: |
           set -euo pipefail
           base=/var/www/html/administrator/components/com_sportsmanagement
