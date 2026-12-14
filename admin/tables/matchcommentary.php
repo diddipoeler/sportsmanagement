@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\MatchcommentaryTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(MatchcommentaryTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/MatchcommentaryTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(MatchcommentaryTable::class)) {
-    throw new \RuntimeException('SportsManagement native Matchcommentary table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTableMatchCommentary', false)) {
-    class_alias(MatchcommentaryTable::class, 'sportsmanagementTableMatchCommentary');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('MatchcommentaryTable', 'sportsmanagementTableMatchCommentary');

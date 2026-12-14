@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\MatchSingleTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(MatchSingleTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/MatchSingleTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(MatchSingleTable::class)) {
-    throw new \RuntimeException('SportsManagement native MatchSingle table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTableMatchSingle', false)) {
-    class_alias(MatchSingleTable::class, 'sportsmanagementTableMatchSingle');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('MatchSingleTable', 'sportsmanagementTableMatchSingle');

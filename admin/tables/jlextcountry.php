@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\JlextcountryTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(JlextcountryTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/JlextcountryTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(JlextcountryTable::class)) {
-    throw new \RuntimeException('SportsManagement native Jlextcountry table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTablejlextcountry', false)) {
-    class_alias(JlextcountryTable::class, 'sportsmanagementTablejlextcountry');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('JlextcountryTable', 'sportsmanagementTablejlextcountry');
