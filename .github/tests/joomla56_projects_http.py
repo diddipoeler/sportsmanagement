@@ -202,12 +202,30 @@ def main():
             form.token()
         print(f"PASS: native administrator list {view}", flush=True)
 
-    # Reproduce the individual-sport branch using the disposable upgrade fixture.
-    match_id = db(f"SELECT m.id FROM {t}match m JOIN {t}round r ON r.id=m.round_id WHERE r.project_id={project_id} AND m.match_number='ci-upgrade-match'")
+    # Use a dedicated fixture in every scenario, including clean reinstall.
+    # Do not depend on the upgrade-only match or change its project type.
+    db(f"INSERT INTO {t}project (name,alias,project_art_id,published,start_date,checked_out_time) VALUES ('CI Individual Sport','ci-single-match-project',2,1,'2026-01-01','2026-01-01')")
+    single_project = db(f"SELECT id FROM {t}project WHERE alias='ci-single-match-project'")
+    assert single_project.isdigit()
+    db(f"INSERT INTO {t}round (project_id,name,roundcode,published) VALUES ({single_project},'CI Singles Round',1,1)")
+    round_id = db(f"SELECT id FROM {t}round WHERE project_id={single_project}")
+    assert round_id.isdigit()
+    db(f"INSERT INTO {t}season (name,alias) VALUES ('CI Singles Season','ci-singles-season')")
+    season_id = db(f"SELECT id FROM {t}season WHERE alias='ci-singles-season'")
+    assert season_id.isdigit()
+    team_ids = []
+    for side in ("home", "away"):
+        db(f"INSERT INTO {t}team (name,alias,checked_out_time) VALUES ('CI Singles {side}','ci-singles-{side}','2026-01-01')")
+        team_id = db(f"SELECT id FROM {t}team WHERE alias='ci-singles-{side}'")
+        db(f"INSERT INTO {t}season_team_id (team_id,season_id,season_teamname,checked_out_time) VALUES ({team_id},{season_id},'CI Singles {side}','2026-01-01')")
+        season_team_id = db(f"SELECT id FROM {t}season_team_id WHERE team_id={team_id} AND season_id={season_id}")
+        db(f"INSERT INTO {t}project_team (project_id,team_id,checked_out_time,is_in_score) VALUES ({single_project},{season_team_id},'2026-01-01',1)")
+        team_ids.append(db(f"SELECT id FROM {t}project_team WHERE project_id={single_project} AND team_id={season_team_id}"))
+    db(f"UPDATE {t}project SET season_id={season_id},current_round={round_id} WHERE id={single_project}")
+    db(f"INSERT INTO {t}match (round_id,match_number,projectteam1_id,projectteam2_id,match_date,checked_out_time,approved_date,published,count_result,cancel) VALUES ({round_id},'ci-single',{team_ids[0]},{team_ids[1]},'2026-01-02','2026-01-01','2026-01-02',1,1,0)")
+    match_id = db(f"SELECT id FROM {t}match WHERE round_id={round_id} AND match_number='ci-single'")
     assert match_id.isdigit()
-    round_id = db(f"SELECT round_id FROM {t}match WHERE id={match_id}")
-    db(f"UPDATE {t}project SET project_art_id=2 WHERE id={project_id}")
-    url = BASE + f"?option=com_sportsmanagement&view=matches&pid={project_id}&rid={round_id}"
+    url = BASE + f"?option=com_sportsmanagement&view=matches&pid={single_project}&rid={round_id}"
     marker = f'class="jsm-single-match-count" data-match-id="{match_id}">'
     try:
         assert marker + "(0)</span>" in request(url), "Empty individual games count missing"
@@ -216,7 +234,7 @@ def main():
         print("PASS: individual-sport match list with zero and two games", flush=True)
     finally:
         db(f"DELETE FROM {t}match_single WHERE match_id={match_id}")
-        db(f"UPDATE {t}project SET project_art_id=1 WHERE id={project_id}")
+
 
 
 if __name__ == "__main__":
