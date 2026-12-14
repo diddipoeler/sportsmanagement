@@ -577,12 +577,17 @@ jobs:
           spec.loader.exec_module(builder)
           extended = os.environ['REDUCED'] == 'true'
           excluded = builder.reviewed_administrator_mvc_bridges(root, extended=extended)
-          assert len(excluded) == (32 if extended else 20), excluded
+          assert len(excluded) == (60 if extended else 20), excluded
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               for path in sorted(excluded):
                   assert path.as_posix() not in names, path
                   target = "/var/www/html/administrator/components/com_sportsmanagement/" + path.relative_to("admin").as_posix()
+                  kind = "Model" if path.parent.name == "models" else "Controller"
+                  native = f"admin/src/{kind}/{path.stem.capitalize()}{kind}.php"
+                  assert native in names, native
+                  subprocess.run(["docker", "exec", "jsm-joomla", "php", "-l",
+                                  "/var/www/html/administrator/components/com_sportsmanagement/" + native.removeprefix("admin/")], check=True)
                   if os.environ["SCENARIO"] == "upgrade":
                       subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
