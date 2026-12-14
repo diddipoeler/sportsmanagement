@@ -373,6 +373,11 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         root, "currentseasons", "Currentseasons", ("default.php", "default_3.php")))
     redundant.update(legacy_layout_bridges(
         root, "databasetools", "Databasetools", ("default.php", "default_data.php")))
+    # Both lists passed the complete reduced Joomla 5/6 installation matrix
+    # (run 49303702545), including authenticated project search and referees.
+    for view in ("projects", "projectreferees"):
+        redundant.update(legacy_layout_bridges(
+            root, view, view.capitalize(), ("default.php", "default_data.php")))
     if prune_admin_layouts:
         redundant.update(reviewed_admin_list_layout_bridges(root))
         redundant.update(reviewed_table_bridges(root))

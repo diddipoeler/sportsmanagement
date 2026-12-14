@@ -14,6 +14,32 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
+    def test_reviewed_table_bridges_require_exact_forwarder_and_target(self):
+        relative = PurePosixPath("admin/tables/player.php")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            bridge = root / relative
+            target = root / "admin/src/Table/PersonTable.php"
+            registry = root / "admin/src/Legacy/LegacyTableAliases.php"
+            for path in (bridge, target, registry):
+                path.parent.mkdir(parents=True, exist_ok=True)
+            code = (
+                "<?php\n/** Bridge */\n"
+                r"\defined('_JEXEC') or die;" + "\n\n"
+                "require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';\n\n"
+                r"\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('PersonTable', 'sportsmanagementTableplayer');"
+            )
+            bridge.write_text(code, encoding="utf-8")
+            self.assertFalse(BUILDER.reviewed_table_bridges(root))
+            target.touch()
+            registry.touch()
+            self.assertEqual(BUILDER.reviewed_table_bridges(root), {relative})
+            bridge.write_text(code + "\necho 'extra';", encoding="utf-8")
+            self.assertFalse(BUILDER.reviewed_table_bridges(root))
+
+    def test_current_reviewed_table_bridges(self):
+        self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT)), 10)
+
     def test_pruning_preserves_explicit_manifest_files(self):
         manifest = ET.fromstring(
             '<extension><files folder="site"><filename>entry.php</filename>'
