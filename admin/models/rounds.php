@@ -9,30 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\RoundsModel;
-use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementListModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-$nativeDependencies = [
-    SportsManagementListModel::class => __DIR__ . '/../src/Model/SportsManagementListModel.php',
-    RoundsModel::class => __DIR__ . '/../src/Model/RoundsModel.php',
-];
-
-foreach ($nativeDependencies as $class => $file) {
-    if (class_exists($class, false)) {
-        continue;
-    }
-
-    if (!is_file($file)) {
-        throw new \RuntimeException('SportsManagement administrator model dependency is missing: ' . basename($file), 500);
-    }
-
-    require_once $file;
-}
-
-if (!class_exists(RoundsModel::class)) {
-    throw new \RuntimeException('SportsManagement native Rounds model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelRounds', false)) {
-    class_alias(RoundsModel::class, 'sportsmanagementModelRounds');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadListBridge('RoundsModel', 'sportsmanagementModelRounds');
