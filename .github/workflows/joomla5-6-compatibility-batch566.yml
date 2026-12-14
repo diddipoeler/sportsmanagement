@@ -5,12 +5,14 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/joomleagueimports.php'
+      - 'admin/src/Service/JoomLeagueConversionEngine.php'
       - '.github/workflows/joomla5-6-compatibility-batch565.yml'
       - '.github/workflows/joomla5-6-compatibility-batch566.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/joomleagueimports.php'
+      - 'admin/src/Service/JoomLeagueConversionEngine.php'
       - '.github/workflows/joomla5-6-compatibility-batch565.yml'
       - '.github/workflows/joomla5-6-compatibility-batch566.yml'
 
@@ -32,6 +34,7 @@ jobs:
           set -euo pipefail
 
           php -l admin/models/joomleagueimports.php
+          php -l admin/src/Service/JoomLeagueConversionEngine.php
 
           if grep -Fq -- 'grep -Fq -- "$debug' .github/workflows/joomla5-6-compatibility-batch565.yml; then
             echo 'Unsafe debug shell expansion remains in batch 565.'

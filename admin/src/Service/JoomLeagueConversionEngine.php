@@ -116,7 +116,6 @@ class JoomLeagueConversionEngine extends ListModel
 //		$app = $this->jsmapp;
 //
 //		// JInput object
-//		$jinput = $app->input;
 		$post   = $this->jsmjinput->post->getArray(array());
 		$db     = $this->sportsDatabase();
 		$query  = $db->createQuery();
