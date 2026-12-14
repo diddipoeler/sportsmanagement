@@ -9,16 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-// Keep the JSON and regular legacy endpoints on the same native controller bridge.
-// This also ensures both entry points receive identical dependency checks.
-$legacyAjaxController = __DIR__ . '/ajax.json.php';
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!is_file($legacyAjaxController) || !is_readable($legacyAjaxController)) {
-    throw new \RuntimeException('SportsManagement administrator Ajax compatibility controller is missing or unreadable.', 500);
-}
-
-require_once $legacyAjaxController;
-
-if (!class_exists('sportsmanagementControllerAjax', false)) {
-    throw new \RuntimeException('SportsManagement administrator Ajax controller alias was not registered.', 500);
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadNativeBridge('AjaxController', 'sportsmanagementControllerAjax');

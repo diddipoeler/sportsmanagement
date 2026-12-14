@@ -9,22 +9,6 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\JoomleagueimportsController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(JoomleagueimportsController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/JoomleagueimportsController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Joomleagueimports controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(JoomleagueimportsController::class)) {
-    throw new \RuntimeException('SportsManagement native Joomleagueimports controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerjoomleagueimports', false)) {
-    class_alias(JoomleagueimportsController::class, 'sportsmanagementControllerjoomleagueimports');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadNativeBridge('JoomleagueimportsController', 'sportsmanagementControllerjoomleagueimports');

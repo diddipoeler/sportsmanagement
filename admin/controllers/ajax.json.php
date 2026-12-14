@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\AjaxController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(AjaxController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/AjaxController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native administrator Ajax controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(AjaxController::class)) {
-    throw new \RuntimeException('SportsManagement native administrator Ajax controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerAjax', false)) {
-    class_alias(AjaxController::class, 'sportsmanagementControllerAjax');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadNativeBridge('AjaxController', 'sportsmanagementControllerAjax');
