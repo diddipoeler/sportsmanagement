@@ -272,11 +272,11 @@ def reviewed_table_bridges(root, extended=False):
              "predictionmember", "predictionproject", "predictionresult",
              "predictionround", "predictiontemplate", "smquote", "teamplayer",
              "teamstaff", "template", "trainingdata", "treeto", "treetomatch",
-             "treetonode", "userextrafieldsvalues")
-    # Fourth batch passed all four reduced installation scenarios (49325887305).
-    if extended:
-        names += ("jsmgcalendar", "jsmgcalendarap", "jsmgcalendarcomment",
-                  "jsmgcalendarimport", "matchsingle", "sportsmanagement", "teamtrainingdata")
+             "treetonode", "userextrafieldsvalues",
+             "jsmgcalendar", "jsmgcalendarap", "jsmgcalendarcomment",
+             "jsmgcalendarimport", "matchsingle", "sportsmanagement", "teamtrainingdata")
+    # All 63 bridges passed reduced installation scenarios (49331441770).
+    # Retain extended argument for callers of the earlier experimental API.
     for name in names:
         relative = PurePosixPath("admin/tables") / (name + ".php")
         source = root / relative
