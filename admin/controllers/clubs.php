@@ -9,25 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\ClubsController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(ClubsController::class)) {
-    foreach ([
-        __DIR__ . '/../src/Controller/SportsManagementAdminController.php',
-        __DIR__ . '/../src/Controller/ClubsController.php',
-    ] as $dependency) {
-        if (!is_file($dependency)) {
-            throw new \RuntimeException('SportsManagement administrator controller dependency is missing: ' . basename($dependency), 500);
-        }
-
-        require_once $dependency;
-    }
-}
-
-if (!class_exists(ClubsController::class)) {
-    throw new \RuntimeException('SportsManagement native Clubs controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerclubs', false)) {
-    class_alias(ClubsController::class, 'sportsmanagementControllerclubs');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadAdminBridge('ClubsController', 'sportsmanagementControllerclubs');
