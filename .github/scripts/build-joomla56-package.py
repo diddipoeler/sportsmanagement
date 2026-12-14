@@ -289,6 +289,8 @@ def reviewed_admin_list_layout_bridges(root):
 REVIEWED_SITE_VIEWS = (
     "about", "allclubs", "allleagues", "allpersons", "allplaygrounds",
     "allprojectrounds", "allprojects", "allteams",
+    "clubs", "curve", "event", "eventsranking", "hitlist", "playground",
+    "teams", "referees",
 )
 
 

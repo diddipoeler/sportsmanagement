@@ -192,6 +192,16 @@ jobs:
             fi
             docker exec jsm-joomla grep -Fq "JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php'" "$implementation"
           done
+      - name: Verify reviewed frontend layout exclusions on clean reduced installation
+        if: inputs.reduced && matrix.scenario == 'reinstall'
+        run: |
+          set -euo pipefail
+          base=/var/www/html/components/com_sportsmanagement
+          for view in about allclubs allleagues allpersons allplaygrounds allprojectrounds allprojects allteams clubs curve event eventsranking hitlist playground teams referees; do
+            docker exec jsm-joomla test ! -f "$base/views/$view/tmpl/default.php"
+            docker exec jsm-joomla test -f "$base/tmpl/$view/default.php"
+            docker exec jsm-joomla php -l "$base/src/View/${view^}/HtmlView.php"
+          done
       - name: Seed existing project and capture component identity
         env:
           DB_CONTAINER: ${{ job.services.db.id }}

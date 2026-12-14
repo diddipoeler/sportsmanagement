@@ -173,7 +173,9 @@ class OptionalFilesTest(unittest.TestCase):
         expected = {
             PurePosixPath("site/views") / view / "tmpl/default.php"
             for view in ("about", "allclubs", "allleagues", "allpersons",
-                         "allplaygrounds", "allprojectrounds", "allprojects", "allteams")
+                         "allplaygrounds", "allprojectrounds", "allprojects", "allteams",
+                         "clubs", "curve", "event", "eventsranking", "hitlist",
+                         "playground", "teams", "referees")
         }
         self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
 
