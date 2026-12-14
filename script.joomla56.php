@@ -296,6 +296,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
         try {
             $this->installModules($adapter);
             $this->installPlugins($adapter);
+            $this->installMissingCountries();
             $this->installConfiguredSportTypes();
             $this->installConfiguredQuotes();
             $this->installConfiguredAssociations();
@@ -675,6 +676,65 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
                 Log::ERROR,
                 'com_sportsmanagement'
             );
+            Factory::getApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'warning');
+        }
+    }
+
+    /**
+     * Bootstrap the bundled country catalogue only when the entire table is empty.
+     * Existing and intentionally incomplete catalogues must not be overwritten.
+     * @return void
+     */
+    private function installMissingCountries(): void
+    {
+        try {
+            $db = $this->getDatabase();
+            $table = $db->quoteName('#__sportsmanagement_countries');
+            $db->setQuery($db->createQuery()->select('COUNT(*)')->from($table));
+            if ((int) $db->loadResult() !== 0) {
+                return;
+            }
+
+            $file = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/sql/countries.sql';
+            $lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : false;
+            if ($lines === false) {
+                throw new \RuntimeException('Bundled country catalogue is missing.');
+            }
+
+            // Rebuild the bundled VALUES data with Joomla quoting, not arbitrary SQL.
+            $columns = ['name', 'alpha2', 'alpha3', 'ordering', 'checked_out',
+                'checked_out_time', 'itu', 'fips', 'ioc', 'picture', 'fifa', 'ds', 'wmo', 'published'];
+            $query = $db->createQuery()->insert($table)->columns($db->quoteName($columns));
+            $seen = [];
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line === '' || str_starts_with($line, '--') || str_starts_with($line, 'INSERT INTO ')) {
+                    continue;
+                }
+
+                if (!preg_match("~^\\(NULL, '([^']*)', '([^']*)', '([A-Z]{3})', 0, 0, '[^']*', '([^']*)', '([^']*)', '([^']*)', '([^']*)', '([^']*)', '([^']*)', '([^']*)'\\)[,;]$~D", $line, $row)
+                    || isset($seen[$row[3]])) {
+                    throw new \RuntimeException('Invalid or duplicate bundled country record.');
+                }
+
+                $seen[$row[3]] = true;
+                $values = [$row[1], $row[2], $row[3], '0', '0', '1970-01-01 00:00:00',
+                    $row[4], $row[5], $row[6], $row[7], $row[8], $row[9], $row[10], '1'];
+                $query->values(implode(', ', array_map([$db, 'quote'], $values)));
+            }
+
+            if (count($seen) < 200) {
+                throw new \RuntimeException('Bundled country catalogue is incomplete.');
+            }
+
+            // A single multi-row insert is atomic on the component's InnoDB table.
+            $db->setQuery($query)->execute();
+            Factory::getApplication()->enqueueMessage(
+                'SportsManagement: ' . count($seen) . ' country records installed.',
+                'message'
+            );
+        } catch (\Throwable $exception) {
+            Log::add('SportsManagement country initialization failed: ' . $exception->getMessage(), Log::ERROR, 'com_sportsmanagement');
             Factory::getApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'warning');
         }
     }
