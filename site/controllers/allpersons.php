@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Controller\AllpersonsController;
+require_once __DIR__ . '/../src/Legacy/LegacySiteControllerAliases.php';
 
-if (!class_exists(AllpersonsController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/AllpersonsController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Allpersons controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(AllpersonsController::class)) {
-    throw new \RuntimeException('SportsManagement native Allpersons controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerallpersons', false)) {
-    class_alias(AllpersonsController::class, 'sportsmanagementControllerallpersons');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::load('allpersons');

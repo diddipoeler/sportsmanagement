@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Controller\PredictionresultsController;
+require_once __DIR__ . '/../src/Legacy/LegacySiteControllerAliases.php';
 
-if (!class_exists(PredictionresultsController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/PredictionresultsController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Predictionresults controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(PredictionresultsController::class)) {
-    throw new \RuntimeException('SportsManagement native Predictionresults controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerPredictionResults', false)) {
-    class_alias(PredictionresultsController::class, 'sportsmanagementControllerPredictionResults');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::load('predictionresults');

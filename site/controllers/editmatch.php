@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Controller\EditmatchController;
+require_once __DIR__ . '/../src/Legacy/LegacySiteControllerAliases.php';
 
-if (!class_exists(EditmatchController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/EditmatchController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Editmatch controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(EditmatchController::class)) {
-    throw new \RuntimeException('SportsManagement native Editmatch controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerEditmatch', false)) {
-    class_alias(EditmatchController::class, 'sportsmanagementControllerEditmatch');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::load('editmatch');

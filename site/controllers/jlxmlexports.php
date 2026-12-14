@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Controller\JlxmlexportsController;
+require_once __DIR__ . '/../src/Legacy/LegacySiteControllerAliases.php';
 
-if (!class_exists(JlxmlexportsController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/JlxmlexportsController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Jlxmlexports controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(JlxmlexportsController::class)) {
-    throw new \RuntimeException('SportsManagement native Jlxmlexports controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerjlxmlexports', false)) {
-    class_alias(JlxmlexportsController::class, 'sportsmanagementControllerjlxmlexports');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::load('jlxmlexports');

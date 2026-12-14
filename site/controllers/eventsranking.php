@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Controller\EventsrankingController;
+require_once __DIR__ . '/../src/Legacy/LegacySiteControllerAliases.php';
 
-if (!class_exists(EventsrankingController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/EventsrankingController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Eventsranking controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(EventsrankingController::class)) {
-    throw new \RuntimeException('SportsManagement native Eventsranking controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerEventsRanking', false)) {
-    class_alias(EventsrankingController::class, 'sportsmanagementControllerEventsRanking');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::load('eventsranking');

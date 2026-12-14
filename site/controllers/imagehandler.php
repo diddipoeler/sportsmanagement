@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Controller\ImagehandlerController;
+require_once __DIR__ . '/../src/Legacy/LegacySiteControllerAliases.php';
 
-if (!class_exists(ImagehandlerController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/ImagehandlerController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native site Imagehandler controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(ImagehandlerController::class)) {
-    throw new \RuntimeException('SportsManagement native Imagehandler controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerImagehandler', false)) {
-    class_alias(ImagehandlerController::class, 'sportsmanagementControllerImagehandler');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::load('imagehandler');
