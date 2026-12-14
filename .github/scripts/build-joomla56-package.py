@@ -315,9 +315,16 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant = duplicate_jcomments_files(root) | PDF_README_FILES
     # Identical legacy menu XML files have native Joomla metadata counterparts.
     redundant.update(duplicate_legacy_menu_metadata(root))
+    # These nine administrator lists passed authenticated HTTP checks with
+    # their legacy layouts absent on both supported Joomla majors.
+    redundant.update(legacy_agegroup_layout_bridges(root))
+    redundant.update(legacy_season_layout_bridges(root))
+    for view in ("leagues", "teams", "players", "playgrounds", "clubs",
+                 "sportstypes", "positions"):
+        redundant.update(legacy_layout_bridges(
+            root, view, view.capitalize(),
+            ("default.php", "default_data.php") if view == "players" else ("default.php",)))
     if prune_admin_layouts:
-        redundant.update(legacy_agegroup_layout_bridges(root))
-        redundant.update(legacy_season_layout_bridges(root))
         redundant.update(reviewed_admin_list_layout_bridges(root))
     if prune_site_layouts:
         redundant.update(reviewed_site_layout_bridges(root))
