@@ -409,14 +409,20 @@ def reviewed_site_layout_bridges(root):
     return excluded
 
 
-def reviewed_site_model_bridges(root):
+def reviewed_site_model_bridges(root, extended=False):
     """Select exact forwarding-only files for the experimental site model reduction."""
     excluded = set()
     registry = root / "site/src/Legacy/LegacySiteModelAliases.php"
     if not registry.is_file() or registry.is_symlink():
         return excluded
-    for name in ("about", "allclubs", "allleagues", "allpersons", "allplaygrounds",
-                 "allprojects", "allteams"):
+    # Seven bridges passed all reduced installations in run 49367033837.
+    names = ("about", "allclubs", "allleagues", "allpersons", "allplaygrounds",
+             "allprojects", "allteams")
+    if extended:
+        names += ("allprojectrounds", "event", "hitlist", "eventsranking", "clubplan",
+                  "curve", "matrix", "resultsranking", "clubinfo", "teaminfo",
+                  "teamplan", "nextmatch", "person", "roster")
+    for name in names:
         relative = PurePosixPath("site/models") / (name + ".php")
         source = root / relative
         target = root / "site/src/Model" / (name.capitalize() + "Model.php")
@@ -461,8 +467,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # successful four-scenario reduced installation run (49331441770).
     # Native templates and all non-forwarding partials remain in every package.
     redundant.update(reviewed_site_layout_bridges(root))
-    if prune_site_layouts:
-        redundant.update(reviewed_site_model_bridges(root))
+    redundant.update(reviewed_site_model_bridges(root, extended=prune_site_layouts))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)

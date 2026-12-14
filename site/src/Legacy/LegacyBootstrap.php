@@ -363,6 +363,8 @@ final class LegacyBootstrap
 
         if (is_file($file)) {
             require_once $file;
+        } elseif ($base === JPATH_SITE && str_starts_with($path, 'components.com_sportsmanagement.models.')) {
+            LegacySiteModelAliases::loadReviewed(substr($path, strlen('components.com_sportsmanagement.models.')));
         }
     }
 

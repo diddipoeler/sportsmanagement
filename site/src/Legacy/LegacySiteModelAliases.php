@@ -58,10 +58,22 @@ final class LegacySiteModelAliases
             }
             $name = substr($class, strlen($prefix));
             if (in_array($name, ['about', 'allclubs', 'allleagues', 'allpersons',
-                'allplaygrounds', 'allprojects', 'allteams'], true)) {
+                'allplaygrounds', 'allprojects', 'allteams',
+                'allprojectrounds', 'event', 'hitlist', 'eventsranking', 'clubplan', 'curve', 'matrix',
+                'resultsranking', 'clubinfo', 'teaminfo', 'teamplan', 'nextmatch', 'person', 'roster'], true)) {
                 self::load($name);
             }
         });
+    }
+
+    /** Resolve explicit site imports without depending on an old model file. */
+    public static function loadReviewed(string $name): bool
+    {
+        if (!isset(self::MODELS[$name])) {
+            return false;
+        }
+        self::load($name);
+        return true;
     }
 
     public static function load(string $name): void
