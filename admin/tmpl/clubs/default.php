@@ -68,6 +68,15 @@ $direction = (string) $this->state->get('list.direction', 'ASC');
                             <option value="1"<?php echo $standardPicture === 1 ? ' selected' : ''; ?>><?php echo Text::_('JYES'); ?></option>
                         </select>
                     </div>
+                    <div class="col-6 col-lg-2">
+                        <label class="form-label" for="jsm-clubs-limit"><?php echo Text::_('JGLOBAL_LIST_LIMIT'); ?></label>
+                        <?php $limit = (int) $this->state->get('list.limit', 20); ?>
+                        <select class="form-select" name="list[limit]" id="jsm-clubs-limit" onchange="if (this.form.elements['limitstart']) { this.form.elements['limitstart'].value = 0; } this.form.submit();">
+                            <?php foreach (array_unique([5, 10, 15, 20, 25, 30, 50, 100, 0, $limit]) as $size) : ?>
+                                <option value="<?php echo (int) $size; ?>"<?php echo $size === $limit ? ' selected' : ''; ?>><?php echo $size === 0 ? Text::_('JALL') : (int) $size; ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                     <div class="col-12 d-flex gap-2">
                         <button class="btn btn-primary" type="submit"><?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?></button>
                         <a class="btn btn-secondary" href="<?php echo Route::_('index.php?option=com_sportsmanagement&view=clubs'); ?>"><?php echo Text::_('JSEARCH_FILTER_CLEAR'); ?></a>

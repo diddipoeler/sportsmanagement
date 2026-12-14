@@ -56,6 +56,17 @@ $direction = (string) $this->state->get('list.direction', 'ASC');
             </div>
         </div></div></div>
 
+        <?php if ($this->canDelete) : ?>
+            <div class="mb-3">
+                <button type="button" class="btn btn-outline-danger" id="jsm-country-delete"
+                        data-confirm="<?php echo htmlspecialchars(Text::_('JGLOBAL_CONFIRM_DELETE'), ENT_QUOTES, 'UTF-8'); ?>"
+                        data-select="<?php echo htmlspecialchars(Text::_('JLIB_HTML_PLEASE_MAKE_A_SELECTION_FROM_THE_LIST'), ENT_QUOTES, 'UTF-8'); ?>"
+                        onclick="if (!this.form.querySelector('input[name=\'cid[]\']:checked')) { alert(this.dataset.select); return; } if (confirm(this.dataset.confirm)) { Joomla.submitbutton('jlextcountries.delete'); }">
+                    <span class="icon-trash" aria-hidden="true"></span> <?php echo Text::_('JTOOLBAR_DELETE'); ?>
+                </button>
+            </div>
+        <?php endif; ?>
+
         <div class="card"><div class="card-body p-0"><div class="table-responsive">
             <table class="table table-striped table-hover align-middle mb-0">
                 <thead><tr>

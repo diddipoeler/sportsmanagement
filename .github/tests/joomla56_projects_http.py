@@ -145,6 +145,7 @@ def main():
         db(f"INSERT INTO {t}club (name,alias,country,published,founded,dissolved,checked_out_time) VALUES ('{name}','ci-club-search-{suffix}','{country}',1,'1900-01-01','1900-01-01','2026-01-01')")
     club_ids = [db(f"SELECT id FROM {t}club WHERE alias='ci-club-search-{suffix}'") for suffix in ("alpha", "beta", "other")]
     form = FormParser(request(club_url))
+    assert "list[limit]" in form.selects, "Club page-size selector missing"
     for term, country, expected in [
         ("tsv%gladb", "", [True, True, False]),
         ("TSV%%GLADB", "DEU", [True, False, False]),
@@ -163,6 +164,16 @@ def main():
         actual = [ident in form.club_rows for ident in club_ids]
         assert actual == expected, f"Club search {term!r}: expected {expected}, got {actual}"
         print(f"PASS: club wildcard search {term!r}", flush=True)
+
+    # The limit must affect actual query rows, not just render a selector.
+    fields.update({"filter_search": "CI TSV", "filter_search_nation": "", "list[limit]": "1", form.token(): "1"})
+    limited = FormParser(request(club_url, fields))
+    assert len(limited.club_rows.intersection(club_ids)) == 1, "Club page size not applied"
+    fields.update({"list[limit]": "100", limited.token(): "1"})
+    form = FormParser(request(club_url, fields))
+    assert len(form.club_rows.intersection(club_ids)) == 2, "Club page size did not reset"
+    country_source = request(BASE + "?option=com_sportsmanagement&view=jlextcountries")
+    assert 'id="jsm-country-delete"' in country_source and 'jlextcountries.delete' in country_source, "Country delete action missing"
 
     # Exercise additional native administrator list layouts in the same authenticated session.
     # These are read-only requests; no publication or deletion tasks are submitted.

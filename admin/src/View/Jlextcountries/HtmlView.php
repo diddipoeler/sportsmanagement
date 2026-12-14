@@ -23,6 +23,7 @@ final class HtmlView extends BaseHtmlView
     public $items = [];
     public $pagination;
     public $state;
+    public bool $canDelete = false;
 
     /** Render the country overview with its permission-aware administrator toolbar. */
     public function display($tpl = null)
@@ -56,7 +57,8 @@ final class HtmlView extends BaseHtmlView
         ToolbarHelper::checkin('jlextcountries.checkin');
         ToolbarHelper::trash('jlextcountries.trash');
         $identity = SportsManagementAdministratorApplicationResolver::resolve()->getIdentity();
-        if ($identity && $identity->authorise('core.delete', 'com_sportsmanagement')) {
+        $this->canDelete = $identity && $identity->authorise('core.delete', 'com_sportsmanagement');
+        if ($this->canDelete) {
             ToolbarHelper::deleteList('JGLOBAL_CONFIRM_DELETE', 'jlextcountries.delete', 'JTOOLBAR_DELETE');
         }
 
