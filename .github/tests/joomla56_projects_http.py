@@ -20,6 +20,7 @@ class FormParser(HTMLParser):
         super().__init__()
         self.inputs = {}
         self.rows = set()
+        self.club_rows = set()
         self.selects = set()
         self.admin_tokens = []
         self.in_admin_form = False
@@ -39,6 +40,8 @@ class FormParser(HTMLParser):
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(attrs.get("href", "")).query)
             if query.get("task") == ["project.edit"]:
                 self.rows.update(query.get("id", []))
+            if query.get("task") == ["club.edit"]:
+                self.club_rows.update(query.get("id", []))
 
     def handle_endtag(self, tag):
         if tag == "form":
@@ -131,6 +134,35 @@ def main():
         else:
             print(f"PASS: {label}", flush=True)
     assert not failures, "Project search regression: " + "; ".join(failures)
+
+    # Search disposable club fixtures with the same authenticated session.
+    club_url = BASE + "?option=com_sportsmanagement&view=clubs"
+    for suffix, name, country in [
+        ("alpha", "CI TSV 1910 Gladbeck", "DEU"),
+        ("beta", "CI TSV Gladbeck", "AUT"),
+        ("other", "CI Gladbeck TSV", "DEU"),
+    ]:
+        db(f"INSERT INTO {t}club (name,alias,country,published,founded,dissolved,checked_out_time) VALUES ('{name}','ci-club-search-{suffix}','{country}',1,'1900-01-01','1900-01-01','2026-01-01')")
+    club_ids = [db(f"SELECT id FROM {t}club WHERE alias='ci-club-search-{suffix}'") for suffix in ("alpha", "beta", "other")]
+    form = FormParser(request(club_url))
+    for term, country, expected in [
+        ("tsv%gladb", "", [True, True, False]),
+        ("TSV%%GLADB", "DEU", [True, False, False]),
+        ("gladb%tsv", "", [False, False, True]),
+        ("gladbeck", "", [True, True, True]),
+        ("ci-impossible-club-xyz", "", [False, False, False]),
+        ("", "", [True, True, True]),
+    ]:
+        fields = {"filter[search]": term, "filter[search_nation]": country,
+                  "filter[state]": "", "filter[season]": "", "filter[geo_daten]": "",
+                  "filter[standard_picture]": "", "filter[search_association]": "",
+                  "filter[association]": "", "list[limit]": "100", "task": "",
+                  "boxchecked": "0", form.token(): "1"}
+        form = FormParser(request(club_url, fields))
+        assert form.inputs.get("filter[search]") == term, "Club search value was not retained"
+        actual = [ident in form.club_rows for ident in club_ids]
+        assert actual == expected, f"Club search {term!r}: expected {expected}, got {actual}"
+        print(f"PASS: club wildcard search {term!r}", flush=True)
 
     # Exercise additional native administrator list layouts in the same authenticated session.
     # These are read-only requests; no publication or deletion tasks are submitted.
