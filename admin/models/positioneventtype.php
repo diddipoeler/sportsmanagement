@@ -9,24 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\PositioneventtypeModel;
-use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementAdminModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-$nativeDependencies = [
-    SportsManagementAdminModel::class => JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Model/SportsManagementAdminModel.php',
-    PositioneventtypeModel::class => JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Model/PositioneventtypeModel.php',
-];
-
-foreach ($nativeDependencies as $class => $file) {
-    if (!class_exists($class, false) && is_file($file)) {
-        require_once $file;
-    }
-}
-
-if (!class_exists(PositioneventtypeModel::class)) {
-    throw new \RuntimeException('SportsManagement native Positioneventtype model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelpositioneventtype', false)) {
-    class_alias(PositioneventtypeModel::class, 'sportsmanagementModelpositioneventtype');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadAdminBridge('PositioneventtypeModel', 'sportsmanagementModelpositioneventtype');
