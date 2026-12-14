@@ -3,6 +3,7 @@
 import importlib.util
 from pathlib import Path, PurePosixPath
 import unittest
+import re
 from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
@@ -14,6 +15,27 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
+    def test_bundled_country_catalogue_fits_database_schema(self):
+        pattern = re.compile(
+            r"\(NULL, '([^']*)', '([^']*)', '([A-Z]{3})', 0, 0, '[^']*', "
+            r"'([^']*)', '([^']*)', '([^']*)', '([^']*)', '([^']*)', '([^']*)', '([^']*)'\)[,;]"
+        )
+        widths = (75, 2, 3, 3, 2, 3, 255, 3, 3, 3)
+        seen = set()
+        for line in (ROOT / "admin/sql/countries.sql").read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith(("--", "INSERT INTO ")):
+                continue
+            match = pattern.fullmatch(line)
+            self.assertIsNotNone(match, line)
+            fields = match.groups()
+            self.assertNotIn(fields[2], seen)
+            seen.add(fields[2])
+            for value, width in zip(fields, widths):
+                self.assertLessEqual(len(value), width, f"{fields[2]}: {value}")
+        self.assertEqual(len(seen), 259)
+        self.assertTrue({"DEU", "AUT", "CHE", "DDR", "MNE"} <= seen)
+
     def test_reviewed_table_bridges_require_exact_forwarder_and_target(self):
         relative = PurePosixPath("admin/tables/player.php")
         with TemporaryDirectory() as directory:
