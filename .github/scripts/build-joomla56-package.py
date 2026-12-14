@@ -422,10 +422,15 @@ def reviewed_site_model_bridges(root, extended=False):
     names += ("allprojectrounds", "event", "hitlist", "eventsranking", "clubplan",
               "curve", "matrix", "resultsranking", "clubinfo", "teaminfo",
               "teamplan", "nextmatch", "person", "roster")
+    if extended:
+        names += ("rankingalltime", "rosteralltime", "stats", "statsranking", "statsrankingteams",
+                  "staff", "referee", "teamstats", "teamstree", "rivals", "sishandball",
+                  "tournamentbracket", "jltournamenttree")
     for name in names:
         relative = PurePosixPath("site/models") / (name + ".php")
         source = root / relative
-        target = root / "site/src/Model" / (name.capitalize() + "Model.php")
+        target_name = "RankingalltimeCalculatorModel.php" if name == "rankingalltime" else name.capitalize() + "Model.php"
+        target = root / "site/src/Model" / target_name
         if any(not p.is_file() or p.is_symlink() for p in (source, target)):
             continue
         code = source.read_text(encoding="utf-8")

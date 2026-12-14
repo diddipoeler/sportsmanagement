@@ -73,7 +73,10 @@ final class LegacySiteModelAliases
             if (in_array($name, ['about', 'allclubs', 'allleagues', 'allpersons',
                 'allplaygrounds', 'allprojects', 'allteams',
                 'allprojectrounds', 'event', 'hitlist', 'eventsranking', 'clubplan', 'curve', 'matrix',
-                'resultsranking', 'clubinfo', 'teaminfo', 'teamplan', 'nextmatch', 'person', 'roster'], true)) {
+                'resultsranking', 'clubinfo', 'teaminfo', 'teamplan', 'nextmatch', 'person', 'roster',
+                'rankingalltime', 'rosteralltime', 'stats', 'statsranking', 'statsrankingteams',
+                'staff', 'referee', 'teamstats', 'teamstree', 'rivals', 'sishandball',
+                'tournamentbracket', 'jltournamenttree'], true)) {
                 self::load($name);
             }
         });
