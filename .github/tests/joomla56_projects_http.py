@@ -147,10 +147,16 @@ def main():
             url += "&pid=" + project_id
         source = request(url)
         form = FormParser(source)
-        assert "boxchecked" in form.inputs, f"{view}: administrator list form missing"
         assert not re.search(r"Fatal error|Call to undefined method|Class .* not found|Layout .* not found",
                              source, re.I), f"{view}: runtime error"
-        form.token()
+        if view == "currentseasons":
+            assert 'id="jsm-currentseasons-dashboard"' in source, "Native season dashboard missing"
+        elif view == "databasetools":
+            assert 'id="adminForm"' in source and 'id="jsmEngineMigrationForm"' in source, "Native database tools forms missing"
+            form.token()
+        else:
+            assert "boxchecked" in form.inputs, f"{view}: administrator list form missing"
+            form.token()
         print(f"PASS: native administrator list {view}", flush=True)
 
 
