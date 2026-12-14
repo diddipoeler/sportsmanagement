@@ -153,13 +153,13 @@ def main():
         ("ci-impossible-club-xyz", "", [False, False, False]),
         ("", "", [True, True, True]),
     ]:
-        fields = {"filter[search]": term, "filter[search_nation]": country,
-                  "filter[state]": "", "filter[season]": "", "filter[geo_daten]": "",
-                  "filter[standard_picture]": "", "filter[search_association]": "",
-                  "filter[association]": "", "list[limit]": "100", "task": "",
+        fields = {"filter_search": term, "filter_search_nation": country,
+                  "filter_state": "", "filter_season": "", "filter_geo_daten": "",
+                  "filter_standard_picture": "", "filter_search_association": "",
+                  "filter_association": "", "list[limit]": "100", "task": "",
                   "boxchecked": "0", form.token(): "1"}
         form = FormParser(request(club_url, fields))
-        assert form.inputs.get("filter[search]") == term, "Club search value was not retained"
+        assert form.inputs.get("filter_search") == term, "Club search value was not retained"
         actual = [ident in form.club_rows for ident in club_ids]
         assert actual == expected, f"Club search {term!r}: expected {expected}, got {actual}"
         print(f"PASS: club wildcard search {term!r}", flush=True)
