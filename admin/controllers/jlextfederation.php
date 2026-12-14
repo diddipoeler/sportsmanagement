@@ -9,25 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\JlextfederationController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(JlextfederationController::class)) {
-    foreach ([
-        __DIR__ . '/../src/Controller/SportsManagementFormController.php',
-        __DIR__ . '/../src/Controller/JlextfederationController.php',
-    ] as $dependency) {
-        if (!is_file($dependency)) {
-            throw new \RuntimeException('SportsManagement administrator controller dependency is missing: ' . basename($dependency), 500);
-        }
-
-        require_once $dependency;
-    }
-}
-
-if (!class_exists(JlextfederationController::class)) {
-    throw new \RuntimeException('SportsManagement native Jlextfederation controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerjlextfederation', false)) {
-    class_alias(JlextfederationController::class, 'sportsmanagementControllerjlextfederation');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadFormBridge('JlextfederationController', 'sportsmanagementControllerjlextfederation');
