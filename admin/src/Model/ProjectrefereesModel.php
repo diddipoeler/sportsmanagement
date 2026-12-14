@@ -224,12 +224,12 @@ final class ProjectrefereesModel extends SportsManagementListModel
             ])
             ->from($db->quoteName('#__sportsmanagement_project', 'p'))
             ->join(
-                'INNER',
+                'LEFT',
                 $db->quoteName('#__sportsmanagement_sports_type', 'st')
                 . ' ON ' . $db->quoteName('st.id') . ' = ' . $db->quoteName('p.sports_type_id')
             )
             ->join(
-                'INNER',
+                'LEFT',
                 $db->quoteName('#__sportsmanagement_league', 'l')
                 . ' ON ' . $db->quoteName('l.id') . ' = ' . $db->quoteName('p.league_id')
             )
