@@ -48,5 +48,8 @@ jobs:
           grep -Fq -- 'protected $jsmjinput;' "$file"
           grep -Fq -- 'new TeamplayersModel();' "$file"
           grep -Fq -- 'new DatabasetoolModel();' "$file"
-          grep -Fq -- "models/teamplayers.php" "$file"
-          grep -Fq -- "models/databasetool.php" "$file"
+          grep -Fq -- '$mdl->setDatabase($dbjsm);' "$file"
+          if grep -Fq -e 'models/teamplayers.php' -e 'models/databasetool.php' "$file"; then
+            echo 'Native conversion engine depends on a legacy model loader.' >&2
+            exit 1
+          fi

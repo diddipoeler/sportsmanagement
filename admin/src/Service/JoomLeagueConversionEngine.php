@@ -3577,14 +3577,11 @@ $this->jsmapp->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR
 			$dbjsm->setQuery($query);
 			$result  = $dbjsm->loadObjectList();
 			if (!class_exists(TeamplayersModel::class)) {
-				require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/teamplayers.php';
-			}
-
-			if (!class_exists(TeamplayersModel::class)) {
 				throw new \RuntimeException('SportsManagement native Teamplayers model could not be loaded.', 500);
 			}
 
 			$mdl     = new TeamplayersModel();
+			$mdl->setDatabase($dbjsm);
 			$zaehler = 1;
 
 			foreach ($result as $row)
@@ -3613,10 +3610,6 @@ $this->jsmapp->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR
 		{
 			$my_text = '';
 			/** zum schluss werden noch die bilderpfade umgesetzt */
-			if (!class_exists(DatabasetoolModel::class)) {
-				require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/databasetool.php';
-			}
-
 			if (!class_exists(DatabasetoolModel::class)) {
 				throw new \RuntimeException('SportsManagement native Databasetool model could not be loaded.', 500);
 			}
