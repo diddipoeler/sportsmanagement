@@ -9,26 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Model\RefereesModel;
+require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';
 
-if (!class_exists(RefereesModel::class)) {
-    foreach ([
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/RefereesModel.php',
-    ] as $nativeFile) {
-        if (is_file($nativeFile)) {
-            require_once $nativeFile;
-        }
-    }
-}
-
-if (!class_exists(RefereesModel::class)) {
-    throw new \RuntimeException('SportsManagement native Referees model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelReferees', false)) {
-    class_alias(RefereesModel::class, 'sportsmanagementModelReferees');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('referees');

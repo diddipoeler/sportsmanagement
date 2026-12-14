@@ -16,6 +16,18 @@ final class LegacySiteModelAliases
         'allplaygrounds' => 'AllplaygroundsModel',
         'allprojects' => 'AllprojectsModel',
         'allteams' => 'AllteamsModel',
+        'allprojectrounds' => 'AllprojectroundsModel',
+        'clubs' => 'ClubsModel',
+        'teams' => 'TeamsModel',
+        'referees' => 'RefereesModel',
+        'event' => 'EventModel',
+        'playground' => 'PlaygroundModel',
+        'hitlist' => 'HitlistModel',
+        'eventsranking' => 'EventsrankingModel',
+        'clubplan' => 'ClubplanModel',
+        'curve' => 'CurveModel',
+        'matrix' => 'MatrixModel',
+        'resultsranking' => 'ResultsrankingModel',
     ];
 
     public static function load(string $name): void
@@ -26,11 +38,15 @@ final class LegacySiteModelAliases
         }
         $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\Model\\' . $target;
         if (!class_exists($native)) {
-            $base = $name === 'about' ? 'SportsManagementModel' : 'SportsManagementListModel';
+            $bases = match ($name) {
+                'about', 'event', 'hitlist' => ['SportsManagementModel'],
+                'allclubs', 'allleagues', 'allpersons', 'allplaygrounds', 'allprojects', 'allteams' => ['SportsManagementListModel'],
+                default => ['SportsManagementModel', 'SportsManagementProjectModel'],
+            };
             foreach ([
                 'Service/SportsManagementDatabaseResolver.php',
                 'Service/SportsManagementSiteApplicationResolver.php',
-                'Model/' . $base . '.php',
+                ...array_map(static fn (string $base): string => 'Model/' . $base . '.php', $bases),
                 'Model/' . $target . '.php',
             ] as $file) {
                 $path = dirname(__DIR__) . '/' . $file;

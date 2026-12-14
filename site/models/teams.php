@@ -12,26 +12,6 @@
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Model\TeamsModel;
+require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';
 
-if (!class_exists(TeamsModel::class)) {
-    foreach ([
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/TeamsModel.php',
-    ] as $nativeModel) {
-        if (is_file($nativeModel)) {
-            require_once $nativeModel;
-        }
-    }
-}
-
-if (!class_exists(TeamsModel::class)) {
-    throw new \RuntimeException('SportsManagement native Teams model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelTeams', false)) {
-    class_alias(TeamsModel::class, 'sportsmanagementModelTeams');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('teams');

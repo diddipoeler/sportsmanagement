@@ -12,27 +12,6 @@
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Model\EventModel;
+require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';
 
-if (!class_exists(EventModel::class)) {
-    $nativeFiles = [
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/EventModel.php',
-    ];
-
-    foreach ($nativeFiles as $nativeFile) {
-        if (is_file($nativeFile)) {
-            require_once $nativeFile;
-        }
-    }
-}
-
-if (!class_exists(EventModel::class)) {
-    throw new \RuntimeException('SportsManagement native Event model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelEvent', false)) {
-    class_alias(EventModel::class, 'sportsmanagementModelEvent');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('event');
