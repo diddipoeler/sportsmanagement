@@ -103,12 +103,10 @@ class ResultsrankingModel extends SportsManagementProjectModel
             }
         }
 
-        if ($allowedRounds === []) {
-            return $empty;
-        }
-
-        $roundId = self::$roundid;
-        if ($roundId <= 0 || !isset($allowedRounds[$roundId])) {
+        // Stored final standings do not require a matchday. Ignore stale
+        // round selections when the project has no rounds.
+        $roundId = $allowedRounds === [] ? 0 : self::$roundid;
+        if ($allowedRounds !== [] && ($roundId <= 0 || !isset($allowedRounds[$roundId]))) {
             $current = $rankingModel->getCurrentRound();
             $roundId = $current > 0 && isset($allowedRounds[$current])
                 ? $current : (int) array_key_last($allowedRounds);
@@ -153,7 +151,9 @@ class ResultsrankingModel extends SportsManagementProjectModel
         MatrixModel::$roundid = $roundId;
         MatrixModel::$divisionid = $divisionId;
         $matrixTeams = $matrixModel->getProjectTeamsIndexed($divisionId);
-        $matrixResults = $matrixModel->getMatrixResults($projectId);
+        // A zero round normally means all matches in MatrixModel. Here it
+        // means no project rounds exist, so no fixture query is necessary.
+        $matrixResults = $allowedRounds === [] ? [] : $matrixModel->getMatrixResults($projectId);
 
         $rankingTeams = $rankingModel->getProjectTeamsIndexed(0);
         $rankingDivisions = $rankingModel->getDivisions(0);
@@ -177,6 +177,7 @@ class ResultsrankingModel extends SportsManagementProjectModel
             'rankingPresentation' => [
                 'config' => $rankingConfig,
                 'activeRanking' => (array) ($rankings['currentRanking'] ?? []),
+                'hasRounds' => $allowedRounds !== [],
                 'homeRank' => (array) ($rankings['homeRank'] ?? []),
                 'awayRank' => (array) ($rankings['awayRank'] ?? []),
                 'firstRank' => (array) ($rankings['firstRank'] ?? []),

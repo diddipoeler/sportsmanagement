@@ -21,6 +21,9 @@ $escapeCombined = static fn (string $value): string =>
 $name = is_string($this->project->name ?? null) ? $this->project->name : '';
 $resultsFirst = (int) $this->params->get('what_to_show_first', 0) === 1;
 $sections = $resultsFirst ? ['results', 'ranking'] : ['ranking', 'results'];
+if (($this->rankingPresentation['hasRounds'] ?? true) === false) {
+    $sections = ['ranking'];
+}
 $labels = [
     'ranking' => Text::_('COM_SPORTSMANAGEMENT_RANKING_PAGE_TITLE'),
     'results' => Text::_('COM_SPORTSMANAGEMENT_RESULTS_ROUND_RESULTS'),

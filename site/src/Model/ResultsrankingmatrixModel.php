@@ -75,11 +75,11 @@ class ResultsrankingmatrixModel extends ResultsrankingModel
             }
         }
 
-        $data['divisions'] = $data['roundid'] > 0 && $data['divisionid'] === 0
+        $data['divisions'] = isset($data['rankingPresentation']) && $data['divisionid'] === 0
             ? $matrixModel->getDivisions()
             : [];
 
-        $data['matrixConfig'] = $data['roundid'] > 0 ? $matrixModel->getTemplateConfig('matrix') : [];
+        $data['matrixConfig'] = isset($data['rankingPresentation']) ? $matrixModel->getTemplateConfig('matrix') : [];
 
         return $data;
     }

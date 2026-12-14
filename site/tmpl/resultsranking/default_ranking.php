@@ -34,7 +34,8 @@ if (isset($this->rankingPresentation)) {
     }
     foreach ($variants as $number => [$property, $suffix, $label]) {
         $groups = $rankingContext[$property] ?? [];
-        if ($groups === [] || (empty($rankingContext['config']['show_table_' . $number]) && !(!$configured && $number === 1))) {
+        $showFinalTable = $number === 1 && ($rankingContext['hasRounds'] ?? true) === false;
+        if ($groups === [] || (!$showFinalTable && empty($rankingContext['config']['show_table_' . $number]) && !(!$configured && $number === 1))) {
             continue;
         }
         if (!empty($rankingContext['config']['column_sorting']) && $rankingContext['sortOrder'] !== '') {

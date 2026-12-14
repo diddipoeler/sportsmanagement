@@ -256,6 +256,9 @@ if (!$this->project) {
 }
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $sections = (int) $this->params->get('what_to_show_first', 0) === 1 ? ['matrix', 'ranking'] : ['ranking', 'matrix'];
+if (($this->rankingPresentation['hasRounds'] ?? true) === false) {
+    $sections = ['ranking'];
+}
 ?>
 
 <form action="" method="post">

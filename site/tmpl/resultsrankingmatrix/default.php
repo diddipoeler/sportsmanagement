@@ -28,6 +28,9 @@ $sections = match ($first) {
     2 => ['matrix', 'results', 'ranking'],
     default => ['ranking', 'results', 'matrix'],
 };
+if (($this->rankingPresentation['hasRounds'] ?? true) === false) {
+    $sections = ['ranking'];
+}
 $labels = [
     'ranking' => Text::_('COM_SPORTSMANAGEMENT_RANKING_PAGE_TITLE'),
     'results' => Text::_('COM_SPORTSMANAGEMENT_RESULTS_ROUND_RESULTS'),

@@ -254,12 +254,15 @@ finalp="$(db "SELECT id FROM ${t}project WHERE alias='ci-final-standings-only'")
 [[ "$finalp" =~ ^[1-9][0-9]*$ ]]
 test "$(db "SELECT COUNT(*) FROM ${t}round WHERE project_id=$finalp")" = 0
 test "$(db "SELECT COUNT(*) FROM ${t}match m JOIN ${t}project_team pt ON pt.id=m.projectteam1_id WHERE pt.project_id=$finalp")" = 0
-finalbase="option=com_sportsmanagement&cfg_which_database=0&s=$sid&p=$finalp&view=ranking"
+finalbase="option=com_sportsmanagement&cfg_which_database=0&s=$sid&p=$finalp"
+for view in ranking resultsranking rankingmatrix resultsrankingmatrix; do
 for suffix in normal stale_filter; do
-  query="$finalbase"
+  query="$finalbase&view=$view"
+  tableid="combined-ranking-current-all"
+  if [[ "$view" == ranking ]]; then tableid="ranking-current-all"; fi
   if [[ "$suffix" == stale_filter ]]; then query+="&r=$r&from=$r&to=$r&type=1&part=2"; fi
-  request "ranking_final_$suffix" "$query" 'id="ranking-current-all"' || failed=1
-  if ! python3 - "frontend-reports/ranking_final_$suffix.html" <<'PY'
+  request "${view}_final_$suffix" "$query" "id=\"$tableid\"" || failed=1
+  if ! python3 - "frontend-reports/${view}_final_$suffix.html" "$tableid" <<'PY'
 from html.parser import HTMLParser
 from pathlib import Path
 import sys
@@ -272,7 +275,7 @@ class Standings(HTMLParser):
         self.cell = None
         self.rows = []
     def handle_starttag(self, tag, attrs):
-        if tag == "table" and dict(attrs).get("id") == "ranking-current-all":
+        if tag == "table" and dict(attrs).get("id") == sys.argv[2]:
             self.active = True
         elif self.active and tag == "tr":
             self.row = []
@@ -297,8 +300,13 @@ parser.feed(source)
 assert any("CI Historical Home" in " ".join(row) and "37" in row and "20" in row for row in parser.rows), parser.rows
 assert any("CI Away" in " ".join(row) and "19" in row and "20" in row for row in parser.rows), parser.rows
 assert 'id="ranking-from"' not in source and 'id="ranking-type"' not in source
-print("Stored final standings without fixtures confirmed")
+assert 'id="resultsranking-results"' not in source
+assert 'id="rankingmatrix-matrix"' not in source
+assert 'id="resultsrankingmatrix-results"' not in source
+assert 'id="resultsrankingmatrix-matrix"' not in source
+print("Stored final standings without fixtures confirmed:", sys.argv[1])
 PY
   then failed=1; fi
+done
 done
 exit "$failed"
