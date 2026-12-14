@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/jlextprofleagimport.php'
+      - 'admin/src/Model/JlextprofleagimportModel.php'
       - '.github/workflows/joomla5-6-admin-profleague-app-resolver-batch441.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/jlextprofleagimport.php'
+      - 'admin/src/Model/JlextprofleagimportModel.php'
       - '.github/workflows/joomla5-6-admin-profleague-app-resolver-batch441.yml'
 
 permissions:
@@ -28,7 +30,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=admin/models/jlextprofleagimport.php
+          php -l admin/models/jlextprofleagimport.php
+          grep -Fq 'class_alias(JlextprofleagimportModel::class' admin/models/jlextprofleagimport.php
+          file=admin/src/Model/JlextprofleagimportModel.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"
