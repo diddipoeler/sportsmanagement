@@ -14,13 +14,6 @@
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlexportsModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-if (!class_exists(JlxmlexportsModel::class)) {
-    require_once __DIR__ . '/../src/Model/XmlExportModelTrait.php';
-    require_once __DIR__ . '/../src/Model/JlxmlexportsModel.php';
-}
-
-if (!class_exists('sportsmanagementModelJLXMLExports', false)) {
-    class_alias(JlxmlexportsModel::class, 'sportsmanagementModelJLXMLExports');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadSpecialBridge('JlxmlexportsModel', 'sportsmanagementModelJLXMLExports');

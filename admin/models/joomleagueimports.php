@@ -8,11 +8,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Service\JoomLeagueConversionEngine;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-if (!class_exists(JoomLeagueConversionEngine::class)) {
-    require_once dirname(__DIR__) . '/src/Service/JoomLeagueConversionEngine.php';
-}
-if (!class_exists('sportsmanagementModeljoomleagueimports', false)) {
-    class_alias(JoomLeagueConversionEngine::class, 'sportsmanagementModeljoomleagueimports');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadSpecialBridge('JoomLeagueConversionEngine', 'sportsmanagementModeljoomleagueimports');

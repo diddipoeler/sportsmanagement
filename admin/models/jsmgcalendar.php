@@ -9,30 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\JsmgcalendarModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-if (!class_exists(JsmgcalendarModel::class)) {
-    foreach ([
-        __DIR__ . '/../src/Helper/ActionLogHelper.php',
-        __DIR__ . '/../src/Helper/SportsManagementDatabaseResolver.php',
-        __DIR__ . '/../src/Service/SportsManagementAdministratorApplicationResolver.php',
-        __DIR__ . '/../src/Table/SportsManagementTable.php',
-        __DIR__ . '/../src/Table/JsmgcalendarTable.php',
-        __DIR__ . '/../src/Model/SportsManagementAdminModel.php',
-        __DIR__ . '/../src/Model/JsmgcalendarModel.php',
-    ] as $nativeFile) {
-        if (!is_file($nativeFile)) {
-            throw new \RuntimeException('SportsManagement administrator model dependency is missing: ' . basename($nativeFile), 500);
-        }
-
-        require_once $nativeFile;
-    }
-}
-
-if (!class_exists(JsmgcalendarModel::class)) {
-    throw new \RuntimeException('SportsManagement native Jsmgcalendar model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModeljsmGCalendar', false)) {
-    class_alias(JsmgcalendarModel::class, 'sportsmanagementModeljsmGCalendar');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadSpecialBridge('JsmgcalendarModel', 'sportsmanagementModeljsmGCalendar');

@@ -10,13 +10,6 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 \defined('_JEXEC') or die;
-use Diddipoeler\Component\SportsManagement\Administrator\Model\JoomleagueimportModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-if (!class_exists(JoomleagueimportModel::class)) {
-    require_once __DIR__ . '/../src/Service/SportsManagementAdministratorApplicationResolver.php';
-    require_once __DIR__ . '/../src/Model/JoomleagueimportModel.php';
-}
-
-if (!class_exists('sportsmanagementModeljoomleagueimport', false)) {
-    class_alias(JoomleagueimportModel::class, 'sportsmanagementModeljoomleagueimport');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadSpecialBridge('JoomleagueimportModel', 'sportsmanagementModeljoomleagueimport');
