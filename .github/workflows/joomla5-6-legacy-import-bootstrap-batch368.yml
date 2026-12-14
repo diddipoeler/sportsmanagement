@@ -4,19 +4,25 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Model/JlextdbbimportModel.php'
       - 'admin/models/jlextdbbimport.php'
+      - 'admin/src/Model/JlextdfbnetplayerimportModel.php'
       - 'admin/models/jlextdfbnetplayerimport.php'
       - 'admin/models/jlextlmoimports.php'
       - 'admin/models/jlextprofleagimport.php'
+      - 'admin/src/Model/JlextsisimportModel.php'
       - 'admin/models/jlextsisimport.php'
       - '.github/workflows/joomla5-6-legacy-import-bootstrap-batch368.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Model/JlextdbbimportModel.php'
       - 'admin/models/jlextdbbimport.php'
+      - 'admin/src/Model/JlextdfbnetplayerimportModel.php'
       - 'admin/models/jlextdfbnetplayerimport.php'
       - 'admin/models/jlextlmoimports.php'
       - 'admin/models/jlextprofleagimport.php'
+      - 'admin/src/Model/JlextsisimportModel.php'
       - 'admin/models/jlextsisimport.php'
       - '.github/workflows/joomla5-6-legacy-import-bootstrap-batch368.yml'
 
@@ -37,11 +43,11 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            admin/models/jlextdbbimport.php
-            admin/models/jlextdfbnetplayerimport.php
+            admin/src/Model/JlextdbbimportModel.php
+            admin/src/Model/JlextdfbnetplayerimportModel.php
             admin/models/jlextlmoimports.php
             admin/models/jlextprofleagimport.php
-            admin/models/jlextsisimport.php
+            admin/src/Model/JlextsisimportModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -53,10 +59,10 @@ jobs:
             ! grep -Fq -- "jimport('joomla.html.pane')" "$file"
             ! grep -Fq -- "jimport('joomla.utilities.utility')" "$file"
           done
-          for file in admin/models/jlextdbbimport.php admin/models/jlextdfbnetplayerimport.php admin/models/jlextlmoimports.php admin/models/jlextprofleagimport.php; do
+          for file in admin/src/Model/JlextdbbimportModel.php admin/src/Model/JlextdfbnetplayerimportModel.php admin/models/jlextlmoimports.php admin/models/jlextprofleagimport.php; do
             grep -Fq -- 'public function __construct($config = [], ?MVCFactoryInterface $factory = null)' "$file"
             grep -Fq -- 'parent::__construct($config, $factory);' "$file"
           done
           ! grep -Fq -- 'parent::__construct($config);' admin/models/jlextprofleagimport.php
-          ! grep -Fq -- 'getQuery(true)' admin/models/jlextdbbimport.php
+          ! grep -Fq -- 'getQuery(true)' admin/src/Model/JlextdbbimportModel.php
           ! grep -Fq -- 'getQuery(true)' admin/models/jlextprofleagimport.php

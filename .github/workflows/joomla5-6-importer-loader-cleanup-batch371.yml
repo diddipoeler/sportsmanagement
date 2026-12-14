@@ -4,15 +4,21 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Model/JlextdbbimportModel.php'
       - 'admin/models/jlextdbbimport.php'
+      - 'admin/src/Model/JlextdfbnetplayerimportModel.php'
       - 'admin/models/jlextdfbnetplayerimport.php'
+      - 'admin/src/Model/JlextsisimportModel.php'
       - 'admin/models/jlextsisimport.php'
       - '.github/workflows/joomla5-6-importer-loader-cleanup-batch371.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Model/JlextdbbimportModel.php'
       - 'admin/models/jlextdbbimport.php'
+      - 'admin/src/Model/JlextdfbnetplayerimportModel.php'
       - 'admin/models/jlextdfbnetplayerimport.php'
+      - 'admin/src/Model/JlextsisimportModel.php'
       - 'admin/models/jlextsisimport.php'
       - '.github/workflows/joomla5-6-importer-loader-cleanup-batch371.yml'
 
@@ -33,9 +39,9 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            admin/models/jlextdbbimport.php
-            admin/models/jlextdfbnetplayerimport.php
-            admin/models/jlextsisimport.php
+            admin/src/Model/JlextdbbimportModel.php
+            admin/src/Model/JlextdfbnetplayerimportModel.php
+            admin/src/Model/JlextsisimportModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -49,13 +55,13 @@ jobs:
             ! grep -Fq -- 'Factory::getApplication()->input' "$file"
             ! grep -Fq -- 'Factory::getDocument()' "$file"
           done
-          ! grep -Fq -- 'getQuery(true)' admin/models/jlextsisimport.php
-          grep -Fq -- 'new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser' admin/models/jlextdbbimport.php
-          grep -Fq -- 'new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser' admin/models/jlextdfbnetplayerimport.php
-          grep -Fq -- "->createModel(\$name, 'Administrator', ['ignore_request' => true])" admin/models/jlextdfbnetplayerimport.php
-          grep -Fq -- "\$this->createImportModel('Match')" admin/models/jlextdfbnetplayerimport.php
-          grep -Fq -- "\$this->createImportModel('Seasons')" admin/models/jlextdfbnetplayerimport.php
-          if grep -Fq -e 'BaseDatabaseModel::getInstance' -e '$this->_db' -e "models/seasons.php" -e "'/seasons.php'" admin/models/jlextdfbnetplayerimport.php; then
+          ! grep -Fq -- 'getQuery(true)' admin/src/Model/JlextsisimportModel.php
+          grep -Fq -- 'new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser' admin/src/Model/JlextdbbimportModel.php
+          grep -Fq -- 'new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser' admin/src/Model/JlextdfbnetplayerimportModel.php
+          grep -Fq -- "->createModel(\$name, 'Administrator', ['ignore_request' => true])" admin/src/Model/JlextdfbnetplayerimportModel.php
+          grep -Fq -- "\$this->createImportModel('Match')" admin/src/Model/JlextdfbnetplayerimportModel.php
+          grep -Fq -- "\$this->createImportModel('Seasons')" admin/src/Model/JlextdfbnetplayerimportModel.php
+          if grep -Fq -e 'BaseDatabaseModel::getInstance' -e '$this->_db' -e "models/seasons.php" -e "'/seasons.php'" admin/src/Model/JlextdfbnetplayerimportModel.php; then
             echo 'DFB.net importer regressed to legacy MVC or database access' >&2
             exit 1
           fi
