@@ -1,5 +1,9 @@
 <?php
-/** Shared loader for reviewed native site model aliases.
+/**
+ * Shared loader for reviewed native site model aliases.
+ * @version 5.6.0
+ * @author diddipoeler
+ * @copyright Copyright (C) diddipoeler
  * @license GNU General Public License version 2 or later; see LICENSE.txt
  */
 namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
@@ -28,6 +32,13 @@ final class LegacySiteModelAliases
         'curve' => 'CurveModel',
         'matrix' => 'MatrixModel',
         'resultsranking' => 'ResultsrankingModel',
+        'clubinfo' => 'ClubinfoModel',
+        'teaminfo' => 'TeaminfoModel',
+        'teamplan' => 'TeamplanModel',
+        'nextmatch' => 'NextmatchModel',
+        'player' => 'PlayerLegacyModel',
+        'person' => 'PersonModel',
+        'roster' => 'RosterModel',
     ];
 
     public static function load(string $name): void
@@ -43,10 +54,18 @@ final class LegacySiteModelAliases
                 'allclubs', 'allleagues', 'allpersons', 'allplaygrounds', 'allprojects', 'allteams' => ['SportsManagementListModel'],
                 default => ['SportsManagementModel', 'SportsManagementProjectModel'],
             };
+            $dependencies = match ($name) {
+                'teamplan' => ['Model/TeamplanEventDataTrait.php'],
+                'nextmatch' => ['Legacy/LegacyBootstrap.php'],
+                'player' => ['Model/PlayerModel.php', 'Model/PlayerMatchDataModel.php',
+                    'Model/PlayerStatisticsModel.php', 'Model/PlayerTimeModel.php'],
+                default => [],
+            };
             foreach ([
                 'Service/SportsManagementDatabaseResolver.php',
                 'Service/SportsManagementSiteApplicationResolver.php',
                 ...array_map(static fn (string $base): string => 'Model/' . $base . '.php', $bases),
+                ...$dependencies,
                 'Model/' . $target . '.php',
             ] as $file) {
                 $path = dirname(__DIR__) . '/' . $file;
