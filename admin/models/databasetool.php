@@ -9,28 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\DatabasetoolModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-$nativeDependencies = [
-    DatabasetoolModel::class => __DIR__ . '/../src/Model/DatabasetoolModel.php',
-];
-
-foreach ($nativeDependencies as $class => $file) {
-    if (class_exists($class, false)) {
-        continue;
-    }
-
-    if (!is_file($file)) {
-        throw new \RuntimeException('SportsManagement administrator model dependency is missing: ' . basename($file), 500);
-    }
-
-    require_once $file;
-}
-
-if (!class_exists(DatabasetoolModel::class)) {
-    throw new \RuntimeException('SportsManagement native Databasetool model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModeldatabasetool', false)) {
-    class_alias(DatabasetoolModel::class, 'sportsmanagementModeldatabasetool');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadNativeBridge('DatabasetoolModel', 'sportsmanagementModeldatabasetool');

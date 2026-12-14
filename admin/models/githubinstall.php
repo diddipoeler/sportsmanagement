@@ -9,28 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\GithubinstallModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-$nativeDependencies = [
-    GithubinstallModel::class => __DIR__ . '/../src/Model/GithubinstallModel.php',
-];
-
-foreach ($nativeDependencies as $class => $file) {
-    if (class_exists($class, false)) {
-        continue;
-    }
-
-    if (!is_file($file)) {
-        throw new \RuntimeException('SportsManagement administrator model dependency is missing: ' . basename($file), 500);
-    }
-
-    require_once $file;
-}
-
-if (!class_exists(GithubinstallModel::class)) {
-    throw new \RuntimeException('SportsManagement native Githubinstall model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelgithubinstall', false)) {
-    class_alias(GithubinstallModel::class, 'sportsmanagementModelgithubinstall');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadNativeBridge('GithubinstallModel', 'sportsmanagementModelgithubinstall');

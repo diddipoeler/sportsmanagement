@@ -8,11 +8,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextdfbnetplayerimportModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-if (!class_exists(JlextdfbnetplayerimportModel::class)) {
-    require_once dirname(__DIR__) . '/src/Model/JlextdfbnetplayerimportModel.php';
-}
-if (!class_exists('sportsmanagementModeljlextdfbnetplayerimport', false)) {
-    class_alias(JlextdfbnetplayerimportModel::class, 'sportsmanagementModeljlextdfbnetplayerimport');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadNativeBridge('JlextdfbnetplayerimportModel', 'sportsmanagementModeljlextdfbnetplayerimport');

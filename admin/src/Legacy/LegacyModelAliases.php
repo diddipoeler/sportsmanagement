@@ -35,6 +35,17 @@ final class LegacyModelAliases
     }
 
     /**
+     * Resolve a standalone native model without a component-specific base.
+     * @param string $target Native model class basename.
+     * @param string $legacy Historical model class name.
+     * @return void
+     */
+    public static function loadNativeBridge(string $target, string $legacy): void
+    {
+        self::loadBridge($target, $legacy, '');
+    }
+
+    /**
      * Resolve a fixed native model dependency chain and register its alias.
      * @param string $target Native model class basename.
      * @param string $legacy Historical model class name.
@@ -49,7 +60,7 @@ final class LegacyModelAliases
         }
 
         $namespace = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Model\\';
-        foreach ([$base, $target] as $dependency) {
+        foreach (array_filter([$base, $target]) as $dependency) {
             if (class_exists($namespace . $dependency, false)) {
                 continue;
             }

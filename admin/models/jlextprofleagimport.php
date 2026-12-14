@@ -8,11 +8,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextprofleagimportModel;
+require_once __DIR__ . '/../src/Legacy/LegacyModelAliases.php';
 
-if (!class_exists(JlextprofleagimportModel::class)) {
-    require_once dirname(__DIR__) . '/src/Model/JlextprofleagimportModel.php';
-}
-if (!class_exists('sportsmanagementModeljlextprofleagimport', false)) {
-    class_alias(JlextprofleagimportModel::class, 'sportsmanagementModeljlextprofleagimport');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadNativeBridge('JlextprofleagimportModel', 'sportsmanagementModeljlextprofleagimport');
