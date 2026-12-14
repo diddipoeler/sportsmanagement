@@ -14,7 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
 ?>
-<div class="container-fluid">
+<div class="container-fluid" id="jsm-currentseasons-dashboard">
     <?php if (!$this->items) : ?>
         <div class="alert alert-info" role="alert">
             <?php echo Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?>
