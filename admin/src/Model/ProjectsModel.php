@@ -358,10 +358,10 @@ final class ProjectsModel extends SportsManagementListModel
         $rawSearch = $this->getState('filter.search', '');
         $search = is_string($rawSearch) || is_int($rawSearch) ? trim((string) $rawSearch) : '';
         if ($search !== '') {
-            // Add substring wildcards while preserving literal user-entered
-            // percent signs, underscores and escape characters. Explicit
-            // ESCAPE avoids reliance on the server's backslash SQL mode.
-            $searchPattern = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            // Percent is a user-controlled wildcard (zero or more characters).
+            // Underscores and the SQL escape character remain literal.
+            // Explicit ESCAPE avoids dependence on the server's SQL mode.
+            $searchPattern = '%' . strtr($search, ['!' => '!!', '_' => '!_']) . '%';
             $query->where('LOWER(' . $db->quoteName('p.name') . ") LIKE LOWER(:projectSearch) ESCAPE '!'")
                 ->bind(':projectSearch', $searchPattern, ParameterType::STRING);
         }
