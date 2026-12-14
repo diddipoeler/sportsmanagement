@@ -9,25 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\TeamplayerController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(TeamplayerController::class)) {
-    foreach ([
-        __DIR__ . '/../src/Controller/SportsManagementFormController.php',
-        __DIR__ . '/../src/Controller/TeamplayerController.php',
-    ] as $dependency) {
-        if (!is_file($dependency)) {
-            throw new \RuntimeException('SportsManagement administrator controller dependency is missing: ' . basename($dependency), 500);
-        }
-
-        require_once $dependency;
-    }
-}
-
-if (!class_exists(TeamplayerController::class)) {
-    throw new \RuntimeException('SportsManagement native Teamplayer controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerteamplayer', false)) {
-    class_alias(TeamplayerController::class, 'sportsmanagementControllerteamplayer');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadFormBridge('TeamplayerController', 'sportsmanagementControllerteamplayer');

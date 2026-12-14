@@ -9,25 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Controller\PredictionprojectController;
+require_once __DIR__ . '/../src/Legacy/LegacyControllerAliases.php';
 
-if (!class_exists(PredictionprojectController::class)) {
-    foreach ([
-        __DIR__ . '/../src/Controller/SportsManagementFormController.php',
-        __DIR__ . '/../src/Controller/PredictionprojectController.php',
-    ] as $dependency) {
-        if (!is_file($dependency)) {
-            throw new \RuntimeException('SportsManagement administrator controller dependency is missing: ' . basename($dependency), 500);
-        }
-
-        require_once $dependency;
-    }
-}
-
-if (!class_exists(PredictionprojectController::class)) {
-    throw new \RuntimeException('SportsManagement native Predictionproject controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerpredictionproject', false)) {
-    class_alias(PredictionprojectController::class, 'sportsmanagementControllerpredictionproject');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyControllerAliases::loadFormBridge('PredictionprojectController', 'sportsmanagementControllerpredictionproject');
