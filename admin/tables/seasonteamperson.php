@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\SeasonteampersonTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(SeasonteampersonTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SeasonteampersonTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(SeasonteampersonTable::class)) {
-    throw new \RuntimeException('SportsManagement native Seasonteamperson table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTableseasonteamperson', false)) {
-    class_alias(SeasonteampersonTable::class, 'sportsmanagementTableseasonteamperson');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('SeasonteampersonTable', 'sportsmanagementTableseasonteamperson');

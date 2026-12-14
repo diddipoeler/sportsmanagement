@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\RosterpositionTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(RosterpositionTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/RosterpositionTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(RosterpositionTable::class)) {
-    throw new \RuntimeException('SportsManagement native Rosterposition table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTablerosterposition', false)) {
-    class_alias(RosterpositionTable::class, 'sportsmanagementTablerosterposition');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('RosterpositionTable', 'sportsmanagementTablerosterposition');

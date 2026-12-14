@@ -9,23 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Table\ProjectpositionTable;
+require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyTableAliases.php';
 
-if (!class_exists(ProjectpositionTable::class)) {
-    foreach ([
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php',
-        JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/ProjectpositionTable.php',
-    ] as $nativeTable) {
-        if (is_file($nativeTable)) {
-            require_once $nativeTable;
-        }
-    }
-}
-
-if (!class_exists(ProjectpositionTable::class)) {
-    throw new \RuntimeException('SportsManagement native Projectposition table could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementTableProjectposition', false)) {
-    class_alias(ProjectpositionTable::class, 'sportsmanagementTableProjectposition');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('ProjectpositionTable', 'sportsmanagementTableProjectposition');
