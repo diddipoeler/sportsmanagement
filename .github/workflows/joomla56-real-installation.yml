@@ -563,6 +563,7 @@ jobs:
       - name: Verify reviewed administrator MVC bridge exclusions
         env:
           SCENARIO: ${{ matrix.scenario }}
+          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           python3 - <<'PY'
           import importlib.util
@@ -574,8 +575,9 @@ jobs:
           spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
           builder = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(builder)
-          excluded = builder.reviewed_administrator_mvc_bridges(root)
-          assert len(excluded) == 20, excluded
+          extended = os.environ['REDUCED'] == 'true'
+          excluded = builder.reviewed_administrator_mvc_bridges(root, extended=extended)
+          assert len(excluded) == (32 if extended else 20), excluded
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               for path in sorted(excluded):

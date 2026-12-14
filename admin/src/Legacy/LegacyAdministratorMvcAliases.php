@@ -29,6 +29,7 @@ final class LegacyAdministratorMvcAliases
         foreach ([
             'Agegroup', 'Agegroups', 'Club', 'Clubs', 'League', 'Leagues',
             'Position', 'Positions', 'Playground', 'Playgrounds',
+            'Player', 'Players', 'Team', 'Teams', 'Sportstype', 'Sportstypes',
         ] as $name) {
             $aliases['sportsmanagementmodel' . strtolower($name)] = 'Model\\' . $name . 'Model';
             $aliases['sportsmanagementcontroller' . strtolower($name)] = 'Controller\\' . $name . 'Controller';

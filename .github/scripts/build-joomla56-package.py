@@ -305,15 +305,18 @@ def reviewed_table_bridges(root, extended=False):
     return excluded
 
 
-def reviewed_administrator_mvc_bridges(root):
+def reviewed_administrator_mvc_bridges(root, extended=False):
     """Select reviewed forwarding-only MVC files with native targets and alias registry."""
     registry = root / "admin/src/Legacy/LegacyAdministratorMvcAliases.php"
     if not registry.is_file() or registry.is_symlink():
         return set()
 
     excluded = set()
-    for name in ("agegroup", "agegroups", "club", "clubs", "league", "leagues",
-                 "position", "positions", "playground", "playgrounds"):
+    names = ("agegroup", "agegroups", "club", "clubs", "league", "leagues",
+             "position", "positions", "playground", "playgrounds")
+    if extended:
+        names += ("player", "players", "team", "teams", "sportstype", "sportstypes")
+    for name in names:
         for kind, directory in (("Model", "models"), ("Controller", "controllers")):
             relative = PurePosixPath("admin") / directory / (name + ".php")
             source = root / relative
@@ -439,7 +442,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # Reviewed administrator layout and MVC exclusions passed the complete
     # reduced Joomla 5/6 installation matrix (49331441770).
     redundant.update(reviewed_admin_list_layout_bridges(root))
-    redundant.update(reviewed_administrator_mvc_bridges(root))
+    redundant.update(reviewed_administrator_mvc_bridges(root, extended=prune_admin_layouts))
     # All four reduced installation scenarios passed without these bridges (49307195138).
     redundant.update(reviewed_table_bridges(root, extended=prune_admin_layouts))
     # All reviewed forwarding-only frontend layouts were absent during the
@@ -533,11 +536,11 @@ def main():
     parser.add_argument("--prune-legacy-metadata", action="store_true",
                         help="Compatibility option: identical legacy menu XML copies are omitted by default")
     parser.add_argument("--prune-admin-layouts", action="store_true",
-                        help="Experimental: omit reviewed administrator PHP layout bridges")
+                        help="Experimental: additionally omit player, team and sportstype MVC bridges")
     parser.add_argument("--prune-pdf-readmes", action="store_true",
                         help="Compatibility option: reviewed PDF README files are already omitted by default")
     parser.add_argument("--prune-site-layouts", action="store_true",
-                        help="Experimental: omit reviewed frontend PHP layout bridges")
+                        help="Compatibility option: reviewed frontend PHP layout bridges are already omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts)
