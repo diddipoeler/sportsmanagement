@@ -197,7 +197,7 @@ jobs:
         run: |
           set -euo pipefail
           base=/var/www/html/components/com_sportsmanagement
-          for view in about allclubs allleagues allpersons allplaygrounds allprojectrounds allprojects allteams clubs curve event eventsranking hitlist playground teams referees; do
+          for view in about allclubs allleagues allpersons allplaygrounds allprojectrounds allprojects allteams clubs curve event eventsranking hitlist playground teams referees clubinfo clubplan nextmatch player ranking results teaminfo teamplan roster; do
             docker exec jsm-joomla test ! -f "$base/views/$view/tmpl/default.php"
             docker exec jsm-joomla test -f "$base/tmpl/$view/default.php"
             docker exec jsm-joomla php -l "$base/src/View/${view^}/HtmlView.php"

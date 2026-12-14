@@ -175,7 +175,9 @@ class OptionalFilesTest(unittest.TestCase):
             for view in ("about", "allclubs", "allleagues", "allpersons",
                          "allplaygrounds", "allprojectrounds", "allprojects", "allteams",
                          "clubs", "curve", "event", "eventsranking", "hitlist",
-                         "playground", "teams", "referees")
+                         "playground", "teams", "referees", "clubinfo", "clubplan",
+                         "nextmatch", "player", "ranking", "results", "teaminfo",
+                         "teamplan", "roster")
         }
         self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
 

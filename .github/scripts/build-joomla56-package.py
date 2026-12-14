@@ -291,6 +291,8 @@ REVIEWED_SITE_VIEWS = (
     "allprojectrounds", "allprojects", "allteams",
     "clubs", "curve", "event", "eventsranking", "hitlist", "playground",
     "teams", "referees",
+    "clubinfo", "clubplan", "nextmatch", "player", "ranking", "results",
+    "teaminfo", "teamplan", "roster",
 )
 
 
