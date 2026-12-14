@@ -130,13 +130,18 @@ def main():
 
     # Exercise additional native administrator list layouts in the same authenticated session.
     # These are read-only requests; no publication or deletion tasks are submitted.
+    project_id = db(f"SELECT id FROM {t}project WHERE alias='jsm-ci-preservation'")
+    assert project_id.isdigit() and int(project_id) > 0
     for view in ("leagues", "teams", "players", "playgrounds", "clubs",
                  "sportstypes", "positions", "agegroups", "seasons",
                  "eventtypes", "extrafields", "jlextcountries", "clubnames",
                  "jlextassociations", "jlextfederations", "rosterpositions", "statistics",
                  "matches", "rounds", "divisions", "projectteams", "predictiongames",
                  "currentseasons", "databasetools", "projectreferees"):
-        source = request(BASE + "?option=com_sportsmanagement&view=" + view)
+        url = BASE + "?option=com_sportsmanagement&view=" + view
+        if view in ("matches", "rounds", "divisions", "projectteams", "projectreferees"):
+            url += "&pid=" + project_id
+        source = request(url)
         form = FormParser(source)
         assert "boxchecked" in form.inputs, f"{view}: administrator list form missing"
         assert not re.search(r"Fatal error|Call to undefined method|Class .* not found|Layout .* not found",
