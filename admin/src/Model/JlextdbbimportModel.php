@@ -1006,8 +1006,16 @@ final class JlextdbbimportModel extends BaseDatabaseModel
 
 		$teamid = 1;
 
-		$this->fileName = File::read($file);
-		$this->lines    = file($file);
+		if (!is_file($file) || !is_readable($file))
+		{
+			throw new \RuntimeException('SportsManagement import file is not readable.');
+		}
+		$this->fileName = file_get_contents($file);
+		$this->lines = file($file);
+		if ($this->fileName === false || $this->lines === false)
+		{
+			throw new \RuntimeException('SportsManagement import file could not be read.');
+		}
 
 		if ($this->lines)
 		{

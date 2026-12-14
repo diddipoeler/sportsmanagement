@@ -797,15 +797,15 @@ final class JlextsisimportModel extends BaseDatabaseModel
 					 */
 					$header = array('Contect-Type:application/xml');
 					curl_setopt($curl, CURLOPT_URL, $linkresults);
-					curl_setopt($curl, CURLOPT_VERBOSE, 1);
-					curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 0);
-					curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0);
+					curl_setopt($curl, CURLOPT_VERBOSE, 0);
+					curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 2);
+					curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 1);
 					curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
 					curl_setopt($curl, CURLOPT_HTTPHEADER, $header);
 					$content = curl_exec($curl);
 					curl_close($curl);
 				}
-				elseif (file_get_contents(__FILE__) && ini_get('allow_url_fopen'))
+				elseif (ini_get('allow_url_fopen'))
 				{
 					$content = file_get_contents($linkresults);
 				}
@@ -818,17 +818,24 @@ final class JlextsisimportModel extends BaseDatabaseModel
 				 *
 				 * Parsen
 				 */
-				$doc = DOMDocument::loadXML($content);
+				$doc = new DOMDocument();
+			if (!is_string($content ?? null) || $content === '' || !@$doc->loadXML($content, LIBXML_NONET))
+			{
+				throw new \RuntimeException('SportsManagement SIS response contains no valid XML.');
+			}
 				/**
 				 *
 				 * Altes File löschen
 				 */
-				unlink($datei);
+
 				/**
 				 *
 				 * Speichern
 				 */
-				$doc->save($filepath . 'sp_sis_art_' . $sis_art . '_ln_' . $liganummer . '.xml');
+				if ($doc->save($datei) === false)
+			{
+				throw new \RuntimeException('SportsManagement SIS XML could not be saved.');
+			}
 			}
 		}
 		else
@@ -846,15 +853,15 @@ final class JlextsisimportModel extends BaseDatabaseModel
 				 */
 				$header = array('Contect-Type:application/xml');
 				curl_setopt($curl, CURLOPT_URL, $linkresults);
-				curl_setopt($curl, CURLOPT_VERBOSE, 1);
-				curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 0);
-				curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0);
+				curl_setopt($curl, CURLOPT_VERBOSE, 0);
+				curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 2);
+				curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 1);
 				curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
 				curl_setopt($curl, CURLOPT_HTTPHEADER, $header);
 				$content = curl_exec($curl);
 				curl_close($curl);
 			}
-			elseif (file_get_contents(__FILE__) && ini_get('allow_url_fopen'))
+			elseif (ini_get('allow_url_fopen'))
 			{
 				$content = file_get_contents($linkresults);
 			}
@@ -867,12 +874,19 @@ final class JlextsisimportModel extends BaseDatabaseModel
 			 *
 			 * Parsen
 			 */
-			$doc = DOMDocument::loadXML($content);
+			$doc = new DOMDocument();
+			if (!is_string($content ?? null) || $content === '' || !@$doc->loadXML($content, LIBXML_NONET))
+			{
+				throw new \RuntimeException('SportsManagement SIS response contains no valid XML.');
+			}
 			/**
 			 *
 			 * Speichern
 			 */
-			$doc->save($filepath . 'sp_sis_art_' . $sis_art . '_ln_' . $liganummer . '.xml');
+			if ($doc->save($datei) === false)
+			{
+				throw new \RuntimeException('SportsManagement SIS XML could not be saved.');
+			}
 		}
 
 		$result = simplexml_load_file($datei);

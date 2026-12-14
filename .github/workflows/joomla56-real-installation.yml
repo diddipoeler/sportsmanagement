@@ -180,9 +180,17 @@ jobs:
         run: |
           set -euo pipefail
           docker exec jsm-joomla test -f /var/www/html/components/com_sportsmanagement/helpers/countries.php
+          base=/var/www/html/administrator/components/com_sportsmanagement
           for model in jlextdfbnetplayerimport jlextdbbimport jlextsisimport; do
-            docker exec jsm-joomla php -l "/var/www/html/administrator/components/com_sportsmanagement/models/$model.php"
-            docker exec jsm-joomla grep -Fq "JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php'" "/var/www/html/administrator/components/com_sportsmanagement/models/$model.php"
+            docker exec jsm-joomla php -l "$base/models/$model.php"
+            if [[ "${{ matrix.scenario }}" == "upgrade" ]]; then
+              implementation="$base/models/$model.php"
+            else
+              implementation="$base/src/Model/${model^}Model.php"
+              docker exec jsm-joomla php -l "$implementation"
+              docker exec jsm-joomla grep -Fq "class_alias(" "$base/models/$model.php"
+            fi
+            docker exec jsm-joomla grep -Fq "JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php'" "$implementation"
           done
       - name: Seed existing project and capture component identity
         env:
