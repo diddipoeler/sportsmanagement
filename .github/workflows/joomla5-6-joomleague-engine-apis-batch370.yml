@@ -5,11 +5,15 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/joomleagueimports.php'
+      - 'admin/src/Service/JoomLeagueConversionEngine.php'
+      - 'admin/src/Model/JoomleagueimportsModel.php'
       - '.github/workflows/joomla5-6-joomleague-engine-apis-batch370.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/joomleagueimports.php'
+      - 'admin/src/Service/JoomLeagueConversionEngine.php'
+      - 'admin/src/Model/JoomleagueimportsModel.php'
       - '.github/workflows/joomla5-6-joomleague-engine-apis-batch370.yml'
 
 permissions:
@@ -28,7 +32,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=admin/models/joomleagueimports.php
+          php -l admin/models/joomleagueimports.php
+          php -l admin/src/Model/JoomleagueimportsModel.php
+          grep -Fq 'class_alias(JoomLeagueConversionEngine::class' admin/models/joomleagueimports.php
+          file=admin/src/Service/JoomLeagueConversionEngine.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"

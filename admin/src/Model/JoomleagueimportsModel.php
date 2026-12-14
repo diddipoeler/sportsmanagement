@@ -653,10 +653,9 @@ final class JoomleagueimportsModel extends BaseDatabaseModel
     }
 
     /**
-     * Load and cache the historical JoomLeague import engine.
-     * Bootstraps legacy model support, loads the original class from the administrator component and reuses the created instance across conversion steps.
+     * Load and cache the namespaced JoomLeague conversion engine.
+     * Initialises remaining compatibility helpers and reuses the namespaced engine across conversion steps.
      * @return object Legacy JoomLeague import model instance.
-     * @throws \RuntimeException When the historical model cannot be loaded.
      */
     private function legacy(): object
     {
@@ -665,17 +664,7 @@ final class JoomleagueimportsModel extends BaseDatabaseModel
         }
 
         LegacyBootstrap::boot();
-        $legacyFile = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/joomleagueimports.php';
-
-        if (!class_exists('sportsmanagementModeljoomleagueimports', false) && is_file($legacyFile)) {
-            require_once $legacyFile;
-        }
-
-        if (!class_exists('sportsmanagementModeljoomleagueimports', false)) {
-            throw new \RuntimeException('Legacy JoomLeague import engine is unavailable.', 500);
-        }
-
-        $this->legacyModel = new \sportsmanagementModeljoomleagueimports(['ignore_request' => true]);
+        $this->legacyModel = new \Diddipoeler\Component\SportsManagement\Administrator\Service\JoomLeagueConversionEngine(['ignore_request' => true]);
 
         return $this->legacyModel;
     }
