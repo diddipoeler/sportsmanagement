@@ -17,6 +17,7 @@ namespace Joomla\CMS\MVC\Controller {
     {
         protected $app;
         protected $input;
+        public static $updaterModel = null;
 
         public function __construct($config = [], $factory = null, $app = null, $input = null)
         {
@@ -26,6 +27,9 @@ namespace Joomla\CMS\MVC\Controller {
 
         public function getModel($name = '', $prefix = '', $config = [])
         {
+            if ($name === 'Updsportsmanagement') {
+                return self::$updaterModel;
+            }
             return [$name, $prefix, $config];
         }
     }
@@ -232,6 +236,15 @@ namespace {
     assertSameValue([], $database->writes, 'Missing identity must not cause a write.');
 
     $app->canEdit = true;
+    // A missing factory model must fail closed, without touching the database.
+    try {
+        $controller->submit();
+        throw new \RuntimeException('Missing updater model must be rejected.');
+    } catch (\RuntimeException $e) {
+        assertSameValue(500, $e->getCode(), 'Missing native model must return 500.');
+    }
+    assertSameValue([], $database->writes, 'Missing model must not cause a write.');
+    \Joomla\CMS\MVC\Controller\BaseController::$updaterModel = $model;
     ob_start();
     try {
         assertSameValue(true, $controller->submit(), 'Authorized POST should save.');
