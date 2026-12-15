@@ -423,8 +423,10 @@ def reviewed_administrator_view_bridges(root, extended=False):
     names += ("seasons", "divisions", "eventtypes", "extrafields", "jlextcountries", "clubnames", "jlextassociations", "jlextfederations", "rosterpositions", "statistics", "matches", "rounds")
     # Four additional view bridges passed reduced installation run 49578590843.
     names += ("predictiongames", "currentseasons", "databasetools", "projectreferees")
+    # Five additional view bridges passed reduced installation run 49580050890.
+    names += ("predictiongroups", "predictiontemplates", "predictionrounds", "templates", "smquotes")
     if extended:
-        names += ("predictiongroups", "predictiontemplates", "predictionrounds", "templates", "smquotes")
+        names += ("playgrounds", "projects")
     for name in names:
         relative = PurePosixPath("admin/views") / name / "view.html.php"
         source = root / relative

@@ -686,8 +686,9 @@ jobs:
           views=(agegroups projectteams teams leagues clubs players positions sportstypes)
           views+=(seasons divisions eventtypes extrafields jlextcountries clubnames jlextassociations jlextfederations rosterpositions statistics matches rounds)
           views+=(predictiongames currentseasons databasetools projectreferees)
+          views+=(predictiongroups predictiontemplates predictionrounds templates smquotes)
           if [[ "$REDUCED" == "true" ]]; then
-            views+=(predictiongroups predictiontemplates predictionrounds templates smquotes)
+            views+=(playgrounds projects)
           fi
           for view in "${views[@]}"; do
             if grep -Fxq "admin/views/$view/view.html.php" /tmp/jsm-view-entries; then
