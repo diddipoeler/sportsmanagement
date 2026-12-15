@@ -14,7 +14,7 @@ use Joomla\CMS\Router\Route;
 
 $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 ?>
-<div class="container-fluid">
+<div class="container-fluid" id="jsm-quote-source-list">
     <div class="card">
         <div class="card-header">
             <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_EXT_TXT'); ?></strong>

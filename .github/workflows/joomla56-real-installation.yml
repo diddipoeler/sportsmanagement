@@ -12,7 +12,8 @@ on:
       - '.github/tests/joomla56_projects_http.py'
       - 'admin/src/Legacy/**'
       - 'admin/tables/**'
-      - 'admin/tmpl/projects/**'
+      - 'admin/tmpl/**'
+      - 'admin/src/View/**'
       - 'admin/forms/filter_projects.xml'
       - 'admin/src/Field/**'
       - '.github/scripts/build-joomla56-package.py'
@@ -677,6 +678,8 @@ jobs:
           done
           docker exec jsm-joomla php -l "$base/src/Legacy/LegacySiteControllerAliases.php"
       - name: Verify reviewed administrator view exclusions
+        env:
+          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           set -euo pipefail
           base=/var/www/html/administrator/components/com_sportsmanagement
@@ -686,6 +689,9 @@ jobs:
           views+=(predictiongames currentseasons databasetools projectreferees)
           views+=(predictiongroups predictiontemplates predictionrounds templates smquotes)
           views+=(playgrounds projects predictionmembers jsmgcalendars treetos sportsmanagements)
+          if [[ "$REDUCED" == "true" ]]; then
+            views+=(teamplayers smquotestxt)
+          fi
           for view in "${views[@]}"; do
             if grep -Fxq "admin/views/$view/view.html.php" /tmp/jsm-view-entries; then
               echo "Unexpected legacy view in archive: $view" >&2
@@ -750,6 +756,16 @@ jobs:
           export CI_JOOMLA_USER="$(docker exec jsm-joomla printenv JOOMLA_ADMIN_USERNAME)"
           export CI_JOOMLA_PASSWORD="$(docker exec jsm-joomla printenv JOOMLA_ADMIN_PASSWORD)"
           python3 .github/tests/joomla56_projects_http.py
+      - name: Load native controller and HTML view classes in isolation
+        if: ${{ !cancelled() && steps.namespace_probe.outcome == 'success' && matrix.package_mode == 'full' && matrix.scenario == 'upgrade' && !inputs.reduced }}
+        run: |
+          status=0
+          for client in Site Administrator; do
+            for kind in Controller View; do
+              docker exec jsm-joomla php /tmp/jsm-native-model-loading.php "$client" "$kind" || status=1
+            done
+          done
+          exit "$status"
       - name: Record checksums of the tested installer archives
         working-directory: dist
         run: |

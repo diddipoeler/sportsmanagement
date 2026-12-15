@@ -213,6 +213,11 @@ def main():
             form.token()
         print(f"PASS: native administrator list {view}", flush=True)
 
+    # The quote source picker is a read-only layout without an adminForm.
+    source = request(BASE + "?option=com_sportsmanagement&view=smquotestxt")
+    assert 'id="jsm-quote-source-list"' in source, "Native quote file list missing"
+    print("PASS: native administrator quote source list", flush=True)
+
     # Use a dedicated fixture in every scenario, including clean reinstall.
     # Do not depend on the upgrade-only match or change its project type.
     db(f"INSERT INTO {t}project (name,alias,project_art_id,published,start_date,checked_out_time) VALUES ('CI Individual Sport','ci-single-match-project',2,1,'2026-01-01','2026-01-01')")
@@ -233,6 +238,12 @@ def main():
         db(f"INSERT INTO {t}project_team (project_id,team_id,checked_out_time,is_in_score) VALUES ({single_project},{season_team_id},'2026-01-01',1)")
         team_ids.append(db(f"SELECT id FROM {t}project_team WHERE project_id={single_project} AND team_id={season_team_id}"))
     db(f"UPDATE {t}project SET season_id={season_id},current_round={round_id} WHERE id={single_project}")
+    roster_url = BASE + f"?option=com_sportsmanagement&view=teamplayers&pid={single_project}&project_team_id={team_ids[0]}&persontype=1"
+    roster_source = request(roster_url)
+    roster = FormParser(roster_source)
+    assert "boxchecked" in roster.inputs and 'id="adminForm"' in roster_source, "Native team players form missing"
+    roster.token()
+    print("PASS: native administrator team players list", flush=True)
     db(f"INSERT INTO {t}match (round_id,match_number,projectteam1_id,projectteam2_id,match_date,checked_out_time,approved_date,published,count_result,cancel) VALUES ({round_id},'ci-single',{team_ids[0]},{team_ids[1]},'2026-01-02','2026-01-01','2026-01-02',1,1,0)")
     match_id = db(f"SELECT id FROM {t}match WHERE round_id={round_id} AND match_number='ci-single'")
     assert match_id.isdigit()

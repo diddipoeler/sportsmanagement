@@ -1,6 +1,6 @@
 <?php
 /**
- * Load installed native site and administrator model classes in isolated PHP processes.
+ * Load installed native site and administrator MVC classes in isolated PHP processes.
  * @version 5.6.0
  * @author diddipoeler
  * @copyright Copyright (C) diddipoeler
@@ -17,31 +17,42 @@ if (!in_array($client, ['Site', 'Administrator'], true)) {
 }
 $base = $client === 'Site' ? $site : $admin;
 
-if ($argc <= 2) {
-    $files = glob($base . '/Model/*Model.php') ?: [];
-    if (count($files) < ($client === 'Site' ? 99 : 129)) {
-        throw new RuntimeException('Unexpectedly incomplete native model inventory: ' . count($files));
+$kind = $argv[2] ?? 'Model';
+if (!in_array($kind, ['Model', 'Controller', 'View'], true)) {
+    throw new InvalidArgumentException('Invalid MVC class kind.');
+}
+
+if ($argc <= 3) {
+    $files = glob($base . ($kind === 'View' ? '/View/*/HtmlView.php' : '/' . $kind . '/*' . $kind . '.php')) ?: [];
+    $minimum = $kind === 'Model' ? ($client === 'Site' ? 99 : 129) : 1;
+    if (count($files) < $minimum) {
+        throw new RuntimeException('Unexpectedly incomplete native ' . $kind . ' inventory: ' . count($files));
     }
     $failed = [];
     foreach ($files as $file) {
-        $name = basename($file, '.php');
-        $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__) . ' ' . escapeshellarg($client) . ' ' . escapeshellarg($name);
+        $name = $kind === 'View' ? basename(dirname($file)) : basename($file, '.php');
+        $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__) . ' ' . escapeshellarg($client) . ' ' . escapeshellarg($kind) . ' ' . escapeshellarg($name);
         passthru($command, $status);
         if ($status !== 0) {
             $failed[] = $name;
         }
     }
-    printf("Checked %d installed %s models; %d failures.\n", count($files), $client, count($failed));
+    if ($kind === 'Model') {
+        printf("Checked %d installed %s models; %d failures.\n", count($files), $client, count($failed));
+    } else {
+        printf("Checked %d installed %s %s classes; %d failures.\n", count($files), $client, $kind, count($failed));
+    }
     if ($failed !== []) {
-        fwrite(STDERR, 'Failed models: ' . implode(', ', $failed) . PHP_EOL);
+        fwrite(STDERR, 'Failed ' . strtolower($kind) . ' classes: ' . implode(', ', $failed) . PHP_EOL);
         exit(1);
     }
     exit(0);
 }
 
-$name = $argv[2];
-if (!preg_match('/^[A-Za-z][A-Za-z0-9]*Model$/D', $name)) {
-    throw new InvalidArgumentException('Invalid native model name.');
+$name = $argv[3];
+if (!preg_match('/^[A-Za-z][A-Za-z0-9_]*$/D', $name)
+    || ($kind !== 'View' && !str_ends_with($name, $kind))) {
+    throw new InvalidArgumentException('Invalid native class name.');
 }
 
 define('_JEXEC', 1);
@@ -56,10 +67,13 @@ $loader->addPsr4('Diddipoeler\\Component\\SportsManagement\\Administrator\\',
     JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src');
 $loader->register(true);
 
-$class = 'Diddipoeler\\Component\\SportsManagement\\' . $client . '\\Model\\' . $name;
+$class = 'Diddipoeler\\Component\\SportsManagement\\' . $client . '\\' . $kind . '\\' . $name;
+if ($kind === 'View') {
+    $class .= '\\HtmlView';
+}
 echo 'Checking ' . $class . PHP_EOL;
 if (!class_exists($class)) {
-    throw new RuntimeException('Native model missing: ' . $class);
+    throw new RuntimeException('Native MVC class missing: ' . $class);
 }
 new ReflectionClass($class);
 echo "PASS: $name" . PHP_EOL;

@@ -52,7 +52,8 @@ final class LegacyAdministratorMvcAliases
             'Seasons', 'Divisions', 'Eventtypes', 'Extrafields', 'Jlextcountries', 'Clubnames', 'Jlextassociations', 'Jlextfederations', 'Rosterpositions', 'Statistics', 'Matches', 'Rounds',
             'Predictiongames', 'Currentseasons', 'Databasetools', 'Projectreferees',
             'Predictiongroups', 'Predictiontemplates', 'Predictionrounds', 'Templates', 'Smquotes', 'Playgrounds', 'Projects',
-            'Predictionmembers', 'Jsmgcalendars', 'Treetos', 'Sportsmanagements'] as $name) {
+            'Predictionmembers', 'Jsmgcalendars', 'Treetos', 'Sportsmanagements',
+            'Teamplayers', 'Smquotestxt'] as $name) {
             $aliases['sportsmanagementview' . strtolower($name)] = 'View\\' . $name . '\\HtmlView';
         }
 

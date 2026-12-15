@@ -82,7 +82,10 @@ class OptionalFilesTest(unittest.TestCase):
             "positions", "sportstypes", "seasons", "divisions", "eventtypes", "extrafields", "jlextcountries", "clubnames", "jlextassociations", "jlextfederations", "rosterpositions", "statistics", "matches", "rounds", "predictiongames", "currentseasons", "databasetools", "projectreferees", "predictiongroups", "predictiontemplates", "predictionrounds", "templates", "smquotes", "playgrounds", "projects", "predictionmembers", "jsmgcalendars", "treetos", "sportsmanagements")}
         self.assertEqual(excluded, expected)
         extended = BUILDER.reviewed_administrator_view_bridges(ROOT, extended=True)
-        self.assertEqual(extended, expected)
+        self.assertEqual(extended, expected | {
+            PurePosixPath("admin/views/teamplayers/view.html.php"),
+            PurePosixPath("admin/views/smquotestxt/view.html.php"),
+        })
         self.assertNotIn(PurePosixPath("site/views/matrix/view.html.php"), extended)
 
     def test_current_reviewed_site_model_bridges(self):
