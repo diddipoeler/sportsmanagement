@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Controller\TreetonodeController;
+require_once __DIR__ . '/../src/Legacy/LegacySiteControllerAliases.php';
 
-if (!class_exists(TreetonodeController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/TreetonodeController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Treetonode controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(TreetonodeController::class)) {
-    throw new \RuntimeException('SportsManagement native Treetonode controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerTreetonode', false)) {
-    class_alias(TreetonodeController::class, 'sportsmanagementControllerTreetonode');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::load('treetonode');

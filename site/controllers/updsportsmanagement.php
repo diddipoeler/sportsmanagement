@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Controller\UpdsportsmanagementController;
+require_once __DIR__ . '/../src/Legacy/LegacySiteControllerAliases.php';
 
-if (!class_exists(UpdsportsmanagementController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/UpdsportsmanagementController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Updsportsmanagement controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(UpdsportsmanagementController::class)) {
-    throw new \RuntimeException('SportsManagement native Updsportsmanagement controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControllerUpdsportsmanagement', false)) {
-    class_alias(UpdsportsmanagementController::class, 'sportsmanagementControllerUpdsportsmanagement');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::load('updsportsmanagement');

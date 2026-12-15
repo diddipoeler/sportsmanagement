@@ -13,15 +13,21 @@ declare(strict_types=1);
 $root = dirname(__DIR__, 2);
 $checks = [
     'site/controllers/predictionranking.php' => [
-        'is_file($nativeController)',
-        'require_once $nativeController;',
-        'class_alias(PredictionrankingController::class',
+        "LegacySiteControllerAliases::load('predictionranking')",
+    ],
+    'site/src/Legacy/LegacySiteControllerAliases.php' => [
+        "'predictionranking' => 'PredictionrankingController'",
+        'is_file($file)',
+        'require_once $file;',
+        'class_alias($native, $legacy)',
     ],
     'admin/controllers/githubinstall.php' => [
-        '__DIR__ . \'/../src/Controller/GithubinstallController.php\'',
-        'is_file($nativeController)',
-        'require_once $nativeController;',
-        'class_alias(GithubinstallController::class',
+        "LegacyControllerAliases::loadNativeBridge('GithubinstallController', 'sportsmanagementControllergithubinstall')",
+    ],
+    'admin/src/Legacy/LegacyControllerAliases.php' => [
+        'is_file($file)',
+        'require_once $file;',
+        'class_alias($native, $legacy)',
     ],
     'modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php' => [
         'Factory::getContainer()->get(DatabaseInterface::class)',

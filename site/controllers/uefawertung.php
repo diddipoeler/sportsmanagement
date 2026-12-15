@@ -9,22 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Controller\UefawertungController;
+require_once __DIR__ . '/../src/Legacy/LegacySiteControllerAliases.php';
 
-if (!class_exists(UefawertungController::class)) {
-    $nativeController = __DIR__ . '/../src/Controller/UefawertungController.php';
-
-    if (!is_file($nativeController)) {
-        throw new \RuntimeException('SportsManagement native Uefawertung controller file is missing.', 500);
-    }
-
-    require_once $nativeController;
-}
-
-if (!class_exists(UefawertungController::class)) {
-    throw new \RuntimeException('SportsManagement native Uefawertung controller could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementControlleruefawertung', false)) {
-    class_alias(UefawertungController::class, 'sportsmanagementControlleruefawertung');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::load('uefawertung');

@@ -25,6 +25,10 @@ final class LegacySiteControllerAliases
         'predictionresults' => 'PredictionresultsController',
         'predictionuser' => 'PredictionusersController',
         'predictionusers' => 'PredictionusersController',
+        'results' => 'ResultsController',
+        'treetonode' => 'TreetonodeController',
+        'uefawertung' => 'UefawertungController',
+        'updsportsmanagement' => 'UpdsportsmanagementController',
     ];
 
     /** Load the native controller and retain its historical global class name. */

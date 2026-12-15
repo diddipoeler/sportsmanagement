@@ -4,6 +4,8 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
+      - 'admin/src/Legacy/LegacyControllerAliases.php'
       - 'site/controllers/allpersons.php'
       - 'site/controllers/ajax.json.php'
       - 'site/controllers/editmatch.php'
@@ -28,6 +30,8 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
+      - 'admin/src/Legacy/LegacyControllerAliases.php'
       - 'site/controllers/allpersons.php'
       - 'site/controllers/ajax.json.php'
       - 'site/controllers/editmatch.php'
@@ -63,6 +67,8 @@ jobs:
           set -euo pipefail
 
           files=(
+            site/src/Legacy/LegacySiteControllerAliases.php
+            admin/src/Legacy/LegacyControllerAliases.php
             site/controllers/allpersons.php
             site/controllers/ajax.json.php
             site/controllers/editmatch.php
@@ -102,22 +108,25 @@ jobs:
             fi
           done
 
-          grep -Fq 'class_alias(AllpersonsController::class' site/controllers/allpersons.php
+          grep -Fq "LegacySiteControllerAliases::load('allpersons')" site/controllers/allpersons.php
+          grep -Fq "'allpersons' => 'AllpersonsController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias(AjaxController::class' site/controllers/ajax.json.php
-          grep -Fq 'class_alias(EditmatchController::class' site/controllers/editmatch.php
-          grep -Fq 'class_alias(EditpersonController::class' site/controllers/editperson.php
-          grep -Fq 'class_alias(AjaxController::class' admin/controllers/ajax.php
+          grep -Fq "LegacySiteControllerAliases::load('editmatch')" site/controllers/editmatch.php
+          grep -Fq "'editmatch' => 'EditmatchController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq "LegacySiteControllerAliases::load('editperson')" site/controllers/editperson.php
+          grep -Fq "'editperson' => 'EditpersonController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Eq 'class_alias\(AjaxController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.AjaxController.,' admin/controllers/ajax.php
           grep -Fq 'class_alias(AjaxController::class' admin/controllers/ajax.json.php
-          grep -Fq 'class_alias(AgegroupController::class' admin/controllers/agegroup.php
-          grep -Fq 'class_alias(AgegroupsController::class' admin/controllers/agegroups.php
-          grep -Fq 'class_alias(ClubController::class' admin/controllers/club.php
-          grep -Fq 'class_alias(ClubnameController::class' admin/controllers/clubname.php
-          grep -Fq 'class_alias(ClubnamesController::class' admin/controllers/clubnames.php
-          grep -Fq 'class_alias(ClubsController::class' admin/controllers/clubs.php
-          grep -Fq 'class_alias(CpanelController::class' admin/controllers/cpanel.php
-          grep -Fq 'class_alias(CurrentseasonController::class' admin/controllers/currentseason.php
-          grep -Fq 'class_alias(DivisionController::class' admin/controllers/division.php
-          grep -Fq 'class_alias(DivisionsController::class' admin/controllers/divisions.php
+          grep -Eq 'class_alias\(AgegroupController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.AgegroupController.,' admin/controllers/agegroup.php
+          grep -Eq 'class_alias\(AgegroupsController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.AgegroupsController.,' admin/controllers/agegroups.php
+          grep -Eq 'class_alias\(ClubController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.ClubController.,' admin/controllers/club.php
+          grep -Eq 'class_alias\(ClubnameController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.ClubnameController.,' admin/controllers/clubname.php
+          grep -Eq 'class_alias\(ClubnamesController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.ClubnamesController.,' admin/controllers/clubnames.php
+          grep -Eq 'class_alias\(ClubsController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.ClubsController.,' admin/controllers/clubs.php
+          grep -Eq 'class_alias\(CpanelController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.CpanelController.,' admin/controllers/cpanel.php
+          grep -Eq 'class_alias\(CurrentseasonController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.CurrentseasonController.,' admin/controllers/currentseason.php
+          grep -Eq 'class_alias\(DivisionController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.DivisionController.,' admin/controllers/division.php
+          grep -Eq 'class_alias\(DivisionsController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.DivisionsController.,' admin/controllers/divisions.php
           grep -Fq 'class_alias(LivetickerHelper::class' modules/mod_sportsmanagement_liveticker/helper.php
           grep -Fq 'ActSeasonHelper' modules/mod_sportsmanagement_act_season/helper.php
 
