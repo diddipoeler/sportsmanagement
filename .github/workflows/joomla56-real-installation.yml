@@ -655,7 +655,10 @@ jobs:
           fi
           unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-zip-entries
           for model in "${models[@]}"; do
-            if grep -Fxq "site/models/$model.php" /tmp/jsm-zip-entries; then exit 1; fi
+            if grep -Fxq "site/models/$model.php" /tmp/jsm-zip-entries; then
+              echo "Unexpected legacy model in archive: $model" >&2
+              exit 1
+            fi
             docker exec jsm-joomla rm -f -- "$base/models/$model.php"
             docker exec jsm-joomla test ! -e "$base/models/$model.php"
             target="${model^}Model"
@@ -677,6 +680,21 @@ jobs:
             docker exec jsm-joomla php -l "$base/src/Controller/${controller^}Controller.php"
           done
           docker exec jsm-joomla php -l "$base/src/Legacy/LegacySiteControllerAliases.php"
+      - name: Verify experimental administrator view exclusions
+        if: inputs.reduced
+        run: |
+          set -euo pipefail
+          base=/var/www/html/administrator/components/com_sportsmanagement
+          unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-view-entries
+          for view in agegroups projectteams teams leagues clubs players positions sportstypes; do
+            if grep -Fxq "admin/views/$view/view.html.php" /tmp/jsm-view-entries; then
+              echo "Unexpected legacy view in archive: $view" >&2
+              exit 1
+            fi
+            docker exec jsm-joomla rm -f -- "$base/views/$view/view.html.php"
+            docker exec jsm-joomla test ! -e "$base/views/$view/view.html.php"
+            docker exec jsm-joomla php -l "$base/src/View/${view^}/HtmlView.php"
+          done
       - name: Probe native models without reviewed compatibility files
         run: |
           set -euo pipefail

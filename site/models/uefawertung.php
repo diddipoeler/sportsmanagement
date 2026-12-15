@@ -1,6 +1,6 @@
 <?php
 /**
- * SportsManagement Joomla 5/6 file metadata.
+ * SportsManagement legacy compatibility bridge for the Joomla 5/6 UEFA rating model.
  *
  * @version    5.6.0
  * @author     diddipoeler
@@ -8,7 +8,6 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
-/** SportsManagement legacy compatibility bridge for the Joomla 5/6 UEFA rating model. */
 \defined('_JEXEC') or die;
 
 require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';

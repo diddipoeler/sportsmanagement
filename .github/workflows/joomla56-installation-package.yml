@@ -274,6 +274,7 @@ jobs:
                                  builder.reviewed_admin_list_layout_bridges(root),
                                  builder.reviewed_table_bridges(root, extended=True),
                                  builder.reviewed_administrator_mvc_bridges(root, extended=True),
+                                 builder.reviewed_administrator_view_bridges(root),
                                  builder.reviewed_site_layout_bridges(root),
                                  builder.reviewed_site_model_bridges(root, extended=True),
                                  builder.reviewed_site_controller_bridges(root, extended=True),

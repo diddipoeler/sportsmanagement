@@ -409,6 +409,35 @@ def reviewed_site_layout_bridges(root):
     return excluded
 
 
+def reviewed_administrator_view_bridges(root):
+    """Select exact reviewed administrator HTML view forwarders."""
+    excluded = set()
+    registry = root / "admin/src/Legacy/LegacyAdministratorViewAliases.php"
+    aliases = root / "admin/src/Legacy/LegacyAdministratorMvcAliases.php"
+    if any(not p.is_file() or p.is_symlink() for p in (registry, aliases)):
+        return excluded
+    for name in ("agegroups", "projectteams", "teams", "leagues",
+                 "clubs", "players", "positions", "sportstypes"):
+        relative = PurePosixPath("admin/views") / name / "view.html.php"
+        source = root / relative
+        target = root / "admin/src/View" / name.capitalize() / "HtmlView.php"
+        if any(not p.is_file() or p.is_symlink() for p in (source, target)):
+            continue
+        code = source.read_text(encoding="utf-8")
+        code = re.sub(r"\A<\?php\s*", "", code, count=1)
+        # Strip only leading complete documentation blocks, never executable code.
+        code = re.sub(r"\A(?:\s*/\*\*(?:(?!\*/)[\s\S])*\*/\s*)+", "", code)
+        expected = (
+            r"\defined('_JEXEC') or die;" + "\n\n"
+            "require_once __DIR__ . '/../../src/Legacy/LegacyAdministratorViewAliases.php';\n\n"
+            r"\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorViewAliases::load('"
+            + name.capitalize() + "', 'sportsmanagementView" + name + "');"
+        )
+        if code.strip().lower() == expected.lower():
+            excluded.add(relative)
+    return excluded
+
+
 def reviewed_site_model_bridges(root, extended=False):
     """Select exact forwarding-only files for the experimental site model reduction."""
     excluded = set()
@@ -500,6 +529,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # One reviewed list replaces the former overlapping per-view exclusions.
     # Layouts passed run 49331441770; all eighty MVC bridges passed run 49348828736.
     redundant.update(reviewed_admin_list_layout_bridges(root))
+    if prune_admin_layouts:
+        redundant.update(reviewed_administrator_view_bridges(root))
     redundant.update(reviewed_administrator_mvc_bridges(root, extended=prune_admin_layouts))
     # All four reduced installation scenarios passed without these bridges (49307195138).
     redundant.update(reviewed_table_bridges(root, extended=prune_admin_layouts))

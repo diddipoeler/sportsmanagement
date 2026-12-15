@@ -47,6 +47,11 @@ final class LegacyAdministratorMvcAliases
             $aliases['sportsmanagementcontroller' . strtolower($name)] = 'Controller\\' . $name . 'Controller';
         }
 
+        // Native HTML views replace the reviewed individual legacy view entry points.
+        foreach (['Agegroups', 'Projectteams', 'Teams', 'Leagues', 'Clubs', 'Players', 'Positions', 'Sportstypes'] as $name) {
+            $aliases['sportsmanagementview' . strtolower($name)] = 'View\\' . $name . '\\HtmlView';
+        }
+
         spl_autoload_register(static function (string $class) use ($aliases): void {
             $target = $aliases[strtolower($class)] ?? null;
             if ($target === null || class_exists($class, false)) {
