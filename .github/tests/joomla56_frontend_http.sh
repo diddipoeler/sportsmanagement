@@ -105,6 +105,15 @@ p=VisibleText(); p.feed(open(sys.argv[1]).read()); print("\n".join(p.parts)[:600
 }
 base="option=com_sportsmanagement&cfg_which_database=0&s=$sid&p=$p"
 failed=0
+# Load the native champion overview model in the real Joomla runtime.
+# Mark the preserved fixture as a champion only for this HTTP regression.
+league_id="$(db "SELECT league_id FROM ${t}project WHERE id=$p")"
+old_champion="$(db "SELECT champion FROM ${t}project_team WHERE id=$ptid")"
+old_overview="$(db "SELECT use_leaguechampion FROM ${t}project WHERE id=$p")"
+db "UPDATE ${t}project SET use_leaguechampion=1 WHERE id=$p; UPDATE ${t}project_team SET champion=1 WHERE id=$ptid"
+request leaguechampionoverview "$base&view=leaguechampionoverview&l=$league_id" 'CI Home' || failed=1
+db "UPDATE ${t}project SET use_leaguechampion=$old_overview WHERE id=$p; UPDATE ${t}project_team SET champion=$old_champion WHERE id=$ptid"
+
 request ranking "$base&view=ranking&r=$r" 'CI Historical Home' || failed=1
 request results "$base&view=results&r=$r" 'CI Away' || failed=1
 # Cover the combined views and the cross-table on actual Joomla HTTP responses.

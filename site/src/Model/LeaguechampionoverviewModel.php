@@ -132,7 +132,7 @@ final class LeaguechampionoverviewModel extends SportsManagementProjectModel
             return [];
         }
 
-        return $this->loadProjectTeams($projectId, true);
+        return $this->loadChampionProjectTeams($projectId, true);
     }
 
     /**
@@ -381,12 +381,12 @@ final class LeaguechampionoverviewModel extends SportsManagementProjectModel
      */
     private function resolveProjectWinner(int $projectId): ?object
     {
-        $champions = $this->loadProjectTeams($projectId, true);
+        $champions = $this->loadChampionProjectTeams($projectId, true);
         if ($champions) {
             return $champions[0];
         }
 
-        $teams = $this->loadProjectTeams($projectId, false);
+        $teams = $this->loadChampionProjectTeams($projectId, false);
         if (!$teams) {
             return null;
         }
@@ -431,7 +431,7 @@ final class LeaguechampionoverviewModel extends SportsManagementProjectModel
      * @param bool $championsOnly Whether to return only champion teams.
      * @return array<int,object> Project-team records.
      */
-    private function loadProjectTeams(int $projectId, bool $championsOnly): array
+    private function loadChampionProjectTeams(int $projectId, bool $championsOnly): array
     {
         $db = $this->getDatabase();
         $query = $db->createQuery()
