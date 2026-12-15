@@ -42,17 +42,17 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException(implode("\n", $errors), 500);
         }
 
-        $this->addToolbar();
+        $this->addToolbar($model->hasSampleTable());
 
         parent::display($tpl);
     }
 
-    protected function addToolbar(): void
+    protected function addToolbar(bool $sampleTableAvailable = true): void
     {
         $identity = self::administratorApplication()->getIdentity();
-        $canCreate = $identity->authorise('core.create', 'com_sportsmanagement');
-        $this->canEdit = $identity->authorise('core.edit', 'com_sportsmanagement');
-        $canDelete = $identity->authorise('core.delete', 'com_sportsmanagement');
+        $canCreate = $sampleTableAvailable && $identity->authorise('core.create', 'com_sportsmanagement');
+        $this->canEdit = $sampleTableAvailable && $identity->authorise('core.edit', 'com_sportsmanagement');
+        $canDelete = $sampleTableAvailable && $identity->authorise('core.delete', 'com_sportsmanagement');
         $canAdmin = $identity->authorise('core.admin', 'com_sportsmanagement');
 
         $document = $this->getDocument();

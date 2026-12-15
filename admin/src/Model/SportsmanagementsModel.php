@@ -16,6 +16,26 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
  */
 final class SportsmanagementsModel extends SportsManagementListModel
 {
+    private ?bool $sampleTableAvailable = null;
+
+    /**
+     * The old sample table is not part of current installation SQL.
+     * Retain read access to existing installations without recreating it.
+     */
+    public function hasSampleTable(): bool
+    {
+        if ($this->sampleTableAvailable === null) {
+            $db = $this->getDatabase();
+            $this->sampleTableAvailable = in_array(
+                $db->getPrefix() . 'sportsmanagement',
+                $db->getTableList(),
+                true
+            );
+        }
+
+        return $this->sampleTableAvailable;
+    }
+
     /**
      * Build the Joomla database query for legacy sample records.
      *
@@ -28,6 +48,16 @@ final class SportsmanagementsModel extends SportsManagementListModel
     protected function getListQuery()
     {
         $db = $this->getDatabase();
+
+        if (!$this->hasSampleTable()) {
+            // A portable empty result with the expected columns also supports
+            // Joomla's list count and pagination queries on clean installations.
+            return $db->createQuery()
+                ->select($db->quoteName('id'))
+                ->select($db->quote('') . ' AS ' . $db->quoteName('greeting'))
+                ->from($db->quoteName('#__sportsmanagement_project'))
+                ->where('1 = 0');
+        }
 
         return $db->createQuery()
             ->select([

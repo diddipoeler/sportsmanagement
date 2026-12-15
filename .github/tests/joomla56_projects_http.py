@@ -60,7 +60,16 @@ def request(url, fields=None):
             "--cookie", COOKIE, "--cookie-jar", COOKIE, "--location", "--max-redirs", "4"]
     if fields is not None:
         args += ["--data", urllib.parse.urlencode(fields)]
-    return docker(*args, url)
+    try:
+        return docker(*args, url)
+    except subprocess.CalledProcessError:
+        # Read-only retry without --fail captures a bounded, sanitized error heading.
+        # Never replay a POST or print forms, session tokens or credentials.
+        if fields is None:
+            diagnostic = docker(*[arg for arg in args if arg != "--fail"], url)
+            headings = re.findall(r"<(?:title|h1|h2)\b[^>]*>(.*?)</(?:title|h1|h2)>", diagnostic, re.I | re.S)
+            print("HTTP diagnostic:", url, " | ".join(re.sub(r"<[^>]+>", "", x).strip()[:300] for x in headings[:4]), flush=True)
+        raise
 
 
 def main():
