@@ -688,7 +688,7 @@ jobs:
           views+=(predictiongames currentseasons databasetools projectreferees)
           views+=(predictiongroups predictiontemplates predictionrounds templates smquotes)
           if [[ "$REDUCED" == "true" ]]; then
-            views+=(playgrounds projects)
+            views+=(playgrounds projects predictionmembers jsmgcalendars treetos sportsmanagements)
           fi
           for view in "${views[@]}"; do
             if grep -Fxq "admin/views/$view/view.html.php" /tmp/jsm-view-entries; then

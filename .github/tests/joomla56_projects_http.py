@@ -185,9 +185,10 @@ def main():
                  "jlextassociations", "jlextfederations", "rosterpositions", "statistics",
                  "matches", "rounds", "divisions", "projectteams", "predictiongames",
                  "currentseasons", "databasetools", "projectreferees",
-                 "predictiongroups", "predictiontemplates", "predictionrounds", "templates", "smquotes"):
+                 "predictiongroups", "predictiontemplates", "predictionrounds", "templates", "smquotes",
+                 "predictionmembers", "jsmgcalendars", "treetos", "sportsmanagements"):
         url = BASE + "?option=com_sportsmanagement&view=" + view
-        if view in ("matches", "rounds", "divisions", "projectteams", "projectreferees", "templates"):
+        if view in ("matches", "rounds", "divisions", "projectteams", "projectreferees", "templates", "treetos"):
             url += "&pid=" + project_id
         source = request(url)
         form = FormParser(source)

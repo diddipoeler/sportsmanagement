@@ -58,7 +58,7 @@ final class HtmlView extends BaseHtmlView
         if ($layout === 'editlist') {
             $this->prepareEditList($model, $app);
         } else {
-            $this->prepareList($app);
+            $this->prepareList($model, $app);
             $this->addToolbar();
         }
 
@@ -69,7 +69,7 @@ final class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
-    private function prepareList(AdministratorApplication $app): void
+    private function prepareList(PredictionmembersModel $model, AdministratorApplication $app): void
     {
         $this->items = $model->getItems() ?: [];
         $this->pagination = $model->getPagination();
