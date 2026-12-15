@@ -9,20 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\View\Sportsmanagements\HtmlView;
+require_once __DIR__ . '/../../src/Legacy/LegacyAdministratorViewAliases.php';
 
-if (!class_exists(HtmlView::class)) {
-    $nativeView = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/View/Sportsmanagements/HtmlView.php';
-
-    if (is_file($nativeView)) {
-        require_once $nativeView;
-    }
-}
-
-if (!class_exists(HtmlView::class)) {
-    throw new \RuntimeException('SportsManagement native administrator list view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewsportsmanagements', false)) {
-    class_alias(HtmlView::class, 'sportsmanagementViewsportsmanagements');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorViewAliases::load('Sportsmanagements', 'sportsmanagementViewsportsmanagements');

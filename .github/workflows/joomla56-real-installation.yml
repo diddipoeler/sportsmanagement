@@ -685,8 +685,9 @@ jobs:
           unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-view-entries
           views=(agegroups projectteams teams leagues clubs players positions sportstypes)
           views+=(seasons divisions eventtypes extrafields jlextcountries clubnames jlextassociations jlextfederations rosterpositions statistics matches rounds)
+          views+=(predictiongames currentseasons databasetools projectreferees)
           if [[ "$REDUCED" == "true" ]]; then
-            views+=(predictiongames currentseasons databasetools projectreferees)
+            views+=(predictiongroups predictiontemplates predictionrounds templates smquotes)
           fi
           for view in "${views[@]}"; do
             if grep -Fxq "admin/views/$view/view.html.php" /tmp/jsm-view-entries; then
