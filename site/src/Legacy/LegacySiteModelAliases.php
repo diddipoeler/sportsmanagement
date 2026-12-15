@@ -52,6 +52,11 @@ final class LegacySiteModelAliases
         'sishandball' => 'SishandballModel',
         'tournamentbracket' => 'TournamentbracketModel',
         'jltournamenttree' => 'JltournamenttreeModel',
+        'ical' => 'IcalModel',
+        'jsonfeed' => 'JsonfeedModel',
+        'leaguechampionoverview' => 'LeaguechampionoverviewModel',
+        'predictionentry' => 'PredictionentryModel',
+        'predictionranking' => 'PredictionrankingModel',
     ];
 
     private static bool $registered = false;
@@ -101,12 +106,14 @@ final class LegacySiteModelAliases
         $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\Model\\' . $target;
         if (!class_exists($native)) {
             $bases = match ($name) {
-                'about', 'event', 'hitlist', 'rankingalltime' => ['SportsManagementModel'],
+                'about', 'event', 'hitlist', 'rankingalltime', 'jsonfeed' => ['SportsManagementModel'],
+                'predictionentry', 'predictionranking' => ['SportsManagementModel', 'SportsManagementPredictionModel', 'SportsManagementPredictionReadModel'],
                 'sishandball' => [],
                 'allclubs', 'allleagues', 'allpersons', 'allplaygrounds', 'allprojects', 'allteams' => ['SportsManagementListModel'],
                 default => ['SportsManagementModel', 'SportsManagementProjectModel'],
             };
             $dependencies = match ($name) {
+                'jsonfeed' => ['Service/GoogleCalendarReadService.php'],
                 'rankingalltime' => ['Model/RankingalltimeModel.php'],
                 'statsranking', 'statsrankingteams' => ['Model/SportsManagementStatsRankingModel.php'],
                 'staff', 'referee' => ['Model/PersonModel.php'],

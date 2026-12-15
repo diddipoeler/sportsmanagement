@@ -30,7 +30,8 @@ class JlxmlexportsModel extends BaseDatabaseModel
     public $app;
     public $user;
     public $jinput;
-    public string $option = 'com_sportsmanagement';
+    /** Keep the inherited Joomla BaseDatabaseModel property untyped. */
+    public $option = 'com_sportsmanagement';
     public DatabaseInterface $jsmdb;
     public $query;
 
