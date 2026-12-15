@@ -640,8 +640,6 @@ jobs:
           docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php
           docker exec jsm-joomla php /tmp/jsm-native-model-loading.php Administrator
       - name: Verify reviewed frontend model exclusions
-        env:
-          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           set -euo pipefail
           base=/var/www/html/components/com_sportsmanagement
@@ -650,9 +648,7 @@ jobs:
                   clubinfo teaminfo teamplan nextmatch person roster)
           models+=(rankingalltime rosteralltime stats statsranking statsrankingteams staff referee teamstats teamstree rivals sishandball tournamentbracket jltournamenttree)
           models+=(ical jsonfeed leaguechampionoverview predictionentry predictionranking)
-          if [[ "$REDUCED" == "true" ]]; then
-            models+=(predictionresults predictionrules predictionusers predictionuser scoresheet uefawertung updsportsmanagement)
-          fi
+          models+=(predictionresults predictionrules predictionusers predictionuser scoresheet uefawertung updsportsmanagement)
           unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-zip-entries
           for model in "${models[@]}"; do
             if grep -Fxq "site/models/$model.php" /tmp/jsm-zip-entries; then
@@ -680,13 +676,18 @@ jobs:
             docker exec jsm-joomla php -l "$base/src/Controller/${controller^}Controller.php"
           done
           docker exec jsm-joomla php -l "$base/src/Legacy/LegacySiteControllerAliases.php"
-      - name: Verify experimental administrator view exclusions
-        if: inputs.reduced
+      - name: Verify reviewed administrator view exclusions
+        env:
+          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           set -euo pipefail
           base=/var/www/html/administrator/components/com_sportsmanagement
           unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-view-entries
-          for view in agegroups projectteams teams leagues clubs players positions sportstypes; do
+          views=(agegroups projectteams teams leagues clubs players positions sportstypes)
+          if [[ "$REDUCED" == "true" ]]; then
+            views+=(seasons divisions eventtypes extrafields jlextcountries clubnames jlextassociations jlextfederations rosterpositions statistics matches rounds)
+          fi
+          for view in "${views[@]}"; do
             if grep -Fxq "admin/views/$view/view.html.php" /tmp/jsm-view-entries; then
               echo "Unexpected legacy view in archive: $view" >&2
               exit 1

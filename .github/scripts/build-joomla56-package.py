@@ -409,15 +409,19 @@ def reviewed_site_layout_bridges(root):
     return excluded
 
 
-def reviewed_administrator_view_bridges(root):
+def reviewed_administrator_view_bridges(root, extended=False):
     """Select exact reviewed administrator HTML view forwarders."""
     excluded = set()
     registry = root / "admin/src/Legacy/LegacyAdministratorViewAliases.php"
     aliases = root / "admin/src/Legacy/LegacyAdministratorMvcAliases.php"
     if any(not p.is_file() or p.is_symlink() for p in (registry, aliases)):
         return excluded
-    for name in ("agegroups", "projectteams", "teams", "leagues",
-                 "clubs", "players", "positions", "sportstypes"):
+    # Eight view bridges passed reduced installation run 49502063464.
+    names = ("agegroups", "projectteams", "teams", "leagues",
+             "clubs", "players", "positions", "sportstypes")
+    if extended:
+        names += ("seasons", "divisions", "eventtypes", "extrafields", "jlextcountries", "clubnames", "jlextassociations", "jlextfederations", "rosterpositions", "statistics", "matches", "rounds")
+    for name in names:
         relative = PurePosixPath("admin/views") / name / "view.html.php"
         source = root / relative
         target = root / "admin/src/View" / name.capitalize() / "HtmlView.php"
@@ -457,9 +461,9 @@ def reviewed_site_model_bridges(root, extended=False):
               "tournamentbracket", "jltournamenttree")
     # Passed reduced installation run 49492113103.
     names += ("ical", "jsonfeed", "leaguechampionoverview", "predictionentry", "predictionranking")
-    if extended:
-        names += ("predictionresults", "predictionrules", "predictionusers", "predictionuser",
-                  "scoresheet", "uefawertung", "updsportsmanagement")
+    # Passed reduced installation run 49502063464.
+    names += ("predictionresults", "predictionrules", "predictionusers", "predictionuser",
+              "scoresheet", "uefawertung", "updsportsmanagement")
     for name in names:
         relative = PurePosixPath("site/models") / (name + ".php")
         source = root / relative
@@ -529,8 +533,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # One reviewed list replaces the former overlapping per-view exclusions.
     # Layouts passed run 49331441770; all eighty MVC bridges passed run 49348828736.
     redundant.update(reviewed_admin_list_layout_bridges(root))
-    if prune_admin_layouts:
-        redundant.update(reviewed_administrator_view_bridges(root))
+    redundant.update(reviewed_administrator_view_bridges(root, extended=prune_admin_layouts))
     redundant.update(reviewed_administrator_mvc_bridges(root, extended=prune_admin_layouts))
     # All four reduced installation scenarios passed without these bridges (49307195138).
     redundant.update(reviewed_table_bridges(root, extended=prune_admin_layouts))

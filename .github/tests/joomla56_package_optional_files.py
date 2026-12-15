@@ -81,17 +81,20 @@ class OptionalFilesTest(unittest.TestCase):
             "agegroups", "projectteams", "teams", "leagues", "clubs", "players",
             "positions", "sportstypes")}
         self.assertEqual(excluded, expected)
-        self.assertNotIn(PurePosixPath("site/views/matrix/view.html.php"), excluded)
+        extended = BUILDER.reviewed_administrator_view_bridges(ROOT, extended=True)
+        self.assertEqual(extended, expected | {PurePosixPath(f"admin/views/{name}/view.html.php")
+            for name in ("seasons", "divisions", "eventtypes", "extrafields", "jlextcountries", "clubnames", "jlextassociations", "jlextfederations", "rosterpositions", "statistics", "matches", "rounds")})
+        self.assertNotIn(PurePosixPath("site/views/matrix/view.html.php"), extended)
 
     def test_current_reviewed_site_model_bridges(self):
         excluded = BUILDER.reviewed_site_model_bridges(ROOT)
-        self.assertEqual(len(excluded), 39)
+        self.assertEqual(len(excluded), 46)
         extended = BUILDER.reviewed_site_model_bridges(ROOT, extended=True)
         self.assertEqual(len(extended), 46)
-        self.assertTrue(excluded < extended)
+        self.assertEqual(excluded, extended)
         for name in ("predictionresults", "predictionrules", "predictionusers", "predictionuser",
                      "scoresheet", "uefawertung", "updsportsmanagement"):
-            self.assertIn(PurePosixPath(f"site/models/{name}.php"), extended - excluded)
+            self.assertIn(PurePosixPath(f"site/models/{name}.php"), excluded)
         self.assertNotIn(PurePosixPath("site/models/treetonode.php"), extended)
         self.assertIn(PurePosixPath("site/models/leaguechampionoverview.php"), excluded)
         self.assertIn(PurePosixPath("site/models/predictionranking.php"), excluded)
