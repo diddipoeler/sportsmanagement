@@ -426,6 +426,8 @@ def reviewed_site_model_bridges(root, extended=False):
     names += ("rankingalltime", "rosteralltime", "stats", "statsranking", "statsrankingteams",
               "staff", "referee", "teamstats", "teamstree", "rivals", "sishandball",
               "tournamentbracket", "jltournamenttree")
+    if extended:
+        names += ("ical", "jsonfeed", "leaguechampionoverview", "predictionentry", "predictionranking")
     for name in names:
         relative = PurePosixPath("site/models") / (name + ".php")
         source = root / relative
