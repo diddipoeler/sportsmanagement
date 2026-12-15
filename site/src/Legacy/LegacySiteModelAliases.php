@@ -57,6 +57,14 @@ final class LegacySiteModelAliases
         'leaguechampionoverview' => 'LeaguechampionoverviewModel',
         'predictionentry' => 'PredictionentryModel',
         'predictionranking' => 'PredictionrankingModel',
+        'predictionresults' => 'PredictionresultsModel',
+        'predictionrules' => 'PredictionrulesModel',
+        'predictionusers' => 'PredictionusersModel',
+        'predictionuser' => 'PredictionuserModel',
+        'scoresheet' => 'ScoresheetModel',
+        'treetonode' => 'TreetonodeModel',
+        'uefawertung' => 'UefawertungModel',
+        'updsportsmanagement' => 'UpdsportsmanagementModel',
     ];
 
     private static bool $registered = false;
@@ -108,7 +116,9 @@ final class LegacySiteModelAliases
         if (!class_exists($native)) {
             $bases = match ($name) {
                 'about', 'event', 'hitlist', 'rankingalltime', 'jsonfeed' => ['SportsManagementModel'],
-                'predictionentry', 'predictionranking' => ['SportsManagementModel', 'SportsManagementPredictionModel', 'SportsManagementPredictionReadModel'],
+                'predictionentry', 'predictionranking', 'predictionresults', 'predictionuser', 'predictionusers' => ['SportsManagementModel', 'SportsManagementPredictionModel', 'SportsManagementPredictionReadModel'],
+                'predictionrules' => ['SportsManagementModel', 'SportsManagementPredictionModel'],
+                'updsportsmanagement' => [],
                 'sishandball' => [],
                 'allclubs', 'allleagues', 'allpersons', 'allplaygrounds', 'allprojects', 'allteams' => ['SportsManagementListModel'],
                 default => ['SportsManagementModel', 'SportsManagementProjectModel'],
@@ -127,7 +137,7 @@ final class LegacySiteModelAliases
                 default => [],
             };
             foreach ([
-                ...($name === 'sishandball' ? [] : ['Service/SportsManagementDatabaseResolver.php']),
+                ...(in_array($name, ['sishandball', 'updsportsmanagement'], true) ? [] : ['Service/SportsManagementDatabaseResolver.php']),
                 'Service/SportsManagementSiteApplicationResolver.php',
                 ...array_map(static fn (string $base): string => 'Model/' . $base . '.php', $bases),
                 ...$dependencies,

@@ -426,8 +426,8 @@ def reviewed_site_model_bridges(root, extended=False):
     names += ("rankingalltime", "rosteralltime", "stats", "statsranking", "statsrankingteams",
               "staff", "referee", "teamstats", "teamstree", "rivals", "sishandball",
               "tournamentbracket", "jltournamenttree")
-    if extended:
-        names += ("ical", "jsonfeed", "leaguechampionoverview", "predictionentry", "predictionranking")
+    # Passed reduced installation run 49492113103.
+    names += ("ical", "jsonfeed", "leaguechampionoverview", "predictionentry", "predictionranking")
     for name in names:
         relative = PurePosixPath("site/models") / (name + ".php")
         source = root / relative
@@ -457,8 +457,8 @@ def reviewed_site_controller_bridges(root, extended=False):
         return excluded
     names = ("allpersons", "eventsranking", "jlxmlexports", "predictionentry",
              "predictionranking", "predictionresults", "predictionusers", "treetonode", "uefawertung")
-    if extended:
-        names += ("editmatch", "editperson", "imagehandler", "predictiongame", "results", "updsportsmanagement")
+    # Passed reduced installation run 49492113103.
+    names += ("editmatch", "editperson", "imagehandler", "predictiongame", "results", "updsportsmanagement")
     for name in names:
         relative = PurePosixPath("site/controllers") / (name + ".php")
         source = root / relative

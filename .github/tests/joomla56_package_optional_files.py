@@ -65,24 +65,24 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_current_reviewed_site_controller_bridges(self):
         excluded = BUILDER.reviewed_site_controller_bridges(ROOT)
-        self.assertEqual(len(excluded), 9)
+        self.assertEqual(len(excluded), 15)
         self.assertIn(PurePosixPath("site/controllers/predictionranking.php"), excluded)
         extended = BUILDER.reviewed_site_controller_bridges(ROOT, extended=True)
         self.assertEqual(len(extended), 15)
-        self.assertTrue(excluded < extended)
+        self.assertEqual(excluded, extended)
         for name in ("editmatch", "results", "updsportsmanagement"):
-            self.assertIn(PurePosixPath(f"site/controllers/{name}.php"), extended - excluded)
+            self.assertIn(PurePosixPath(f"site/controllers/{name}.php"), excluded)
         for name in ("ajax", "ajax.json", "predictionuser"):
             self.assertNotIn(PurePosixPath(f"site/controllers/{name}.php"), extended)
 
     def test_current_reviewed_site_model_bridges(self):
         excluded = BUILDER.reviewed_site_model_bridges(ROOT)
-        self.assertEqual(len(excluded), 34)
+        self.assertEqual(len(excluded), 39)
         extended = BUILDER.reviewed_site_model_bridges(ROOT, extended=True)
         self.assertEqual(len(extended), 39)
-        self.assertTrue(excluded < extended)
-        self.assertIn(PurePosixPath("site/models/leaguechampionoverview.php"), extended - excluded)
-        self.assertIn(PurePosixPath("site/models/predictionranking.php"), extended - excluded)
+        self.assertEqual(excluded, extended)
+        self.assertIn(PurePosixPath("site/models/leaguechampionoverview.php"), excluded)
+        self.assertIn(PurePosixPath("site/models/predictionranking.php"), excluded)
         self.assertIn(PurePosixPath("site/models/rankingalltime.php"), excluded)
         self.assertIn(PurePosixPath("site/models/tournamentbracket.php"), excluded)
         self.assertNotIn(PurePosixPath("site/models/ranking.php"), extended)

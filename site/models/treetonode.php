@@ -9,26 +9,6 @@
  */
 defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Model\TreetonodeModel;
+require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';
 
-if (!class_exists(TreetonodeModel::class)) {
-    foreach ([
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/Model/TreetonodeModel.php',
-    ] as $nativeModel) {
-        if (is_file($nativeModel)) {
-            require_once $nativeModel;
-        }
-    }
-}
-
-if (!class_exists(TreetonodeModel::class)) {
-    throw new \RuntimeException('SportsManagement native Treetonode model could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementModelTreetonode', false)) {
-    class_alias(TreetonodeModel::class, 'sportsmanagementModelTreetonode');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('treetonode');

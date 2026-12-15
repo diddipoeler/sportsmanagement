@@ -640,8 +640,6 @@ jobs:
           docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php
           docker exec jsm-joomla php /tmp/jsm-native-model-loading.php Administrator
       - name: Verify reviewed frontend model exclusions
-        env:
-          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           set -euo pipefail
           base=/var/www/html/components/com_sportsmanagement
@@ -649,9 +647,7 @@ jobs:
                   allprojectrounds event hitlist eventsranking clubplan curve matrix resultsranking
                   clubinfo teaminfo teamplan nextmatch person roster)
           models+=(rankingalltime rosteralltime stats statsranking statsrankingteams staff referee teamstats teamstree rivals sishandball tournamentbracket jltournamenttree)
-          if [[ "$REDUCED" == "true" ]]; then
-            models+=(ical jsonfeed leaguechampionoverview predictionentry predictionranking)
-          fi
+          models+=(ical jsonfeed leaguechampionoverview predictionentry predictionranking)
           unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-zip-entries
           for model in "${models[@]}"; do
             if grep -Fxq "site/models/$model.php" /tmp/jsm-zip-entries; then exit 1; fi
@@ -663,16 +659,12 @@ jobs:
           done
           docker exec jsm-joomla php -l "$base/src/Legacy/LegacySiteModelAliases.php"
       - name: Verify reviewed frontend controller exclusions
-        env:
-          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           set -euo pipefail
           base=/var/www/html/components/com_sportsmanagement
           unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-controller-entries
           controllers=(allpersons eventsranking jlxmlexports predictionentry predictionranking predictionresults predictionusers treetonode uefawertung)
-          if [[ "$REDUCED" == "true" ]]; then
-            controllers+=(editmatch editperson imagehandler predictiongame results updsportsmanagement)
-          fi
+          controllers+=(editmatch editperson imagehandler predictiongame results updsportsmanagement)
           for controller in "${controllers[@]}"; do
             if grep -Fxq "site/controllers/$controller.php" /tmp/jsm-controller-entries; then exit 1; fi
             docker exec jsm-joomla rm -f -- "$base/controllers/$controller.php"
