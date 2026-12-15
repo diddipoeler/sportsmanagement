@@ -90,7 +90,8 @@ final class LegacySiteModelAliases
                 'rankingalltime', 'rosteralltime', 'stats', 'statsranking', 'statsrankingteams',
                 'staff', 'referee', 'teamstats', 'teamstree', 'rivals', 'sishandball',
                 'tournamentbracket', 'jltournamenttree', 'ical', 'jsonfeed', 'leaguechampionoverview',
-                'predictionentry', 'predictionranking'], true)) {
+                'predictionentry', 'predictionranking', 'predictionresults', 'predictionrules',
+                'predictionusers', 'predictionuser', 'scoresheet', 'uefawertung', 'updsportsmanagement'], true)) {
                 self::load($name);
             }
         });

@@ -428,6 +428,9 @@ def reviewed_site_model_bridges(root, extended=False):
               "tournamentbracket", "jltournamenttree")
     # Passed reduced installation run 49492113103.
     names += ("ical", "jsonfeed", "leaguechampionoverview", "predictionentry", "predictionranking")
+    if extended:
+        names += ("predictionresults", "predictionrules", "predictionusers", "predictionuser",
+                  "scoresheet", "uefawertung", "updsportsmanagement")
     for name in names:
         relative = PurePosixPath("site/models") / (name + ".php")
         source = root / relative

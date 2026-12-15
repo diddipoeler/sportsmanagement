@@ -79,8 +79,12 @@ class OptionalFilesTest(unittest.TestCase):
         excluded = BUILDER.reviewed_site_model_bridges(ROOT)
         self.assertEqual(len(excluded), 39)
         extended = BUILDER.reviewed_site_model_bridges(ROOT, extended=True)
-        self.assertEqual(len(extended), 39)
-        self.assertEqual(excluded, extended)
+        self.assertEqual(len(extended), 46)
+        self.assertTrue(excluded < extended)
+        for name in ("predictionresults", "predictionrules", "predictionusers", "predictionuser",
+                     "scoresheet", "uefawertung", "updsportsmanagement"):
+            self.assertIn(PurePosixPath(f"site/models/{name}.php"), extended - excluded)
+        self.assertNotIn(PurePosixPath("site/models/treetonode.php"), extended)
         self.assertIn(PurePosixPath("site/models/leaguechampionoverview.php"), excluded)
         self.assertIn(PurePosixPath("site/models/predictionranking.php"), excluded)
         self.assertIn(PurePosixPath("site/models/rankingalltime.php"), excluded)
