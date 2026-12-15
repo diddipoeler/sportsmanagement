@@ -49,7 +49,8 @@ final class LegacyAdministratorMvcAliases
 
         // Native HTML views replace the reviewed individual legacy view entry points.
         foreach (['Agegroups', 'Projectteams', 'Teams', 'Leagues', 'Clubs', 'Players', 'Positions', 'Sportstypes',
-            'Seasons', 'Divisions', 'Eventtypes', 'Extrafields', 'Jlextcountries', 'Clubnames', 'Jlextassociations', 'Jlextfederations', 'Rosterpositions', 'Statistics', 'Matches', 'Rounds'] as $name) {
+            'Seasons', 'Divisions', 'Eventtypes', 'Extrafields', 'Jlextcountries', 'Clubnames', 'Jlextassociations', 'Jlextfederations', 'Rosterpositions', 'Statistics', 'Matches', 'Rounds',
+            'Predictiongames', 'Currentseasons', 'Databasetools', 'Projectreferees'] as $name) {
             $aliases['sportsmanagementview' . strtolower($name)] = 'View\\' . $name . '\\HtmlView';
         }
 
