@@ -283,6 +283,7 @@ if ($canPublishWiki)
 
 <div class="<?= $escape($this->divclasscontainer) ?>" id="rankingmatrix" data-jsm-ranking>
     <h1 class="h3"><?= $escape((string) $this->project->name) ?></h1>
+    <?= $this->loadTemplate('projectnavigation') ?>
     <?php if (!empty($this->config['show_button_download_pdf']) || !empty($this->config['show_button_download_excel']) || !empty($this->config['show_button_download_mediawiki'])) : ?>
         <div class="d-flex flex-wrap gap-2 mb-3 ranking-export-controls">
             <?php if (!empty($this->config['show_button_download_pdf'])) : ?>

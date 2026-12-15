@@ -16,7 +16,6 @@
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ExtraFieldsReadHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
-use Diddipoeler\Component\SportsManagement\Site\Helper\ProjectNavigationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementProjectModel;
 use Joomla\CMS\Component\ComponentHelper;
@@ -256,57 +255,5 @@ elseif (!empty($overall['show_print_button'])) :
 endif;
 
 if (($this->view ?? '') === 'ranking' && !empty($project)) {
-    $showNavigation = array_key_exists('show_project_navigation', $config)
-        ? (bool) $config['show_project_navigation']
-        : true;
-
-    if ($showNavigation) {
-        $model = $this->getModel();
-        if ($model instanceof SportsManagementProjectModel) {
-            $database = $model->getSportsManagementDatabase();
-            $previousProject = ProjectNavigationHelper::previous($database, $project);
-            $nextProject = ProjectNavigationHelper::next($database, $project);
-            $databaseSelector = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
-            ?>
-            <div class="row">
-                <div class="col-sm-6 text-start">
-                    <?php if ($previousProject) :
-                        $previousLink = SiteRouteHelper::view('ranking', [
-                            'cfg_which_database' => $databaseSelector,
-                            's' => (int) ($previousProject->season_id ?? 0),
-                            'p' => (string) ($previousProject->slug ?? $previousProject->id ?? ''),
-                            'type' => 0,
-                            'r' => 0,
-                            'from' => 0,
-                            'to' => 0,
-                            'division' => 0,
-                        ]);
-                        ?>
-                        <a href="<?php echo htmlspecialchars($previousLink, ENT_QUOTES, 'UTF-8'); ?>"
-                           class="btn btn-primary btn-sm active"
-                           role="button">&laquo; <?php echo htmlspecialchars((string) $previousProject->name, ENT_QUOTES, 'UTF-8'); ?></a>
-                    <?php endif; ?>
-                </div>
-                <div class="col-sm-6 text-end">
-                    <?php if ($nextProject) :
-                        $nextLink = SiteRouteHelper::view('ranking', [
-                            'cfg_which_database' => $databaseSelector,
-                            's' => (int) ($nextProject->season_id ?? 0),
-                            'p' => (string) ($nextProject->slug ?? $nextProject->id ?? ''),
-                            'type' => 0,
-                            'r' => 0,
-                            'from' => 0,
-                            'to' => 0,
-                            'division' => 0,
-                        ]);
-                        ?>
-                        <a href="<?php echo htmlspecialchars($nextLink, ENT_QUOTES, 'UTF-8'); ?>"
-                           class="btn btn-primary btn-sm active"
-                           role="button"><?php echo htmlspecialchars((string) $nextProject->name, ENT_QUOTES, 'UTF-8'); ?> &raquo;</a>
-                    <?php endif; ?>
-                </div>
-            </div>
-            <?php
-        }
-    }
+    echo $this->loadTemplate('projectnavigation');
 }

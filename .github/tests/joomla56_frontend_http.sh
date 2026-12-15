@@ -35,7 +35,8 @@ request() {
   local status=0
   docker exec jsm-joomla php -r '
     $origin = "http://127.0.0.1";
-    $url = $origin . "/index.php?" . $argv[1];
+    $url = str_starts_with($argv[1], "/") && !str_starts_with($argv[1], "//")
+        ? $origin . $argv[1] : $origin . "/index.php?" . $argv[1];
     $context = stream_context_create(["http" => ["timeout" => 15, "ignore_errors" => true, "follow_location" => 0]]);
     $visited = [];
     for ($hop = 0; $hop <= 5; $hop++) {
@@ -318,4 +319,90 @@ PY
   then failed=1; fi
 done
 done
+
+# Test adjacent seasons on real links for both native standings layouts.
+# Use the separate stored-final fixture; never change the preserved project.
+for direction in previous next; do
+  if [[ "$direction" == previous ]]; then name='CI final standings onlx'; else name='CI final standings onlyz'; fi
+  db "INSERT INTO ${t}season(name,alias) VALUES ('CI Navigation $direction','ci-nav-$direction'); SET @navseason=LAST_INSERT_ID();
+  INSERT INTO ${t}project (name,alias,start_date,checked_out_time,published,sports_type_id,league_id,season_id,project_type,current_round)
+  SELECT '$name','ci-nav-$direction',start_date,checked_out_time,1,sports_type_id,league_id,@navseason,'SIMPLE_LEAGUE',0 FROM ${t}project WHERE id=$finalp;
+  SET @navproject=LAST_INSERT_ID();
+  INSERT INTO ${t}season_team_id(team_id,season_id,season_teamname,checked_out_time)
+  SELECT st.team_id,@navseason,st.season_teamname,st.checked_out_time FROM ${t}project_team pt JOIN ${t}season_team_id st ON st.id=pt.team_id WHERE pt.project_id=$finalp;
+  INSERT INTO ${t}project_team(project_id,team_id,checked_out_time,is_in_score,use_finally,finaltablerank,points_finally,matches_finally,won_finally,draws_finally,lost_finally,homegoals_finally,guestgoals_finally,diffgoals_finally)
+  SELECT @navproject,ns.id,pt.checked_out_time,1,1,pt.finaltablerank,pt.points_finally,pt.matches_finally,pt.won_finally,pt.draws_finally,pt.lost_finally,pt.homegoals_finally,pt.guestgoals_finally,pt.diffgoals_finally
+  FROM ${t}project_team pt JOIN ${t}season_team_id st ON st.id=pt.team_id JOIN ${t}season_team_id ns ON ns.team_id=st.team_id AND ns.season_id=@navseason WHERE pt.project_id=$finalp;
+  INSERT INTO ${t}template_config(project_id,template,params,checked_out_time) SELECT @navproject,template,params,checked_out_time FROM ${t}template_config WHERE project_id=$finalp AND template='ranking';"
+done
+for view in ranking rankingmatrix; do
+  request "${view}_navigation" "$finalbase&view=$view" 'data-jsm-project-navigation' || failed=1
+  if ! python3 - "frontend-reports/${view}_navigation.html" "$view" <<'PY'
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+import sys
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = {}
+        self.current = None
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == 'a' and values.get('data-jsm-season-navigation') in ('previous', 'next'):
+            self.current = values['data-jsm-season-navigation']
+            self.links[self.current] = [values['href'], '']
+    def handle_data(self, text):
+        if self.current:
+            self.links[self.current][1] += text
+    def handle_endtag(self, tag):
+        if tag == 'a':
+            self.current = None
+
+parser = Links()
+parser.feed(Path(sys.argv[1]).read_text(encoding='utf-8'))
+assert set(parser.links) == {'previous', 'next'}, parser.links
+for direction, expected in [('previous', 'CI final standings onlx'), ('next', 'CI final standings onlyz')]:
+    href, label = parser.links[direction]
+    assert expected in label, (direction, label)
+    url = urlsplit(urljoin('http://127.0.0.1/index.php', href))
+    assert url.netloc == '127.0.0.1' and url.scheme == 'http', href
+    path = url.path + ('?' + url.query if url.query else '')
+    Path(f'frontend-reports/{sys.argv[2]}_{direction}.url').write_text(path)
+PY
+  then failed=1; continue; fi
+  for direction in previous next; do
+    target="$(cat "frontend-reports/${view}_$direction.url")"
+    marker='id="rankingmatrix"'
+    if [[ "$view" == ranking ]]; then marker='id="defaultranking"'; fi
+    request "${view}_season_$direction" "$target" "$marker" || failed=1
+    # The destination must be the adjacent project, not the current project.
+    if [[ "$direction" == previous ]]; then name='CI final standings onlx'; else name='CI final standings onlyz'; fi
+    if ! python3 - "frontend-reports/${view}_season_$direction.html" "$name" <<'PY'
+from html.parser import HTMLParser
+from pathlib import Path
+import sys
+class PageTitle(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.active = False
+        self.title = ''
+    def handle_starttag(self, tag, attrs):
+        if tag == 'title':
+            self.active = True
+    def handle_endtag(self, tag):
+        if tag == 'title':
+            self.active = False
+    def handle_data(self, text):
+        if self.active:
+            self.title += text
+parser = PageTitle()
+parser.feed(Path(sys.argv[1]).read_text(encoding='utf-8'))
+assert sys.argv[2] in parser.title, parser.title
+PY
+    then failed=1; fi
+  done
+done
+
 exit "$failed"
