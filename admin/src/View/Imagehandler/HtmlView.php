@@ -24,7 +24,8 @@ use Joomla\CMS\Uri\Uri;
 /** Native Joomla 5/6 administrator image selector and upload view. */
 final class HtmlView extends BaseHtmlView
 {
-    public string $option = 'com_sportsmanagement';
+    /** Joomla AbstractView declares this property without a type. */
+    public $option = 'com_sportsmanagement';
     public string $request_url = '';
     public array $images = [];
     public string $type = '';

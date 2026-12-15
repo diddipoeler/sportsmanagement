@@ -9,20 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\View\Agegroup\HtmlView;
+require_once __DIR__ . '/../../src/Legacy/LegacyAdministratorViewAliases.php';
 
-if (!class_exists(HtmlView::class)) {
-    $nativeView = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/View/Agegroup/HtmlView.php';
-
-    if (is_file($nativeView)) {
-        require_once $nativeView;
-    }
-}
-
-if (!class_exists(HtmlView::class)) {
-    throw new \RuntimeException('SportsManagement native administrator Agegroup view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewagegroup', false)) {
-    class_alias(HtmlView::class, 'sportsmanagementViewagegroup');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorViewAliases::load('Agegroup', 'sportsmanagementViewagegroup');
