@@ -499,8 +499,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # Native templates and all non-forwarding partials remain in every package.
     redundant.update(reviewed_site_layout_bridges(root))
     redundant.update(reviewed_site_model_bridges(root, extended=prune_site_layouts))
-    if prune_site_layouts:
-        redundant.update(reviewed_site_controller_bridges(root))
+    # Nine controller bridges passed all reduced installations in run 49484686017.
+    redundant.update(reviewed_site_controller_bridges(root))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)

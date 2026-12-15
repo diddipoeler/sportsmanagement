@@ -628,6 +628,36 @@ jobs:
                                   f"{base}/tmpl/{view}/{filename}"], check=True)
           print(f"Removed {len(excluded)} reviewed legacy paths from disposable upgrade container before HTTP checks")
           PY
+      - name: Load all native frontend model classes against installed Joomla
+        run: |
+          docker exec -i jsm-joomla php <<'PHP'
+          <?php
+          define('_JEXEC', 1);
+          define('JPATH_BASE', '/var/www/html');
+          require JPATH_BASE . '/includes/defines.php';
+          require JPATH_BASE . '/includes/framework.php';
+          $base = JPATH_SITE . '/components/com_sportsmanagement/src';
+          $prefix = 'Diddipoeler\\Component\\SportsManagement\\Site\\';
+          $loader = new \\Composer\\Autoload\\ClassLoader();
+          $loader->addPsr4($prefix, $base);
+          $loader->addPsr4('Diddipoeler\\Component\\SportsManagement\\Administrator\\',
+              JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src');
+          $loader->register(true);
+          $count = 0;
+          foreach (glob($base . '/Model/*Model.php') as $file) {
+              $class = $prefix . 'Model\\' . basename($file, '.php');
+              echo "Checking " . $class . PHP_EOL;
+              if (!class_exists($class)) {
+                  throw new \\RuntimeException('Native model missing: ' . $class);
+              }
+              new \\ReflectionClass($class);
+              ++$count;
+          }
+          if ($count < 80) {
+              throw new \\RuntimeException('Unexpectedly incomplete native model inventory: ' . $count);
+          }
+          echo "Loaded $count native frontend model classes." . PHP_EOL;
+          PHP
       - name: Verify reviewed frontend model exclusions
         run: |
           set -euo pipefail
@@ -646,8 +676,7 @@ jobs:
             docker exec jsm-joomla php -l "$base/src/Model/$target.php"
           done
           docker exec jsm-joomla php -l "$base/src/Legacy/LegacySiteModelAliases.php"
-      - name: Verify experimental frontend controller exclusions
-        if: inputs.reduced
+      - name: Verify reviewed frontend controller exclusions
         run: |
           set -euo pipefail
           base=/var/www/html/components/com_sportsmanagement
