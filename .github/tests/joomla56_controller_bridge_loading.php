@@ -35,14 +35,26 @@ foreach ($bridges as $path => [$controller, $legacyAlias]) {
         continue;
     }
 
-    $expectedLoader = "__DIR__ . '/../src/Controller/{$controller}.php'";
-    if (!str_contains($source, $expectedLoader)) {
-        $errors[] = "$path: controller loader must use the local component path";
+    $site = str_starts_with($path, 'site/');
+    $loader = $site ? 'LegacySiteControllerAliases' : 'LegacyControllerAliases';
+    $loaderPath = dirname($absolutePath) . '/../src/Legacy/' . $loader . '.php';
+    $loaderSource = is_file($loaderPath) ? file_get_contents($loaderPath) : '';
+    $name = pathinfo($path, PATHINFO_FILENAME);
+    if (!str_contains($source, "require_once __DIR__ . '/../src/Legacy/{$loader}.php';")) {
+        $errors[] = "$path: shared controller loader must use the local component path";
     }
-
-    $expectedAlias = "class_alias({$controller}::class, '{$legacyAlias}')";
-    if (!str_contains($source, $expectedAlias)) {
-        $errors[] = "$path: legacy class alias has changed";
+    $expectedCall = $site
+        ? "LegacySiteControllerAliases::load('{$name}')"
+        : "LegacyControllerAliases::loadNativeBridge('{$controller}', '{$legacyAlias}')";
+    if (!str_contains($source, $expectedCall)
+        || ($site && (!str_contains($loaderSource, "'{$name}' => '{$controller}'")
+            || strcasecmp($legacyAlias, 'sportsmanagementController' . $name) !== 0))) {
+        $errors[] = "$path: legacy class alias mapping has changed";
+    }
+    foreach (["dirname(__DIR__) . '/Controller/'", 'require_once $file;', 'class_alias($native, $legacy)'] as $needle) {
+        if (!str_contains($loaderSource, $needle)) {
+            $errors[] = "$loaderPath: missing $needle";
+        }
     }
 
     $native = dirname($absolutePath) . '/../src/Controller/' . $controller . '.php';

@@ -116,7 +116,7 @@ jobs:
           grep -Fq "LegacySiteControllerAliases::load('editperson')" site/controllers/editperson.php
           grep -Fq "'editperson' => 'EditpersonController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Eq 'class_alias\(AjaxController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.AjaxController.,' admin/controllers/ajax.php
-          grep -Fq 'class_alias(AjaxController::class' admin/controllers/ajax.json.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('AjaxController', 'sportsmanagementControllerAjax')" admin/controllers/ajax.json.php
           grep -Eq 'class_alias\(AgegroupController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.AgegroupController.,' admin/controllers/agegroup.php
           grep -Eq 'class_alias\(AgegroupsController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.AgegroupsController.,' admin/controllers/agegroups.php
           grep -Eq 'class_alias\(ClubController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.ClubController.,' admin/controllers/club.php
