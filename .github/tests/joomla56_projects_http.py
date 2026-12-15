@@ -246,6 +246,57 @@ def main():
     finally:
         db(f"DELETE FROM {t}match_single WHERE match_id={match_id}")
 
+    # Six fixtures in one round: verify actual rendered rows, not just the selector.
+    for number in range(2, 7):
+        db(f"INSERT INTO {t}match (round_id,match_number,projectteam1_id,projectteam2_id,match_date,checked_out_time,approved_date,published,count_result,cancel) VALUES ({round_id},'ci-limit-{number}',{team_ids[0]},{team_ids[1]},'2026-01-0{number+1}','2026-01-01','2026-01-02',1,1,0)")
+    source = request(url)
+    form = FormParser(source)
+    assert "list[limit]" in form.selects, "Match page-size selector missing"
+
+    class MatchLimit(HTMLParser):
+        def __init__(self, source):
+            super().__init__()
+            self.active = False
+            self.selected = None
+            self.rows = set()
+            self.feed(source)
+        def handle_starttag(self, tag, attrs):
+            values = dict(attrs)
+            if tag == "select":
+                self.active = values.get("id") == "jsm-matches-limit"
+            elif tag == "option" and self.active and "selected" in values:
+                self.selected = values.get("value")
+            elif tag == "span" and "jsm-single-match-count" in values.get("class", "").split():
+                self.rows.add(values["data-match-id"])
+        def handle_endtag(self, tag):
+            if tag == "select":
+                self.active = False
+
+    for field, value, expected in [
+        ("list[limit]", "5", 5),
+        ("list[limit]", "10", 6),
+        ("list[limit]", "0", 6),
+        ("limit", "2", 2),
+        ("list[limit]", "5", 5),
+    ]:
+        fields = {field: value, "limitstart": "0", "task": "", "boxchecked": "0",
+                  "filter_match_number_presence": "", "filter_match_date_presence": "",
+                  form.token(): "1"}
+        source = request(url, fields)
+        page = MatchLimit(source)
+        assert page.selected == value, f"Match limit {value} not retained: {page.selected}"
+        assert len(page.rows) == expected, f"Match limit {value}: expected {expected}, got {len(page.rows)}"
+        form = FormParser(source)
+        print(f"PASS: matches page size {field}={value}, {expected} rows", flush=True)
+
+    page = MatchLimit(request(url + "&limitstart=5"))
+    assert page.selected == "5" and len(page.rows) == 1, "Match pagination did not retain the selected page size"
+    # A new page size starts at offset zero, as the selector's change handler submits.
+    source = request(url, {"list[limit]": "10", "limitstart": "0", "task": "", form.token(): "1"})
+    page = MatchLimit(source)
+    assert page.selected == "10" and len(page.rows) == 6, "Match page size did not reset the offset"
+    print("PASS: matches page navigation and page-size reset", flush=True)
+
 
 
 if __name__ == "__main__":

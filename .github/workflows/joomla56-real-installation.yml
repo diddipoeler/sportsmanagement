@@ -677,8 +677,6 @@ jobs:
           done
           docker exec jsm-joomla php -l "$base/src/Legacy/LegacySiteControllerAliases.php"
       - name: Verify reviewed administrator view exclusions
-        env:
-          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           set -euo pipefail
           base=/var/www/html/administrator/components/com_sportsmanagement
@@ -687,9 +685,7 @@ jobs:
           views+=(seasons divisions eventtypes extrafields jlextcountries clubnames jlextassociations jlextfederations rosterpositions statistics matches rounds)
           views+=(predictiongames currentseasons databasetools projectreferees)
           views+=(predictiongroups predictiontemplates predictionrounds templates smquotes)
-          if [[ "$REDUCED" == "true" ]]; then
-            views+=(playgrounds projects predictionmembers jsmgcalendars treetos sportsmanagements)
-          fi
+          views+=(playgrounds projects predictionmembers jsmgcalendars treetos sportsmanagements)
           for view in "${views[@]}"; do
             if grep -Fxq "admin/views/$view/view.html.php" /tmp/jsm-view-entries; then
               echo "Unexpected legacy view in archive: $view" >&2

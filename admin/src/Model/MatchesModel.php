@@ -70,10 +70,22 @@ final class MatchesModel extends SportsManagementListModel
      */
     protected function populateState($ordering = 'mc.match_date', $direction = 'ASC')
     {
-        parent::populateState($ordering, $direction);
-
         $app = $this->administratorApplication();
         $input = $app->getInput();
+
+        // Older match forms submit limit instead of Joomla's native list[limit].
+        // Prefer the native field and normalize only a valid legacy scalar.
+        $list = $input->get('list', [], 'array');
+        $list = is_array($list) ? $list : [];
+        $legacyLimit = $input->get('limit', null, 'raw');
+        if (!array_key_exists('limit', $list)
+            && (is_int($legacyLimit) || is_string($legacyLimit))
+            && preg_match('/^[0-9]{1,6}$/D', (string) $legacyLimit)) {
+            $list['limit'] = (int) $legacyLimit;
+            $input->set('list', $list);
+        }
+
+        parent::populateState($ordering, $direction);
         $option = 'com_sportsmanagement';
 
         $projectId = $input->getInt('pid') ?: (int) $app->getUserState($option . '.pid', 0);
