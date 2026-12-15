@@ -51,25 +51,6 @@ if (!class_exists(SportsManagementAdministratorApplicationResolver::class)) {
     );
 }
 
-LegacyBootstrap::boot();
-
-$adminApplication = SportsManagementAdministratorApplicationResolver::resolve();
-$option        = $adminApplication->getInput()->getCmd('option');
-$maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
-$maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
-ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '350M');
-
-$xmlParserFile = dirname(__DIR__, 2) . '/helpers/SofeeXmlParser.php';
-
-if (!is_file($xmlParserFile)) {
-    throw new \RuntimeException('SportsManagement XML import parser is missing: ' . basename($xmlParserFile), 500);
-}
-
-require_once $xmlParserFile;
-
-
-
-
 /**
  * sportsmanagementModeljlextprofleagimport
  *
@@ -119,6 +100,22 @@ final class JlextprofleagimportModel extends BaseDatabaseModel
 	 */
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
+		LegacyBootstrap::boot();
+
+		$adminApplication = SportsManagementAdministratorApplicationResolver::resolve();
+		$option        = $adminApplication->getInput()->getCmd('option');
+		$maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
+		$maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
+		ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '350M');
+
+		$xmlParserFile = dirname(__DIR__, 2) . '/helpers/SofeeXmlParser.php';
+
+		if (!is_file($xmlParserFile)) {
+		    throw new \RuntimeException('SportsManagement XML import parser is missing: ' . basename($xmlParserFile), 500);
+		}
+
+		require_once $xmlParserFile;
+
 		parent::__construct($config, $factory);
 
 		$this->jsmdb = LegacyModelDatabaseHelper::resolve();

@@ -30,20 +30,6 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Utilities\ArrayHelper;
 use Joomla\Filesystem\File;
 
-LegacyBootstrap::boot();
-
-$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
-
-$maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
-$maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
-ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
-
-require_once dirname(__DIR__, 2) . '/helpers/csvhelper.php';
-require_once dirname(__DIR__, 2) . '/helpers/ical.php';
-require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
-
-
-
 /**
  * sportsmanagementModeljlextsisimport
  *
@@ -55,6 +41,24 @@ require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.ph
  */
 final class JlextsisimportModel extends BaseDatabaseModel
 {
+    /** Initialise import dependencies and runtime limits when the model is constructed. */
+    public function __construct($config = [], ?MVCFactoryInterface $factory = null)
+    {
+        LegacyBootstrap::boot();
+
+        $option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
+
+        $maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
+        $maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
+        ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
+
+        require_once dirname(__DIR__, 2) . '/helpers/csvhelper.php';
+        require_once dirname(__DIR__, 2) . '/helpers/ical.php';
+        require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
+
+        parent::__construct($config, $factory);
+    }
+
 	var $_datas = array();
 
 	var $_league_id = 0;

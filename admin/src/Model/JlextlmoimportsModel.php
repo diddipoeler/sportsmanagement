@@ -30,13 +30,6 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Log\Log;
 use Joomla\Utilities\ArrayHelper;
 
-LegacyBootstrap::boot();
-
-$option        = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
-$maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
-$maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
-ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '350M');
-
 /**
  * sportsmanagementModeljlextlmoimports
  *
@@ -68,6 +61,13 @@ final class JlextlmoimportsModel extends BaseDatabaseModel
 	 */
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
+		LegacyBootstrap::boot();
+
+		$option        = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
+		$maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
+		$maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
+		ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '350M');
+
 		parent::__construct($config, $factory);
 
 		$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');

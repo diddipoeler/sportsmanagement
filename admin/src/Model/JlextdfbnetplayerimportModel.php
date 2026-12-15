@@ -29,61 +29,6 @@ use Joomla\Utilities\ArrayHelper;
 use Joomla\Filesystem\File;
 use Joomla\CMS\Filter\OutputFilter;
 
-LegacyBootstrap::boot();
-
-$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
-
-$maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
-$maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
-ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
-
-require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
-
-
-// Derive the class name from the driver.
-$class_name = 'icaljsm';
-$class_file = dirname(__DIR__, 2) . '/helpers/icaljsm.php';
-// Require the driver file
-     if (File::exists($class_file)) {
-         require_once $class_file;
-       //throw new RuntimeException(sprintf('Driver not load: %s', $class_file));
-     }
-
-// If the class still doesn't exist we have nothing left to do but throw an exception.  We did our best.
-     if (!class_exists($class_name)) {
-         throw new RuntimeException(sprintf('Driver not load: %s', $class_name));
-     }
-
-// Derive the class name from the driver.
-$class_name = 'Event';
-$class_file = dirname(__DIR__, 2) . '/helpers/Event.php';
-// Require the driver file
-     if (File::exists($class_file)) {
-         require_once $class_file;
-       //throw new RuntimeException(sprintf('Driver not load: %s', $class_file));
-     }
-
-// If the class still doesn't exist we have nothing left to do but throw an exception.  We did our best.
-     if (!class_exists($class_name)) {
-         throw new RuntimeException(sprintf('Driver not load: %s', $class_name));
-     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /**
  * sportsmanagementModeljlextdfbnetplayerimport
  *
@@ -124,6 +69,45 @@ final class JlextdfbnetplayerimportModel extends BaseDatabaseModel
 	 */
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
+		LegacyBootstrap::boot();
+
+		$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
+
+		$maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
+		$maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
+		ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
+
+		require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
+
+
+		// Derive the class name from the driver.
+		$class_name = 'icaljsm';
+		$class_file = dirname(__DIR__, 2) . '/helpers/icaljsm.php';
+		// Require the driver file
+		     if (File::exists($class_file)) {
+		         require_once $class_file;
+		       //throw new RuntimeException(sprintf('Driver not load: %s', $class_file));
+		     }
+
+		// If the class still doesn't exist we have nothing left to do but throw an exception.  We did our best.
+		     if (!class_exists($class_name)) {
+		         throw new RuntimeException(sprintf('Driver not load: %s', $class_name));
+		     }
+
+		// Derive the class name from the driver.
+		$class_name = 'Event';
+		$class_file = dirname(__DIR__, 2) . '/helpers/Event.php';
+		// Require the driver file
+		     if (File::exists($class_file)) {
+		         require_once $class_file;
+		       //throw new RuntimeException(sprintf('Driver not load: %s', $class_file));
+		     }
+
+		// If the class still doesn't exist we have nothing left to do but throw an exception.  We did our best.
+		     if (!class_exists($class_name)) {
+		         throw new RuntimeException(sprintf('Driver not load: %s', $class_name));
+		     }
+
 		parent::__construct($config, $factory);
 
 		$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');

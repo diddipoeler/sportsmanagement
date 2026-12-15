@@ -29,22 +29,8 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 
-LegacyBootstrap::boot();
-
-$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
-
-$maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
-$maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
-ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
-
-
-require_once dirname(__DIR__, 2) . '/helpers/ical.php';
-require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
-
 use Joomla\Utilities\ArrayHelper;
 use Joomla\Filesystem\File;
-
-
 
 /**
  * sportsmanagementModeljlextdbbimport
@@ -106,6 +92,18 @@ final class JlextdbbimportModel extends BaseDatabaseModel
 	 */
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
+		LegacyBootstrap::boot();
+
+		$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
+
+		$maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
+		$maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
+		ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
+
+
+		require_once dirname(__DIR__, 2) . '/helpers/ical.php';
+		require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
+
 		parent::__construct($config, $factory);
 
 		$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
