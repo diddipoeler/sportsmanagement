@@ -447,13 +447,17 @@ def reviewed_site_model_bridges(root, extended=False):
     return excluded
 
 
-def reviewed_site_controller_bridges(root):
+def reviewed_site_controller_bridges(root, extended=False):
     """Select exact reviewed site controller forwarders for reduced packages."""
     excluded = set()
     registry = root / "site/src/Legacy/LegacySiteControllerAliases.php"
     if not registry.is_file() or registry.is_symlink():
         return excluded
-    for name in ("allpersons", "eventsranking", "jlxmlexports", "predictionentry", "predictionranking", "predictionresults", "predictionusers", "treetonode", "uefawertung"):
+    names = ("allpersons", "eventsranking", "jlxmlexports", "predictionentry",
+             "predictionranking", "predictionresults", "predictionusers", "treetonode", "uefawertung")
+    if extended:
+        names += ("editmatch", "editperson", "imagehandler", "predictiongame", "results", "updsportsmanagement")
+    for name in names:
         relative = PurePosixPath("site/controllers") / (name + ".php")
         source = root / relative
         target = root / "site/src/Controller" / (name.capitalize() + "Controller.php")
@@ -500,7 +504,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(reviewed_site_layout_bridges(root))
     redundant.update(reviewed_site_model_bridges(root, extended=prune_site_layouts))
     # Nine controller bridges passed all reduced installations in run 49484686017.
-    redundant.update(reviewed_site_controller_bridges(root))
+    redundant.update(reviewed_site_controller_bridges(root, extended=prune_site_layouts))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
