@@ -447,6 +447,32 @@ def reviewed_site_model_bridges(root, extended=False):
     return excluded
 
 
+def reviewed_site_controller_bridges(root):
+    """Select exact reviewed site controller forwarders for reduced packages."""
+    excluded = set()
+    registry = root / "site/src/Legacy/LegacySiteControllerAliases.php"
+    if not registry.is_file() or registry.is_symlink():
+        return excluded
+    for name in ("allpersons", "eventsranking", "jlxmlexports", "predictionentry", "predictionranking", "predictionresults", "predictionusers", "treetonode", "uefawertung"):
+        relative = PurePosixPath("site/controllers") / (name + ".php")
+        source = root / relative
+        target = root / "site/src/Controller" / (name.capitalize() + "Controller.php")
+        if any(not p.is_file() or p.is_symlink() for p in (source, target)):
+            continue
+        code = source.read_text(encoding="utf-8")
+        code = re.sub(r"\A<\?php\s*", "", code, count=1)
+        code = re.sub(r"\A/\*\*.*?\*/\s*", "", code, count=1, flags=re.S)
+        expected = (
+            "defined('_JEXEC') or die;\n\n"
+            "require_once __DIR__ . '/../src/Legacy/LegacySiteControllerAliases.php';\n\n"
+            r"\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::load('"
+            + name + "');"
+        )
+        if code.strip().lstrip("\\") == expected:
+            excluded.add(relative)
+    return excluded
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False):
     """Create and verify a ZIP with no repository wrapper directory."""
@@ -473,6 +499,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # Native templates and all non-forwarding partials remain in every package.
     redundant.update(reviewed_site_layout_bridges(root))
     redundant.update(reviewed_site_model_bridges(root, extended=prune_site_layouts))
+    if prune_site_layouts:
+        redundant.update(reviewed_site_controller_bridges(root))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)

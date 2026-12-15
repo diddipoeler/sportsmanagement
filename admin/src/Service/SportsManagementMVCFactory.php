@@ -229,6 +229,12 @@ final class SportsManagementMVCFactory extends MVCFactory
             return true;
         }
 
+        if ($prefix === 'Site'
+            && \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::loadReviewed(strtolower($name))
+            && class_exists($targetClass, false)) {
+            return true;
+        }
+
         foreach ($this->legacySearchPaths($prefix) as $searchPath) {
             $file = $searchPath . '/controllers/' . strtolower($name) . '.php';
 

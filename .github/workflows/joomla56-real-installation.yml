@@ -646,6 +646,19 @@ jobs:
             docker exec jsm-joomla php -l "$base/src/Model/$target.php"
           done
           docker exec jsm-joomla php -l "$base/src/Legacy/LegacySiteModelAliases.php"
+      - name: Verify experimental frontend controller exclusions
+        if: inputs.reduced
+        run: |
+          set -euo pipefail
+          base=/var/www/html/components/com_sportsmanagement
+          unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-controller-entries
+          for controller in allpersons eventsranking jlxmlexports predictionentry predictionranking predictionresults predictionusers treetonode uefawertung; do
+            if grep -Fxq "site/controllers/$controller.php" /tmp/jsm-controller-entries; then exit 1; fi
+            docker exec jsm-joomla rm -f -- "$base/controllers/$controller.php"
+            docker exec jsm-joomla test ! -e "$base/controllers/$controller.php"
+            docker exec jsm-joomla php -l "$base/src/Controller/${controller^}Controller.php"
+          done
+          docker exec jsm-joomla php -l "$base/src/Legacy/LegacySiteControllerAliases.php"
       - name: Probe native models without reviewed compatibility files
         run: |
           set -euo pipefail
