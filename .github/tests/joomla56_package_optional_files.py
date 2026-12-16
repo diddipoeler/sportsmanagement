@@ -82,15 +82,15 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_current_reviewed_site_controller_bridges(self):
         excluded = BUILDER.reviewed_site_controller_bridges(ROOT)
-        self.assertEqual(len(excluded), 15)
+        self.assertEqual(len(excluded), 16)
         self.assertIn(PurePosixPath("site/controllers/predictionranking.php"), excluded)
         extended = BUILDER.reviewed_site_controller_bridges(ROOT, extended=True)
-        self.assertEqual(extended, excluded | {PurePosixPath("site/controllers/predictionuser.php")})
+        self.assertEqual(extended, excluded)
         for name in ("editmatch", "results", "updsportsmanagement"):
             self.assertIn(PurePosixPath(f"site/controllers/{name}.php"), excluded)
         for name in ("ajax", "ajax.json"):
             self.assertNotIn(PurePosixPath(f"site/controllers/{name}.php"), extended)
-        self.assertNotIn(PurePosixPath("site/controllers/predictionuser.php"), excluded)
+        self.assertIn(PurePosixPath("site/controllers/predictionuser.php"), excluded)
 
     def test_current_reviewed_administrator_view_bridges(self):
         excluded = BUILDER.reviewed_administrator_view_bridges(ROOT)
@@ -124,13 +124,14 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_current_reviewed_administrator_mvc_bridges(self):
         excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
-        self.assertEqual(len(excluded), 128)
+        self.assertEqual(len(excluded), 131)
         extended = BUILDER.reviewed_administrator_mvc_bridges(ROOT, extended=True)
-        self.assertEqual(extended, excluded | {
+        self.assertEqual(extended, excluded)
+        self.assertTrue({
             PurePosixPath("admin/controllers/projectteam.php"),
             PurePosixPath("admin/controllers/projectteams.php"),
             PurePosixPath("admin/models/projectteam.php"),
-        })
+        } <= excluded)
         self.assertNotIn(PurePosixPath("admin/models/projectteams.php"), extended)
         self.assertIn(PurePosixPath('admin/models/teamplayers.php'), excluded)
         self.assertIn(PurePosixPath('admin/controllers/predictiontemplates.php'), excluded)

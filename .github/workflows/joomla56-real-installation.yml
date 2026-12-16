@@ -381,8 +381,8 @@ jobs:
         run: |
           set -euo pipefail
           base=/var/www/html/administrator/components/com_sportsmanagement
-          docker exec jsm-joomla test ! -e "$base/views/agegroups/view.html.php"
-          docker exec jsm-joomla sha256sum "$base/views/season/view.html.php" > legacy-custom-after.txt
+          docker exec jsm-joomla test ! -e "$base/views/agegroups/view.html.php" || { echo "Unchanged legacy view was not removed"; exit 1; }
+          docker exec jsm-joomla sha256sum "$base/views/season/view.html.php" > legacy-custom-after.txt || { echo "Customized legacy view missing"; exit 1; }
           diff -u legacy-custom-before.txt legacy-custom-after.txt
           docker exec jsm-joomla test -f "$base/src/View/Agegroups/HtmlView.php"
           docker exec jsm-joomla test -f "$base/src/View/Season/HtmlView.php"
@@ -603,7 +603,7 @@ jobs:
           spec.loader.exec_module(builder)
           extended = os.environ['REDUCED'] == 'true'
           excluded = builder.reviewed_administrator_mvc_bridges(root, extended=extended)
-          assert len(excluded) == (131 if extended else 128), excluded
+          assert len(excluded) == 131, excluded
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               for path in sorted(excluded):

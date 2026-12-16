@@ -333,9 +333,8 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
     # Sixteen additional bridges passed reduced installation run 49359530964.
     names += ("smimageimport", "smimageimports", "treeto", "treetos", "treetonode",
               "sportsmanagement", "sportsmanagements", "jsmgcalendars")
-    # Trial project-team MVC bridges; keep the special list-model loader intact.
-    if extended:
-        names += ("projectteam", "projectteams")
+    # Reduced installation passed (49790142789); keep the special list-model loader intact.
+    names += ("projectteam", "projectteams")
     for name in names:
         for kind, directory in (("Model", "models"), ("Controller", "controllers")):
             relative = PurePosixPath("admin") / directory / (name + ".php")
@@ -517,9 +516,8 @@ def reviewed_site_controller_bridges(root, extended=False):
              "predictionranking", "predictionresults", "predictionusers", "treetonode", "uefawertung")
     # Passed reduced installation run 49492113103.
     names += ("editmatch", "editperson", "imagehandler", "predictiongame", "results", "updsportsmanagement")
-    # Singular historical entry point shares the plural native controller.
-    if extended:
-        names += ("predictionuser",)
+    # Singular historical entry point passed reduced installation (49790142789).
+    names += ("predictionuser",)
     for name in names:
         relative = PurePosixPath("site/controllers") / (name + ".php")
         source = root / relative
