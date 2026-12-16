@@ -35,6 +35,8 @@ class OptionalFilesTest(unittest.TestCase):
     def test_reviewed_admin_form_duplicates_are_byte_identical(self):
         excluded = BUILDER.reviewed_admin_form_duplicates(ROOT)
         self.assertIn(PurePosixPath("admin/models/forms/jsmgcalendar.xml"), excluded)
+        self.assertTrue({PurePosixPath("admin/models/forms/team.xml"),
+                         PurePosixPath("admin/models/forms/playground.xml")} <= excluded)
         for path in excluded:
             self.assertEqual((ROOT / path).read_bytes(),
                              (ROOT / "admin/forms" / path.name).read_bytes())

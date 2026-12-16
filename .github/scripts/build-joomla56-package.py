@@ -619,7 +619,8 @@ def reviewed_admin_migrated_forms(root):
 def reviewed_admin_form_duplicates(root):
     """Select identical legacy XML forms with verified native counterparts."""
     excluded = set()
-    for name in ("jsmgcalendar", "predictionround", "predictiontemplate", "predictionproject", "projectteam"):
+    for name in ("jsmgcalendar", "predictionround", "predictiontemplate", "predictionproject", "projectteam",
+                 "team", "playground"):
         relative = PurePosixPath("admin/models/forms") / (name + ".xml")
         old, new = root / relative, root / "admin/forms" / (name + ".xml")
         if any(not p.is_file() or p.is_symlink() for p in (old, new)):
@@ -634,6 +635,9 @@ def reviewed_admin_form_duplicates(root):
 # Reviewed differences are intentional native migrations, not XML equivalence.
 # Pin both Git blob identities so future edits require a fresh review.
 REVIEWED_NATIVE_FORM_REVISIONS = {
+    # Native club and league forms specify the media target directories.
+    "club": ("7f831c379d34b08bc623e3941cf26e1afadf38c8", "48ca090c55ba37710651d8ad026138855a03b17e"),
+    "league": ("61b570059c997e355a9e4ad8032aceb4b49056fd", "b6bd48bedde8b1361a38fd705dd41f0aec32ca50"),
     # Removed obsolete empty required attributes, media presentation and empty tab.
     "agegroup": ("c5fa262f0e14847b047110d1924f5fc255162ceb", "5d1f6efa6a1def5d19a5eec29b73ed23d44597a9"),
     # Simplified legacy styling and descriptions.
