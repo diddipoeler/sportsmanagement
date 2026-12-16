@@ -15,6 +15,23 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
+    def test_cleanup_inventory_only_hashes_reviewed_php_forwarders(self):
+        import hashlib
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            paths = [PurePosixPath("admin/views/agegroups/view.html.php"),
+                     PurePosixPath("site/models/about.php"),
+                     PurePosixPath("admin/views/agegroups/default.xml"),
+                     PurePosixPath("site/libraries/vendor/example.php")]
+            for path in paths:
+                file = root / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(b"fixture")
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, set(paths)), {
+                path.as_posix(): hashlib.sha256(b"fixture").hexdigest()
+                for path in paths[:2]
+            })
+
     def test_bundled_country_catalogue_fits_database_schema(self):
         pattern = re.compile(
             r"\(NULL, '([^']*)', '([^']*)', '([A-Z]{3})', 0, 0, '[^']*', "

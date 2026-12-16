@@ -303,6 +303,9 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
             $this->ensureActionLogConfiguration();
             $this->createImagesFolder();
             $this->deleteInstallFiles();
+            if ($type === 'update') {
+                $this->cleanupReviewedLegacyFiles($adapter);
+            }
             // Enforce search plugin activation after all bundled installation and cleanup steps.
             $this->setPluginEnabled('finder', 'jsm_search', true);
             // Older JSM installations may still have the classic search plugin registered.
@@ -326,6 +329,47 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
         );
 
         return true;
+    }
+
+    /**
+     * Remove unchanged, reviewed legacy forwarders omitted from the incoming package.
+     * Preserve modified files, symlinks, unknown paths and any file still shipped.
+     * @param InstallerAdapter $adapter Source package paths.
+     * @return void
+     */
+    private function cleanupReviewedLegacyFiles(InstallerAdapter $adapter): void
+    {
+        $source = (string) $adapter->getParent()->getPath('source');
+        if ($source === '' || !is_file($source . '/jsm-legacy-cleanup.json')) {
+            return;
+        }
+        try {
+            $inventory = json_decode((string) file_get_contents($source . '/jsm-legacy-cleanup.json'), true, 512, JSON_THROW_ON_ERROR);
+            if (!is_array($inventory)) {
+                return;
+            }
+            foreach ($inventory as $relative => $hash) {
+                if (!is_string($relative) || !is_string($hash)
+                    || !preg_match('~\A(admin|site)/(views|models|controllers|tables)/[A-Za-z0-9_/-]+\.php\z~D', $relative, $match)
+                    || !preg_match('/\A[a-f0-9]{64}\z/D', $hash)
+                    || file_exists($source . '/' . $relative)) {
+                    continue;
+                }
+                $base = ($match[1] === 'admin' ? JPATH_ADMINISTRATOR : JPATH_SITE) . '/components/com_sportsmanagement';
+                $root = realpath($base);
+                $file = $base . '/' . substr($relative, strlen($match[1]) + 1);
+                $actual = realpath($file);
+                if ($root === false || $actual === false || $actual !== $root . '/' . substr($relative, strlen($match[1]) + 1)
+                    || is_link($file) || !is_file($file) || !hash_equals($hash, (string) hash_file('sha256', $file))) {
+                    continue;
+                }
+                if (!File::delete($file)) {
+                    $this->logInstallerWarning('Could not remove reviewed legacy file: ' . $relative);
+                }
+            }
+        } catch (\Throwable $exception) {
+            $this->logInstallerWarning('Legacy cleanup skipped: ' . $exception->getMessage());
+        }
     }
 
     /**

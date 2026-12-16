@@ -2,6 +2,8 @@
 """Build a flat Joomla component ZIP and validate its declared package contents."""
 
 import argparse
+import hashlib
+import json
 import re
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
@@ -539,6 +541,21 @@ def reviewed_site_controller_bridges(root, extended=False):
     return excluded
 
 
+def legacy_cleanup_inventory(root, redundant):
+    """Record exact content hashes of omitted PHP forwarders, never other payloads."""
+    inventory = {}
+    for path in sorted(redundant):
+        parts = path.parts
+        if len(parts) < 3 or parts[0] not in ("admin", "site"):
+            continue
+        if parts[1] not in ("views", "models", "controllers", "tables") or path.suffix != ".php":
+            continue
+        source = root / path
+        if source.is_file() and not source.is_symlink():
+            inventory[path.as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
+    return inventory
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False):
     """Create and verify a ZIP with no repository wrapper directory."""
@@ -574,6 +591,17 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     temporary = output.with_suffix(".tmp")
     try:
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+            # Include only standard exclusions in the production upgrade cleanup inventory.
+            standard = (legacy_agegroup_layout_bridges(root) | legacy_season_layout_bridges(root)
+                        | reviewed_admin_list_layout_bridges(root) | reviewed_administrator_view_bridges(root)
+                        | reviewed_administrator_mvc_bridges(root) | reviewed_table_bridges(root)
+                        | reviewed_site_layout_bridges(root) | reviewed_site_model_bridges(root)
+                        | reviewed_site_controller_bridges(root))
+            info = zipfile.ZipInfo("jsm-legacy-cleanup.json", (1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, json.dumps(legacy_cleanup_inventory(root, standard), sort_keys=True),
+                             compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
             for name in sources:
                 source = root / name
                 require(source.exists(), f"Missing package source: {name}")
