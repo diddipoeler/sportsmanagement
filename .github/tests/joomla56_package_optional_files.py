@@ -32,6 +32,18 @@ class OptionalFilesTest(unittest.TestCase):
                 for path in paths[:2]
             })
 
+    def test_native_projectteam_form_preserves_legacy_fields(self):
+        legacy = ET.parse(ROOT / "admin/models/forms/projectteam.xml").getroot()
+        native = ET.parse(ROOT / "admin/forms/projectteam.xml").getroot()
+        self.assertEqual(native.get("addfieldprefix"),
+                         r"Diddipoeler\Component\SportsManagement\Administrator\Field")
+        self.assertNotIn("addfieldpath", native.attrib)
+        self.assertNotIn("addrulepath", native.attrib)
+        self.assertEqual([ET.tostring(child) for child in legacy],
+                         [ET.tostring(child) for child in native])
+        for name in ("Playgroundlist2Field", "FinaltablerankField", "ExtensionradiobuttonField"):
+            self.assertTrue((ROOT / "admin/src/Field" / (name + ".php")).is_file())
+
     def test_bundled_country_catalogue_fits_database_schema(self):
         pattern = re.compile(
             r"\(NULL, '([^']*)', '([^']*)', '([A-Z]{3})', 0, 0, '[^']*', "
