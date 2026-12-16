@@ -7,6 +7,7 @@ on:
       - '.github/tests/joomla56_upgrade_fixture.sh'
       - '.github/tests/joomla56_frontend_http.sh'
       - '.github/tests/joomla56_native_model_loading.php'
+      - '.github/tests/joomla56_database_reference_audit.php'
       - 'site/src/Legacy/**'
       - 'site/models/**'
       - '.github/tests/joomla56_projects_http.py'
@@ -690,8 +691,9 @@ jobs:
           views+=(predictiongroups predictiontemplates predictionrounds templates smquotes)
           views+=(playgrounds projects predictionmembers jsmgcalendars treetos sportsmanagements)
           views+=(teamplayers smquotestxt)
+          views+=(agegroup season eventtype position sportstype rosterposition extrafield jlextcountry jlextassociation clubname)
           if [[ "$REDUCED" == "true" ]]; then
-            views+=(agegroup season eventtype position sportstype rosterposition statistic extrafield jlextcountry jlextassociation clubname division)
+            views+=(statistic division)
           fi
           for view in "${views[@]}"; do
             if grep -Fxq "admin/views/$view/view.html.php" /tmp/jsm-view-entries; then
@@ -767,6 +769,11 @@ jobs:
             done
           done
           exit "$status"
+      - name: Inventory database write reference arguments
+        if: ${{ !cancelled() && steps.namespace_probe.outcome == 'success' && matrix.package_mode == 'full' && matrix.scenario == 'upgrade' && !inputs.reduced }}
+        run: |
+          docker cp .github/tests/joomla56_database_reference_audit.php jsm-joomla:/tmp/jsm-database-reference-audit.php
+          docker exec jsm-joomla php /tmp/jsm-database-reference-audit.php
       - name: Record checksums of the tested installer archives
         working-directory: dist
         run: |

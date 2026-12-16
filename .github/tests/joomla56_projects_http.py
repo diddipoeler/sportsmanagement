@@ -324,7 +324,10 @@ def main():
             print(f"PASS: native administrator edit form {view}", flush=True)
         except (AssertionError, subprocess.CalledProcessError) as exc:
             failures.append(view)
-            print(f"FAIL: native administrator edit form {view}: {type(exc).__name__}", flush=True)
+            detail = str(exc) if isinstance(exc, AssertionError) else "HTTP request failed"
+            print(f"FAIL: native administrator edit form {view}: {detail}", flush=True)
+            if isinstance(exc, AssertionError):
+                print(f"Form diagnostic: validation marker={'form-validate' in source}; jform inputs={sum(name.startswith('jform[') for name in form.inputs)}; jform selects={sum(name.startswith('jform[') for name in form.selects)}; token candidates={len(form.admin_tokens)}", flush=True)
     assert not failures, f"Native edit forms failed: {', '.join(failures)}"
 
 

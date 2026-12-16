@@ -194,16 +194,14 @@ final class SmimageimportsModel extends SportsManagementListModel
                 $db->setQuery($query, 0, 1);
 
                 if ($canCreatePictures && (int) $db->loadResult() === 0) {
-                    $db->insertObject(
-                        '#__sportsmanagement_pictures',
-                        (object) [
-                            'name' => $name,
-                            'file' => $file,
-                            'directory' => $directory,
-                            'folder' => $folder,
-                            'published' => 0,
-                        ]
-                    );
+                    $pictureRecord = (object) [
+                        'name' => $name,
+                        'file' => $file,
+                        'directory' => $directory,
+                        'folder' => $folder,
+                        'published' => 0,
+                    ];
+                    $db->insertObject('#__sportsmanagement_pictures', $pictureRecord);
                 }
             }
         } catch (\Throwable $e) {

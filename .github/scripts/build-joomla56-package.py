@@ -429,8 +429,10 @@ def reviewed_administrator_view_bridges(root, extended=False):
     names += ("playgrounds", "projects", "predictionmembers", "jsmgcalendars", "treetos", "sportsmanagements")
     # Both view bridges passed reduced installation run 49597513954.
     names += ("teamplayers", "smquotestxt")
+    # Ten edit forms passed on both Joomla versions in run 49749821914.
+    names += ("agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "extrafield", "jlextcountry", "jlextassociation", "clubname")
     if extended:
-        names += ("agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "statistic", "extrafield", "jlextcountry", "jlextassociation", "clubname", "division")
+        names += ("statistic", "division")
     for name in names:
         relative = PurePosixPath("admin/views") / name / "view.html.php"
         source = root / relative

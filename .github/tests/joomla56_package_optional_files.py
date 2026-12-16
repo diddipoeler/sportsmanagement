@@ -79,12 +79,12 @@ class OptionalFilesTest(unittest.TestCase):
         excluded = BUILDER.reviewed_administrator_view_bridges(ROOT)
         expected = {PurePosixPath(f"admin/views/{name}/view.html.php") for name in (
             "agegroups", "projectteams", "teams", "leagues", "clubs", "players",
-            "positions", "sportstypes", "seasons", "divisions", "eventtypes", "extrafields", "jlextcountries", "clubnames", "jlextassociations", "jlextfederations", "rosterpositions", "statistics", "matches", "rounds", "predictiongames", "currentseasons", "databasetools", "projectreferees", "predictiongroups", "predictiontemplates", "predictionrounds", "templates", "smquotes", "playgrounds", "projects", "predictionmembers", "jsmgcalendars", "treetos", "sportsmanagements", "teamplayers", "smquotestxt")}
+            "positions", "sportstypes", "seasons", "divisions", "eventtypes", "extrafields", "jlextcountries", "clubnames", "jlextassociations", "jlextfederations", "rosterpositions", "statistics", "matches", "rounds", "predictiongames", "currentseasons", "databasetools", "projectreferees", "predictiongroups", "predictiontemplates", "predictionrounds", "templates", "smquotes", "playgrounds", "projects", "predictionmembers", "jsmgcalendars", "treetos", "sportsmanagements", "teamplayers", "smquotestxt", "agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "extrafield", "jlextcountry", "jlextassociation", "clubname")}
         self.assertEqual(excluded, expected)
         extended = BUILDER.reviewed_administrator_view_bridges(ROOT, extended=True)
         self.assertEqual(extended, expected | {
             PurePosixPath(f"admin/views/{name}/view.html.php")
-            for name in ("agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "statistic", "extrafield", "jlextcountry", "jlextassociation", "clubname", "division")
+            for name in ("statistic", "division")
         })
         self.assertNotIn(PurePosixPath("site/views/matrix/view.html.php"), extended)
 
