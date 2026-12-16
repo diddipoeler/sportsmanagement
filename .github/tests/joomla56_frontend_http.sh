@@ -228,6 +228,21 @@ then
   failed=1
 fi
 request teaminfo "$base&view=teaminfo&tid=$tid&ptid=$ptid" 'CI Home' || failed=1
+# Exercise the reference-sensitive updateObject path, which is not reached
+# when the fixture already has the correct current round or ranking cache is forced.
+old_round="$(db "SELECT current_round FROM ${t}project WHERE id=$p")"
+old_round_mode="$(db "SELECT current_round_auto FROM ${t}project WHERE id=$p")"
+old_component_params="$(db "SELECT HEX(params) FROM ${prefix}extensions WHERE type='component' AND element='com_sportsmanagement'")"
+[[ "$old_round" =~ ^[0-9]+$ && "$old_round_mode" =~ ^[0-9]+$ && "$old_component_params" =~ ^[0-9A-Fa-f]*$ ]]
+db "UPDATE ${prefix}extensions SET params=JSON_SET(IF(JSON_VALID(params),params,'{}'),'$.force_ranking_cache',0) WHERE type='component' AND element='com_sportsmanagement';
+UPDATE ${t}project SET current_round=0,current_round_auto=0 WHERE id=$p;"
+request teaminfo_current_round "$base&view=teaminfo&tid=$tid&ptid=$ptid" 'CI Home' || failed=1
+if [[ "$(db "SELECT current_round FROM ${t}project WHERE id=$p")" != "$r" ]]; then
+  echo 'Teaminfo did not persist the resolved current round' >&2
+  failed=1
+fi
+db "UPDATE ${t}project SET current_round=$old_round,current_round_auto=$old_round_mode WHERE id=$p;
+UPDATE ${prefix}extensions SET params=UNHEX('$old_component_params') WHERE type='component' AND element='com_sportsmanagement';"
 request player "$base&view=player&tid=$tid&pid=$pid" 'Player' || failed=1
 request nextmatch "$base&view=nextmatch&mid=$mid" 'CI Away' || failed=1
 # Exercise the exact shared-heading/Atum failure reported on the frontend.

@@ -872,10 +872,12 @@ final class TeaminfoModel extends SportsManagementProjectModel
         }
 
         if ($round && (int) ($project->current_round ?? 0) !== (int) $round->id) {
-            $db->updateObject('#__sportsmanagement_project', (object) [
+            // Joomla's database API requires a variable passed by reference.
+            $projectUpdate = (object) [
                 'id' => $projectId,
                 'current_round' => (int) $round->id,
-            ], 'id');
+            ];
+            $db->updateObject('#__sportsmanagement_project', $projectUpdate, 'id');
         }
 
         return (int) ($round->id ?? 0);

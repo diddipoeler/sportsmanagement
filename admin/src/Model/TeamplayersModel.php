@@ -317,7 +317,7 @@ final class TeamplayersModel extends SportsManagementListModel
                 if ($db->setQuery($check, 0, 1)->loadResult()) {
                     continue;
                 }
-                $db->insertObject('#__sportsmanagement_person_project_position', (object) [
+                $positionRecord = (object) [
                     'person_id' => $personId,
                     'project_id' => $projectId,
                     'project_position_id' => $projectPositionId,
@@ -325,7 +325,8 @@ final class TeamplayersModel extends SportsManagementListModel
                     'published' => 1,
                     'modified' => $now,
                     'modified_by' => $userId,
-                ]);
+                ];
+                $db->insertObject('#__sportsmanagement_person_project_position', $positionRecord);
             }
             $db->transactionCommit();
             return true;
@@ -445,11 +446,13 @@ final class TeamplayersModel extends SportsManagementListModel
                 if (!$row) {
                     throw new \RuntimeException('Invalid team-person relation.');
                 }
-                $db->updateObject(
-                    '#__sportsmanagement_season_team_person_id',
-                    (object) ['id' => $relationId, 'published' => $state, 'modified' => $now, 'modified_by' => $userId],
-                    'id'
-                );
+                $relationUpdate = (object) [
+                    'id' => $relationId,
+                    'published' => $state,
+                    'modified' => $now,
+                    'modified_by' => $userId,
+                ];
+                $db->updateObject('#__sportsmanagement_season_team_person_id', $relationUpdate, 'id');
                 $personId = (int) $row->person_id;
                 $query = $db->createQuery()
                     ->update($db->quoteName('#__sportsmanagement_person_project_position'))
@@ -514,7 +517,8 @@ final class TeamplayersModel extends SportsManagementListModel
         $db->transactionStart();
         try {
             foreach ($personIds as $personId) {
-                $db->updateObject('#__sportsmanagement_person', (object) ['id' => $personId, 'country' => $country], 'id');
+                $personUpdate = (object) ['id' => $personId, 'country' => $country];
+                $db->updateObject('#__sportsmanagement_person', $personUpdate, 'id');
             }
             $db->transactionCommit();
             return true;
@@ -737,7 +741,7 @@ final class TeamplayersModel extends SportsManagementListModel
         $db->setQuery($query)->execute();
 
         if ($projectPositionId > 0) {
-            $db->insertObject('#__sportsmanagement_person_project_position', (object) [
+            $positionRecord = (object) [
                 'person_id' => $personId,
                 'project_id' => $projectId,
                 'project_position_id' => $projectPositionId,
@@ -745,7 +749,8 @@ final class TeamplayersModel extends SportsManagementListModel
                 'published' => $published === 0 ? 0 : 1,
                 'modified' => $now,
                 'modified_by' => $userId,
-            ]);
+            ];
+            $db->insertObject('#__sportsmanagement_person_project_position', $positionRecord);
         }
     }
 
