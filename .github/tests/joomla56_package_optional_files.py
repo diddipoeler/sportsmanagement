@@ -77,6 +77,9 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual(forms, {
             PurePosixPath("admin/models/forms/projectteam.xml"),
             PurePosixPath("admin/models/forms/jsmgcalendar.xml"),
+            *(PurePosixPath("admin/models/forms") / (name + ".xml") for name in
+              ("division", "jlextcountry", "position", "predictionproject",
+               "predictiontemplate", "rosterposition")),
         })
         import hashlib
         self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, forms), {

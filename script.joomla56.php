@@ -351,7 +351,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
             foreach ($inventory as $relative => $hash) {
                 if (!is_string($relative) || !is_string($hash)
                     || (!preg_match('~\A(admin|site)/(views|models|controllers|tables)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.php\z~D', $relative, $match)
-                        && !preg_match('~\A(admin)/models/forms/(?:projectteam|jsmgcalendar)\.xml\z~D', $relative, $match))
+                        && !preg_match('~\A(admin)/models/forms/(?:projectteam|jsmgcalendar|division|jlextcountry|position|predictionproject|predictiontemplate|rosterposition)\.xml\z~D', $relative, $match))
                     || !preg_match('/\A[a-f0-9]{64}\z/D', $hash)
                     || file_exists($source . '/' . $relative)) {
                     continue;

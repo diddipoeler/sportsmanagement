@@ -632,10 +632,13 @@ def reviewed_admin_form_duplicates(root):
 
 
 def standard_admin_form_exclusions(root):
-    """Promote the two explicitly verified native forms (49878178640)."""
+    """Promote eight verified native forms (49888937691)."""
     return ((reviewed_admin_form_duplicates(root) | reviewed_admin_migrated_forms(root))
             & {PurePosixPath("admin/models/forms/jsmgcalendar.xml"),
-               PurePosixPath("admin/models/forms/projectteam.xml")})
+               PurePosixPath("admin/models/forms/projectteam.xml"),
+               *(PurePosixPath("admin/models/forms") / (name + ".xml") for name in
+                 ("division", "jlextcountry", "position", "predictionproject",
+                  "predictiontemplate", "rosterposition"))})
 
 
 def legacy_cleanup_inventory(root, redundant):
