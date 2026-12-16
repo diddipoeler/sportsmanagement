@@ -103,6 +103,15 @@ class OptionalFilesTest(unittest.TestCase):
             new.write_text('<form addfieldprefix="WrongNamespace">' + body + '</form>')
             self.assertEqual(BUILDER.reviewed_admin_migrated_forms(root), set())
 
+    def test_native_extrafield_form_has_no_stray_path_text(self):
+        form = ET.parse(ROOT / "admin/forms/extrafield.xml").getroot()
+        self.assertEqual((form.text or "").strip(), "")
+        self.assertEqual(form.get("addfieldprefix"),
+                         r"Diddipoeler\Component\SportsManagement\Administrator\Field")
+        self.assertFalse(any("addfieldpath" in node.attrib or "addrulepath" in node.attrib
+                             for node in form.iter()))
+        self.assertTrue((ROOT / "admin/src/Field/ExtensionradiobuttonField.php").is_file())
+
     def test_native_eventtype_form_uses_namespaced_fields(self):
         native = ET.parse(ROOT / "admin/forms/eventtype.xml").getroot()
         legacy = ET.parse(ROOT / "admin/models/forms/eventtype.xml").getroot()

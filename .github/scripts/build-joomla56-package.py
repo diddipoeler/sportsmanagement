@@ -577,8 +577,12 @@ def reviewed_admin_migrated_forms(root):
         "season": set(),
         "division": {"parentdivision"},
         "position": {"sportstypelist", "parentposition"},
+        "sportstype": set(),
+        "rosterposition": {"country"},
+        "statistic": {"sportstypelist", "statstypelist"},
+        "jlextcountry": {"federationslist"},
     }
-    core = {"number", "hidden", "radio", "text", "user", "media", "editor", "calendar", "list"}
+    core = {"number", "hidden", "radio", "text", "user", "media", "editor", "calendar", "list", "imagelist", "textarea"}
     prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
     for name, fields in custom.items():
         relative = PurePosixPath("admin/models/forms") / (name + ".xml")
