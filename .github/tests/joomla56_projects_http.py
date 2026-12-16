@@ -308,6 +308,25 @@ def main():
     assert page.selected == "10" and len(page.rows) == 6, "Match page size did not reset the offset"
     print("PASS: matches page navigation and page-size reset", flush=True)
 
+    # Exercise all twelve native edit forms without saving or creating records.
+    # Run last because some legacy-compatible forms update administrator context.
+    failures = []
+    for view in ("agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "statistic", "extrafield", "jlextcountry", "jlextassociation", "clubname", "division"):
+        try:
+            form_url = BASE + f"?option=com_sportsmanagement&view={view}&layout=edit&id=0"
+            if view == "division":
+                form_url += f"&pid={single_project}"
+            source = request(form_url)
+            form = FormParser(source)
+            assert 'class="form-validate"' in source or "form-validate" in source, "Edit form missing"
+            assert any(name.startswith("jform[") for name in form.inputs | dict.fromkeys(form.selects)), "Native form fields missing"
+            form.token()
+            print(f"PASS: native administrator edit form {view}", flush=True)
+        except (AssertionError, subprocess.CalledProcessError) as exc:
+            failures.append(view)
+            print(f"FAIL: native administrator edit form {view}: {type(exc).__name__}", flush=True)
+    assert not failures, f"Native edit forms failed: {', '.join(failures)}"
+
 
 
 if __name__ == "__main__":
