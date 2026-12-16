@@ -335,12 +335,11 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
               "sportsmanagement", "sportsmanagements", "jsmgcalendars")
     # Project-team list model passed reduced installation 49866379700.
     names += ("projectteam", "projectteams")
-    special_models = {"projectteams"}
-    if extended:
-        special_models.update(("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar",
-                               "jlxmlexports", "jlxmlimport", "joomleagueimport", "joomleagueimports"))
-        names += ("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar",
-                  "jlxmlexports", "jlxmlimport", "joomleagueimport", "joomleagueimports")
+    # Eight specialist model bridges passed reduced installation 49875035203.
+    special_models = {"projectteams", "predictionround", "predictiontemplate", "predictionproject",
+                      "jsmgcalendar", "jlxmlexports", "jlxmlimport", "joomleagueimport", "joomleagueimports"}
+    names += ("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar",
+              "jlxmlexports", "jlxmlimport", "joomleagueimport", "joomleagueimports")
     for name in names:
         for kind, directory in (("Model", "models"), ("Controller", "controllers")):
             relative = PurePosixPath("admin") / directory / (name + ".php")

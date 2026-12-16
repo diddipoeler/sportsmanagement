@@ -124,13 +124,14 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_current_reviewed_administrator_mvc_bridges(self):
         excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
-        self.assertEqual(len(excluded), 132)
+        self.assertEqual(len(excluded), 140)
         extended = BUILDER.reviewed_administrator_mvc_bridges(ROOT, extended=True)
-        self.assertEqual(extended, excluded | {
+        self.assertEqual(extended, excluded)
+        self.assertTrue({
             PurePosixPath(f"admin/models/{name}.php")
             for name in ("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar",
                          "jlxmlexports", "jlxmlimport", "joomleagueimport", "joomleagueimports")
-        })
+        } <= excluded)
         self.assertTrue({
             PurePosixPath("admin/controllers/projectteam.php"),
             PurePosixPath("admin/controllers/projectteams.php"),
@@ -142,8 +143,8 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertIn(PurePosixPath('admin/models/treetonode.php'), excluded)
         self.assertIn(PurePosixPath('admin/controllers/smimageimports.php'), excluded)
         self.assertNotIn(PurePosixPath('admin/models/treetomatch.php'), extended)
-        self.assertNotIn(PurePosixPath('admin/models/predictiontemplate.php'), excluded)
-        self.assertNotIn(PurePosixPath('admin/models/predictionround.php'), excluded)
+        self.assertIn(PurePosixPath('admin/models/predictiontemplate.php'), excluded)
+        self.assertIn(PurePosixPath('admin/models/predictionround.php'), excluded)
         self.assertIn(PurePosixPath('admin/models/projectreferees.php'), excluded)
         self.assertIn(PurePosixPath('admin/controllers/jlextcountries.php'), excluded)
         self.assertIn(PurePosixPath('admin/models/statistics.php'), excluded)
