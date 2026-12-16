@@ -35,7 +35,7 @@ final class LegacySiteControllerAliases
     public static function loadReviewed(string $name): bool
     {
         if (!in_array($name, ['allpersons', 'eventsranking', 'jlxmlexports', 'predictionentry', 'predictionranking', 'predictionresults', 'predictionusers', 'treetonode', 'uefawertung',
-                'editmatch', 'editperson', 'imagehandler', 'predictiongame', 'results', 'updsportsmanagement'], true)) {
+                'editmatch', 'editperson', 'imagehandler', 'predictiongame', 'results', 'updsportsmanagement', 'predictionuser'], true)) {
             return false;
         }
         self::load($name);

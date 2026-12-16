@@ -68,12 +68,12 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual(len(excluded), 15)
         self.assertIn(PurePosixPath("site/controllers/predictionranking.php"), excluded)
         extended = BUILDER.reviewed_site_controller_bridges(ROOT, extended=True)
-        self.assertEqual(len(extended), 15)
-        self.assertEqual(excluded, extended)
+        self.assertEqual(extended, excluded | {PurePosixPath("site/controllers/predictionuser.php")})
         for name in ("editmatch", "results", "updsportsmanagement"):
             self.assertIn(PurePosixPath(f"site/controllers/{name}.php"), excluded)
-        for name in ("ajax", "ajax.json", "predictionuser"):
+        for name in ("ajax", "ajax.json"):
             self.assertNotIn(PurePosixPath(f"site/controllers/{name}.php"), extended)
+        self.assertNotIn(PurePosixPath("site/controllers/predictionuser.php"), excluded)
 
     def test_current_reviewed_administrator_view_bridges(self):
         excluded = BUILDER.reviewed_administrator_view_bridges(ROOT)

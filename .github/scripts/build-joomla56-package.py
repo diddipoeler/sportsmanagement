@@ -513,10 +513,14 @@ def reviewed_site_controller_bridges(root, extended=False):
              "predictionranking", "predictionresults", "predictionusers", "treetonode", "uefawertung")
     # Passed reduced installation run 49492113103.
     names += ("editmatch", "editperson", "imagehandler", "predictiongame", "results", "updsportsmanagement")
+    # Singular historical entry point shares the plural native controller.
+    if extended:
+        names += ("predictionuser",)
     for name in names:
         relative = PurePosixPath("site/controllers") / (name + ".php")
         source = root / relative
-        target = root / "site/src/Controller" / (name.capitalize() + "Controller.php")
+        target_name = "PredictionusersController.php" if name == "predictionuser" else name.capitalize() + "Controller.php"
+        target = root / "site/src/Controller" / target_name
         if any(not p.is_file() or p.is_symlink() for p in (source, target)):
             continue
         code = source.read_text(encoding="utf-8")
