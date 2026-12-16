@@ -72,6 +72,15 @@ class OptionalFilesTest(unittest.TestCase):
             new.write_text('<form><field name="rank" type="number" default="2"/></form>')
             self.assertEqual(BUILDER.reviewed_admin_migrated_forms(root), set())
 
+    def test_standard_form_exclusions_are_in_cleanup_inventory(self):
+        forms = BUILDER.standard_admin_form_exclusions(ROOT)
+        self.assertEqual(forms, {
+            PurePosixPath("admin/models/forms/projectteam.xml"),
+            PurePosixPath("admin/models/forms/jsmgcalendar.xml"),
+        })
+        self.assertEqual(set(BUILDER.legacy_cleanup_inventory(ROOT, forms)),
+                         {path.as_posix() for path in forms})
+
     def test_native_projectteam_form_preserves_legacy_fields(self):
         legacy = ET.parse(ROOT / "admin/models/forms/projectteam.xml").getroot()
         native = ET.parse(ROOT / "admin/forms/projectteam.xml").getroot()

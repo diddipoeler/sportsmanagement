@@ -619,14 +619,22 @@ def reviewed_admin_form_duplicates(root):
     return excluded
 
 
+def standard_admin_form_exclusions(root):
+    """Promote the two explicitly verified native forms (49878178640)."""
+    return ((reviewed_admin_form_duplicates(root) | reviewed_admin_migrated_forms(root))
+            & {PurePosixPath("admin/models/forms/jsmgcalendar.xml"),
+               PurePosixPath("admin/models/forms/projectteam.xml")})
+
+
 def legacy_cleanup_inventory(root, redundant):
-    """Record exact content hashes of omitted PHP forwarders, never other payloads."""
+    """Record exact hashes of omitted PHP forwarders and approved native forms."""
     inventory = {}
     for path in sorted(redundant):
         parts = path.parts
         if len(parts) < 3 or parts[0] not in ("admin", "site"):
             continue
-        if parts[1] not in ("views", "models", "controllers", "tables") or path.suffix != ".php":
+        approved_form = path in standard_admin_form_exclusions(root) if path.suffix == ".xml" else False
+        if not approved_form and (parts[1] not in ("views", "models", "controllers", "tables") or path.suffix != ".php"):
             continue
         source = root / path
         if source.is_file() and not source.is_symlink():
@@ -663,6 +671,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(reviewed_site_model_bridges(root, extended=prune_site_layouts))
     # Nine controller bridges passed all reduced installations in run 49484686017.
     redundant.update(reviewed_site_controller_bridges(root, extended=prune_site_layouts))
+    redundant.update(standard_admin_form_exclusions(root))
     if prune_admin_layouts:
         redundant.update(reviewed_admin_form_duplicates(root))
         redundant.update(reviewed_admin_migrated_forms(root))
@@ -677,7 +686,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
                         | reviewed_admin_list_layout_bridges(root) | reviewed_administrator_view_bridges(root)
                         | reviewed_administrator_mvc_bridges(root) | reviewed_table_bridges(root)
                         | reviewed_site_layout_bridges(root) | reviewed_site_model_bridges(root)
-                        | reviewed_site_controller_bridges(root))
+                        | reviewed_site_controller_bridges(root) | standard_admin_form_exclusions(root))
             info = zipfile.ZipInfo("jsm-legacy-cleanup.json", (1980, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16

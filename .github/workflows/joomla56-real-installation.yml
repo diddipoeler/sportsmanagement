@@ -654,8 +654,7 @@ jobs:
                                   f"{base}/tmpl/{view}/{filename}"], check=True)
           print(f"Removed {len(excluded)} reviewed legacy paths from disposable upgrade container before HTTP checks")
           PY
-      - name: Verify reviewed native forms in reduced package
-        if: inputs.reduced
+      - name: Verify reviewed native forms in all packages
         run: |
           set -euo pipefail
           base=/var/www/html/administrator/components/com_sportsmanagement
