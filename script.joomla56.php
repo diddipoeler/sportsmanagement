@@ -357,14 +357,21 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
                 }
                 $base = ($match[1] === 'admin' ? JPATH_ADMINISTRATOR : JPATH_SITE) . '/components/com_sportsmanagement';
                 $root = realpath($base);
+                if (is_link($base)) {
+                    continue;
+                }
                 $file = $base . '/' . substr($relative, strlen($match[1]) + 1);
                 $actual = realpath($file);
                 if ($root === false || $actual === false || $actual !== $root . '/' . substr($relative, strlen($match[1]) + 1)
                     || is_link($file) || !is_file($file) || !hash_equals($hash, (string) hash_file('sha256', $file))) {
                     continue;
                 }
-                if (!File::delete($file)) {
-                    $this->logInstallerWarning('Could not remove reviewed legacy file: ' . $relative);
+                try {
+                    if (!File::delete($file)) {
+                        $this->logInstallerWarning('Could not remove reviewed legacy file: ' . $relative);
+                    }
+                } catch (\Throwable $exception) {
+                    $this->logInstallerWarning('Could not remove reviewed legacy file: ' . $relative . ': ' . $exception->getMessage());
                 }
             }
         } catch (\Throwable $exception) {

@@ -359,12 +359,33 @@ jobs:
             db "UPDATE ${prefix}sportsmanagement_countries SET name='CI custom Germany', published=0 WHERE alpha3='DEU'"
             db "SELECT id,name,alpha3,published FROM ${prefix}sportsmanagement_countries ORDER BY id" > countries-before.txt
           fi
+      - name: Seed unchanged and customized legacy forwarders before upgrade
+        if: matrix.scenario == 'upgrade'
+        run: |
+          set -euo pipefail
+          base=/var/www/html/administrator/components/com_sportsmanagement
+          docker exec --user www-data jsm-joomla mkdir -p "$base/views/agegroups" "$base/views/season"
+          docker cp admin/views/agegroups/view.html.php "jsm-joomla:$base/views/agegroups/view.html.php"
+          docker cp admin/views/season/view.html.php "jsm-joomla:$base/views/season/view.html.php"
+          docker exec jsm-joomla chown www-data:www-data "$base/views/agegroups/view.html.php" "$base/views/season/view.html.php"
+          docker exec --user www-data jsm-joomla sh -c 'printf "\\n// CI custom legacy marker\\n" >> "$1"' sh "$base/views/season/view.html.php"
+          docker exec jsm-joomla sha256sum "$base/views/season/view.html.php" > legacy-custom-before.txt
       - name: Reinstall or upgrade JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
           docker exec jsm-joomla cp /tmp/jsm.zip /tmp/jsm-update.zip
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-update.zip --no-interaction 2>&1 | tee update.txt
           if grep -Ei '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' update.txt; then exit 1; fi
+      - name: Verify automatic legacy cleanup before any manual fixture removal
+        if: matrix.scenario == 'upgrade'
+        run: |
+          set -euo pipefail
+          base=/var/www/html/administrator/components/com_sportsmanagement
+          docker exec jsm-joomla test ! -e "$base/views/agegroups/view.html.php"
+          docker exec jsm-joomla sha256sum "$base/views/season/view.html.php" > legacy-custom-after.txt
+          diff -u legacy-custom-before.txt legacy-custom-after.txt
+          docker exec jsm-joomla test -f "$base/src/View/Agegroups/HtmlView.php"
+          docker exec jsm-joomla test -f "$base/src/View/Season/HtmlView.php"
       - name: Verify restored or preserved country catalogue
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
