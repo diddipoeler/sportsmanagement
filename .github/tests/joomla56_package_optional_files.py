@@ -124,22 +124,25 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_current_reviewed_administrator_mvc_bridges(self):
         excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
-        self.assertEqual(len(excluded), 131)
+        self.assertEqual(len(excluded), 132)
         extended = BUILDER.reviewed_administrator_mvc_bridges(ROOT, extended=True)
-        self.assertEqual(extended, excluded | {PurePosixPath("admin/models/projectteams.php")})
+        self.assertEqual(extended, excluded | {
+            PurePosixPath(f"admin/models/{name}.php")
+            for name in ("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar")
+        })
         self.assertTrue({
             PurePosixPath("admin/controllers/projectteam.php"),
             PurePosixPath("admin/controllers/projectteams.php"),
             PurePosixPath("admin/models/projectteam.php"),
         } <= excluded)
-        self.assertNotIn(PurePosixPath("admin/models/projectteams.php"), excluded)
+        self.assertIn(PurePosixPath("admin/models/projectteams.php"), excluded)
         self.assertIn(PurePosixPath('admin/models/teamplayers.php'), excluded)
         self.assertIn(PurePosixPath('admin/controllers/predictiontemplates.php'), excluded)
         self.assertIn(PurePosixPath('admin/models/treetonode.php'), excluded)
         self.assertIn(PurePosixPath('admin/controllers/smimageimports.php'), excluded)
         self.assertNotIn(PurePosixPath('admin/models/treetomatch.php'), extended)
-        self.assertNotIn(PurePosixPath('admin/models/predictiontemplate.php'), extended)
-        self.assertNotIn(PurePosixPath('admin/models/predictionround.php'), extended)
+        self.assertNotIn(PurePosixPath('admin/models/predictiontemplate.php'), excluded)
+        self.assertNotIn(PurePosixPath('admin/models/predictionround.php'), excluded)
         self.assertIn(PurePosixPath('admin/models/projectreferees.php'), excluded)
         self.assertIn(PurePosixPath('admin/controllers/jlextcountries.php'), excluded)
         self.assertIn(PurePosixPath('admin/models/statistics.php'), excluded)

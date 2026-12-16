@@ -63,10 +63,18 @@ final class LegacyAdministratorMvcAliases
             $aliases['sportsmanagementview' . strtolower($name)] = 'View\\' . $name . '\\HtmlView';
         }
 
-        spl_autoload_register(static function (string $class) use ($aliases): void {
-            if (strtolower($class) === 'sportsmanagementmodelprojectteams' && !class_exists($class, false)) {
+        $specialModels = [
+            'sportsmanagementmodelprojectteams' => 'ProjectteamsModel',
+            'sportsmanagementmodelpredictionround' => 'PredictionroundModel',
+            'sportsmanagementmodelpredictiontemplate' => 'PredictiontemplateModel',
+            'sportsmanagementmodelpredictionproject' => 'PredictionprojectModel',
+            'sportsmanagementmodeljsmgcalendar' => 'JsmgcalendarModel',
+        ];
+        spl_autoload_register(static function (string $class) use ($aliases, $specialModels): void {
+            $special = $specialModels[strtolower($class)] ?? null;
+            if ($special !== null && !class_exists($class, false)) {
                 require_once __DIR__ . '/LegacyModelAliases.php';
-                LegacyModelAliases::loadSpecialBridge('ProjectteamsModel', $class);
+                LegacyModelAliases::loadSpecialBridge($special, $class);
                 return;
             }
             $target = $aliases[strtolower($class)] ?? null;

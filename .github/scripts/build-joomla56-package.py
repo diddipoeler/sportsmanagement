@@ -333,8 +333,12 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
     # Sixteen additional bridges passed reduced installation run 49359530964.
     names += ("smimageimport", "smimageimports", "treeto", "treetos", "treetonode",
               "sportsmanagement", "sportsmanagements", "jsmgcalendars")
-    # Reduced installation passed (49790142789); keep the special list-model loader intact.
+    # Project-team list model passed reduced installation 49866379700.
     names += ("projectteam", "projectteams")
+    special_models = {"projectteams"}
+    if extended:
+        special_models.update(("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar"))
+        names += ("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar")
     for name in names:
         for kind, directory in (("Model", "models"), ("Controller", "controllers")):
             relative = PurePosixPath("admin") / directory / (name + ".php")
@@ -349,8 +353,11 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
             code = re.sub(r"\A/\*\*.*?\*/\s*", "", code, count=1, flags=re.S)
             method = ("loadListBridge" if name.endswith("s") else "loadAdminBridge") if kind == "Model" else (
                 "loadAdminBridge" if name.endswith("s") else "loadFormBridge")
-            if extended and name == "projectteams" and kind == "Model":
-                method = "loadSpecialBridge"
+            if name in special_models:
+                if kind != "Model" and name != "projectteams":
+                    continue
+                if kind == "Model":
+                    method = "loadSpecialBridge"
             expected = (
                 r"\defined('_JEXEC') or die;" + "\n\n"
                 "require_once __DIR__ . '/../src/Legacy/Legacy" + kind + "Aliases.php';\n\n"
