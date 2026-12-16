@@ -68,15 +68,16 @@ final class HtmlView extends BaseHtmlView
         $projectId = (int) ($this->item->project_id ?? 0);
 
         if ($projectId <= 0) {
-            $projectId = (int) $app->getUserState(
-                'com_sportsmanagement.pid',
-                $input->getInt('pid', 0)
-            );
+            $projectId = $input->getInt('pid', 0);
+            if ($projectId <= 0) {
+                $projectId = (int) $app->getUserState('com_sportsmanagement.pid', 0);
+            }
         }
 
         if ($projectId > 0) {
             $app->setUserState('com_sportsmanagement.pid', $projectId);
             $input->set('pid', $projectId);
+            $this->item->project_id = $projectId;
             $this->form->setValue('project_id', null, $projectId);
             $this->project = $model->getProjectForDivision($projectId);
         }

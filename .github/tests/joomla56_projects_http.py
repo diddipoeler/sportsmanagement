@@ -312,6 +312,7 @@ def main():
     # Run last because some legacy-compatible forms update administrator context.
     failures = []
     for view in ("agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "statistic", "extrafield", "jlextcountry", "jlextassociation", "clubname", "division"):
+        source = ""
         try:
             form_url = BASE + f"?option=com_sportsmanagement&view={view}&layout=edit&id=0"
             if view == "division":
@@ -327,6 +328,11 @@ def main():
             detail = str(exc) if isinstance(exc, AssertionError) else "HTTP request failed"
             print(f"FAIL: native administrator edit form {view}: {detail}", flush=True)
             if isinstance(exc, AssertionError):
+                # Small non-form responses are typically dispatcher errors. Never dump a full page or token.
+                if len(source) < 500 and 'form' not in source.lower() and '<input' not in source.lower():
+                    import re
+                    diagnostic = re.sub(r'[a-fA-F0-9]{32,}', '[redacted]', re.sub(r'<[^>]+>', ' ', source))
+                    print(f"Short response diagnostic: {diagnostic.strip()[:300]}", flush=True)
                 print(f"Form diagnostic: validation marker={'form-validate' in source}; jform inputs={sum(name.startswith('jform[') for name in form.inputs)}; jform selects={sum(name.startswith('jform[') for name in form.selects)}; token candidates={len(form.admin_tokens)}", flush=True)
     assert not failures, f"Native edit forms failed: {', '.join(failures)}"
 

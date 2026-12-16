@@ -15,6 +15,8 @@ use Diddipoeler\Component\SportsManagement\Administrator\Model\StatisticModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Form\FormFactoryInterface;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -149,13 +151,13 @@ final class HtmlView extends BaseHtmlView
                 }
             }
 
-            $form = Form::getInstance(
+            $form = Factory::getContainer()->get(FormFactoryInterface::class)->createForm(
                 'com_sportsmanagement.statistic.params.' . $class,
-                $path,
-                ['control' => 'params'],
-                false,
-                '/config'
+                ['control' => 'params']
             );
+            if (!$form->loadFile($path, false, '/config')) {
+                return null;
+            }
             $form->bind($registry);
 
             return $form;

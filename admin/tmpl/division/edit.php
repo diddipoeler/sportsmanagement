@@ -32,7 +32,10 @@ $renderFields = static function (array $fields): void {
 };
 
 $divisionId = (int) ($this->item->id ?? 0);
-$projectId = (int) ($this->item->project_id ?? ($this->project->id ?? 0));
+$projectId = (int) ($this->item->project_id ?? 0);
+if ($projectId <= 0) {
+    $projectId = (int) ($this->project->id ?? 0);
+}
 ?>
 <form
     action="<?php echo Route::_('index.php?option=com_sportsmanagement&view=division&layout=edit&id=' . $divisionId . '&pid=' . $projectId); ?>"
