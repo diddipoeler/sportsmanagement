@@ -378,7 +378,7 @@ REVIEWED_ADMIN_LIST_VIEWS = (
 )
 
 
-def reviewed_admin_list_layout_bridges(root):
+def reviewed_admin_list_layout_bridges(root, extended=False):
     excluded = set()
     for view in REVIEWED_ADMIN_LIST_VIEWS:
         excluded.update(legacy_layout_bridges(
@@ -388,6 +388,10 @@ def reviewed_admin_list_layout_bridges(root):
                 "players", "projects", "databasetools", "jlextassociations",
                 "jlextfederations", "projectreferees", "statistics")
             else ("default.php",)))
+    if extended:
+        # Pure forwarding layouts; retain in standard packages until runtime checks pass.
+        excluded.update(legacy_layout_bridges(root, "projectteams", "Projectteams",
+                                               ("editlist.php", "changeteams.php", "copy.php")))
     return excluded
 
 
@@ -545,7 +549,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(legacy_season_layout_bridges(root))
     # One reviewed list replaces the former overlapping per-view exclusions.
     # Layouts passed run 49331441770; all eighty MVC bridges passed run 49348828736.
-    redundant.update(reviewed_admin_list_layout_bridges(root))
+    redundant.update(reviewed_admin_list_layout_bridges(root, extended=prune_admin_layouts))
     redundant.update(reviewed_administrator_view_bridges(root, extended=prune_admin_layouts))
     redundant.update(reviewed_administrator_mvc_bridges(root, extended=prune_admin_layouts))
     # All four reduced installation scenarios passed without these bridges (49307195138).

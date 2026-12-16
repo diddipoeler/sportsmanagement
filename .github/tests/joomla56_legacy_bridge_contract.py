@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def verify(relative, expected_target=None, expected_alias=None):
     source = ROOT / relative
+    if source.name == 'view.html.php' and source.parent.parent == ROOT / 'admin/views':
+        return verify_view(source, expected_target, expected_alias)
     kind = {"tables": "Table", "models": "Model", "controllers": "Controller"}[source.parent.name]
     loader_name = "Legacy" + kind + "Aliases"
     loader = ROOT / "admin/src/Legacy" / (loader_name + ".php")
@@ -33,6 +35,32 @@ def verify(relative, expected_target=None, expected_alias=None):
     if method == "loadSpecialBridge":
         assert "'" + target + "' => [" in loader_code and "'" + alias + "'" in loader_code
     print(f"{relative}: {alias} -> {target} ({method})")
+
+
+def verify_view(source, expected_target=None, expected_alias=None):
+    """Check a forwarding-only administrator view and its native alias registration."""
+    name = source.parent.name
+    target = name.capitalize()
+    alias = "sportsmanagementView" + name
+    code = source.read_text(encoding="utf-8")
+    code = re.sub(r"\A<\?php\s*", "", code, count=1)
+    code = re.sub(r"\A(?:\s*/\*\*(?:(?!\*/)[\s\S])*\*/\s*)+", "", code)
+    expected = (
+        r"\defined('_JEXEC') or die;" + "\n\n"
+        "require_once __DIR__ . '/../../src/Legacy/LegacyAdministratorViewAliases.php';\n\n"
+        r"\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorViewAliases::load('"
+        + target + "', '" + alias + "');"
+    )
+    assert code.strip().lower() == expected.lower(), f"{source}: not a pure view bridge"
+    assert expected_target is None or expected_target == target, (source, target)
+    assert expected_alias is None or expected_alias.lower() == alias.lower(), (source, alias)
+    assert (ROOT / "admin/src/View" / target / "HtmlView.php").is_file(), target
+    loader = (ROOT / "admin/src/Legacy/LegacyAdministratorViewAliases.php").read_text(encoding="utf-8")
+    assert "function load(" in loader and "class_alias(" in loader
+    registry = (ROOT / "admin/src/Legacy/LegacyAdministratorMvcAliases.php").read_text(encoding="utf-8")
+    view_section = registry.split("// Native HTML views replace", 1)[1]
+    assert "'" + target + "'" in view_section, f"{target}: missing lazy view alias"
+    print(f"{source.relative_to(ROOT)}: {alias} -> {target}/HtmlView")
 
 
 if __name__ == "__main__":

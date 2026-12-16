@@ -49,6 +49,9 @@ jobs:
           php -l site/tmpl/teaminfo/default_teaminfo.php
           php -l admin/src/Dispatcher/Dispatcher.php
           php .github/tests/joomla56_admin_edit_dispatch.php
+          for view in agegroups projectteams jlextcountry jlextcountries statistic division; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "admin/views/$view/view.html.php"
+          done
           node --check admin/assets/js/jlxmlimports.js
           node --check admin/assets/js/jlxmlimport-selector.js
           node .github/tests/joomla56_xml_import_selector.cjs
@@ -272,7 +275,7 @@ jobs:
               for exclusions in (builder.duplicate_legacy_menu_metadata(root),
                                  builder.legacy_agegroup_layout_bridges(root),
                                  builder.legacy_season_layout_bridges(root),
-                                 builder.reviewed_admin_list_layout_bridges(root),
+                                 builder.reviewed_admin_list_layout_bridges(root, extended=True),
                                  builder.reviewed_table_bridges(root, extended=True),
                                  builder.reviewed_administrator_mvc_bridges(root, extended=True),
                                  builder.reviewed_administrator_view_bridges(root, extended=True),
