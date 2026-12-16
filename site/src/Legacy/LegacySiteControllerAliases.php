@@ -31,7 +31,11 @@ final class LegacySiteControllerAliases
         'updsportsmanagement' => 'UpdsportsmanagementController',
     ];
 
-    /** Resolve reviewed controller fallbacks without an individual bridge file. */
+    /**
+     * Resolve reviewed controller fallbacks without an individual bridge file.
+     * @param string $name Registered site controller identifier.
+     * @return bool Whether a reviewed controller was loaded.
+     */
     public static function loadReviewed(string $name): bool
     {
         if (!in_array($name, ['allpersons', 'eventsranking', 'jlxmlexports', 'predictionentry', 'predictionranking', 'predictionresults', 'predictionusers', 'treetonode', 'uefawertung',
@@ -42,7 +46,11 @@ final class LegacySiteControllerAliases
         return true;
     }
 
-    /** Load the native controller and retain its historical global class name. */
+    /**
+     * Load the native controller and retain its historical global class name.
+     * @param string $name Registered site controller identifier.
+     * @return void
+     */
     public static function load(string $name): void
     {
         $target = self::CONTROLLERS[$name] ?? null;

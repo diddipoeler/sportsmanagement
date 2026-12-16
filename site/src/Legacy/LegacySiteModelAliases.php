@@ -108,6 +108,11 @@ final class LegacySiteModelAliases
         return true;
     }
 
+    /**
+     * Load the native site model and register its historical global class alias.
+     * @param string $name Registered site model identifier.
+     * @return void
+     */
     public static function load(string $name): void
     {
         $target = self::MODELS[$name] ?? null;
