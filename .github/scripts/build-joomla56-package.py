@@ -629,11 +629,12 @@ def standard_admin_form_exclusions(root):
 def legacy_cleanup_inventory(root, redundant):
     """Record exact hashes of omitted PHP forwarders and approved native forms."""
     inventory = {}
+    approved_forms = standard_admin_form_exclusions(root)
     for path in sorted(redundant):
         parts = path.parts
         if len(parts) < 3 or parts[0] not in ("admin", "site"):
             continue
-        approved_form = path in standard_admin_form_exclusions(root) if path.suffix == ".xml" else False
+        approved_form = path in approved_forms
         if not approved_form and (parts[1] not in ("views", "models", "controllers", "tables") or path.suffix != ".php"):
             continue
         source = root / path

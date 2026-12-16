@@ -370,6 +370,13 @@ jobs:
           docker exec jsm-joomla chown www-data:www-data "$base/views/agegroups/view.html.php" "$base/views/season/view.html.php"
           docker exec --user www-data jsm-joomla sh -c 'printf "\\n// CI custom legacy marker\\n" >> "$1"' sh "$base/views/season/view.html.php"
           docker exec jsm-joomla sha256sum "$base/views/season/view.html.php" > legacy-custom-before.txt
+          docker exec --user www-data jsm-joomla mkdir -p "$base/models/forms"
+          for form in projectteam jsmgcalendar; do
+            docker cp "admin/models/forms/$form.xml" "jsm-joomla:$base/models/forms/$form.xml"
+            docker exec jsm-joomla chown www-data:www-data "$base/models/forms/$form.xml"
+          done
+          docker exec --user www-data jsm-joomla sh -c 'printf "\\n<!-- CI custom legacy form -->\\n" >> "$1"' sh "$base/models/forms/jsmgcalendar.xml"
+          docker exec jsm-joomla sha256sum "$base/models/forms/jsmgcalendar.xml" > legacy-form-before.txt
       - name: Reinstall or upgrade JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
@@ -386,6 +393,12 @@ jobs:
           diff -u legacy-custom-before.txt legacy-custom-after.txt
           docker exec jsm-joomla test -f "$base/src/View/Agegroups/HtmlView.php"
           docker exec jsm-joomla test -f "$base/src/View/Season/HtmlView.php"
+          docker exec jsm-joomla test ! -e "$base/models/forms/projectteam.xml" || { echo "Unchanged legacy form was not removed"; exit 1; }
+          docker exec jsm-joomla sha256sum "$base/models/forms/jsmgcalendar.xml" > legacy-form-after.txt
+          diff -u legacy-form-before.txt legacy-form-after.txt
+          for form in projectteam jsmgcalendar; do
+            docker exec jsm-joomla test -f "$base/forms/$form.xml"
+          done
       - name: Verify restored or preserved country catalogue
         env:
           DB_CONTAINER: ${{ job.services.db.id }}

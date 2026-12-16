@@ -78,8 +78,11 @@ class OptionalFilesTest(unittest.TestCase):
             PurePosixPath("admin/models/forms/projectteam.xml"),
             PurePosixPath("admin/models/forms/jsmgcalendar.xml"),
         })
-        self.assertEqual(set(BUILDER.legacy_cleanup_inventory(ROOT, forms)),
-                         {path.as_posix() for path in forms})
+        import hashlib
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, forms), {
+            path.as_posix(): hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+            for path in forms
+        })
 
     def test_native_projectteam_form_preserves_legacy_fields(self):
         legacy = ET.parse(ROOT / "admin/models/forms/projectteam.xml").getroot()
