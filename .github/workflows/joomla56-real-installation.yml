@@ -695,7 +695,8 @@ jobs:
           spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
           builder = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(builder)
-          forms = builder.reviewed_admin_migrated_forms(root) | builder.reviewed_admin_form_duplicates(root)
+          forms = (builder.reviewed_admin_migrated_forms(root) | builder.reviewed_admin_form_duplicates(root)
+                   | builder.reviewed_admin_form_revisions(root))
           base = "/var/www/html/administrator/components/com_sportsmanagement"
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())

@@ -129,6 +129,22 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertTrue((ROOT / "admin/src/Field/SportstypesField.php").is_file())
         self.assertTrue((ROOT / "admin/src/Field/ExtensionradiobuttonField.php").is_file())
 
+    def test_reviewed_form_revisions_require_exact_pairs(self):
+        expected = {PurePosixPath("admin/models/forms") / (name + ".xml")
+                    for name in BUILDER.REVIEWED_NATIVE_FORM_REVISIONS}
+        self.assertEqual(BUILDER.reviewed_admin_form_revisions(ROOT), expected)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = PurePosixPath("admin/models/forms/eventtype.xml")
+            old, new = root / path, root / "admin/forms/eventtype.xml"
+            old.parent.mkdir(parents=True)
+            new.parent.mkdir(parents=True)
+            old.write_bytes((ROOT / path).read_bytes())
+            new.write_bytes((ROOT / "admin/forms/eventtype.xml").read_bytes())
+            self.assertEqual(BUILDER.reviewed_admin_form_revisions(root), {path})
+            new.write_bytes(new.read_bytes() + b"\n")
+            self.assertEqual(BUILDER.reviewed_admin_form_revisions(root), set())
+
     def test_native_projectteam_form_preserves_legacy_fields(self):
         legacy = ET.parse(ROOT / "admin/models/forms/projectteam.xml").getroot()
         native = ET.parse(ROOT / "admin/forms/projectteam.xml").getroot()

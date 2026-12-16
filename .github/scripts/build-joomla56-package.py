@@ -631,6 +631,51 @@ def reviewed_admin_form_duplicates(root):
     return excluded
 
 
+# Reviewed differences are intentional native migrations, not XML equivalence.
+# Pin both Git blob identities so future edits require a fresh review.
+REVIEWED_NATIVE_FORM_REVISIONS = {
+    # Removed obsolete empty required attributes, media presentation and empty tab.
+    "agegroup": ("c5fa262f0e14847b047110d1924f5fc255162ceb", "5d1f6efa6a1def5d19a5eec29b73ed23d44597a9"),
+    # Simplified legacy styling and descriptions.
+    "season": ("09125ca7299382818226484793330c2eb51fcb61", "5f6f35730bf75f9bd1c8323422beb9dba9c4f3e4"),
+    # Native default is an existing option rather than the old unmatched zero.
+    "predictionround": ("b4967e970c5a27db8f4b472659f6661b9f661763", "182cdae915e066c3f7d7b26b436bf04d4dcc4519"),
+    # Native radio switchers replace the legacy extension field.
+    "sportstype": ("e605836e4f4495d1fa418c47ee4bc120e9480e44", "e78ce95ab506c5d0731c8996aebc7777b50fa59d"),
+    # Native field namespace and nested legacy element-path removal.
+    "eventtype": ("d654615fd6db3072378cfd2346dbec74db3b1e17", "c75bb60f59ffee1bbf118c3d085943e78fd9a302"),
+    # Native field namespace replaces stray legacy XML text.
+    "extrafield": ("6b2bccb43a7958de51578e31af2c2c1a874636d3", "6636f96ed0f5a70aa934d294923ee1743ed4dca3"),
+}
+
+
+def git_blob_identity(data):
+    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+
+
+def reviewed_admin_form_revisions(root):
+    """Trial only exact reviewed old/native pairs; never infer equivalence."""
+    excluded = set()
+    for name, identities in REVIEWED_NATIVE_FORM_REVISIONS.items():
+        relative = PurePosixPath("admin/models/forms") / (name + ".xml")
+        old, new = root / relative, root / "admin/forms" / (name + ".xml")
+        if any(not p.is_file() or p.is_symlink() for p in (old, new)):
+            continue
+        if tuple(git_blob_identity(p.read_bytes()) for p in (old, new)) != identities:
+            continue
+        try:
+            native = ET.parse(new).getroot()
+        except ET.ParseError:
+            continue
+        if native.tag != "form" or any(key in node.attrib for node in native.iter()
+                                       for key in ("addfieldpath", "addrulepath")):
+            continue
+        if (native.text or "").strip():
+            continue
+        excluded.add(relative)
+    return excluded
+
+
 def standard_admin_form_exclusions(root):
     """Promote eight verified native forms (49888937691)."""
     return ((reviewed_admin_form_duplicates(root) | reviewed_admin_migrated_forms(root))
@@ -691,6 +736,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     if prune_admin_layouts:
         redundant.update(reviewed_admin_form_duplicates(root))
         redundant.update(reviewed_admin_migrated_forms(root))
+        redundant.update(reviewed_admin_form_revisions(root))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
