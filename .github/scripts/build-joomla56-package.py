@@ -573,8 +573,12 @@ def reviewed_admin_migrated_forms(root):
         "predictionproject": {"projectteamlist"},
         "predictionround": set(),
         "predictiontemplate": set(),
+        "agegroup": {"country", "sportstypelist"},
+        "season": set(),
+        "division": {"parentdivision"},
+        "position": {"sportstypelist", "parentposition"},
     }
-    core = {"number", "hidden", "radio", "text", "user", "media", "editor"}
+    core = {"number", "hidden", "radio", "text", "user", "media", "editor", "calendar", "list"}
     prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
     for name, fields in custom.items():
         relative = PurePosixPath("admin/models/forms") / (name + ".xml")
@@ -592,12 +596,16 @@ def reviewed_admin_migrated_forms(root):
             continue
         if fields and native.get("addfieldprefix") != prefix:
             continue
+        if any(node.get("addfieldprefix", prefix) != prefix for node in native.iter()):
+            continue
+        if any(node.get("addruleprefix") for node in native.iter()):
+            continue
         if any(node.get("validate") for node in native.iter("field")):
             continue
         if any(node.get("type", "").lower() not in core | fields for node in native.iter("field")):
             continue
-        if any(not (root / "admin/src/Field" / (field.capitalize() + "Field.php")).is_file()
-               for field in fields):
+        if any(not path.is_file() or path.is_symlink() for path in
+               (root / "admin/src/Field" / (field.capitalize() + "Field.php") for field in fields)):
             continue
         if form_signature(legacy, root=True) == form_signature(native, root=True):
             excluded.add(relative)

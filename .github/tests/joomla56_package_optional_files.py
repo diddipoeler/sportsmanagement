@@ -84,6 +84,25 @@ class OptionalFilesTest(unittest.TestCase):
             for path in forms
         })
 
+    def test_migrated_form_requires_native_field_and_namespace(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = root / "admin/models/forms/division.xml"
+            new = root / "admin/forms/division.xml"
+            field = root / "admin/src/Field/ParentdivisionField.php"
+            for path in (old, new, field):
+                path.parent.mkdir(parents=True, exist_ok=True)
+            body = '<field name="parent_id" type="parentdivision"/>'
+            old.write_text('<form>' + body + '</form>')
+            prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
+            new.write_text('<form addfieldprefix="' + prefix + '">' + body + '</form>')
+            self.assertEqual(BUILDER.reviewed_admin_migrated_forms(root), set())
+            field.write_text('<?php // fixture')
+            self.assertEqual(BUILDER.reviewed_admin_migrated_forms(root),
+                             {PurePosixPath("admin/models/forms/division.xml")})
+            new.write_text('<form addfieldprefix="WrongNamespace">' + body + '</form>')
+            self.assertEqual(BUILDER.reviewed_admin_migrated_forms(root), set())
+
     def test_native_projectteam_form_preserves_legacy_fields(self):
         legacy = ET.parse(ROOT / "admin/models/forms/projectteam.xml").getroot()
         native = ET.parse(ROOT / "admin/forms/projectteam.xml").getroot()

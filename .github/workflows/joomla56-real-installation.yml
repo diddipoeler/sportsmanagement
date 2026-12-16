@@ -678,6 +678,30 @@ jobs:
           grep -Fx 'admin/forms/projectteam.xml' /tmp/jsm-form-entries
           if grep -Fx 'admin/models/forms/projectteam.xml' /tmp/jsm-form-entries; then exit 1; fi
           docker exec jsm-joomla test -f "$base/forms/projectteam.xml"
+      - name: Verify experimental migrated form exclusions
+        if: inputs.reduced
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          from pathlib import Path
+          import subprocess
+          from zipfile import ZipFile
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          forms = builder.reviewed_admin_migrated_forms(root) | builder.reviewed_admin_form_duplicates(root)
+          base = "/var/www/html/administrator/components/com_sportsmanagement"
+          with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
+              names = set(archive.namelist())
+              for path in sorted(forms):
+                  assert path.as_posix() not in names, path
+                  native = "admin/forms/" + path.name
+                  assert native in names, native
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f",
+                                  base + "/forms/" + path.name], check=True)
+              print("Verified native form replacements:", ", ".join(p.name for p in sorted(forms)))
+          PY
       - name: Load all native frontend model classes against installed Joomla
         run: |
           docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php
