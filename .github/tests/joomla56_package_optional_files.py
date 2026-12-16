@@ -79,25 +79,24 @@ class OptionalFilesTest(unittest.TestCase):
         excluded = BUILDER.reviewed_administrator_view_bridges(ROOT)
         expected = {PurePosixPath(f"admin/views/{name}/view.html.php") for name in (
             "agegroups", "projectteams", "teams", "leagues", "clubs", "players",
-            "positions", "sportstypes", "seasons", "divisions", "eventtypes", "extrafields", "jlextcountries", "clubnames", "jlextassociations", "jlextfederations", "rosterpositions", "statistics", "matches", "rounds", "predictiongames", "currentseasons", "databasetools", "projectreferees", "predictiongroups", "predictiontemplates", "predictionrounds", "templates", "smquotes", "playgrounds", "projects", "predictionmembers", "jsmgcalendars", "treetos", "sportsmanagements", "teamplayers", "smquotestxt", "agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "extrafield", "jlextcountry", "jlextassociation", "clubname")}
+            "positions", "sportstypes", "seasons", "divisions", "eventtypes", "extrafields", "jlextcountries", "clubnames", "jlextassociations", "jlextfederations", "rosterpositions", "statistics", "matches", "rounds", "predictiongames", "currentseasons", "databasetools", "projectreferees", "predictiongroups", "predictiontemplates", "predictionrounds", "templates", "smquotes", "playgrounds", "projects", "predictionmembers", "jsmgcalendars", "treetos", "sportsmanagements", "teamplayers", "smquotestxt", "agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "extrafield", "jlextcountry", "jlextassociation", "clubname", "statistic", "division")}
         self.assertEqual(excluded, expected)
         extended = BUILDER.reviewed_administrator_view_bridges(ROOT, extended=True)
-        self.assertEqual(extended, expected | {
-            PurePosixPath(f"admin/views/{name}/view.html.php")
-            for name in ("statistic", "division")
-        })
+        self.assertEqual(extended, expected)
         self.assertNotIn(PurePosixPath("site/views/matrix/view.html.php"), extended)
 
     def test_current_reviewed_site_model_bridges(self):
         excluded = BUILDER.reviewed_site_model_bridges(ROOT)
         self.assertEqual(len(excluded), 46)
         extended = BUILDER.reviewed_site_model_bridges(ROOT, extended=True)
-        self.assertEqual(len(extended), 46)
-        self.assertEqual(excluded, extended)
+        self.assertEqual(extended, excluded | {
+            PurePosixPath(f"site/models/{name}.php")
+            for name in ("clubs", "teams", "referees", "playground", "treetonode")
+        })
         for name in ("predictionresults", "predictionrules", "predictionusers", "predictionuser",
                      "scoresheet", "uefawertung", "updsportsmanagement"):
             self.assertIn(PurePosixPath(f"site/models/{name}.php"), excluded)
-        self.assertNotIn(PurePosixPath("site/models/treetonode.php"), extended)
+        self.assertNotIn(PurePosixPath("site/models/treetonode.php"), excluded)
         self.assertIn(PurePosixPath("site/models/leaguechampionoverview.php"), excluded)
         self.assertIn(PurePosixPath("site/models/predictionranking.php"), excluded)
         self.assertIn(PurePosixPath("site/models/rankingalltime.php"), excluded)
@@ -106,7 +105,7 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertIn(PurePosixPath("site/models/allprojects.php"), excluded)
         self.assertIn(PurePosixPath("site/models/matrix.php"), excluded)
         for name in ("player", "clubs", "teams", "referees", "playground"):
-            self.assertNotIn(PurePosixPath(f"site/models/{name}.php"), extended)
+            self.assertNotIn(PurePosixPath(f"site/models/{name}.php"), excluded)
 
     def test_current_reviewed_administrator_mvc_bridges(self):
         excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
@@ -281,6 +280,8 @@ class OptionalFilesTest(unittest.TestCase):
                         for view in ('players', 'projects', 'databasetools', 'jlextassociations',
                                      'jlextfederations', 'projectreferees', 'statistics'))
         expected.add(PurePosixPath('admin/views/currentseasons/tmpl/default_3.php'))
+        expected.update(PurePosixPath('admin/views/projectteams/tmpl') / name
+                        for name in ('editlist.php', 'changeteams.php', 'copy.php'))
         self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
 
     def test_reviewed_site_layout_bridges(self):
