@@ -47,6 +47,11 @@ final class LegacyAdministratorMvcAliases
             $aliases['sportsmanagementcontroller' . strtolower($name)] = 'Controller\\' . $name . 'Controller';
         }
 
+        // Project-team list model retains its specialist compatibility loader.
+        $aliases['sportsmanagementcontrollerprojectteam'] = 'Controller\\ProjectteamController';
+        $aliases['sportsmanagementcontrollerprojectteams'] = 'Controller\\ProjectteamsController';
+        $aliases['sportsmanagementmodelprojectteam'] = 'Model\\ProjectteamModel';
+
         // Native HTML views replace the reviewed individual legacy view entry points.
         foreach (['Agegroups', 'Projectteams', 'Teams', 'Leagues', 'Clubs', 'Players', 'Positions', 'Sportstypes',
             'Seasons', 'Divisions', 'Eventtypes', 'Extrafields', 'Jlextcountries', 'Clubnames', 'Jlextassociations', 'Jlextfederations', 'Rosterpositions', 'Statistics', 'Matches', 'Rounds',

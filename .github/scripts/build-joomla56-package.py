@@ -331,6 +331,9 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
     # Sixteen additional bridges passed reduced installation run 49359530964.
     names += ("smimageimport", "smimageimports", "treeto", "treetos", "treetonode",
               "sportsmanagement", "sportsmanagements", "jsmgcalendars")
+    # Trial project-team MVC bridges; keep the special list-model loader intact.
+    if extended:
+        names += ("projectteam", "projectteams")
     for name in names:
         for kind, directory in (("Model", "models"), ("Controller", "controllers")):
             relative = PurePosixPath("admin") / directory / (name + ".php")
