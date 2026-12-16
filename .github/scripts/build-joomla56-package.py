@@ -482,9 +482,8 @@ def reviewed_site_model_bridges(root, extended=False):
     # Passed reduced installation run 49502063464.
     names += ("predictionresults", "predictionrules", "predictionusers", "predictionuser",
               "scoresheet", "uefawertung", "updsportsmanagement")
-    # Trial only: these exact bridges have native targets and explicit import aliases.
-    if extended:
-        names += ("clubs", "teams", "referees", "playground", "treetonode")
+    # All reduced installations passed in run 49777720757.
+    names += ("clubs", "teams", "referees", "playground", "treetonode")
     for name in names:
         relative = PurePosixPath("site/models") / (name + ".php")
         source = root / relative

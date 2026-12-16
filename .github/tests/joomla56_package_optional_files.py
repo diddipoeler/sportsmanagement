@@ -87,16 +87,15 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_current_reviewed_site_model_bridges(self):
         excluded = BUILDER.reviewed_site_model_bridges(ROOT)
-        self.assertEqual(len(excluded), 46)
+        self.assertEqual(len(excluded), 51)
         extended = BUILDER.reviewed_site_model_bridges(ROOT, extended=True)
-        self.assertEqual(extended, excluded | {
-            PurePosixPath(f"site/models/{name}.php")
-            for name in ("clubs", "teams", "referees", "playground", "treetonode")
-        })
+        self.assertEqual(extended, excluded)
+        for name in ("clubs", "teams", "referees", "playground", "treetonode"):
+            self.assertIn(PurePosixPath(f"site/models/{name}.php"), excluded)
         for name in ("predictionresults", "predictionrules", "predictionusers", "predictionuser",
                      "scoresheet", "uefawertung", "updsportsmanagement"):
             self.assertIn(PurePosixPath(f"site/models/{name}.php"), excluded)
-        self.assertNotIn(PurePosixPath("site/models/treetonode.php"), excluded)
+        self.assertIn(PurePosixPath("site/models/treetonode.php"), excluded)
         self.assertIn(PurePosixPath("site/models/leaguechampionoverview.php"), excluded)
         self.assertIn(PurePosixPath("site/models/predictionranking.php"), excluded)
         self.assertIn(PurePosixPath("site/models/rankingalltime.php"), excluded)
@@ -104,8 +103,7 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertNotIn(PurePosixPath("site/models/ranking.php"), extended)
         self.assertIn(PurePosixPath("site/models/allprojects.php"), excluded)
         self.assertIn(PurePosixPath("site/models/matrix.php"), excluded)
-        for name in ("player", "clubs", "teams", "referees", "playground"):
-            self.assertNotIn(PurePosixPath(f"site/models/{name}.php"), excluded)
+        self.assertNotIn(PurePosixPath("site/models/player.php"), extended)
 
     def test_current_reviewed_administrator_mvc_bridges(self):
         excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
