@@ -575,6 +575,7 @@ def reviewed_admin_migrated_forms(root):
         "predictiontemplate": set(),
         "agegroup": {"country", "sportstypelist"},
         "season": set(),
+        "round": {"extensionradiobutton"},
         "division": {"parentdivision"},
         "position": {"sportstypelist", "parentposition"},
         "sportstype": set(),

@@ -14,7 +14,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\PersonTable;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
-use Joomla\CMS\Form\Form;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\Filesystem\File;
 use Joomla\Registry\Registry;
@@ -48,14 +47,7 @@ final class PlayerModel extends SportsManagementAdminModel
      */
     public function getForm($data = [], $loadData = true)
     {
-        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/forms');
-        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/forms');
-
-        $form = $this->loadForm(
-            'com_sportsmanagement.player',
-            'player',
-            ['control' => 'jform', 'load_data' => $loadData]
-        );
+        $form = parent::getForm($data, $loadData);
 
         if (!$form) {
             return false;
