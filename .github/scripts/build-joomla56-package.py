@@ -555,6 +555,55 @@ def reviewed_site_controller_bridges(root, extended=False):
     return excluded
 
 
+def form_signature(element, root=False):
+    """Compare XML semantics while ignoring formatting and migrated root paths."""
+    attributes = dict(element.attrib)
+    if root:
+        for key in ("addfieldpath", "addrulepath", "addfieldprefix"):
+            attributes.pop(key, None)
+    return (element.tag, sorted(attributes.items()), (element.text or "").strip(),
+            [(form_signature(child), (child.tail or "").strip()) for child in element])
+
+
+def reviewed_admin_migrated_forms(root):
+    """Review native forms whose only differences are formatting and field routing."""
+    excluded = set()
+    custom = {
+        "projectteam": {"playgroundlist2", "finaltablerank", "extensionradiobutton"},
+        "predictionproject": {"projectteamlist"},
+        "predictionround": set(),
+        "predictiontemplate": set(),
+    }
+    core = {"number", "hidden", "radio", "text", "user", "media", "editor"}
+    prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
+    for name, fields in custom.items():
+        relative = PurePosixPath("admin/models/forms") / (name + ".xml")
+        old, new = root / relative, root / "admin/forms" / (name + ".xml")
+        if any(not p.is_file() or p.is_symlink() for p in (old, new)):
+            continue
+        try:
+            legacy, native = ET.parse(old).getroot(), ET.parse(new).getroot()
+        except ET.ParseError:
+            continue
+        if legacy.tag != "form" or native.tag != "form":
+            continue
+        if any(key in node.attrib for node in native.iter()
+               for key in ("addfieldpath", "addrulepath")):
+            continue
+        if fields and native.get("addfieldprefix") != prefix:
+            continue
+        if any(node.get("validate") for node in native.iter("field")):
+            continue
+        if any(node.get("type", "").lower() not in core | fields for node in native.iter("field")):
+            continue
+        if any(not (root / "admin/src/Field" / (field.capitalize() + "Field.php")).is_file()
+               for field in fields):
+            continue
+        if form_signature(legacy, root=True) == form_signature(native, root=True):
+            excluded.add(relative)
+    return excluded
+
+
 def reviewed_admin_form_duplicates(root):
     """Select identical legacy XML forms with verified native counterparts."""
     excluded = set()
@@ -616,6 +665,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(reviewed_site_controller_bridges(root, extended=prune_site_layouts))
     if prune_admin_layouts:
         redundant.update(reviewed_admin_form_duplicates(root))
+        redundant.update(reviewed_admin_migrated_forms(root))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)

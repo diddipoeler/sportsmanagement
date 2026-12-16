@@ -51,6 +51,27 @@ class OptionalFilesTest(unittest.TestCase):
             new.write_text("<form><field name='changed'/></form>")
             self.assertEqual(BUILDER.reviewed_admin_form_duplicates(root), set())
 
+    def test_reviewed_migrated_forms_preserve_xml_semantics(self):
+        excluded = BUILDER.reviewed_admin_migrated_forms(ROOT)
+        self.assertIn(PurePosixPath("admin/models/forms/projectteam.xml"), excluded)
+        for path in excluded:
+            legacy = ET.parse(ROOT / path).getroot()
+            native = ET.parse(ROOT / "admin/forms" / path.name).getroot()
+            self.assertEqual(BUILDER.form_signature(legacy, root=True),
+                             BUILDER.form_signature(native, root=True))
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = root / "admin/models/forms/predictionround.xml"
+            new = root / "admin/forms/predictionround.xml"
+            old.parent.mkdir(parents=True)
+            new.parent.mkdir(parents=True)
+            old.write_text('<form><field name="rank" type="number" default="1"/></form>')
+            new.write_text('<form>\n  <field type="number" default="1" name="rank"/>\n</form>')
+            self.assertEqual(BUILDER.reviewed_admin_migrated_forms(root),
+                             {PurePosixPath("admin/models/forms/predictionround.xml")})
+            new.write_text('<form><field name="rank" type="number" default="2"/></form>')
+            self.assertEqual(BUILDER.reviewed_admin_migrated_forms(root), set())
+
     def test_native_projectteam_form_preserves_legacy_fields(self):
         legacy = ET.parse(ROOT / "admin/models/forms/projectteam.xml").getroot()
         native = ET.parse(ROOT / "admin/forms/projectteam.xml").getroot()

@@ -14,7 +14,6 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\ProjectteamTable;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
 
@@ -30,13 +29,7 @@ final class ProjectteamModel extends SportsManagementAdminModel
      */
     public function getForm($data = [], $loadData = true)
     {
-        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/forms');
-
-        return $this->loadForm(
-            'com_sportsmanagement.projectteam',
-            'projectteam',
-            ['control' => 'jform', 'load_data' => $loadData]
-        );
+        return parent::getForm($data, $loadData);
     }
 
     /**

@@ -654,7 +654,7 @@ jobs:
                                   f"{base}/tmpl/{view}/{filename}"], check=True)
           print(f"Removed {len(excluded)} reviewed legacy paths from disposable upgrade container before HTTP checks")
           PY
-      - name: Verify native Google calendar form in reduced package
+      - name: Verify reviewed native forms in reduced package
         if: inputs.reduced
         run: |
           set -euo pipefail
@@ -663,6 +663,9 @@ jobs:
           grep -Fx 'admin/forms/jsmgcalendar.xml' /tmp/jsm-form-entries
           if grep -Fx 'admin/models/forms/jsmgcalendar.xml' /tmp/jsm-form-entries; then exit 1; fi
           docker exec jsm-joomla test -f "$base/forms/jsmgcalendar.xml"
+          grep -Fx 'admin/forms/projectteam.xml' /tmp/jsm-form-entries
+          if grep -Fx 'admin/models/forms/projectteam.xml' /tmp/jsm-form-entries; then exit 1; fi
+          docker exec jsm-joomla test -f "$base/forms/projectteam.xml"
       - name: Load all native frontend model classes against installed Joomla
         run: |
           docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php
