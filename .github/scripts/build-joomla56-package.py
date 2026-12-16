@@ -337,14 +337,19 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
     names += ("projectteam", "projectteams")
     special_models = {"projectteams"}
     if extended:
-        special_models.update(("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar"))
-        names += ("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar")
+        special_models.update(("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar",
+                               "jlxmlexports", "jlxmlimport", "joomleagueimport", "joomleagueimports"))
+        names += ("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar",
+                  "jlxmlexports", "jlxmlimport", "joomleagueimport", "joomleagueimports")
     for name in names:
         for kind, directory in (("Model", "models"), ("Controller", "controllers")):
             relative = PurePosixPath("admin") / directory / (name + ".php")
             source = root / relative
             target = name.capitalize() + kind
             native = root / "admin/src" / kind / (target + ".php")
+            if name == "joomleagueimports" and kind == "Model":
+                target = "JoomLeagueConversionEngine"
+                native = root / "admin/src/Service" / (target + ".php")
             loader = root / "admin/src/Legacy" / ("Legacy" + kind + "Aliases.php")
             if any(not p.is_file() or p.is_symlink() for p in (source, native, loader)):
                 continue
@@ -365,6 +370,9 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
                 + kind + "Aliases::" + method + "('" + target + "', 'sportsmanagement"
                 + kind + name + "');"
             )
+            # Historical JoomLeague import bridge has no blank line after the guard.
+            if name == "joomleagueimport" and kind == "Model":
+                expected = expected.replace("die;\n\n", "die;\n", 1)
             if code.strip().lower() == expected.lower():
                 excluded.add(relative)
     return excluded

@@ -69,6 +69,10 @@ final class LegacyAdministratorMvcAliases
             'sportsmanagementmodelpredictiontemplate' => 'PredictiontemplateModel',
             'sportsmanagementmodelpredictionproject' => 'PredictionprojectModel',
             'sportsmanagementmodeljsmgcalendar' => 'JsmgcalendarModel',
+            'sportsmanagementmodeljlxmlexports' => 'JlxmlexportsModel',
+            'sportsmanagementmodeljlxmlimport' => 'JlxmlimportModel',
+            'sportsmanagementmodeljoomleagueimport' => 'JoomleagueimportModel',
+            'sportsmanagementmodeljoomleagueimports' => 'JoomLeagueConversionEngine',
         ];
         spl_autoload_register(static function (string $class) use ($aliases, $specialModels): void {
             $special = $specialModels[strtolower($class)] ?? null;

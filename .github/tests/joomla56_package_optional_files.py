@@ -128,7 +128,8 @@ class OptionalFilesTest(unittest.TestCase):
         extended = BUILDER.reviewed_administrator_mvc_bridges(ROOT, extended=True)
         self.assertEqual(extended, excluded | {
             PurePosixPath(f"admin/models/{name}.php")
-            for name in ("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar")
+            for name in ("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar",
+                         "jlxmlexports", "jlxmlimport", "joomleagueimport", "joomleagueimports")
         })
         self.assertTrue({
             PurePosixPath("admin/controllers/projectteam.php"),
