@@ -20,13 +20,13 @@ final class Dispatcher extends ComponentDispatcher
 {
     private const NATIVE_CRUD_CONTROLLERS = ['eventtype', 'eventtypes', 'extrafield', 'extrafields'];
     private const NATIVE_EDIT_VIEWS = [
-        'agegroup', 'club', 'clubname', 'eventtype', 'extrafield',
+        'agegroup', 'club', 'clubname', 'division', 'eventtype', 'extrafield',
         'jlextassociation', 'jlextcountry', 'jlextfederation',
         'league', 'match', 'player', 'playground', 'position', 'project',
-        'rosterposition', 'round', 'season', 'smquote', 'sportstype', 'team', 'teamplayer', 'projectreferee', 'projectteam', 'template',
+        'rosterposition', 'round', 'season', 'smquote', 'sportstype', 'team', 'teamplayer', 'projectreferee', 'projectteam', 'statistic', 'template',
     ];
     private const SAFE_STANDARD_CRUD_CONTROLLERS = [
-        'agegroup', 'club', 'clubname', 'clubnames',
+        'agegroup', 'club', 'clubname', 'clubnames', 'division', 'statistic',
         'jlextassociation', 'jlextcountry', 'jlextfederation',
         'league', 'player', 'playground', 'position', 'project', 'rosterposition',
         'round', 'season', 'seasons', 'smquote', 'sportstype', 'sportstypes', 'team', 'teamplayer',
