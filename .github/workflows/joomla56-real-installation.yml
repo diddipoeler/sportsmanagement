@@ -603,7 +603,7 @@ jobs:
           spec.loader.exec_module(builder)
           extended = os.environ['REDUCED'] == 'true'
           excluded = builder.reviewed_administrator_mvc_bridges(root, extended=extended)
-          assert len(excluded) == 131, excluded
+          assert len(excluded) == (132 if extended else 131), excluded
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               for path in sorted(excluded):

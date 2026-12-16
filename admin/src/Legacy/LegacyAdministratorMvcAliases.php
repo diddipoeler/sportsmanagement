@@ -64,6 +64,11 @@ final class LegacyAdministratorMvcAliases
         }
 
         spl_autoload_register(static function (string $class) use ($aliases): void {
+            if (strtolower($class) === 'sportsmanagementmodelprojectteams' && !class_exists($class, false)) {
+                require_once __DIR__ . '/LegacyModelAliases.php';
+                LegacyModelAliases::loadSpecialBridge('ProjectteamsModel', $class);
+                return;
+            }
             $target = $aliases[strtolower($class)] ?? null;
             if ($target === null || class_exists($class, false)) {
                 return;

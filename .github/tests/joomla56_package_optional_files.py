@@ -126,13 +126,13 @@ class OptionalFilesTest(unittest.TestCase):
         excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
         self.assertEqual(len(excluded), 131)
         extended = BUILDER.reviewed_administrator_mvc_bridges(ROOT, extended=True)
-        self.assertEqual(extended, excluded)
+        self.assertEqual(extended, excluded | {PurePosixPath("admin/models/projectteams.php")})
         self.assertTrue({
             PurePosixPath("admin/controllers/projectteam.php"),
             PurePosixPath("admin/controllers/projectteams.php"),
             PurePosixPath("admin/models/projectteam.php"),
         } <= excluded)
-        self.assertNotIn(PurePosixPath("admin/models/projectteams.php"), extended)
+        self.assertNotIn(PurePosixPath("admin/models/projectteams.php"), excluded)
         self.assertIn(PurePosixPath('admin/models/teamplayers.php'), excluded)
         self.assertIn(PurePosixPath('admin/controllers/predictiontemplates.php'), excluded)
         self.assertIn(PurePosixPath('admin/models/treetonode.php'), excluded)

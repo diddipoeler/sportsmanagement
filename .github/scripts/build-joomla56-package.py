@@ -349,6 +349,8 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
             code = re.sub(r"\A/\*\*.*?\*/\s*", "", code, count=1, flags=re.S)
             method = ("loadListBridge" if name.endswith("s") else "loadAdminBridge") if kind == "Model" else (
                 "loadAdminBridge" if name.endswith("s") else "loadFormBridge")
+            if extended and name == "projectteams" and kind == "Model":
+                method = "loadSpecialBridge"
             expected = (
                 r"\defined('_JEXEC') or die;" + "\n\n"
                 "require_once __DIR__ . '/../src/Legacy/Legacy" + kind + "Aliases.php';\n\n"
