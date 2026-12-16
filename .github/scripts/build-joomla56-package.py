@@ -388,10 +388,9 @@ def reviewed_admin_list_layout_bridges(root, extended=False):
                 "players", "projects", "databasetools", "jlextassociations",
                 "jlextfederations", "projectreferees", "statistics")
             else ("default.php",)))
-    if extended:
-        # Pure forwarding layouts; retain in standard packages until runtime checks pass.
-        excluded.update(legacy_layout_bridges(root, "projectteams", "Projectteams",
-                                               ("editlist.php", "changeteams.php", "copy.php")))
+    # Reduced installation matrix passed on Joomla 5 and 6 (49771028205).
+    excluded.update(legacy_layout_bridges(root, "projectteams", "Projectteams",
+                                           ("editlist.php", "changeteams.php", "copy.php")))
     return excluded
 
 
@@ -435,9 +434,8 @@ def reviewed_administrator_view_bridges(root, extended=False):
     names += ("teamplayers", "smquotestxt")
     # Ten edit forms passed on both Joomla versions in run 49749821914.
     names += ("agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "extrafield", "jlextcountry", "jlextassociation", "clubname")
-    # These two edit forms remain experimental until Joomla 6 HTTP checks pass.
-    if extended:
-        names += ("statistic", "division")
+    # Both edit forms passed the Joomla 5/6 reduced matrix (49771028205).
+    names += ("statistic", "division")
     for name in names:
         relative = PurePosixPath("admin/views") / name / "view.html.php"
         source = root / relative

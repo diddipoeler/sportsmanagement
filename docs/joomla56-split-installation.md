@@ -66,3 +66,7 @@ Die manuelle öffentliche Freigabe durch den Maintainer bleibt notwendig. Die Te
 ## Hosting
 
 Getrennte Archive reduzieren den Platzbedarf eines einzelnen Installationsvorgangs. Die endgültige Anzahl installierter Dateien hängt davon ab, welche Erweiterungen installiert werden. Eine bestehende Hosting-Dateiquote wird dadurch nicht automatisch erhöht.
+
+## Native Administrator-Views und weitere Paketbereinigung
+
+Die Installationsmatrix für Commit `965a43fc97` war in allen acht regulären Szenarien und allen vier reduzierten Szenarien erfolgreich (Runs 49771027398 und 49771028205). Die bisher experimentell ausgelassenen Weiterleitungen für die Statistik- und Staffel-Views sowie die Projektmannschafts-Layouts `editlist.php`, `changeteams.php` und `copy.php` werden nun auch im Standardpaket ausgelassen, sofern die exakte Weiterleitungsprüfung erfolgreich ist. Die Quell-Dateien bleiben vorerst im Repository; die Bereinigung bereits installierter Altdateien ist davon unabhängig. Die Tests bestätigen nicht sämtliche Schreibaktionen oder individuellen Template-Overrides.
