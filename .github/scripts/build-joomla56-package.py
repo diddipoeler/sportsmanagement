@@ -431,6 +431,7 @@ def reviewed_administrator_view_bridges(root, extended=False):
     names += ("teamplayers", "smquotestxt")
     # Ten edit forms passed on both Joomla versions in run 49749821914.
     names += ("agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "extrafield", "jlextcountry", "jlextassociation", "clubname")
+    # These two edit forms remain experimental until Joomla 6 HTTP checks pass.
     if extended:
         names += ("statistic", "division")
     for name in names:

@@ -322,6 +322,8 @@ def main():
             assert 'class="form-validate"' in source or "form-validate" in source, "Edit form missing"
             assert any(name.startswith("jform[") for name in form.inputs | dict.fromkeys(form.selects)), "Native form fields missing"
             form.token()
+            if view == "division":
+                assert form.inputs.get("pid") == str(single_project), "Division edit lost requested project ID"
             print(f"PASS: native administrator edit form {view}", flush=True)
         except (AssertionError, subprocess.CalledProcessError) as exc:
             failures.append(view)
@@ -330,7 +332,6 @@ def main():
             if isinstance(exc, AssertionError):
                 # Small non-form responses are typically dispatcher errors. Never dump a full page or token.
                 if len(source) < 500 and 'form' not in source.lower() and '<input' not in source.lower():
-                    import re
                     diagnostic = re.sub(r'[a-fA-F0-9]{32,}', '[redacted]', re.sub(r'<[^>]+>', ' ', source))
                     print(f"Short response diagnostic: {diagnostic.strip()[:300]}", flush=True)
                 print(f"Form diagnostic: validation marker={'form-validate' in source}; jform inputs={sum(name.startswith('jform[') for name in form.inputs)}; jform selects={sum(name.startswith('jform[') for name in form.selects)}; token candidates={len(form.admin_tokens)}", flush=True)

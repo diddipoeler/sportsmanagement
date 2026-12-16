@@ -12,7 +12,12 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Legacy;
 
 final class LegacyAdministratorViewAliases
 {
-    /** Resolve a native administrator HTML view and retain its historical alias. */
+    /**
+     * Resolve a native administrator HTML view and retain its historical alias.
+     * @param string $view Native view class directory.
+     * @param string $legacy Historical global class name.
+     * @return void
+     */
     public static function load(string $view, string $legacy): void
     {
         if (!preg_match('/^[A-Za-z][A-Za-z0-9]*$/D', $view)
