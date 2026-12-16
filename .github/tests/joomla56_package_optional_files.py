@@ -147,6 +147,25 @@ class OptionalFilesTest(unittest.TestCase):
             new.write_bytes(new.read_bytes() + b"\n")
             self.assertEqual(BUILDER.reviewed_admin_form_revisions(root), set())
 
+    def test_native_project_form_preserves_fields_and_rules(self):
+        old = ET.parse(ROOT / "admin/models/forms/project.xml").getroot()
+        new = ET.parse(ROOT / "admin/forms/project.xml").getroot()
+        self.assertEqual(new.get("addfieldprefix"),
+                         r"Diddipoeler\Component\SportsManagement\Administrator\Field")
+        self.assertEqual(new.attrib.pop("addruleprefix"),
+                         r"Diddipoeler\Component\SportsManagement\Administrator\Rule")
+        for field in old.iter("field"):
+            if field.get("type") == "kunenacategorylist":
+                field.set("type", "KunenaCategoryList")
+        self.assertEqual(BUILDER.form_signature(old, root=True),
+                         BUILDER.form_signature(new, root=True))
+        for rule in ("SuperiorzeroRule", "TimeRule"):
+            self.assertTrue((ROOT / "admin/src/Rule" / (rule + ".php")).is_file())
+        for field in ("Leaguelist", "Seasonlist", "Templatelist", "KunenaCategoryList",
+                      "Extensionlist", "Gcalendar", "Currentround", "Favteam",
+                      "Jlgcolor", "Dependsql", "Sportstypelist", "Extensionradiobutton"):
+            self.assertTrue((ROOT / "admin/src/Field" / (field + "Field.php")).is_file())
+
     def test_native_projectteam_form_preserves_legacy_fields(self):
         legacy = ET.parse(ROOT / "admin/models/forms/projectteam.xml").getroot()
         native = ET.parse(ROOT / "admin/forms/projectteam.xml").getroot()
