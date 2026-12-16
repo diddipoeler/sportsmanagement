@@ -563,10 +563,8 @@ final class ProjectteamModel extends SportsManagementAdminModel
                     throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
                 }
 
-                if ((int) $count === 0 && !$db->insertObject(
-                    '#__sportsmanagement_project_team',
-                    (object) ['project_id' => $projectId, 'team_id' => $seasonTeamId]
-                )) {
+                $databaseWriteRecord1 = (object) ['project_id' => $projectId, 'team_id' => $seasonTeamId];
+                if ((int) $count === 0 && !$db->insertObject('#__sportsmanagement_project_team', $databaseWriteRecord1)) {
                     throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
                 }
             }

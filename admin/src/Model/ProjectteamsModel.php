@@ -521,14 +521,12 @@ final class ProjectteamsModel extends SportsManagementListModel
                 $db->setQuery($query);
 
                 if ((int) $db->loadResult() === 0) {
-                    $db->insertObject(
-                        '#__sportsmanagement_project_team_division',
-                        (object) [
-                            'project_id' => $projectId,
-                            'team_id' => $projectTeamId,
-                            'division_id' => $divisionId,
-                        ]
-                    );
+                    $databaseWriteRecord1 = (object) [
+                        'project_id' => $projectId,
+                        'team_id' => $projectTeamId,
+                        'division_id' => $divisionId,
+                    ];
+                    $db->insertObject('#__sportsmanagement_project_team_division', $databaseWriteRecord1);
                 }
             }
 
@@ -642,10 +640,8 @@ final class ProjectteamsModel extends SportsManagementListModel
 
             foreach ($selected as $seasonRelationId) {
                 if (!isset($currentByRelation[$seasonRelationId])) {
-                    $db->insertObject(
-                        '#__sportsmanagement_project_team',
-                        (object) ['project_id' => $projectId, 'team_id' => $seasonRelationId]
-                    );
+                    $databaseWriteRecord2 = (object) ['project_id' => $projectId, 'team_id' => $seasonRelationId];
+                    $db->insertObject('#__sportsmanagement_project_team', $databaseWriteRecord2);
                 }
             }
 
@@ -858,11 +854,8 @@ final class ProjectteamsModel extends SportsManagementListModel
                 $seasonTeamId = $this->ensureSeasonTeamId($newTeamId, $seasonId);
 
                 if ($seasonTeamId > 0) {
-                    $db->updateObject(
-                        '#__sportsmanagement_project_team',
-                        (object) ['id' => $projectTeamId, 'team_id' => $seasonTeamId],
-                        'id'
-                    );
+                    $databaseWriteRecord3 = (object) ['id' => $projectTeamId, 'team_id' => $seasonTeamId];
+                    $db->updateObject('#__sportsmanagement_project_team', $databaseWriteRecord3, 'id');
                 }
             }
 
@@ -1592,10 +1585,8 @@ final class ProjectteamsModel extends SportsManagementListModel
             return $id;
         }
 
-        $db->insertObject(
-            '#__sportsmanagement_season_team_id',
-            (object) ['team_id' => $teamId, 'season_id' => $seasonId]
-        );
+        $databaseWriteRecord4 = (object) ['team_id' => $teamId, 'season_id' => $seasonId];
+        $db->insertObject('#__sportsmanagement_season_team_id', $databaseWriteRecord4);
 
         return (int) $db->insertid();
     }
@@ -1708,7 +1699,8 @@ final class ProjectteamsModel extends SportsManagementListModel
             }
 
             $row['projectteam_id'] = $destinationProjectTeamId;
-            $db->insertObject($table, (object) $row);
+            $databaseWriteRecord5 = (object) $row;
+            $db->insertObject($table, $databaseWriteRecord5);
         }
     }
 

@@ -122,11 +122,8 @@ final class TeamplayerModel extends SportsManagementAdminModel
             $transactionStarted = true;
 
             foreach ($personIds as $personId) {
-                $db->updateObject(
-                    '#__sportsmanagement_person',
-                    (object) ['id' => $personId, 'country' => $country],
-                    'id'
-                );
+                $databaseWriteRecord1 = (object) ['id' => $personId, 'country' => $country];
+                $db->updateObject('#__sportsmanagement_person', $databaseWriteRecord1, 'id');
             }
 
             $db->transactionCommit();
@@ -187,11 +184,8 @@ final class TeamplayerModel extends SportsManagementAdminModel
                         throw new \RuntimeException('Roster assignment does not match the selected person.');
                     }
 
-                    $db->updateObject(
-                        '#__sportsmanagement_season_team_person_id',
-                        (object) ['id' => $assignmentId, 'published' => $state, 'modified' => $now, 'modified_by' => $userId],
-                        'id'
-                    );
+                    $databaseWriteRecord2 = (object) ['id' => $assignmentId, 'published' => $state, 'modified' => $now, 'modified_by' => $userId];
+                    $db->updateObject('#__sportsmanagement_season_team_person_id', $databaseWriteRecord2, 'id');
                 }
 
                 if ($projectId > 0) {
@@ -575,7 +569,7 @@ final class TeamplayerModel extends SportsManagementAdminModel
             ->bind(':personType', $personType, ParameterType::INTEGER);
         $db->setQuery($query)->execute();
 
-        $db->insertObject('#__sportsmanagement_person_project_position', (object) [
+        $databaseWriteRecord3 = (object) [
             'person_id' => $personId,
             'project_id' => $projectId,
             'project_position_id' => $projectPositionId,
@@ -583,7 +577,8 @@ final class TeamplayerModel extends SportsManagementAdminModel
             'published' => $published,
             'modified' => $now,
             'modified_by' => $userId,
-        ]);
+        ];
+        $db->insertObject('#__sportsmanagement_person_project_position', $databaseWriteRecord3);
     }
 
     /**

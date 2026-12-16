@@ -172,10 +172,8 @@ final class ProjectPanelService
             $this->db->setQuery($check);
 
             if ($this->readCount() === 0) {
-                if (!$this->db->insertObject(
-                    '#__sportsmanagement_project_position',
-                    (object) ['project_id' => $projectId, 'position_id' => $positionId]
-                )) {
+                $databaseWriteRecord1 = (object) ['project_id' => $projectId, 'position_id' => $positionId];
+                if (!$this->db->insertObject('#__sportsmanagement_project_position', $databaseWriteRecord1)) {
                     throw new \RuntimeException('SportsManagement project position insertion failed.');
                 }
                 ++$inserted;

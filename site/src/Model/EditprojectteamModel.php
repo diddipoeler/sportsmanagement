@@ -95,14 +95,11 @@ final class EditprojectteamModel extends AdminModel
             // Table::store() already saves this project-team row. Only mirror
             // its picture to the season team, never bulk-update other projects.
             if ($seasonTeamId > 0 && array_key_exists('picture', $submitted)) {
-                $db->updateObject(
-                    '#__sportsmanagement_season_team_id',
-                    (object) [
-                        'id' => $seasonTeamId,
-                        'picture' => (string) $submitted['picture'],
-                    ],
-                    'id'
-                );
+                $databaseWriteRecord1 = (object) [
+                    'id' => $seasonTeamId,
+                    'picture' => (string) $submitted['picture'],
+                ];
+                $db->updateObject('#__sportsmanagement_season_team_id', $databaseWriteRecord1, 'id');
             }
 
             $db->transactionCommit();

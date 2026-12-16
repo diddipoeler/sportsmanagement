@@ -152,11 +152,8 @@ final class SmimageimportModel extends SportsManagementAdminModel
                     throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_ADMIN_IMAGE_UNZIP_ERROR'));
                 }
 
-                if (!$db->updateObject(
-                    '#__sportsmanagement_pictures',
-                    (object) ['id' => $id, 'published' => 1],
-                    'id'
-                )) {
+                $databaseWriteRecord1 = (object) ['id' => $id, 'published' => 1];
+                if (!$db->updateObject('#__sportsmanagement_pictures', $databaseWriteRecord1, 'id')) {
                     throw new \RuntimeException('Unable to publish imported image record.');
                 }
                 $app->enqueueMessage(

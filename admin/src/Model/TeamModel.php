@@ -417,10 +417,8 @@ final class TeamModel extends SportsManagementAdminModel
             }
 
             if ($add) {
-                if (!$db->insertObject(
-                    '#__sportsmanagement_team_trainingdata',
-                    (object) ['team_id' => $teamId, 'notes' => '-']
-                )) {
+                $databaseWriteRecord1 = (object) ['team_id' => $teamId, 'notes' => '-'];
+                if (!$db->insertObject('#__sportsmanagement_team_trainingdata', $databaseWriteRecord1)) {
                     throw new \RuntimeException('Team training insert failed.');
                 }
 

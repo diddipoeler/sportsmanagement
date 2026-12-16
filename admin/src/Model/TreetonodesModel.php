@@ -580,10 +580,11 @@ final class TreetonodesModel extends SportsManagementListModel
                 return false;
             }
 
-            if (!$db->updateObject('#__sportsmanagement_treeto', (object) [
+            $databaseWriteRecord1 = (object) [
                 'id' => $treeId,
                 'leafed' => 1,
-            ], 'id')) {
+            ];
+            if (!$db->updateObject('#__sportsmanagement_treeto', $databaseWriteRecord1, 'id')) {
                 throw new \RuntimeException('Could not finalise tournament-tree leaves.');
             }
 
@@ -714,10 +715,11 @@ final class TreetonodesModel extends SportsManagementListModel
 
         try {
             foreach ($ids as $nodeId) {
-                if (!$db->updateObject('#__sportsmanagement_treeto_node', (object) [
+                $databaseWriteRecord2 = (object) [
                     'id' => $nodeId,
                     'team_id' => $teams[$nodeId],
-                ], 'id')) {
+                ];
+                if (!$db->updateObject('#__sportsmanagement_treeto_node', $databaseWriteRecord2, 'id')) {
                     throw new \RuntimeException('Could not store tournament node team.');
                 }
             }

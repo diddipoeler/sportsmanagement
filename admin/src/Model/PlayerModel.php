@@ -483,7 +483,8 @@ final class PlayerModel extends SportsManagementAdminModel
                     trim(($data['firstname'] ?? '') . ' ' . ($data['lastname'] ?? ''))
                 );
                 $data['published'] = 1;
-                $db->insertObject('#__sportsmanagement_person', (object) $data);
+                $databaseWriteRecord1 = (object) $data;
+                $db->insertObject('#__sportsmanagement_person', $databaseWriteRecord1);
             }
 
             fclose($handle);

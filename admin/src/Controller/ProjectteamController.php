@@ -140,14 +140,11 @@ final class ProjectteamController extends SportsManagementFormController
                     return false;
                 }
 
-                $db->updateObject(
-                    '#__sportsmanagement_project_team',
-                    (object) [
-                        'id' => $projectTeamId,
-                        'team_id' => (int) $selection->season_team_id,
-                    ],
-                    'id'
-                );
+                $databaseWriteRecord1 = (object) [
+                    'id' => $projectTeamId,
+                    'team_id' => (int) $selection->season_team_id,
+                ];
+                $db->updateObject('#__sportsmanagement_project_team', $databaseWriteRecord1, 'id');
 
                 $this->app->enqueueMessage(
                     Text::sprintf(
@@ -274,10 +271,8 @@ final class ProjectteamController extends SportsManagementFormController
                 return $seasonTeamId;
             }
 
-            $db->insertObject(
-                '#__sportsmanagement_season_team_id',
-                (object) ['team_id' => $teamId, 'season_id' => $seasonId]
-            );
+            $databaseWriteRecord2 = (object) ['team_id' => $teamId, 'season_id' => $seasonId];
+            $db->insertObject('#__sportsmanagement_season_team_id', $databaseWriteRecord2);
 
             return (int) $db->insertid();
         } catch (\Throwable $e) {

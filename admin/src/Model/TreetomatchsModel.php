@@ -173,10 +173,11 @@ final class TreetomatchsModel extends SportsManagementListModel
             $db->setQuery($query)->execute();
 
             foreach ($matchIds as $matchId) {
-                if (!$db->insertObject('#__sportsmanagement_treeto_match', (object) [
+                $databaseWriteRecord1 = (object) [
                     'node_id' => $nodeId,
                     'match_id' => $matchId,
-                ])) {
+                ];
+                if (!$db->insertObject('#__sportsmanagement_treeto_match', $databaseWriteRecord1)) {
                     throw new \RuntimeException('Could not store tournament-tree match.');
                 }
             }
