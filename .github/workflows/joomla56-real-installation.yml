@@ -654,6 +654,15 @@ jobs:
                                   f"{base}/tmpl/{view}/{filename}"], check=True)
           print(f"Removed {len(excluded)} reviewed legacy paths from disposable upgrade container before HTTP checks")
           PY
+      - name: Verify native Google calendar form in reduced package
+        if: inputs.reduced
+        run: |
+          set -euo pipefail
+          base=/var/www/html/administrator/components/com_sportsmanagement
+          unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-form-entries
+          grep -Fx 'admin/forms/jsmgcalendar.xml' /tmp/jsm-form-entries
+          if grep -Fx 'admin/models/forms/jsmgcalendar.xml' /tmp/jsm-form-entries; then exit 1; fi
+          docker exec jsm-joomla test -f "$base/forms/jsmgcalendar.xml"
       - name: Load all native frontend model classes against installed Joomla
         run: |
           docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php

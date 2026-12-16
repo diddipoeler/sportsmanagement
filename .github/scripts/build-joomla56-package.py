@@ -555,6 +555,21 @@ def reviewed_site_controller_bridges(root, extended=False):
     return excluded
 
 
+def reviewed_admin_form_duplicates(root):
+    """Select identical legacy XML forms with verified native counterparts."""
+    excluded = set()
+    for name in ("jsmgcalendar", "predictionround", "predictiontemplate", "predictionproject", "projectteam"):
+        relative = PurePosixPath("admin/models/forms") / (name + ".xml")
+        old, new = root / relative, root / "admin/forms" / (name + ".xml")
+        if any(not p.is_file() or p.is_symlink() for p in (old, new)):
+            continue
+        # Initially exclude only byte-identical copies; migrated forms with
+        # different field metadata require a separate runtime review.
+        if old.read_bytes() == new.read_bytes():
+            excluded.add(relative)
+    return excluded
+
+
 def legacy_cleanup_inventory(root, redundant):
     """Record exact content hashes of omitted PHP forwarders, never other payloads."""
     inventory = {}
@@ -599,6 +614,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(reviewed_site_model_bridges(root, extended=prune_site_layouts))
     # Nine controller bridges passed all reduced installations in run 49484686017.
     redundant.update(reviewed_site_controller_bridges(root, extended=prune_site_layouts))
+    if prune_admin_layouts:
+        redundant.update(reviewed_admin_form_duplicates(root))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)

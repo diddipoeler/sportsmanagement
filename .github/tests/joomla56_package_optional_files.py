@@ -32,6 +32,25 @@ class OptionalFilesTest(unittest.TestCase):
                 for path in paths[:2]
             })
 
+    def test_reviewed_admin_form_duplicates_are_byte_identical(self):
+        excluded = BUILDER.reviewed_admin_form_duplicates(ROOT)
+        self.assertIn(PurePosixPath("admin/models/forms/jsmgcalendar.xml"), excluded)
+        for path in excluded:
+            self.assertEqual((ROOT / path).read_bytes(),
+                             (ROOT / "admin/forms" / path.name).read_bytes())
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = root / "admin/models/forms/jsmgcalendar.xml"
+            new = root / "admin/forms/jsmgcalendar.xml"
+            old.parent.mkdir(parents=True)
+            new.parent.mkdir(parents=True)
+            old.write_text("<form/>")
+            new.write_text("<form/>")
+            self.assertEqual(BUILDER.reviewed_admin_form_duplicates(root),
+                             {PurePosixPath("admin/models/forms/jsmgcalendar.xml")})
+            new.write_text("<form><field name='changed'/></form>")
+            self.assertEqual(BUILDER.reviewed_admin_form_duplicates(root), set())
+
     def test_native_projectteam_form_preserves_legacy_fields(self):
         legacy = ET.parse(ROOT / "admin/models/forms/projectteam.xml").getroot()
         native = ET.parse(ROOT / "admin/forms/projectteam.xml").getroot()
