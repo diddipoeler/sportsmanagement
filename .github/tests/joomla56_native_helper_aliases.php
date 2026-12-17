@@ -11,6 +11,7 @@ define('JPATH_SITE', dirname(__DIR__, 2) . '/site');
 define('JPATH_ADMINISTRATOR', dirname(__DIR__, 2) . '/admin');
 require JPATH_SITE . '/src/Helper/RouteHelper.php';
 require JPATH_ADMINISTRATOR . '/src/Helper/Select2FormBehaviorHelper.php';
+require JPATH_ADMINISTRATOR . '/helpers/sportsmanagement.php';
 require JPATH_SITE . '/helpers/route.php';
 require JPATH_SITE . '/src/Helper/HtmlPresentationHelper.php';
 require JPATH_SITE . '/helpers/html.php';
@@ -31,5 +32,11 @@ if (!is_a('sportsmanagementHelperHtml', \Diddipoeler\Component\SportsManagement\
 sportsmanagementHelperRoute::$season = 17;
 if ($route::$season !== 17) {
     throw new RuntimeException('Legacy and native route helper state differs.');
+}
+if (!is_a('sportsmanagementHelper', \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper::class, true)) {
+    throw new RuntimeException('Administrator helper alias failed.');
+}
+if (sportsmanagementHelper::time_to_sec('12:34:56') !== 45296) {
+    throw new RuntimeException('Administrator helper time conversion failed.');
 }
 echo "Native helper compatibility passed.\n";
