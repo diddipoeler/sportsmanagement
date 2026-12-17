@@ -42,6 +42,7 @@ $loader->register(true);
 
 // Resolve historical table class names lazily through native PSR-4 classes.
 \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::register();
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyFormAliases::register();
 
 foreach ([
     SportsManagementComponent::class => $adminRoot . '/Extension/SportsManagementComponent.php',

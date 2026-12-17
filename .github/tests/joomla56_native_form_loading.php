@@ -18,6 +18,17 @@ $prefix = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\';
 $loader = new \Composer\Autoload\ClassLoader();
 $loader->addPsr4($prefix, $base . '/src');
 $loader->register(true);
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyFormAliases::register();
+foreach (['JFormFieldCountry' => 'Field\\CountryField',
+          'JFormFieldSportstypelist' => 'Field\\SportstypelistField',
+          'JFormFieldParentdivision' => 'Field\\ParentdivisionField',
+          'JFormFieldExtensionRadioButton' => 'Field\\ExtensionradiobuttonField',
+          'JFormRuleSuperiorzero' => 'Rule\\SuperiorzeroRule',
+          'JFormRuleTime' => 'Rule\\TimeRule'] as $alias => $target) {
+    if (!class_exists($alias) || !is_a($alias, $prefix . $target, true)) {
+        throw new RuntimeException('Invalid legacy form alias: ' . $alias);
+    }
+}
 
 foreach (['project', 'player', 'round', 'eventtype', 'extrafield', 'agegroup', 'club',
           'division', 'jlextcountry', 'jsmgcalendar', 'league', 'playground', 'position',
