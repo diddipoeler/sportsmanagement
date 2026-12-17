@@ -35,6 +35,8 @@ jobs:
           php -l admin/libraries/sportsmanagement/view.php
           php -l admin/libraries/sportsmanagement/formbehavior2.php
           php -l script.joomla56.php
+          php -l .github/tests/joomla56_native_form_loading.php
+          php -l admin/src/Legacy/LegacyFormAliases.php
           php -l plugins/jsm_search/script.php
           php -l plugins/jsm_search/search_sportsmanagement.php
           php .github/tests/joomla56_installer_schema_replay.php

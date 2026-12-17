@@ -25,14 +25,32 @@ $loader->addPsr4('Joomla\\Component\\Categories\\Administrator\\',
 $loader->register(true);
 \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyFormAliases::register();
 $failures = [];
-foreach (['JFormFieldCountry' => 'Field\\CountryField',
-          'JFormFieldSportstypelist' => 'Field\\SportstypelistField',
-          'JFormFieldParentdivision' => 'Field\\ParentdivisionField',
-          'JFormFieldExtensionRadioButton' => 'Field\\ExtensionradiobuttonField',
-          'JFormRuleSuperiorzero' => 'Rule\\SuperiorzeroRule',
-          'JFormRuleTime' => 'Rule\\TimeRule'] as $alias => $target) {
+foreach ([
+    'jformfieldcountry' => 'Field\\CountryField',
+    'jformfieldsportstypelist' => 'Field\\SportstypelistField',
+    'jformfieldparentdivision' => 'Field\\ParentdivisionField',
+    'jformfieldextensionradiobutton' => 'Field\\ExtensionradiobuttonField',
+    'jformfieldleaguelist' => 'Field\\LeaguelistField',
+    'jformfieldseasonlist' => 'Field\\SeasonlistField',
+    'jformfieldtemplatelist' => 'Field\\TemplatelistField',
+    'jformfieldkunenacategorylist' => 'Field\\KunenaCategoryListField',
+    'jformfieldextensionlist' => 'Field\\ExtensionlistField',
+    'jformfieldgcalendar' => 'Field\\GcalendarField',
+    'jformfieldcurrentround' => 'Field\\CurrentroundField',
+    'jformfieldfavteam' => 'Field\\FavteamField',
+    'jformfieldjlgcolor' => 'Field\\JlgcolorField',
+    'jformfielddependsql' => 'Field\\DependsqlField',
+    'jformfieldstatstypelist' => 'Field\\StatstypelistField',
+    'jformfieldfederationslist' => 'Field\\FederationslistField',
+    'jformfieldplaygroundlist2' => 'Field\\Playgroundlist2Field',
+    'jformfieldclublist' => 'Field\\ClublistField',
+    'jformfieldprojectteamlist' => 'Field\\ProjectteamlistField',
+    'jformfieldfinaltablerank' => 'Field\\FinaltablerankField',
+    'jformrulesuperiorzero' => 'Rule\\SuperiorzeroRule',
+    'jformruletime' => 'Rule\\TimeRule',
+] as $alias => $target) {
     if (!class_exists($alias) || !is_a($alias, $prefix . $target, true)) {
-        throw new RuntimeException('Invalid legacy form alias: ' . $alias);
+        $failures[] = 'Invalid legacy form alias: ' . $alias;
     }
 }
 
