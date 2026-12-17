@@ -243,13 +243,7 @@ public static function getMatchReferees($match_id = 0, $cfg_which_database = 0)
 	
 	
     /**
-     * self::getTips()
-	
-	
-	
-	
-    /**
-     * self::getTips()
+     * Return the collected informational tips.
      * 
      * @return
      */
@@ -259,7 +253,7 @@ public static function getMatchReferees($match_id = 0, $cfg_which_database = 0)
 	}
     
     /**
-     * self::getWarnings()
+     * Return the collected administrator warnings.
      * 
      * @return
      */
@@ -269,7 +263,7 @@ public static function getMatchReferees($match_id = 0, $cfg_which_database = 0)
 	}
     
     /**
-     * self::getNotes()
+     * Return the collected informational notes.
      * 
      * @return
      */
@@ -279,7 +273,7 @@ public static function getMatchReferees($match_id = 0, $cfg_which_database = 0)
 	}
     
     /**
-     * self::setTip()
+     * Append an informational tip to the shared message collection.
      * 
      * @param mixed $tip
      * @return void
@@ -290,7 +284,7 @@ public static function getMatchReferees($match_id = 0, $cfg_which_database = 0)
 	}
     
     /**
-     * self::setWarning()
+     * Append a warning to the shared message collection.
      * 
      * @param mixed $warning
      * @return void
@@ -300,7 +294,7 @@ public static function getMatchReferees($match_id = 0, $cfg_which_database = 0)
 		self::$_warnings[] = $warning;
 	}
     /**
-     * self::setNote()
+     * Append a note to the shared message collection.
      * 
      * @param mixed $note
      * @return void
@@ -597,7 +591,7 @@ var <?php echo $placeholder; ?> = new Array;
 	}
 
 	/**
-	 * self::getTimezone()
+	 * Return the project timezone or the configured default timezone.
 	 *
 	 * @param   mixed  $project
 	 * @param   mixed  $overallconfig
@@ -1171,7 +1165,7 @@ var <?php echo $placeholder; ?> = new Array;
 	}
 
 	/**
-	 * self::addSubmenu()
+	 * Register administrator sidebar entries and highlight the selected section.
 	 *
 	 * @param   mixed  $submenu
 	 *
@@ -1280,7 +1274,7 @@ var <?php echo $placeholder; ?> = new Array;
 
 	
 	/**
-	 * self::getExtended()
+	 * Load and bind the extended configuration form or return its registry for frontend callers.
 	 * 
 	 * @param string $data
 	 * @param string $file
@@ -3776,7 +3770,7 @@ var <?php echo $placeholder; ?> = new Array;
 
 
 	/**
-	 * self::getVersion()
+	 * Read the installed component version from the extension manifest cache.
 	 *
 	 * @return
 	 */
@@ -3799,7 +3793,7 @@ var <?php echo $placeholder; ?> = new Array;
 
 
 	/**
-	 * self::date_diff()
+	 * Calculate calendar and clock differences between two timestamps.
 	 *
 	 * @param   mixed  $d1
 	 * @param   mixed  $d2
@@ -4151,7 +4145,7 @@ var <?php echo $placeholder; ?> = new Array;
 	}
 
 	/**
-	 * self::_setXMLData()
+	 * Convert export records into arrays and identify their XML object type.
 	 *
 	 * @param   mixed  $data
 	 * @param   mixed  $object
