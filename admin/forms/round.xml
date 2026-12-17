@@ -85,6 +85,7 @@
             description="COM_SPORTSMANAGEMENT_ADMIN_ROUND_EDIT_PICTURE"
             class="inputbox"
             preview="show"
+            targetfolder="rounds"
             directory=""/>
         <field
             name="cr_picture"

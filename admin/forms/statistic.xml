@@ -79,6 +79,7 @@
             label="COM_SPORTSMANAGEMENT_GLOBAL_ICON"
             description="COM_SPORTSMANAGEMENT_GLOBAL_ICON_DESC"
             preview="show"
+            targetfolder="statistics"
             directory=""/>
     </fieldset>
 </form>

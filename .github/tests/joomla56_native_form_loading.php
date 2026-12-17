@@ -22,7 +22,7 @@ $loader->register(true);
 foreach (['project', 'player', 'round', 'eventtype', 'extrafield', 'agegroup', 'club',
           'division', 'jlextcountry', 'jsmgcalendar', 'league', 'playground', 'position',
           'predictionproject', 'predictionround', 'predictiontemplate', 'projectteam',
-          'rosterposition', 'season', 'sportstype', 'team'] as $name) {
+          'rosterposition', 'season', 'sportstype', 'statistic', 'team'] as $name) {
     $file = $base . '/forms/' . $name . '.xml';
     $form = new \Joomla\CMS\Form\Form('jsm.test.' . $name);
     if (!$form->loadFile($file)) {

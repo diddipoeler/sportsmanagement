@@ -168,6 +168,15 @@ class OptionalFilesTest(unittest.TestCase):
                       "Jlgcolor", "Dependsql", "Sportstypelist", "Extensionradiobutton"):
             self.assertTrue((ROOT / "admin/src/Field" / (field + "Field.php")).is_file())
 
+    def test_native_round_and_statistic_media_targets(self):
+        for name, field, folder in (("round", "picture", "rounds"),
+                                    ("statistic", "icon", "statistics")):
+            form = ET.parse(ROOT / "admin/forms" / (name + ".xml")).getroot()
+            self.assertEqual(form.find(".//field[@name='" + field + "']").get("targetfolder"),
+                             folder)
+        self.assertIn(PurePosixPath("admin/models/forms/round.xml"),
+                      BUILDER.reviewed_admin_migrated_forms(ROOT))
+
     def test_native_projectteam_form_preserves_legacy_fields(self):
         legacy = ET.parse(ROOT / "admin/models/forms/projectteam.xml").getroot()
         native = ET.parse(ROOT / "admin/forms/projectteam.xml").getroot()
