@@ -139,11 +139,19 @@ final class HtmlView extends BaseHtmlView
             'new'
         );
         ToolbarHelper::addNew('round.add');
-        ToolbarHelper::deleteList(
-            '',
-            'rounds.deleteroundmatches',
-            Text::_('COM_SPORTSMANAGEMENT_ADMIN_ROUNDS_MASSDEL_BUTTON')
-        );
+        $identity = SportsManagementAdministratorApplicationResolver::resolve()->getIdentity();
+        if ($identity && $identity->authorise('core.delete', 'com_sportsmanagement')) {
+            ToolbarHelper::deleteList(
+                'JGLOBAL_CONFIRM_DELETE',
+                'rounds.delete',
+                'JTOOLBAR_DELETE'
+            );
+            ToolbarHelper::deleteList(
+                'JGLOBAL_CONFIRM_DELETE',
+                'rounds.deleteroundmatches',
+                Text::_('COM_SPORTSMANAGEMENT_ADMIN_ROUNDS_MASSDEL_BUTTON')
+            );
+        }
     }
 
     /**

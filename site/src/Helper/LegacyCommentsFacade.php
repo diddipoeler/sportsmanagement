@@ -135,7 +135,7 @@ class LegacyCommentsFacade
 
             $db->setQuery($query, 0, 1);
             $teams = $db->loadObject();
-        } catch (Throwable) {
+        } catch (\Throwable) {
             return $fallback;
         }
 
