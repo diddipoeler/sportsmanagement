@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/extensions/**'
       - 'admin/tmpl/extensions/**'
       - 'admin/src/View/Extensions/**'
@@ -11,6 +12,7 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/extensions/**'
       - 'admin/tmpl/extensions/**'
       - 'admin/src/View/Extensions/**'
@@ -39,6 +41,7 @@ jobs:
       - name: Validate native extensions contracts
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/extensions/view.html.php
           python3 - <<'PY'
           from pathlib import Path
 
@@ -54,7 +57,7 @@ jobs:
               'back toolbar': (native, "ToolbarHelper::back('JPREV'"),
               'title toolbar': (native, "ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_MANAGER')"),
               'icon renderer': (native, 'public function addIcon('),
-              'legacy alias': (legacy, "class_alias(HtmlView::class, 'sportsmanagementViewextensions')"),
+              'application resolver': (native, 'SportsManagementAdministratorApplicationResolver::resolve()'),
               'legacy template bridge': (bridge, 'components/com_sportsmanagement/tmpl/extensions/default.php'),
               'native icon map': (template, '$sportTypeIcons = ['),
               'native icon output': (template, '$this->addIcon('),

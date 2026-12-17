@@ -575,9 +575,11 @@ namespace {
         }
     }
     $legacyView = file_get_contents($root . '/admin/views/jlxmlimports/view.html.php');
-    if (str_contains($legacyView, '->getDataUpdate()') || str_contains($legacyView, '->importData(')
-        || !str_contains($legacyView, 'XmlImportStagingFile::matchesForm')) {
-        throw new \RuntimeException('Legacy import view bypassed the controller or source identity.');
+    $nativeView = file_get_contents($root . '/admin/src/View/Jlxmlimports/HtmlView.php');
+    if (!str_contains($legacyView, 'LegacyAdministratorViewAliases::load(')
+        || str_contains($nativeView, '->getDataUpdate()') || str_contains($nativeView, '->importData(')
+        || !str_contains($nativeView, 'XmlImportStagingFile::matchesForm')) {
+        throw new \RuntimeException('Import view bypassed the native controller or source identity.');
     }
 
     // Exercise both configured file-backed report paths through the actual controller.

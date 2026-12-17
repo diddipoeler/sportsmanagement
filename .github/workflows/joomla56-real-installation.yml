@@ -801,6 +801,11 @@ jobs:
           views+=(statistic division)
           if [[ "$REDUCED" == "true" ]]; then
             views+=(project round club team player league playground jlextfederation)
+            views+=(close cpanel databasetool extensions fieldsets footer github githubinstall imagehandler imagelist installhelper)
+            views+=(jlextdbbimport jlextdfbkeyimport jlextdfbnetplayerimport jlexthandballnet jlextindividualsportes jlextlmoimports jlextprofleagimport jlextsisimport)
+            views+=(jlxmlexports jlxmlimport jlxmlimports joomleagueimport joomleagueimports jsmgcalendar jsmgcalendarimport jsmgooglecalendar)
+            views+=(listheader predictiongame predictiongroup predictionmember predictionproject predictions predictiontemplate projectpositions projectreferee projectteam)
+            views+=(smextxmleditor smextxmleditors smimageimports smquote smquotetxt specialextensions sportsmanagement teamplayer template transifex treeto treetomatchs treetonode treetonodes update updates)
           fi
           for view in "${views[@]}"; do
             if grep -Fxq "admin/views/$view/view.html.php" /tmp/jsm-view-entries; then
@@ -813,6 +818,26 @@ jobs:
             docker exec jsm-joomla test ! -e "$base/views/$view/view.html.php"
             docker exec jsm-joomla php -l "$base/src/View/${view^}/HtmlView.php"
           done
+          # Resolve every omitted alias against the actually installed native classes.
+          docker exec --user www-data jsm-joomla php -r '
+            define("_JEXEC", 1);
+            define("JPATH_SITE", "/var/www/html");
+            define("JPATH_ROOT", JPATH_SITE);
+            define("JPATH_LIBRARIES", JPATH_SITE . "/libraries");
+            define("JPATH_ADMINISTRATOR", JPATH_SITE . "/administrator");
+            require JPATH_LIBRARIES . "/vendor/autoload.php";
+            require JPATH_ADMINISTRATOR . "/components/com_sportsmanagement/services/provider.php";
+            \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorMvcAliases::register();
+            foreach (array_slice($argv, 1) as $view) {
+                $alias = "sportsmanagementView" . $view;
+                $native = "Diddipoeler\\Component\\SportsManagement\\Administrator\\View\\" . ucfirst($view) . "\\HtmlView";
+                if (!class_exists($alias) || (new ReflectionClass($alias))->getName() !== $native) {
+                    throw new RuntimeException("Installed view alias failed: " . $alias);
+                }
+                echo "Resolved " . $alias . " -> " . $native . PHP_EOL;
+            }
+            if (class_exists("sportsmanagementViewMatch")) { throw new RuntimeException("Special Match view should not be aliased"); }
+          ' -- "${views[@]}"
       - name: Probe native models without reviewed compatibility files
         run: |
           set -euo pipefail

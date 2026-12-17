@@ -459,7 +459,28 @@ def reviewed_administrator_view_bridges(root, extended=False):
     # Trial eight further edit views in reduced installation packages only.
     if extended:
         names += ("project", "round", "club", "team", "player", "league", "playground", "jlextfederation")
+        # All other centralized forwarders are candidates, not release exclusions.
+        names += (
+            "close", "cpanel", "databasetool", "extensions", "fieldsets", "footer",
+            "github", "githubinstall", "imagehandler", "imagelist", "installhelper", "jlextdbbimport",
+            "jlextdfbkeyimport", "jlextdfbnetplayerimport", "jlexthandballnet", "jlextindividualsportes", "jlextlmoimports", "jlextprofleagimport",
+            "jlextsisimport", "jlxmlexports", "jlxmlimport", "jlxmlimports", "joomleagueimport", "joomleagueimports",
+            "jsmgcalendar", "jsmgcalendarimport", "jsmgooglecalendar", "listheader", "predictiongame", "predictiongroup",
+            "predictionmember", "predictionproject", "predictions", "predictiontemplate", "projectpositions", "projectreferee",
+            "projectteam", "smextxmleditor", "smextxmleditors", "smimageimports", "smquote", "smquotetxt",
+            "specialextensions", "sportsmanagement", "teamplayer", "template", "transifex", "treeto",
+            "treetomatchs", "treetonode", "treetonodes", "update", "updates",
+        )
+    # An omitted bridge must have a lazy alias as well as a native class file.
+    registry_code = aliases.read_text(encoding="utf-8")
+    marker = "// Native HTML views replace"
+    if marker not in registry_code:
+        return excluded
+    section = registry_code.split(marker, 1)[1].split("] as $name)", 1)[0]
+    registered = set(re.findall(r"'([A-Za-z][A-Za-z0-9]*)'", section))
     for name in names:
+        if name.capitalize() not in registered:
+            continue
         relative = PurePosixPath("admin/views") / name / "view.html.php"
         source = root / relative
         target = root / "admin/src/View" / name.capitalize() / "HtmlView.php"

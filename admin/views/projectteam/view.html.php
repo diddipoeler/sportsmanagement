@@ -8,10 +8,6 @@
  */
 \defined('_JEXEC') or die;
 
-$native = \Diddipoeler\Component\SportsManagement\Administrator\View\Projectteam\HtmlView::class;
-if (!class_exists($native)) {
-    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/View/Projectteam/HtmlView.php';
-}
-if (!class_exists('sportsmanagementViewProjectteam', false)) {
-    class_alias($native, 'sportsmanagementViewProjectteam');
-}
+require_once __DIR__ . '/../../src/Legacy/LegacyAdministratorViewAliases.php';
+
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorViewAliases::load('Projectteam', 'sportsmanagementViewProjectteam');

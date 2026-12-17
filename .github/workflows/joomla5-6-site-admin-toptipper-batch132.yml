@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/settings/default/stats.xml'
       - 'site/settings/default/playground.xml'
       - 'site/settings/default/referee.xml'
@@ -17,6 +18,7 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/settings/default/stats.xml'
       - 'site/settings/default/playground.xml'
       - 'site/settings/default/referee.xml'
@@ -90,7 +92,7 @@ jobs:
             fi
           done
 
-          grep -Fq 'SportsManagement native administrator Smquote view could not be loaded.' admin/views/smquote/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/smquote/view.html.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement quote edit view.' admin/src/View/Smquote/HtmlView.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement quote edit layout.' admin/tmpl/smquote/edit.php
 
@@ -100,8 +102,9 @@ jobs:
 
           grep -Fq '<version>5.6.0</version>' "$manifest"
           grep -Fq 'type="extensionversion" version="5.6.0"' "$manifest"
-          grep -Fq 'SportsManagement Top Tipper helper could not be loaded.' "$helper"
-          grep -Fq 'use Joomla\CMS\Application\SiteApplication;' "$dispatcher"
+          grep -Fq 'SportsManagement Top Tipper dependency could not be loaded:' "$helper"
+          grep -Fq '$this->getApplication()' "$dispatcher"
+          grep -Fq "isClient('site')" "$dispatcher"
           grep -Fq "SportsManagement Top Tipper requires the Joomla site application." "$dispatcher"
 
           echo 'Joomla 5/6 batch 132 contracts OK.'

@@ -288,10 +288,37 @@ class OptionalFilesTest(unittest.TestCase):
             "positions", "sportstypes", "seasons", "divisions", "eventtypes", "extrafields", "jlextcountries", "clubnames", "jlextassociations", "jlextfederations", "rosterpositions", "statistics", "matches", "rounds", "predictiongames", "currentseasons", "databasetools", "projectreferees", "predictiongroups", "predictiontemplates", "predictionrounds", "templates", "smquotes", "playgrounds", "projects", "predictionmembers", "jsmgcalendars", "treetos", "sportsmanagements", "teamplayers", "smquotestxt", "agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "extrafield", "jlextcountry", "jlextassociation", "clubname", "statistic", "division")}
         self.assertEqual(excluded, expected)
         extended = BUILDER.reviewed_administrator_view_bridges(ROOT, extended=True)
-        trial = {PurePosixPath(f"admin/views/{name}/view.html.php") for name in
-                 ("project", "round", "club", "team", "player", "league", "playground", "jlextfederation")}
-        self.assertEqual(extended, expected | trial)
+        all_native_bridges = {PurePosixPath(path.relative_to(ROOT).as_posix())
+                              for path in (ROOT / "admin/views").glob("*/view.html.php")
+                              if path.parent.name != "match"}
+        self.assertEqual(len(all_native_bridges), 110)
+        self.assertEqual(extended, all_native_bridges)
+        self.assertNotIn(PurePosixPath("admin/views/match/view.html.php"), extended)
         self.assertNotIn(PurePosixPath("site/views/matrix/view.html.php"), extended)
+
+    def test_admin_view_omission_requires_registry_target_and_pure_bridge(self):
+        relative = PurePosixPath("admin/views/agegroups/view.html.php")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "admin/src/View/Agegroups/HtmlView.php"
+            bridge = root / relative
+            registry = root / "admin/src/Legacy/LegacyAdministratorMvcAliases.php"
+            loader = root / "admin/src/Legacy/LegacyAdministratorViewAliases.php"
+            for path in (target, bridge, registry, loader):
+                path.parent.mkdir(parents=True, exist_ok=True)
+            code = (ROOT / relative).read_text(encoding="utf-8")
+            target.touch()
+            loader.touch()
+            bridge.write_text(code, encoding="utf-8")
+            registry.write_text("foreach (['Agegroups'] as $name) {}")
+            self.assertFalse(BUILDER.reviewed_administrator_view_bridges(root))
+            registry.write_text("// Native HTML views replace\nforeach (['Agegroups'] as $name) {}")
+            self.assertEqual(BUILDER.reviewed_administrator_view_bridges(root), {relative})
+            bridge.write_text(code + "\necho 'custom';", encoding="utf-8")
+            self.assertFalse(BUILDER.reviewed_administrator_view_bridges(root))
+            bridge.write_text(code, encoding="utf-8")
+            target.unlink()
+            self.assertFalse(BUILDER.reviewed_administrator_view_bridges(root))
 
     def test_current_reviewed_site_model_bridges(self):
         excluded = BUILDER.reviewed_site_model_bridges(ROOT)

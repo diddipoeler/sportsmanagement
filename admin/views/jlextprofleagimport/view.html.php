@@ -8,12 +8,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\View\Jlextprofleagimport\HtmlView;
+require_once __DIR__ . '/../../src/Legacy/LegacyAdministratorViewAliases.php';
 
-if (!class_exists(HtmlView::class)) {
-    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/View/Jlextprofleagimport/HtmlView.php';
-}
-
-if (!class_exists('sportsmanagementViewjlextprofleagimport', false)) {
-    class_alias(HtmlView::class, 'sportsmanagementViewjlextprofleagimport');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorViewAliases::load('Jlextprofleagimport', 'sportsmanagementViewjlextprofleagimport');

@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/Model/TournamentbracketModel.php'
       - 'site/src/View/Tournamentbracket/HtmlView.php'
       - 'site/views/tournamentbracket/view.html.php'
@@ -16,6 +17,7 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/Model/TournamentbracketModel.php'
       - 'site/src/View/Tournamentbracket/HtmlView.php'
       - 'site/views/tournamentbracket/view.html.php'
@@ -74,7 +76,7 @@ jobs:
           ! grep -Fq 'row-fluid' site/views/tournamentbracket/tmpl/default.php
 
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement image-package imports view.' admin/src/View/Smimageimports/HtmlView.php
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewsmimageimports')" admin/views/smimageimports/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/smimageimports/view.html.php Smimageimports sportsmanagementViewsmimageimports
 
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php

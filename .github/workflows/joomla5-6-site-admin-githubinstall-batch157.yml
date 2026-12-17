@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/View/Editclub/HtmlView.php'
       - 'site/src/View/Editmatch/HtmlView.php'
       - 'site/src/View/Editperson/HtmlView.php'
@@ -16,6 +17,7 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/View/Editclub/HtmlView.php'
       - 'site/src/View/Editmatch/HtmlView.php'
       - 'site/src/View/Editperson/HtmlView.php'
@@ -78,8 +80,7 @@ jobs:
           native=admin/src/View/Githubinstall/HtmlView.php
           layout=admin/tmpl/githubinstall/default.php
 
-          grep -Fq 'SportsManagement native administrator GitHubinstall view could not be loaded.' "$bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewgithubinstall')" "$bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$bridge"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement GitHubinstall view.' "$native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement GitHubinstall layout.' "$layout"
 

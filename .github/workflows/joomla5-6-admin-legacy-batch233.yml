@@ -50,9 +50,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in admin/views/jlextdfbkeyimport/view.html.php admin/views/jlexthandballnet/view.html.php admin/views/jlextprofleagimport/view.html.php; do
+          for file in admin/src/View/Jlextdfbkeyimport/HtmlView.php admin/src/View/Jlexthandballnet/HtmlView.php admin/src/View/Jlextprofleagimport/HtmlView.php; do
             grep -Fq -- 'instanceof HtmlDocument' "$file"
           done
-          grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/views/jlextlmoimports/view.html.php
-          ! grep -Fq -- 'Factory::getApplication()' admin/views/jlextlmoimports/view.html.php
+          grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Jlextlmoimports/HtmlView.php
+          ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Jlextlmoimports/HtmlView.php
           echo 'Joomla 5/6 batch 233 contracts OK.'

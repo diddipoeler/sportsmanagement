@@ -14,7 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Extensions;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Document\HtmlDocument;
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -76,21 +76,14 @@ final class HtmlView extends BaseHtmlView
     }
 
     /**
-     * Resolve the active Joomla administrator application from the service container.
-     * Uses the Joomla 5/6 container instead of deprecated global application access and rejects attempts to render the administrator extensions view on the site client.
+     * Resolve the active Joomla administrator application through the shared resolver.
+     * Rejects attempts to render the administrator extensions view on the site client.
      * @return AdministratorApplication Validated administrator application.
      * @throws \RuntimeException When the current application is not administrator.
      */
     private static function administratorApplication(): AdministratorApplication
     {
-        /** @var AdministratorApplication $app */
-        $app = Factory::getContainer()->get(AdministratorApplication::class);
-
-        if (!$app->isClient('administrator')) {
-            throw new \RuntimeException('SportsManagement extensions view requires the Joomla administrator application.', 500);
-        }
-
-        return $app;
+        return SportsManagementAdministratorApplicationResolver::resolve();
     }
 
     /**

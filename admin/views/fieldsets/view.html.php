@@ -9,16 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\View\Fieldsets\HtmlView;
+require_once __DIR__ . '/../../src/Legacy/LegacyAdministratorViewAliases.php';
 
-if (!class_exists(HtmlView::class)) {
-    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/View/Fieldsets/HtmlView.php';
-}
-
-if (!class_exists(HtmlView::class)) {
-    throw new \RuntimeException('SportsManagement native administrator Fieldsets view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewFieldsets', false)) {
-    class_alias(HtmlView::class, 'sportsmanagementViewFieldsets');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorViewAliases::load('Fieldsets', 'sportsmanagementViewFieldsets');

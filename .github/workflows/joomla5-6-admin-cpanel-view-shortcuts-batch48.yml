@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/cpanel/tmpl/default_start_menu.php'
       - 'admin/views/cpanel/tmpl/default_4_start_menu.php'
       - 'admin/views/listheader/tmpl/default_4_start_menu.php'
@@ -27,6 +28,7 @@ on:
     branches:
       - master
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/cpanel/tmpl/default_start_menu.php'
       - 'admin/views/cpanel/tmpl/default_4_start_menu.php'
       - 'admin/views/listheader/tmpl/default_4_start_menu.php'
@@ -113,5 +115,5 @@ jobs:
 
           for view in "${!aliases[@]}"; do
             bridge="admin/views/$view/view.html.php"
-            grep -Fq "class_alias(HtmlView::class, '${aliases[$view]}')" "$bridge"
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$bridge" "${view^}" "${aliases[$view]}"
           done

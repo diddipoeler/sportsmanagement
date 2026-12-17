@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/View/Json/HtmlView.php'
       - 'site/views/json/view.html.php'
       - 'site/src/View/Sportsmanagement/HtmlView.php'
@@ -17,6 +18,7 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/View/Json/HtmlView.php'
       - 'site/views/json/view.html.php'
       - 'site/src/View/Sportsmanagement/HtmlView.php'
@@ -77,7 +79,7 @@ jobs:
           grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewsportsmanagement')" site/views/sportsmanagement/view.html.php
 
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Footer view.' admin/src/View/Footer/HtmlView.php
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewFooter')" admin/views/footer/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/footer/view.html.php Footer sportsmanagementViewFooter
 
           # The old SIS handball view now delegates to its native namespaced
           # view via a guarded alias; it does not directly resolve an app.

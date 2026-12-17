@@ -53,13 +53,27 @@ final class LegacyAdministratorMvcAliases
         $aliases['sportsmanagementmodelprojectteam'] = 'Model\\ProjectteamModel';
 
         // Native HTML views replace the reviewed individual legacy view entry points.
-        foreach (['Agegroups', 'Projectteams', 'Teams', 'Leagues', 'Clubs', 'Players', 'Positions', 'Sportstypes',
-            'Seasons', 'Divisions', 'Eventtypes', 'Extrafields', 'Jlextcountries', 'Clubnames', 'Jlextassociations', 'Jlextfederations', 'Rosterpositions', 'Statistics', 'Matches', 'Rounds',
-            'Predictiongames', 'Currentseasons', 'Databasetools', 'Projectreferees',
-            'Predictiongroups', 'Predictiontemplates', 'Predictionrounds', 'Templates', 'Smquotes', 'Playgrounds', 'Projects',
-            'Predictionmembers', 'Jsmgcalendars', 'Treetos', 'Sportsmanagements',
-            'Teamplayers', 'Smquotestxt',
-            'Agegroup', 'Season', 'Eventtype', 'Position', 'Sportstype', 'Rosterposition', 'Statistic', 'Extrafield', 'Jlextcountry', 'Jlextassociation', 'Clubname', 'Division', 'Project', 'Round', 'Club', 'Team', 'Player', 'League', 'Playground', 'Jlextfederation'] as $name) {
+        foreach ([
+            'Agegroup', 'Agegroups', 'Close', 'Club', 'Clubname', 'Clubnames',
+            'Clubs', 'Cpanel', 'Currentseasons', 'Databasetool', 'Databasetools', 'Division',
+            'Divisions', 'Eventtype', 'Eventtypes', 'Extensions', 'Extrafield', 'Extrafields',
+            'Fieldsets', 'Footer', 'Github', 'Githubinstall', 'Imagehandler', 'Imagelist',
+            'Installhelper', 'Jlextassociation', 'Jlextassociations', 'Jlextcountries', 'Jlextcountry', 'Jlextdbbimport',
+            'Jlextdfbkeyimport', 'Jlextdfbnetplayerimport', 'Jlextfederation', 'Jlextfederations', 'Jlexthandballnet', 'Jlextindividualsportes',
+            'Jlextlmoimports', 'Jlextprofleagimport', 'Jlextsisimport', 'Jlxmlexports', 'Jlxmlimport', 'Jlxmlimports',
+            'Joomleagueimport', 'Joomleagueimports', 'Jsmgcalendar', 'Jsmgcalendarimport', 'Jsmgcalendars', 'Jsmgooglecalendar',
+            'League', 'Leagues', 'Listheader', 'Matches', 'Player', 'Players',
+            'Playground', 'Playgrounds', 'Position', 'Positions', 'Predictiongame', 'Predictiongames',
+            'Predictiongroup', 'Predictiongroups', 'Predictionmember', 'Predictionmembers', 'Predictionproject', 'Predictionrounds',
+            'Predictions', 'Predictiontemplate', 'Predictiontemplates', 'Project', 'Projectpositions', 'Projectreferee',
+            'Projectreferees', 'Projects', 'Projectteam', 'Projectteams', 'Rosterposition', 'Rosterpositions',
+            'Round', 'Rounds', 'Season', 'Seasons', 'Smextxmleditor', 'Smextxmleditors',
+            'Smimageimports', 'Smquote', 'Smquotes', 'Smquotestxt', 'Smquotetxt', 'Specialextensions',
+            'Sportsmanagement', 'Sportsmanagements', 'Sportstype', 'Sportstypes', 'Statistic', 'Statistics',
+            'Team', 'Teamplayer', 'Teamplayers', 'Teams', 'Template', 'Templates',
+            'Transifex', 'Treeto', 'Treetomatchs', 'Treetonode', 'Treetonodes', 'Treetos',
+            'Update', 'Updates',
+        ] as $name) {
             $aliases['sportsmanagementview' . strtolower($name)] = 'View\\' . $name . '\\HtmlView';
         }
 

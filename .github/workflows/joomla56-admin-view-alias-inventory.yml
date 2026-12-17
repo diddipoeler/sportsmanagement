@@ -1,0 +1,54 @@
+name: Joomla 5/6 administrator view alias inventory
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'admin/views/**'
+      - 'admin/src/View/**'
+      - 'admin/src/Legacy/LegacyAdministrator*Aliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/tests/joomla56_package_optional_files.py'
+      - '.github/scripts/build-joomla56-package.py'
+      - '.github/workflows/joomla56-admin-view-alias-inventory.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+    paths:
+      - 'admin/views/**'
+      - 'admin/src/View/**'
+      - 'admin/src/Legacy/LegacyAdministrator*Aliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/tests/joomla56_package_optional_files.py'
+      - '.github/scripts/build-joomla56-package.py'
+      - '.github/workflows/joomla56-admin-view-alias-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  aliases:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Validate native and legacy view entry points
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -l admin/src/Legacy/LegacyAdministratorViewAliases.php
+          php -l admin/src/Legacy/LegacyAdministratorMvcAliases.php
+          for file in admin/views/*/view.html.php; do
+            php -l "$file"
+            view=$(basename "$(dirname "$file")")
+            php -l "admin/src/View/${view^}/HtmlView.php"
+            if [[ "$view" == match ]]; then
+              grep -Fq '/src/View/Match/LegacyView.php' "$file"
+              php -l admin/src/View/Match/LegacyView.php
+            else
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            fi
+          done
+          python3 .github/tests/joomla56_package_optional_files.py

@@ -9,16 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\View\Githubinstall\HtmlView;
+require_once __DIR__ . '/../../src/Legacy/LegacyAdministratorViewAliases.php';
 
-if (!class_exists(HtmlView::class)) {
-    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/View/Githubinstall/HtmlView.php';
-}
-
-if (!class_exists(HtmlView::class)) {
-    throw new \RuntimeException('SportsManagement native administrator GitHubinstall view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewgithubinstall', false)) {
-    class_alias(HtmlView::class, 'sportsmanagementViewgithubinstall');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorViewAliases::load('Githubinstall', 'sportsmanagementViewgithubinstall');

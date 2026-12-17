@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/views/jlxmlimports/view.html.php
-          grep -Fq -- 'instanceof HtmlDocument' admin/views/jlxmlimports/view.html.php
-          ! grep -Fq -- 'Factory::getApplication()' admin/views/jlxmlimports/view.html.php
+          grep -Fq -- 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/View/Jlxmlimports/HtmlView.php
+          grep -Fq -- 'instanceof HtmlDocument' admin/src/View/Jlxmlimports/HtmlView.php
+          ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Jlxmlimports/HtmlView.php
           echo 'Joomla 5/6 batch 234 contracts OK.'

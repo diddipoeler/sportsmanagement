@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/View/Allleagues/HtmlView.php'
       - 'site/src/View/Allplaygrounds/HtmlView.php'
       - 'site/src/View/Allprojectrounds/HtmlView.php'
@@ -17,6 +18,7 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/View/Allleagues/HtmlView.php'
       - 'site/src/View/Allplaygrounds/HtmlView.php'
       - 'site/src/View/Allprojectrounds/HtmlView.php'
@@ -88,13 +90,11 @@ jobs:
           templates_native=admin/src/View/Templates/HtmlView.php
           templates_layout=admin/tmpl/templates/default.php
 
-          grep -Fq 'SportsManagement native administrator Template view could not be loaded.' "$template_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewTemplate')" "$template_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$template_bridge"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Template edit view.' "$template_native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Template edit layout.' "$template_layout"
 
-          grep -Fq 'SportsManagement native administrator Templates view could not be loaded.' "$templates_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewTemplates')" "$templates_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$templates_bridge"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Templates list view.' "$templates_native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Templates list layout.' "$templates_layout"
 

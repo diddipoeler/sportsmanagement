@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/controllers/transifex.php'
       - 'admin/src/Controller/TransifexController.php'
       - 'admin/helpers/transifex.php'
@@ -14,6 +15,7 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/controllers/transifex.php'
       - 'admin/src/Controller/TransifexController.php'
       - 'admin/helpers/transifex.php'
@@ -79,7 +81,8 @@ jobs:
             exit 1
           fi
 
-          grep -Fq 'foreach ((array) $this->transifexresources' admin/views/transifex/view.html.php
+          grep -Fq 'foreach (is_array($resources) ? $resources : [] as $resource)' admin/src/View/Transifex/HtmlView.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/transifex/view.html.php
           grep -Fq "HTMLHelper::_('form.token')" admin/views/transifex/tmpl/default.php
 
           echo 'Joomla 5/6 Transifex batch 16 contracts OK'

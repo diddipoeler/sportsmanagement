@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/View/Fieldsets/HtmlView.php'
       - 'admin/views/fieldsets/view.html.php'
       - 'admin/src/View/Listheader/HtmlView.php'
@@ -14,6 +15,7 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/View/Fieldsets/HtmlView.php'
       - 'admin/views/fieldsets/view.html.php'
       - 'admin/src/View/Listheader/HtmlView.php'
@@ -63,14 +65,14 @@ jobs:
           set -euo pipefail
 
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Fieldsets view.' admin/src/View/Fieldsets/HtmlView.php
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewFieldsets')" admin/views/fieldsets/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/fieldsets/view.html.php Fieldsets sportsmanagementViewFieldsets
 
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Listheader view.' admin/src/View/Listheader/HtmlView.php
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewlistheader')" admin/views/listheader/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/listheader/view.html.php Listheader sportsmanagementViewlistheader
 
           grep -Fq 'Native Joomla 5/6 frontend SportsManagement SIS handball view.' site/src/View/Sishandball/HtmlView.php
           grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewsishandball')" site/views/sishandball/view.html.php
-          grep -Fq 'Factory::getContainer()->get(SiteApplication::class)' site/src/View/Sishandball/HtmlView.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/src/View/Sishandball/HtmlView.php
           ! grep -Fq 'Factory::getApplication()' site/src/View/Sishandball/HtmlView.php
 
           echo 'Joomla 5/6 batch 159 contracts OK.'

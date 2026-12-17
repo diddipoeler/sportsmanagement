@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/View/About/HtmlView.php'
       - 'site/src/View/Predictionheading/HtmlView.php'
       - 'site/src/View/Predictionrules/HtmlView.php'
@@ -15,6 +16,7 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/View/About/HtmlView.php'
       - 'site/src/View/Predictionheading/HtmlView.php'
       - 'site/src/View/Predictionrules/HtmlView.php'
@@ -74,8 +76,7 @@ jobs:
           native=admin/src/View/Updates/HtmlView.php
           layout=admin/tmpl/updates/default.php
 
-          grep -Fq 'SportsManagement native administrator Updates view could not be loaded.' "$bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewUpdates')" "$bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$bridge"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Updates view.' "$native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Updates layout.' "$layout"
 

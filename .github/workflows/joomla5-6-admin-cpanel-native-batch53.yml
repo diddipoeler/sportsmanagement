@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/View/Cpanel/HtmlView.php'
       - 'admin/tmpl/cpanel/native.php'
       - 'admin/src/View/Githubinstall/HtmlView.php'
@@ -20,6 +21,7 @@ on:
     branches:
       - master
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/View/Cpanel/HtmlView.php'
       - 'admin/tmpl/cpanel/native.php'
       - 'admin/src/View/Githubinstall/HtmlView.php'
@@ -72,7 +74,7 @@ jobs:
       - name: Verify native cPanel routing and shortcuts
         run: |
           grep -Fq "setLayout('native')" admin/src/View/Cpanel/HtmlView.php
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewcpanel')" admin/views/cpanel/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/cpanel/view.html.php Cpanel sportsmanagementViewcpanel
           grep -Fq "tmpl/cpanel/native.php" admin/views/cpanel/tmpl/native.php
 
           file=admin/src/View/Cpanel/HtmlView.php

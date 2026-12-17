@@ -50,11 +50,5 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            if [[ "$file" == admin/views/predictiongame/view.html.php ]]; then
-              grep -Fq -- '$nativeView =' "$file"
-              grep -Fq -- 'if (is_file($nativeView)) {' "$file"
-              grep -Fq -- 'throw new \RuntimeException(' "$file"
-            else
-              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
-            fi
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done

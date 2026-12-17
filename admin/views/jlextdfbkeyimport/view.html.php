@@ -8,12 +8,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\View\Jlextdfbkeyimport\HtmlView;
+require_once __DIR__ . '/../../src/Legacy/LegacyAdministratorViewAliases.php';
 
-if (!class_exists(HtmlView::class)) {
-    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/View/Jlextdfbkeyimport/HtmlView.php';
-}
-
-if (!class_exists('sportsmanagementViewjlextdfbkeyimport', false)) {
-    class_alias(HtmlView::class, 'sportsmanagementViewjlextdfbkeyimport');
-}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorViewAliases::load('Jlextdfbkeyimport', 'sportsmanagementViewjlextdfbkeyimport');

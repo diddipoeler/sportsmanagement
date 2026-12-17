@@ -45,7 +45,7 @@ jobs:
           grep -Fq -- 'if ($document instanceof HtmlDocument)' site/src/View/Editmatch/HtmlView.php
           ! grep -Fq -- '$this->getDocument()->getWebAssetManager()' site/src/View/Editmatch/HtmlView.php
 
-          grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Extensions/HtmlView.php
+          grep -Fq -- 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/View/Extensions/HtmlView.php
           grep -Fq -- 'if ($document instanceof HtmlDocument)' admin/src/View/Extensions/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Extensions/HtmlView.php
           ! grep -Fq -- '$this->getDocument()->getWebAssetManager()' admin/src/View/Extensions/HtmlView.php

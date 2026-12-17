@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/extensions/view.html.php'
       - 'admin/views/projects/view.html.php'
       - 'admin/views/specialextensions/view.html.php'
@@ -16,6 +17,7 @@ on:
     branches:
       - master
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/extensions/view.html.php'
       - 'admin/views/projects/view.html.php'
       - 'admin/views/specialextensions/view.html.php'
@@ -56,22 +58,16 @@ jobs:
             grep -F '@author     diddipoeler' "$file"
             grep -F '@copyright  Copyright (C) diddipoeler' "$file"
             grep -F '@license    GNU General Public License version 2 or later; see LICENSE.txt' "$file"
-            grep -F 'is_file($nativeView)' "$file"
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done
       - name: cPanel target view bridge assertions
         run: |
-          grep -F 'SportsManagement native Extensions view could not be loaded.' admin/views/extensions/view.html.php
-          grep -F 'SportsManagement native Projects view could not be loaded.' admin/views/projects/view.html.php
-          grep -F 'SportsManagement native Specialextensions view could not be loaded.' admin/views/specialextensions/view.html.php
-          grep -F 'SportsManagement native Predictiongames view could not be loaded.' admin/views/predictiongames/view.html.php
-          grep -F 'SportsManagement native Currentseasons view could not be loaded.' admin/views/currentseasons/view.html.php
-          grep -F 'SportsManagement native Jsmgcalendars view could not be loaded.' admin/views/jsmgcalendars/view.html.php
-          grep -F "class_alias(HtmlView::class, 'sportsmanagementViewextensions')" admin/views/extensions/view.html.php
-          grep -F "class_alias(HtmlView::class, 'sportsmanagementViewProjects')" admin/views/projects/view.html.php
-          grep -F "class_alias(HtmlView::class, 'sportsmanagementViewspecialextensions')" admin/views/specialextensions/view.html.php
-          grep -F "class_alias(HtmlView::class, 'sportsmanagementViewPredictionGames')" admin/views/predictiongames/view.html.php
-          grep -F "class_alias(HtmlView::class, 'sportsmanagementViewCurrentseasons')" admin/views/currentseasons/view.html.php
-          grep -F "class_alias(HtmlView::class, 'sportsmanagementViewjsmgcalendars')" admin/views/jsmgcalendars/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/extensions/view.html.php Extensions sportsmanagementViewextensions
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projects/view.html.php Projects sportsmanagementViewProjects
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/specialextensions/view.html.php Specialextensions sportsmanagementViewspecialextensions
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/predictiongames/view.html.php Predictiongames sportsmanagementViewPredictionGames
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/currentseasons/view.html.php Currentseasons sportsmanagementViewCurrentseasons
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jsmgcalendars/view.html.php Jsmgcalendars sportsmanagementViewjsmgcalendars
       - name: Reject stale migration metadata
         run: |
           ! grep -R '@version[[:space:]]\+5\.6\.0 sportsmanagement\|@version[[:space:]]\+4\.24' \
