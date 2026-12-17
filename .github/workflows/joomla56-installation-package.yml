@@ -54,6 +54,7 @@ jobs:
           php .github/tests/joomla56_project_search.php
           php .github/tests/joomla56_component_language_boot.php
           php .github/tests/joomla56_ranking_round_ranges.php
+          php .github/tests/joomla56_ranking_oldnegpoints.php
           php .github/tests/joomla56_matches_controller_model.php
           php .github/tests/joomla56_alltime_accumulators.php
           php -l site/tmpl/teaminfo/default_teaminfo.php

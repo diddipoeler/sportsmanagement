@@ -103,7 +103,9 @@ final class RankingPresentationHelper
             'DIFF' => self::number($team->diff_team_results ?? 0),
             'POINTS' => self::number(self::call($team, 'getPoints', $team->sum_points ?? 0)),
             'PENALTYPOINTS' => self::number($team->penalty_points ?? 0),
-            'NEGPOINTS', 'OLDNEGPOINTS' => self::number($team->neg_points ?? 0),
+            'NEGPOINTS' => self::number($team->neg_points ?? 0),
+            // Historical two-part points display; keep NEGPOINTS as a single value.
+            'OLDNEGPOINTS' => self::pair(self::call($team, 'getPoints', $team->sum_points ?? 0), $team->neg_points ?? 0),
             'POINTS_RATIO' => self::decimal(self::call($team, 'pointsRatio')),
             'BONUS' => self::number($team->bonus_points ?? 0),
             'START' => self::number($team->_startpoints ?? 0),

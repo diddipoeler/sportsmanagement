@@ -36,6 +36,7 @@ on:
       - 'admin/controllers/**'
       - 'site/helpers/**'
       - 'site/src/Helper/**'
+      - '.github/tests/joomla56_ranking_oldnegpoints.php'
       - '.github/tests/joomla56_native_helper_aliases.php'
       - 'admin/src/Service/**'
       - 'admin/src/Extension/**'
