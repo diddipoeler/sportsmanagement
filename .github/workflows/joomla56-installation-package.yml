@@ -35,6 +35,8 @@ jobs:
           php -l admin/libraries/sportsmanagement/view.php
           php -l admin/libraries/sportsmanagement/formbehavior2.php
           php -l site/src/Helper/RouteHelper.php
+          php -l site/src/Helper/HtmlPresentationHelper.php
+          php -l site/src/Helper/CountriesHelper.php
           php -l admin/src/Helper/Select2FormBehaviorHelper.php
           php .github/tests/joomla56_native_helper_aliases.php
           php -l script.joomla56.php
