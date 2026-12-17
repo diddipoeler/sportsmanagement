@@ -9,16 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\View\Treetonode\HtmlView;
+require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';
 
-if (!class_exists(HtmlView::class)) {
-    require_once JPATH_SITE . '/components/com_sportsmanagement/src/View/Treetonode/HtmlView.php';
-}
-
-if (!class_exists(HtmlView::class)) {
-    throw new \RuntimeException('SportsManagement native frontend Treetonode view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewTreetonode', false)) {
-    class_alias(HtmlView::class, 'sportsmanagementViewTreetonode');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('Treetonode', 'Html', 'sportsmanagementViewTreetonode');

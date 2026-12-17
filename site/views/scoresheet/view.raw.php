@@ -9,20 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\View\Scoresheet\RawView;
+require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';
 
-if (!class_exists(RawView::class)) {
-    $nativeView = JPATH_SITE . '/components/com_sportsmanagement/src/View/Scoresheet/RawView.php';
-
-    if (is_file($nativeView)) {
-        require_once $nativeView;
-    }
-}
-
-if (!class_exists(RawView::class)) {
-    throw new \RuntimeException('SportsManagement native ScoreSheet raw view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewScoresheet', false)) {
-    class_alias(RawView::class, 'sportsmanagementViewScoresheet');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('Scoresheet', 'Raw', 'sportsmanagementViewScoresheet');

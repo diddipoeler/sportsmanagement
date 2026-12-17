@@ -72,7 +72,7 @@ jobs:
 
           grep -Fq 'extends SportsManagementProjectModel' site/src/Model/TournamentbracketModel.php
           grep -Fq 'Native Joomla 5/6 frontend SportsManagement Tournamentbracket view.' site/src/View/Tournamentbracket/HtmlView.php
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewtournamentbracket')" site/views/tournamentbracket/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/tournamentbracket/view.html.php
           ! grep -Fq 'row-fluid' site/views/tournamentbracket/tmpl/default.php
 
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement image-package imports view.' admin/src/View/Smimageimports/HtmlView.php

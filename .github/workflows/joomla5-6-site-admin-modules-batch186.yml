@@ -50,8 +50,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'SportsManagement native Ranking view could not be loaded.' site/views/ranking/view.html.php
-          grep -Fq -- "class_alias(HtmlView::class, 'sportsmanagementViewRanking')" site/views/ranking/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/ranking/view.html.php
 
           grep -Fq -- 'Native Joomla 5/6 administrator XML import workflow view.' admin/src/View/Jlxmlimports/HtmlView.php
 

@@ -50,15 +50,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'Factory::getContainer()->get(SiteApplication::class)' site/views/rankingalltime/view.html.php
-          grep -Fq -- 'SportsManagement RankingAllTime view requires the Joomla site application.' site/views/rankingalltime/view.html.php
-          grep -Fq -- 'getWebAssetManager()->registerAndUseScript(' site/views/rankingalltime/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rankingalltime/view.html.php
+          grep -Fq 'extends SportsManagementProjectHtmlView' site/src/View/Rankingalltime/HtmlView.php
+          grep -Fq -- 'getWebAssetManager()->registerAndUseScript(' site/src/View/Rankingalltime/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' site/views/rankingalltime/view.html.php
           ! grep -Fq -- '->addScript(' site/views/rankingalltime/view.html.php
 
-          grep -Fq -- 'Legacy compatibility bridge for the Joomla 5/6 administrator Transifex view.' admin/src/View/Transifex/HtmlView.php
+          grep -Fq -- 'Native Joomla 5/6 administrator translation overview.' admin/src/View/Transifex/HtmlView.php
 
-          grep -Fq -- "instanceof SiteApplication || !\$app->isClient('site')" modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_clubicons/helper.php
           grep -Fq -- 'SportsManagement Clubicons legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_clubicons/helper.php
 
           echo 'Joomla 5/6 batch 168 contracts OK.'

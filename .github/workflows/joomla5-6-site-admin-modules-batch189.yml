@@ -50,8 +50,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'SportsManagement native frontend Treetonode view could not be loaded.' site/views/treetonode/view.html.php
-          grep -Fq -- "class_alias(HtmlView::class, 'sportsmanagementViewTreetonode')" site/views/treetonode/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/treetonode/view.html.php
 
           grep -Fq -- 'use Joomla\CMS\Document\HtmlDocument;' admin/src/View/Jlextdfbkeyimport/HtmlView.php
           grep -Fq -- 'if ($document instanceof HtmlDocument)' admin/src/View/Jlextdfbkeyimport/HtmlView.php

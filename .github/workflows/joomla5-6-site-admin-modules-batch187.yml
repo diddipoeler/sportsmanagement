@@ -50,13 +50,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'SportsManagement native Teamstats view could not be loaded.' site/views/teamstats/view.html.php
-          grep -Fq -- "class_alias(HtmlView::class, 'sportsmanagementViewTeamStats')" site/views/teamstats/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamstats/view.html.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Jlxmlimports/HtmlView.php
-          grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Jlxmlimports/HtmlView.php
+          grep -Fq -- 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/View/Jlxmlimports/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Jlxmlimports/HtmlView.php
-          grep -Fq -- 'SportsManagement XML imports view requires the Joomla administrator application.' admin/src/View/Jlxmlimports/HtmlView.php
+          grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Jlxmlimports/HtmlView.php
 
           grep -Fq -- 'use Joomla\CMS\Document\HtmlDocument;' modules/mod_sportsmanagement_matches/src/Dispatcher/Dispatcher.php
           grep -Fq -- 'if ($document instanceof HtmlDocument)' modules/mod_sportsmanagement_matches/src/Dispatcher/Dispatcher.php

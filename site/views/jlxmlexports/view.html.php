@@ -9,20 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\View\Jlxmlexports\HtmlView;
+require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';
 
-if (!class_exists(HtmlView::class)) {
-    $nativeView = JPATH_SITE . '/components/com_sportsmanagement/src/View/Jlxmlexports/HtmlView.php';
-
-    if (is_file($nativeView)) {
-        require_once $nativeView;
-    }
-}
-
-if (!class_exists(HtmlView::class)) {
-    throw new \RuntimeException('SportsManagement native frontend XML export view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewjlxmlexports', false)) {
-    class_alias(HtmlView::class, 'sportsmanagementViewjlxmlexports');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('Jlxmlexports', 'Html', 'sportsmanagementViewjlxmlexports');

@@ -74,17 +74,16 @@ jobs:
           set -euo pipefail
 
           grep -Fq 'Native Joomla 5/6 frontend SportsManagement JSON view.' site/src/View/Json/HtmlView.php
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewjson')" site/views/json/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/json/view.html.php
           grep -Fq 'Native Joomla 5/6 frontend SportsManagement root view.' site/src/View/Sportsmanagement/HtmlView.php
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewsportsmanagement')" site/views/sportsmanagement/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/sportsmanagement/view.html.php
 
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Footer view.' admin/src/View/Footer/HtmlView.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/footer/view.html.php Footer sportsmanagementViewFooter
 
           # The old SIS handball view now delegates to its native namespaced
           # view via a guarded alias; it does not directly resolve an app.
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewsishandball')" site/views/sishandball/view.html.php
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\View\Sishandball\HtmlView;' site/views/sishandball/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/sishandball/view.html.php
           ! grep -Fq 'Factory::getApplication()' site/views/sishandball/view.html.php
 
           # The calendar runtime now resolves its site application centrally;

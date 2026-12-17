@@ -9,20 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\View\Ical\RawView;
+require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';
 
-if (!class_exists(RawView::class)) {
-    $nativeView = JPATH_SITE . '/components/com_sportsmanagement/src/View/Ical/RawView.php';
-
-    if (is_file($nativeView)) {
-        require_once $nativeView;
-    }
-}
-
-if (!class_exists(RawView::class)) {
-    throw new \RuntimeException('SportsManagement native iCal raw view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewIcal', false)) {
-    class_alias(RawView::class, 'sportsmanagementViewIcal');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('Ical', 'Raw', 'sportsmanagementViewIcal');

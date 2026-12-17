@@ -51,13 +51,13 @@ jobs:
           set -euo pipefail
 
           grep -Fq -- 'Legacy compatibility bridge for the native Joomla 5/6 frontend Teamplan view.' site/views/teamplan/view.html.php
-          grep -Fq -- "class_alias(HtmlView::class, 'sportsmanagementViewTeamPlan')" site/views/teamplan/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamplan/view.html.php
 
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Installhelper/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Installhelper/HtmlView.php
           grep -Fq -- 'SportsManagement Installhelper view requires the Joomla administrator application.' admin/src/View/Installhelper/HtmlView.php
 
-          grep -Fq -- "instanceof SiteApplication || !\$app->isClient('site')" modules/mod_sportsmanagement_firstleagueoverview/helper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_firstleagueoverview/helper.php
           grep -Fq -- 'SportsManagement FirstLeagueOverview legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_firstleagueoverview/helper.php
 
           echo 'Joomla 5/6 batch 167 contracts OK.'

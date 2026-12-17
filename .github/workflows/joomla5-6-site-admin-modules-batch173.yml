@@ -51,11 +51,11 @@ jobs:
           set -euo pipefail
 
           grep -Fq -- 'Legacy compatibility bridge for the native Joomla 5/6 frontend Teamstats view.' site/views/teamstats/view.html.php
-          grep -Fq -- "class_alias(HtmlView::class, 'sportsmanagementViewTeamStats')" site/views/teamstats/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamstats/view.html.php
 
           grep -Fq -- 'Native Joomla 5/6 administrator Google Calendar import login view.' admin/src/View/Jsmgcalendarimport/HtmlView.php
 
-          grep -Fq -- "instanceof SiteApplication || !\$app->isClient('site')" modules/mod_sportsmanagement_gcalendar/helper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_gcalendar/helper.php
           grep -Fq -- 'SportsManagement GCalendar legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_gcalendar/helper.php
 
           echo 'Joomla 5/6 batch 173 contracts OK.'

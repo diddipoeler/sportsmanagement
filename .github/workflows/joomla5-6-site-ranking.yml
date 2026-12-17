@@ -107,8 +107,8 @@ jobs:
               if needle not in text:
                   raise SystemExit(f'missing ranking contract ({name}): {needle}')
 
-          if 'class_alias(HtmlView::class' not in legacy_view:
-              raise SystemExit('ranking legacy view is not an alias')
+          if 'LegacySiteViewAliases::load(' not in legacy_view:
+              raise SystemExit('ranking legacy view is not a centralized alias')
           if "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/ranking/default.php';" not in legacy_template:
               raise SystemExit('ranking legacy template is not a native bridge')
 

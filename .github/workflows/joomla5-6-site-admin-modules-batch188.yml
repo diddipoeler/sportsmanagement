@@ -50,8 +50,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'SportsManagement native frontend Rivals view could not be loaded.' site/views/rivals/view.html.php
-          grep -Fq -- "class_alias(HtmlView::class, 'sportsmanagementViewRivals')" site/views/rivals/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rivals/view.html.php
 
           grep -Fq -- 'use Joomla\CMS\Document\HtmlDocument;' admin/src/View/Jlextdbbimport/HtmlView.php
           grep -Fq -- 'if ($document instanceof HtmlDocument)' admin/src/View/Jlextdbbimport/HtmlView.php

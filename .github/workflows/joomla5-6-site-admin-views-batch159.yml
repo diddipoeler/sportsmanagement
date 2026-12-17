@@ -71,7 +71,7 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/listheader/view.html.php Listheader sportsmanagementViewlistheader
 
           grep -Fq 'Native Joomla 5/6 frontend SportsManagement SIS handball view.' site/src/View/Sishandball/HtmlView.php
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewsishandball')" site/views/sishandball/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/sishandball/view.html.php
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/src/View/Sishandball/HtmlView.php
           ! grep -Fq 'Factory::getApplication()' site/src/View/Sishandball/HtmlView.php
 

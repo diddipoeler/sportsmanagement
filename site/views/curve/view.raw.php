@@ -9,12 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\View\Curve\RawView;
+require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';
 
-if (!class_exists(RawView::class)) {
-    require_once JPATH_SITE . '/components/com_sportsmanagement/src/View/Curve/RawView.php';
-}
-
-if (!class_exists('sportsmanagementViewCurve', false)) {
-    class_alias(RawView::class, 'sportsmanagementViewCurve');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('Curve', 'Raw', 'sportsmanagementViewCurve');

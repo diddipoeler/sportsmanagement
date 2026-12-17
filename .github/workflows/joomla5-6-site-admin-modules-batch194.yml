@@ -53,8 +53,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'SportsManagement native frontend Matrix view could not be loaded.' site/views/matrix/view.html.php
-          grep -Fq -- "class_alias(HtmlView::class, 'sportsmanagementViewMatrix')" site/views/matrix/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/matrix/view.html.php
 
           grep -Fq -- 'use Joomla\CMS\Document\HtmlDocument;' site/src/View/Matrix/HtmlView.php
           grep -Fq -- 'if ($document instanceof HtmlDocument)' site/src/View/Matrix/HtmlView.php

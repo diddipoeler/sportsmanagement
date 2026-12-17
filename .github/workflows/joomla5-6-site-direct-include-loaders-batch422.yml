@@ -37,8 +37,12 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'is_file($nativeFile)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
+            if [[ "$file" == site/views/json/view.html.php ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            else
+              grep -Fq -- "LegacySiteModelAliases::load('ical')" "$file"
+              test -f site/src/Model/IcalModel.php
+            fi
           done
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/ical.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/views/json/view.html.php
+          grep -Fq -- "'ical' => 'IcalModel'" site/src/Legacy/LegacySiteModelAliases.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/json/view.html.php

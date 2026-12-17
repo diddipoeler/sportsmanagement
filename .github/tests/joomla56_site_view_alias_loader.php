@@ -1,0 +1,55 @@
+<?php
+/**
+ * Standalone regression for format-aware frontend view compatibility loading.
+ * @version 5.6.0
+ * @author diddipoeler
+ * @copyright Copyright (C) diddipoeler
+ * @license GNU General Public License version 2 or later; see LICENSE.txt
+ */
+namespace Joomla\CMS\MVC\View {
+    // Only the class declaration is needed: the test does not render Joomla views.
+    class HtmlView {}
+}
+
+namespace {
+    use Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases;
+
+    define('_JEXEC', 1);
+    $root = dirname(__DIR__, 2);
+    require_once $root . '/site/src/Legacy/LegacySiteViewAliases.php';
+
+    $html = ['Jlxmlexports', 'Json', 'Matrix', 'Nextmatch', 'Player', 'Ranking', 'Rankingalltime',
+        'Results', 'Rivals', 'Sishandball', 'Sportsmanagement', 'Teaminfo', 'Teamplan', 'Teamstats',
+        'Tournamentbracket', 'Treetonode', 'Uefawertung'];
+    $raw = ['Curve', 'Ical', 'Jsonfeed', 'Scoresheet'];
+    foreach (['Html' => $html, 'Raw' => $raw] as $format => $views) {
+        foreach ($views as $view) {
+            $alias = 'sportsmanagementView' . $view;
+            $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\View\\' . $view . '\\' . $format . 'View';
+            if (class_exists($alias)) {
+                throw new \RuntimeException('Alias was registered eagerly: ' . $alias);
+            }
+            $file = $root . '/site/views/' . strtolower($view) . '/view.' . strtolower($format) . '.php';
+            // No Joomla or Composer autoloader: exercise the direct include fallback.
+            require $file;
+            require $file;
+            if (!class_exists($alias, false) || (new \ReflectionClass($alias))->getName() !== $native) {
+                throw new \RuntimeException('Wrong native view for ' . $alias);
+            }
+        }
+    }
+    foreach ([['Ical', 'Html', 'sportsmanagementViewIcal'], ['Ranking', 'Pdf', 'sportsmanagementViewRanking'],
+              ['../Matrix', 'Html', 'sportsmanagementViewMatrix'], ['Matrix', 'Html', 'unrelatedClass']] as $invalid) {
+        try {
+            LegacySiteViewAliases::load(...$invalid);
+            throw new \RuntimeException('Unreviewed view alias was accepted');
+        } catch (\InvalidArgumentException $expected) {
+            // Expected: the historical global alias alone cannot select an output format.
+        }
+    }
+    if ((new \ReflectionClass('sportsmanagementViewIcal'))->getName() !==
+        'Diddipoeler\\Component\\SportsManagement\\Site\\View\\Ical\\RawView') {
+        throw new \RuntimeException('Raw view alias changed unexpectedly');
+    }
+    echo 'All 21 native site view bridge aliases and format guards passed.' . PHP_EOL;
+}

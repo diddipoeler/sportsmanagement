@@ -232,9 +232,12 @@ jobs:
           done
       - name: Verify reviewed administrator layout exclusions on clean installation
         if: matrix.scenario == 'reinstall'
+        env:
+          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           python3 - <<'PY'
           import importlib.util
+          import os
           from pathlib import Path
           import subprocess
           from zipfile import ZipFile
@@ -245,7 +248,7 @@ jobs:
           spec.loader.exec_module(builder)
           excluded = (builder.legacy_agegroup_layout_bridges(root)
                       | builder.legacy_season_layout_bridges(root)
-                      | builder.reviewed_admin_list_layout_bridges(root))
+                      | builder.reviewed_admin_list_layout_bridges(root, extended=os.environ["REDUCED"] == "true"))
           assert excluded, "No reviewed administrator layouts selected"
           base = "/var/www/html/administrator/components/com_sportsmanagement"
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
@@ -641,9 +644,12 @@ jobs:
           PY
       - name: Exercise frontend without reviewed legacy layouts after upgrade
         if: matrix.scenario == 'upgrade'
+        env:
+          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           python3 - <<'PY'
           import importlib.util
+          import os
           from pathlib import Path
           import subprocess
           from zipfile import ZipFile
@@ -654,7 +660,7 @@ jobs:
           spec.loader.exec_module(builder)
           excluded = (builder.legacy_agegroup_layout_bridges(root)
                       | builder.legacy_season_layout_bridges(root)
-                      | builder.reviewed_admin_list_layout_bridges(root)
+                      | builder.reviewed_admin_list_layout_bridges(root, extended=os.environ["REDUCED"] == "true")
                       | builder.reviewed_site_layout_bridges(root)
                       | builder.duplicate_legacy_menu_metadata(root))
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
@@ -785,8 +791,6 @@ jobs:
           done
           docker exec jsm-joomla php -l "$base/src/Legacy/LegacySiteControllerAliases.php"
       - name: Verify reviewed administrator view exclusions
-        env:
-          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           set -euo pipefail
           base=/var/www/html/administrator/components/com_sportsmanagement
@@ -799,14 +803,12 @@ jobs:
           views+=(teamplayers smquotestxt)
           views+=(agegroup season eventtype position sportstype rosterposition extrafield jlextcountry jlextassociation clubname)
           views+=(statistic division)
-          if [[ "$REDUCED" == "true" ]]; then
-            views+=(project round club team player league playground jlextfederation)
-            views+=(close cpanel databasetool extensions fieldsets footer github githubinstall imagehandler imagelist installhelper)
-            views+=(jlextdbbimport jlextdfbkeyimport jlextdfbnetplayerimport jlexthandballnet jlextindividualsportes jlextlmoimports jlextprofleagimport jlextsisimport)
-            views+=(jlxmlexports jlxmlimport jlxmlimports joomleagueimport joomleagueimports jsmgcalendar jsmgcalendarimport jsmgooglecalendar)
-            views+=(listheader predictiongame predictiongroup predictionmember predictionproject predictions predictiontemplate projectpositions projectreferee projectteam)
-            views+=(smextxmleditor smextxmleditors smimageimports smquote smquotetxt specialextensions sportsmanagement teamplayer template transifex treeto treetomatchs treetonode treetonodes update updates)
-          fi
+          views+=(project round club team player league playground jlextfederation)
+          views+=(close cpanel databasetool extensions fieldsets footer github githubinstall imagehandler imagelist installhelper)
+          views+=(jlextdbbimport jlextdfbkeyimport jlextdfbnetplayerimport jlexthandballnet jlextindividualsportes jlextlmoimports jlextprofleagimport jlextsisimport)
+          views+=(jlxmlexports jlxmlimport jlxmlimports joomleagueimport joomleagueimports jsmgcalendar jsmgcalendarimport jsmgooglecalendar)
+          views+=(listheader predictiongame predictiongroup predictionmember predictionproject predictions predictiontemplate projectpositions projectreferee projectteam)
+          views+=(smextxmleditor smextxmleditors smimageimports smquote smquotetxt specialextensions sportsmanagement teamplayer template transifex treeto treetomatchs treetonode treetonodes update updates)
           for view in "${views[@]}"; do
             if grep -Fxq "admin/views/$view/view.html.php" /tmp/jsm-view-entries; then
               echo "Unexpected legacy view in archive: $view" >&2

@@ -50,8 +50,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'SportsManagement native frontend Uefawertung view could not be loaded.' site/views/uefawertung/view.html.php
-          grep -Fq -- "class_alias(HtmlView::class, 'sportsmanagementViewuefawertung')" site/views/uefawertung/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/uefawertung/view.html.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Jlexthandballnet/HtmlView.php
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Jlexthandballnet/HtmlView.php

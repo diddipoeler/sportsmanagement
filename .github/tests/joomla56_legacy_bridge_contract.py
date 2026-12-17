@@ -11,6 +11,8 @@ def verify(relative, expected_target=None, expected_alias=None):
     source = ROOT / relative
     if source.name == 'view.html.php' and source.parent.parent == ROOT / 'admin/views':
         return verify_view(source, expected_target, expected_alias)
+    if source.parent.parent == ROOT / 'site/views' and source.name in ('view.html.php', 'view.raw.php'):
+        return verify_site_view(source, expected_target, expected_alias)
     kind = {"tables": "Table", "models": "Model", "controllers": "Controller"}[source.parent.name]
     loader_name = "Legacy" + kind + "Aliases"
     loader = ROOT / "admin/src/Legacy" / (loader_name + ".php")
@@ -61,6 +63,33 @@ def verify_view(source, expected_target=None, expected_alias=None):
     view_section = registry.split("// Native HTML views replace", 1)[1]
     assert "'" + target + "'" in view_section, f"{target}: missing lazy view alias"
     print(f"{source.relative_to(ROOT)}: {alias} -> {target}/HtmlView")
+
+
+
+def verify_site_view(source, expected_target=None, expected_alias=None):
+    """Check a format-specific forwarding-only site view against its loader."""
+    name = source.parent.name
+    target = name.capitalize()
+    format_name = source.name.split('.')[1].capitalize()
+    alias = 'sportsmanagementView' + name
+    code = source.read_text(encoding='utf-8')
+    code = re.sub(r"\A<\?php\s*", "", code, count=1)
+    code = re.sub(r"\A(?:\s*/\*\*(?:(?!\*/)[\s\S])*\*/\s*)+", "", code)
+    expected = (
+        r"\defined('_JEXEC') or die;" + "\n\n"
+        "require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';\n\n"
+        r"\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('"
+        + target + "', '" + format_name + "', '" + alias + "');"
+    )
+    assert code.strip().lower() == expected.lower(), f"{source}: not a pure format-specific bridge"
+    assert expected_target is None or expected_target == target, (source, target)
+    assert expected_alias is None or expected_alias.lower() == alias.lower(), (source, alias)
+    assert (ROOT / 'site/src/View' / target / (format_name + 'View.php')).is_file(), target
+    loader = (ROOT / 'site/src/Legacy/LegacySiteViewAliases.php').read_text(encoding='utf-8')
+    eligible = re.search(r'private const ' + format_name.upper() + r'_VIEWS = \[(.*?)\];', loader, re.S)
+    assert eligible and "'" + target + "'" in eligible.group(1), (target, format_name)
+    assert 'class_alias(' in loader and 'function load(' in loader
+    print(f'{source.relative_to(ROOT)}: {alias} -> {target}/{format_name}View')
 
 
 if __name__ == "__main__":

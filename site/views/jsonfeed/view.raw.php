@@ -9,20 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\View\Jsonfeed\RawView;
+require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';
 
-if (!class_exists(RawView::class)) {
-    $nativeView = JPATH_SITE . '/components/com_sportsmanagement/src/View/Jsonfeed/RawView.php';
-
-    if (is_file($nativeView)) {
-        require_once $nativeView;
-    }
-}
-
-if (!class_exists(RawView::class)) {
-    throw new \RuntimeException('SportsManagement native JSON feed raw view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewJSONFeed', false)) {
-    class_alias(RawView::class, 'sportsmanagementViewJSONFeed');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('Jsonfeed', 'Raw', 'sportsmanagementViewJSONFeed');

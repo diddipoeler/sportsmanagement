@@ -411,6 +411,13 @@ def reviewed_admin_list_layout_bridges(root, extended=False):
     # Reduced installation matrix passed on Joomla 5 and 6 (49771028205).
     excluded.update(legacy_layout_bridges(root, "projectteams", "Projectteams",
                                            ("editlist.php", "changeteams.php", "copy.php")))
+    # Trial additional exact list forwarding templates only in reduced installers.
+    if extended:
+        for view in ("predictiongroups", "predictionmembers", "predictionrounds", "predictiontemplates",
+                     "jsmgcalendars", "templates", "smimageimports", "treetonodes", "treetos"):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php", "default_data.php")))
+        for view in ("smquotes", "sportsmanagements", "teamplayers", "smextxmleditors", "predictions"):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php",)))
     return excluded
 
 
@@ -456,21 +463,19 @@ def reviewed_administrator_view_bridges(root, extended=False):
     names += ("agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "extrafield", "jlextcountry", "jlextassociation", "clubname")
     # Both edit forms passed the Joomla 5/6 reduced matrix (49771028205).
     names += ("statistic", "division")
-    # Trial eight further edit views in reduced installation packages only.
-    if extended:
-        names += ("project", "round", "club", "team", "player", "league", "playground", "jlextfederation")
-        # All other centralized forwarders are candidates, not release exclusions.
-        names += (
-            "close", "cpanel", "databasetool", "extensions", "fieldsets", "footer",
-            "github", "githubinstall", "imagehandler", "imagelist", "installhelper", "jlextdbbimport",
-            "jlextdfbkeyimport", "jlextdfbnetplayerimport", "jlexthandballnet", "jlextindividualsportes", "jlextlmoimports", "jlextprofleagimport",
-            "jlextsisimport", "jlxmlexports", "jlxmlimport", "jlxmlimports", "joomleagueimport", "joomleagueimports",
-            "jsmgcalendar", "jsmgcalendarimport", "jsmgooglecalendar", "listheader", "predictiongame", "predictiongroup",
-            "predictionmember", "predictionproject", "predictions", "predictiontemplate", "projectpositions", "projectreferee",
-            "projectteam", "smextxmleditor", "smextxmleditors", "smimageimports", "smquote", "smquotetxt",
-            "specialextensions", "sportsmanagement", "teamplayer", "template", "transifex", "treeto",
-            "treetomatchs", "treetonode", "treetonodes", "update", "updates",
-        )
+    # All 61 further aliases passed the Joomla 5/6 reduced matrix (50147508979).
+    names += ("project", "round", "club", "team", "player", "league", "playground", "jlextfederation")
+    names += (
+        "close", "cpanel", "databasetool", "extensions", "fieldsets", "footer",
+        "github", "githubinstall", "imagehandler", "imagelist", "installhelper", "jlextdbbimport",
+        "jlextdfbkeyimport", "jlextdfbnetplayerimport", "jlexthandballnet", "jlextindividualsportes", "jlextlmoimports", "jlextprofleagimport",
+        "jlextsisimport", "jlxmlexports", "jlxmlimport", "jlxmlimports", "joomleagueimport", "joomleagueimports",
+        "jsmgcalendar", "jsmgcalendarimport", "jsmgooglecalendar", "listheader", "predictiongame", "predictiongroup",
+        "predictionmember", "predictionproject", "predictions", "predictiontemplate", "projectpositions", "projectreferee",
+        "projectteam", "smextxmleditor", "smextxmleditors", "smimageimports", "smquote", "smquotetxt",
+        "specialextensions", "sportsmanagement", "teamplayer", "template", "transifex", "treeto",
+        "treetomatchs", "treetonode", "treetonodes", "update", "updates",
+    )
     # An omitted bridge must have a lazy alias as well as a native class file.
     registry_code = aliases.read_text(encoding="utf-8")
     marker = "// Native HTML views replace"

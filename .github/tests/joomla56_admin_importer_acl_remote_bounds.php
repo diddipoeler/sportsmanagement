@@ -569,10 +569,11 @@ namespace {
         throw new \RuntimeException('Allocation did not reclaim the expired session file.');
     }
 
-    foreach (['admin/tmpl/jlxmlimports/form.php', 'admin/views/jlxmlimports/tmpl/form.php'] as $form) {
-        if (!str_contains(file_get_contents($root . '/' . $form), 'name="xmlImportToken"')) {
-            throw new \RuntimeException('Import form omitted its source identity.');
-        }
+    $nativeForm = file_get_contents($root . '/admin/tmpl/jlxmlimports/form.php');
+    $legacyForm = file_get_contents($root . '/admin/views/jlxmlimports/tmpl/form.php');
+    if (!str_contains($nativeForm, 'name="xmlImportToken"')
+        || !str_contains($legacyForm, '/components/com_sportsmanagement/tmpl/jlxmlimports/form.php')) {
+        throw new \RuntimeException('Import form omitted its native source identity or forwarding path.');
     }
     $legacyView = file_get_contents($root . '/admin/views/jlxmlimports/view.html.php');
     $nativeView = file_get_contents($root . '/admin/src/View/Jlxmlimports/HtmlView.php');

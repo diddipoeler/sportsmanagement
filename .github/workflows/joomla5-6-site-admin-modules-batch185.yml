@@ -50,8 +50,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'SportsManagement native Teamplan view could not be loaded.' site/views/teamplan/view.html.php
-          grep -Fq -- "class_alias(HtmlView::class, 'sportsmanagementViewTeamPlan')" site/views/teamplan/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamplan/view.html.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Joomleagueimports/HtmlView.php
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Joomleagueimports/HtmlView.php

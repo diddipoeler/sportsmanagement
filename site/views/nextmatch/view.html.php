@@ -9,25 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\View\Nextmatch\HtmlView;
+require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';
 
-if (!class_exists(HtmlView::class)) {
-    foreach ([
-        JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/View/SportsManagementHtmlView.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/View/SportsManagementProjectHtmlView.php',
-        JPATH_SITE . '/components/com_sportsmanagement/src/View/Nextmatch/HtmlView.php',
-    ] as $nativeView) {
-        if (is_file($nativeView)) {
-            require_once $nativeView;
-        }
-    }
-}
-
-if (!class_exists(HtmlView::class)) {
-    throw new \RuntimeException('SportsManagement native frontend Nextmatch view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewNextMatch', false)) {
-    class_alias(HtmlView::class, 'sportsmanagementViewNextMatch');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('Nextmatch', 'Html', 'sportsmanagementViewNextMatch');

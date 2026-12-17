@@ -1,0 +1,50 @@
+name: Joomla 5/6 site view alias inventory
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/views/**'
+      - 'site/src/View/**'
+      - 'site/src/Legacy/LegacySiteViewAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/tests/joomla56_site_view_alias_loader.php'
+      - '.github/workflows/joomla56-site-view-alias-inventory.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+    paths:
+      - 'site/views/**'
+      - 'site/src/View/**'
+      - 'site/src/Legacy/LegacySiteViewAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/tests/joomla56_site_view_alias_loader.php'
+      - '.github/workflows/joomla56-site-view-alias-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  aliases:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Validate the format-specific frontend bridges
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -l site/src/Legacy/LegacySiteViewAliases.php
+          n=0
+          for file in site/views/*/view.*.php; do
+            if grep -Fq 'LegacySiteViewAliases::load(' "$file"; then
+              php -l "$file"
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              n=$((n+1))
+            fi
+          done
+          test "$n" -eq 21
+          php -l .github/tests/joomla56_site_view_alias_loader.php
+          php .github/tests/joomla56_site_view_alias_loader.php

@@ -9,16 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\View\Sishandball\HtmlView;
+require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';
 
-if (!class_exists(HtmlView::class)) {
-    require_once JPATH_SITE . '/components/com_sportsmanagement/src/View/Sishandball/HtmlView.php';
-}
-
-if (!class_exists(HtmlView::class)) {
-    throw new \RuntimeException('SportsManagement native frontend SIS handball view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewsishandball', false)) {
-    class_alias(HtmlView::class, 'sportsmanagementViewsishandball');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('Sishandball', 'Html', 'sportsmanagementViewsishandball');

@@ -51,17 +51,16 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'private static function siteApplication(): SiteApplication' site/views/results/view.html.php
-          grep -Fq -- 'Factory::getContainer()->get(SiteApplication::class)' site/views/results/view.html.php
-          grep -Fq -- 'SportsManagement Results view requires the Joomla site application.' site/views/results/view.html.php
-          ! grep -Fq -- 'Factory::getApplication()' site/views/results/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/results/view.html.php
+          grep -Fq 'extends SportsManagementHtmlView' site/src/View/Results/HtmlView.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/src/View/SportsManagementHtmlView.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Imagehandler/HtmlView.php
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Imagehandler/HtmlView.php
           grep -Fq -- 'SportsManagement Imagehandler view requires the Joomla administrator application.' admin/src/View/Imagehandler/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Imagehandler/HtmlView.php
 
-          grep -Fq -- "instanceof SiteApplication || !\$app->isClient('site')" modules/mod_sportsmanagement_teamplayers/helper.php
-          grep -Fq -- 'SportsManagement TeamPlayers legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq -- 'SportsManagement TeamPlayers legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_teamplayers/helper.php
 
           echo 'Joomla 5/6 batch 165 contracts OK.'

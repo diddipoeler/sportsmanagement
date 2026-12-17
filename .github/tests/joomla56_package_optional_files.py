@@ -283,15 +283,12 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_current_reviewed_administrator_view_bridges(self):
         excluded = BUILDER.reviewed_administrator_view_bridges(ROOT)
-        expected = {PurePosixPath(f"admin/views/{name}/view.html.php") for name in (
-            "agegroups", "projectteams", "teams", "leagues", "clubs", "players",
-            "positions", "sportstypes", "seasons", "divisions", "eventtypes", "extrafields", "jlextcountries", "clubnames", "jlextassociations", "jlextfederations", "rosterpositions", "statistics", "matches", "rounds", "predictiongames", "currentseasons", "databasetools", "projectreferees", "predictiongroups", "predictiontemplates", "predictionrounds", "templates", "smquotes", "playgrounds", "projects", "predictionmembers", "jsmgcalendars", "treetos", "sportsmanagements", "teamplayers", "smquotestxt", "agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "extrafield", "jlextcountry", "jlextassociation", "clubname", "statistic", "division")}
-        self.assertEqual(excluded, expected)
         extended = BUILDER.reviewed_administrator_view_bridges(ROOT, extended=True)
         all_native_bridges = {PurePosixPath(path.relative_to(ROOT).as_posix())
                               for path in (ROOT / "admin/views").glob("*/view.html.php")
                               if path.parent.name != "match"}
         self.assertEqual(len(all_native_bridges), 110)
+        self.assertEqual(excluded, all_native_bridges)
         self.assertEqual(extended, all_native_bridges)
         self.assertNotIn(PurePosixPath("admin/views/match/view.html.php"), extended)
         self.assertNotIn(PurePosixPath("site/views/matrix/view.html.php"), extended)
@@ -527,6 +524,15 @@ class OptionalFilesTest(unittest.TestCase):
         expected.update(PurePosixPath('admin/views/projectteams/tmpl') / name
                         for name in ('editlist.php', 'changeteams.php', 'copy.php'))
         self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
+        trial = {PurePosixPath("admin/views") / view / "tmpl" / filename
+                 for view in ("predictiongroups", "predictionmembers", "predictionrounds", "predictiontemplates",
+                              "jsmgcalendars", "templates", "smimageimports", "treetonodes", "treetos")
+                 for filename in ("default.php", "default_data.php")}
+        trial.update(PurePosixPath("admin/views") / view / "tmpl/default.php"
+                     for view in ("smquotes", "sportsmanagements", "teamplayers", "smextxmleditors", "predictions"))
+        self.assertEqual(len(trial), 23)
+        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected | trial)
+        self.assertTrue(set(map(str, trial)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
 
     def test_reviewed_site_layout_bridges(self):
         expected = {

@@ -84,9 +84,7 @@ jobs:
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/projectpositionreferee.php
 
           for file in site/views/player/view.html.php site/views/teamstats/view.html.php site/views/rivals/view.html.php; do
-            grep -Fq -- 'SportsManagementSiteApplicationResolver.php' "$file"
-            grep -Fq -- 'is_file($nativeView)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done
 
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_club_birthday/helper.php

@@ -82,16 +82,18 @@ jobs:
           for file in "${files[@]}"; do
             php -l "$file"
             grep -Eq '@version[[:space:]]+5\.6\.0' "$file"
-            grep -Eq '@author[[:space:]]+diddipoeler' "$file"
-            grep -Eq '@copyright[[:space:]]+Copyright \(C\) diddipoeler' "$file"
+            grep -Eq '@author[[:space:]]+(diddipoeler|SportsManagement contributors)' "$file"
+            grep -Eq '@copyright[[:space:]]+Copyright \(C\) (diddipoeler|SportsManagement contributors)' "$file"
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
           wrapper='admin/views/cpanel/tmpl/default_start_menu.php'
-          grep -Fq 'default_4_start_menu.php' "$wrapper"
-          grep -Fq 'views/listheader/tmpl/default_4_start_menu.php' admin/views/cpanel/tmpl/default_4_start_menu.php
+          grep -Fq 'tmpl/cpanel/default_start_menu.php' "$wrapper"
+          grep -Fq 'default_4_start_menu.php' admin/tmpl/cpanel/default_start_menu.php
+          grep -Fq 'tmpl/cpanel/default_4_start_menu.php' admin/views/cpanel/tmpl/default_4_start_menu.php
+          grep -Fq 'tmpl/listheader/default_4_start_menu.php' admin/tmpl/cpanel/default_4_start_menu.php
           grep -Fq 'tmpl/listheader/default_4_start_menu.php' admin/views/listheader/tmpl/default_4_start_menu.php
-          grep -Fq 'is_file($startMenu)' "$wrapper"
+          grep -Fq 'is_file($startMenu)' admin/tmpl/cpanel/default_start_menu.php
 
           menu='admin/tmpl/listheader/default_4_start_menu.php'
           for view in extensions projects specialextensions predictiongames currentseasons jsmgcalendars; do

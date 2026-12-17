@@ -75,9 +75,7 @@ jobs:
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/favteam.php
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/acteventtype.php
 
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/views/teamplan/view.html.php
-          grep -Fq -- 'is_file($nativeView)' site/views/teamplan/view.html.php
-          grep -Fq -- 'native Teamplan view could not be loaded.' site/views/teamplan/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamplan/view.html.php
 
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_teamplayers/helper.php
           grep -Fq -- 'TeamPlayers database service is unavailable.' modules/mod_sportsmanagement_teamplayers/helper.php

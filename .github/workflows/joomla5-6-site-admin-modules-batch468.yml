@@ -69,9 +69,7 @@ jobs:
           done
 
           for file in             site/views/matrix/view.html.php             site/views/results/view.html.php             site/views/ranking/view.html.php; do
-            grep -Fq -- 'SportsManagementSiteApplicationResolver.php' "$file"
-            grep -Fq -- 'is_file($nativeView)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done
 
           grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php

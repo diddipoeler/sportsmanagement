@@ -9,16 +9,6 @@
  */
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\View\Uefawertung\HtmlView;
+require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';
 
-if (!class_exists(HtmlView::class)) {
-    require_once JPATH_SITE . '/components/com_sportsmanagement/src/View/Uefawertung/HtmlView.php';
-}
-
-if (!class_exists(HtmlView::class)) {
-    throw new \RuntimeException('SportsManagement native frontend Uefawertung view could not be loaded.', 500);
-}
-
-if (!class_exists('sportsmanagementViewuefawertung', false)) {
-    class_alias(HtmlView::class, 'sportsmanagementViewuefawertung');
-}
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('Uefawertung', 'Html', 'sportsmanagementViewuefawertung');
