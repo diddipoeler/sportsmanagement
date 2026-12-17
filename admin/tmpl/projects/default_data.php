@@ -98,6 +98,7 @@ $this->getDocument()->getWebAssetManager()->usePreset('choicesjs')->useScript('w
                            name="new_project_name<?php echo $id; ?>"
                            value="<?php echo htmlspecialchars((string) $item->name, ENT_QUOTES, 'UTF-8'); ?>"
                            onchange="document.getElementById('cb<?php echo $index; ?>').checked=true" />
+                    <br>
                     <small><?php echo Text::sprintf('JGLOBAL_LIST_ALIAS', htmlspecialchars((string) $item->alias, ENT_QUOTES, 'UTF-8')); ?></small>
                     <?php if ($canEdit && !$isCheckedOut) : ?>
                         <div><a class="small" href="<?php echo $editUrl; ?>"><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_EDIT_DETAILS'); ?></a></div>
