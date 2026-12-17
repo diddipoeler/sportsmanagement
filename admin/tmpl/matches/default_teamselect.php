@@ -33,5 +33,8 @@ if (empty($this->lists['projectteams'])) {
         $this->projectteamsel
     ); ?>
     <input type="hidden" name="pid" value="<?php echo (int) $this->project_id; ?>">
+    <input type="hidden" name="list[ordering]" value="<?php echo htmlspecialchars($this->sortColumn, ENT_QUOTES, 'UTF-8'); ?>">
+    <input type="hidden" name="list[direction]" value="<?php echo htmlspecialchars($this->sortDirection, ENT_QUOTES, 'UTF-8'); ?>">
+    <input type="hidden" name="limitstart" value="0">
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>

@@ -308,6 +308,48 @@ def main():
     assert page.selected == "10" and len(page.rows) == 6, "Match page size did not reset the offset"
     print("PASS: matches page navigation and page-size reset", flush=True)
 
+    # Use opposing date and match-number orders so a reset cannot pass unnoticed.
+    db(f"UPDATE {t}match SET match_number=CONCAT('sort-', LPAD(id, 10, '0')), match_date=DATE_SUB('2026-03-01', INTERVAL id DAY) WHERE round_id={round_id}")
+    expected_ids = db(f"SELECT id FROM {t}match WHERE round_id={round_id} ORDER BY match_number ASC").splitlines()
+
+    class MatchSort(HTMLParser):
+        def __init__(self, source):
+            super().__init__()
+            self.form = None
+            self.team_fields = {}
+            self.ids = []
+            self.feed(source)
+        def handle_starttag(self, tag, attrs):
+            values = dict(attrs)
+            if tag == "form":
+                self.form = values.get("id")
+            elif tag == "input" and self.form == "projectteamForm" and values.get("name"):
+                self.team_fields[values["name"]] = values.get("value", "")
+            elif tag == "span" and "jsm-single-match-count" in values.get("class", "").split():
+                self.ids.append(values["data-match-id"])
+        def handle_endtag(self, tag):
+            if tag == "form":
+                self.form = None
+
+    for direction in ("ASC", "DESC"):
+        current = FormParser(request(url))
+        sorted_source = request(url, {"filter_order": "mc.match_number", "filter_order_Dir": direction,
+                                      "list[limit]": "0", "limitstart": "0", current.token(): "1"})
+        sorted_page = MatchSort(sorted_source)
+        expected = expected_ids if direction == "ASC" else expected_ids[::-1]
+        assert sorted_page.ids == expected, f"Initial match number sort failed: {direction}"
+        assert sorted_page.team_fields.get("list[ordering]") == "mc.match_number"
+        assert sorted_page.team_fields.get("list[direction]") == direction
+        fields = dict(sorted_page.team_fields, projectteam=team_ids[0])
+        filtered = MatchSort(request(url, fields))
+        assert filtered.ids == expected, f"Team filter reset match number sort: {direction}"
+        assert filtered.team_fields.get("list[direction]") == direction
+        # Older overrides may submit only the team and token.
+        legacy = MatchSort(request(url, {"projectteam": team_ids[1], "pid": single_project,
+                                        FormParser(sorted_source).token(): "1"}))
+        assert legacy.ids == expected, f"Legacy team filter reset match number sort: {direction}"
+        print(f"PASS: match number sort retained after team selection ({direction})", flush=True)
+
     # Exercise all twenty native edit forms without saving or creating records.
     # Run last because some legacy-compatible forms update administrator context.
     failures = []

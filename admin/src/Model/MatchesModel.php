@@ -85,7 +85,31 @@ final class MatchesModel extends SportsManagementListModel
             $input->set('list', $list);
         }
 
+        // Legacy grid headers submit filter_order and filter_order_Dir.
+        // Persist the validated selection independently of the list[limit]
+        // array, which Joomla replaces when a separate filter is submitted.
+        $sortFields = ['mc.match_number', 'match_number', 'mc.match_date', 'match_date',
+            'mc.id', 'id', 'mc.ordering', 'ordering', 'mc.published', 'published', 'state'];
+        $savedSort = $app->getUserState($this->context . '.jsm.sort', []);
+        $savedSort = is_array($savedSort) ? $savedSort : [];
+        $requestedOrder = $list['ordering'] ?? $input->get('filter_order', null, 'raw');
+        $requestedDirection = $list['direction'] ?? $input->get('filter_order_Dir', null, 'raw');
+        $fullOrdering = $list['fullordering'] ?? null;
+        if (is_string($fullOrdering) && preg_match('/^([a-z_.]+)\s+(ASC|DESC)$/iD', $fullOrdering, $parts)) {
+            $requestedOrder = $parts[1];
+            $requestedDirection = $parts[2];
+        }
+        $sortOrder = is_string($requestedOrder) && in_array($requestedOrder, $sortFields, true)
+            ? $requestedOrder : ($savedSort['ordering'] ?? $ordering);
+        $sortDirection = is_string($requestedDirection) && in_array(strtoupper($requestedDirection), ['ASC', 'DESC'], true)
+            ? strtoupper($requestedDirection) : ($savedSort['direction'] ?? $direction);
+        $sortOrder = is_string($sortOrder) && in_array($sortOrder, $sortFields, true) ? $sortOrder : $ordering;
+        $sortDirection = $sortDirection === 'DESC' ? 'DESC' : 'ASC';
+
         parent::populateState($ordering, $direction);
+        $this->setState('list.ordering', $sortOrder);
+        $this->setState('list.direction', $sortDirection);
+        $app->setUserState($this->context . '.jsm.sort', ['ordering' => $sortOrder, 'direction' => $sortDirection]);
         $option = 'com_sportsmanagement';
 
         $projectId = $input->getInt('pid') ?: (int) $app->getUserState($option . '.pid', 0);
