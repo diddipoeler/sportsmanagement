@@ -576,6 +576,9 @@ def reviewed_admin_migrated_forms(root):
         "agegroup": {"country", "sportstypelist"},
         "season": set(),
         "round": {"extensionradiobutton"},
+        "predictiongroup": set(),
+        "projectposition": set(),
+        "projectreferee": {"projectpositionreferee"},
         "division": {"parentdivision"},
         "position": {"sportstypelist", "parentposition"},
         "sportstype": set(),
@@ -636,6 +639,8 @@ def reviewed_admin_form_duplicates(root):
 # Reviewed differences are intentional native migrations, not XML equivalence.
 # Pin both Git blob identities so future edits require a fresh review.
 REVIEWED_NATIVE_FORM_REVISIONS = {
+    # Native member form removes obsolete presentation and empty required attributes.
+    "predictionmember": ("c843add7fab9e4712239103efc358c41d1bf1390", "f8c23acd22538bc9aeba584115e76ea5b4734b02"),
     # Native player form specifies the existing person image target folder.
     "player": ("a98bee95a61948864a605e4a13df706ad1e73c4d", "0582d128d36093e02c81816f52e2202852e021e4"),
     # Native project form retains custom fields and uses namespaced validation rules.

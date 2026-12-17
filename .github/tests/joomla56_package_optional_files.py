@@ -74,6 +74,17 @@ class OptionalFilesTest(unittest.TestCase):
             new.write_text('<form><field name="rank" type="number" default="2"/></form>')
             self.assertEqual(BUILDER.reviewed_admin_migrated_forms(root), set())
 
+    def test_additional_native_form_candidates(self):
+        names = ("predictiongroup", "projectposition", "projectreferee")
+        for name in names:
+            old = ET.parse(ROOT / "admin/models/forms" / (name + ".xml")).getroot()
+            new = ET.parse(ROOT / "admin/forms" / (name + ".xml")).getroot()
+            old_fields = {field.get("name"): dict(field.attrib) for field in old.iter("field")}
+            new_fields = {field.get("name"): dict(field.attrib) for field in new.iter("field")}
+            self.assertEqual(old_fields, new_fields)
+        self.assertIn(PurePosixPath("admin/models/forms/predictionmember.xml"),
+                      BUILDER.reviewed_admin_form_revisions(ROOT))
+
     def test_standard_form_exclusions_are_in_cleanup_inventory(self):
         forms = BUILDER.standard_admin_form_exclusions(ROOT)
         self.assertEqual(forms, {
