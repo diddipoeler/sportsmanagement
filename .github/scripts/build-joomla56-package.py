@@ -639,7 +639,7 @@ REVIEWED_NATIVE_FORM_REVISIONS = {
     # Native player form specifies the existing person image target folder.
     "player": ("a98bee95a61948864a605e4a13df706ad1e73c4d", "0582d128d36093e02c81816f52e2202852e021e4"),
     # Native project form retains custom fields and uses namespaced validation rules.
-    "project": ("dd59d18a5e0428a314de6672097805041aef3bfb", "ad3c98bb32026aee382a2baecb5088b21d42778b"),
+    "project": ("dd59d18a5e0428a314de6672097805041aef3bfb", "46e10cdb37ab3daf4cb22eaa1d2d5085bc7e6a24"),
     # Native club and league forms specify the media target directories.
     "club": ("7f831c379d34b08bc623e3941cf26e1afadf38c8", "48ca090c55ba37710651d8ad026138855a03b17e"),
     "league": ("61b570059c997e355a9e4ad8032aceb4b49056fd", "b6bd48bedde8b1361a38fd705dd41f0aec32ca50"),

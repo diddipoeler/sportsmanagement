@@ -215,7 +215,7 @@ filter="unset"
 		
 		<field
 			name="editorgroup"
-			type="usergroup"
+			type="usergrouplist"
 			default=""
 			label="COM_SPORTSMANAGEMENT_EDITOR_GROUP_PROJECT_EDITOR"
 			description="COM_SPORTSMANAGEMENT_EDITOR_GROUP_PROJECT_EDITOR_DESC" >

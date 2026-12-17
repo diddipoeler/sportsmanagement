@@ -159,6 +159,8 @@ class OptionalFilesTest(unittest.TestCase):
         for field in old.iter("field"):
             if field.get("type") == "kunenacategorylist":
                 field.set("type", "KunenaCategoryList")
+            if field.get("name") == "editorgroup" and field.get("type") == "usergroup":
+                field.set("type", "usergrouplist")
         self.assertEqual(BUILDER.form_signature(old, root=True),
                          BUILDER.form_signature(new, root=True))
         for rule in ("SuperiorzeroRule", "TimeRule"):
