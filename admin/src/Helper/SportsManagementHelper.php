@@ -2856,7 +2856,7 @@ var <?php echo $placeholder; ?> = new Array;
 
 		$modal_popup_width  = ComponentHelper::getParams($option)->get('modal_popup_width', 0);
 		$modal_popup_height = ComponentHelper::getParams($option)->get('modal_popup_height', 0);
-		$bar                = Toolbar::getInstance('toolbar');
+		$bar                = self::administratorApplication()->getDocument()->getToolbar('toolbar');
 
 		$page_url = OutputFilter::ampReplace('index.php?option=com_sportsmanagement&view=' . $view . '&tmpl=component&layout=' . $layout . '&type=' . $type . '&issueview=' . $issueview . '&issuelayout=' . $issuelayout . $zusatz);
 
@@ -2896,7 +2896,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$cfg_help_server    = ComponentHelper::getParams($option)->get('cfg_help_server', '');
 		$modal_popup_width  = ComponentHelper::getParams($option)->get('modal_popup_width', 0);
 		$modal_popup_height = ComponentHelper::getParams($option)->get('modal_popup_height', 0);
-		$bar                = ToolBar::getInstance('toolbar');
+		$bar                = self::administratorApplication()->getDocument()->getToolbar('toolbar');
 
 		if ($layout)
 		{
