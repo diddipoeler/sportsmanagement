@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/player/view.html.php'
       - 'admin/views/playground/view.html.php'
       - 'admin/views/position/view.html.php'
@@ -12,6 +13,7 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/player/view.html.php'
       - 'admin/views/playground/view.html.php'
       - 'admin/views/position/view.html.php'
@@ -48,7 +50,11 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- '$nativeView =' "$file"
-            grep -Fq -- 'if (is_file($nativeView)) {' "$file"
-            grep -Fq -- 'throw new \RuntimeException(' "$file"
+            if [[ "$file" == admin/views/predictiongame/view.html.php ]]; then
+              grep -Fq -- '$nativeView =' "$file"
+              grep -Fq -- 'if (is_file($nativeView)) {' "$file"
+              grep -Fq -- 'throw new \RuntimeException(' "$file"
+            else
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            fi
           done

@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/src/View/Matches/HtmlView.php'
       - 'site/helpers/html.php'
+      - 'site/src/Helper/HtmlPresentationHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
       - '.github/workflows/joomla5-6-compatibility-batch695.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'admin/src/View/Matches/HtmlView.php'
       - 'site/helpers/html.php'
+      - 'site/src/Helper/HtmlPresentationHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
       - '.github/workflows/joomla5-6-compatibility-batch695.yml'
 
@@ -37,6 +39,7 @@ jobs:
           files=(
             admin/src/View/Matches/HtmlView.php
             site/helpers/html.php
+            site/src/Helper/HtmlPresentationHelper.php
             modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
           )
 
@@ -58,11 +61,11 @@ jobs:
           if matches.count('SportsManagementAdministratorApplicationResolver::resolve()') != 1:
               raise SystemExit('Matches view should resolve the administrator application only in its helper')
 
-          html = Path('site/helpers/html.php').read_text()
+          html = Path('site/src/Helper/HtmlPresentationHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in html:
               raise SystemExit('Legacy HTML helper application helper is missing')
-          if html.count('Factory::getApplication()') != 1:
-              raise SystemExit('Legacy HTML helper should call Factory::getApplication only in its helper')
+          if 'Factory::getApplication()' in html or html.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
+              raise SystemExit('Native HTML helper must use the centralized site application resolver')
           if html.count('self::siteApplication()') < 20:
               raise SystemExit('Legacy HTML helper still bypasses centralized Joomla application access')
 

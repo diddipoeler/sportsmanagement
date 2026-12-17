@@ -4,12 +4,14 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/round/view.html.php'
       - 'admin/views/predictionrounds/view.html.php'
       - '.github/workflows/joomla5-6-compatibility-batch579.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/round/view.html.php'
       - 'admin/views/predictionrounds/view.html.php'
       - '.github/workflows/joomla5-6-compatibility-batch579.yml'
@@ -44,7 +46,5 @@ jobs:
             done
 
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- '$nativeView =' "$file"
-            grep -Fq -- 'if (is_file($nativeView)) {' "$file"
-            grep -Fq -- 'throw new \RuntimeException(' "$file"
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done
