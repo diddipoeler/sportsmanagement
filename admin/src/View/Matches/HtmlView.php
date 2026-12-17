@@ -164,7 +164,6 @@ final class HtmlView extends BaseHtmlView
             ];
         $this->ress = $this->model->getRounds($this->project_id);
         $this->lists = $this->buildRoundLists($this->ress);
-        $this->lists['project_change_rounds'] = $this->ress;
 
         $allProjectTeams = $this->model->getProjectTeamOptions($this->project_id);
         $this->lists['projectteams'] = $this->withTeamPlaceholder($allProjectTeams);
@@ -376,7 +375,7 @@ final class HtmlView extends BaseHtmlView
      * by native JavaScript, while retaining historical second-list markup.
      *
      * @param array $rounds Project round objects with names, IDs and dates.
-     * @return array<string,string> Rendered normal and alternate round lists.
+     * @return array Rendered round lists and reusable value/text options.
      */
     private function buildRoundLists(array $rounds): array
     {
@@ -393,6 +392,7 @@ final class HtmlView extends BaseHtmlView
 
         $selected = (int) ($this->roundws->id ?? 0);
         return [
+            'project_change_rounds' => $options,
             'project_rounds' => HTMLHelper::_(
                 'select.genericlist',
                 $options,

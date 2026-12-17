@@ -257,6 +257,39 @@ def main():
     finally:
         db(f"DELETE FROM {t}match_single WHERE match_id={match_id}")
 
+    # Round reassignment must use Joomla value/text options, not raw database rows.
+    db(f"INSERT INTO {t}round (project_id,name,roundcode,published) VALUES ({single_project},'CI Alternate Round',2,1)")
+    alternate_round = db(f"SELECT id FROM {t}round WHERE project_id={single_project} AND roundcode=2")
+
+    class RoundOptions(HTMLParser):
+        def __init__(self, source):
+            super().__init__()
+            self.active = False
+            self.option = None
+            self.options = {}
+            self.feed(source)
+        def handle_starttag(self, tag, attrs):
+            values = dict(attrs)
+            if tag == "select":
+                self.active = values.get("name") == "round_id" + match_id
+            elif tag == "option" and self.active:
+                self.option = values.get("value", "")
+                self.options[self.option] = ["", "selected" in values]
+        def handle_data(self, data):
+            if self.active and self.option is not None:
+                self.options[self.option][0] += data
+        def handle_endtag(self, tag):
+            if tag == "option":
+                self.option = None
+            elif tag == "select":
+                self.active = False
+
+    options = RoundOptions(request(url)).options
+    assert round_id in options and alternate_round in options, "Round reassignment options missing"
+    assert "CI Singles Round" in options[round_id][0] and options[round_id][1], "Current round label or selection missing"
+    assert "CI Alternate Round" in options[alternate_round][0], "Alternate round label missing"
+    print("PASS: round reassignment labels and selected value", flush=True)
+
     # Six fixtures in one round: verify actual rendered rows, not just the selector.
     for number in range(2, 7):
         db(f"INSERT INTO {t}match (round_id,match_number,projectteam1_id,projectteam2_id,match_date,checked_out_time,approved_date,published,count_result,cancel) VALUES ({round_id},'ci-limit-{number}',{team_ids[0]},{team_ids[1]},'2026-01-0{number+1}','2026-01-01','2026-01-02',1,1,0)")

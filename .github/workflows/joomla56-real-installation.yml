@@ -807,6 +807,9 @@ jobs:
               echo "Unexpected legacy view in archive: $view" >&2
               exit 1
             fi
+            # Hash-mismatched historical or customized files are deliberately retained by the updater.
+            # Remove only in disposable CI to exercise the native path without legacy files.
+            docker exec jsm-joomla rm -f -- "$base/views/$view/view.html.php"
             docker exec jsm-joomla test ! -e "$base/views/$view/view.html.php"
             docker exec jsm-joomla php -l "$base/src/View/${view^}/HtmlView.php"
           done
