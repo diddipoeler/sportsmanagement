@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/rankingmatrix/view.html.php'
+      - 'site/src/View/Rankingmatrix/LegacyView.php'
       - 'admin/src/View/Smquotetxt/HtmlView.php'
       - 'admin/src/View/Smquotestxt/HtmlView.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/rankingmatrix/view.html.php'
+      - 'site/src/View/Rankingmatrix/LegacyView.php'
       - 'admin/src/View/Smquotetxt/HtmlView.php'
       - 'admin/src/View/Smquotestxt/HtmlView.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
@@ -38,7 +40,7 @@ jobs:
           set -euo pipefail
 
           files=(
-            site/views/rankingmatrix/view.html.php
+            site/src/View/Rankingmatrix/LegacyView.php
             admin/src/View/Smquotetxt/HtmlView.php
             admin/src/View/Smquotestxt/HtmlView.php
             modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php
@@ -56,11 +58,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- "getWebAssetManager()" site/views/rankingmatrix/view.html.php
-          grep -Fq -- "registerAndUseScript(" site/views/rankingmatrix/view.html.php
-          grep -Fq -- "registerAndUseStyle(" site/views/rankingmatrix/view.html.php
-          ! grep -Fq -- "addCustomTag(" site/views/rankingmatrix/view.html.php
-          ! grep -Fq -- "->addScript(" site/views/rankingmatrix/view.html.php
+          grep -Fq -- "getWebAssetManager()" site/src/View/Rankingmatrix/LegacyView.php
+          grep -Fq -- "registerAndUseScript(" site/src/View/Rankingmatrix/LegacyView.php
+          grep -Fq -- "registerAndUseStyle(" site/src/View/Rankingmatrix/LegacyView.php
+          ! grep -Fq -- "addCustomTag(" site/src/View/Rankingmatrix/LegacyView.php
+          ! grep -Fq -- "->addScript(" site/src/View/Rankingmatrix/LegacyView.php
 
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Smquotetxt/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Smquotetxt/HtmlView.php

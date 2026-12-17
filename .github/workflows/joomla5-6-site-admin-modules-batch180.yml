@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/predictionuser/view.html.php'
+      - 'site/src/View/Predictionuser/LegacyView.php'
       - 'admin/src/View/Predictiongame/HtmlView.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch180.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/predictionuser/view.html.php'
+      - 'site/src/View/Predictionuser/LegacyView.php'
       - 'admin/src/View/Predictiongame/HtmlView.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch180.yml'
@@ -34,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/views/predictionuser/view.html.php
+            site/src/View/Predictionuser/LegacyView.php
             admin/src/View/Predictiongame/HtmlView.php
             modules/mod_sportsmanagement_count_rekord/helper.php
           )
@@ -50,13 +52,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- '@version    5.6.0' site/views/predictionuser/view.html.php
-          grep -Fq -- 'Factory::getContainer()->get(SiteApplication::class)' site/views/predictionuser/view.html.php
-          grep -Fq -- 'registerAndUseScript(' site/views/predictionuser/view.html.php
-          grep -Fq -- '$app->getIdentity()' site/views/predictionuser/view.html.php
-          ! grep -Fq -- 'Factory::getUser()' site/views/predictionuser/view.html.php
-          ! grep -Fq -- '->addScript(' site/views/predictionuser/view.html.php
-          ! grep -Fq -- 'Joomla\\CMS\\Uri\\Uri' site/views/predictionuser/view.html.php
+          grep -Fq -- '@version    5.6.0' site/src/View/Predictionuser/LegacyView.php
+          grep -Fq -- 'Factory::getContainer()->get(SiteApplication::class)' site/src/View/Predictionuser/LegacyView.php
+          grep -Fq -- 'registerAndUseScript(' site/src/View/Predictionuser/LegacyView.php
+          grep -Fq -- '$app->getIdentity()' site/src/View/Predictionuser/LegacyView.php
+          ! grep -Fq -- 'Factory::getUser()' site/src/View/Predictionuser/LegacyView.php
+          ! grep -Fq -- '->addScript(' site/src/View/Predictionuser/LegacyView.php
+          ! grep -Fq -- 'Joomla\\CMS\\Uri\\Uri' site/src/View/Predictionuser/LegacyView.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Predictiongame/HtmlView.php
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Predictiongame/HtmlView.php

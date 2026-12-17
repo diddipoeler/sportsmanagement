@@ -199,7 +199,6 @@ curl_close($ch);
 <button
     type="submit"
     name="insertwikipage"
-    onclick=""
     class="btn btn-outline-secondary mb-3"
     data-jsm-mediawiki
     

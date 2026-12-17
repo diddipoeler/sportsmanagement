@@ -411,13 +411,30 @@ def reviewed_admin_list_layout_bridges(root, extended=False):
     # Reduced installation matrix passed on Joomla 5 and 6 (49771028205).
     excluded.update(legacy_layout_bridges(root, "projectteams", "Projectteams",
                                            ("editlist.php", "changeteams.php", "copy.php")))
-    # Trial additional exact list forwarding templates only in reduced installers.
+    # All 23 list-layout bridges passed the four reduced installation scenarios
+    # on Joomla 5 and 6 (50149875763).
+    for view in ("predictiongroups", "predictionmembers", "predictionrounds", "predictiontemplates",
+                 "jsmgcalendars", "templates", "smimageimports", "treetonodes", "treetos"):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php", "default_data.php")))
+    for view in ("smquotes", "sportsmanagements", "teamplayers", "smextxmleditors", "predictions"):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php",)))
+    # Trial only: native list partials and edit forms without any extra legacy logic.
     if extended:
-        for view in ("predictiongroups", "predictionmembers", "predictionrounds", "predictiontemplates",
-                     "jsmgcalendars", "templates", "smimageimports", "treetonodes", "treetos"):
-            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php", "default_data.php")))
-        for view in ("smquotes", "sportsmanagements", "teamplayers", "smextxmleditors", "predictions"):
+        for view in ("jlextcountries", "predictiongames", "rounds", "treetomatchs", "updates"):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default_data.php",)))
+        for view in ("projectpositions", "treetomatchs", "updates"):
             excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php",)))
+        for view in ("club", "league", "player", "playground", "position", "predictiongame",
+                     "predictiontemplate", "projectteam", "rosterposition", "sportsmanagement",
+                     "team", "template", "treeto", "treetonode"):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("edit.php",)))
+        for view, filenames in (
+            ("divisions", ("massadd.php",)), ("rounds", ("massadd.php", "populate.php")),
+            ("predictionmembers", ("editlist.php",)), ("predictiontemplates", ("default_import.php",)),
+            ("projectpositions", ("editlist.php",)), ("projectteams", ("default_persons.php", "default_teams.php")),
+            ("sportsmanagements", ("default_body.php", "default_head.php")),
+        ):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames))
     return excluded
 
 
@@ -431,11 +448,36 @@ REVIEWED_SITE_VIEWS = (
 )
 
 
-def reviewed_site_layout_bridges(root):
+def reviewed_site_layout_bridges(root, extended=False):
     excluded = set()
     for view in REVIEWED_SITE_VIEWS:
         excluded.update(legacy_layout_bridges(
             root, view, view.capitalize(), ("default.php",), client="site"))
+    # Trial only: exact partial-layout forwarders for already reviewed native
+    # default layouts. Preserve all alternate legacy implementations and
+    # shared global layouts; raw/PDF and legacy-only routes are not selected.
+    if extended:
+        for view in ("allclubs", "allleagues", "allpersons", "allplaygrounds", "allprojects", "allteams", "hitlist"):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default_items.php",), client="site"))
+        for view, parts in (
+            ("allprojectrounds", ("results_all",)),
+            ("clubs", ("clubs",)), ("referees", ("referees",)), ("teams", ("teams",)),
+            ("clubinfo", ("clubinfo", "fusion", "googlemap", "rssfeed-table", "rssfeed", "rssfeed_4", "teams")),
+            ("clubplan", ("datenav", "matches", "matches_sorted_by_date")),
+            ("nextmatch", ("alloverevents", "allovereventsranking", "commentary", "comments", "details",
+                           "history", "nextmatch", "preview", "previousx", "stats")),
+            ("player", ("description", "gameshistory", "info", "playercareer", "playerstaffcareer",
+                        "playerstats", "playfield", "status")),
+            ("playground", ("description", "googlemap", "googlemap_route", "matches", "picture",
+                            "played_matches", "playground", "teams")),
+            ("roster", ("description", "person_player", "person_staff", "picture", "players", "players_card",
+                        "players_johncage", "players_small_bore_rifle", "players_tabletennis",
+                        "staff", "staff_card", "staff_johncage")),
+            ("teaminfo", ("description", "divisions_league", "friendly_matches", "history", "history_leagues",
+                          "simple_league", "teaminfo", "teamseasons", "tournament", "training")),
+        ):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
+                            tuple("default_" + part + ".php" for part in parts), client="site"))
     return excluded
 
 
@@ -825,7 +867,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # All reviewed forwarding-only frontend layouts were absent during the
     # successful four-scenario reduced installation run (49331441770).
     # Native templates and all non-forwarding partials remain in every package.
-    redundant.update(reviewed_site_layout_bridges(root))
+    redundant.update(reviewed_site_layout_bridges(root, extended=prune_site_layouts))
     redundant.update(reviewed_site_model_bridges(root, extended=prune_site_layouts))
     # Nine controller bridges passed all reduced installations in run 49484686017.
     redundant.update(reviewed_site_controller_bridges(root, extended=prune_site_layouts))

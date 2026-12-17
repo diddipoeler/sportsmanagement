@@ -11,26 +11,4 @@
  */
 \defined('_JEXEC') or die;
 
-/**
- * sportsmanagementViewglobalviews
- *
- * @package
- * @author
- * @copyright diddi
- * @version   2014
- * @access    public
- */
-class sportsmanagementViewglobalviews extends sportsmanagementView
-{
-
-	/**
-	 * sportsmanagementViewglobalviews::init()
-	 *
-	 * @return void
-	 */
-	function init()
-	{
-
-	}
-
-}
+require_once dirname(__DIR__, 2) . '/src/View/Globalviews/LegacyView.php';

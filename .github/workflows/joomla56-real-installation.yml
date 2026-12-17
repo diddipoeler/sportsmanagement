@@ -222,14 +222,37 @@ jobs:
           done
       - name: Verify reviewed frontend layout exclusions on clean installation
         if: matrix.scenario == 'reinstall'
+        env:
+          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
-          set -euo pipefail
-          base=/var/www/html/components/com_sportsmanagement
-          for view in about allclubs allleagues allpersons allplaygrounds allprojectrounds allprojects allteams clubs curve event eventsranking hitlist playground teams referees clubinfo clubplan nextmatch player ranking results teaminfo teamplan roster; do
-            docker exec jsm-joomla test ! -f "$base/views/$view/tmpl/default.php"
-            docker exec jsm-joomla test -f "$base/tmpl/$view/default.php"
-            docker exec jsm-joomla php -l "$base/src/View/${view^}/HtmlView.php"
-          done
+          python3 - <<'PY'
+          import importlib.util
+          import os
+          from pathlib import Path
+          import subprocess
+          from zipfile import ZipFile
+
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          excluded = builder.reviewed_site_layout_bridges(root, extended=os.environ["REDUCED"] == "true")
+          base = "/var/www/html/components/com_sportsmanagement"
+          with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
+              names = set(archive.namelist())
+              for path in sorted(excluded):
+                  _, _, view, _, filename = path.parts
+                  assert path.as_posix() not in names, path
+                  assert f"site/tmpl/{view}/{filename}" in names, path
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e",
+                                  f"{base}/views/{view}/tmpl/{filename}"], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f",
+                                  f"{base}/tmpl/{view}/{filename}"], check=True)
+              for view in sorted({path.parts[2] for path in excluded}):
+                  subprocess.run(["docker", "exec", "jsm-joomla", "php", "-l",
+                                  f"{base}/src/View/{view.capitalize()}/HtmlView.php"], check=True)
+          print(f"Verified {len(excluded)} reviewed frontend layout exclusions")
+          PY
       - name: Verify reviewed administrator layout exclusions on clean installation
         if: matrix.scenario == 'reinstall'
         env:
@@ -661,7 +684,7 @@ jobs:
           excluded = (builder.legacy_agegroup_layout_bridges(root)
                       | builder.legacy_season_layout_bridges(root)
                       | builder.reviewed_admin_list_layout_bridges(root, extended=os.environ["REDUCED"] == "true")
-                      | builder.reviewed_site_layout_bridges(root)
+                      | builder.reviewed_site_layout_bridges(root, extended=os.environ["REDUCED"] == "true")
                       | builder.duplicate_legacy_menu_metadata(root))
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())

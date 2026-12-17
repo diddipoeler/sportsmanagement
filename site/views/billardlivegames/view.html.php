@@ -10,34 +10,5 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 \defined('_JEXEC') or die;
-use Joomla\CMS\Language\Text;
 
-/**
- * sportsmanagementViewAbout
- *
- * @package
- * @author    diddi
- * @copyright 2014
- * @version   $Id$
- * @access    public
- */
-class sportsmanagementViewbillardlivegames extends sportsmanagementView
-{
-
-	/**
-	 * sportsmanagementViewAbout::init()
-	 *
-	 * @return void
-	 */
-	function init()
-	{
-
-		//$about       = $this->model->getAbout();
-		//$this->about = $about;
-
-		// Set page title
-		$this->document->setTitle(Text::_('COM_SPORTSMANAGEMENT_BILLARDLIVEGAMES_PAGE_TITLE'));
-	}
-
-}
-
+require_once dirname(__DIR__, 2) . '/src/View/Billardlivegames/LegacyView.php';

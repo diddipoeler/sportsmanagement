@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/scoresheet/view.html.php'
+      - 'site/src/View/Scoresheet/LegacyView.php'
       - 'admin/src/View/Predictions/HtmlView.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch179.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/scoresheet/view.html.php'
+      - 'site/src/View/Scoresheet/LegacyView.php'
       - 'admin/src/View/Predictions/HtmlView.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch179.yml'
@@ -34,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/views/scoresheet/view.html.php
+            site/src/View/Scoresheet/LegacyView.php
             admin/src/View/Predictions/HtmlView.php
             modules/mod_sportsmanagement_uefawertung/helper.php
           )
@@ -50,8 +52,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- "\\defined('_JEXEC') or die;" site/views/scoresheet/view.html.php
-          ! grep -Fq -- "die('Restricted access')" site/views/scoresheet/view.html.php
+          grep -Fq -- "\\defined('_JEXEC') or die;" site/src/View/Scoresheet/LegacyView.php
+          ! grep -Fq -- "die('Restricted access')" site/src/View/Scoresheet/LegacyView.php
 
           grep -Fq -- 'Native Joomla 5/6 administrator prediction management dashboard.' admin/src/View/Predictions/HtmlView.php
 

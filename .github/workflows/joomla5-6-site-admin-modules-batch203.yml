@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/resultsranking/view.html.php'
+      - 'site/src/View/Resultsranking/LegacyView.php'
       - 'admin/src/View/Jsmgooglecalendar/HtmlView.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch203.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/resultsranking/view.html.php'
+      - 'site/src/View/Resultsranking/LegacyView.php'
       - 'admin/src/View/Jsmgooglecalendar/HtmlView.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch203.yml'
@@ -34,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/views/resultsranking/view.html.php
+            site/src/View/Resultsranking/LegacyView.php
             admin/src/View/Jsmgooglecalendar/HtmlView.php
             modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
           )
@@ -50,8 +52,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'use Joomla\CMS\Document\HtmlDocument;' site/views/resultsranking/view.html.php
-          grep -Fq -- 'if ($this->document instanceof HtmlDocument)' site/views/resultsranking/view.html.php
+          grep -Fq -- 'use Joomla\CMS\Document\HtmlDocument;' site/src/View/Resultsranking/LegacyView.php
+          grep -Fq -- 'if ($this->document instanceof HtmlDocument)' site/src/View/Resultsranking/LegacyView.php
 
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" admin/src/View/Jsmgooglecalendar/HtmlView.php

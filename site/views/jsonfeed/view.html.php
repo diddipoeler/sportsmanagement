@@ -19,36 +19,6 @@
  * @copyright Copyright (C) 2007 - 2013 Digital Peak. All rights reserved.
  * @license   http://www.gnu.org/licenses/gpl.html GNU/GPL
  */
-
 \defined('_JEXEC') or die;
-use Joomla\CMS\Application\SiteApplication;
-use Joomla\CMS\Factory;
-use Joomla\CMS\MVC\View\HtmlView;
 
-JLoader::import('joomla.application.component.view');
-
-JLoader::import('components.com_sportsmanagement.libraries.GCalendar.GCalendarZendHelper', JPATH_ADMINISTRATOR);
-JLoader::import('components.com_sportsmanagement.libraries.dbutil', JPATH_ADMINISTRATOR);
-JLoader::import('components.com_sportsmanagement.libraries.util', JPATH_ADMINISTRATOR);
-
-class sportsmanagementViewJSONFeed extends HtmlView
-{
-
-	public function display($tpl = null)
-	{
-		/** @var SiteApplication $app */
-		$app = Factory::getContainer()->get(SiteApplication::class);
-
-		if (!$app->isClient('site')) {
-			throw new \RuntimeException('SportsManagement JSON feed view requires the Joomla site application.', 500);
-		}
-
-		$input = $app->getInput();
-		$start = jsmGCalendarUtil::getDate($input->getInt('start'));
-		$input->set('start', $start->format('U') - $start->getTimezone()->getOffset($start));
-		$end = jsmGCalendarUtil::getDate($input->getInt('end'));
-		$input->set('end', $end->format('U') - $end->getTimezone()->getOffset($end));
-
-		parent::display($tpl);
-	}
-}
+require_once dirname(__DIR__, 2) . '/src/View/Jsonfeed/LegacyView.php';

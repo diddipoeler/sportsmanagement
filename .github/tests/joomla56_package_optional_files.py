@@ -523,16 +523,53 @@ class OptionalFilesTest(unittest.TestCase):
         expected.add(PurePosixPath('admin/views/currentseasons/tmpl/default_3.php'))
         expected.update(PurePosixPath('admin/views/projectteams/tmpl') / name
                         for name in ('editlist.php', 'changeteams.php', 'copy.php'))
-        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
-        trial = {PurePosixPath("admin/views") / view / "tmpl" / filename
+        promoted = {PurePosixPath("admin/views") / view / "tmpl" / filename
                  for view in ("predictiongroups", "predictionmembers", "predictionrounds", "predictiontemplates",
                               "jsmgcalendars", "templates", "smimageimports", "treetonodes", "treetos")
                  for filename in ("default.php", "default_data.php")}
-        trial.update(PurePosixPath("admin/views") / view / "tmpl/default.php"
+        promoted.update(PurePosixPath("admin/views") / view / "tmpl/default.php"
                      for view in ("smquotes", "sportsmanagements", "teamplayers", "smextxmleditors", "predictions"))
-        self.assertEqual(len(trial), 23)
+        self.assertEqual(len(promoted), 23)
+        expected.update(promoted)
+        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
+        trial = {PurePosixPath(path) for path in """
+            admin/views/club/tmpl/edit.php
+            admin/views/divisions/tmpl/massadd.php
+            admin/views/jlextcountries/tmpl/default_data.php
+            admin/views/league/tmpl/edit.php
+            admin/views/player/tmpl/edit.php
+            admin/views/playground/tmpl/edit.php
+            admin/views/position/tmpl/edit.php
+            admin/views/predictiongame/tmpl/edit.php
+            admin/views/predictiongames/tmpl/default_data.php
+            admin/views/predictionmembers/tmpl/editlist.php
+            admin/views/predictiontemplate/tmpl/edit.php
+            admin/views/predictiontemplates/tmpl/default_import.php
+            admin/views/projectpositions/tmpl/default.php
+            admin/views/projectpositions/tmpl/editlist.php
+            admin/views/projectteam/tmpl/edit.php
+            admin/views/projectteams/tmpl/default_persons.php
+            admin/views/projectteams/tmpl/default_teams.php
+            admin/views/rosterposition/tmpl/edit.php
+            admin/views/rounds/tmpl/default_data.php
+            admin/views/rounds/tmpl/massadd.php
+            admin/views/rounds/tmpl/populate.php
+            admin/views/sportsmanagement/tmpl/edit.php
+            admin/views/sportsmanagements/tmpl/default_body.php
+            admin/views/sportsmanagements/tmpl/default_head.php
+            admin/views/team/tmpl/edit.php
+            admin/views/template/tmpl/edit.php
+            admin/views/treeto/tmpl/edit.php
+            admin/views/treetomatchs/tmpl/default.php
+            admin/views/treetomatchs/tmpl/default_data.php
+            admin/views/treetonode/tmpl/edit.php
+            admin/views/updates/tmpl/default.php
+            admin/views/updates/tmpl/default_data.php
+        """.split()}
+        self.assertEqual(len(trial), 32)
         self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected | trial)
         self.assertTrue(set(map(str, trial)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
+        self.assertTrue(set(map(str, promoted)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
 
     def test_reviewed_site_layout_bridges(self):
         expected = {
@@ -545,6 +582,100 @@ class OptionalFilesTest(unittest.TestCase):
                          "teamplan", "roster")
         }
         self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
+        trial = {PurePosixPath(path) for path in """
+            site/views/allclubs/tmpl/default_items.php
+            site/views/allleagues/tmpl/default_items.php
+            site/views/allpersons/tmpl/default_items.php
+            site/views/allplaygrounds/tmpl/default_items.php
+            site/views/allprojectrounds/tmpl/default_results_all.php
+            site/views/allprojects/tmpl/default_items.php
+            site/views/allteams/tmpl/default_items.php
+            site/views/clubinfo/tmpl/default_clubinfo.php
+            site/views/clubinfo/tmpl/default_fusion.php
+            site/views/clubinfo/tmpl/default_googlemap.php
+            site/views/clubinfo/tmpl/default_rssfeed-table.php
+            site/views/clubinfo/tmpl/default_rssfeed.php
+            site/views/clubinfo/tmpl/default_rssfeed_4.php
+            site/views/clubinfo/tmpl/default_teams.php
+            site/views/clubplan/tmpl/default_datenav.php
+            site/views/clubplan/tmpl/default_matches.php
+            site/views/clubplan/tmpl/default_matches_sorted_by_date.php
+            site/views/clubs/tmpl/default_clubs.php
+            site/views/hitlist/tmpl/default_items.php
+            site/views/nextmatch/tmpl/default_alloverevents.php
+            site/views/nextmatch/tmpl/default_allovereventsranking.php
+            site/views/nextmatch/tmpl/default_commentary.php
+            site/views/nextmatch/tmpl/default_comments.php
+            site/views/nextmatch/tmpl/default_details.php
+            site/views/nextmatch/tmpl/default_history.php
+            site/views/nextmatch/tmpl/default_nextmatch.php
+            site/views/nextmatch/tmpl/default_preview.php
+            site/views/nextmatch/tmpl/default_previousx.php
+            site/views/nextmatch/tmpl/default_stats.php
+            site/views/player/tmpl/default_description.php
+            site/views/player/tmpl/default_gameshistory.php
+            site/views/player/tmpl/default_info.php
+            site/views/player/tmpl/default_playercareer.php
+            site/views/player/tmpl/default_playerstaffcareer.php
+            site/views/player/tmpl/default_playerstats.php
+            site/views/player/tmpl/default_playfield.php
+            site/views/player/tmpl/default_status.php
+            site/views/playground/tmpl/default_description.php
+            site/views/playground/tmpl/default_googlemap.php
+            site/views/playground/tmpl/default_googlemap_route.php
+            site/views/playground/tmpl/default_matches.php
+            site/views/playground/tmpl/default_picture.php
+            site/views/playground/tmpl/default_played_matches.php
+            site/views/playground/tmpl/default_playground.php
+            site/views/playground/tmpl/default_teams.php
+            site/views/referees/tmpl/default_referees.php
+            site/views/roster/tmpl/default_description.php
+            site/views/roster/tmpl/default_person_player.php
+            site/views/roster/tmpl/default_person_staff.php
+            site/views/roster/tmpl/default_picture.php
+            site/views/roster/tmpl/default_players.php
+            site/views/roster/tmpl/default_players_card.php
+            site/views/roster/tmpl/default_players_johncage.php
+            site/views/roster/tmpl/default_players_small_bore_rifle.php
+            site/views/roster/tmpl/default_players_tabletennis.php
+            site/views/roster/tmpl/default_staff.php
+            site/views/roster/tmpl/default_staff_card.php
+            site/views/roster/tmpl/default_staff_johncage.php
+            site/views/teaminfo/tmpl/default_description.php
+            site/views/teaminfo/tmpl/default_divisions_league.php
+            site/views/teaminfo/tmpl/default_friendly_matches.php
+            site/views/teaminfo/tmpl/default_history.php
+            site/views/teaminfo/tmpl/default_history_leagues.php
+            site/views/teaminfo/tmpl/default_simple_league.php
+            site/views/teaminfo/tmpl/default_teaminfo.php
+            site/views/teaminfo/tmpl/default_teamseasons.php
+            site/views/teaminfo/tmpl/default_tournament.php
+            site/views/teaminfo/tmpl/default_training.php
+            site/views/teams/tmpl/default_teams.php
+        """.split()}
+        self.assertEqual(len(trial), 69)
+        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT, extended=True), expected | trial)
+        self.assertTrue(set(map(str, trial)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
+
+    def test_site_view_implementation_forwarders(self):
+        # The old HTML/PDF entry paths must remain until all legacy callers
+        # can use the native MVC factory. Never alias PDF to HTML.
+        expected = {"billardlivegames", "globalviews", "ical", "jltournamenttree",
+                    "jsonfeed", "matchreport", "predictionuser", "rankingmatrix",
+                    "rankingplayerbillard", "resultsmatrix", "resultsranking", "scoresheet"}
+        mapping = {ROOT / "site/views" / view / "view.html.php":
+                   ROOT / "site/src/View" / view.capitalize() / "LegacyView.php"
+                   for view in expected}
+        mapping[ROOT / "site/views/ranking/view.pdf.php"] = ROOT / "site/src/View/Ranking/LegacyPdfView.php"
+        for bridge, target in mapping.items():
+            code = bridge.read_text(encoding="utf-8")
+            self.assertTrue(target.is_file(), target)
+            relative = target.relative_to(ROOT / "site").as_posix()
+            self.assertIn("require_once dirname(__DIR__, 2) . '/" + relative + "';", code)
+            self.assertNotIn("class sportsmanagementView", code)
+            self.assertIn("class sportsmanagementview" + bridge.parent.name,
+                          target.read_text(encoding="utf-8").lower())
+        self.assertEqual(len(mapping), 13)
 
     def test_current_season_layout_bridges(self):
         self.assertEqual(BUILDER.legacy_season_layout_bridges(ROOT), {

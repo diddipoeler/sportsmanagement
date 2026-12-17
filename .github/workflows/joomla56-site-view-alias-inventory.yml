@@ -38,13 +38,27 @@ jobs:
           set -euo pipefail
           php -l site/src/Legacy/LegacySiteViewAliases.php
           n=0
+          legacy=0
           for file in site/views/*/view.*.php; do
             if grep -Fq 'LegacySiteViewAliases::load(' "$file"; then
               php -l "$file"
               python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
               n=$((n+1))
+            else
+              view=$(basename "$(dirname "$file")")
+              target="site/src/View/${view^}/LegacyView.php"
+              if [[ "$file" == */view.pdf.php ]]; then
+                target="site/src/View/${view^}/LegacyPdfView.php"
+              fi
+              test -f "$target"
+              grep -Fq "require_once dirname(__DIR__, 2) . '/${target#site/}';" "$file"
+              grep -iq "class sportsmanagementView$view " "$target"
+              php -l "$file"
+              php -l "$target"
+              legacy=$((legacy+1))
             fi
           done
           test "$n" -eq 21
+          test "$legacy" -eq 13
           php -l .github/tests/joomla56_site_view_alias_loader.php
           php .github/tests/joomla56_site_view_alias_loader.php

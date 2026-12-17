@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/billardlivegames/view.html.php'
+      - 'site/src/View/Billardlivegames/LegacyView.php'
       - 'admin/src/View/Predictiongroups/HtmlView.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch183.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/billardlivegames/view.html.php'
+      - 'site/src/View/Billardlivegames/LegacyView.php'
       - 'admin/src/View/Predictiongroups/HtmlView.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch183.yml'
@@ -34,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/views/billardlivegames/view.html.php
+            site/src/View/Billardlivegames/LegacyView.php
             admin/src/View/Predictiongroups/HtmlView.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
           )
@@ -50,9 +52,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- '@version    5.6.0' site/views/billardlivegames/view.html.php
-          grep -Fq -- "\\defined('_JEXEC') or die;" site/views/billardlivegames/view.html.php
-          ! grep -Fq -- "die('Restricted access')" site/views/billardlivegames/view.html.php
+          grep -Fq -- '@version    5.6.0' site/src/View/Billardlivegames/LegacyView.php
+          grep -Fq -- "\\defined('_JEXEC') or die;" site/src/View/Billardlivegames/LegacyView.php
+          ! grep -Fq -- "die('Restricted access')" site/src/View/Billardlivegames/LegacyView.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Predictiongroups/HtmlView.php
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/View/Predictiongroups/HtmlView.php

@@ -9,6 +9,7 @@ on:
       - 'site/views/jsonfeed/view.raw.php'
       - 'site/views/scoresheet/view.raw.php'
       - 'site/views/ranking/view.pdf.php'
+      - 'site/src/View/Ranking/LegacyPdfView.php'
       - '.github/workflows/joomla5-6-site-raw-ranking-batch256.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'site/views/jsonfeed/view.raw.php'
       - 'site/views/scoresheet/view.raw.php'
       - 'site/views/ranking/view.pdf.php'
+      - 'site/src/View/Ranking/LegacyPdfView.php'
       - '.github/workflows/joomla5-6-site-raw-ranking-batch256.yml'
 
 permissions:
@@ -41,7 +43,7 @@ jobs:
             site/views/ical/view.raw.php
             site/views/jsonfeed/view.raw.php
             site/views/scoresheet/view.raw.php
-            site/views/ranking/view.pdf.php
+            site/src/View/Ranking/LegacyPdfView.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -49,9 +51,9 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
           done
-          grep -Fq -- '@version    5.6.0' site/views/ranking/view.pdf.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' site/views/ranking/view.pdf.php
-          if grep -Fq -- 'Factory::getApplication()' site/views/ranking/view.pdf.php; then
+          grep -Fq -- '@version    5.6.0' site/src/View/Ranking/LegacyPdfView.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' site/src/View/Ranking/LegacyPdfView.php
+          if grep -Fq -- 'Factory::getApplication()' site/src/View/Ranking/LegacyPdfView.php; then
             echo 'Ranking PDF view regressed to Factory::getApplication()' >&2
             exit 1
           fi

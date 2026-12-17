@@ -43,7 +43,7 @@ jobs:
           php -l site/src/Service/BillardRankingCalculator.php
           php -l site/src/Model/RankingplayerbillardModel.php
           php -l site/src/View/Rankingplayerbillard/HtmlView.php
-          php -l site/views/rankingplayerbillard/view.html.php
+          php -l site/src/View/Rankingplayerbillard/LegacyView.php
           php -l site/views/rankingplayerbillard/tmpl/default.php
           php -l site/tmpl/rankingplayerbillard/default.php
           php -l .github/scripts/test-billard-ranking.php

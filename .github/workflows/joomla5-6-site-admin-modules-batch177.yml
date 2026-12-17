@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/jsonfeed/view.html.php'
+      - 'site/src/View/Jsonfeed/LegacyView.php'
       - 'admin/src/View/Jlxmlimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch177.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/jsonfeed/view.html.php'
+      - 'site/src/View/Jsonfeed/LegacyView.php'
       - 'admin/src/View/Jlxmlimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch177.yml'
@@ -34,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/views/jsonfeed/view.html.php
+            site/src/View/Jsonfeed/LegacyView.php
             admin/src/View/Jlxmlimport/HtmlView.php
             modules/mod_sportsmanagement_teamstatistics_counter/helper.php
           )
@@ -50,14 +52,16 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'Factory::getContainer()->get(SiteApplication::class)' site/views/jsonfeed/view.html.php
-          grep -Fq -- 'SportsManagement JSON feed view requires the Joomla site application.' site/views/jsonfeed/view.html.php
-          ! grep -Fq -- 'Factory::getApplication()' site/views/jsonfeed/view.html.php
-          ! grep -Fq -- 'setVar(' site/views/jsonfeed/view.html.php
+          grep -Fq -- 'Factory::getContainer()->get(SiteApplication::class)' site/src/View/Jsonfeed/LegacyView.php
+          grep -Fq -- 'SportsManagement JSON feed view requires the Joomla site application.' site/src/View/Jsonfeed/LegacyView.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Jsonfeed/LegacyView.php
+          ! grep -Fq -- 'setVar(' site/src/View/Jsonfeed/LegacyView.php
 
           grep -Fq -- 'Native Joomla 5/6 administrator XML import view.' admin/src/View/Jlxmlimport/HtmlView.php
 
           grep -Fq -- 'SportsManagement Team Statistics Counter legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_teamstatistics_counter/helper.php
-          grep -Fq -- "instanceof SiteApplication || !\$app->isClient('site')" modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+          grep -Fq -- "if (!\$app->isClient('site'))" modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+          grep -Fq -- "if (!\$app instanceof SiteApplication || !\$app->isClient('site'))" site/src/Service/SportsManagementSiteApplicationResolver.php
 
           echo 'Joomla 5/6 batch 177 contracts OK.'

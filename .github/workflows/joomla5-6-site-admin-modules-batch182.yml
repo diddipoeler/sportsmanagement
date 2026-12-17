@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/matchreport/view.html.php'
+      - 'site/src/View/Matchreport/LegacyView.php'
       - 'admin/src/View/Predictiongames/HtmlView.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch182.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/matchreport/view.html.php'
+      - 'site/src/View/Matchreport/LegacyView.php'
       - 'admin/src/View/Predictiongames/HtmlView.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch182.yml'
@@ -34,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/views/matchreport/view.html.php
+            site/src/View/Matchreport/LegacyView.php
             admin/src/View/Predictiongames/HtmlView.php
             modules/mod_sportsmanagement_teamstats_ranking/helper.php
           )
@@ -50,9 +52,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- "\\defined('_JEXEC') or die;" site/views/matchreport/view.html.php
-          grep -Fq -- 'getWebAssetManager()->registerAndUseStyle(' site/views/matchreport/view.html.php
-          ! grep -Fq -- 'addCustomTag(' site/views/matchreport/view.html.php
+          grep -Fq -- "\\defined('_JEXEC') or die;" site/src/View/Matchreport/LegacyView.php
+          grep -Fq -- 'getWebAssetManager()->registerAndUseStyle(' site/src/View/Matchreport/LegacyView.php
+          ! grep -Fq -- 'addCustomTag(' site/src/View/Matchreport/LegacyView.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Predictiongames/HtmlView.php
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/View/Predictiongames/HtmlView.php

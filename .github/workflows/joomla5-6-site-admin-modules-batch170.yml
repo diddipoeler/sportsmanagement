@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/resultsranking/view.html.php'
+      - 'site/src/View/Resultsranking/LegacyView.php'
       - 'admin/src/View/Jlextsisimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch170.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/resultsranking/view.html.php'
+      - 'site/src/View/Resultsranking/LegacyView.php'
       - 'admin/src/View/Jlextsisimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch170.yml'
@@ -34,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/views/resultsranking/view.html.php
+            site/src/View/Resultsranking/LegacyView.php
             admin/src/View/Jlextsisimport/HtmlView.php
             modules/mod_sportsmanagement_randomplayer/helper.php
           )
@@ -50,18 +52,20 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'registerAndUseScript(' site/views/resultsranking/view.html.php
-          grep -Fq -- 'registerAndUseStyle(' site/views/resultsranking/view.html.php
-          ! grep -Fq -- '->addScript(' site/views/resultsranking/view.html.php
-          ! grep -Fq -- 'addCustomTag(' site/views/resultsranking/view.html.php
-          ! grep -Fq -- 'Joomla\\CMS\\Uri\\Uri' site/views/resultsranking/view.html.php
+          grep -Fq -- 'registerAndUseScript(' site/src/View/Resultsranking/LegacyView.php
+          grep -Fq -- 'registerAndUseStyle(' site/src/View/Resultsranking/LegacyView.php
+          ! grep -Fq -- '->addScript(' site/src/View/Resultsranking/LegacyView.php
+          ! grep -Fq -- 'addCustomTag(' site/src/View/Resultsranking/LegacyView.php
+          ! grep -Fq -- 'Joomla\\CMS\\Uri\\Uri' site/src/View/Resultsranking/LegacyView.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Jlextsisimport/HtmlView.php
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Jlextsisimport/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Jlextsisimport/HtmlView.php
           grep -Fq -- 'SportsManagement SIS import view requires the Joomla administrator application.' admin/src/View/Jlextsisimport/HtmlView.php
 
-          grep -Fq -- "instanceof SiteApplication || !\$app->isClient('site')" modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq -- "if (!\$app->isClient('site'))" modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq -- "if (!\$app instanceof SiteApplication || !\$app->isClient('site'))" site/src/Service/SportsManagementSiteApplicationResolver.php
           grep -Fq -- 'SportsManagement RandomPlayer legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_randomplayer/helper.php
 
           echo 'Joomla 5/6 batch 170 contracts OK.'

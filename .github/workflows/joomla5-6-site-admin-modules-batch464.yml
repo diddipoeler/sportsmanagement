@@ -5,7 +5,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/ical/view.html.php'
+      - 'site/src/View/Ical/LegacyView.php'
       - 'site/views/scoresheet/view.html.php'
+      - 'site/src/View/Scoresheet/LegacyView.php'
       - 'admin/models/fields/parentdivision.php'
       - 'admin/models/fields/playgroundlist.php'
       - 'admin/models/fields/projectlist.php'
@@ -16,7 +18,9 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/ical/view.html.php'
+      - 'site/src/View/Ical/LegacyView.php'
       - 'site/views/scoresheet/view.html.php'
+      - 'site/src/View/Scoresheet/LegacyView.php'
       - 'admin/models/fields/parentdivision.php'
       - 'admin/models/fields/playgroundlist.php'
       - 'admin/models/fields/projectlist.php'
@@ -42,8 +46,8 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/views/ical/view.html.php
-            site/views/scoresheet/view.html.php
+            site/src/View/Ical/LegacyView.php
+            site/src/View/Scoresheet/LegacyView.php
             admin/models/fields/parentdivision.php
             admin/models/fields/playgroundlist.php
             admin/models/fields/projectlist.php
@@ -73,7 +77,7 @@ jobs:
 
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/parentdivision.php
 
-          for file in site/views/ical/view.html.php site/views/scoresheet/view.html.php; do
+          for file in site/src/View/Ical/LegacyView.php site/src/View/Scoresheet/LegacyView.php; do
             grep -Fq -- "class_exists('sportsmanagementModelNextMatch', false)" "$file"
             grep -Fq -- 'is_file($legacyNextmatchModel)' "$file"
             grep -Fq -- 'Nextmatch model facade could not be loaded.' "$file"

@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/globalviews/view.html.php'
+      - 'site/src/View/Globalviews/LegacyView.php'
       - 'admin/src/View/Jlextdfbkeyimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch174.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/globalviews/view.html.php'
+      - 'site/src/View/Globalviews/LegacyView.php'
       - 'admin/src/View/Jlextdfbkeyimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch174.yml'
@@ -34,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/views/globalviews/view.html.php
+            site/src/View/Globalviews/LegacyView.php
             admin/src/View/Jlextdfbkeyimport/HtmlView.php
             modules/mod_sportsmanagement_eventsranking/helper.php
           )
@@ -50,8 +52,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- '@version    5.6.0' site/views/globalviews/view.html.php
-          grep -Fq -- "\\defined('_JEXEC') or die;" site/views/globalviews/view.html.php
+          grep -Fq -- '@version    5.6.0' site/src/View/Globalviews/LegacyView.php
+          grep -Fq -- "\\defined('_JEXEC') or die;" site/src/View/Globalviews/LegacyView.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Jlextdfbkeyimport/HtmlView.php
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Jlextdfbkeyimport/HtmlView.php
