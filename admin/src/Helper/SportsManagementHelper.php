@@ -58,7 +58,6 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 //BaseDatabaseModel::addIncludePath(JPATH_ADMINISTRATOR . '/components/com_actionlogs/models', 'ActionlogsModel');
 
-//HTMLHelper::_('behavior.keepalive');
 
 // Get the base version
 //$baseVersion = substr(JVERSION, 0, 3);

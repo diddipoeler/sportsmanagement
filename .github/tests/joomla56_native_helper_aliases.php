@@ -48,4 +48,8 @@ foreach ([
         throw new RuntimeException('Deprecated helper API in ' . $file);
     }
 }
+$htmlSource = file_get_contents(JPATH_SITE . '/src/Helper/HtmlPresentationHelper.php');
+if (str_contains($htmlSource, 'jl_images/') || str_contains($htmlSource, 'version_compare(substr(JVERSION')) {
+    throw new RuntimeException('Legacy ranking images or modal branches reintroduced.');
+}
 echo "Native helper compatibility passed.\n";

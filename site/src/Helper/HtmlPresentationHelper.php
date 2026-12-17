@@ -935,50 +935,50 @@ class HtmlPresentationHelper
 	 */
 	public static function getLastRankImg($team, $previous, $ptid, $attributes = null)
 	{
-		$params = ComponentHelper::getParams('com_sportsmanagement');
-		$usefontawesome = $params->get('use_fontawesome');
-
-		if (isset($previous[$ptid]->rank)) {
-			$imgsrc = Uri::root() . 'media/com_sportsmanagement/jl_images/';
-
-			if (($team->rank == $previous[$ptid]->rank) || ($previous[$ptid]->rank == "")) {
-				if ($usefontawesome) {
-					echo '<i class="fa fa-circle draw" aria-hidden="true" title="' . Text::_('COM_SPORTSMANAGEMENT_RANKING_SAME') . '"></i>';
-				} else {
-					$imgsrc .= "same.png";
-					$alt = Text::_('COM_SPORTSMANAGEMENT_RANKING_SAME');
-					$title = $alt;
-				}
-			} elseif ($team->rank < $previous[$ptid]->rank) {
-				if ($usefontawesome) {
-					echo '<i class="fa fa-lg fa-angle-double-up won" aria-hidden="true" title="' . Text::_('COM_SPORTSMANAGEMENT_RANKING_UP') . '"></i>';
-				} else {
-					$imgsrc .= "up.png";
-					$alt = Text::_('COM_SPORTSMANAGEMENT_RANKING_UP');
-					$title = $alt;
-				}
-			} elseif ($team->rank > $previous[$ptid]->rank) {
-				if ($usefontawesome) {
-					echo '<i class="fa fa-lg fa-angle-double-down lost" aria-hidden="true" title="' . Text::_('COM_SPORTSMANAGEMENT_RANKING_DOWN') . '"></i>';
-				} else {
-					$imgsrc .= "down.png";
-					$alt = Text::_('COM_SPORTSMANAGEMENT_RANKING_DOWN');
-					$title = $alt;
-				}
-			}
-
-			if (!$usefontawesome) {
-				$def_attribs = array('title' => $title);
-
-				if ($attributes) {
-					$attributes = array_merge($def_attribs, $attributes);
-				} else {
-					$attributes = $def_attribs;
-				}
-
-				return HTMLHelper::image($imgsrc, $alt, $attributes);
-			}
+		if (!isset($previous[$ptid]->rank, $team->rank)) {
+			return '';
 		}
+
+		$old = $previous[$ptid]->rank;
+		$current = $team->rank;
+		[$icon, $symbol, $label, $state] = match (true) {
+			$old === '' || $current == $old => ['fa-circle', '–', 'COM_SPORTSMANAGEMENT_RANKING_SAME', 'draw'],
+			$current < $old => ['fa-angle-double-up', '↑', 'COM_SPORTSMANAGEMENT_RANKING_UP', 'won'],
+			default => ['fa-angle-double-down', '↓', 'COM_SPORTSMANAGEMENT_RANKING_DOWN', 'lost'],
+		};
+		$title = Text::_($label);
+		$attributes = is_array($attributes) ? $attributes : [];
+		$attributes['title'] = $attributes['title'] ?? $title;
+		$attributes['class'] = trim(($attributes['class'] ?? '') . ' ' . $state);
+		$params = ComponentHelper::getParams('com_sportsmanagement');
+		if ($params->get('use_fontawesome')) {
+			// Preserve the historical echo convention used by legacy layouts.
+			$attributes['class'] .= ' fa fa-lg ' . $icon;
+			$attributes['aria-hidden'] = 'true';
+			echo '<i' . self::rankIndicatorAttributes($attributes) . '></i>';
+			return;
+		}
+
+		$attributes['role'] = 'img';
+		$attributes['aria-label'] = $title;
+		return '<span' . self::rankIndicatorAttributes($attributes) . '>' . $symbol . '</span>';
+	}
+
+	/**
+	 * Escape supported presentation attributes for a ranking indicator.
+	 * @param array $attributes HTML presentation attributes.
+	 * @return string Safe attribute markup.
+	 */
+	private static function rankIndicatorAttributes(array $attributes): string
+	{
+		$html = '';
+		foreach ($attributes as $name => $value) {
+			if (!is_scalar($value) || !preg_match('/^(?:class|title|role|id|aria-[a-z-]+|data-[a-z0-9-]+)$/D', (string) $name)) {
+				continue;
+			}
+			$html .= ' ' . $name . '="' . htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"';
+		}
+		return $html;
 	}
 
 	/**
@@ -1000,7 +1000,7 @@ class HtmlPresentationHelper
 		$output = "";
 		$img = '';
 
-		if ($config['column_sorting'] || $config == null) {
+		if ($config == null || !empty($config['column_sorting'])) {
 			$params = array(
 				"option" => "com_sportsmanagement",
 				"view" => "rankingalltime"
@@ -1015,8 +1015,8 @@ class HtmlPresentationHelper
 			if ($jinput->get('order', '', 'STR') == $paramName) {
 				$params["order"] = $paramName;
 				$params["dir"] = (self::siteApplication()->getInput()->getCmd('dir', '') == 'ASC') ? 'DESC' : 'ASC';
-				$imgname = 'sort' . (self::siteApplication()->getInput()->getCmd('dir', '') == 'ASC' ? "02" : "01") . '.gif';
-				$img = HTMLHelper::image('media/com_sportsmanagement/jl_images/' . $imgname, $params["dir"]);
+				$ascending = $jinput->getCmd('dir', '') === 'ASC';
+				$img = '<span class="ms-1" aria-hidden="true">' . ($ascending ? '↑' : '↓') . '</span>';
 			} else {
 				$params["order"] = $paramName;
 				$params["dir"] = $default;
@@ -1095,8 +1095,8 @@ class HtmlPresentationHelper
 			if ($jinput->get('order', '', 'STR') == $paramName) {
 				$params["order"] = $paramName;
 				$params["dir"] = (self::siteApplication()->getInput()->getCmd('dir', '') == 'ASC') ? 'DESC' : 'ASC';
-				$imgname = 'sort' . (self::siteApplication()->getInput()->getCmd('dir', '') == 'ASC' ? "02" : "01") . '.gif';
-				$img = HTMLHelper::image('media/com_sportsmanagement/jl_images/' . $imgname, $params["dir"]);
+				$ascending = $jinput->getCmd('dir', '') === 'ASC';
+				$img = '<span class="ms-1" aria-hidden="true">' . ($ascending ? '↑' : '↓') . '</span>';
 			} else {
 				$params["order"] = $paramName;
 				$params["dir"] = $default;
