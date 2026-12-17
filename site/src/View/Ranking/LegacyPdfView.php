@@ -33,6 +33,8 @@ if (!class_exists(RankingModel::class)) {
 class sportsmanagementViewRanking extends HtmlView
 {
     /**
+     * Prepare the selected project ranking and its PDF presentation.
+     *
      * @param mixed $tpl
      *
      * @return void

@@ -77,11 +77,12 @@ jobs:
 
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/parentdivision.php
 
-          for file in site/src/View/Ical/LegacyView.php site/src/View/Scoresheet/LegacyView.php; do
-            grep -Fq -- "class_exists('sportsmanagementModelNextMatch', false)" "$file"
-            grep -Fq -- 'is_file($legacyNextmatchModel)' "$file"
-            grep -Fq -- 'Nextmatch model facade could not be loaded.' "$file"
-          done
+          grep -Fq -- "class_exists('sportsmanagementModelNextMatch', false)" site/src/View/Ical/LegacyView.php
+          grep -Fq -- 'is_file($legacyNextmatchModel)' site/src/View/Ical/LegacyView.php
+          grep -Fq -- 'Nextmatch model facade could not be loaded.' site/src/View/Ical/LegacyView.php
+          grep -Fq -- 'ScoresheetDataService::prepare(' site/src/View/Scoresheet/LegacyView.php
+          grep -Fq -- 'is_file($template)' site/src/View/Scoresheet/LegacyView.php
+          ! grep -Fq -- 'sportsmanagementModelNextMatch' site/src/View/Scoresheet/LegacyView.php
 
           grep -Fq -- '!is_string($rawApiKey)' modules/mod_sportsmanagement_google_calendar/helper.php
           grep -Fq -- '!is_string($rawCalendarId)' modules/mod_sportsmanagement_google_calendar/helper.php

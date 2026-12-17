@@ -29,6 +29,7 @@ class sportsmanagementViewjltournamenttree extends sportsmanagementView
     public int $jl_tree_bracket_teamb_width = 210;
     public int $jl_tree_bracket_width = 340;
 
+    /** Prepare the tournament rounds, bracket data, display settings and required assets. */
     public function init(): void
     {
         if (!isset($this->project)

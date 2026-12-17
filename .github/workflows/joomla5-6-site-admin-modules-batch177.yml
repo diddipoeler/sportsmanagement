@@ -5,7 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/jsonfeed/view.html.php'
-      - 'site/src/View/Jsonfeed/LegacyView.php'
+      - 'site/src/View/Jsonfeed/HtmlView.php'
       - 'admin/src/View/Jlxmlimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch177.yml'
@@ -13,7 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/jsonfeed/view.html.php'
-      - 'site/src/View/Jsonfeed/LegacyView.php'
+      - 'site/src/View/Jsonfeed/HtmlView.php'
       - 'admin/src/View/Jlxmlimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch177.yml'
@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/src/View/Jsonfeed/LegacyView.php
+            site/src/View/Jsonfeed/HtmlView.php
             admin/src/View/Jlxmlimport/HtmlView.php
             modules/mod_sportsmanagement_teamstatistics_counter/helper.php
           )
@@ -52,10 +52,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'Factory::getContainer()->get(SiteApplication::class)' site/src/View/Jsonfeed/LegacyView.php
-          grep -Fq -- 'SportsManagement JSON feed view requires the Joomla site application.' site/src/View/Jsonfeed/LegacyView.php
-          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Jsonfeed/LegacyView.php
-          ! grep -Fq -- 'setVar(' site/src/View/Jsonfeed/LegacyView.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/jsonfeed/view.html.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' site/src/View/Jsonfeed/HtmlView.php
+          grep -Fq -- 'parent::display($tpl)' site/src/View/Jsonfeed/HtmlView.php
+          grep -Fq -- 'getGoogleCalendarFeeds()' site/src/View/Jsonfeed/RawView.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Jsonfeed/HtmlView.php
 
           grep -Fq -- 'Native Joomla 5/6 administrator XML import view.' admin/src/View/Jlxmlimport/HtmlView.php
 

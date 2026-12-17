@@ -58,7 +58,8 @@ jobs:
               legacy=$((legacy+1))
             fi
           done
-          test "$n" -eq 21
-          test "$legacy" -eq 13
+          test "$n" -eq 22
+          test "$legacy" -eq 12
           php -l .github/tests/joomla56_site_view_alias_loader.php
           php .github/tests/joomla56_site_view_alias_loader.php
+          php .github/tests/joomla56_site_view_alias_loader.php --jsonfeed-html

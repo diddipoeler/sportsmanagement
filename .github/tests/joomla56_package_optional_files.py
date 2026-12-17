@@ -341,7 +341,56 @@ class OptionalFilesTest(unittest.TestCase):
         excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
         self.assertEqual(len(excluded), 140)
         extended = BUILDER.reviewed_administrator_mvc_bridges(ROOT, extended=True)
-        self.assertEqual(extended, excluded)
+        trial = {PurePosixPath(path) for path in """
+            admin/controllers/cpanel.php
+            admin/controllers/github.php
+            admin/controllers/githubinstall.php
+            admin/controllers/imagehandler.php
+            admin/controllers/installhelper.php
+            admin/controllers/jlextdbbimport.php
+            admin/controllers/jlextdfbkeyimport.php
+            admin/controllers/jlextdfbnetplayerimport.php
+            admin/controllers/jlexthandballnet.php
+            admin/controllers/jlextlmoimports.php
+            admin/controllers/jlextprofleagimport.php
+            admin/controllers/jlextsisimport.php
+            admin/controllers/jlxmlexports.php
+            admin/controllers/jlxmlimport.php
+            admin/controllers/joomleagueimport.php
+            admin/controllers/joomleagueimports.php
+            admin/controllers/jsmgcalendar.php
+            admin/controllers/predictionproject.php
+            admin/controllers/predictionround.php
+            admin/controllers/predictiontemplate.php
+            admin/controllers/smextxmleditor.php
+            admin/controllers/smextxmleditors.php
+            admin/controllers/smquotetxt.php
+            admin/controllers/transifex.php
+            admin/controllers/update.php
+            admin/models/cpanel.php
+            admin/models/github.php
+            admin/models/githubinstall.php
+            admin/models/imagehandler.php
+            admin/models/imagelist.php
+            admin/models/installhelper.php
+            admin/models/jlextdbbimport.php
+            admin/models/jlextdfbkeyimport.php
+            admin/models/jlextdfbnetplayerimport.php
+            admin/models/jlexthandballnet.php
+            admin/models/jlextlmoimports.php
+            admin/models/jlextprofleagimport.php
+            admin/models/jlextsisimport.php
+            admin/models/jlxmlimports.php
+            admin/models/smextxmleditor.php
+            admin/models/smextxmleditors.php
+            admin/models/smquotestxt.php
+            admin/models/smquotetxt.php
+            admin/models/specialextensions.php
+            admin/models/updates.php
+        """.split()}
+        self.assertEqual(len(trial), 45)
+        self.assertEqual(extended, excluded | trial)
+        self.assertTrue(set(map(str, trial)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, excluded)))
         self.assertTrue({
             PurePosixPath(f"admin/models/{name}.php")
             for name in ("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar",
@@ -367,6 +416,34 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertIn(PurePosixPath("admin/models/agegroups.php"), excluded)
         self.assertIn(PurePosixPath("admin/controllers/clubs.php"), excluded)
         self.assertNotIn(PurePosixPath("admin/models/match.php"), excluded)
+
+    def test_specialist_mvc_trial_requires_exact_bridge_and_alias(self):
+        relative = PurePosixPath("admin/controllers/github.php")
+        files = (relative, PurePosixPath("admin/src/Controller/GithubController.php"),
+                 PurePosixPath("admin/src/Legacy/LegacyControllerAliases.php"),
+                 PurePosixPath("admin/src/Legacy/LegacyAdministratorMvcAliases.php"))
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for path in files:
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / path).read_bytes())
+            source = root / relative
+            code = source.read_text(encoding="utf-8")
+            self.assertNotIn(relative, BUILDER.reviewed_administrator_mvc_bridges(root))
+            self.assertIn(relative, BUILDER.reviewed_administrator_mvc_bridges(root, extended=True))
+            for modified in (code + "\necho 'custom';",
+                             code.replace("src/Legacy/LegacyControllerAliases.php", "src/legacy/LegacyControllerAliases.php")):
+                source.write_text(modified, encoding="utf-8")
+                self.assertNotIn(relative, BUILDER.reviewed_administrator_mvc_bridges(root, extended=True))
+            source.write_text(code, encoding="utf-8")
+            registry = root / files[3]
+            original = registry.read_text(encoding="utf-8")
+            registry.write_text(original.replace("'Github', 'Githubinstall'", "'Githubinstall'"), encoding="utf-8")
+            self.assertNotIn(relative, BUILDER.reviewed_administrator_mvc_bridges(root, extended=True))
+            registry.write_text(original, encoding="utf-8")
+            (root / files[1]).unlink()
+            self.assertNotIn(relative, BUILDER.reviewed_administrator_mvc_bridges(root, extended=True))
 
     def test_pruning_preserves_explicit_manifest_files(self):
         manifest = ET.fromstring(
@@ -531,7 +608,6 @@ class OptionalFilesTest(unittest.TestCase):
                      for view in ("smquotes", "sportsmanagements", "teamplayers", "smextxmleditors", "predictions"))
         self.assertEqual(len(promoted), 23)
         expected.update(promoted)
-        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
         trial = {PurePosixPath(path) for path in """
             admin/views/club/tmpl/edit.php
             admin/views/divisions/tmpl/massadd.php
@@ -567,9 +643,10 @@ class OptionalFilesTest(unittest.TestCase):
             admin/views/updates/tmpl/default_data.php
         """.split()}
         self.assertEqual(len(trial), 32)
-        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected | trial)
-        self.assertTrue(set(map(str, trial)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
-        self.assertTrue(set(map(str, promoted)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
+        expected.update(trial)
+        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
+        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected)
+        self.assertTrue(set(map(str, trial | promoted)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
 
     def test_reviewed_site_layout_bridges(self):
         expected = {
@@ -581,7 +658,6 @@ class OptionalFilesTest(unittest.TestCase):
                          "nextmatch", "player", "ranking", "results", "teaminfo",
                          "teamplan", "roster")
         }
-        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
         trial = {PurePosixPath(path) for path in """
             site/views/allclubs/tmpl/default_items.php
             site/views/allleagues/tmpl/default_items.php
@@ -654,14 +730,16 @@ class OptionalFilesTest(unittest.TestCase):
             site/views/teams/tmpl/default_teams.php
         """.split()}
         self.assertEqual(len(trial), 69)
-        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT, extended=True), expected | trial)
-        self.assertTrue(set(map(str, trial)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
+        expected.update(trial)
+        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
+        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT, extended=True), expected)
+        self.assertTrue(set(map(str, trial)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
 
     def test_site_view_implementation_forwarders(self):
         # The old HTML/PDF entry paths must remain until all legacy callers
         # can use the native MVC factory. Never alias PDF to HTML.
         expected = {"billardlivegames", "globalviews", "ical", "jltournamenttree",
-                    "jsonfeed", "matchreport", "predictionuser", "rankingmatrix",
+                    "matchreport", "predictionuser", "rankingmatrix",
                     "rankingplayerbillard", "resultsmatrix", "resultsranking", "scoresheet"}
         mapping = {ROOT / "site/views" / view / "view.html.php":
                    ROOT / "site/src/View" / view.capitalize() / "LegacyView.php"
@@ -675,7 +753,7 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertNotIn("class sportsmanagementView", code)
             self.assertIn("class sportsmanagementview" + bridge.parent.name,
                           target.read_text(encoding="utf-8").lower())
-        self.assertEqual(len(mapping), 13)
+        self.assertEqual(len(mapping), 12)
 
     def test_current_season_layout_bridges(self):
         self.assertEqual(BUILDER.legacy_season_layout_bridges(ROOT), {

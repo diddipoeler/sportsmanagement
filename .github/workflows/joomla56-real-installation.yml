@@ -638,6 +638,7 @@ jobs:
           python3 - <<'PY'
           import importlib.util
           import os
+          import json
           from pathlib import Path
           import subprocess
           from zipfile import ZipFile
@@ -647,7 +648,7 @@ jobs:
           spec.loader.exec_module(builder)
           extended = os.environ['REDUCED'] == 'true'
           excluded = builder.reviewed_administrator_mvc_bridges(root, extended=extended)
-          assert len(excluded) == 140, excluded
+          assert len(excluded) == (185 if extended else 140), excluded
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               for path in sorted(excluded):
@@ -663,6 +664,34 @@ jobs:
                   if os.environ["SCENARIO"] == "upgrade":
                       subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
+          if extended:
+              candidates = excluded - builder.reviewed_administrator_mvc_bridges(root)
+              aliases = {}
+              for path in sorted(candidates):
+                  kind = "Model" if path.parent.name == "models" else "Controller"
+                  aliases["sportsmanagement" + kind + path.stem] = (
+                      "Administrator\\" + kind + "\\" + path.stem.capitalize() + kind)
+              # Resolve the trial aliases in a fresh PHP process, after the
+              # individual PHP forwarding files have been removed.
+              php = r"""
+              define('_JEXEC', 1);
+              define('JPATH_SITE', '/var/www/html');
+              define('JPATH_LIBRARIES', JPATH_SITE . '/libraries');
+              define('JPATH_ADMINISTRATOR', JPATH_SITE . '/administrator');
+              $admin = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement';
+              require JPATH_LIBRARIES . '/vendor/autoload.php';
+              require $admin . '/services/provider.php';
+              \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorMvcAliases::register();
+              $prefix = 'Diddipoeler\\Component\\SportsManagement\\';
+              foreach (json_decode($argv[1], true, 512, JSON_THROW_ON_ERROR) as $alias => $relative) {
+                  if (!class_exists($alias) || (new ReflectionClass($alias))->getName() !== $prefix . $relative) {
+                      throw new RuntimeException('Administrator MVC alias failed: ' . $alias);
+                  }
+              }
+              """
+              subprocess.run(["docker", "exec", "--user", "www-data", "jsm-joomla",
+                              "php", "-r", php, json.dumps(aliases)], check=True)
+              print("Resolved", len(aliases), "specialist native aliases without individual bridge files")
           print("Verified", len(excluded), "absent administrator MVC bridges")
           PY
       - name: Exercise frontend without reviewed legacy layouts after upgrade

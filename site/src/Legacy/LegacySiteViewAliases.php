@@ -13,7 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 final class LegacySiteViewAliases
 {
     private const HTML_VIEWS = [
-        'Jlxmlexports', 'Json', 'Matrix', 'Nextmatch', 'Player', 'Ranking',
+        'Jlxmlexports', 'Json', 'Jsonfeed', 'Matrix', 'Nextmatch', 'Player', 'Ranking',
         'Rankingalltime', 'Results', 'Rivals', 'Sishandball', 'Sportsmanagement',
         'Teaminfo', 'Teamplan', 'Teamstats', 'Tournamentbracket', 'Treetonode', 'Uefawertung',
     ];
@@ -53,6 +53,9 @@ final class LegacySiteViewAliases
                     'View/SportsManagementHtmlView.php',
                     'View/SportsManagementProjectHtmlView.php',
                 ];
+            } elseif ($view === 'Jsonfeed' && $format === 'Html') {
+                $files[] = 'Service/SportsManagementSiteApplicationResolver.php';
+                $files[] = 'View/Jsonfeed/RawView.php';
             } elseif ($view === 'Json') {
                 $files[] = 'Service/SportsManagementSiteApplicationResolver.php';
             }

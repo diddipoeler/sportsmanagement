@@ -18,6 +18,24 @@ namespace {
     $root = dirname(__DIR__, 2);
     require_once $root . '/site/src/Legacy/LegacySiteViewAliases.php';
 
+    if (($argv[1] ?? '') === '--jsonfeed-html') {
+        $file = $root . '/site/views/jsonfeed/view.html.php';
+        require $file;
+        require $file;
+        if ((new \ReflectionClass('sportsmanagementViewJSONFeed'))->getName() !==
+            'Diddipoeler\\Component\\SportsManagement\\Site\\View\\Jsonfeed\\HtmlView') {
+            throw new \RuntimeException('HTML feed entry point resolved the wrong format.');
+        }
+        // A later RAW loader must not replace the alias for this request.
+        require $root . '/site/views/jsonfeed/view.raw.php';
+        if ((new \ReflectionClass('sportsmanagementViewJSONFeed'))->getName() !==
+            'Diddipoeler\\Component\\SportsManagement\\Site\\View\\Jsonfeed\\HtmlView') {
+            throw new \RuntimeException('HTML feed alias unexpectedly changed.');
+        }
+        echo 'HTML JSON feed alias passed.' . PHP_EOL;
+        exit(0);
+    }
+
     $html = ['Jlxmlexports', 'Json', 'Matrix', 'Nextmatch', 'Player', 'Ranking', 'Rankingalltime',
         'Results', 'Rivals', 'Sishandball', 'Sportsmanagement', 'Teaminfo', 'Teamplan', 'Teamstats',
         'Tournamentbracket', 'Treetonode', 'Uefawertung'];

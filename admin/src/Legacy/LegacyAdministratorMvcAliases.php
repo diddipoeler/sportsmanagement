@@ -47,6 +47,25 @@ final class LegacyAdministratorMvcAliases
             $aliases['sportsmanagementcontroller' . strtolower($name)] = 'Controller\\' . $name . 'Controller';
         }
 
+        // Specialist MVC aliases staged for reduced installer verification.
+        foreach ([
+            'Cpanel', 'Github', 'Githubinstall', 'Imagehandler', 'Installhelper',
+            'Jlextdbbimport', 'Jlextdfbkeyimport', 'Jlextdfbnetplayerimport', 'Jlexthandballnet', 'Jlextlmoimports',
+            'Jlextprofleagimport', 'Jlextsisimport', 'Jlxmlexports', 'Jlxmlimport', 'Joomleagueimport',
+            'Joomleagueimports', 'Jsmgcalendar', 'Predictionproject', 'Predictionround', 'Predictiontemplate',
+            'Smextxmleditor', 'Smextxmleditors', 'Smquotetxt', 'Transifex', 'Update',
+        ] as $name) {
+            $aliases['sportsmanagementcontroller' . strtolower($name)] = 'Controller\\' . $name . 'Controller';
+        }
+        foreach ([
+            'Cpanel', 'Github', 'Githubinstall', 'Imagehandler', 'Imagelist',
+            'Installhelper', 'Jlextdbbimport', 'Jlextdfbkeyimport', 'Jlextdfbnetplayerimport', 'Jlexthandballnet',
+            'Jlextlmoimports', 'Jlextprofleagimport', 'Jlextsisimport', 'Jlxmlimports', 'Smextxmleditor',
+            'Smextxmleditors', 'Smquotestxt', 'Smquotetxt', 'Specialextensions', 'Updates',
+        ] as $name) {
+            $aliases['sportsmanagementmodel' . strtolower($name)] = 'Model\\' . $name . 'Model';
+        }
+
         // Project-team list model retains its specialist compatibility loader.
         $aliases['sportsmanagementcontrollerprojectteam'] = 'Controller\\ProjectteamController';
         $aliases['sportsmanagementcontrollerprojectteams'] = 'Controller\\ProjectteamsController';

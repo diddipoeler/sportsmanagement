@@ -21,4 +21,6 @@
  */
 \defined('_JEXEC') or die;
 
-require_once dirname(__DIR__, 2) . '/src/View/Jsonfeed/LegacyView.php';
+require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';
+
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('Jsonfeed', 'Html', 'sportsmanagementViewJSONFeed');

@@ -374,6 +374,70 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
                 expected = expected.replace("die;\n\n", "die;\n", 1)
             if code.strip().lower() == expected.lower():
                 excluded.add(relative)
+    if extended:
+        # Keep new specialist aliases experimental until the reduced installation
+        # and alias-resolution checks have run on both Joomla versions.
+        section = registry.read_text(encoding="utf-8").split(
+            "// Specialist MVC aliases staged for reduced installer verification.", 1)
+        if len(section) == 2:
+            for kind, directory, candidates in (
+                ("Controller", "controllers", (
+                    "cpanel", "github", "githubinstall", "imagehandler", "installhelper",
+                    "jlextdbbimport", "jlextdfbkeyimport", "jlextdfbnetplayerimport", "jlexthandballnet", "jlextlmoimports",
+                    "jlextprofleagimport", "jlextsisimport", "jlxmlexports", "jlxmlimport", "joomleagueimport",
+                    "joomleagueimports", "jsmgcalendar", "predictionproject", "predictionround", "predictiontemplate",
+                    "smextxmleditor", "smextxmleditors", "smquotetxt", "transifex", "update",
+                )),
+                ("Model", "models", (
+                    "cpanel", "github", "githubinstall", "imagehandler", "imagelist",
+                    "installhelper", "jlextdbbimport", "jlextdfbkeyimport", "jlextdfbnetplayerimport", "jlexthandballnet",
+                    "jlextlmoimports", "jlextprofleagimport", "jlextsisimport", "jlxmlimports", "smextxmleditor",
+                    "smextxmleditors", "smquotestxt", "smquotetxt", "specialextensions", "updates",
+                )),
+            ):
+                target_section = re.search(
+                    r"foreach \(\[([^\]]*)\] as \$name\) \{\s*"
+                    + r"\$aliases\['sportsmanagement" + kind.lower() + r"'",
+                    section[1].split("// Project-team list model", 1)[0], re.S)
+                if not target_section:
+                    continue
+                registered = set(re.findall(r"'([A-Za-z][A-Za-z0-9]*)'", target_section.group(1)))
+                loader = root / "admin/src/Legacy" / ("Legacy" + kind + "Aliases.php")
+                if not loader.is_file() or loader.is_symlink():
+                    continue
+                methods = ("loadNativeBridge", "loadAdminBridge",
+                           "loadFormBridge" if kind == "Controller" else "loadListBridge")
+                for name in candidates:
+                    target = name.capitalize() + kind
+                    relative = PurePosixPath("admin") / directory / (name + ".php")
+                    source = root / relative
+                    native = root / "admin/src" / kind / (target + ".php")
+                    if name.capitalize() not in registered or any(
+                            not path.is_file() or path.is_symlink() for path in (source, native)):
+                        continue
+                    code = source.read_text(encoding="utf-8")
+                    code = re.sub(r"\A<\?php\s*", "", code, count=1)
+                    code = re.sub(r"\A/\*\*.*?\*/\s*", "", code, count=1, flags=re.S)
+                    statements = [line.strip() for line in code.splitlines() if line.strip()]
+                    # Older forwarding entries use the equivalent explicit guard.
+                    if statements and statements[0] == "defined('_JEXEC') or die('Restricted access');":
+                        statements[0] = r"\defined('_JEXEC') or die;"
+                    for method in methods:
+                        expected = [
+                            r"\defined('_JEXEC') or die;",
+                            "require_once __DIR__ . '/../src/Legacy/Legacy" + kind + "Aliases.php';",
+                            r"\Diddipoeler\Component\SportsManagement\Administrator\Legacy\Legacy"
+                            + kind + "Aliases::" + method + "('" + target + "', 'sportsmanagement"
+                            + kind + name + "');",
+                        ]
+                        # Paths and native target names are case-sensitive on Linux.
+                        # Only historical PHP global aliases are case-insensitive.
+                        prefix, alias = expected[2].rsplit("', '", 1)
+                        if (len(statements) == 3 and statements[:2] == expected[:2]
+                                and statements[2].startswith(prefix + "', '")
+                                and statements[2][len(prefix) + 4:].lower() == alias.lower()):
+                            excluded.add(relative)
+                            break
     return excluded
 
 
@@ -418,23 +482,22 @@ def reviewed_admin_list_layout_bridges(root, extended=False):
         excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php", "default_data.php")))
     for view in ("smquotes", "sportsmanagements", "teamplayers", "smextxmleditors", "predictions"):
         excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php",)))
-    # Trial only: native list partials and edit forms without any extra legacy logic.
-    if extended:
-        for view in ("jlextcountries", "predictiongames", "rounds", "treetomatchs", "updates"):
-            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default_data.php",)))
-        for view in ("projectpositions", "treetomatchs", "updates"):
-            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php",)))
-        for view in ("club", "league", "player", "playground", "position", "predictiongame",
-                     "predictiontemplate", "projectteam", "rosterposition", "sportsmanagement",
-                     "team", "template", "treeto", "treetonode"):
-            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("edit.php",)))
-        for view, filenames in (
-            ("divisions", ("massadd.php",)), ("rounds", ("massadd.php", "populate.php")),
-            ("predictionmembers", ("editlist.php",)), ("predictiontemplates", ("default_import.php",)),
-            ("projectpositions", ("editlist.php",)), ("projectteams", ("default_persons.php", "default_teams.php")),
-            ("sportsmanagements", ("default_body.php", "default_head.php")),
-        ):
-            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames))
+    # All 32 additional administrator layout bridges passed reduced installation 50151928810.
+    for view in ("jlextcountries", "predictiongames", "rounds", "treetomatchs", "updates"):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default_data.php",)))
+    for view in ("projectpositions", "treetomatchs", "updates"):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php",)))
+    for view in ("club", "league", "player", "playground", "position", "predictiongame",
+                 "predictiontemplate", "projectteam", "rosterposition", "sportsmanagement",
+                 "team", "template", "treeto", "treetonode"):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("edit.php",)))
+    for view, filenames in (
+        ("divisions", ("massadd.php",)), ("rounds", ("massadd.php", "populate.php")),
+        ("predictionmembers", ("editlist.php",)), ("predictiontemplates", ("default_import.php",)),
+        ("projectpositions", ("editlist.php",)), ("projectteams", ("default_persons.php", "default_teams.php")),
+        ("sportsmanagements", ("default_body.php", "default_head.php")),
+    ):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames))
     return excluded
 
 
@@ -453,31 +516,28 @@ def reviewed_site_layout_bridges(root, extended=False):
     for view in REVIEWED_SITE_VIEWS:
         excluded.update(legacy_layout_bridges(
             root, view, view.capitalize(), ("default.php",), client="site"))
-    # Trial only: exact partial-layout forwarders for already reviewed native
-    # default layouts. Preserve all alternate legacy implementations and
-    # shared global layouts; raw/PDF and legacy-only routes are not selected.
-    if extended:
-        for view in ("allclubs", "allleagues", "allpersons", "allplaygrounds", "allprojects", "allteams", "hitlist"):
-            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default_items.php",), client="site"))
-        for view, parts in (
-            ("allprojectrounds", ("results_all",)),
-            ("clubs", ("clubs",)), ("referees", ("referees",)), ("teams", ("teams",)),
-            ("clubinfo", ("clubinfo", "fusion", "googlemap", "rssfeed-table", "rssfeed", "rssfeed_4", "teams")),
-            ("clubplan", ("datenav", "matches", "matches_sorted_by_date")),
-            ("nextmatch", ("alloverevents", "allovereventsranking", "commentary", "comments", "details",
-                           "history", "nextmatch", "preview", "previousx", "stats")),
-            ("player", ("description", "gameshistory", "info", "playercareer", "playerstaffcareer",
-                        "playerstats", "playfield", "status")),
-            ("playground", ("description", "googlemap", "googlemap_route", "matches", "picture",
-                            "played_matches", "playground", "teams")),
-            ("roster", ("description", "person_player", "person_staff", "picture", "players", "players_card",
-                        "players_johncage", "players_small_bore_rifle", "players_tabletennis",
-                        "staff", "staff_card", "staff_johncage")),
-            ("teaminfo", ("description", "divisions_league", "friendly_matches", "history", "history_leagues",
-                          "simple_league", "teaminfo", "teamseasons", "tournament", "training")),
-        ):
-            excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
-                            tuple("default_" + part + ".php" for part in parts), client="site"))
+    # All 69 additional frontend partials passed reduced installation 50151928810.
+    for view in ("allclubs", "allleagues", "allpersons", "allplaygrounds", "allprojects", "allteams", "hitlist"):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default_items.php",), client="site"))
+    for view, parts in (
+        ("allprojectrounds", ("results_all",)),
+        ("clubs", ("clubs",)), ("referees", ("referees",)), ("teams", ("teams",)),
+        ("clubinfo", ("clubinfo", "fusion", "googlemap", "rssfeed-table", "rssfeed", "rssfeed_4", "teams")),
+        ("clubplan", ("datenav", "matches", "matches_sorted_by_date")),
+        ("nextmatch", ("alloverevents", "allovereventsranking", "commentary", "comments", "details",
+                       "history", "nextmatch", "preview", "previousx", "stats")),
+        ("player", ("description", "gameshistory", "info", "playercareer", "playerstaffcareer",
+                    "playerstats", "playfield", "status")),
+        ("playground", ("description", "googlemap", "googlemap_route", "matches", "picture",
+                        "played_matches", "playground", "teams")),
+        ("roster", ("description", "person_player", "person_staff", "picture", "players", "players_card",
+                    "players_johncage", "players_small_bore_rifle", "players_tabletennis",
+                    "staff", "staff_card", "staff_johncage")),
+        ("teaminfo", ("description", "divisions_league", "friendly_matches", "history", "history_leagues",
+                      "simple_league", "teaminfo", "teamseasons", "tournament", "training")),
+    ):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
+                        tuple("default_" + part + ".php" for part in parts), client="site"))
     return excluded
 
 

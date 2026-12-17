@@ -49,6 +49,7 @@ if (!class_exists(MatrixModel::class)) {
  */
 class sportsmanagementViewResultsmatrix extends sportsmanagementView
 {
+    /** Prepare result rounds and matrix scores using the selected project and database. */
     public function init()
     {
         $this->params = $this->app->getParams();
@@ -192,6 +193,7 @@ class sportsmanagementViewResultsmatrix extends sportsmanagementView
         }
     }
 
+    /** Build the round selector options with SportsManagement result-matrix routes. */
     public function getRoundSelectNavigation(&$rounds)
     {
         $jinput = $this->jinput;

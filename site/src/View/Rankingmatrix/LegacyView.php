@@ -68,6 +68,7 @@ class sportsmanagementViewRankingmatrix extends sportsmanagementView
 {
     public $mdlClub = null;
 
+    /** Load project ranking and match-matrix data for the combined legacy layout. */
     public function init()
     {
         $this->jinput->set('r', 0);

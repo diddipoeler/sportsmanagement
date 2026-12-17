@@ -10,7 +10,7 @@ on:
       - 'site/src/View/Sportsmanagement/HtmlView.php'
       - 'site/views/sportsmanagement/view.html.php'
       - 'site/views/jsonfeed/view.html.php'
-      - 'site/src/View/Jsonfeed/LegacyView.php'
+      - 'site/src/View/Jsonfeed/HtmlView.php'
       - 'site/views/sishandball/view.html.php'
       - 'admin/src/View/Footer/HtmlView.php'
       - 'admin/views/footer/view.html.php'
@@ -25,7 +25,7 @@ on:
       - 'site/src/View/Sportsmanagement/HtmlView.php'
       - 'site/views/sportsmanagement/view.html.php'
       - 'site/views/jsonfeed/view.html.php'
-      - 'site/src/View/Jsonfeed/LegacyView.php'
+      - 'site/src/View/Jsonfeed/HtmlView.php'
       - 'site/views/sishandball/view.html.php'
       - 'admin/src/View/Footer/HtmlView.php'
       - 'admin/views/footer/view.html.php'
@@ -56,7 +56,7 @@ jobs:
             site/views/json/view.html.php
             site/src/View/Sportsmanagement/HtmlView.php
             site/views/sportsmanagement/view.html.php
-            site/src/View/Jsonfeed/LegacyView.php
+            site/src/View/Jsonfeed/HtmlView.php
             site/views/sishandball/view.html.php
             admin/src/View/Footer/HtmlView.php
             admin/views/footer/view.html.php

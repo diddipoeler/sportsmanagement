@@ -19,7 +19,8 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Log\Log;
 
-JLoader::import('components.com_sportsmanagement.models.predictionusers', JPATH_SITE);
+require_once JPATH_SITE . '/components/com_sportsmanagement/src/Legacy/LegacySiteModelAliases.php';
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('predictionusers');
 
 /**
  * sportsmanagementViewPredictionUser

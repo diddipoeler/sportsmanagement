@@ -21,12 +21,6 @@
  */
 \defined('_JEXEC') or die;
 use Joomla\CMS\Document\HtmlDocument;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Uri\Uri;
-use Joomla\Registry\Registry;
-use Joomla\CMS\Filesystem\File;
-use Joomla\CMS\Form\Form;
 
 /**
  * sportsmanagementViewMatchReport
@@ -41,6 +35,7 @@ class sportsmanagementViewrankingplayerbillard extends sportsmanagementView
 {
 
 	
+	/** Load billiards match singles, calculate the player ranking and register PDF export assets. */
 	public function init()
 	{
 if ($this->document instanceof HtmlDocument)
