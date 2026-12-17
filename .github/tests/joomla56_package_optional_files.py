@@ -94,12 +94,16 @@ class OptionalFilesTest(unittest.TestCase):
               ("division", "jlextcountry", "position", "predictionproject",
                "predictiontemplate", "rosterposition",
                "agegroup", "club", "eventtype", "extrafield", "league", "playground",
-               "predictionround", "season", "sportstype", "team")),
+               "predictionround", "season", "sportstype", "team",
+               "player", "predictiongroup", "predictionmember", "project",
+               "projectposition", "projectreferee", "round")),
         })
         import hashlib
-        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, forms), {
+        bridges = BUILDER.reviewed_admin_form_bridges(ROOT)
+        self.assertEqual(len(bridges), 22)
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, forms | bridges), {
             path.as_posix(): hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-            for path in forms
+            for path in forms | bridges
         })
 
     def test_migrated_form_requires_native_field_and_namespace(self):

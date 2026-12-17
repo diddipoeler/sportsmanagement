@@ -740,7 +740,7 @@ def reviewed_admin_form_bridges(root):
 
 
 def standard_admin_form_exclusions(root):
-    """Promote eighteen verified native forms (49892294407)."""
+    """Promote twenty-five verified native forms (50007322546)."""
     return ((reviewed_admin_form_duplicates(root) | reviewed_admin_migrated_forms(root)
              | reviewed_admin_form_revisions(root))
             & {PurePosixPath("admin/models/forms/jsmgcalendar.xml"),
@@ -749,7 +749,9 @@ def standard_admin_form_exclusions(root):
                  ("division", "jlextcountry", "position", "predictionproject",
                   "predictiontemplate", "rosterposition",
                   "agegroup", "club", "eventtype", "extrafield", "league", "playground",
-                  "predictionround", "season", "sportstype", "team"))})
+                  "predictionround", "season", "sportstype", "team",
+                  "player", "predictiongroup", "predictionmember", "project",
+                  "projectposition", "projectreferee", "round"))})
 
 
 def legacy_cleanup_inventory(root, redundant):
@@ -799,11 +801,12 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # Nine controller bridges passed all reduced installations in run 49484686017.
     redundant.update(reviewed_site_controller_bridges(root, extended=prune_site_layouts))
     redundant.update(standard_admin_form_exclusions(root))
+    # All 22 forwarding files passed four reduced install/upgrade scenarios.
+    redundant.update(reviewed_admin_form_bridges(root))
     if prune_admin_layouts:
         redundant.update(reviewed_admin_form_duplicates(root))
         redundant.update(reviewed_admin_migrated_forms(root))
         redundant.update(reviewed_admin_form_revisions(root))
-        redundant.update(reviewed_admin_form_bridges(root))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -815,7 +818,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
                         | reviewed_admin_list_layout_bridges(root) | reviewed_administrator_view_bridges(root)
                         | reviewed_administrator_mvc_bridges(root) | reviewed_table_bridges(root)
                         | reviewed_site_layout_bridges(root) | reviewed_site_model_bridges(root)
-                        | reviewed_site_controller_bridges(root) | standard_admin_form_exclusions(root))
+                        | reviewed_site_controller_bridges(root) | standard_admin_form_exclusions(root)
+                        | reviewed_admin_form_bridges(root))
             info = zipfile.ZipInfo("jsm-legacy-cleanup.json", (1980, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
