@@ -17,8 +17,14 @@ $base = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement';
 $prefix = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\';
 $loader = new \Composer\Autoload\ClassLoader();
 $loader->addPsr4($prefix, $base . '/src');
+// The isolated bootstrap does not initialise Joomla's extension namespace map.
+$loader->addPsr4('Joomla\\Component\\Contact\\Administrator\\',
+    JPATH_ADMINISTRATOR . '/components/com_contact/src');
+$loader->addPsr4('Joomla\\Component\\Categories\\Administrator\\',
+    JPATH_ADMINISTRATOR . '/components/com_categories/src');
 $loader->register(true);
 \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyFormAliases::register();
+$failures = [];
 foreach (['JFormFieldCountry' => 'Field\\CountryField',
           'JFormFieldSportstypelist' => 'Field\\SportstypelistField',
           'JFormFieldParentdivision' => 'Field\\ParentdivisionField',
@@ -36,6 +42,7 @@ foreach (['project', 'player', 'round', 'eventtype', 'extrafield', 'agegroup', '
           'rosterposition', 'season', 'sportstype', 'statistic', 'team',
           'clubname', 'jlextassociation', 'jlextfederation', 'predictiongroup',
           'predictionmember', 'projectposition', 'projectreferee'] as $name) {
+    try {
     $file = $base . '/forms/' . $name . '.xml';
     $form = new \Joomla\CMS\Form\Form('jsm.test.' . $name);
     if (!$form->loadFile($file)) {
@@ -58,14 +65,26 @@ foreach (['project', 'player', 'round', 'eventtype', 'extrafield', 'agegroup', '
             continue;
         }
         // Resolve classes only: rendering may require an authenticated request.
-        $class = \Joomla\CMS\Form\FormHelper::loadFieldType($type, false);
-        if (!$class) {
-            throw new RuntimeException($name . ': unresolved field ' . $type);
-        }
-        $rule = (string) $field['validate'];
-        if ($rule !== '' && !\Joomla\CMS\Form\FormHelper::loadRuleType($rule, false)) {
-            throw new RuntimeException($name . ': unresolved rule ' . $rule);
+        try {
+            $class = \Joomla\CMS\Form\FormHelper::loadFieldType($type, false);
+            if (!$class) {
+                throw new RuntimeException('unresolved field ' . $type);
+            }
+            $rule = (string) $field['validate'];
+            if ($rule !== '' && !\Joomla\CMS\Form\FormHelper::loadRuleType($rule, false)) {
+                throw new RuntimeException('unresolved rule ' . $rule);
+            }
+        } catch (\Throwable $error) {
+            $failures[] = $name . '/' . (string) $field['name'] . ': ' . $error->getMessage();
         }
     }
-    echo 'PASS native form: ' . $name . PHP_EOL;
+    echo 'Checked native form: ' . $name . PHP_EOL;
+    } catch (\Throwable $error) {
+        $failures[] = $name . ': ' . $error->getMessage();
+    }
 }
+if ($failures !== []) {
+    fwrite(STDERR, implode(PHP_EOL, $failures) . PHP_EOL);
+    exit(1);
+}
+echo 'All native forms resolved successfully.' . PHP_EOL;
