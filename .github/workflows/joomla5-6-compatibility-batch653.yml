@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/models/match.php'
       - 'site/helpers/comments.php'
+      - 'site/src/Helper/LegacyCommentsFacade.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - '.github/workflows/joomla5-6-compatibility-batch653.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'admin/models/match.php'
       - 'site/helpers/comments.php'
+      - 'site/src/Helper/LegacyCommentsFacade.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - '.github/workflows/joomla5-6-compatibility-batch653.yml'
 
@@ -37,6 +39,7 @@ jobs:
           files=(
             admin/models/match.php
             site/helpers/comments.php
+            site/src/Helper/LegacyCommentsFacade.php
             modules/mod_sportsmanagement_teamstats_ranking/helper.php
           )
 
@@ -59,7 +62,7 @@ jobs:
           if "$row->time_present = substr($timePresent, 0, 5);" not in segment:
               raise SystemExit('Google Calendar match time is not normalized in PHP')
 
-          comments = Path('site/helpers/comments.php').read_text()
+          comments = Path('site/src/Helper/LegacyCommentsFacade.php').read_text()
           if 'private static function database(): DatabaseInterface' not in comments:
               raise SystemExit('Comments database resolver helper is missing')
           if 'private static function joomlaDatabase(): DatabaseInterface' not in comments:

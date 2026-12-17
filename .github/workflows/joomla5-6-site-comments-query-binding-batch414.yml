@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/helpers/comments.php'
+      - 'site/src/Helper/LegacyCommentsFacade.php'
       - '.github/workflows/joomla5-6-site-comments-query-binding-batch414.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/helpers/comments.php'
+      - 'site/src/Helper/LegacyCommentsFacade.php'
       - '.github/workflows/joomla5-6-site-comments-query-binding-batch414.yml'
 
 permissions:
@@ -28,8 +30,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=site/helpers/comments.php
+          file=site/src/Helper/LegacyCommentsFacade.php
           php -l "$file"
+          php -l site/helpers/comments.php
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"
           done

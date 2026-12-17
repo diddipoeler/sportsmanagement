@@ -5,9 +5,11 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/helpers/comments.php'
+      - 'site/src/Helper/LegacyCommentsFacade.php'
       - 'site/helpers/countries.php'
       - 'site/helpers/imageselect.php'
       - 'site/helpers/predictionroute.php'
+      - 'site/src/Helper/PredictionRouteCompatibilityHelper.php'
       - 'site/helpers/ranking.php'
       - 'site/helpers/route.php'
       - '.github/workflows/joomla5-6-site-helper-legacy-batch345.yml'
@@ -15,9 +17,11 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/helpers/comments.php'
+      - 'site/src/Helper/LegacyCommentsFacade.php'
       - 'site/helpers/countries.php'
       - 'site/helpers/imageselect.php'
       - 'site/helpers/predictionroute.php'
+      - 'site/src/Helper/PredictionRouteCompatibilityHelper.php'
       - 'site/helpers/ranking.php'
       - 'site/helpers/route.php'
       - '.github/workflows/joomla5-6-site-helper-legacy-batch345.yml'
@@ -40,9 +44,11 @@ jobs:
           set -euo pipefail
           files=(
             site/helpers/comments.php
+            site/src/Helper/LegacyCommentsFacade.php
             site/helpers/countries.php
             site/helpers/imageselect.php
             site/helpers/predictionroute.php
+            site/src/Helper/PredictionRouteCompatibilityHelper.php
             site/helpers/ranking.php
             site/helpers/route.php
           )
@@ -55,8 +61,8 @@ jobs:
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
           done
-          grep -Fq -- 'SportsManagement native MatchComments helper could not be loaded.' site/helpers/comments.php
+          grep -Fq -- 'SportsManagement native MatchComments helper could not be loaded.' site/src/Helper/LegacyCommentsFacade.php
           grep -Fq -- 'SportsManagement database resolver could not be loaded.' site/helpers/countries.php
-          grep -Fq -- 'SportsManagement native SiteRouteHelper could not be loaded.' site/helpers/predictionroute.php
+          grep -Fq -- 'SportsManagement native SiteRouteHelper could not be loaded.' site/src/Helper/PredictionRouteCompatibilityHelper.php
           ! grep -Fq -- '@version    1.0.05' site/helpers/ranking.php
           ! grep -Fq -- '@version    1.0.05' site/helpers/route.php

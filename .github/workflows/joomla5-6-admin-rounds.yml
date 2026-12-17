@@ -3,10 +3,10 @@ name: Joomla 5/6 administrator rounds migration gate
 on:
   push:
     branches: [joomla5-6]
-    paths: ['admin/src/View/Rounds/**', 'admin/src/Model/RoundsModel.php', 'admin/src/Table/RoundTable.php', 'admin/src/Helper/SportsManagementDateHelper.php', '.github/tests/joomla56_round_date_binding.php', 'admin/src/Controller/RoundsController.php', '.github/tests/joomla56_admin_rounds_write_guards.php', 'admin/views/rounds/**', 'admin/tmpl/rounds/**', '.github/workflows/joomla5-6-admin-rounds.yml']
+    paths: ['admin/src/View/Rounds/**', '.github/tests/joomla56_rounds_delete_toolbar.php', '.github/tests/joomla56_legacy_bridge_contract.py', 'admin/src/Model/RoundsModel.php', 'admin/src/Table/RoundTable.php', 'admin/src/Helper/SportsManagementDateHelper.php', '.github/tests/joomla56_round_date_binding.php', 'admin/src/Controller/RoundsController.php', '.github/tests/joomla56_admin_rounds_write_guards.php', 'admin/views/rounds/**', 'admin/tmpl/rounds/**', '.github/workflows/joomla5-6-admin-rounds.yml']
   pull_request:
     branches: [master]
-    paths: ['admin/src/View/Rounds/**', 'admin/src/Model/RoundsModel.php', 'admin/src/Table/RoundTable.php', 'admin/src/Helper/SportsManagementDateHelper.php', '.github/tests/joomla56_round_date_binding.php', 'admin/src/Controller/RoundsController.php', '.github/tests/joomla56_admin_rounds_write_guards.php', 'admin/views/rounds/**', 'admin/tmpl/rounds/**', '.github/workflows/joomla5-6-admin-rounds.yml']
+    paths: ['admin/src/View/Rounds/**', '.github/tests/joomla56_rounds_delete_toolbar.php', '.github/tests/joomla56_legacy_bridge_contract.py', 'admin/src/Model/RoundsModel.php', 'admin/src/Table/RoundTable.php', 'admin/src/Helper/SportsManagementDateHelper.php', '.github/tests/joomla56_round_date_binding.php', 'admin/src/Controller/RoundsController.php', '.github/tests/joomla56_admin_rounds_write_guards.php', 'admin/views/rounds/**', 'admin/tmpl/rounds/**', '.github/workflows/joomla5-6-admin-rounds.yml']
 
 jobs:
   native-rounds:
@@ -34,10 +34,10 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           view = Path('admin/src/View/Rounds/HtmlView.php').read_text()
-          legacy = Path('admin/views/rounds/view.html.php').read_text()
           for needle in ('instanceof RoundsModel', '$app = SportsManagementAdministratorApplicationResolver::resolve();', '$model->getState()', '$model->getItems()', '$model->getPagination()', '$model->getFilterForm()', '$model->getActiveFilters()'):
               if needle not in view: raise SystemExit(f'missing rounds contract: {needle}')
-          if 'class_alias(HtmlView::class' not in legacy: raise SystemExit('rounds legacy view is not an alias')
           for needle in ('use Joomla\\CMS\\Factory;', 'Factory::getApplication()', "$this->get('", 'BaseDatabaseModel::getInstance('):
               if needle in view: raise SystemExit(f'deprecated rounds view API: {needle}')
           PY
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/rounds/view.html.php Rounds sportsmanagementViewrounds
+          php .github/tests/joomla56_rounds_delete_toolbar.php
