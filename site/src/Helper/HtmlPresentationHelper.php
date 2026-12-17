@@ -38,6 +38,10 @@ use Joomla\CMS\Component\ComponentHelper;
  */
 class HtmlPresentationHelper
 {
+    /**
+     * Resolve the active Joomla application for frontend presentation helpers.
+     * @return CMSApplicationInterface Current Joomla application.
+     */
     private static function siteApplication(): CMSApplicationInterface
     {
         return Factory::getApplication();
@@ -1028,8 +1032,8 @@ class HtmlPresentationHelper
 			// $params["dir"] = $jinput->get('dir', 'DESC', 'STR');
 			if ($jinput->get('order', '', 'STR') == $paramName) {
 				$params["order"] = $paramName;
-				$params["dir"] = (self::siteApplication()->getInput()->getVar('dir', '') == 'ASC') ? 'DESC' : 'ASC';
-				$imgname = 'sort' . (self::siteApplication()->getInput()->getVar('dir', '') == 'ASC' ? "02" : "01") . '.gif';
+				$params["dir"] = (self::siteApplication()->getInput()->getCmd('dir', '') == 'ASC') ? 'DESC' : 'ASC';
+				$imgname = 'sort' . (self::siteApplication()->getInput()->getCmd('dir', '') == 'ASC' ? "02" : "01") . '.gif';
 				$img = HTMLHelper::image('media/com_sportsmanagement/jl_images/' . $imgname, $params["dir"]);
 			} else {
 				$params["order"] = $paramName;
@@ -1108,8 +1112,8 @@ class HtmlPresentationHelper
 
 			if ($jinput->get('order', '', 'STR') == $paramName) {
 				$params["order"] = $paramName;
-				$params["dir"] = (self::siteApplication()->getInput()->getVar('dir', '') == 'ASC') ? 'DESC' : 'ASC';
-				$imgname = 'sort' . (self::siteApplication()->getInput()->getVar('dir', '') == 'ASC' ? "02" : "01") . '.gif';
+				$params["dir"] = (self::siteApplication()->getInput()->getCmd('dir', '') == 'ASC') ? 'DESC' : 'ASC';
+				$imgname = 'sort' . (self::siteApplication()->getInput()->getCmd('dir', '') == 'ASC' ? "02" : "01") . '.gif';
 				$img = HTMLHelper::image('media/com_sportsmanagement/jl_images/' . $imgname, $params["dir"]);
 			} else {
 				$params["order"] = $paramName;

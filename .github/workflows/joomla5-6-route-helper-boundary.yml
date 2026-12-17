@@ -6,10 +6,12 @@ on:
       - joomla5-6
     paths:
       - 'site/helpers/route.php'
+      - 'site/src/Helper/RouteHelper.php'
       - '.github/workflows/joomla5-6-route-helper-boundary.yml'
   pull_request:
     paths:
       - 'site/helpers/route.php'
+      - 'site/src/Helper/RouteHelper.php'
       - '.github/workflows/joomla5-6-route-helper-boundary.yml'
 
 jobs:
@@ -23,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          helper='site/helpers/route.php'
+          helper='site/src/Helper/RouteHelper.php'
           failures=0
 
           if grep -nE '\bJFactory\b|\bJRequest\b|\bjimport\s*\(|\bJRoute\b|\bJURI\b|Factory::getDbo\s*\(|Factory::getDBO\s*\(' "$helper"; then
@@ -51,3 +53,4 @@ jobs:
           fi
 
           php -l "$helper"
+          php -l site/helpers/route.php

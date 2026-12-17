@@ -6,6 +6,7 @@ on:
       - joomla5-6
     paths:
       - 'admin/libraries/sportsmanagement/formbehavior2.php'
+      - 'admin/src/Helper/Select2FormBehaviorHelper.php'
       - 'admin/libraries/sportsmanagement/table.php'
       - 'admin/src/Table/SportsManagementTable.php'
       - '.github/workflows/joomla5-6-formbehavior-table-batch23.yml'
@@ -14,6 +15,7 @@ on:
       - master
     paths:
       - 'admin/libraries/sportsmanagement/formbehavior2.php'
+      - 'admin/src/Helper/Select2FormBehaviorHelper.php'
       - 'admin/libraries/sportsmanagement/table.php'
       - 'admin/src/Table/SportsManagementTable.php'
       - '.github/workflows/joomla5-6-formbehavior-table-batch23.yml'
@@ -31,6 +33,7 @@ jobs:
 
           php_files=(
             admin/libraries/sportsmanagement/formbehavior2.php
+            admin/src/Helper/Select2FormBehaviorHelper.php
             admin/libraries/sportsmanagement/table.php
             admin/src/Table/SportsManagementTable.php
           )
@@ -44,19 +47,19 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          if grep -En 'JFactory::|JRequest::|Factory::getApplication\(\)|Factory::getDocument\(\)|addScriptDeclaration\(' admin/libraries/sportsmanagement/formbehavior2.php; then
+          if grep -En 'JFactory::|JRequest::|Factory::getApplication\(\)|Factory::getDocument\(\)|addScriptDeclaration\(' admin/src/Helper/Select2FormBehaviorHelper.php; then
             echo 'Deprecated Joomla document API found in formbehavior2.php.' >&2
             exit 1
           fi
 
-          grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/libraries/sportsmanagement/formbehavior2.php
-          grep -Fq 'getWebAssetManager()' admin/libraries/sportsmanagement/formbehavior2.php
-          grep -Fq 'registerScript(' admin/libraries/sportsmanagement/formbehavior2.php
-          grep -Fq 'registerStyle(' admin/libraries/sportsmanagement/formbehavior2.php
-          grep -Fq 'addInlineScript(' admin/libraries/sportsmanagement/formbehavior2.php
-          grep -Fq 'select2.min.js' admin/libraries/sportsmanagement/formbehavior2.php
-          grep -Fq 'select2_locale_cs.js' admin/libraries/sportsmanagement/formbehavior2.php
-          grep -Fq 'select2.css' admin/libraries/sportsmanagement/formbehavior2.php
+          grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/Helper/Select2FormBehaviorHelper.php
+          grep -Fq 'getWebAssetManager()' admin/src/Helper/Select2FormBehaviorHelper.php
+          grep -Fq 'registerScript(' admin/src/Helper/Select2FormBehaviorHelper.php
+          grep -Fq 'registerStyle(' admin/src/Helper/Select2FormBehaviorHelper.php
+          grep -Fq 'addInlineScript(' admin/src/Helper/Select2FormBehaviorHelper.php
+          grep -Fq 'select2.min.js' admin/src/Helper/Select2FormBehaviorHelper.php
+          grep -Fq 'select2_locale_cs.js' admin/src/Helper/Select2FormBehaviorHelper.php
+          grep -Fq 'select2.css' admin/src/Helper/Select2FormBehaviorHelper.php
 
           grep -Fq 'class JSMTable extends SportsManagementTable' admin/libraries/sportsmanagement/table.php
           grep -Fq "require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php';" admin/libraries/sportsmanagement/table.php
