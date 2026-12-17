@@ -713,6 +713,10 @@ jobs:
           docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php
           docker exec jsm-joomla php -l /tmp/jsm-native-model-loading.php
           docker exec jsm-joomla php /tmp/jsm-native-model-loading.php
+      - name: Verify native administrator form loading and field resolution
+        run: |
+          docker cp .github/tests/joomla56_native_form_loading.php jsm-joomla:/tmp/jsm-native-form-loading.php
+          docker exec jsm-joomla php /tmp/jsm-native-form-loading.php
       - name: Load all native administrator model classes against installed Joomla
         run: |
           docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php
