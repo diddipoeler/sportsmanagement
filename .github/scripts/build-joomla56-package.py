@@ -456,6 +456,9 @@ def reviewed_administrator_view_bridges(root, extended=False):
     names += ("agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "extrafield", "jlextcountry", "jlextassociation", "clubname")
     # Both edit forms passed the Joomla 5/6 reduced matrix (49771028205).
     names += ("statistic", "division")
+    # Trial eight further edit views in reduced installation packages only.
+    if extended:
+        names += ("project", "round", "club", "team", "player", "league", "playground", "jlextfederation")
     for name in names:
         relative = PurePosixPath("admin/views") / name / "view.html.php"
         source = root / relative
