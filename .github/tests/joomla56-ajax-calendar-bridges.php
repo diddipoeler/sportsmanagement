@@ -26,10 +26,16 @@ if (!is_string($site) || !str_contains($site, "is_readable(\$legacyAjaxControlle
     throw new RuntimeException('Site legacy Ajax bridge lost its file and alias guards.');
 }
 
-if (!is_string($admin) || !str_contains($admin, "ajax.json.php")
-    || !str_contains($admin, "is_readable(\$legacyAjaxController)")
-    || !str_contains($admin, "class_exists('sportsmanagementControllerAjax', false)")) {
-    throw new RuntimeException('Administrator Ajax bridge must share the JSON controller and guard its alias.');
+$json = file_get_contents($root . '/admin/controllers/ajax.json.php');
+$loader = file_get_contents($root . '/admin/src/Legacy/LegacyControllerAliases.php');
+$native = $root . '/admin/src/Controller/AjaxController.php';
+$forward = "LegacyControllerAliases::loadNativeBridge('AjaxController', 'sportsmanagementControllerAjax')";
+if (!is_string($admin) || !str_contains($admin, $forward)
+    || !is_string($json) || !str_contains($json, $forward)
+    || !is_string($loader) || !str_contains($loader, 'class_exists($legacy, false)')
+    || !str_contains($loader, 'class_alias($native, $legacy)')
+    || !is_file($native)) {
+    throw new RuntimeException('Administrator Ajax entry points must share the native controller and guard its alias.');
 }
 
 require_once $root . '/modules/mod_sportsmanagement_calendar/src/Runtime/CalendarFunctions.php';

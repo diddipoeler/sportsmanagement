@@ -98,8 +98,8 @@ jobs:
           grep -Fq "ToolbarHelper::apply('jlextcountry.apply')" admin/src/View/Jlextcountry/HtmlView.php
           grep -Fq 'final class HtmlView extends BaseHtmlView' admin/src/View/Jlextcountries/HtmlView.php
           grep -Fq "'jlextcountries.importplz'" admin/src/View/Jlextcountries/HtmlView.php
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewJlextcountry')" admin/views/jlextcountry/view.html.php
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewjlextcountries')" admin/views/jlextcountries/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextcountry/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextcountries/view.html.php
 
           grep -Fq "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/jlextcountries/default.php'" admin/views/jlextcountries/tmpl/default.php
           grep -Fq "HTMLHelper::_('form.token')" admin/tmpl/jlextcountries/default.php
