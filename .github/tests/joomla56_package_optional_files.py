@@ -81,7 +81,9 @@ class OptionalFilesTest(unittest.TestCase):
             PurePosixPath("admin/models/forms/jsmgcalendar.xml"),
             *(PurePosixPath("admin/models/forms") / (name + ".xml") for name in
               ("division", "jlextcountry", "position", "predictionproject",
-               "predictiontemplate", "rosterposition")),
+               "predictiontemplate", "rosterposition",
+               "agegroup", "club", "eventtype", "extrafield", "league", "playground",
+               "predictionround", "season", "sportstype", "team")),
         })
         import hashlib
         self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, forms), {

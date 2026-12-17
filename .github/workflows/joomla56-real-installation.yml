@@ -678,7 +678,7 @@ jobs:
           grep -Fx 'admin/forms/projectteam.xml' /tmp/jsm-form-entries
           if grep -Fx 'admin/models/forms/projectteam.xml' /tmp/jsm-form-entries; then exit 1; fi
           docker exec jsm-joomla test -f "$base/forms/projectteam.xml"
-          for form in division jlextcountry position predictionproject predictiontemplate rosterposition; do
+          for form in division jlextcountry position predictionproject predictiontemplate rosterposition agegroup club eventtype extrafield league playground predictionround season sportstype team; do
             grep -Fx "admin/forms/$form.xml" /tmp/jsm-form-entries
             if grep -Fx "admin/models/forms/$form.xml" /tmp/jsm-form-entries; then exit 1; fi
             docker exec jsm-joomla test -f "$base/forms/$form.xml"
@@ -714,7 +714,6 @@ jobs:
           docker exec jsm-joomla php -l /tmp/jsm-native-model-loading.php
           docker exec jsm-joomla php /tmp/jsm-native-model-loading.php
       - name: Load all native administrator model classes against installed Joomla
-        if: ${{ !cancelled() }}
         run: |
           docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php
           docker exec jsm-joomla php /tmp/jsm-native-model-loading.php Administrator

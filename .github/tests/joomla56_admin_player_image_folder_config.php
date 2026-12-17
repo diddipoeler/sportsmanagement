@@ -92,6 +92,17 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
         public function __construct() { $this->form = new FakePlayerForm(); }
 
         /**
+         * Simulate the shared native administrator form loading contract.
+         * @param array $data Existing form values.
+         * @param bool $loadData Whether persisted values are loaded.
+         * @return FakePlayerForm|false The loaded form or failure.
+         */
+        public function getForm($data = [], $loadData = true) {
+            return $this->loadForm('com_sportsmanagement.player', 'player',
+                ['control' => 'jform', 'load_data' => $loadData]);
+        }
+
+        /**
          * Model Joomla loadForm for the expected player XML form.
          *
          * @param string $name Namespaced form name.
