@@ -1,0 +1,28 @@
+<?php
+/**
+ * Check native helper compatibility entry points and shared static state.
+ * @version 5.6.0
+ * @author diddipoeler
+ * @copyright Copyright (C) diddipoeler
+ * @license GNU General Public License version 2 or later; see LICENSE.txt
+ */
+define('_JEXEC', 1);
+define('JPATH_SITE', dirname(__DIR__, 2) . '/site');
+define('JPATH_ADMINISTRATOR', dirname(__DIR__, 2) . '/admin');
+require JPATH_SITE . '/src/Helper/RouteHelper.php';
+require JPATH_ADMINISTRATOR . '/src/Helper/Select2FormBehaviorHelper.php';
+require JPATH_SITE . '/helpers/route.php';
+require JPATH_ADMINISTRATOR . '/libraries/sportsmanagement/formbehavior2.php';
+$route = \Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper::class;
+$select = \Diddipoeler\Component\SportsManagement\Administrator\Helper\Select2FormBehaviorHelper::class;
+if (!is_a('sportsmanagementHelperRoute', $route, true)
+    || !is_a('JHtmlFormbehavior2', $select, true)
+    || !is_callable([$route, 'getSportsmanagementRoute'])
+    || !is_callable([$select, 'select2'])) {
+    throw new RuntimeException('Native helper compatibility failed.');
+}
+sportsmanagementHelperRoute::$season = 17;
+if ($route::$season !== 17) {
+    throw new RuntimeException('Legacy and native route helper state differs.');
+}
+echo "Native helper compatibility passed.\n";

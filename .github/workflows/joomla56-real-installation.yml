@@ -35,6 +35,8 @@ on:
       - 'admin/src/Controller/**'
       - 'admin/controllers/**'
       - 'site/helpers/**'
+      - 'site/src/Helper/**'
+      - '.github/tests/joomla56_native_helper_aliases.php'
       - 'admin/src/Service/**'
       - 'admin/src/Extension/**'
       - 'site/src/Controller/**'
