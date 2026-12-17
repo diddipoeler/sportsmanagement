@@ -18,6 +18,39 @@ final class LegacySiteViewAliases
         'Teaminfo', 'Teamplan', 'Teamstats', 'Tournamentbracket', 'Treetonode', 'Uefawertung',
     ];
     private const RAW_VIEWS = ['Curve', 'Ical', 'Jsonfeed', 'Scoresheet'];
+    // Only HTML views without a competing legacy format or helper alias.
+    private const REVIEWED_HTML_ALIASES = [
+        'Jlxmlexports', 'Json', 'Nextmatch', 'Player', 'Rankingalltime', 'Rivals',
+        'Sishandball', 'Sportsmanagement', 'Teaminfo', 'Teamplan', 'Teamstats',
+        'Tournamentbracket', 'Treetonode', 'Uefawertung',
+    ];
+
+    private static bool $registered = false;
+
+    /**
+     * Register lazy aliases for unambiguous native frontend HTML views.
+     *
+     * Call only in the site client. Matrix and Results retain explicit
+     * historical loaders, and views with RAW or PDF entry points are excluded.
+     * @return void
+     */
+    public static function register(): void
+    {
+        if (self::$registered) {
+            return;
+        }
+        self::$registered = true;
+
+        spl_autoload_register(static function (string $class): void {
+            foreach (self::REVIEWED_HTML_ALIASES as $view) {
+                if (strcasecmp($class, 'sportsmanagementView' . $view) === 0) {
+                    self::load($view, 'Html', $class);
+                    return;
+                }
+            }
+        });
+    }
+
     private const PROJECT_VIEWS = [
         'Matrix', 'Nextmatch', 'Player', 'Ranking', 'Rankingalltime', 'Results',
         'Rivals', 'Teaminfo', 'Teamplan', 'Teamstats', 'Tournamentbracket', 'Treetonode', 'Uefawertung',

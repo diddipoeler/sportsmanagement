@@ -387,12 +387,19 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
                     "jlextprofleagimport", "jlextsisimport", "jlxmlexports", "jlxmlimport", "joomleagueimport",
                     "joomleagueimports", "jsmgcalendar", "predictionproject", "predictionround", "predictiontemplate",
                     "smextxmleditor", "smextxmleditors", "smquotetxt", "transifex", "update",
+                    "currentseason", "databasetool", "databasetools", "jlextindividualsport", "jlextindividualsportes",
+                    "jsmgcalendarimport", "teamtrainingsdata", "teamtrainingsdatas", "treetomatch",
                 )),
                 ("Model", "models", (
                     "cpanel", "github", "githubinstall", "imagehandler", "imagelist",
                     "installhelper", "jlextdbbimport", "jlextdfbkeyimport", "jlextdfbnetplayerimport", "jlexthandballnet",
                     "jlextlmoimports", "jlextprofleagimport", "jlextsisimport", "jlxmlimports", "smextxmleditor",
                     "smextxmleditors", "smquotestxt", "smquotetxt", "specialextensions", "updates",
+                    "currentseasons", "databasetools", "jlextindividualsportes", "jsmgcalendarimport", "matchevent",
+                    "matchplayer", "matchreferee", "matchstaff", "matchstaffstatistic", "matchstatistic",
+                    "positioneventtype", "positionstatistic", "quickadd", "seasonperson", "seasonteam",
+                    "seasonteamperson", "teamstaff", "teamstaffs", "trainingdata", "trainingsdata",
+                    "treetomatch", "treetomatchs", "treetonodes",
                 )),
             ):
                 target_section = re.search(
@@ -538,6 +545,51 @@ def reviewed_site_layout_bridges(root, extended=False):
     ):
         excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
                         tuple("default_" + part + ".php" for part in parts), client="site"))
+    return excluded
+
+
+def reviewed_site_view_bridges(root, extended=False):
+    """Select exact, format-unambiguous frontend HTML bridge files for testing."""
+    if not extended:
+        return set()
+    loader = root / "site/src/Legacy/LegacySiteViewAliases.php"
+    provider = root / "admin/services/provider.php"
+    bootstrap = root / "site/sportsmanagement.php"
+    if any(not p.is_file() or p.is_symlink() for p in (loader, provider, bootstrap)):
+        return set()
+    registry = loader.read_text(encoding="utf-8")
+    match = re.search(r"private const REVIEWED_HTML_ALIASES = \[(.*?)\];", registry, re.S)
+    if not match or "function register()" not in registry:
+        return set()
+    registered = set(re.findall(r"'([A-Za-z][A-Za-z0-9]*)'", match.group(1)))
+    if any("LegacySiteViewAliases::register();" not in p.read_text(encoding="utf-8")
+           for p in (provider, bootstrap)):
+        return set()
+    excluded = set()
+    for view in ("Jlxmlexports", "Json", "Nextmatch", "Player", "Rankingalltime",
+                 "Rivals", "Sishandball", "Sportsmanagement", "Teaminfo", "Teamplan",
+                 "Teamstats", "Tournamentbracket", "Treetonode", "Uefawertung"):
+        relative = PurePosixPath("site/views") / view.lower() / "view.html.php"
+        source = root / relative
+        native = root / "site/src/View" / view / "HtmlView.php"
+        if view not in registered or any(not p.is_file() or p.is_symlink() for p in (source, native)):
+            continue
+        # A future RAW/PDF view or alternate entry point invalidates this trial.
+        if (any(p != source for p in source.parent.glob("view.*.php"))
+                or any(p != native for p in native.parent.glob("*View.php"))):
+            continue
+        code = source.read_text(encoding="utf-8")
+        code = re.sub(r"\A<\?php\s*", "", code, count=1)
+        code = re.sub(r"\A(?:\s*/\*\*(?:(?!\*/)[\s\S])*\*/\s*)+", "", code)
+        prefix = (
+            r"\defined('_JEXEC') or die;" + "\n\n"
+            "require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';\n\n"
+            r"\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('"
+            + view + "', 'Html', '"
+        )
+        code = code.strip()
+        if code.startswith(prefix) and code[len(prefix):].lower() == ("sportsmanagementView" + view + "');").lower():
+            excluded.add(relative)
     return excluded
 
 
@@ -928,6 +980,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # successful four-scenario reduced installation run (49331441770).
     # Native templates and all non-forwarding partials remain in every package.
     redundant.update(reviewed_site_layout_bridges(root, extended=prune_site_layouts))
+    redundant.update(reviewed_site_view_bridges(root, extended=prune_site_layouts))
     redundant.update(reviewed_site_model_bridges(root, extended=prune_site_layouts))
     # Nine controller bridges passed all reduced installations in run 49484686017.
     redundant.update(reviewed_site_controller_bridges(root, extended=prune_site_layouts))
@@ -948,7 +1001,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             standard = (legacy_agegroup_layout_bridges(root) | legacy_season_layout_bridges(root)
                         | reviewed_admin_list_layout_bridges(root) | reviewed_administrator_view_bridges(root)
                         | reviewed_administrator_mvc_bridges(root) | reviewed_table_bridges(root)
-                        | reviewed_site_layout_bridges(root) | reviewed_site_model_bridges(root)
+                        | reviewed_site_layout_bridges(root) | reviewed_site_view_bridges(root) | reviewed_site_model_bridges(root)
                         | reviewed_site_controller_bridges(root) | standard_admin_form_exclusions(root)
                         | reviewed_admin_form_bridges(root))
             info = zipfile.ZipInfo("jsm-legacy-cleanup.json", (1980, 1, 1, 0, 0, 0))

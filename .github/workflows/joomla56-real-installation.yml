@@ -206,18 +206,24 @@ jobs:
           set -euo pipefail
           docker exec jsm-joomla test -f /var/www/html/components/com_sportsmanagement/helpers/countries.php
           base=/var/www/html/administrator/components/com_sportsmanagement
+          unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-import-entries
           for model in jlextdfbnetplayerimport jlextdbbimport jlextsisimport; do
-            docker exec jsm-joomla php -l "$base/models/$model.php"
             if [[ "${{ matrix.scenario }}" == "upgrade" ]]; then
+              # This stage still runs against the historical starting package.
               implementation="$base/models/$model.php"
             else
               implementation="$base/src/Model/${model^}Model.php"
-              docker exec jsm-joomla php -l "$implementation"
               python3 .github/tests/joomla56_legacy_bridge_contract.py "admin/models/$model.php" "${model^}Model" "sportsmanagementModel$model"
-            docker exec jsm-joomla grep -Fq "LegacyModelAliases::loadNativeBridge(" "$base/models/$model.php"
-            docker exec jsm-joomla php -l "$base/src/Legacy/LegacyModelAliases.php"
-            test "$(sha256sum "admin/models/$model.php" | cut -d' ' -f1)" = "$(docker exec jsm-joomla sha256sum "$base/models/$model.php" | cut -d' ' -f1)"
+              docker exec jsm-joomla php -l "$base/src/Legacy/LegacyModelAliases.php"
+              if grep -Fxq "admin/models/$model.php" /tmp/jsm-import-entries; then
+                docker exec jsm-joomla php -l "$base/models/$model.php"
+                docker exec jsm-joomla grep -Fq "LegacyModelAliases::loadNativeBridge(" "$base/models/$model.php"
+                test "$(sha256sum "admin/models/$model.php" | cut -d' ' -f1)" = "$(docker exec jsm-joomla sha256sum "$base/models/$model.php" | cut -d' ' -f1)"
+              else
+                docker exec jsm-joomla test ! -e "$base/models/$model.php"
+              fi
             fi
+            docker exec jsm-joomla php -l "$implementation"
             docker exec jsm-joomla grep -Fq "JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php'" "$implementation"
           done
       - name: Verify reviewed frontend layout exclusions on clean installation
@@ -648,7 +654,7 @@ jobs:
           spec.loader.exec_module(builder)
           extended = os.environ['REDUCED'] == 'true'
           excluded = builder.reviewed_administrator_mvc_bridges(root, extended=extended)
-          assert len(excluded) == (185 if extended else 140), excluded
+          assert len(excluded) == (217 if extended else 140), excluded
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               for path in sorted(excluded):
@@ -892,6 +898,66 @@ jobs:
             }
             if (class_exists("sportsmanagementViewMatch")) { throw new RuntimeException("Special Match view should not be aliased"); }
           ' -- "${views[@]}"
+      - name: Verify experimental frontend view aliases without legacy entry points
+        if: inputs.reduced
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          import os
+          from pathlib import Path
+          import subprocess
+          from zipfile import ZipFile
+
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          excluded = builder.reviewed_site_view_bridges(root, extended=True)
+          assert len(excluded) == 14, excluded
+          base = "/var/www/html/components/com_sportsmanagement"
+          views = []
+          with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
+              names = set(archive.namelist())
+              for path in sorted(excluded):
+                  view = path.parent.name
+                  views.append(view)
+                  assert path.as_posix() not in names, path
+                  native = f"site/src/View/{view.capitalize()}/HtmlView.php"
+                  assert native in names, native
+                  target = f"{base}/views/{view}/view.html.php"
+                  if os.environ["SCENARIO"] == "upgrade":
+                      subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "php", "-l",
+                                  f"{base}/src/View/{view.capitalize()}/HtmlView.php"], check=True)
+          php = r"""
+          define('_JEXEC', 1);
+          define('JPATH_SITE', '/var/www/html');
+          define('JPATH_ROOT', JPATH_SITE);
+          define('JPATH_LIBRARIES', JPATH_SITE . '/libraries');
+          define('JPATH_ADMINISTRATOR', JPATH_SITE . '/administrator');
+          require JPATH_LIBRARIES . '/vendor/autoload.php';
+          require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/services/provider.php';
+          \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::register();
+          foreach (array_slice($argv, 1) as $view) {
+              $alias = 'sportsmanagementView' . $view;
+              $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\View\\' . ucfirst($view) . '\\HtmlView';
+              if (class_exists($alias, false) || !class_exists($alias) || (new ReflectionClass($alias))->getName() !== $native) {
+                  throw new RuntimeException('Installed lazy site view alias failed: ' . $alias);
+              }
+          }
+          foreach (['Ranking', 'Jsonfeed', 'Curve', 'Ical', 'Scoresheet', 'Matrix', 'Results'] as $view) {
+              if (class_exists('sportsmanagementView' . $view)) {
+                  throw new RuntimeException('Unexpected site view alias for ambiguous format: ' . $view);
+              }
+          }
+          """
+          subprocess.run(["docker", "exec", "--user", "www-data", "jsm-joomla",
+                          "php", "-r", php, "--", *views], check=True)
+          print("Resolved", len(views), "site view aliases without old entry files")
+          PY
       - name: Probe native models without reviewed compatibility files
         run: |
           set -euo pipefail

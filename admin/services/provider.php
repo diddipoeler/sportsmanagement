@@ -81,6 +81,7 @@ return new class implements ServiceProviderInterface
                 \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorMvcAliases::register();
             } elseif ($app->isClient('site')) {
                 \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::register();
+                \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::register();
             }
             $factory = $app->isClient('api')
                 ? new ApiMVCFactory('\\Diddipoeler\\Component\\SportsManagement')

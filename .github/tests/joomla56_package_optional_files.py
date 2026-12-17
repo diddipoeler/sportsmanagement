@@ -343,6 +343,9 @@ class OptionalFilesTest(unittest.TestCase):
         extended = BUILDER.reviewed_administrator_mvc_bridges(ROOT, extended=True)
         trial = {PurePosixPath(path) for path in """
             admin/controllers/cpanel.php
+            admin/controllers/currentseason.php
+            admin/controllers/databasetool.php
+            admin/controllers/databasetools.php
             admin/controllers/github.php
             admin/controllers/githubinstall.php
             admin/controllers/imagehandler.php
@@ -351,6 +354,8 @@ class OptionalFilesTest(unittest.TestCase):
             admin/controllers/jlextdfbkeyimport.php
             admin/controllers/jlextdfbnetplayerimport.php
             admin/controllers/jlexthandballnet.php
+            admin/controllers/jlextindividualsport.php
+            admin/controllers/jlextindividualsportes.php
             admin/controllers/jlextlmoimports.php
             admin/controllers/jlextprofleagimport.php
             admin/controllers/jlextsisimport.php
@@ -359,15 +364,21 @@ class OptionalFilesTest(unittest.TestCase):
             admin/controllers/joomleagueimport.php
             admin/controllers/joomleagueimports.php
             admin/controllers/jsmgcalendar.php
+            admin/controllers/jsmgcalendarimport.php
             admin/controllers/predictionproject.php
             admin/controllers/predictionround.php
             admin/controllers/predictiontemplate.php
             admin/controllers/smextxmleditor.php
             admin/controllers/smextxmleditors.php
             admin/controllers/smquotetxt.php
+            admin/controllers/teamtrainingsdata.php
+            admin/controllers/teamtrainingsdatas.php
             admin/controllers/transifex.php
+            admin/controllers/treetomatch.php
             admin/controllers/update.php
             admin/models/cpanel.php
+            admin/models/currentseasons.php
+            admin/models/databasetools.php
             admin/models/github.php
             admin/models/githubinstall.php
             admin/models/imagehandler.php
@@ -377,18 +388,39 @@ class OptionalFilesTest(unittest.TestCase):
             admin/models/jlextdfbkeyimport.php
             admin/models/jlextdfbnetplayerimport.php
             admin/models/jlexthandballnet.php
+            admin/models/jlextindividualsportes.php
             admin/models/jlextlmoimports.php
             admin/models/jlextprofleagimport.php
             admin/models/jlextsisimport.php
             admin/models/jlxmlimports.php
+            admin/models/jsmgcalendarimport.php
+            admin/models/matchevent.php
+            admin/models/matchplayer.php
+            admin/models/matchreferee.php
+            admin/models/matchstaff.php
+            admin/models/matchstaffstatistic.php
+            admin/models/matchstatistic.php
+            admin/models/positioneventtype.php
+            admin/models/positionstatistic.php
+            admin/models/quickadd.php
+            admin/models/seasonperson.php
+            admin/models/seasonteam.php
+            admin/models/seasonteamperson.php
             admin/models/smextxmleditor.php
             admin/models/smextxmleditors.php
             admin/models/smquotestxt.php
             admin/models/smquotetxt.php
             admin/models/specialextensions.php
+            admin/models/teamstaff.php
+            admin/models/teamstaffs.php
+            admin/models/trainingdata.php
+            admin/models/trainingsdata.php
+            admin/models/treetomatch.php
+            admin/models/treetomatchs.php
+            admin/models/treetonodes.php
             admin/models/updates.php
         """.split()}
-        self.assertEqual(len(trial), 45)
+        self.assertEqual(len(trial), 77)
         self.assertEqual(extended, excluded | trial)
         self.assertTrue(set(map(str, trial)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, excluded)))
         self.assertTrue({
@@ -406,7 +438,10 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertIn(PurePosixPath('admin/controllers/predictiontemplates.php'), excluded)
         self.assertIn(PurePosixPath('admin/models/treetonode.php'), excluded)
         self.assertIn(PurePosixPath('admin/controllers/smimageimports.php'), excluded)
-        self.assertNotIn(PurePosixPath('admin/models/treetomatch.php'), extended)
+        self.assertNotIn(PurePosixPath('admin/models/treetomatch.php'), excluded)
+        self.assertIn(PurePosixPath('admin/models/treetomatch.php'), extended)
+        self.assertNotIn(PurePosixPath('admin/models/databasetool.php'), extended)
+        self.assertNotIn(PurePosixPath('admin/models/jlextindividualsport.php'), extended)
         self.assertIn(PurePosixPath('admin/models/predictiontemplate.php'), excluded)
         self.assertIn(PurePosixPath('admin/models/predictionround.php'), excluded)
         self.assertIn(PurePosixPath('admin/models/projectreferees.php'), excluded)
@@ -734,6 +769,46 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
         self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT, extended=True), expected)
         self.assertTrue(set(map(str, trial)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
+
+    def test_current_reviewed_site_view_bridges(self):
+        names = ("jlxmlexports", "json", "nextmatch", "player", "rankingalltime", "rivals",
+                 "sishandball", "sportsmanagement", "teaminfo", "teamplan", "teamstats",
+                 "tournamentbracket", "treetonode", "uefawertung")
+        trial = {PurePosixPath("site/views") / name / "view.html.php" for name in names}
+        self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT), set())
+        self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT, extended=True), trial)
+        self.assertTrue(set(map(str, trial)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, set())))
+        for view in ("ranking", "jsonfeed", "curve", "ical", "scoresheet", "matrix", "results"):
+            self.assertNotIn(PurePosixPath("site/views") / view / "view.html.php", trial)
+
+    def test_site_view_trial_requires_exact_bridge_and_unambiguous_registration(self):
+        relative = PurePosixPath("site/views/teaminfo/view.html.php")
+        files = (relative, PurePosixPath("site/src/View/Teaminfo/HtmlView.php"),
+                 PurePosixPath("site/src/Legacy/LegacySiteViewAliases.php"),
+                 PurePosixPath("admin/services/provider.php"), PurePosixPath("site/sportsmanagement.php"))
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for path in files:
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / path).read_bytes())
+            source = root / relative
+            code = source.read_text(encoding="utf-8")
+            self.assertEqual(BUILDER.reviewed_site_view_bridges(root, extended=True), {relative})
+            source.write_text(code + "\necho 'custom';", encoding="utf-8")
+            self.assertFalse(BUILDER.reviewed_site_view_bridges(root, extended=True))
+            source.write_text(code, encoding="utf-8")
+            other = source.parent / "view.pdf.php"
+            other.touch()
+            self.assertFalse(BUILDER.reviewed_site_view_bridges(root, extended=True))
+            other.unlink()
+            native_other = root / "site/src/View/Teaminfo/RawView.php"
+            native_other.touch()
+            self.assertFalse(BUILDER.reviewed_site_view_bridges(root, extended=True))
+            native_other.unlink()
+            loader = root / files[2]
+            loader.write_text(loader.read_text(encoding="utf-8").replace("'Teaminfo',", ""), encoding="utf-8")
+            self.assertFalse(BUILDER.reviewed_site_view_bridges(root, extended=True))
 
     def test_site_view_implementation_forwarders(self):
         # The old HTML/PDF entry paths must remain until all legacy callers

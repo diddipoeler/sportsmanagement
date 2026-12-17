@@ -18,6 +18,29 @@ namespace {
     $root = dirname(__DIR__, 2);
     require_once $root . '/site/src/Legacy/LegacySiteViewAliases.php';
 
+    if (($argv[1] ?? '') === '--lazy-html') {
+        LegacySiteViewAliases::register();
+        LegacySiteViewAliases::register();
+        $views = ['Jlxmlexports', 'Json', 'Nextmatch', 'Player', 'Rankingalltime', 'Rivals',
+            'Sishandball', 'Sportsmanagement', 'Teaminfo', 'Teamplan', 'Teamstats',
+            'Tournamentbracket', 'Treetonode', 'Uefawertung'];
+        foreach ($views as $view) {
+            $alias = 'sportsmanagementView' . $view;
+            $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\View\\' . $view . '\\HtmlView';
+            if (class_exists($alias, false) || !class_exists($alias)
+                || (new \ReflectionClass($alias))->getName() !== $native) {
+                throw new \RuntimeException('Lazy HTML alias failed: ' . $alias);
+            }
+        }
+        foreach (['Matrix', 'Results', 'Ranking', 'Jsonfeed', 'Curve', 'Ical', 'Scoresheet', 'Unknown'] as $view) {
+            if (class_exists('sportsmanagementView' . $view)) {
+                throw new \RuntimeException('Unreviewed or format-ambiguous alias registered: ' . $view);
+            }
+        }
+        echo 'All 14 lazy frontend HTML aliases and format guards passed.' . PHP_EOL;
+        exit(0);
+    }
+
     if (($argv[1] ?? '') === '--jsonfeed-html') {
         $file = $root . '/site/views/jsonfeed/view.html.php';
         require $file;

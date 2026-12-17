@@ -54,6 +54,8 @@ final class LegacyAdministratorMvcAliases
             'Jlextprofleagimport', 'Jlextsisimport', 'Jlxmlexports', 'Jlxmlimport', 'Joomleagueimport',
             'Joomleagueimports', 'Jsmgcalendar', 'Predictionproject', 'Predictionround', 'Predictiontemplate',
             'Smextxmleditor', 'Smextxmleditors', 'Smquotetxt', 'Transifex', 'Update',
+            'Currentseason', 'Databasetool', 'Databasetools', 'Jlextindividualsport', 'Jlextindividualsportes',
+            'Jsmgcalendarimport', 'Teamtrainingsdata', 'Teamtrainingsdatas', 'Treetomatch',
         ] as $name) {
             $aliases['sportsmanagementcontroller' . strtolower($name)] = 'Controller\\' . $name . 'Controller';
         }
@@ -62,6 +64,11 @@ final class LegacyAdministratorMvcAliases
             'Installhelper', 'Jlextdbbimport', 'Jlextdfbkeyimport', 'Jlextdfbnetplayerimport', 'Jlexthandballnet',
             'Jlextlmoimports', 'Jlextprofleagimport', 'Jlextsisimport', 'Jlxmlimports', 'Smextxmleditor',
             'Smextxmleditors', 'Smquotestxt', 'Smquotetxt', 'Specialextensions', 'Updates',
+            'Currentseasons', 'Databasetools', 'Jlextindividualsportes', 'Jsmgcalendarimport', 'Matchevent',
+            'Matchplayer', 'Matchreferee', 'Matchstaff', 'Matchstaffstatistic', 'Matchstatistic',
+            'Positioneventtype', 'Positionstatistic', 'Quickadd', 'Seasonperson', 'Seasonteam',
+            'Seasonteamperson', 'Teamstaff', 'Teamstaffs', 'Trainingdata', 'Trainingsdata',
+            'Treetomatch', 'Treetomatchs', 'Treetonodes',
         ] as $name) {
             $aliases['sportsmanagementmodel' . strtolower($name)] = 'Model\\' . $name . 'Model';
         }

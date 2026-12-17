@@ -91,6 +91,9 @@ if ($view === '') {
 // Keep the legacy bootstrap and the MVC dispatcher on the same view.
 $input->set('view', $view);
 
+require_once __DIR__ . '/src/Legacy/LegacySiteViewAliases.php';
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::register();
+
 LegacyBootstrap::bootForView($view);
 
 // Load the administrator country language file used by legacy site views.
