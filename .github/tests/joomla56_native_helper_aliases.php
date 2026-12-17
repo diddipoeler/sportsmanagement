@@ -39,4 +39,13 @@ if (!is_a('sportsmanagementHelper', \Diddipoeler\Component\SportsManagement\Admi
 if (sportsmanagementHelper::time_to_sec('12:34:56') !== 45296) {
     throw new RuntimeException('Administrator helper time conversion failed.');
 }
+foreach ([
+    JPATH_SITE . '/src/Helper/HtmlPresentationHelper.php',
+    JPATH_ADMINISTRATOR . '/src/Helper/SportsManagementHelper.php',
+] as $file) {
+    $source = file_get_contents($file);
+    if (preg_match('/->input\\b|->getQuery\\(true\\)/', $source)) {
+        throw new RuntimeException('Deprecated helper API in ' . $file);
+    }
+}
 echo "Native helper compatibility passed.\n";

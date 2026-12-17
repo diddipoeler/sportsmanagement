@@ -340,7 +340,7 @@ class HtmlPresentationHelper
 	public static function getBootstrapModalImage($target = '', $picture = '', $text = '', $pictureheight = '20', $url = '', $width = '100', $height = '200', $use_jquery_modal = 0, $schemaorg = "itemprop", $schemaorgvalue = "logo")
 	{
 		$app = self::siteApplication();
-		$jinput = $app->input;
+		$jinput = $app->getInput();
 
 		switch ($use_jquery_modal) {
 			case 2:
@@ -594,8 +594,8 @@ class HtmlPresentationHelper
 
 			if ($config['show_division_link']) {
 				$routeparameter = array();
-				$routeparameter['cfg_which_database'] = self::siteApplication()->input->getInt('cfg_which_database', 0);
-				$routeparameter['s'] = self::siteApplication()->input->getInt('s', 0);
+				$routeparameter['cfg_which_database'] = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
+				$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
 				$routeparameter['p'] = self::$project->slug;
 				$routeparameter['type'] = 0;
 				$routeparameter['r'] = self::$project->round_slug;
@@ -614,8 +614,8 @@ class HtmlPresentationHelper
 
 				if ($config['show_division_link']) {
 					$routeparameter = array();
-					$routeparameter['cfg_which_database'] = self::siteApplication()->input->getInt('cfg_which_database', 0);
-					$routeparameter['s'] = self::siteApplication()->input->getInt('s', 0);
+					$routeparameter['cfg_which_database'] = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
+					$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
 					$routeparameter['p'] = self::$project->slug;
 					$routeparameter['type'] = 0;
 					$routeparameter['r'] = self::$project->round_slug;
@@ -649,13 +649,13 @@ class HtmlPresentationHelper
 	public static function showMatchdaysTitle($title, $current_round, &$config, $mode = 0)
 	{
 		$app = self::siteApplication();
-		$cfg_which_database = self::siteApplication()->input->getInt('cfg_which_database', 0);
+		$cfg_which_database = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
 
 		// Get a db connection.
 		$db = sportsmanagementHelper::getDBConnection(true, $cfg_which_database);
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
-		$projectid = self::siteApplication()->input->getInt('p', 0);
+		$projectid = self::siteApplication()->getInput()->getInt('p', 0);
 
 		// $thisproject = Table::getInstance('Project','sportsmanagementTable');
 		// $thisproject->load($projectid);
@@ -695,8 +695,8 @@ class HtmlPresentationHelper
 			if ($config['type_section_heading'] == 1 && $thisround->name != '') {
 				if ($mode == 1) {
 					$routeparameter = array();
-					$routeparameter['cfg_which_database'] = self::siteApplication()->input->getInt('cfg_which_database', 0);
-					$routeparameter['s'] = self::siteApplication()->input->getInt('s', 0);
+					$routeparameter['cfg_which_database'] = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
+					$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
 					$routeparameter['p'] = $thisproject->project_slug;
 					$routeparameter['type'] = 0;
 					$routeparameter['r'] = $thisround->round_slug;
@@ -748,7 +748,7 @@ class HtmlPresentationHelper
 		$app = self::siteApplication();
 
 		// JInput object
-		$jinput = $app->input;
+		$jinput = $app->getInput();
 		$rounds = sportsmanagementModelProject::getRoundOptions('ASC', $cfg_which_database);
 		$division = $jinput->get('division', 0, '');
 		$roundid = $jinput->get('r', 0, '');
@@ -764,7 +764,7 @@ class HtmlPresentationHelper
 		$routeparameter['layout'] = sportsmanagementModelProject::$layout;
 
 		//                $routeparameter['cfg_which_database'] = $cfg_which_database;
-		//                $routeparameter['s'] = self::siteApplication()->input->getInt('s',0);
+		//                $routeparameter['s'] = self::siteApplication()->getInput()->getInt('s',0);
 		//        $routeparameter["p"] = sportsmanagementModelProject::$_project->slug;
 		//        $routeparameter['r'] = 0;
 		//        $routeparameter['division'] = $division;
@@ -813,11 +813,11 @@ class HtmlPresentationHelper
 	 */
 	public static function showMatchPlayground(&$game, $config = array())
 	{
-		$cfg_which_database = self::siteApplication()->input->getInt('cfg_which_database', 0);
+		$cfg_which_database = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
 
 		// Get a db connection.
 		$db = sportsmanagementHelper::getDBConnection(true, $cfg_which_database);
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		if (!isset(self::$teams[$game->projectteam1_id])) {
 			self::$teams[$game->projectteam1_id] = new stdClass;
@@ -924,8 +924,8 @@ class HtmlPresentationHelper
 			}
 
 			$routeparameter = array();
-			$routeparameter['cfg_which_database'] = self::siteApplication()->input->getInt('cfg_which_database', 0);
-			$routeparameter['s'] = self::siteApplication()->input->getInt('s', 0);
+			$routeparameter['cfg_which_database'] = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
+			$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
 			$routeparameter['p'] = $game->project_slug;
 			$routeparameter['pgid'] = $game->playground_slug;
 			$link = sportsmanagementHelperRoute::getSportsmanagementRoute('playground', $routeparameter);
@@ -1009,7 +1009,7 @@ class HtmlPresentationHelper
 	{
 		// Reference global application object
 		$app = self::siteApplication();
-		$jinput = $app->input;
+		$jinput = $app->getInput();
 
 		$output = "";
 		$img = '';
@@ -1022,14 +1022,14 @@ class HtmlPresentationHelper
 			$params["cfg_which_database"] = $jinput->get('cfg_which_database', 0, 'INT');
 			$params["l"] = $jinput->get('l', 0, 'INT');
 			$params["points"] = $jinput->get('points', '3,1,0', 'STR');
-			$params["type"] = self::siteApplication()->input->getInt("type", 0);
+			$params["type"] = self::siteApplication()->getInput()->getInt("type", 0);
 
 			// $params["order"] = $jinput->get('order', '', 'STR');
 			// $params["dir"] = $jinput->get('dir', 'DESC', 'STR');
 			if ($jinput->get('order', '', 'STR') == $paramName) {
 				$params["order"] = $paramName;
-				$params["dir"] = (self::siteApplication()->input->getVar('dir', '') == 'ASC') ? 'DESC' : 'ASC';
-				$imgname = 'sort' . (self::siteApplication()->input->getVar('dir', '') == 'ASC' ? "02" : "01") . '.gif';
+				$params["dir"] = (self::siteApplication()->getInput()->getVar('dir', '') == 'ASC') ? 'DESC' : 'ASC';
+				$imgname = 'sort' . (self::siteApplication()->getInput()->getVar('dir', '') == 'ASC' ? "02" : "01") . '.gif';
 				$img = HTMLHelper::image('media/com_sportsmanagement/jl_images/' . $imgname, $params["dir"]);
 			} else {
 				$params["order"] = $paramName;
@@ -1064,7 +1064,7 @@ class HtmlPresentationHelper
 	{
 		// Reference global application object
 		$app = self::siteApplication();
-		$jinput = $app->input;
+		$jinput = $app->getInput();
 
 		$output = "";
 		$img = '';
@@ -1108,8 +1108,8 @@ class HtmlPresentationHelper
 
 			if ($jinput->get('order', '', 'STR') == $paramName) {
 				$params["order"] = $paramName;
-				$params["dir"] = (self::siteApplication()->input->getVar('dir', '') == 'ASC') ? 'DESC' : 'ASC';
-				$imgname = 'sort' . (self::siteApplication()->input->getVar('dir', '') == 'ASC' ? "02" : "01") . '.gif';
+				$params["dir"] = (self::siteApplication()->getInput()->getVar('dir', '') == 'ASC') ? 'DESC' : 'ASC';
+				$imgname = 'sort' . (self::siteApplication()->getInput()->getVar('dir', '') == 'ASC' ? "02" : "01") . '.gif';
 				$img = HTMLHelper::image('media/com_sportsmanagement/jl_images/' . $imgname, $params["dir"]);
 			} else {
 				$params["order"] = $paramName;

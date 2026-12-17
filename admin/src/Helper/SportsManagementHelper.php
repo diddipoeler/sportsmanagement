@@ -623,7 +623,7 @@ var <?php echo $placeholder; ?> = new Array;
 
 		// Create a new query object.
 		$db    = self::getDBConnection();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		// Select some fields
 
@@ -2923,7 +2923,7 @@ var <?php echo $placeholder; ?> = new Array;
 	{
 		$app   = self::administratorApplication();
 		$db    = self::getDBConnection(true, $cfg_which_database);
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		if ($app->isClient('administrator'))
 		{
@@ -3040,7 +3040,7 @@ var <?php echo $placeholder; ?> = new Array;
 
 		// Create a new query object.
 		$db    = self::getDBConnection();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		// Select some fields
 		if ($template)
@@ -3110,7 +3110,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$jinput = $app->getInput();
 		$option = $jinput->getCmd('option');
 		$db     = self::getDBConnection();
-		$query  = $db->getQuery(true);
+		$query  = $db->createQuery();
 
 		$query->select('ef.id');
 		$query->from('#__sportsmanagement_user_extra_fields as ef ');
@@ -3152,7 +3152,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$app    = self::administratorApplication();
 		$jinput = $app->getInput();
 		$db     = self::getDBConnection();
-		$query  = $db->getQuery(true);
+		$query  = $db->createQuery();
         $result = array();
 
 		if ($jlid)
@@ -3202,7 +3202,7 @@ var <?php echo $placeholder; ?> = new Array;
 		{
 			for ($p = 0; $p < count($post['extraf']);$p++)
 			{
-				$query = $db->getQuery(true);
+				$query = $db->createQuery();
 				$conditions = array(
 					$db->quoteName('field_id') . '=' . $post['extra_id'][$p],
 					$db->quoteName('jl_id') . '=' . $pid
@@ -3251,7 +3251,7 @@ var <?php echo $placeholder; ?> = new Array;
 
 
 
-				$query = $db->getQuery(true);
+				$query = $db->createQuery();
 				$columns = array('field_id', 'jl_id', 'fieldvalue');
 				$values = array($post['extra_id'][$p], $pid, '\'' . $post['extraf'][$p] . '\'');
 				$query
@@ -3448,7 +3448,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$db     = self::getDBConnection();
 
 		// Create a new query object.
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select(array('logo_big'))
 			->from('#__sportsmanagement_club')
 			->where('id = ' . $id);
@@ -3482,7 +3482,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$db     = self::getDBConnection();
 
 		// Create a new query object.
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select(array('picture'))
 			->from('#__sportsmanagement_playground')
 			->where('id = ' . $id);
@@ -4242,7 +4242,7 @@ var <?php echo $placeholder; ?> = new Array;
 		}
 
 		$db    = self::getDBConnection();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('extension');
 		$query->from('#__sportsmanagement_project');
 		$query->where('id =' . $db->Quote((int) $project_id));
