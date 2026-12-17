@@ -19,7 +19,10 @@ $loader = new \Composer\Autoload\ClassLoader();
 $loader->addPsr4($prefix, $base . '/src');
 $loader->register(true);
 
-foreach (['project', 'player', 'round', 'eventtype', 'extrafield'] as $name) {
+foreach (['project', 'player', 'round', 'eventtype', 'extrafield', 'agegroup', 'club',
+          'division', 'jlextcountry', 'jsmgcalendar', 'league', 'playground', 'position',
+          'predictionproject', 'predictionround', 'predictiontemplate', 'projectteam',
+          'rosterposition', 'season', 'sportstype', 'team'] as $name) {
     $file = $base . '/forms/' . $name . '.xml';
     $form = new \Joomla\CMS\Form\Form('jsm.test.' . $name);
     if (!$form->loadFile($file)) {
@@ -28,6 +31,13 @@ foreach (['project', 'player', 'round', 'eventtype', 'extrafield'] as $name) {
     $xml = simplexml_load_file($file);
     if (!$xml || $xml->getName() !== 'form') {
         throw new RuntimeException('Invalid native XML: ' . $name);
+    }
+    // Register the form's declared namespaces explicitly for direct helper lookups.
+    foreach (['addfieldprefix' => 'addFieldPrefix', 'addruleprefix' => 'addRulePrefix'] as $attribute => $method) {
+        $namespace = (string) $xml[$attribute];
+        if ($namespace !== '') {
+            \Joomla\CMS\Form\FormHelper::$method($namespace);
+        }
     }
     foreach ($xml->xpath('//field') as $field) {
         $type = (string) $field['type'];

@@ -636,6 +636,8 @@ def reviewed_admin_form_duplicates(root):
 # Reviewed differences are intentional native migrations, not XML equivalence.
 # Pin both Git blob identities so future edits require a fresh review.
 REVIEWED_NATIVE_FORM_REVISIONS = {
+    # Native player form specifies the existing person image target folder.
+    "player": ("a98bee95a61948864a605e4a13df706ad1e73c4d", "0582d128d36093e02c81816f52e2202852e021e4"),
     # Native project form retains custom fields and uses namespaced validation rules.
     "project": ("dd59d18a5e0428a314de6672097805041aef3bfb", "ad3c98bb32026aee382a2baecb5088b21d42778b"),
     # Native club and league forms specify the media target directories.
