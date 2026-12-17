@@ -44,7 +44,7 @@ foreach ([
     JPATH_ADMINISTRATOR . '/src/Helper/SportsManagementHelper.php',
 ] as $file) {
     $source = file_get_contents($file);
-    if (preg_match('/->input\\b|->getQuery\\(true\\)/', $source)) {
+    if (preg_match('/->input\\b|->getQuery\\(true\\)|->getVar\\(|Factory::get(?:Config|Document)\\(\\)/', $source)) {
         throw new RuntimeException('Deprecated helper API in ' . $file);
     }
 }

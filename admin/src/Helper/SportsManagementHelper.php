@@ -927,7 +927,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$app = self::administratorApplication();
 
 		// Get some system objects.
-		$config = Factory::getConfig();
+		$config = Factory::getContainer()->get(Registry::class);
 		$user   = $app->getIdentity();
 
 		try
@@ -1211,7 +1211,7 @@ var <?php echo $placeholder; ?> = new Array;
 
 		if ($submenu === 'extensions')
 		{
-			Factory::getDocument()->setTitle(Text::_('COM_SPORTSMANAGEMENT_ADMINISTRATION_EXTENSIONS'));
+			self::administratorApplication()->getDocument()->setTitle(Text::_('COM_SPORTSMANAGEMENT_ADMINISTRATION_EXTENSIONS'));
 		}
 	}
 
@@ -2788,7 +2788,7 @@ var <?php echo $placeholder; ?> = new Array;
 				 * welche joomla version
 				 * und ist seo eingestellt
 				 */
-				$sef = (bool) Factory::getConfig()->get('sef', false);
+				$sef = (bool) Factory::getContainer()->get(Registry::class)->get('sef', false);
 
 				$print_urlparams = ($sef ? "?tmpl=component&print=1" : "&tmpl=component&print=1");
 
@@ -2874,7 +2874,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$app      = self::administratorApplication();
 		$jinput   = $app->getInput();
 		$option   = $jinput->getCmd('option');
-		$document = Factory::getDocument();
+		$document = self::administratorApplication()->getDocument();
 		$view     = $jinput->get('view');
 		$layout   = $jinput->get('layout');
 		$view     = ucfirst(strtolower($view));
@@ -4055,7 +4055,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$result[0]['exportDate']    = date('Y-m-d');
 		$result[0]['exportTime']    = date('H:i:s');
 
-		$result[0]['exportSystem'] = Factory::getConfig()->get('sitename');
+		$result[0]['exportSystem'] = Factory::getContainer()->get(Registry::class)->get('sitename');
 
 		$result[0]['object'] = 'SportsManagementVersion';
 

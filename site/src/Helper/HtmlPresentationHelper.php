@@ -23,7 +23,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Component\ComponentHelper;
 
@@ -44,7 +44,7 @@ class HtmlPresentationHelper
      */
     private static function siteApplication(): CMSApplicationInterface
     {
-        return Factory::getApplication();
+        return SportsManagementSiteApplicationResolver::resolve();
     }
 
 	static $roundid = 0;
@@ -380,11 +380,7 @@ class HtmlPresentationHelper
 				}
 				break;
 			case 0:
-				if (version_compare(substr(JVERSION, 0, 3), '4.0', 'ge')) {
 					$modaltext = '<a href="#' . $target . '" title="' . $text . '" data-bs-toggle="modal" >';
-				} else {
-					$modaltext = '<a href="#' . $target . '" title="' . $text . '" data-toggle="modal" >';
-				}
 				//$modaltext .= '<img src="' . $picture . '" alt="' . $text . '" width="' . $pictureheight . '" />';
 				$modaltext .= '<img ' . $schemaorg . '="' . $schemaorgvalue . '" src="' . $picture . '" alt="' . $text . '" style="width: auto;height: ' . $pictureheight . 'px" />';
 				$modaltext .= '</a>';
@@ -393,31 +389,17 @@ class HtmlPresentationHelper
 					$url = $picture;
 				}
 
-				if (version_compare(substr(JVERSION, 0, 3), '4.0', 'ge')) {
 					$modaltext .= HTMLHelper::_(
-						'bootstrap.renderModal',
-						$target,
-						array(
-							'title' => $text,
-							'url' => $url,
-							'height' => $height,
-							'width' => $width,
-							'footer' => '<button type="button" class="btn btn-default" data-bs-dismiss="modal">' . Text::_('JCANCEL') . '</button>'
-						)
-					);
-				} else {
-					$modaltext .= HTMLHelper::_(
-						'bootstrap.renderModal',
-						$target,
-						array(
-							'title' => $text,
-							'url' => $url,
-							'height' => $height,
-							'width' => $width,
-							'footer' => '<button type="button" class="btn btn-default" data-dismiss="modal">' . Text::_('JCANCEL') . '</button>'
-						)
-					);
-				}
+					'bootstrap.renderModal',
+					$target,
+					array(
+						'title' => $text,
+						'url' => $url,
+						'height' => $height,
+						'width' => $width,
+						'footer' => '<button type="button" class="btn btn-default" data-bs-dismiss="modal">' . Text::_('JCANCEL') . '</button>'
+					)
+				);
 				break;
 		}
 
