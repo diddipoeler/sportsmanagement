@@ -713,6 +713,29 @@ jobs:
           docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php
           docker exec jsm-joomla php -l /tmp/jsm-native-model-loading.php
           docker exec jsm-joomla php /tmp/jsm-native-model-loading.php
+      - name: Verify experimental field and rule bridge exclusions
+        if: inputs.reduced
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          from pathlib import Path
+          import subprocess
+          from zipfile import ZipFile
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          bridges = builder.reviewed_admin_form_bridges(root)
+          assert len(bridges) == 22, bridges
+          with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
+              names = set(archive.namelist())
+              for path in sorted(bridges):
+                  assert path.as_posix() not in names, path
+                  installed = "/var/www/html/administrator/components/com_sportsmanagement/" + path.relative_to("admin").as_posix()
+                  subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", installed], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", installed], check=True)
+              print("Verified absent field/rule bridges:", len(bridges))
+          PY
       - name: Verify native administrator form loading and field resolution
         run: |
           docker cp .github/tests/joomla56_native_form_loading.php jsm-joomla:/tmp/jsm-native-form-loading.php

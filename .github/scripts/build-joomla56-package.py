@@ -685,6 +685,55 @@ def reviewed_admin_form_revisions(root):
     return excluded
 
 
+# Only exact, reviewed forwarding files are candidates for the reduced package.
+REVIEWED_FORM_BRIDGES = {
+    "country": ("CountryField", "7a710429f650a801cf94cbdb245e4c405f068615"),
+    "sportstypelist": ("SportstypelistField", "e476fbe9135a6fef6bf522c60e373cb7cdc29dec"),
+    "parentdivision": ("ParentdivisionField", "e2740a7ff68c95a7471645074c9c7b02f0221d76"),
+    "extensionradiobutton": ("ExtensionradiobuttonField", "a981ac6d209c1ec004b2d23f2ccc6b5a035a543d"),
+    "leaguelist": ("LeaguelistField", "1a0f0c53d1da157aa3e4029b787716e5e72366f7"),
+    "seasonlist": ("SeasonlistField", "e95e0afe86183196a10103b98cdedc6bc62c9f2e"),
+    "templatelist": ("TemplatelistField", "14bd93ddbaaaeb22fc868f43d80dceea6c153814"),
+    "kunenacategorylist": ("KunenaCategoryListField", "7dd075a8615d5ea785f8a4c2c335a732ad0a37c9"),
+    "extensionlist": ("ExtensionlistField", "f4f3d1643dc62337b8ace4bc2cc7c778dd0fadc7"),
+    "gcalendar": ("GcalendarField", "b5c9325ad15b4d7307d145cc09d13c117fbdaae5"),
+    "currentround": ("CurrentroundField", "0b94313301af389fc816817c089f31cad40425c0"),
+    "favteam": ("FavteamField", "ff3cfb1147dfb6f374d1cdb1ac004959c76e2ab4"),
+    "jlgcolor": ("JlgcolorField", "f38c553c871d1e8f0b6e4d2f14001ee36fedb069"),
+    "dependsql": ("DependsqlField", "d61d625f82dfec03580233d2a578bb3feefea86e"),
+    "statstypelist": ("StatstypelistField", "6e1d84453041f7a617a966f68c7a1d4e9c3f75f1"),
+    "federationslist": ("FederationslistField", "aad6ebb5fcb8e2b632713ef4acbf71e67db66a34"),
+    "playgroundlist2": ("Playgroundlist2Field", "884f07ca345b9c6947647a79af75437852bf0ee9"),
+    "clublist": ("ClublistField", "811ded4ebd1cdcf1a22ccbfa64e770e9e38479df"),
+    "projectteamlist": ("ProjectteamlistField", "841d8b43ca6cfcf1e9b4de1af49f3367ffa76529"),
+    "finaltablerank": ("FinaltablerankField", "a1d018a1ddce0a18cf0c7457c377b0f79fc07f63"),
+    "superiorzero": ("SuperiorzeroRule", "1b3549ea4cd456cb667d0f90bf56f772321c6199"),
+    "time": ("TimeRule", "4640974809b702bcaf210572e1fc0f825fd45843"),
+}
+
+
+def reviewed_admin_form_bridges(root):
+    """Trial legacy field/rule forwarders with verified native alias targets."""
+    registry = root / "admin/src/Legacy/LegacyFormAliases.php"
+    if not registry.is_file() or registry.is_symlink():
+        return set()
+    mapping = registry.read_text(encoding="utf-8")
+    excluded = set()
+    for name, (target, identity) in REVIEWED_FORM_BRIDGES.items():
+        kind = "Rule" if target.endswith("Rule") else "Field"
+        relative = PurePosixPath("admin/models") / (kind.lower() + "s") / (name + ".php")
+        source = root / relative
+        native = root / "admin/src" / kind / (target + ".php")
+        if any(not p.is_file() or p.is_symlink() for p in (source, native)):
+            continue
+        if git_blob_identity(source.read_bytes()) != identity:
+            continue
+        expected = "'jform" + kind.lower() + name + "' => '" + kind + r"\\" + target + "'"
+        if expected in mapping:
+            excluded.add(relative)
+    return excluded
+
+
 def standard_admin_form_exclusions(root):
     """Promote eighteen verified native forms (49892294407)."""
     return ((reviewed_admin_form_duplicates(root) | reviewed_admin_migrated_forms(root)
@@ -749,6 +798,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         redundant.update(reviewed_admin_form_duplicates(root))
         redundant.update(reviewed_admin_migrated_forms(root))
         redundant.update(reviewed_admin_form_revisions(root))
+        redundant.update(reviewed_admin_form_bridges(root))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)

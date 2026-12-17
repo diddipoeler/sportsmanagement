@@ -168,6 +168,21 @@ class OptionalFilesTest(unittest.TestCase):
                       "Jlgcolor", "Dependsql", "Sportstypelist", "Extensionradiobutton"):
             self.assertTrue((ROOT / "admin/src/Field" / (field + "Field.php")).is_file())
 
+    def test_reviewed_form_bridges_require_exact_source_and_alias(self):
+        bridges = BUILDER.reviewed_admin_form_bridges(ROOT)
+        self.assertEqual(len(bridges), 22)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = PurePosixPath("admin/models/rules/time.php")
+            registry = Path("admin/src/Legacy/LegacyFormAliases.php")
+            native = Path("admin/src/Rule/TimeRule.php")
+            for relative in (path, registry, native):
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
+                (root / relative).write_bytes((ROOT / relative).read_bytes())
+            self.assertEqual(BUILDER.reviewed_admin_form_bridges(root), {path})
+            (root / path).write_bytes((root / path).read_bytes() + b"\n")
+            self.assertEqual(BUILDER.reviewed_admin_form_bridges(root), set())
+
     def test_native_round_and_statistic_media_targets(self):
         for name, field, folder in (("round", "picture", "rounds"),
                                     ("statistic", "icon", "statistics")):
