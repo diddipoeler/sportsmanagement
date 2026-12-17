@@ -87,7 +87,7 @@ jobs:
           grep -Fq 'instanceof ProjectModel' admin/src/View/Project/HtmlView.php
           grep -Fq 'namespace Diddipoeler\Component\SportsManagement\Administrator\View\Projects;' admin/src/View/Projects/HtmlView.php
           grep -Fq 'instanceof ProjectsModel' admin/src/View/Projects/HtmlView.php
-          grep -Fq "src/View/Project/HtmlView.php" admin/views/project/view.html.php
-          grep -Fq "src/View/Projects/HtmlView.php" admin/views/projects/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/project/view.html.php Project sportsmanagementViewproject
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projects/view.html.php Projects sportsmanagementViewprojects
           grep -Fq "tmpl/project/panel.php" admin/views/project/tmpl/panel.php
           grep -Fq "tmpl/projects/default.php" admin/views/projects/tmpl/default.php

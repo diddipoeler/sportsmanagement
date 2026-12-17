@@ -55,6 +55,7 @@ jobs:
           php .github/tests/joomla56_club_rss_presentation.php
           php .github/tests/joomla56_admin_footer.php
           php .github/tests/joomla56_project_search.php
+          php .github/tests/joomla56_project_name_width.php
           php .github/tests/joomla56_component_language_boot.php
           php .github/tests/joomla56_ranking_round_ranges.php
           php .github/tests/joomla56_ranking_oldnegpoints.php

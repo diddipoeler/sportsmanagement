@@ -96,6 +96,7 @@ $this->getDocument()->getWebAssetManager()->usePreset('choicesjs')->useScript('w
                     <?php endif; ?>
                     <input<?php echo $disabled; ?> class="form-control form-control-sm mt-1" type="text"
                            name="new_project_name<?php echo $id; ?>"
+                           size="50" style="min-width:calc(50ch + 1.5rem)"
                            value="<?php echo htmlspecialchars((string) $item->name, ENT_QUOTES, 'UTF-8'); ?>"
                            onchange="document.getElementById('cb<?php echo $index; ?>').checked=true" />
                     <br>
