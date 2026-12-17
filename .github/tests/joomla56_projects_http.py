@@ -308,14 +308,14 @@ def main():
     assert page.selected == "10" and len(page.rows) == 6, "Match page size did not reset the offset"
     print("PASS: matches page navigation and page-size reset", flush=True)
 
-    # Exercise all twelve native edit forms without saving or creating records.
+    # Exercise all twenty native edit forms without saving or creating records.
     # Run last because some legacy-compatible forms update administrator context.
     failures = []
-    for view in ("agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "statistic", "extrafield", "jlextcountry", "jlextassociation", "clubname", "division"):
+    for view in ("agegroup", "season", "eventtype", "position", "sportstype", "rosterposition", "statistic", "extrafield", "jlextcountry", "jlextassociation", "clubname", "division", "project", "round", "club", "team", "player", "league", "playground", "jlextfederation"):
         source = ""
         try:
             form_url = BASE + f"?option=com_sportsmanagement&view={view}&layout=edit&id=0"
-            if view == "division":
+            if view in ("division", "round"):
                 form_url += f"&pid={single_project}"
             source = request(form_url)
             form = FormParser(source)

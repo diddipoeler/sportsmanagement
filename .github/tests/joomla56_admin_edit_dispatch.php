@@ -1,6 +1,6 @@
 <?php
 /**
- * Verify native routing for migrated statistic and division editors.
+ * Verify native routing for migrated administrator editors.
  * @version 5.6.0
  * @author SportsManagement contributors
  * @copyright Copyright (C) SportsManagement contributors
@@ -16,7 +16,7 @@ namespace {
     $dispatcher = $class->newInstanceWithoutConstructor();
     $display = $class->getMethod('isModernEditDisplay');
     $crud = $class->getMethod('isModernCrudTask');
-    foreach (['statistic', 'division'] as $view) {
+    foreach (['statistic', 'division', 'project', 'round', 'club', 'team', 'player', 'league', 'playground', 'jlextfederation'] as $view) {
         foreach (['', 'display'] as $controller) {
             if (!$display->invoke($dispatcher, 'display', $view, $controller, 'edit', 'html')) {
                 throw new RuntimeException('Native edit route missing: ' . $view);
@@ -34,5 +34,5 @@ namespace {
             throw new RuntimeException('Unexpected native route: ' . $view);
         }
     }
-    echo "Native statistic and division edit dispatch OK\n";
+    echo "Native administrator edit dispatch OK\n";
 }

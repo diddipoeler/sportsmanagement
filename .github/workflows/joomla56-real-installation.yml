@@ -798,15 +798,15 @@ jobs:
           views+=(playgrounds projects predictionmembers jsmgcalendars treetos sportsmanagements)
           views+=(teamplayers smquotestxt)
           views+=(agegroup season eventtype position sportstype rosterposition extrafield jlextcountry jlextassociation clubname)
+          views+=(statistic division)
           if [[ "$REDUCED" == "true" ]]; then
-            views+=(statistic division)
+            views+=(project round club team player league playground jlextfederation)
           fi
           for view in "${views[@]}"; do
             if grep -Fxq "admin/views/$view/view.html.php" /tmp/jsm-view-entries; then
               echo "Unexpected legacy view in archive: $view" >&2
               exit 1
             fi
-            docker exec jsm-joomla rm -f -- "$base/views/$view/view.html.php"
             docker exec jsm-joomla test ! -e "$base/views/$view/view.html.php"
             docker exec jsm-joomla php -l "$base/src/View/${view^}/HtmlView.php"
           done
