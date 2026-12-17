@@ -13,6 +13,7 @@ require JPATH_SITE . '/src/Helper/RouteHelper.php';
 require JPATH_ADMINISTRATOR . '/src/Helper/Select2FormBehaviorHelper.php';
 require JPATH_ADMINISTRATOR . '/helpers/sportsmanagement.php';
 require JPATH_SITE . '/helpers/route.php';
+require JPATH_SITE . '/helpers/comments.php';
 require JPATH_SITE . '/helpers/predictionroute.php';
 require JPATH_SITE . '/src/Helper/HtmlPresentationHelper.php';
 require JPATH_SITE . '/helpers/html.php';
@@ -22,7 +23,10 @@ require JPATH_SITE . '/helpers/countries.php';
 require JPATH_ADMINISTRATOR . '/libraries/sportsmanagement/formbehavior2.php';
 $route = \Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper::class;
 $select = \Diddipoeler\Component\SportsManagement\Administrator\Helper\Select2FormBehaviorHelper::class;
-if (!is_a('JSMPredictionHelperRoute', \Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteCompatibilityHelper::class, true)
+if (!is_a('sportsmanagementModelComments', \Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsFacade::class, true)
+    || !is_a('sportsmanagementModelCommentsKunena', 'sportsmanagementModelComments', true)
+    || !is_a('sportsmanagementModelCommentsJSMJComments', 'sportsmanagementModelComments', true)
+    || !is_a('JSMPredictionHelperRoute', \Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteCompatibilityHelper::class, true)
     || !is_a('sportsmanagementHelperHtml', \Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper::class, true)
     || !is_a('JSMCountries', \Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper::class, true)
     || !is_a('sportsmanagementHelperRoute', $route, true)

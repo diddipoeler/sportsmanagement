@@ -16,7 +16,10 @@ use Joomla\CMS\Language\Text;
 /** Presentation-only helpers for native ranking tables. */
 final class RankingPresentationHelper
 {
-    /** @return array<int,array{code:string,label:string,sort:string}> */
+    /**
+     * Resolve configured ranking columns, labels and sorting keys.
+     * @return array<int,array{code:string,label:string,sort:string}> Configured columns.
+     */
     public static function columns(array $config): array
     {
         $codes = array_values(array_filter(array_map(
@@ -43,7 +46,11 @@ final class RankingPresentationHelper
         return $columns;
     }
 
-    /** @param array<int|string,object> $ranking @param array<int|string,object> $teams */
+    /**
+     * Sort calculated ranking rows for display without changing their ranks.
+     * @param array<int|string,object> $ranking Ranking rows.
+     * @param array<int|string,object> $teams Project team metadata.
+     */
     public static function sort(array $ranking, string $order, string $direction, array $teams = []): array
     {
         $order = strtolower(trim($order));
@@ -146,7 +153,10 @@ final class RankingPresentationHelper
         return '<span class="text-muted" aria-hidden="true">–</span>';
     }
 
-    /** @param array<int,array{from:mixed,to:mixed,color:mixed,description:mixed}> $colors */
+    /**
+     * Resolve the configured safe background colour for a ranking position.
+     * @param array<int,array{from:mixed,to:mixed,color:mixed,description:mixed}> $colors Ranking colour ranges.
+     */
     public static function colorForRank(int $rank, array $colors): string
     {
         foreach ($colors as $color) {

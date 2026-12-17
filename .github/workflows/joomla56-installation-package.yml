@@ -35,6 +35,8 @@ jobs:
           php -l admin/libraries/sportsmanagement/view.php
           php -l admin/libraries/sportsmanagement/formbehavior2.php
           php -l site/src/Helper/RouteHelper.php
+          php -l site/src/Helper/LegacyCommentsFacade.php
+          php -l site/helpers/comments.php
           php -l site/src/Helper/PredictionRouteCompatibilityHelper.php
           php -l site/helpers/predictionroute.php
           php -l site/src/Helper/HtmlPresentationHelper.php

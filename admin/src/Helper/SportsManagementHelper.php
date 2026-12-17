@@ -36,7 +36,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\HTML\Helpers\Sidebar;
 use Joomla\CMS\Http\HttpFactory;
 use Joomla\CMS\Object\CMSObject;
-use Joomla\CMS\Filesystem\Path;
+use Joomla\Filesystem\Path;
 use Joomla\CMS\Router\Route;
 use Joomla\Utilities\ArrayHelper;
 use Joomla\CMS\Component\ComponentHelper;
@@ -47,8 +47,8 @@ use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\Button\PopupButton;
 use Joomla\Registry\Registry;
-use Joomla\CMS\Filesystem\Folder;
-use Joomla\CMS\Filesystem\File;
+use Joomla\Filesystem\Folder;
+use Joomla\Filesystem\File;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Log\Log;
 use Joomla\Component\Actionlogs\Administrator\Model\ActionlogModel;
@@ -544,7 +544,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$app        = self::administratorApplication();
 		$imageArray = '';
 
-		if (!File::exists($picture))
+		if (!is_file($picture))
 		{
 			return false;
 		}
@@ -1288,7 +1288,7 @@ var <?php echo $placeholder; ?> = new Array;
 		/**
 		 * extended data
 		 */
-		if (File::exists($xmlfile))
+		if (is_file($xmlfile))
 		{
 			try
 			{
@@ -1344,7 +1344,7 @@ var <?php echo $placeholder; ?> = new Array;
 								 * Extended data
          */
 
-		if (File::exists($xmlfile))
+		if (is_file($xmlfile))
 		{
 			try
 			{
@@ -1482,7 +1482,7 @@ var <?php echo $placeholder; ?> = new Array;
 			}
 		}
 
-		if (Folder::exists(JPATH_SITE . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'com_sportsmanagement' . DIRECTORY_SEPARATOR . 'extensions-overlay'))
+		if (is_dir(JPATH_SITE . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'com_sportsmanagement' . DIRECTORY_SEPARATOR . 'extensions-overlay'))
 		{
 			$folderExtensions = Folder::folders(JPATH_SITE . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'com_sportsmanagement' . DIRECTORY_SEPARATOR . 'extensions-overlay', '.', false, false, $excludeExtension);
 
@@ -3454,7 +3454,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$db->setQuery($query);
 		$picture = $db->loadResult();
 
-		if (File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture))
+		if (is_file(JPATH_SITE . DIRECTORY_SEPARATOR . $picture))
 		{
 			// Alles ok
 		}
@@ -3488,7 +3488,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$db->setQuery($query);
 		$picture = $db->loadResult();
 
-		if (File::exists(JPATH_SITE . DIRECTORY_SEPARATOR . $picture))
+		if (is_file(JPATH_SITE . DIRECTORY_SEPARATOR . $picture))
 		{
 			// Alles ok
 		}
