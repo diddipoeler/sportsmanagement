@@ -5,12 +5,16 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/jlextprofleagimport.php'
+      - 'admin/src/Legacy/LegacyModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/Model/JlextprofleagimportModel.php'
       - '.github/workflows/joomla5-6-admin-profleague-app-resolver-batch441.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/jlextprofleagimport.php'
+      - 'admin/src/Legacy/LegacyModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/Model/JlextprofleagimportModel.php'
       - '.github/workflows/joomla5-6-admin-profleague-app-resolver-batch441.yml'
 
@@ -31,7 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           php -l admin/models/jlextprofleagimport.php
-          grep -Fq 'class_alias(JlextprofleagimportModel::class' admin/models/jlextprofleagimport.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextprofleagimport.php JlextprofleagimportModel sportsmanagementModeljlextprofleagimport
           file=admin/src/Model/JlextprofleagimportModel.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do

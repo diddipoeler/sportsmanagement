@@ -58,4 +58,12 @@ $htmlSource = file_get_contents(JPATH_SITE . '/src/Helper/HtmlPresentationHelper
 if (str_contains($htmlSource, 'jl_images/') || str_contains($htmlSource, 'version_compare(substr(JVERSION')) {
     throw new RuntimeException('Legacy ranking images or modal branches reintroduced.');
 }
+$decoder = new ReflectionMethod(\Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper::class, 'decodeAddressResponse');
+$response = $decoder->invoke(null, '{"status":"OK","results":[{"name":"Home"}]}');
+if (!($response instanceof stdClass) || $response->status !== 'OK'
+    || $response->results[0]->name !== 'Home'
+    || $decoder->invoke(null, '<html>error</html>') !== null
+    || $decoder->invoke(null, false) !== null) {
+    throw new RuntimeException('Native geocoding JSON decoding failed.');
+}
 echo "Native helper compatibility passed.\n";

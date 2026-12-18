@@ -15,7 +15,7 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
-    def test_retired_installer_is_experimental_and_hash_guarded(self):
+    def test_retired_installer_is_hash_guarded(self):
         path = PurePosixPath("admin/helpers/jinstallationhelper.php")
         self.assertEqual(BUILDER.retired_installer_helper_trial(ROOT), {path})
         self.assertNotIn(str(path), BUILDER.legacy_cleanup_inventory(ROOT, {path}))
@@ -25,6 +25,19 @@ class OptionalFilesTest(unittest.TestCase):
             target.parent.mkdir(parents=True)
             target.write_bytes((ROOT / path).read_bytes() + b"\n// local customisation")
             self.assertEqual(BUILDER.retired_installer_helper_trial(root), set())
+
+    def test_retired_import_helpers_are_hash_guarded(self):
+        paths = {PurePosixPath("admin/helpers/xml_parser.php"),
+                 PurePosixPath("admin/helpers/sepa_helper.php")}
+        self.assertEqual(BUILDER.retired_import_helper_trial(ROOT), paths)
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, paths), {})
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for path in paths:
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / path).read_bytes() + b"\n// local customisation")
+            self.assertEqual(BUILDER.retired_import_helper_trial(root), set())
 
     def test_cleanup_inventory_only_hashes_reviewed_php_forwarders(self):
         import hashlib

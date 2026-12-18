@@ -77,7 +77,6 @@ final class JlextdfbnetplayerimportModel extends BaseDatabaseModel
 		$maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
 		ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
 
-		require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
 
 
 		parent::__construct($config, $factory);

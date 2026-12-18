@@ -23,7 +23,6 @@ use \DateTimeZone;
 use \DateInterval;
 use \PhpThumbFactory;
 use \JSMCountries;
-use \JSMServices_JSON;
 use \JString;
 use \sportsmanagementHelperRoute;
 use \sportsmanagementModelProject;
@@ -3343,15 +3342,20 @@ var <?php echo $placeholder; ?> = new Array;
 		$url     = 'http://maps.google.com/maps/api/geocode/json?' . 'address=' . urlencode($address) . '&sensor=false&language=de';
 		$content = self::getContent($url);
 
-		$status = null;
+		return self::decodeAddressResponse($content);
+	}
 
-		if (!empty($content))
-		{
-			$json   = new JSMServices_JSON;
-			$status = $json->decode($content);
-		}
-
-		return $status;
+	/**
+	 * Decode a geocoding response using the native PHP JSON implementation.
+	 *
+	 * Preserve object-shaped responses and return null for failed requests or
+	 * malformed JSON rather than requiring the historical Services_JSON codec.
+	 * @param mixed $content Response body or a failure value from getContent().
+	 * @return mixed Decoded response, or null on invalid input.
+	 */
+	private static function decodeAddressResponse($content)
+	{
+		return is_string($content) && $content !== '' ? json_decode($content) : null;
 	}
 
 	/**

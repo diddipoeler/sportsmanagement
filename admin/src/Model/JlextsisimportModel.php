@@ -27,6 +27,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatab
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
+use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Utilities\ArrayHelper;
 use Joomla\Filesystem\File;
 
@@ -51,9 +52,6 @@ final class JlextsisimportModel extends BaseDatabaseModel
         $maxImportTime = ComponentHelper::getParams($option)->get('max_import_time', 0);
         $maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
         ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
-
-        require_once dirname(__DIR__, 2) . '/helpers/csvhelper.php';
-        require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
 
         parent::__construct($config, $factory);
     }

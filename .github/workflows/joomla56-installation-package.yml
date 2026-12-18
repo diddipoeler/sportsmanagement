@@ -59,6 +59,7 @@ jobs:
             php -l "$file"
           done
           php .github/tests/joomla56_legacy_import_helpers_aliases.php
+          php .github/tests/joomla56_importer_factory_contract.php
           php .github/tests/joomla56-admin-sofee-xml-parser.php
           php .github/tests/joomla56-admin-parsecsv-constructor.php
           php .github/tests/joomla56_roundrobin_clubicons_instances.php
@@ -294,7 +295,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Build combined experimental reduced package
-        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --output dist/com_sportsmanagement-reduced-test.zip
+        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers --output dist/com_sportsmanagement-reduced-test.zip
       - name: Verify combined reduced package footprint
         shell: bash
         run: |
@@ -329,6 +330,7 @@ jobs:
                                  builder.reviewed_admin_form_revisions(root),
                                  builder.reviewed_admin_form_bridges(root),
                                  builder.retired_installer_helper_trial(root),
+                                 builder.retired_import_helper_trial(root),
                                  builder.PDF_README_FILES):
                   expected.difference_update(str(path) for path in exclusions)
               assert retained == expected, "Unexpected combined exclusions"

@@ -1082,19 +1082,35 @@ def legacy_cleanup_inventory(root, redundant):
     return inventory
 
 
+def reviewed_retired_helpers(root, candidates):
+    """Match only the reviewed historical helper files, never local modifications."""
+    excluded = set()
+    for name, expected in candidates.items():
+        path = PurePosixPath(name)
+        source = root / path
+        if source.is_file() and not source.is_symlink() and hashlib.sha256(source.read_bytes()).hexdigest() == expected:
+            excluded.add(path)
+    return excluded
+
+
 def retired_installer_helper_trial(root):
-    """Only omit the reviewed pre-Joomla-5 installer helper in experimental builds."""
-    path = PurePosixPath("admin/helpers/jinstallationhelper.php")
-    source = root / path
-    expected = "69ebdac96729aa95def1f69b849ed4f60813b7fa99cce588d0d360a82f724123"
-    if source.is_file() and not source.is_symlink() and hashlib.sha256(source.read_bytes()).hexdigest() == expected:
-        return {path}
-    return set()
+    """Retire the reviewed old installer helper after successful reduced CI."""
+    return reviewed_retired_helpers(root, {
+        "admin/helpers/jinstallationhelper.php": "69ebdac96729aa95def1f69b849ed4f60813b7fa99cce588d0d360a82f724123",
+    })
+
+
+def retired_import_helper_trial(root):
+    """Experimentally omit two unreferenced legacy helper entry points."""
+    return reviewed_retired_helpers(root, {
+        "admin/helpers/xml_parser.php": "f9a2e0768dc004ab555e541479d774c220bb86aef2298d8149bfcdb5b698fbbd",
+        "admin/helpers/sepa_helper.php": "d4c1a5bfab6acf3dfa677611beea893d507b4160b0db66a87aa779e2dba54f2c",
+    })
 
 
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False,
-          prune_retired_installer=False):
+          prune_retired_installer=False, prune_retired_import_helpers=False):
     """Create and verify a ZIP with no repository wrapper directory."""
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
@@ -1130,8 +1146,12 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         redundant.update(reviewed_admin_form_duplicates(root))
         redundant.update(reviewed_admin_migrated_forms(root))
         redundant.update(reviewed_admin_form_revisions(root))
-    if prune_retired_installer:
-        redundant.update(retired_installer_helper_trial(root))
+    # Reduced real installations passed in run 50317433606. Keep this
+    # omission out of automatic upgrade cleanup: old custom extensions may
+    # still use the file in an existing installation.
+    redundant.update(retired_installer_helper_trial(root))
+    if prune_retired_import_helpers:
+        redundant.update(retired_import_helper_trial(root))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -1237,10 +1257,13 @@ def main():
     parser.add_argument("--prune-site-layouts", action="store_true",
                         help="Compatibility option: reviewed frontend PHP layout bridges are already omitted by default")
     parser.add_argument("--prune-retired-installer", action="store_true",
-                        help="Experimental: omit the reviewed, unreferenced pre-Joomla-5 installer helper")
+                        help="Compatibility option: the reviewed old installer helper is now omitted by default")
+    parser.add_argument("--prune-retired-import-helpers", action="store_true",
+                        help="Experimental: omit the unreferenced legacy XML parser and empty SEPA placeholder")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
-          args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer)
+          args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,
+          args.prune_retired_import_helpers)
 
 
 if __name__ == "__main__":

@@ -101,7 +101,6 @@ final class JlextdbbimportModel extends BaseDatabaseModel
 		ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
 
 
-		require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
 
 		parent::__construct($config, $factory);
 
