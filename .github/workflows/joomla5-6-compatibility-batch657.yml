@@ -7,6 +7,7 @@ on:
       - 'admin/models/match.php'
       - 'admin/src/Model/PressReport*Trait.php'
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch657.yml'
   pull_request:
@@ -15,6 +16,7 @@ on:
       - 'admin/models/match.php'
       - 'admin/src/Model/PressReport*Trait.php'
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch657.yml'
 
@@ -38,7 +40,7 @@ jobs:
 
           files=(
             admin/models/match.php
-            site/models/ranking.php
+            site/src/Model/RankingLegacyModel.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
           )
 
@@ -62,7 +64,7 @@ jobs:
           if match.count("$app->getInput()->getInt('match_id', 0)") < 3:
               raise SystemExit('Legacy Match model match_id inputs were not migrated to getInt()')
 
-          ranking = Path('site/models/ranking.php').read_text()
+          ranking = Path('site/src/Model/RankingLegacyModel.php').read_text()
           start = ranking.index('public static function _sortRanking')
           end = ranking.index('public static function _getPreviousRoundId', start)
           segment = ranking[start:end]

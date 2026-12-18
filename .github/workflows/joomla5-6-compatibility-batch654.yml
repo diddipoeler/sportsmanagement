@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/models/match.php'
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'modules/mod_sportsmanagement_matches/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch654.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'admin/models/match.php'
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'modules/mod_sportsmanagement_matches/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch654.yml'
 
@@ -36,7 +38,7 @@ jobs:
 
           files=(
             admin/models/match.php
-            site/models/ranking.php
+            site/src/Model/RankingLegacyModel.php
             modules/mod_sportsmanagement_matches/src/Dispatcher/Dispatcher.php
           )
 
@@ -59,7 +61,7 @@ jobs:
           if ' AS slug ' in segment:
               raise SystemExit('Unused Google Calendar SQL slug alias remains')
 
-          ranking = Path('site/models/ranking.php').read_text()
+          ranking = Path('site/src/Model/RankingLegacyModel.php').read_text()
           if '$app->input' in ranking:
               raise SystemExit('Legacy direct SiteApplication input property access remains')
           if '$app->getInput()' not in ranking:

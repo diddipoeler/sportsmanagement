@@ -1,0 +1,43 @@
+name: Joomla 5/6 site compatibility model adapters
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/models/**'
+      - 'site/src/Model/**'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_site_model_legacy_adapters.php'
+      - '.github/workflows/joomla56-site-model-native-adapters.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+    paths:
+      - 'site/models/**'
+      - 'site/src/Model/**'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_site_model_legacy_adapters.php'
+      - '.github/workflows/joomla56-site-model-native-adapters.yml'
+permissions:
+  contents: read
+jobs:
+  aliases:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Check moved model adapters and direct entry points
+        run: |
+          set -euo pipefail
+          for name in project ranking matchreport sportsmanagement; do
+            php -l "site/models/$name.php"
+            grep -Fq -- "LegacySiteModelAliases::load('$name')" "site/models/$name.php"
+          done
+          for file in site/src/Model/{Project,Ranking,Matchreport,Sportsmanagement}LegacyModel.php site/src/Legacy/LegacySiteModelAliases.php; do
+            php -l "$file"
+          done
+          php .github/tests/joomla56_site_model_legacy_adapters.php

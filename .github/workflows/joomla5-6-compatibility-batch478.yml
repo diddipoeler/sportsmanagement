@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/models/updsportsmanagement.php'
       - 'site/models/sportsmanagement.php'
+      - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'admin/models/jsmgcalendar.php'
       - '.github/workflows/joomla5-6-compatibility-batch478.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'site/models/updsportsmanagement.php'
       - 'site/models/sportsmanagement.php'
+      - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'admin/models/jsmgcalendar.php'
       - '.github/workflows/joomla5-6-compatibility-batch478.yml'
 
@@ -34,7 +36,7 @@ jobs:
           set -euo pipefail
           files=(
             site/models/updsportsmanagement.php
-            site/models/sportsmanagement.php
+            site/src/Model/SportsmanagementLegacyModel.php
             admin/models/jsmgcalendar.php
           )
           for file in "${files[@]}"; do
@@ -43,11 +45,14 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
           done
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/updsportsmanagement.php
-          grep -Fq -- 'is_file($nativeFile)' site/models/updsportsmanagement.php
-          grep -Fq -- 'is_file($nativeTable)' site/models/sportsmanagement.php
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/jsmgcalendar.php
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' admin/models/jsmgcalendar.php
-          grep -Fq -- 'JsmgcalendarTable.php' admin/models/jsmgcalendar.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/updsportsmanagement.php UpdsportsmanagementModel
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jsmgcalendar.php JsmgcalendarModel
+          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/src/Model/UpdsportsmanagementModel.php
+          grep -Fq -- 'is_file($resolverFile)' site/src/Model/UpdsportsmanagementModel.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Model/UpdsportsmanagementModel.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Model/SportsmanagementLegacyModel.php
+          grep -Fq -- 'is_file($nativeTable)' site/src/Model/SportsmanagementLegacyModel.php
+          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'SportsManagementDatabaseResolver.php' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'JsmgcalendarTable.php' admin/src/Legacy/LegacyModelAliases.php

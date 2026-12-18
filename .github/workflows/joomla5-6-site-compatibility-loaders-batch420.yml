@@ -5,12 +5,14 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/matchreport.php'
+      - 'site/src/Model/MatchreportLegacyModel.php'
       - 'site/libraries/sportsmanagement/controller.php'
       - '.github/workflows/joomla5-6-site-compatibility-loaders-batch420.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/matchreport.php'
+      - 'site/src/Model/MatchreportLegacyModel.php'
       - 'site/libraries/sportsmanagement/controller.php'
       - '.github/workflows/joomla5-6-site-compatibility-loaders-batch420.yml'
 
@@ -31,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/models/matchreport.php
+            site/src/Model/MatchreportLegacyModel.php
             site/libraries/sportsmanagement/controller.php
           )
           for file in "${files[@]}"; do
@@ -41,5 +43,5 @@ jobs:
             done
             grep -Fq -- '@version    5.6.0' "$file"
           done
-          grep -Fq -- 'is_file($nativeModelFile)' site/models/matchreport.php
+          grep -Fq -- 'is_file($nativeModelFile)' site/src/Model/MatchreportLegacyModel.php
           ! grep -Fq -- 'Restricted access' site/libraries/sportsmanagement/controller.php

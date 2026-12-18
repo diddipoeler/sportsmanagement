@@ -5,7 +5,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'site/src/Model/ProjectModel.php'
       - 'site/src/Model/RankingModel.php'
       - '.github/workflows/joomla5-6-native-project-bridge-batch323.yml'
@@ -13,7 +15,9 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'site/src/Model/ProjectModel.php'
       - 'site/src/Model/RankingModel.php'
       - '.github/workflows/joomla5-6-native-project-bridge-batch323.yml'
@@ -35,8 +39,8 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/models/project.php
-            site/models/ranking.php
+            site/src/Model/ProjectLegacyModel.php
+            site/src/Model/RankingLegacyModel.php
             site/src/Model/ProjectModel.php
             site/src/Model/RankingModel.php
           )
@@ -49,7 +53,7 @@ jobs:
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
           done
           grep -Fq -- 'final class ProjectModel extends SportsManagementProjectModel' site/src/Model/ProjectModel.php
-          grep -Fq -- 'private static function nativeProjectModel' site/models/project.php
-          grep -Fq -- '->getProjectStats($statid, (int) $positionid)' site/models/project.php
+          grep -Fq -- 'private static function nativeProjectModel' site/src/Model/ProjectLegacyModel.php
+          grep -Fq -- '->getProjectStats($statid, (int) $positionid)' site/src/Model/ProjectLegacyModel.php
           grep -Fq -- 'public function setFinalStanding' site/src/Model/RankingModel.php
-          ! grep -Fq -- "sportsmanagementHelper::getDBConnection" <(sed -n '/function setFinalStanding/,/^[[:space:]]*}/p' site/models/ranking.php)
+          ! grep -Fq -- "sportsmanagementHelper::getDBConnection" <(sed -n '/function setFinalStanding/,/^[[:space:]]*}/p' site/src/Model/RankingLegacyModel.php)

@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/models/match.php'
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch656.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'admin/models/match.php'
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch656.yml'
 
@@ -36,7 +38,7 @@ jobs:
 
           files=(
             admin/models/match.php
-            site/models/ranking.php
+            site/src/Model/RankingLegacyModel.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
           )
 
@@ -59,7 +61,7 @@ jobs:
           if "$person->text = implode(':', $nameParts);" not in segment:
               raise SystemExit('Match person labels are not built in PHP')
 
-          ranking = Path('site/models/ranking.php').read_text()
+          ranking = Path('site/src/Model/RankingLegacyModel.php').read_text()
           ctor = ranking[ranking.index('function __construct'):ranking.index('public static function setFinalStanding')]
           for legacy in (
               "$jinput->get('p'",

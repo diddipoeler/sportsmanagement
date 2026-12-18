@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - '.github/workflows/joomla5-6-site-ranking-app-resolver-batch407.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - '.github/workflows/joomla5-6-site-ranking-app-resolver-batch407.yml'
 
 permissions:
@@ -28,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=site/models/ranking.php
+          file=site/src/Model/RankingLegacyModel.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"

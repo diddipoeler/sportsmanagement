@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/src/View/Projects/HtmlView.php'
       - 'site/models/sportsmanagement.php'
+      - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch692.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'admin/src/View/Projects/HtmlView.php'
       - 'site/models/sportsmanagement.php'
+      - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch692.yml'
 
@@ -36,7 +38,7 @@ jobs:
 
           files=(
             admin/src/View/Projects/HtmlView.php
-            site/models/sportsmanagement.php
+            site/src/Model/SportsmanagementLegacyModel.php
             modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php
           )
 
@@ -67,7 +69,7 @@ jobs:
           if 'Factory::getContainer()->get(DatabaseInterface::class)' in projects:
               raise SystemExit('Projects view should not resolve a second database connection')
 
-          legacy = Path('site/models/sportsmanagement.php').read_text()
+          legacy = Path('site/src/Model/SportsmanagementLegacyModel.php').read_text()
           if 'private static function joomlaApplication(): CMSApplicationInterface' not in legacy:
               raise SystemExit('Legacy root site model Joomla application helper is missing')
           if 'private static function joomlaDatabase(): DatabaseInterface' not in legacy:

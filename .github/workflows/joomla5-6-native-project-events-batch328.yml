@@ -5,12 +5,14 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'site/src/Model/ProjectModel.php'
       - '.github/workflows/joomla5-6-native-project-events-batch328.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'site/src/Model/ProjectModel.php'
       - '.github/workflows/joomla5-6-native-project-events-batch328.yml'
 
@@ -31,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/models/project.php
+            site/src/Model/ProjectLegacyModel.php
             site/src/Model/ProjectModel.php
           )
           for file in "${files[@]}"; do
@@ -42,10 +44,10 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
           done
-          grep -Fq -- 'private static function nativeMatchreportDataModel' site/models/project.php
-          grep -Fq -- '->getMatchSubstitutions((int) $match_id)' site/models/project.php
-          grep -Fq -- '->getMatchEvents(' site/models/project.php
+          grep -Fq -- 'private static function nativeMatchreportDataModel' site/src/Model/ProjectLegacyModel.php
+          grep -Fq -- '->getMatchSubstitutions((int) $match_id)' site/src/Model/ProjectLegacyModel.php
+          grep -Fq -- '->getMatchEvents(' site/src/Model/ProjectLegacyModel.php
           grep -Fq -- 'public function getEventTypes' site/src/Model/ProjectModel.php
-          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' <(sed -n '/function getEventTypes/,/function getprojectteamID/p' site/models/project.php)
-          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' <(sed -n '/function getMatchSubstitutions/,/function getMatch/p' site/models/project.php)
-          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' <(sed -n '/function getMatchEvents/,/function hasEditPermission/p' site/models/project.php)
+          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' <(sed -n '/function getEventTypes/,/function getprojectteamID/p' site/src/Model/ProjectLegacyModel.php)
+          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' <(sed -n '/function getMatchSubstitutions/,/function getMatch/p' site/src/Model/ProjectLegacyModel.php)
+          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' <(sed -n '/function getMatchEvents/,/function hasEditPermission/p' site/src/Model/ProjectLegacyModel.php)

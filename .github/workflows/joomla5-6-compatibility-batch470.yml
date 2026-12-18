@@ -5,14 +5,18 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/models/club.php'
       - '.github/workflows/joomla5-6-compatibility-batch470.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/models/club.php'
       - '.github/workflows/joomla5-6-compatibility-batch470.yml'
 
@@ -33,8 +37,8 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/models/ranking.php
-            site/models/project.php
+            site/src/Model/RankingLegacyModel.php
+            site/src/Model/ProjectLegacyModel.php
             admin/models/club.php
           )
           for file in "${files[@]}"; do
@@ -45,15 +49,16 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          test "$(grep -Fc -- 'SportsManagementDatabaseResolver.php' site/models/ranking.php)" -ge 4
-          test "$(grep -Fc -- 'SportsManagementSiteApplicationResolver.php' site/models/ranking.php)" -ge 5
-          grep -Fq -- 'throw new \RuntimeException' site/models/ranking.php
+          test "$(grep -Fc -- 'SportsManagementDatabaseResolver.php' site/src/Model/RankingLegacyModel.php)" -ge 4
+          test "$(grep -Fc -- 'SportsManagementSiteApplicationResolver.php' site/src/Model/RankingLegacyModel.php)" -ge 5
+          grep -Fq -- 'throw new \RuntimeException' site/src/Model/RankingLegacyModel.php
 
-          test "$(grep -Fc -- 'SportsManagementDatabaseResolver.php' site/models/project.php)" -ge 2
-          test "$(grep -Fc -- 'SportsManagementSiteApplicationResolver.php' site/models/project.php)" -ge 3
-          grep -Fq -- 'throw new \RuntimeException' site/models/project.php
+          test "$(grep -Fc -- 'SportsManagementDatabaseResolver.php' site/src/Model/ProjectLegacyModel.php)" -ge 2
+          test "$(grep -Fc -- 'SportsManagementSiteApplicationResolver.php' site/src/Model/ProjectLegacyModel.php)" -ge 3
+          grep -Fq -- 'throw new \RuntimeException' site/src/Model/ProjectLegacyModel.php
 
-          grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' admin/models/club.php
-          grep -Fq -- 'require_once $file;' admin/models/club.php
-          grep -Fq -- 'throw new \RuntimeException' admin/models/club.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/club.php ClubModel sportsmanagementModelclub
+          grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'require_once $file;' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
           ! grep -Fq -- '$baseModel = JPATH_ADMINISTRATOR' admin/models/club.php

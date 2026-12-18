@@ -7,7 +7,9 @@ on:
       - 'site/views/globalviews/tmpl/default_show_tabs.php'
       - 'site/views/globalviews/tmpl/default_show_slider.php'
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/elements/multidependsql.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php'
       - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php'
@@ -18,7 +20,9 @@ on:
       - 'site/views/globalviews/tmpl/default_show_tabs.php'
       - 'site/views/globalviews/tmpl/default_show_slider.php'
       - 'site/models/ranking.php'
+      - 'site/src/Model/RankingLegacyModel.php'
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/elements/multidependsql.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php'
       - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php'
@@ -43,8 +47,8 @@ jobs:
           files=(
             site/views/globalviews/tmpl/default_show_tabs.php
             site/views/globalviews/tmpl/default_show_slider.php
-            site/models/ranking.php
-            site/models/project.php
+            site/src/Model/RankingLegacyModel.php
+            site/src/Model/ProjectLegacyModel.php
             admin/elements/multidependsql.php
             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php
             modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php
@@ -64,5 +68,5 @@ jobs:
           grep -Fq -- "require __DIR__ . '/native.php';" modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php
           ! grep -Fq -- 'select2.min.js' modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php
           ! grep -Fq -- 'alertify.min.js' modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php
-          ! grep -Fq -- 'Restricted access' site/models/ranking.php
-          ! grep -Fq -- 'Restricted access' site/models/project.php
+          ! grep -Fq -- 'Restricted access' site/src/Model/RankingLegacyModel.php
+          ! grep -Fq -- 'Restricted access' site/src/Model/ProjectLegacyModel.php

@@ -7,6 +7,7 @@ on:
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/views/sportsmanagement/view.html.php'
       - 'site/models/sportsmanagement.php'
+      - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'admin/views/sportsmanagement/view.html.php'
       - 'admin/src/View/Sportsmanagement/HtmlView.php'
       - 'admin/tmpl/sportsmanagement/edit.php'
@@ -20,6 +21,7 @@ on:
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/views/sportsmanagement/view.html.php'
       - 'site/models/sportsmanagement.php'
+      - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'admin/views/sportsmanagement/view.html.php'
       - 'admin/src/View/Sportsmanagement/HtmlView.php'
       - 'admin/tmpl/sportsmanagement/edit.php'
@@ -47,7 +49,7 @@ jobs:
 
           files=(
             site/views/sportsmanagement/view.html.php
-            site/models/sportsmanagement.php
+            site/src/Model/SportsmanagementLegacyModel.php
             admin/views/sportsmanagement/view.html.php
             admin/src/View/Sportsmanagement/HtmlView.php
             admin/tmpl/sportsmanagement/edit.php
@@ -69,7 +71,7 @@ jobs:
           set -euo pipefail
 
           site_view=site/views/sportsmanagement/view.html.php
-          site_model=site/models/sportsmanagement.php
+          site_model=site/src/Model/SportsmanagementLegacyModel.php
           admin_bridge=admin/views/sportsmanagement/view.html.php
           admin_native=admin/src/View/Sportsmanagement/HtmlView.php
           admin_layout=admin/tmpl/sportsmanagement/edit.php

@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - '.github/workflows/joomla5-6-site-project-app-resolver-batch418.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - '.github/workflows/joomla5-6-site-project-app-resolver-batch418.yml'
 
 permissions:
@@ -28,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=site/models/project.php
+          file=site/src/Model/ProjectLegacyModel.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"

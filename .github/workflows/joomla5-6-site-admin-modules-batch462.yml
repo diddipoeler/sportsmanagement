@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/elements/colorpicker.php'
       - 'admin/elements/imageselect.php'
       - 'admin/elements/multilist.php'
@@ -17,6 +18,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/elements/colorpicker.php'
       - 'admin/elements/imageselect.php'
       - 'admin/elements/multilist.php'
@@ -44,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/models/project.php
+            site/src/Model/ProjectLegacyModel.php
             admin/elements/colorpicker.php
             admin/elements/imageselect.php
             admin/elements/multilist.php
@@ -67,9 +69,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'CMSApplicationInterface' site/models/project.php
-          grep -Fq -- "requires the Joomla site application" site/models/project.php
-          ! grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' site/models/project.php
+          grep -Fq -- 'CMSApplicationInterface' site/src/Model/ProjectLegacyModel.php
+          grep -Fq -- "requires the Joomla site application" site/src/Model/ProjectLegacyModel.php
+          ! grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' site/src/Model/ProjectLegacyModel.php
 
           for file in             admin/elements/colorpicker.php             admin/elements/imageselect.php             admin/elements/multilist.php             admin/elements/nameformat.php             admin/elements/rankingcolumns.php             admin/elements/teamnameformat.php; do
             grep -Fq -- 'throw new \RuntimeException' "$file"

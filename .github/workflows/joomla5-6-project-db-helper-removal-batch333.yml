@@ -5,12 +5,14 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'site/src/Model/ProjectModel.php'
       - '.github/workflows/joomla5-6-project-db-helper-removal-batch333.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/project.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
       - 'site/src/Model/ProjectModel.php'
       - '.github/workflows/joomla5-6-project-db-helper-removal-batch333.yml'
 
@@ -30,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(site/models/project.php site/src/Model/ProjectModel.php)
+          files=(site/src/Model/ProjectLegacyModel.php site/src/Model/ProjectModel.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -41,5 +43,5 @@ jobs:
           done
           grep -Fq -- 'public function getCurrentRoundData' site/src/Model/ProjectModel.php
           grep -Fq -- 'public function getLegacyMatch' site/src/Model/ProjectModel.php
-          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' site/models/project.php
-          grep -Fq -- 'self::$_current_round = $round;' site/models/project.php
+          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' site/src/Model/ProjectLegacyModel.php
+          grep -Fq -- 'self::$_current_round = $round;' site/src/Model/ProjectLegacyModel.php

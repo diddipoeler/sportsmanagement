@@ -38,7 +38,7 @@ jobs:
         run: |
           php -l site/src/Model/MatchreportMatchDataModel.php
           php -l site/src/Model/SportsManagementProjectModel.php
-          php -l site/models/matchreport.php
+          php -l site/src/Model/MatchreportLegacyModel.php
           php -l admin/models/match.php
           php -l modules/mod_sportsmanagement_calendar/src/Runtime/CalendarDate.php
           php -l .github/tests/joomla56_matchreport_admin_calendar_guards.php

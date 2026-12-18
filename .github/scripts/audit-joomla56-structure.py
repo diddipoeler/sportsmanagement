@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Inventory native path coverage; fail only on structural regressions, not legacy gaps."""
 import argparse
+import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
 import zipfile
@@ -31,6 +32,17 @@ def audit(root, archive_names=None):
 
     for client in ("admin", "site"):
         base = root / client
+        for kind in ("controllers", "models", "tables"):
+            entries = sorted((base / kind).glob("*.php"))
+            if not entries:
+                continue
+            implementations = [
+                p for p in entries
+                if re.search(r"(?m)^[ \t]*(?:(?:abstract|final) )?class[ \t]+\w+", p.read_text(errors="replace"))
+            ]
+            print(f"  {client}/{kind}: {len(implementations)} direct class declarations in {len(entries)} historical files")
+            for path in implementations:
+                print(f"    retained implementation: {path.relative_to(root)}")
         layouts = sorted(p for p in (base / "views").glob("*/tmpl/**/*.php") if p.is_file())
         matched = 0
         for source in layouts:

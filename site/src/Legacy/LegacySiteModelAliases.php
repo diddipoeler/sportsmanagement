@@ -66,6 +66,10 @@ final class LegacySiteModelAliases
         'treetonode' => 'TreetonodeModel',
         'uefawertung' => 'UefawertungModel',
         'updsportsmanagement' => 'UpdsportsmanagementModel',
+        'project' => 'ProjectLegacyModel',
+        'ranking' => 'RankingLegacyModel',
+        'matchreport' => 'MatchreportLegacyModel',
+        'sportsmanagement' => 'SportsmanagementLegacyModel',
     ];
 
     private static bool $registered = false;
@@ -126,7 +130,7 @@ final class LegacySiteModelAliases
                 'about', 'event', 'hitlist', 'rankingalltime', 'jsonfeed' => ['SportsManagementModel'],
                 'predictionentry', 'predictionranking', 'predictionresults', 'predictionuser', 'predictionusers' => ['SportsManagementModel', 'SportsManagementPredictionModel', 'SportsManagementPredictionReadModel'],
                 'predictionrules' => ['SportsManagementModel', 'SportsManagementPredictionModel'],
-                'prediction', 'updsportsmanagement' => [],
+                'prediction', 'updsportsmanagement', 'project', 'ranking', 'matchreport', 'sportsmanagement' => [],
                 'sishandball' => [],
                 'allclubs', 'allleagues', 'allpersons', 'allplaygrounds', 'allprojects', 'allteams' => ['SportsManagementListModel'],
                 default => ['SportsManagementModel', 'SportsManagementProjectModel'],

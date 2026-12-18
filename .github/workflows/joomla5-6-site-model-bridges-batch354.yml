@@ -10,6 +10,8 @@ on:
       - 'site/models/editprojectteam.php'
       - 'site/models/nextmatch.php'
       - 'site/models/matchreport.php'
+      - 'site/src/Model/MatchreportLegacyModel.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - '.github/workflows/joomla5-6-site-model-bridges-batch354.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -20,6 +22,8 @@ on:
       - 'site/models/editprojectteam.php'
       - 'site/models/nextmatch.php'
       - 'site/models/matchreport.php'
+      - 'site/src/Model/MatchreportLegacyModel.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - '.github/workflows/joomla5-6-site-model-bridges-batch354.yml'
 
 permissions:
@@ -44,7 +48,7 @@ jobs:
             site/models/person.php
             site/models/editprojectteam.php
             site/models/nextmatch.php
-            site/models/matchreport.php
+            site/src/Model/MatchreportLegacyModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -55,8 +59,11 @@ jobs:
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
           done
-          for file in site/models/editclub.php site/models/statsrankingteams.php site/models/person.php site/models/editprojectteam.php site/models/nextmatch.php; do
+          for file in site/models/editclub.php site/models/editprojectteam.php; do
             grep -Fq -- 'class_alias(' "$file"
-            grep -Fq -- 'throw new \\RuntimeException' "$file"
+            grep -Fq -- 'throw new \RuntimeException' "$file"
           done
-          grep -Fq -- 'SportsManagement native Matchreport model stack could not be loaded:' site/models/matchreport.php
+          for name in statsrankingteams person nextmatch matchreport; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "site/models/$name.php"
+          done
+          grep -Fq -- 'SportsManagement native Matchreport model stack could not be loaded:' site/src/Model/MatchreportLegacyModel.php

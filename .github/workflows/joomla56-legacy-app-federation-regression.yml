@@ -5,6 +5,7 @@ name: Joomla 5/6 legacy application and federation regression
     branches: [joomla5-6]
     paths:
       - 'site/models/sportsmanagement.php'
+      - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'admin/helpers/sportsmanagement.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - '.github/tests/joomla56-legacy-app-federation-regression.php'
@@ -31,15 +32,15 @@ jobs:
           coverage: none
       - name: Syntax and required PHP metadata
         run: |
-          php -l site/models/sportsmanagement.php
+          php -l site/src/Model/SportsmanagementLegacyModel.php
           php -l admin/helpers/sportsmanagement.php
           php -l modules/mod_sportsmanagement_act_season/helper.php
           php -l .github/tests/joomla56-legacy-app-federation-regression.php
-          php .github/scripts/check-php-headers.php site/models/sportsmanagement.php admin/helpers/sportsmanagement.php modules/mod_sportsmanagement_act_season/helper.php
+          php .github/scripts/check-php-headers.php site/src/Model/SportsmanagementLegacyModel.php admin/helpers/sportsmanagement.php modules/mod_sportsmanagement_act_season/helper.php
       - name: Confirm full function descriptions in site, admin and module
         run: |
           php .github/scripts/check-php-function-docs.php \
-            site/models/sportsmanagement.php \
+            site/src/Model/SportsmanagementLegacyModel.php \
             admin/helpers/sportsmanagement.php \
             modules/mod_sportsmanagement_act_season/helper.php
       - name: Verify legacy resolvers and bounded federation IDs

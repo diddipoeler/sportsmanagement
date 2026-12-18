@@ -28,7 +28,7 @@ namespace {
     define('JPATH_SITE', dirname(__DIR__, 2));
 
     $root = dirname(__DIR__, 2);
-    $site = (string) file_get_contents($root . '/site/models/sportsmanagement.php');
+    $site = (string) file_get_contents($root . '/site/src/Model/SportsmanagementLegacyModel.php');
     $admin = (string) file_get_contents($root . '/admin/helpers/sportsmanagement.php');
     $module = (string) file_get_contents($root . '/modules/mod_sportsmanagement_act_season/helper.php');
 
