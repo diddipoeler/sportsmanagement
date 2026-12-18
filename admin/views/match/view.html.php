@@ -8,4 +8,6 @@
  */
 \defined('_JEXEC') or die;
 
-require_once dirname(__DIR__, 2) . '/src/View/Match/LegacyView.php';
+require_once __DIR__ . '/../../src/Legacy/LegacyAdministratorViewAliases.php';
+
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorViewAliases::load('Match', 'sportsmanagementViewMatch');

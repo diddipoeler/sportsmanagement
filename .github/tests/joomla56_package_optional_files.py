@@ -975,7 +975,11 @@ class OptionalFilesTest(unittest.TestCase):
                  "tournamentbracket", "treetonode", "uefawertung")
         trial = {PurePosixPath("site/views") / name / "view.html.php" for name in names}
         self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT), trial)
-        self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT, extended=True), trial)
+        extra = {PurePosixPath("site/views") / name / "view.html.php" for name in
+                 ("billardlivegames", "rankingplayerbillard", "jltournamenttree", "matchreport",
+                  "predictionuser", "rankingmatrix", "resultsmatrix", "resultsranking")}
+        self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT, extended=True), trial | extra)
+        self.assertTrue(set(map(str, extra)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, trial)))
         self.assertTrue(set(map(str, trial)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, trial)))
         for view in ("ranking", "jsonfeed", "curve", "ical", "scoresheet", "matrix", "results"):
             self.assertNotIn(PurePosixPath("site/views") / view / "view.html.php", trial)
@@ -1012,21 +1016,7 @@ class OptionalFilesTest(unittest.TestCase):
     def test_site_view_implementation_forwarders(self):
         # The old HTML/PDF entry paths must remain until all legacy callers
         # can use the native MVC factory. Never alias PDF to HTML.
-        expected = {"globalviews"}
-        mapping = {ROOT / "site/views" / view / "view.html.php":
-                   ROOT / "site/src/View" / view.capitalize() / "LegacyView.php"
-                   for view in expected}
-        for bridge, target in mapping.items():
-            code = bridge.read_text(encoding="utf-8")
-            self.assertTrue(target.is_file(), target)
-            relative = target.relative_to(ROOT / "site").as_posix()
-            self.assertIn("require_once dirname(__DIR__, 2) . '/" + relative + "';", code)
-            self.assertNotIn("class sportsmanagementView", code)
-            self.assertIn("class sportsmanagementview" + bridge.parent.name,
-                          target.read_text(encoding="utf-8").lower())
-        self.assertEqual(len(mapping), 1)
-
-        migrated = ("Billardlivegames", "Rankingplayerbillard", "Ical", "Jltournamenttree",
+        migrated = ("Globalviews", "Billardlivegames", "Rankingplayerbillard", "Ical", "Jltournamenttree",
                     "Matchreport", "Predictionuser", "Rankingmatrix", "Resultsmatrix", "Resultsranking")
         for view in migrated:
             src = ROOT / "site/src/View" / view
@@ -1035,7 +1025,9 @@ class OptionalFilesTest(unittest.TestCase):
             relative = PurePosixPath("site/views") / view.lower() / "view.html.php"
             bridge = ROOT / relative
             self.assertIn("LegacySiteViewAliases::load('" + view + "', 'Html',", bridge.read_text())
-            self.assertNotIn(relative, BUILDER.reviewed_site_view_bridges(ROOT, extended=True))
+            self.assertNotIn(relative, BUILDER.reviewed_site_view_bridges(ROOT))
+            if view not in ('Ical', 'Globalviews'):
+                self.assertIn(relative, BUILDER.reviewed_site_view_bridges(ROOT, extended=True))
 
     def test_current_season_layout_bridges(self):
         self.assertEqual(BUILDER.legacy_season_layout_bridges(ROOT), {

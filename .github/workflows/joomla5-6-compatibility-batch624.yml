@@ -44,7 +44,7 @@ jobs:
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
           done
 
           site_file=site/views/predictionentry/tmpl/default_view_tippentry_do.php
@@ -54,12 +54,8 @@ jobs:
           fi
           grep -Fq -- 'Factory::getApplication()->getIdentity()->id == 0' "$site_file"
 
-          admin_file=admin/views/match/view.html.php
-          if grep -Fq -- '$position_id[] = HTMLHelper::_(' "$admin_file"; then
-            echo 'Implicit position_id array creation remains in administrator match view.'
-            exit 1
-          fi
-          grep -Fq -- '$position_id = [HTMLHelper::_(' "$admin_file"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/match/view.html.php Match sportsmanagementViewMatch
+          grep -Fq -- '$positionOptions = [HTMLHelper::_(' admin/src/View/Match/HtmlView.php
 
           module_file=modules/mod_sportsmanagement_act_season/helper.php
           grep -Fq -- "class_alias('modJSMActSeasonHelper', 'ModSportsmanagementActSeasonHelper');" "$module_file"

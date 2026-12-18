@@ -88,7 +88,10 @@ def verify_view(source, expected_target=None, expected_alias=None):
     assert "function load(" in loader and "class_alias(" in loader
     registry = (ROOT / "admin/src/Legacy/LegacyAdministratorMvcAliases.php").read_text(encoding="utf-8")
     view_section = registry.split("// Native HTML views replace", 1)[1]
-    assert "'" + target + "'" in view_section, f"{target}: missing lazy view alias"
+    if target == 'Match':
+        assert "'Match'" not in view_section, 'Special match view must retain its explicit entry'
+    else:
+        assert "'" + target + "'" in view_section, f"{target}: missing lazy view alias"
     print(f"{source.relative_to(ROOT)}: {alias} -> {target}/HtmlView")
 
 

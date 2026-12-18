@@ -634,7 +634,7 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 
 def reviewed_site_view_bridges(root, extended=False):
-    """Select proven format-unambiguous frontend HTML bridge files."""
+    """Select proven frontend HTML bridge files and explicitly trial additional aliases."""
     # All 14 aliases passed the Joomla 5/6 reduced matrix (50171929574).
     loader = root / "site/src/Legacy/LegacySiteViewAliases.php"
     provider = root / "admin/services/provider.php"
@@ -650,9 +650,16 @@ def reviewed_site_view_bridges(root, extended=False):
            for p in (provider, bootstrap)):
         return set()
     excluded = set()
-    for view in ("Jlxmlexports", "Json", "Nextmatch", "Player", "Rankingalltime",
+    names = ("Jlxmlexports", "Json", "Nextmatch", "Player", "Rankingalltime",
                  "Rivals", "Sishandball", "Sportsmanagement", "Teaminfo", "Teamplan",
-                 "Teamstats", "Tournamentbracket", "Treetonode", "Uefawertung"):
+                 "Teamstats", "Tournamentbracket", "Treetonode", "Uefawertung")
+    if extended:
+        trial = re.search(r"private const TRIAL_HTML_ALIASES = \[(.*?)\];", registry, re.S)
+        if trial:
+            registered.update(re.findall(r"'([A-Za-z][A-Za-z0-9]*)'", trial.group(1)))
+        names += ("Billardlivegames", "Rankingplayerbillard", "Jltournamenttree", "Matchreport",
+                  "Predictionuser", "Rankingmatrix", "Resultsmatrix", "Resultsranking")
+    for view in names:
         relative = PurePosixPath("site/views") / view.lower() / "view.html.php"
         source = root / relative
         native = root / "site/src/View" / view / "HtmlView.php"

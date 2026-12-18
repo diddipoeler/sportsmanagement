@@ -79,6 +79,17 @@ final class HtmlView extends BaseHtmlView
         $layout = preg_replace('/_[34]$/', '', strtolower((string) $this->getLayout()));
         $this->setLayout($layout ?: 'edit');
 
+        // Image navigation and press-report persistence are controller tasks.
+        // Never allow an old template URL to execute a write inside the view.
+        if (in_array($this->getLayout(), ['savepressebericht', 'picture'], true)) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+        }
+
+        if ($this->getLayout() === 'editreferees'
+            && !$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
         if ($this->getLayout() === 'editeventsbb') {
             if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
@@ -232,9 +243,6 @@ final class HtmlView extends BaseHtmlView
         }
 
         if ($this->getLayout() === 'editreferees') {
-            if (!$app->getIdentity()->authorise('core.edit', 'com_sportsmanagement')) {
-                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
-            }
             $this->prepareReferees($model, $matchId);
             parent::display($tpl);
             return;

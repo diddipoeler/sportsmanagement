@@ -63,8 +63,12 @@ jobs:
           prediction = Path('site/src/Model/PredictionModel.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in prediction:
               raise SystemExit('Legacy prediction model application helper is missing')
-          if prediction.count('Factory::getApplication()') != 1:
-              raise SystemExit('Legacy prediction model should call Factory::getApplication only in its helper')
+          if prediction.count('SportsManagementSiteApplicationResolver::resolve()') != 1 or 'Factory::getApplication()' in prediction:
+              raise SystemExit('Prediction model must use the shared site application resolver')
+          if 'Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer()' not in prediction or '$app->getConfig()' not in prediction:
+              raise SystemExit('Prediction mail must use the Joomla mailer and application services')
+          if any(method in prediction for method in ('Factory::getMailer()', 'Factory::getConfig()', 'Factory::getDocument()')):
+              raise SystemExit('Removed Joomla Factory methods remain in prediction mail')
           if prediction.count('self::siteApplication()') < 7:
               raise SystemExit('Legacy prediction model still bypasses centralized Joomla application access')
 

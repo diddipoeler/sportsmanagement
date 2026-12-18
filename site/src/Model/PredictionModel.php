@@ -22,6 +22,9 @@ use Joomla\Registry\Registry;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Date\Date;
+use Joomla\CMS\Mail\MailerFactoryInterface;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -43,7 +46,7 @@ class PredictionModel extends BaseDatabaseModel
     /** Resolve the active Joomla application for historical static prediction callers. */
     private static function siteApplication(): CMSApplicationInterface
     {
-        return Factory::getApplication();
+        return SportsManagementSiteApplicationResolver::resolve();
     }
 
 	/**
@@ -595,8 +598,6 @@ $recipient = array();
 		// JInput object
 		$jinput   = $app->getInput();
 		$option   = $jinput->getCmd('option');
-		$document = Factory::getDocument();
-		$app      = self::siteApplication();
 
 		$configprediction          = self::getPredictionTemplateConfig('predictionentry');
 		$overallConfig             = self::getPredictionOverallConfig();
@@ -629,13 +630,13 @@ $recipient = array();
 		$predictionGameMemberMail = self::getPredictionMemberEMailAdress($predictionMemberID)->email;
 
 		// Fetch the mail object
-		$mailer = Factory::getMailer();
+		$mailer = Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
 
 		// Als html
 		$mailer->isHTML(true);
 
 		// Set a sender
-		$config = Factory::getConfig();
+		$config = $app->getConfig();
 
 		$sender           = array($config->get('mailfrom'), $config->get('fromname'));
 		$adminsenderemail = $config->get('mailfrom');
@@ -720,7 +721,7 @@ $recipient = array();
 
 				$body  .= "<tr class='" . $class . "'>";
 				$body  .= "<td class='td_c'>";
-				$jdate = Factory::getDate($result->match_date);
+				$jdate = new Date($result->match_date);
 				$jdate->setTimezone(new \DateTimeZone($predictionProjectSettings->timezone));
 				$body .= $jdate->format('d.m.Y H:i');
 

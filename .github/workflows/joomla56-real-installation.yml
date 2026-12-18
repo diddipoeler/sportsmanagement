@@ -911,11 +911,16 @@ jobs:
                 }
                 echo "Resolved " . $alias . " -> " . $native . PHP_EOL;
             }
-            if (class_exists("sportsmanagementViewMatch")) { throw new RuntimeException("Special Match view should not be aliased"); }
+            if (class_exists("sportsmanagementViewMatch")) { throw new RuntimeException("Special Match view should not be lazily aliased"); }
+            require JPATH_ADMINISTRATOR . "/components/com_sportsmanagement/views/match/view.html.php";
+            if ((new ReflectionClass("sportsmanagementViewMatch"))->getName() !== "Diddipoeler\\Component\\SportsManagement\\Administrator\\View\\Match\\HtmlView") {
+                throw new RuntimeException("Historical Match view does not resolve to the native implementation");
+            }
           ' -- "${views[@]}"
       - name: Verify reviewed frontend view aliases without legacy entry points
         env:
           SCENARIO: ${{ matrix.scenario }}
+          REDUCED: ${{ inputs.reduced }}
         run: |
           python3 - <<'PY'
           import importlib.util
@@ -928,8 +933,9 @@ jobs:
           spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
           builder = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(builder)
-          excluded = builder.reviewed_site_view_bridges(root, extended=True)
-          assert len(excluded) == 14, excluded
+          reduced = os.environ.get('REDUCED', '').lower() == 'true'
+          excluded = builder.reviewed_site_view_bridges(root, extended=reduced)
+          assert len(excluded) == (22 if reduced else 14), excluded
           base = "/var/www/html/components/com_sportsmanagement"
           views = []
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:

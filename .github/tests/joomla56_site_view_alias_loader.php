@@ -23,7 +23,9 @@ namespace {
         LegacySiteViewAliases::register();
         $views = ['Jlxmlexports', 'Json', 'Nextmatch', 'Player', 'Rankingalltime', 'Rivals',
             'Sishandball', 'Sportsmanagement', 'Teaminfo', 'Teamplan', 'Teamstats',
-            'Tournamentbracket', 'Treetonode', 'Uefawertung'];
+            'Tournamentbracket', 'Treetonode', 'Uefawertung',
+            'Billardlivegames', 'Rankingplayerbillard', 'Jltournamenttree', 'Matchreport',
+            'Predictionuser', 'Rankingmatrix', 'Resultsmatrix', 'Resultsranking'];
         foreach ($views as $view) {
             $alias = 'sportsmanagementView' . $view;
             $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\View\\' . $view . '\\HtmlView';
@@ -33,13 +35,12 @@ namespace {
             }
         }
         foreach (['Matrix', 'Results', 'Ranking', 'Jsonfeed', 'Curve', 'Ical', 'Scoresheet',
-            'Billardlivegames', 'Rankingplayerbillard', 'Jltournamenttree', 'Matchreport',
-            'Predictionuser', 'Rankingmatrix', 'Resultsmatrix', 'Resultsranking', 'Unknown'] as $view) {
+            'Globalviews', 'Unknown'] as $view) {
             if (class_exists('sportsmanagementView' . $view)) {
                 throw new \RuntimeException('Unreviewed or format-ambiguous alias registered: ' . $view);
             }
         }
-        echo 'All 14 lazy frontend HTML aliases and format guards passed.' . PHP_EOL;
+        echo 'All 22 lazy frontend HTML aliases and format guards passed.' . PHP_EOL;
         exit(0);
     }
 
@@ -83,7 +84,7 @@ namespace {
         exit(0);
     }
 
-    $html = ['Billardlivegames', 'Rankingplayerbillard', 'Jltournamenttree', 'Matchreport',
+    $html = ['Billardlivegames', 'Rankingplayerbillard', 'Jltournamenttree', 'Matchreport', 'Globalviews',
         'Predictionuser', 'Rankingmatrix', 'Resultsmatrix', 'Resultsranking', 'Jlxmlexports', 'Json', 'Matrix', 'Nextmatch', 'Player', 'Ranking', 'Rankingalltime',
         'Results', 'Rivals', 'Sishandball', 'Sportsmanagement', 'Teaminfo', 'Teamplan', 'Teamstats',
         'Tournamentbracket', 'Treetonode', 'Uefawertung'];

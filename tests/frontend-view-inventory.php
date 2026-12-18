@@ -86,9 +86,8 @@ foreach ($directories($legacy) as $name => $path) {
             && is_file($nativeDirs[$name] . '/' . ucfirst($format) . 'View.php');
         $legacySource = (string) file_get_contents($file);
         $aliases[$format] = str_contains($legacySource, 'class_alias(');
-        $legacyLoaders[$format] = $area === 'admin' && $name === 'match' && $format === 'html'
-            && str_contains($legacySource, "require_once dirname(__DIR__, 2) . '/src/View/Match/LegacyView.php';")
-            && is_file($native . '/Match/LegacyView.php');
+        $legacyLoaders[$format] = str_contains($legacySource, 'LegacyAdministratorViewAliases::load(')
+            || str_contains($legacySource, 'LegacySiteViewAliases::load(');
         $source = $formats[$format] ? (string) file_get_contents($nativeDirs[$name] . '/' . ucfirst($format) . 'View.php') : '';
         $nativeAliases[$format] = str_contains($source, 'class_alias(');
         $nativeLegacyPaths[$format] = str_contains($source, '/views/');

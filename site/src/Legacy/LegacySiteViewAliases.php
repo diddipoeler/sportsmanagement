@@ -13,7 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 final class LegacySiteViewAliases
 {
     private const HTML_VIEWS = [
-        'Billardlivegames', 'Rankingplayerbillard', 'Ical', 'Jltournamenttree', 'Matchreport',
+        'Billardlivegames', 'Rankingplayerbillard', 'Ical', 'Jltournamenttree', 'Matchreport', 'Globalviews',
         'Predictionuser', 'Rankingmatrix', 'Resultsmatrix', 'Resultsranking',
         'Jlxmlexports', 'Json', 'Jsonfeed', 'Matrix', 'Nextmatch', 'Player', 'Ranking',
         'Rankingalltime', 'Results', 'Rivals', 'Scoresheet', 'Sishandball', 'Sportsmanagement',
@@ -26,6 +26,12 @@ final class LegacySiteViewAliases
         'Jlxmlexports', 'Json', 'Nextmatch', 'Player', 'Rankingalltime', 'Rivals',
         'Sishandball', 'Sportsmanagement', 'Teaminfo', 'Teamplan', 'Teamstats',
         'Tournamentbracket', 'Treetonode', 'Uefawertung',
+    ];
+
+    // Newly converted HTML-only aliases: package omissions are reduced-matrix trials.
+    private const TRIAL_HTML_ALIASES = [
+        'Billardlivegames', 'Rankingplayerbillard', 'Jltournamenttree', 'Matchreport',
+        'Predictionuser', 'Rankingmatrix', 'Resultsmatrix', 'Resultsranking',
     ];
 
     private static bool $registered = false;
@@ -45,7 +51,7 @@ final class LegacySiteViewAliases
         self::$registered = true;
 
         spl_autoload_register(static function (string $class): void {
-            foreach (self::REVIEWED_HTML_ALIASES as $view) {
+            foreach ([...self::REVIEWED_HTML_ALIASES, ...self::TRIAL_HTML_ALIASES] as $view) {
                 if (strcasecmp($class, 'sportsmanagementView' . $view) === 0) {
                     self::load($view, 'Html', $class);
                     return;
@@ -91,7 +97,7 @@ final class LegacySiteViewAliases
                     'View/SportsManagementHtmlView.php',
                     'View/SportsManagementProjectHtmlView.php',
                 ];
-            } elseif ($format === 'Html' && in_array($view, ['Billardlivegames', 'Predictionuser'], true)) {
+            } elseif ($format === 'Html' && in_array($view, ['Billardlivegames', 'Predictionuser', 'Globalviews'], true)) {
                 $files = [
                     'Service/SportsManagementSiteApplicationResolver.php',
                     'View/SportsManagementHtmlView.php',
