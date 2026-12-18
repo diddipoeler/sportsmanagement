@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use DirectoryIterator;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\TemplateMetadataHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormFactoryInterface;
@@ -470,19 +471,11 @@ final class TemplatesModel extends SportsManagementListModel
      */
     private function getTemplateTitle(string $viewsPath, string $template): string
     {
-        $metaFile = $viewsPath . '/' . $template . '/tmpl/default.xml';
-
-        if (!is_file($metaFile)) {
-            return '';
+        if (!class_exists(TemplateMetadataHelper::class)) {
+            require_once dirname(__DIR__) . '/Helper/TemplateMetadataHelper.php';
         }
 
-        $xml = @simplexml_load_file($metaFile);
-
-        if (!$xml || !isset($xml->layout)) {
-            return '';
-        }
-
-        return (string) ($xml->layout->attributes()->title ?? '');
+        return TemplateMetadataHelper::title(dirname($viewsPath), $template);
     }
     /**
      * Resolve and validate the Joomla administrator application.

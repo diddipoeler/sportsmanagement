@@ -36,6 +36,7 @@ jobs:
             admin/src/Helper/Select2FormBehaviorHelper.php
             admin/libraries/sportsmanagement/table.php
             admin/src/Table/SportsManagementTable.php
+            admin/src/Legacy/TableCompatibility.php
           )
 
           for file in "${php_files[@]}"; do
@@ -61,8 +62,8 @@ jobs:
           grep -Fq 'select2_locale_cs.js' admin/src/Helper/Select2FormBehaviorHelper.php
           grep -Fq 'select2.css' admin/src/Helper/Select2FormBehaviorHelper.php
 
-          grep -Fq 'class JSMTable extends SportsManagementTable' admin/libraries/sportsmanagement/table.php
-          grep -Fq "require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Table/SportsManagementTable.php';" admin/libraries/sportsmanagement/table.php
+          grep -Fq 'class TableCompatibility extends SportsManagementTable' admin/src/Legacy/TableCompatibility.php
+          grep -Fq "require_once dirname(__DIR__) . '/Table/SportsManagementTable.php';" admin/src/Legacy/TableCompatibility.php
           grep -Fq 'abstract class SportsManagementTable extends Table' admin/src/Table/SportsManagementTable.php
 
           for marker in extended extendeduser params comp_params season_ids; do

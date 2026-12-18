@@ -594,6 +594,17 @@ class OptionalFilesTest(unittest.TestCase):
             target.with_name("form.xml").write_bytes(source.read_bytes())
             self.assertEqual(BUILDER.duplicate_legacy_menu_metadata(root), {relative})
 
+    def test_configuration_only_template_metadata(self):
+        names = ("flash", "map", "overall", "predictionflash", "predictionoverall", "tree")
+        old = {PurePosixPath("site/views") / name / "tmpl/default.xml" for name in names}
+        self.assertTrue(old <= BUILDER.duplicate_legacy_menu_metadata(ROOT))
+        for name in names:
+            self.assertEqual((ROOT / "site/views" / name / "tmpl/default.xml").read_bytes(),
+                             (ROOT / "site/src/Metadata/Template" / (name + ".xml")).read_bytes())
+            self.assertFalse((ROOT / "site/tmpl" / name / "default.xml").exists())
+            self.assertEqual(BUILDER.native_legacy_menu_metadata_path(ROOT, PurePosixPath("site/views") / name / "tmpl/default.xml"),
+                             PurePosixPath("site/src/Metadata/Template") / (name + ".xml"))
+
     def test_agegroup_layout_bridge_requires_native_files_and_exact_code(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -1075,7 +1086,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_development_exclusions_are_exact(self):
         self.assertEqual({p.name for p in BUILDER.DEVELOPMENT_FILES},
-                         {"Outlines.psd", "phpunit.xml"})
+                         {"Outlines.psd", "phpunit.xml", "phpcs.txt", "default.txt"})
         self.assertTrue(all((ROOT / p).is_file() for p in BUILDER.DEVELOPMENT_FILES))
 
 

@@ -146,6 +146,8 @@ OPTIONAL_MEDIA = ("flag_maps_world", "description")
 DEVELOPMENT_FILES = frozenset({
     PurePosixPath("site/assets/css/highslide/graphics/outlines/Outlines.psd"),
     PurePosixPath("site/libraries/dompdf/vendor/dompdf/dompdf/phpunit.xml"),
+    PurePosixPath("site/views/editmatch/tmpl/phpcs.txt"),
+    PurePosixPath("site/views/jltournamenttree/tmpl/default.txt"),
 })
 
 
@@ -208,17 +210,32 @@ def optional_media_roots(manifest):
     return excluded
 
 
+def native_legacy_menu_metadata_path(root, relative):
+    """Return the reviewed byte-identical native replacement for legacy XML."""
+    relative = PurePosixPath(relative)
+    if len(relative.parts) != 5 or relative.parts[:2] != ("site", "views") or relative.parts[3:] != ("tmpl", "default.xml"):
+        return None
+    source = root / relative
+    if not source.is_file() or source.is_symlink():
+        return None
+    name = relative.parts[2]
+    targets = [PurePosixPath("site/tmpl") / name / "default.xml"]
+    if name in {"flash", "map", "overall", "predictionflash", "predictionoverall", "tree"}:
+        targets.append(PurePosixPath("site/src/Metadata/Template") / (name + ".xml"))
+    for target in targets:
+        file = root / target
+        if file.is_file() and not file.is_symlink() and source.read_bytes() == file.read_bytes():
+            return target
+    return None
+
+
 def duplicate_legacy_menu_metadata(root):
     """Find identical old frontend menu definitions with native counterparts."""
-    excluded = set()
-    for source in (root / "site/views").glob("*/tmpl/default.xml"):
-        relative = source.relative_to(root)
-        target = root / "site/tmpl" / relative.parts[2] / "default.xml"
-        if (source.is_file() and target.is_file()
-                and not source.is_symlink() and not target.is_symlink()
-                and source.read_bytes() == target.read_bytes()):
-            excluded.add(PurePosixPath(relative.as_posix()))
-    return excluded
+    return {
+        PurePosixPath(source.relative_to(root).as_posix())
+        for source in (root / "site/views").glob("*/tmpl/default.xml")
+        if native_legacy_menu_metadata_path(root, source.relative_to(root)) is not None
+    }
 
 
 def legacy_layout_bridges(root, view, native_class, names, client='admin'):

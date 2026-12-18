@@ -1,0 +1,51 @@
+name: Joomla 5/6 compatibility libraries and native template metadata
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'admin/libraries/sportsmanagement/**'
+      - 'site/libraries/sportsmanagement/**'
+      - 'admin/src/Legacy/**'
+      - 'site/src/Legacy/**'
+      - 'admin/src/Helper/TemplateMetadataHelper.php'
+      - 'admin/src/Model/TemplatesModel.php'
+      - 'admin/src/Model/PredictiontemplatesModel.php'
+      - 'site/src/Metadata/**'
+      - '.github/tests/joomla56_legacy_library_aliases.php'
+      - '.github/tests/joomla56_template_metadata.php'
+      - '.github/workflows/joomla56-legacy-libraries-metadata.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+    paths:
+      - 'admin/libraries/sportsmanagement/**'
+      - 'site/libraries/sportsmanagement/**'
+      - 'admin/src/Legacy/**'
+      - 'site/src/Legacy/**'
+      - 'admin/src/Helper/TemplateMetadataHelper.php'
+      - 'admin/src/Model/TemplatesModel.php'
+      - 'admin/src/Model/PredictiontemplatesModel.php'
+      - 'site/src/Metadata/**'
+      - '.github/tests/joomla56_legacy_library_aliases.php'
+      - '.github/tests/joomla56_template_metadata.php'
+      - '.github/workflows/joomla56-legacy-libraries-metadata.yml'
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: simplexml
+          coverage: none
+      - name: Verify aliases and metadata lookup
+        run: |
+          set -euo pipefail
+          php .github/tests/joomla56_legacy_library_aliases.php admin
+          php .github/tests/joomla56_legacy_library_aliases.php site
+          php .github/tests/joomla56_template_metadata.php

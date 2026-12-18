@@ -30,6 +30,9 @@ jobs:
           php_files=(
             admin/libraries/sportsmanagement/controller.php
             site/libraries/sportsmanagement/controller.php
+            admin/src/Legacy/AdministratorControllerCompatibility.php
+            admin/src/Legacy/FormControllerCompatibility.php
+            site/src/Legacy/SiteControllerCompatibility.php
           )
 
           for file in "${php_files[@]}"; do
@@ -46,10 +49,10 @@ jobs:
             exit 1
           fi
 
-          grep -Fq 'class JSMControllerAdmin extends SportsManagementAdminController' admin/libraries/sportsmanagement/controller.php
-          grep -Fq 'class JSMControllerForm extends SportsManagementFormController' admin/libraries/sportsmanagement/controller.php
-          grep -Fq "require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Controller/SportsManagementAdminController.php';" admin/libraries/sportsmanagement/controller.php
-          grep -Fq "require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Controller/SportsManagementFormController.php';" admin/libraries/sportsmanagement/controller.php
+          grep -Fq 'class AdministratorControllerCompatibility extends SportsManagementAdminController' admin/src/Legacy/AdministratorControllerCompatibility.php
+          grep -Fq 'class FormControllerCompatibility extends SportsManagementFormController' admin/src/Legacy/FormControllerCompatibility.php
+          grep -Fq "require_once dirname(__DIR__) . '/Controller/SportsManagementAdminController.php';" admin/src/Legacy/AdministratorControllerCompatibility.php
+          grep -Fq "require_once dirname(__DIR__) . '/Controller/SportsManagementFormController.php';" admin/src/Legacy/FormControllerCompatibility.php
 
           if grep -R -En 'extends[[:space:]]+JSMController(Admin|Form)' admin/controllers --include='*.php'; then
             echo 'Direct JSMController inheritance remains in admin/controllers.' >&2

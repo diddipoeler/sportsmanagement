@@ -742,13 +742,17 @@ jobs:
                   assert path.as_posix() not in names, path
                   client, _, view, _, filename = path.parts
                   native = f"{client}/tmpl/{view}/{filename}"
+                  if client == "site" and filename == "default.xml":
+                      replacement = builder.native_legacy_menu_metadata_path(root, path)
+                      assert replacement is not None, path
+                      native = replacement.as_posix()
                   assert native in names, native
                   base = "/var/www/html/" + ("administrator/" if client == "admin" else "") + "components/com_sportsmanagement"
                   target = f"{base}/views/{view}/tmpl/{filename}"
                   # Disposable CI container only; never modify a production installation.
                   subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f",
-                                  f"{base}/tmpl/{view}/{filename}"], check=True)
+                                  f"{base}/{native.split('/', 1)[1]}"], check=True)
           print(f"Removed {len(excluded)} reviewed legacy paths from disposable upgrade container before HTTP checks")
           PY
       - name: Verify reviewed native forms in all packages
@@ -935,7 +939,7 @@ jobs:
           spec.loader.exec_module(builder)
           reduced = os.environ.get('REDUCED', '').lower() == 'true'
           excluded = builder.reviewed_site_view_bridges(root, extended=reduced)
-          assert len(excluded) == (22 if reduced else 14), excluded
+          assert len(excluded) == 22, excluded
           base = "/var/www/html/components/com_sportsmanagement"
           views = []
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:

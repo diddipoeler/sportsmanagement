@@ -2616,7 +2616,11 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	function getPlayerEventsbb($teamplayer_id = 0, $event_type_id = 0, $match_id = 0)
 	{
-		$query = Factory::getDBO()->getQuery(true);
+		$db = self::sportsManagementDatabase();
+		$query = $db->createQuery();
+		$match_id = (int) $match_id;
+		$teamplayer_id = (int) $teamplayer_id;
+		$event_type_id = (int) $event_type_id;
 
 		$ret                   = array();
 		$record                = new stdClass;
@@ -2635,8 +2639,8 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		$query->where('me.event_type_id = ' . $event_type_id);
 		$query->order('me.teamplayer_id ASC');
 
-		Factory::getDBO()->setQuery($query);
-		$result = Factory::getDBO()->loadObjectList();
+		$db->setQuery($query);
+		$result = $db->loadObjectList();
 
 		if (count($result) > 0)
 		{
@@ -2791,7 +2795,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 			if ($result)
 			{
 				$query->clear();
-				$query->delete(Factory::getDBO()->quoteName('#__sportsmanagement_match_staff'));
+				$query->delete($db->quoteName('#__sportsmanagement_match_staff'));
 				$query->where('id IN (' . implode(",", $result) . ')');
 				$db->setQuery($query);
 

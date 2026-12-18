@@ -1,7 +1,6 @@
 <?php
 /**
- * Legacy SportsManagement site controller compatibility base.
- *
+ * Historical site controller compatibility entry point.
  * @version    5.6.0
  * @author     diddipoeler
  * @copyright  Copyright (C) diddipoeler
@@ -9,55 +8,9 @@
  */
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\MVC\Controller\AdminController;
-
-/**
- * JSMControllerAdmin
- *
- * @package
- * @author    Dieter Plöger
- * @copyright 2017
- * @version   $Id$
- * @access    public
- */
-class JSMControllerAdmin extends AdminController
-{
-	/**
-	 * Legacy input alias retained for child controllers while avoiding a
-	 * PHP 8.2 dynamic-property deprecation.
-	 *
-	 * @var object
-	 */
-	public $jinput;
-
-	/**
-	 * Initialize the legacy site controller using Joomla's MVC base and retain
-	 * the request input alias expected by existing child controllers.
-	 *
-	 * @param array $config An optional associative array of configuration settings.
-	 *
-	 * @throws Exception
-	 * @since 1.6
-	 */
-	public function __construct($config = array())
-	{
-		parent::__construct($config);
-
-		$this->app    = $this->getApplication();
-		$this->jinput = $this->app->getInput();
-		$this->option = $this->jinput->getCmd('option', 'com_sportsmanagement');
-	}
-
-	/**
-	 * Redirect the legacy frontend cancellation action to the component close view.
-	 * This action preserves the existing redirect and does not modify records.
-	 *
-	 * @param mixed $key Optional legacy record key; unused by this redirect.
-	 *
-	 * @return void
-	 */
-	public function cancel($key = null)
-	{
-		$this->setRedirect('index.php?option=com_sportsmanagement&view=close&tmpl=component');
-	}
+if (!class_exists('JSMControllerAdmin', false)) {
+    if (!class_exists(\Diddipoeler\Component\SportsManagement\Site\Legacy\SiteControllerCompatibility::class)) {
+        require_once dirname(__DIR__, 2) . '/src/Legacy/SiteControllerCompatibility.php';
+    }
+    class_alias(\Diddipoeler\Component\SportsManagement\Site\Legacy\SiteControllerCompatibility::class, 'JSMControllerAdmin');
 }

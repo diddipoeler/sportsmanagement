@@ -43,6 +43,15 @@ def audit(root, archive_names=None):
             print(f"  {client}/{kind}: {len(implementations)} direct class declarations in {len(entries)} historical files")
             for path in implementations:
                 print(f"    retained implementation: {path.relative_to(root)}")
+        libraries = sorted((base / "libraries/sportsmanagement").glob("*.php"))
+        library_classes = [
+            (p, re.findall(r"(?m)^[ \t]*(?:(?:abstract|final) )?class[ \t]+(\w+)", p.read_text(errors="replace")))
+            for p in libraries
+        ]
+        print(f"  {client}/libraries/sportsmanagement: {sum(len(classes) for _, classes in library_classes)} direct class declarations in {len(libraries)} historical files")
+        for path, classes in library_classes:
+            if classes:
+                print(f"    retained library: {path.relative_to(root)} ({', '.join(classes)})")
         layouts = sorted(p for p in (base / "views").glob("*/tmpl/**/*.php") if p.is_file())
         matched = 0
         for source in layouts:
@@ -52,12 +61,31 @@ def audit(root, archive_names=None):
         print(f"{client}: {matched}/{len(layouts)} historical PHP layouts have a native path")
 
         other_missing = []
+        configuration_metadata = []
+        repository_only = []
+        placeholders = []
         for source in sorted((base / "views").glob("*/tmpl/**/*")):
             if source.is_file() and source.suffix != ".php":
                 view, _, *parts = source.relative_to(base / "views").parts
-                if not (base / "tmpl" / view / Path(*parts)).is_file():
-                    other_missing.append(source.relative_to(root).as_posix())
-        print(f"  unmatched non-PHP files: {len(other_missing)}")
+                if (base / "tmpl" / view / Path(*parts)).is_file():
+                    continue
+                relative = source.relative_to(root).as_posix()
+                metadata = base / "src/Metadata/Template" / (view + ".xml")
+                if (client == "site" and parts == ["default.xml"] and metadata.is_file()
+                        and metadata.read_bytes() == source.read_bytes()):
+                    configuration_metadata.append(relative)
+                    check_file(metadata)
+                elif relative in ("site/views/editmatch/tmpl/phpcs.txt",
+                                  "site/views/jltournamenttree/tmpl/default.txt"):
+                    repository_only.append(relative)
+                elif source.name == "index.html":
+                    placeholders.append(relative)
+                else:
+                    other_missing.append(relative)
+        print(f"  configuration-only XML metadata with native paths: {len(configuration_metadata)}")
+        print(f"  repository-only historical development files: {len(repository_only)}")
+        print(f"  directory placeholders: {len(placeholders)}")
+        print(f"  unclassified non-PHP files without a native path: {len(other_missing)}")
         for path in other_missing:
             print(f"    {path}")
 
