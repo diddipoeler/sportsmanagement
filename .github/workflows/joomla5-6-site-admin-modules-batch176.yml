@@ -5,7 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/ical/view.html.php'
-      - 'site/src/View/Ical/LegacyView.php'
+      - 'site/src/View/Ical/HtmlView.php'
       - 'admin/src/View/Jlextdfbnetplayerimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'site/src/Service/SportsManagementSiteApplicationResolver.php'
@@ -14,7 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/ical/view.html.php'
-      - 'site/src/View/Ical/LegacyView.php'
+      - 'site/src/View/Ical/HtmlView.php'
       - 'admin/src/View/Jlextdfbnetplayerimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'site/src/Service/SportsManagementSiteApplicationResolver.php'
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/src/View/Ical/LegacyView.php
+            site/src/View/Ical/HtmlView.php
             admin/src/View/Jlextdfbnetplayerimport/HtmlView.php
             modules/mod_sportsmanagement_ranking/helper.php
           )
@@ -54,9 +54,14 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- '@version    5.6.0' site/src/View/Ical/LegacyView.php
-          grep -Fq -- "\\defined('_JEXEC') or die;" site/src/View/Ical/LegacyView.php
-          ! grep -Fq -- "die('Restricted access')" site/src/View/Ical/LegacyView.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/ical/view.html.php Ical sportsmanagementViewIcal
+          grep -Fq -- 'FixtureCalendarHelper::render(' site/src/View/Ical/HtmlView.php
+          grep -Fq -- 'getResultsPlan(' site/src/View/Ical/HtmlView.php
+          grep -Fq -- 'text/calendar; charset=utf-8' site/src/View/Ical/HtmlView.php
+          grep -Fq -- '$app->close()' site/src/View/Ical/HtmlView.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Ical/HtmlView.php
+          ! grep -Fq -- 'addCustomTag(' site/src/View/Ical/HtmlView.php
+          ! grep -Fq -- '->addScript(' site/src/View/Ical/HtmlView.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Jlextdfbnetplayerimport/HtmlView.php
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Jlextdfbnetplayerimport/HtmlView.php

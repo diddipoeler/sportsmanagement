@@ -5,7 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/rankingmatrix/view.html.php'
-      - 'site/src/View/Rankingmatrix/LegacyView.php'
+      - 'site/src/View/Rankingmatrix/HtmlView.php'
       - 'admin/src/View/Smquotetxt/HtmlView.php'
       - 'admin/src/View/Smquotestxt/HtmlView.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
@@ -14,7 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/rankingmatrix/view.html.php'
-      - 'site/src/View/Rankingmatrix/LegacyView.php'
+      - 'site/src/View/Rankingmatrix/HtmlView.php'
       - 'admin/src/View/Smquotetxt/HtmlView.php'
       - 'admin/src/View/Smquotestxt/HtmlView.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
 
           files=(
-            site/src/View/Rankingmatrix/LegacyView.php
+            site/src/View/Rankingmatrix/HtmlView.php
             admin/src/View/Smquotetxt/HtmlView.php
             admin/src/View/Smquotestxt/HtmlView.php
             modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php
@@ -58,11 +58,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- "getWebAssetManager()" site/src/View/Rankingmatrix/LegacyView.php
-          grep -Fq -- "registerAndUseScript(" site/src/View/Rankingmatrix/LegacyView.php
-          grep -Fq -- "registerAndUseStyle(" site/src/View/Rankingmatrix/LegacyView.php
-          ! grep -Fq -- "addCustomTag(" site/src/View/Rankingmatrix/LegacyView.php
-          ! grep -Fq -- "->addScript(" site/src/View/Rankingmatrix/LegacyView.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rankingmatrix/view.html.php Rankingmatrix sportsmanagementViewRankingmatrix
+          grep -Fq -- 'parent::prepareView()' site/src/View/Rankingmatrix/HtmlView.php
+          grep -Fq -- 'instanceof HtmlDocument' site/src/View/Rankingmatrix/HtmlView.php
+          grep -Fq -- 'registerAndUseScript(' site/src/View/Rankingmatrix/HtmlView.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Rankingmatrix/HtmlView.php
+          ! grep -Fq -- 'addCustomTag(' site/src/View/Rankingmatrix/HtmlView.php
+          ! grep -Fq -- '->addScript(' site/src/View/Rankingmatrix/HtmlView.php
 
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Smquotetxt/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Smquotetxt/HtmlView.php

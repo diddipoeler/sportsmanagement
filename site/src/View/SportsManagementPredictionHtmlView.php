@@ -14,6 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementPredictionModel;
 use Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader;
+use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Uri\Uri;
 
 abstract class SportsManagementPredictionHtmlView extends SportsManagementHtmlView
@@ -147,8 +148,12 @@ abstract class SportsManagementPredictionHtmlView extends SportsManagementHtmlVi
             \define('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO', (int) $this->params->get('show_debug_info', 0));
         }
 
+        $document = $this->getDocument();
+        if (!$document instanceof HtmlDocument) {
+            return;
+        }
         $base = Uri::root(true);
-        $wa = $this->getDocument()->getWebAssetManager();
+        $wa = $document->getWebAssetManager();
         $wa->useScript('jquery')
             ->registerAndUseStyle(
                 'com_sportsmanagement.prediction.extended-base',

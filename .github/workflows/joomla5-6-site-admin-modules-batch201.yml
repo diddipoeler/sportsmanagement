@@ -5,7 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/rankingmatrix/view.html.php'
-      - 'site/src/View/Rankingmatrix/LegacyView.php'
+      - 'site/src/View/Rankingmatrix/HtmlView.php'
       - 'admin/src/View/Predictiontemplates/HtmlView.php'
       - 'modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch201.yml'
@@ -13,7 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/rankingmatrix/view.html.php'
-      - 'site/src/View/Rankingmatrix/LegacyView.php'
+      - 'site/src/View/Rankingmatrix/HtmlView.php'
       - 'admin/src/View/Predictiontemplates/HtmlView.php'
       - 'modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch201.yml'
@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/src/View/Rankingmatrix/LegacyView.php
+            site/src/View/Rankingmatrix/HtmlView.php
             admin/src/View/Predictiontemplates/HtmlView.php
             modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
           )
@@ -52,8 +52,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'use Joomla\CMS\Document\HtmlDocument;' site/src/View/Rankingmatrix/LegacyView.php
-          grep -Fq -- 'if ($this->document instanceof HtmlDocument)' site/src/View/Rankingmatrix/LegacyView.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rankingmatrix/view.html.php Rankingmatrix sportsmanagementViewRankingmatrix
+          grep -Fq -- 'parent::prepareView()' site/src/View/Rankingmatrix/HtmlView.php
+          grep -Fq -- 'instanceof HtmlDocument' site/src/View/Rankingmatrix/HtmlView.php
+          grep -Fq -- 'registerAndUseScript(' site/src/View/Rankingmatrix/HtmlView.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Rankingmatrix/HtmlView.php
+          ! grep -Fq -- 'addCustomTag(' site/src/View/Rankingmatrix/HtmlView.php
+          ! grep -Fq -- '->addScript(' site/src/View/Rankingmatrix/HtmlView.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Predictiontemplates/HtmlView.php
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Predictiontemplates/HtmlView.php

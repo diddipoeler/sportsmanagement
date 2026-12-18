@@ -5,21 +5,21 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/jltournamenttree/view.html.php'
-      - 'site/src/View/Jltournamenttree/LegacyView.php'
+      - 'site/src/View/Jltournamenttree/HtmlView.php'
       - 'site/views/matchreport/view.html.php'
-      - 'site/src/View/Matchreport/LegacyView.php'
+      - 'site/src/View/Matchreport/HtmlView.php'
       - 'site/views/rankingplayerbillard/view.html.php'
-      - 'site/src/View/Rankingplayerbillard/LegacyView.php'
+      - 'site/src/View/Rankingplayerbillard/HtmlView.php'
       - '.github/workflows/joomla5-6-site-batch230.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/jltournamenttree/view.html.php'
-      - 'site/src/View/Jltournamenttree/LegacyView.php'
+      - 'site/src/View/Jltournamenttree/HtmlView.php'
       - 'site/views/matchreport/view.html.php'
-      - 'site/src/View/Matchreport/LegacyView.php'
+      - 'site/src/View/Matchreport/HtmlView.php'
       - 'site/views/rankingplayerbillard/view.html.php'
-      - 'site/src/View/Rankingplayerbillard/LegacyView.php'
+      - 'site/src/View/Rankingplayerbillard/HtmlView.php'
       - '.github/workflows/joomla5-6-site-batch230.yml'
 
 permissions:
@@ -39,9 +39,9 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/src/View/Jltournamenttree/LegacyView.php
-            site/src/View/Matchreport/LegacyView.php
-            site/src/View/Rankingplayerbillard/LegacyView.php
+            site/src/View/Jltournamenttree/HtmlView.php
+            site/src/View/Matchreport/HtmlView.php
+            site/src/View/Rankingplayerbillard/HtmlView.php
           )
           for file in "${files[@]}"; do
             php -l "$file"

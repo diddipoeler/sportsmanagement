@@ -63,14 +63,15 @@ jobs:
               legacy=$((legacy+1))
             fi
           done
-          test "$n" -eq 24
-          test "$legacy" -eq 10
+          test "$n" -eq 33
+          test "$legacy" -eq 1
           php -l .github/tests/joomla56_site_view_alias_loader.php
           php .github/tests/joomla56_site_view_alias_loader.php
           php .github/tests/joomla56_site_view_alias_loader.php --jsonfeed-html
           php .github/tests/joomla56_site_view_alias_loader.php --lazy-html
           php .github/tests/joomla56_site_view_alias_loader.php --ranking-pdf-first
           php .github/tests/joomla56_site_view_alias_loader.php --scoresheet-html-first
+          php .github/tests/joomla56_site_view_alias_loader.php --ical-html-first
           php -l .github/tests/joomla56_scoresheet_native_pdf.php
           result=$(php .github/tests/joomla56_scoresheet_native_pdf.php)
           printf '%s\n' "$result"

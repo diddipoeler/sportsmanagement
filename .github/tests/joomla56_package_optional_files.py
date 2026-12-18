@@ -1012,9 +1012,7 @@ class OptionalFilesTest(unittest.TestCase):
     def test_site_view_implementation_forwarders(self):
         # The old HTML/PDF entry paths must remain until all legacy callers
         # can use the native MVC factory. Never alias PDF to HTML.
-        expected = {"billardlivegames", "globalviews", "ical", "jltournamenttree",
-                    "matchreport", "predictionuser", "rankingmatrix",
-                    "rankingplayerbillard", "resultsmatrix", "resultsranking"}
+        expected = {"globalviews"}
         mapping = {ROOT / "site/views" / view / "view.html.php":
                    ROOT / "site/src/View" / view.capitalize() / "LegacyView.php"
                    for view in expected}
@@ -1026,7 +1024,18 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertNotIn("class sportsmanagementView", code)
             self.assertIn("class sportsmanagementview" + bridge.parent.name,
                           target.read_text(encoding="utf-8").lower())
-        self.assertEqual(len(mapping), 10)
+        self.assertEqual(len(mapping), 1)
+
+        migrated = ("Billardlivegames", "Rankingplayerbillard", "Ical", "Jltournamenttree",
+                    "Matchreport", "Predictionuser", "Rankingmatrix", "Resultsmatrix", "Resultsranking")
+        for view in migrated:
+            src = ROOT / "site/src/View" / view
+            self.assertTrue((src / "HtmlView.php").is_file(), view)
+            self.assertFalse((src / "LegacyView.php").exists(), view)
+            relative = PurePosixPath("site/views") / view.lower() / "view.html.php"
+            bridge = ROOT / relative
+            self.assertIn("LegacySiteViewAliases::load('" + view + "', 'Html',", bridge.read_text())
+            self.assertNotIn(relative, BUILDER.reviewed_site_view_bridges(ROOT, extended=True))
 
     def test_current_season_layout_bridges(self):
         self.assertEqual(BUILDER.legacy_season_layout_bridges(ROOT), {

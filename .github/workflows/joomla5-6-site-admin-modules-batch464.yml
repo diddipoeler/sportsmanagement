@@ -5,7 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/ical/view.html.php'
-      - 'site/src/View/Ical/LegacyView.php'
+      - 'site/src/View/Ical/HtmlView.php'
       - 'site/views/scoresheet/view.html.php'
       - 'site/src/View/Scoresheet/HtmlView.php'
       - 'site/src/Service/ScoresheetPdfService.php'
@@ -19,7 +19,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/ical/view.html.php'
-      - 'site/src/View/Ical/LegacyView.php'
+      - 'site/src/View/Ical/HtmlView.php'
       - 'site/views/scoresheet/view.html.php'
       - 'site/src/View/Scoresheet/HtmlView.php'
       - 'site/src/Service/ScoresheetPdfService.php'
@@ -48,7 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/src/View/Ical/LegacyView.php
+            site/src/View/Ical/HtmlView.php
             site/src/View/Scoresheet/HtmlView.php
             site/src/Service/ScoresheetPdfService.php
             admin/models/fields/parentdivision.php
@@ -63,7 +63,7 @@ jobs:
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
           done
 
       - name: Validate Joomla 5/6 compatibility contracts
@@ -80,9 +80,14 @@ jobs:
 
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/parentdivision.php
 
-          grep -Fq -- "class_exists('sportsmanagementModelNextMatch', false)" site/src/View/Ical/LegacyView.php
-          grep -Fq -- 'is_file($legacyNextmatchModel)' site/src/View/Ical/LegacyView.php
-          grep -Fq -- 'Nextmatch model facade could not be loaded.' site/src/View/Ical/LegacyView.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/ical/view.html.php Ical sportsmanagementViewIcal
+          grep -Fq -- 'FixtureCalendarHelper::render(' site/src/View/Ical/HtmlView.php
+          grep -Fq -- 'getResultsPlan(' site/src/View/Ical/HtmlView.php
+          grep -Fq -- 'text/calendar; charset=utf-8' site/src/View/Ical/HtmlView.php
+          grep -Fq -- '$app->close()' site/src/View/Ical/HtmlView.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Ical/HtmlView.php
+          ! grep -Fq -- 'addCustomTag(' site/src/View/Ical/HtmlView.php
+          ! grep -Fq -- '->addScript(' site/src/View/Ical/HtmlView.php
           grep -Fq -- 'ScoresheetPdfService::render(' site/src/View/Scoresheet/HtmlView.php
           grep -Fq -- 'ScoresheetDataService::prepare(' site/src/Service/ScoresheetPdfService.php
           grep -Fq -- 'is_file($template)' site/src/Service/ScoresheetPdfService.php

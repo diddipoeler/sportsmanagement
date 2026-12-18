@@ -40,6 +40,7 @@ use Diddipoeler\Component\SportsManagement\Site\Model\PredictionentryModel as Na
  */
 class PredictionModel extends BaseDatabaseModel
 {
+    /** Resolve the active Joomla application for historical static prediction callers. */
     private static function siteApplication(): CMSApplicationInterface
     {
         return Factory::getApplication();
@@ -131,10 +132,11 @@ class PredictionModel extends BaseDatabaseModel
 
 
 	/**
-	 * self::__construct()
+	 * Initialise the Joomla model and historical prediction request context.
 	 *
 	 * @return
-	 */	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
+	 */
+	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
 		parent::__construct($config, $factory);
 
@@ -534,7 +536,7 @@ class PredictionModel extends BaseDatabaseModel
 	}
 
 	/**
-	 * self::getAllowed()
+	 * Check whether the selected member may administer the prediction game.
 	 *
 	 * @param   integer  $pmUID
 	 *
@@ -591,7 +593,7 @@ class PredictionModel extends BaseDatabaseModel
 		$app = self::siteApplication();
 $recipient = array();
 		// JInput object
-		$jinput   = $app->input;
+		$jinput   = $app->getInput();
 		$option   = $jinput->getCmd('option');
 		$document = Factory::getDocument();
 		$app      = self::siteApplication();
@@ -1201,7 +1203,7 @@ $recipient = array();
 	}
 
 	/**
-	 * self::echoLabelTD()
+	 * Render the translated table-cell label and its help text.
 	 *
 	 * @param   mixed    $labelText
 	 * @param   mixed    $labelTextHelp
@@ -1330,7 +1332,7 @@ $recipient = array();
 		$app = self::siteApplication();
 
 		// JInput object
-		$jinput = $app->input;
+		$jinput = $app->getInput();
 		$option = $jinput->getCmd('option');
 
 		// $output='<select class="inputbox" name="set_pj" onchange="this.form.submit();" >';
@@ -1561,7 +1563,7 @@ $recipient = array();
 	}
 
 	/**
-	 * self::compare()
+	 * Compare two prediction standings rows according to the configured scoring order.
 	 *
 	 * @param   mixed  $a
 	 * @param   mixed  $b
@@ -1574,7 +1576,7 @@ $recipient = array();
 		$app = self::siteApplication();
 
 		// JInput object
-		$jinput = $app->input;
+		$jinput = $app->getInput();
 		$option = $jinput->getCmd('option');
 
 		$res = 0;
@@ -1634,7 +1636,7 @@ $recipient = array();
 		$app = self::siteApplication();
 
 		// JInput object
-		$jinput = $app->input;
+		$jinput = $app->getInput();
 		$option = $jinput->getCmd('option');
 
 		self::$table_config = $config;

@@ -5,11 +5,11 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/resultsmatrix/view.html.php'
-      - 'site/src/View/Resultsmatrix/LegacyView.php'
+      - 'site/src/View/Resultsmatrix/HtmlView.php'
       - 'site/views/rankingmatrix/view.html.php'
-      - 'site/src/View/Rankingmatrix/LegacyView.php'
+      - 'site/src/View/Rankingmatrix/HtmlView.php'
       - 'site/views/resultsranking/view.html.php'
-      - 'site/src/View/Resultsranking/LegacyView.php'
+      - 'site/src/View/Resultsranking/HtmlView.php'
       - 'admin/models/fields/seasoncheckbox.php'
       - 'admin/models/fields/playgroundlist2.php'
       - 'admin/models/fields/projectteamlist.php'
@@ -20,11 +20,11 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/resultsmatrix/view.html.php'
-      - 'site/src/View/Resultsmatrix/LegacyView.php'
+      - 'site/src/View/Resultsmatrix/HtmlView.php'
       - 'site/views/rankingmatrix/view.html.php'
-      - 'site/src/View/Rankingmatrix/LegacyView.php'
+      - 'site/src/View/Rankingmatrix/HtmlView.php'
       - 'site/views/resultsranking/view.html.php'
-      - 'site/src/View/Resultsranking/LegacyView.php'
+      - 'site/src/View/Resultsranking/HtmlView.php'
       - 'admin/models/fields/seasoncheckbox.php'
       - 'admin/models/fields/playgroundlist2.php'
       - 'admin/models/fields/projectteamlist.php'
@@ -50,9 +50,9 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/src/View/Resultsmatrix/LegacyView.php
-            site/src/View/Rankingmatrix/LegacyView.php
-            site/src/View/Resultsranking/LegacyView.php
+            site/src/View/Resultsmatrix/HtmlView.php
+            site/src/View/Rankingmatrix/HtmlView.php
+            site/src/View/Resultsranking/HtmlView.php
             admin/models/fields/seasoncheckbox.php
             admin/models/fields/playgroundlist2.php
             admin/models/fields/projectteamlist.php
@@ -65,7 +65,7 @@ jobs:
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
           done
 
       - name: Validate Joomla 5/6 compatibility contracts
@@ -84,12 +84,29 @@ jobs:
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/projectteamlist.php
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/userfields.php
 
-          grep -Fq -- "class_exists('sportsmanagementViewResults', false)" site/src/View/Resultsmatrix/LegacyView.php
-          grep -Fq -- "Results parent view could not be loaded." site/src/View/Resultsmatrix/LegacyView.php
-          grep -Fq -- "class_exists('sportsmanagementViewMatrix', false)" site/src/View/Rankingmatrix/LegacyView.php
-          grep -Fq -- 'ranking-matrix dependency could not be loaded:' site/src/View/Rankingmatrix/LegacyView.php
-          grep -Fq -- "class_exists('sportsmanagementViewResults', false)" site/src/View/Resultsranking/LegacyView.php
-          grep -Fq -- 'results-ranking dependency could not be loaded:' site/src/View/Resultsranking/LegacyView.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsmatrix/view.html.php Resultsmatrix sportsmanagementViewResultsmatrix
+          grep -Fq -- 'extends SportsManagementProjectHtmlView' site/src/View/Resultsmatrix/HtmlView.php
+          grep -Fq -- 'getCombinedData(' site/src/View/Resultsmatrix/HtmlView.php
+          grep -Fq -- 'instanceof HtmlDocument' site/src/View/SportsManagementProjectHtmlView.php
+          grep -Fq -- 'registerScript(' site/src/View/SportsManagementProjectHtmlView.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Resultsmatrix/HtmlView.php
+          ! grep -Fq -- 'addCustomTag(' site/src/View/Resultsmatrix/HtmlView.php
+          ! grep -Fq -- '->addScript(' site/src/View/Resultsmatrix/HtmlView.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rankingmatrix/view.html.php Rankingmatrix sportsmanagementViewRankingmatrix
+          grep -Fq -- 'parent::prepareView()' site/src/View/Rankingmatrix/HtmlView.php
+          grep -Fq -- 'instanceof HtmlDocument' site/src/View/Rankingmatrix/HtmlView.php
+          grep -Fq -- 'registerAndUseScript(' site/src/View/Rankingmatrix/HtmlView.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Rankingmatrix/HtmlView.php
+          ! grep -Fq -- 'addCustomTag(' site/src/View/Rankingmatrix/HtmlView.php
+          ! grep -Fq -- '->addScript(' site/src/View/Rankingmatrix/HtmlView.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsranking/view.html.php Resultsranking sportsmanagementViewResultsranking
+          grep -Fq -- 'extends SportsManagementProjectHtmlView' site/src/View/Resultsranking/HtmlView.php
+          grep -Fq -- 'getCombinedData(' site/src/View/Resultsranking/HtmlView.php
+          grep -Fq -- 'instanceof HtmlDocument' site/src/View/SportsManagementProjectHtmlView.php
+          grep -Fq -- 'registerStyle(' site/src/View/SportsManagementProjectHtmlView.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Resultsranking/HtmlView.php
+          ! grep -Fq -- 'addCustomTag(' site/src/View/Resultsranking/HtmlView.php
+          ! grep -Fq -- '->addScript(' site/src/View/Resultsranking/HtmlView.php
 
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_new_project/helper.php
           grep -Fq -- 'New Project legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_new_project/helper.php

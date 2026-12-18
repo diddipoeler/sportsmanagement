@@ -5,7 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/resultsmatrix/view.html.php'
-      - 'site/src/View/Resultsmatrix/LegacyView.php'
+      - 'site/src/View/Resultsmatrix/HtmlView.php'
       - 'admin/src/View/Imagelist/HtmlView.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch163.yml'
@@ -13,7 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/resultsmatrix/view.html.php'
-      - 'site/src/View/Resultsmatrix/LegacyView.php'
+      - 'site/src/View/Resultsmatrix/HtmlView.php'
       - 'admin/src/View/Imagelist/HtmlView.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch163.yml'
@@ -38,7 +38,7 @@ jobs:
           set -euo pipefail
 
           files=(
-            site/src/View/Resultsmatrix/LegacyView.php
+            site/src/View/Resultsmatrix/HtmlView.php
             admin/src/View/Imagelist/HtmlView.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
           )
@@ -55,12 +55,14 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- "getWebAssetManager()" site/src/View/Resultsmatrix/LegacyView.php
-          grep -Fq -- "registerAndUseScript(" site/src/View/Resultsmatrix/LegacyView.php
-          grep -Fq -- "registerAndUseStyle(" site/src/View/Resultsmatrix/LegacyView.php
-          ! grep -Fq -- "Factory::getApplication()" site/src/View/Resultsmatrix/LegacyView.php
-          ! grep -Fq -- "addCustomTag(" site/src/View/Resultsmatrix/LegacyView.php
-          ! grep -Fq -- "->addScript(" site/src/View/Resultsmatrix/LegacyView.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsmatrix/view.html.php Resultsmatrix sportsmanagementViewResultsmatrix
+          grep -Fq -- 'extends SportsManagementProjectHtmlView' site/src/View/Resultsmatrix/HtmlView.php
+          grep -Fq -- 'getCombinedData(' site/src/View/Resultsmatrix/HtmlView.php
+          grep -Fq -- 'instanceof HtmlDocument' site/src/View/SportsManagementProjectHtmlView.php
+          grep -Fq -- 'registerScript(' site/src/View/SportsManagementProjectHtmlView.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Resultsmatrix/HtmlView.php
+          ! grep -Fq -- 'addCustomTag(' site/src/View/Resultsmatrix/HtmlView.php
+          ! grep -Fq -- '->addScript(' site/src/View/Resultsmatrix/HtmlView.php
 
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Imagelist/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Imagelist/HtmlView.php

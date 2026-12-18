@@ -13,6 +13,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 final class LegacySiteViewAliases
 {
     private const HTML_VIEWS = [
+        'Billardlivegames', 'Rankingplayerbillard', 'Ical', 'Jltournamenttree', 'Matchreport',
+        'Predictionuser', 'Rankingmatrix', 'Resultsmatrix', 'Resultsranking',
         'Jlxmlexports', 'Json', 'Jsonfeed', 'Matrix', 'Nextmatch', 'Player', 'Ranking',
         'Rankingalltime', 'Results', 'Rivals', 'Scoresheet', 'Sishandball', 'Sportsmanagement',
         'Teaminfo', 'Teamplan', 'Teamstats', 'Tournamentbracket', 'Treetonode', 'Uefawertung',
@@ -53,6 +55,7 @@ final class LegacySiteViewAliases
     }
 
     private const PROJECT_VIEWS = [
+        'Rankingplayerbillard', 'Jltournamenttree', 'Matchreport', 'Rankingmatrix', 'Resultsmatrix', 'Resultsranking',
         'Matrix', 'Nextmatch', 'Player', 'Ranking', 'Rankingalltime', 'Results',
         'Rivals', 'Teaminfo', 'Teamplan', 'Teamstats', 'Tournamentbracket', 'Treetonode', 'Uefawertung',
     ];
@@ -88,6 +91,16 @@ final class LegacySiteViewAliases
                     'View/SportsManagementHtmlView.php',
                     'View/SportsManagementProjectHtmlView.php',
                 ];
+            } elseif ($format === 'Html' && in_array($view, ['Billardlivegames', 'Predictionuser'], true)) {
+                $files = [
+                    'Service/SportsManagementSiteApplicationResolver.php',
+                    'View/SportsManagementHtmlView.php',
+                ];
+                if ($view === 'Predictionuser') {
+                    $files[] = 'View/SportsManagementPredictionHtmlView.php';
+                }
+            } elseif ($view === 'Ical' && $format === 'Html') {
+                $files[] = 'Service/SportsManagementSiteApplicationResolver.php';
             } elseif ($view === 'Jsonfeed' && $format === 'Html') {
                 $files[] = 'Service/SportsManagementSiteApplicationResolver.php';
                 $files[] = 'View/Jsonfeed/RawView.php';
@@ -96,6 +109,12 @@ final class LegacySiteViewAliases
             }
             if ($format === 'Pdf' && $view === 'Ranking') {
                 $files[] = 'View/Ranking/HtmlView.php';
+            }
+            if ($format === 'Html' && $view === 'Matchreport') {
+                $files[] = 'View/Matchreport/MatchReportPresentationTrait.php';
+            }
+            if ($format === 'Html' && $view === 'Rankingmatrix') {
+                $files[] = 'View/Resultsrankingmatrix/HtmlView.php';
             }
             $files[] = 'View/' . $view . '/' . $format . 'View.php';
             foreach ($files as $relative) {

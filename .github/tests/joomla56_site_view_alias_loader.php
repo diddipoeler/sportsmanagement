@@ -32,7 +32,9 @@ namespace {
                 throw new \RuntimeException('Lazy HTML alias failed: ' . $alias);
             }
         }
-        foreach (['Matrix', 'Results', 'Ranking', 'Jsonfeed', 'Curve', 'Ical', 'Scoresheet', 'Unknown'] as $view) {
+        foreach (['Matrix', 'Results', 'Ranking', 'Jsonfeed', 'Curve', 'Ical', 'Scoresheet',
+            'Billardlivegames', 'Rankingplayerbillard', 'Jltournamenttree', 'Matchreport',
+            'Predictionuser', 'Rankingmatrix', 'Resultsmatrix', 'Resultsranking', 'Unknown'] as $view) {
             if (class_exists('sportsmanagementView' . $view)) {
                 throw new \RuntimeException('Unreviewed or format-ambiguous alias registered: ' . $view);
             }
@@ -41,9 +43,9 @@ namespace {
         exit(0);
     }
 
-    if (in_array($argv[1] ?? '', ['--ranking-pdf-first', '--scoresheet-html-first'], true)) {
+    if (in_array($argv[1] ?? '', ['--ranking-pdf-first', '--scoresheet-html-first', '--ical-html-first'], true)) {
         $ranking = $argv[1] === '--ranking-pdf-first';
-        $view = $ranking ? 'Ranking' : 'Scoresheet';
+        $view = $ranking ? 'Ranking' : ($argv[1] === '--ical-html-first' ? 'Ical' : 'Scoresheet');
         $first = $ranking ? 'Pdf' : 'Html';
         $second = $ranking ? 'Html' : 'Raw';
         $alias = 'sportsmanagementView' . $view;
@@ -81,7 +83,8 @@ namespace {
         exit(0);
     }
 
-    $html = ['Jlxmlexports', 'Json', 'Matrix', 'Nextmatch', 'Player', 'Ranking', 'Rankingalltime',
+    $html = ['Billardlivegames', 'Rankingplayerbillard', 'Jltournamenttree', 'Matchreport',
+        'Predictionuser', 'Rankingmatrix', 'Resultsmatrix', 'Resultsranking', 'Jlxmlexports', 'Json', 'Matrix', 'Nextmatch', 'Player', 'Ranking', 'Rankingalltime',
         'Results', 'Rivals', 'Sishandball', 'Sportsmanagement', 'Teaminfo', 'Teamplan', 'Teamstats',
         'Tournamentbracket', 'Treetonode', 'Uefawertung'];
     $raw = ['Curve', 'Ical', 'Jsonfeed', 'Scoresheet'];
@@ -101,7 +104,7 @@ namespace {
             }
         }
     }
-    foreach ([['Ical', 'Html', 'sportsmanagementViewIcal'], ['Scoresheet', 'Pdf', 'sportsmanagementViewScoresheet'],
+    foreach ([['Ical', 'Pdf', 'sportsmanagementViewIcal'], ['Scoresheet', 'Pdf', 'sportsmanagementViewScoresheet'],
               ['../Matrix', 'Html', 'sportsmanagementViewMatrix'], ['Matrix', 'Html', 'unrelatedClass']] as $invalid) {
         try {
             LegacySiteViewAliases::load(...$invalid);
@@ -110,6 +113,7 @@ namespace {
             // Expected: the historical global alias alone cannot select an output format.
         }
     }
+    LegacySiteViewAliases::load('Ical', 'Html', 'sportsmanagementViewIcal');
     if ((new \ReflectionClass('sportsmanagementViewIcal'))->getName() !==
         'Diddipoeler\\Component\\SportsManagement\\Site\\View\\Ical\\RawView') {
         throw new \RuntimeException('Raw view alias changed unexpectedly');

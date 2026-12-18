@@ -72,20 +72,16 @@ jobs:
             site/extensions/jsmopenligadb/admin/models/jsmopenligadb.php
           )
           for file in "${files[@]}"; do
-            if grep -Fq -- 'Factory::getContainer()' "$file"; then
-              echo "$file still uses Factory::getContainer()" >&2
-              exit 1
-            fi
             if grep -Fq -- 'Factory::getApplication()' "$file"; then
               echo "$file still uses Factory::getApplication()" >&2
               exit 1
             fi
-            if grep -Fq -- 'use Joomla\CMS\Factory;' "$file"; then
-              echo "$file still imports Factory" >&2
-              exit 1
-            fi
             grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
+            ! grep -Fq -- 'Factory::getDbo()' "$file"
           done
+          # The OpenLigaDB preview uses the public database service, not the legacy application factory.
+          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' site/extensions/jsmopenligadb/admin/models/jsmopenligadb.php
+          ! grep -Fq -- 'Factory::getContainer()' site/extensions/jsminlinehockey/admin/models/jsminlinehockey.php
 
       - name: Validate FPDM PHP 8 compatibility metadata
         shell: bash
