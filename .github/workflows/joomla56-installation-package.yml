@@ -60,6 +60,7 @@ jobs:
           done
           php .github/tests/joomla56_legacy_import_helpers_aliases.php
           php .github/tests/joomla56_importer_factory_contract.php
+          php .github/tests/joomla56_matches_presence_query.php
           php .github/tests/joomla56-admin-sofee-xml-parser.php
           php .github/tests/joomla56-admin-parsecsv-constructor.php
           php .github/tests/joomla56_roundrobin_clubicons_instances.php

@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Matches;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraSelectOptionsHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\MatchesModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
@@ -100,8 +101,9 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException('Matches model could not be loaded.', 500);
         }
 
+        // Keep the historical alias for third-party administrator overrides.
         if (!class_exists('sportsmanagementHelper', false)) {
-            require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
+            class_alias(SportsManagementHelper::class, 'sportsmanagementHelper');
         }
 
         $this->state = $this->model->getState();
@@ -202,7 +204,7 @@ final class HtmlView extends BaseHtmlView
         ];
 
         $articles = [HTMLHelper::_('select.option', 0, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_ARTICLE'))];
-        $articleRows = \sportsmanagementHelper::getArticleList((int) ($this->projectws->category_id ?? 0));
+        $articleRows = SportsManagementHelper::getArticleList((int) ($this->projectws->category_id ?? 0));
         if ($articleRows) {
             $articles = array_merge($articles, $articleRows);
         }
@@ -381,8 +383,8 @@ final class HtmlView extends BaseHtmlView
     {
         $options = [];
         foreach ($rounds as $round) {
-            $dateRange = \sportsmanagementHelper::convertDate($round->round_date_first, 1)
-                . ' - ' . \sportsmanagementHelper::convertDate($round->round_date_last, 1);
+            $dateRange = SportsManagementHelper::convertDate($round->round_date_first, 1)
+                . ' - ' . SportsManagementHelper::convertDate($round->round_date_last, 1);
             $options[] = HTMLHelper::_(
                 'select.option',
                 (int) $round->id,

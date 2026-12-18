@@ -30,3 +30,8 @@ $options = [
     <?php endforeach; ?>
     <button type="submit" class="btn btn-primary"><?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?></button>
 </div>
+<?php if (in_array($this->state->get('filter.match_number_presence', ''), ['filled', 'empty'], true)) : ?>
+    <div id="jsm-match-number-all-rounds" class="alert alert-info py-2" role="status">
+        <?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_MATCHNR') . ': ' . Text::_('COM_SPORTSMANAGEMENT_XML_ALL_PROJECT_ROUNDS_LAYOUT_TITLE'); ?>
+    </div>
+<?php endif; ?>

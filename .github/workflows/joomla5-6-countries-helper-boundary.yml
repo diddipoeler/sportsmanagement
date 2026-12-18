@@ -6,11 +6,13 @@ on:
       - joomla5-6
     paths:
       - 'site/helpers/countries.php'
+      - 'site/src/Helper/CountriesHelper.php'
       - 'site/src/Service/SportsManagementDatabaseResolver.php'
       - '.github/workflows/joomla5-6-countries-helper-boundary.yml'
   pull_request:
     paths:
       - 'site/helpers/countries.php'
+      - 'site/src/Helper/CountriesHelper.php'
       - 'site/src/Service/SportsManagementDatabaseResolver.php'
       - '.github/workflows/joomla5-6-countries-helper-boundary.yml'
 
@@ -25,7 +27,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          helper='site/helpers/countries.php'
+          helper='site/src/Helper/CountriesHelper.php'
+          bridge='site/helpers/countries.php'
           resolver='site/src/Service/SportsManagementDatabaseResolver.php'
           failures=0
 
@@ -53,5 +56,7 @@ jobs:
             exit 1
           fi
 
+          grep -Fq "class_alias(CountriesHelper::class" "$bridge"
+          php -l "$bridge"
           php -l "$helper"
           php -l "$resolver"

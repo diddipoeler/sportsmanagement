@@ -1101,7 +1101,7 @@ def retired_installer_helper_trial(root):
 
 
 def retired_import_helper_trial(root):
-    """Experimentally omit two unreferenced legacy helper entry points."""
+    """Omit two reviewed legacy helper entry points after reduced CI passed."""
     return reviewed_retired_helpers(root, {
         "admin/helpers/xml_parser.php": "f9a2e0768dc004ab555e541479d774c220bb86aef2298d8149bfcdb5b698fbbd",
         "admin/helpers/sepa_helper.php": "d4c1a5bfab6acf3dfa677611beea893d507b4160b0db66a87aa779e2dba54f2c",
@@ -1150,8 +1150,9 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # omission out of automatic upgrade cleanup: old custom extensions may
     # still use the file in an existing installation.
     redundant.update(retired_installer_helper_trial(root))
-    if prune_retired_import_helpers:
-        redundant.update(retired_import_helper_trial(root))
+    # All four reduced installation scenarios passed in run 50329610482.
+    # Do not place these obsolete helpers in the upgrade deletion inventory.
+    redundant.update(retired_import_helper_trial(root))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -1259,7 +1260,7 @@ def main():
     parser.add_argument("--prune-retired-installer", action="store_true",
                         help="Compatibility option: the reviewed old installer helper is now omitted by default")
     parser.add_argument("--prune-retired-import-helpers", action="store_true",
-                        help="Experimental: omit the unreferenced legacy XML parser and empty SEPA placeholder")
+                        help="Compatibility option: the reviewed XML parser and empty SEPA placeholder are now omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

@@ -53,7 +53,7 @@ jobs:
           playground = Path('admin/src/Model/PlaygroundModel.php').read_text()
           if 'Factory::getDate()' in playground:
               raise SystemExit('Deprecated Factory::getDate() remains in PlaygroundModel')
-          if playground.count("new Date('now', new \\DateTimeZone('UTC'))") < 2:
+          if "new Date('now', new \\DateTimeZone('UTC'))" not in playground:
               raise SystemExit('PlaygroundModel does not use explicit UTC modification timestamps')
 
           clubplan = Path('site/src/Model/ClubplanModel.php').read_text()

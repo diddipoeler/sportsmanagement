@@ -9,6 +9,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -59,7 +60,7 @@ $startTime = (string) ($this->projectws->start_time ?? '20:00');
                         <div class="col-md-7">
                             <label class="form-label" for="match_date"><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_MASSADD_STARTTIME'); ?></label>
                             <?php echo HTMLHelper::calendar(
-                                \sportsmanagementHelper::convertDate($roundDate),
+                                SportsManagementHelper::convertDate($roundDate),
                                 'match_date',
                                 'match_date',
                                 '%d-%m-%Y',
@@ -98,7 +99,7 @@ $startTime = (string) ($this->projectws->start_time ?? '20:00');
                         <div class="col-md-7">
                             <label class="form-label" for="date"><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_MASSADD_DEFAULT_DATE'); ?></label>
                             <?php echo HTMLHelper::calendar(
-                                \sportsmanagementHelper::convertDate($roundDate),
+                                SportsManagementHelper::convertDate($roundDate),
                                 'date',
                                 'date',
                                 '%d-%m-%Y',

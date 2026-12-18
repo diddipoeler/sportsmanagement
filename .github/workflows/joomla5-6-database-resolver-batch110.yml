@@ -6,12 +6,14 @@ on:
     paths:
       - 'site/src/Service/SportsManagementDatabaseResolver.php'
       - 'site/helpers/countries.php'
+      - 'site/src/Helper/CountriesHelper.php'
       - '.github/workflows/joomla5-6-database-resolver-batch110.yml'
   pull_request:
     branches: [joomla5-6]
     paths:
       - 'site/src/Service/SportsManagementDatabaseResolver.php'
       - 'site/helpers/countries.php'
+      - 'site/src/Helper/CountriesHelper.php'
       - '.github/workflows/joomla5-6-database-resolver-batch110.yml'
 
 permissions:
@@ -33,7 +35,8 @@ jobs:
           set -euo pipefail
 
           resolver=site/src/Service/SportsManagementDatabaseResolver.php
-          countries=site/helpers/countries.php
+          countries=site/src/Helper/CountriesHelper.php
+          php -l site/helpers/countries.php
 
           php -l "$resolver"
           php -l "$countries"

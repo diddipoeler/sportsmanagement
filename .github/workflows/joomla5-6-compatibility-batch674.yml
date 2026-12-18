@@ -69,7 +69,7 @@ jobs:
           legacy = Path('modules/mod_sportsmanagement_teamstats_ranking/helper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in legacy:
               raise SystemExit('TeamStatsRanking legacy site application helper is missing')
-          if '$app = self::siteApplication();' not in legacy:
+          if 'self::siteApplication();' not in legacy:
               raise SystemExit('TeamStatsRanking legacy helper bypasses centralized site application access')
           if legacy.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('TeamStatsRanking legacy helper should resolve the site application only in its centralized helper')

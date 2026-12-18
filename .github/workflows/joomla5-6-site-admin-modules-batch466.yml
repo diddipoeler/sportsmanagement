@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/helpers/countries.php'
+      - 'site/src/Helper/CountriesHelper.php'
       - 'admin/models/fields/positionlist.php'
       - 'admin/models/fields/agegrouplist.php'
       - 'admin/models/fields/eventtypelist.php'
@@ -15,6 +16,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/helpers/countries.php'
+      - 'site/src/Helper/CountriesHelper.php'
       - 'admin/models/fields/positionlist.php'
       - 'admin/models/fields/agegrouplist.php'
       - 'admin/models/fields/eventtypelist.php'
@@ -41,6 +43,7 @@ jobs:
           set -euo pipefail
           files=(
             site/helpers/countries.php
+            site/src/Helper/CountriesHelper.php
             admin/models/fields/positionlist.php
             admin/models/fields/agegrouplist.php
             admin/models/fields/eventtypelist.php
@@ -53,7 +56,7 @@ jobs:
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
           done
 
       - name: Validate Joomla 5/6 compatibility contracts
@@ -70,8 +73,8 @@ jobs:
 
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/projectrounds.php
 
-          grep -Fq -- 'instanceof DatabaseInterface' site/helpers/countries.php
-          grep -Fq -- 'country database service is unavailable.' site/helpers/countries.php
+          grep -Fq -- 'instanceof DatabaseInterface' site/src/Helper/CountriesHelper.php
+          grep -Fq -- 'country database service is unavailable.' site/src/Helper/CountriesHelper.php
 
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_firstleagueoverview/helper.php
           grep -Fq -- 'FirstLeagueOverview legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_firstleagueoverview/helper.php

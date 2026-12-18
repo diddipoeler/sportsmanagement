@@ -131,8 +131,18 @@ final class MatchesModel extends SportsManagementListModel
         );
 
         foreach (['match_number_presence', 'match_date_presence'] as $field) {
-            $value = $this->getUserStateFromRequest($this->context . '.filter.' . $field, 'filter_' . $field, '', 'cmd');
-            $this->setState('filter.' . $field, in_array($value, ['filled', 'empty'], true) ? $value : '');
+            $key = $this->context . '.filter.' . $field;
+            $previous = $app->getUserState($key, '');
+            $previous = in_array($previous, ['filled', 'empty'], true) ? $previous : '';
+            $value = $this->getUserStateFromRequest($key, 'filter_' . $field, '', 'cmd');
+            $value = in_array($value, ['filled', 'empty'], true) ? $value : '';
+            $this->setState('filter.' . $field, $value);
+            // The Joomla list state was restored above. Reset its offset as
+            // well as the request when a custom filter changes the result set.
+            if ($value !== $previous) {
+                $this->setState('list.start', 0);
+                $input->set('limitstart', 0);
+            }
         }
 
         if ($projectId > 0) {
@@ -150,13 +160,17 @@ final class MatchesModel extends SportsManagementListModel
      * Build the filtered backend list query for fixtures.
      * Joins match rows with editorial and division information and
      * restricts results by selected project, round, team and other
-     * administrator filters while applying approved sort columns.
+     * administrator filters while applying approved sort columns. A match
+     * number presence filter deliberately searches every round of the
+     * selected project, without changing the remembered round selection.
      * @return \Joomla\Database\DatabaseQuery Joomla match-list query.
      */
     protected function getListQuery()
     {
         $db = $this->getDatabase();
+        $projectId = (int) $this->getState('context.project_id');
         $roundId = (int) $this->getState('context.round_id');
+        $matchNumberPresence = $this->getState('filter.match_number_presence', '');
         $projectTeamId = (int) $this->getState('context.project_team_id');
         $divisionId = (int) $this->getState('filter.division');
 
@@ -168,6 +182,11 @@ final class MatchesModel extends SportsManagementListModel
                 $db->quoteName('divaway.id', 'divawayid'),
             ])
             ->from($db->quoteName('#__sportsmanagement_match', 'mc'))
+            ->join(
+                'INNER',
+                $db->quoteName('#__sportsmanagement_round', 'r')
+                . ' ON ' . $db->quoteName('r.id') . ' = ' . $db->quoteName('mc.round_id')
+            )
             ->join(
                 'LEFT',
                 $db->quoteName('#__users', 'u')
@@ -194,7 +213,17 @@ final class MatchesModel extends SportsManagementListModel
                 . ' ON ' . $db->quoteName('divaway.id') . ' = ' . $db->quoteName('ptaway.division_id')
             );
 
-        if ($roundId > 0) {
+        // The round is the authoritative relationship between a fixture
+        // and its project. Never broaden the list to other projects, even if
+        // there is no selected round or the request contains a foreign round.
+        if ($projectId <= 0) {
+            $query->where('1 = 0');
+        } else {
+            $query->where($db->quoteName('r.project_id') . ' = :projectId')
+                ->bind(':projectId', $projectId, ParameterType::INTEGER);
+        }
+
+        if ($roundId > 0 && !in_array($matchNumberPresence, ['filled', 'empty'], true)) {
             $query->where($db->quoteName('mc.round_id') . ' = :roundId')
                 ->bind(':roundId', $roundId, ParameterType::INTEGER);
         }

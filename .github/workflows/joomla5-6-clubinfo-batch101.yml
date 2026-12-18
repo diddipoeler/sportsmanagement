@@ -9,6 +9,7 @@ on:
       - 'site/src/Model/ClubinfoViewDataModel.php'
       - 'site/src/Model/SportsManagementModel.php'
       - 'site/models/clubinfo.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/tmpl/clubinfo/*.php'
       - 'site/views/clubinfo/tmpl/*.php'
       - 'site/tmpl/globalviews/default_extrafields.php'
@@ -21,6 +22,7 @@ on:
       - 'site/src/Model/ClubinfoViewDataModel.php'
       - 'site/src/Model/SportsManagementModel.php'
       - 'site/models/clubinfo.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/tmpl/clubinfo/*.php'
       - 'site/views/clubinfo/tmpl/*.php'
       - 'site/tmpl/globalviews/default_extrafields.php'
@@ -75,4 +77,4 @@ jobs:
 
           grep -Fq 'final class ClubinfoModel extends SportsManagementProjectModel' site/src/Model/ClubinfoModel.php
           grep -Fq 'final class ClubinfoViewDataModel extends SportsManagementProjectModel' site/src/Model/ClubinfoViewDataModel.php
-          grep -Fq "class_alias(ClubinfoModel::class, 'sportsmanagementModelClubInfo')" site/models/clubinfo.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/clubinfo.php ClubinfoModel sportsmanagementModelClubInfo

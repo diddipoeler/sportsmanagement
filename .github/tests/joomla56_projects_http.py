@@ -383,6 +383,39 @@ def main():
         assert legacy.ids == expected, f"Legacy team filter reset match number sort: {direction}"
         print(f"PASS: match number sort retained after team selection ({direction})", flush=True)
 
+    # Presence filters deliberately ignore the selected round but never its
+    # project. Use actual rows in two rounds, including valid zero and blanks.
+    db(f"INSERT INTO {t}match (round_id,match_number,projectteam1_id,projectteam2_id,match_date,checked_out_time,approved_date,published,count_result,cancel) VALUES "
+       f"({round_id},'',{team_ids[0]},{team_ids[1]},'2026-04-01','2026-01-01','2026-01-02',1,1,0),"
+       f"({round_id},NULL,{team_ids[0]},{team_ids[1]},'2026-04-02','2026-01-01','2026-01-02',1,1,0),"
+       f"({alternate_round},'   ',{team_ids[0]},{team_ids[1]},'2026-04-03','2026-01-01','2026-01-02',1,1,0),"
+       f"({alternate_round},'0',{team_ids[0]},{team_ids[1]},'2026-04-04','2026-01-01','2026-01-02',1,1,0)")
+    assert project_id != single_project, "The isolation fixture needs another project"
+    db(f"INSERT INTO {t}round (project_id,name,roundcode,published) VALUES ({project_id},'CI Foreign Match Number Round',9977,1)")
+    other_round = db(f"SELECT id FROM {t}round WHERE project_id={project_id} AND roundcode=9977")
+    # Use the same team references deliberately: the round's project must be
+    # authoritative even if historical fixture metadata is inconsistent.
+    db(f"INSERT INTO {t}match (round_id,match_number,projectteam1_id,projectteam2_id,match_date,checked_out_time,approved_date,published,count_result,cancel) VALUES "
+       f"({other_round},'ci-foreign-number',{team_ids[0]},{team_ids[1]},'2026-04-05','2026-01-01','2026-01-02',1,1,0),"
+       f"({other_round},'',{team_ids[0]},{team_ids[1]},'2026-04-06','2026-01-01','2026-01-02',1,1,0)")
+    selected_round_rows = set(db(f"SELECT id FROM {t}match WHERE round_id={round_id}").splitlines())
+    filled_rows = set(db(f"SELECT id FROM {t}match WHERE round_id IN ({round_id},{alternate_round}) AND match_number IS NOT NULL AND TRIM(match_number)<>''").splitlines())
+    empty_rows = set(db(f"SELECT id FROM {t}match WHERE round_id IN ({round_id},{alternate_round}) AND (match_number IS NULL OR TRIM(match_number)='')").splitlines())
+    assert len(filled_rows) == 7 and len(empty_rows) == 3, "Presence fixtures were not created correctly"
+
+    current = FormParser(request(url))
+    for presence, wanted in (("filled", filled_rows), ("empty", empty_rows), ("", selected_round_rows)):
+        fields = {"filter_match_number_presence": presence, "filter_match_date_presence": "",
+                  "projectteam": "0", "list[limit]": "0", "limitstart": "0",
+                  "filter_order": "mc.id", "filter_order_Dir": "ASC", "task": "",
+                  current.token(): "1"}
+        source = request(url, fields)
+        actual = set(MatchSort(source).ids)
+        assert actual == wanted, f"Match number filter {presence!r}: expected {wanted}, got {actual}"
+        assert ('id="jsm-match-number-all-rounds"' in source) == bool(presence), "Round scope feedback incorrect"
+        current = FormParser(source)
+        print(f"PASS: match number presence {presence or 'all'} across intended rounds ({len(actual)} records)", flush=True)
+
     # Exercise all twenty native edit forms without saving or creating records.
     # Run last because some legacy-compatible forms update administrator context.
     failures = []

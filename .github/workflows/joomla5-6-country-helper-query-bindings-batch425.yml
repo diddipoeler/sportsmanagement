@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/helpers/countries.php'
+      - 'site/src/Helper/CountriesHelper.php'
       - '.github/workflows/joomla5-6-country-helper-query-bindings-batch425.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/helpers/countries.php'
+      - 'site/src/Helper/CountriesHelper.php'
       - '.github/workflows/joomla5-6-country-helper-query-bindings-batch425.yml'
 
 permissions:
@@ -28,12 +30,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=site/helpers/countries.php
+          file=site/src/Helper/CountriesHelper.php
+          bridge=site/helpers/countries.php
+          php -l "$bridge"
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"
           done
           grep -Fq -- '@version    5.6.0' "$file"
           grep -Fq -- 'ParameterType::STRING' "$file"
-          grep -Fq -- 'is_file($resolverFile)' "$file"
+          grep -Fq -- 'is_file($resolverFile)' "$bridge"
           ! grep -Fq -- '$db->quote((string)' "$file"

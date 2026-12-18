@@ -12,7 +12,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 
 if (!class_exists(SportsManagementDatabaseResolver::class)) {
-    $resolverFile = JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php';
+    $resolverFile = dirname(__DIR__) . '/src/Service/SportsManagementDatabaseResolver.php';
 
     if (is_file($resolverFile)) {
         require_once $resolverFile;
@@ -29,7 +29,7 @@ if ((int) ini_get('max_execution_time') < $maxImportTime) {
 }
 
 if (!class_exists(CountriesHelper::class)) {
-    require_once JPATH_SITE . '/components/com_sportsmanagement/src/Helper/CountriesHelper.php';
+    require_once dirname(__DIR__) . '/src/Helper/CountriesHelper.php';
 }
 if (!class_exists('JSMCountries', false)) {
     class_alias(CountriesHelper::class, 'JSMCountries');
