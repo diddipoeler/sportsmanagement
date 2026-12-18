@@ -224,7 +224,15 @@ jobs:
               fi
             fi
             docker exec jsm-joomla php -l "$implementation"
-            docker exec jsm-joomla grep -Fq "JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php'" "$implementation"
+            if [[ "${{ matrix.scenario }}" == "upgrade" ]]; then
+              docker exec jsm-joomla grep -Fq "JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php'" "$implementation"
+            else
+              docker exec jsm-joomla grep -Fq 'use Joomla\CMS\MVC\Factory\MVCFactoryInterface;' "$implementation"
+              if docker exec jsm-joomla grep -Fq -e '/helpers/countries.php' -e '/helpers/csvhelper.php' "$implementation"; then
+                echo "Native importer reintroduced an unnecessary legacy helper: $model" >&2
+                exit 1
+              fi
+            fi
           done
       - name: Verify reviewed frontend layout exclusions on clean installation
         if: matrix.scenario == 'reinstall'

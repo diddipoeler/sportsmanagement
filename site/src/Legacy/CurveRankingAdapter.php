@@ -12,18 +12,19 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking;
+
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementProjectModel;
 
 /**
- * Temporary boundary around the historical JSMRanking engine used by Curve.
+ * Calculate curve rankings with the namespaced ranking engine.
  *
- * All global class registration stays here so the Joomla 5/6 MVC model does
- * not expose or manage legacy aliases itself. This adapter can be removed once
- * the ranking algorithm has a native namespaced implementation.
+ * Retain only the project facade required by historical sport extensions.
  */
 final class CurveRankingAdapter
 {
     /**
+     * Calculate cumulative ranking positions for each requested round.
      * @return array<int, array<int, object>> Rankings keyed by round id.
      */
     public static function getRankings(
@@ -42,16 +43,11 @@ final class CurveRankingAdapter
             class_alias(RankingProjectFacade::class, 'sportsmanagementModelProject');
         }
 
-        if (!class_exists('JSMRanking', false)) {
-            if (is_file(JPATH_SITE . '/components/com_sportsmanagement/helpers/ranking.php')) {
-                require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/ranking.php';
-            }
-        }
-        if (!class_exists('JSMRanking')) {
+        if (!class_exists(JSMRanking::class)) {
             return [];
         }
 
-        $ranking = \JSMRanking::getInstance($project, $databaseSelector);
+        $ranking = JSMRanking::getInstance($project, $databaseSelector);
         if (!$ranking) {
             return [];
         }

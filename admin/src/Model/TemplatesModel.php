@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+
 use DirectoryIterator;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\TemplateMetadataHelper;
 use Joomla\CMS\Application\AdministratorApplication;
@@ -446,16 +448,10 @@ final class TemplatesModel extends SportsManagementListModel
      */
     private function getActiveExtensions(int $projectId): array
     {
-        if (!class_exists('sportsmanagementHelper')) {
-            if (is_file(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php')) {
-                require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
-            }
-        }
-
         try {
             return array_values(array_filter(array_map(
                 'strval',
-                (array) \sportsmanagementHelper::getExtensions($projectId)
+                (array) SportsManagementHelper::getExtensions($projectId)
             )));
         } catch (\Throwable) {
             return [];

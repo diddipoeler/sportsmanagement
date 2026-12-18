@@ -13,7 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
-use JSMRanking;
+use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking;
 use sportsmanagementHelperRoute;
 use sportsmanagementModelProject;
 use sportsmanagementModelRounds;

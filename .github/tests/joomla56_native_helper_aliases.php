@@ -66,4 +66,16 @@ if (!($response instanceof stdClass) || $response->status !== 'OK'
     || $decoder->invoke(null, false) !== null) {
     throw new RuntimeException('Native geocoding JSON decoding failed.');
 }
+foreach ([
+    'site/src/Model/ClubinfoModel.php' => ['Helper\\RouteHelper;', '/helpers/route.php'],
+    'site/src/Model/TeamstatsModel.php' => ['Helper\\RouteHelper;', '/helpers/route.php'],
+    'admin/src/Model/PlaygroundModel.php' => ['Helper\\CountriesHelper;', '/helpers/countries.php'],
+    'admin/src/Model/TemplateModel.php' => ['Helper\\SportsManagementHelper;', '/helpers/sportsmanagement.php'],
+    'admin/src/Model/TemplatesModel.php' => ['Helper\\SportsManagementHelper;', '/helpers/sportsmanagement.php'],
+] as $file => [$nativeImport, $legacyPath]) {
+    $source = file_get_contents(dirname(__DIR__, 2) . '/' . $file);
+    if (!str_contains($source, $nativeImport) || str_contains($source, $legacyPath)) {
+        throw new RuntimeException('Native helper consumer regressed: ' . $file);
+    }
+}
 echo "Native helper compatibility passed.\n";

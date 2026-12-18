@@ -9,6 +9,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
+
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsSaveHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SeasonReferenceHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
@@ -239,16 +241,8 @@ final class PlaygroundModel extends SportsManagementAdminModel
 
         $country = trim((string) ($playground->country ?? ''));
         if ($country !== '') {
-            if (!class_exists('JSMCountries', false)) {
-                $countriesHelper = JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
-
-                if (is_file($countriesHelper)) {
-                    require_once $countriesHelper;
-                }
-            }
-
-            $parts[] = class_exists('JSMCountries', false)
-                ? (string) \JSMCountries::getShortCountryName($country)
+            $parts[] = class_exists(CountriesHelper::class)
+                ? (string) CountriesHelper::getShortCountryName($country)
                 : $country;
         }
 

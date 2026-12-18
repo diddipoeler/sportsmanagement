@@ -11,6 +11,9 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking;
+use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRankingTeamClass;
+
 use Diddipoeler\Component\SportsManagement\Site\Legacy\LegacyBootstrap;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
@@ -22,8 +25,7 @@ use Throwable;
  * Native Joomla 5/6 model for the next-match view.
  *
  * Match, team, referee and history data use the component database resolver.
- * The established JSMRanking helper remains a compatibility boundary until
- * the ranking engine itself has been migrated.
+ * Rankings use the namespaced engine while maintaining template compatibility.
  */
 final class NextmatchModel extends SportsManagementProjectModel
 {
@@ -658,12 +660,12 @@ final class NextmatchModel extends SportsManagementProjectModel
         }
 
         LegacyBootstrap::bootForView('nextmatch');
-        if (!class_exists('JSMRanking')) {
+        if (!class_exists(JSMRanking::class)) {
             return [];
         }
 
         $divisionId = $this->homeDivisionId === $this->awayDivisionId ? $this->homeDivisionId : 0;
-        $ranking = \JSMRanking::getInstance($project, $this->databaseSelector);
+        $ranking = JSMRanking::getInstance($project, $this->databaseSelector);
         $ranking->setProjectId((int) $project->id, $this->databaseSelector);
         $this->ranking = $ranking->getRanking(
             0,
@@ -825,8 +827,8 @@ final class NextmatchModel extends SportsManagementProjectModel
         }
 
         LegacyBootstrap::bootForView('nextmatch');
-        if (class_exists('JSMRankingTeamClass')) {
-            return new \JSMRankingTeamClass(0);
+        if (class_exists(JSMRankingTeamClass::class)) {
+            return new JSMRankingTeamClass(0);
         }
 
         return (object) [

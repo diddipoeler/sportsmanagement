@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -318,7 +320,6 @@ final class ClubinfoModel extends SportsManagementProjectModel
             return null;
         }
 
-        self::ensureHelpers();
         $db = self::database();
         $query = $db->createQuery()
             ->select('c.*')
@@ -345,7 +346,7 @@ final class ClubinfoModel extends SportsManagementProjectModel
             ->order($db->quoteName('p.id') . ' DESC');
         $db->setQuery($projectQuery, 0, 1);
         $club->pro_slug = $db->loadResult() ?: '0';
-        $club->clublink = \sportsmanagementHelperRoute::getClubInfoRoute(
+        $club->clublink = RouteHelper::getClubInfoRoute(
             $club->pro_slug,
             $club->club_slug,
             null,
@@ -664,7 +665,6 @@ final class ClubinfoModel extends SportsManagementProjectModel
      */
     public static function getClubHistoryHTML($clubid)
     {
-        self::ensureHelpers();
         self::$historyhtml = '';
         self::$treedepth = 0;
         self::$treedepthold = 0;
@@ -688,7 +688,6 @@ final class ClubinfoModel extends SportsManagementProjectModel
      */
     public static function getClubHistoryTree($clubid, $new_club_id)
     {
-        self::ensureHelpers();
         self::$jgcat_rows = [];
         self::$treedepth = 0;
         self::loadClubHistoryTree(
@@ -971,10 +970,10 @@ final class ClubinfoModel extends SportsManagementProjectModel
                 'slug' => (string) $row->slug,
                 'color' => (int) $row->id === self::$clubid ? 'lawngreen' : '',
                 'logo_big' => (string) ($row->logo_big ?? ''),
-                'clublink' => \sportsmanagementHelperRoute::getClubInfoRoute($row->pid, $row->slug),
+                'clublink' => RouteHelper::getClubInfoRoute($row->pid, $row->slug),
             ];
 
-            $link = \sportsmanagementHelperRoute::getClubInfoRoute(
+            $link = RouteHelper::getClubInfoRoute(
                 $row->pid,
                 $row->slug,
                 null,
@@ -1037,7 +1036,7 @@ final class ClubinfoModel extends SportsManagementProjectModel
 
         foreach ($rows as $row) {
             $row->pid = self::findLatestProjectIdForClub((int) $row->id);
-            $row->link = \sportsmanagementHelperRoute::getClubInfoRoute($row->pid, $row->slug);
+            $row->link = RouteHelper::getClubInfoRoute($row->pid, $row->slug);
             $row->icon = $icon;
             self::$jgcat_rows[] = $row;
 
@@ -1223,20 +1222,5 @@ final class ClubinfoModel extends SportsManagementProjectModel
         $database = Factory::getContainer()->get(DatabaseInterface::class);
 
         return $database;
-    }
-
-    /**
-     * Conditionally load the old routing helper for compatibility.
-     * Skips inclusion when the legacy helper class has already been made available.
-     *
-     * @return void Value produced by ensureHelpers.
-     */
-    private static function ensureHelpers(): void
-    {
-        if (!class_exists('sportsmanagementHelperRoute')) {
-            if (is_file(JPATH_SITE . '/components/com_sportsmanagement/helpers/route.php')) {
-                require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/route.php';
-            }
-        }
     }
 }

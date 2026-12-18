@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonAgeHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
@@ -386,16 +388,11 @@ final class TeaminfoModel extends SportsManagementProjectModel
             return [];
         }
 
-        if (!class_exists('JSMRanking')) {
-            if (is_file(JPATH_SITE . '/components/com_sportsmanagement/helpers/ranking.php')) {
-                require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/ranking.php';
-            }
-        }
-        if (!class_exists('JSMRanking')) {
+        if (!class_exists(JSMRanking::class)) {
             return [];
         }
 
-        $ranking = \JSMRanking::getInstance($project, self::$cfg_which_database);
+        $ranking = JSMRanking::getInstance($project, self::$cfg_which_database);
         if (!$ranking) {
             return [];
         }

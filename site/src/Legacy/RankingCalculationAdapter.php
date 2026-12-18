@@ -12,18 +12,21 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking;
+
 use Diddipoeler\Component\SportsManagement\Site\Model\RankingModel;
 
 /**
- * Temporary Joomla 5/6 boundary around the historical JSMRanking algorithm.
+ * Joomla 5/6 adapter around the namespaced JSMRanking algorithm.
  *
  * Request state, project reads and range/division selection are resolved by
- * native MVC code. Only the sport-specific ranking arithmetic remains in the
- * historical helper until it can be replaced independently.
+ * native MVC code. Sport-specific arithmetic remains in the namespaced
+ * ranking implementation so the calculation can be preserved unchanged.
  */
 final class RankingCalculationAdapter
 {
     /**
+     * Calculate the selected round, division and range ranking results.
      * @return array{
      *     round:int,from:int,to:int,part:int,type:int,divLevel:int,
      *     divisionIds:array<int,int>,currentRanking:array,homeRank:array,
@@ -187,6 +190,7 @@ final class RankingCalculationAdapter
         ];
     }
 
+    /** Resolve the native ranking engine while retaining historical extension facades. */
     private static function createEngine(RankingModel $model, object $project, int $databaseSelector): ?object
     {
         RankingProjectFacade::setModel($model);
@@ -206,20 +210,12 @@ final class RankingCalculationAdapter
             return null;
         }
 
-        if (!class_exists('JSMRanking', false)) {
-            $file = JPATH_SITE . '/components/com_sportsmanagement/helpers/ranking.php';
-            if (!is_file($file)) {
-                return null;
-            }
-            require_once $file;
-        }
-
-        if (!class_exists('JSMRanking', false)) {
+        if (!class_exists(JSMRanking::class)) {
             return null;
         }
 
         RankingLegacyHelper::resetMessages();
-        $engine = \JSMRanking::getInstance($project, $databaseSelector);
+        $engine = JSMRanking::getInstance($project, $databaseSelector);
         if (!$engine) {
             return null;
         }
@@ -229,7 +225,10 @@ final class RankingCalculationAdapter
         return $engine;
     }
 
-    /** @return array{currentRanking:array,homeRank:array,awayRank:array,previousRanking:array} */
+    /**
+     * Calculate current, previous, home and away standings for the selected range.
+     * @return array{currentRanking:array,homeRank:array,awayRank:array,previousRanking:array}
+     */
     private static function calculateRange(
         object $engine,
         RankingModel $model,
@@ -382,7 +381,10 @@ final class RankingCalculationAdapter
         return [$roundIds[$start], $roundIds[$end]];
     }
 
-    /** @return array{0:int,1:array<int,int>} */
+    /**
+     * Resolve the division level and permitted ranking division identifiers.
+     * @return array{0:int,1:array<int,int>}
+     */
     private static function resolveDivisions(
         RankingModel $model,
         object $project,
@@ -453,6 +455,7 @@ final class RankingCalculationAdapter
         return [$divisionLevel, $ids !== [] ? $ids : [0]];
     }
 
+    /** Return the complete default ranking result when data is unavailable. */
     private static function emptyResult(): array
     {
         return [

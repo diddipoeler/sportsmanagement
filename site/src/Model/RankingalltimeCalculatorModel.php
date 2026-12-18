@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRankingTeamClass;
+
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 
 /**
@@ -394,7 +396,7 @@ final class RankingalltimeCalculatorModel extends SportsManagementModel
         $ranking = [];
 
         foreach ($this->teams as $team) {
-            $item = new \JSMRankingTeamClass(0);
+            $item = new JSMRankingTeamClass(0);
             $item->cnt_matches = (int) ($team->cnt_matches ?? 0);
             $item->sum_points = (float) ($team->sum_points ?? 0);
             $item->neg_points = (float) ($team->neg_points ?? 0);
@@ -636,23 +638,18 @@ final class RankingalltimeCalculatorModel extends SportsManagementModel
     }
 
     /**
-     * Ensure the historical ranking team class is available for template-compatible result objects, loading the ranking helper from the component directory when required.
-     * @return void
-     * @throws \RuntimeException If the ranking helper cannot provide the class.
+     * Ensure the native ranking team class is available for result objects.
+     * Preserve the historical name for template overrides checking its type.
+     * @throws \RuntimeException If Joomla cannot resolve the native class.
      */
     private function ensureRankingTeamClass(): void
     {
-        if (class_exists('JSMRankingTeamClass', false)) {
-            return;
-        }
-
-        $helper = JPATH_SITE . '/components/com_sportsmanagement/helpers/ranking.php';
-        if (is_file($helper)) {
-            require_once $helper;
+        if (!class_exists(JSMRankingTeamClass::class)) {
+            throw new \RuntimeException('SportsManagement ranking helper is unavailable.', 500);
         }
 
         if (!class_exists('JSMRankingTeamClass', false)) {
-            throw new \RuntimeException('SportsManagement ranking helper is unavailable.', 500);
+            class_alias(JSMRankingTeamClass::class, 'JSMRankingTeamClass');
         }
     }
 }

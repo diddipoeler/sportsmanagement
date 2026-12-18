@@ -42,6 +42,7 @@ final class LegacyPresentationLoader
             'JSMPredictionHelperRoute' => JPATH_SITE . '/components/com_sportsmanagement/helpers/predictionroute.php',
             'JSMCountries' => JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php',
             'JSMRanking' => JPATH_SITE . '/components/com_sportsmanagement/helpers/ranking.php',
+            'JSMRankingTeamClass' => JPATH_SITE . '/components/com_sportsmanagement/helpers/ranking.php',
         ];
 
         // PHP class names are case-insensitive during SPL autoloading.

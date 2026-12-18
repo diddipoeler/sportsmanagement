@@ -42,4 +42,21 @@ if ($team->getPoints() !== 12 || $team->getPoints(false) !== 9 || $team->getPtid
     throw new RuntimeException('Ranking team point or identifier semantics changed.');
 }
 
+foreach ([
+    'site/src/Model/RankingLegacyModel.php',
+    'site/src/Model/RankingalltimeCalculatorModel.php',
+    'site/src/Model/NextmatchModel.php',
+    'site/src/Model/TeaminfoModel.php',
+    'site/src/Legacy/RankingCalculationAdapter.php',
+    'site/src/Legacy/CurveRankingAdapter.php',
+] as $file) {
+    $source = file_get_contents($root . '/' . $file);
+    if (!str_contains($source, 'use ' . $native . 'JSMRanking')
+        || str_contains($source, '/helpers/ranking.php')
+        || str_contains($source, 'new \\JSMRankingTeamClass')
+        || str_contains($source, '\\JSMRanking::getInstance')) {
+        throw new RuntimeException('Native ranking consumer depends on a legacy entry point: ' . $file);
+    }
+}
+
 echo "Native and historical ranking aliases: OK\n";

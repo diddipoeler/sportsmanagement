@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -419,19 +421,11 @@ final class TeamstatsModel extends SportsManagementProjectModel
      */
     public static function getChartURL(): string
     {
-        if (!class_exists('sportsmanagementHelperRoute', false)) {
-            $routeFile = JPATH_SITE . '/components/com_sportsmanagement/helpers/route.php';
-
-            if (is_file($routeFile)) {
-                require_once $routeFile;
-            }
-        }
-
-        if (!class_exists('sportsmanagementHelperRoute', false)) {
+        if (!class_exists(RouteHelper::class)) {
             return '';
         }
 
-        return str_replace('&', '%26', \sportsmanagementHelperRoute::getTeamStatsChartDataRoute(
+        return str_replace('&', '%26', RouteHelper::getTeamStatsChartDataRoute(
             self::$projectid,
             self::$teamid,
             self::$cfg_which_database

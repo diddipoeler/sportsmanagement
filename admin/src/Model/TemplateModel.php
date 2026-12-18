@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormFactoryInterface;
@@ -520,14 +522,8 @@ final class TemplateModel extends SportsManagementAdminModel
 
         $extensions = [];
 
-        if (!class_exists('sportsmanagementHelper')) {
-            if (is_file(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php')) {
-                require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
-            }
-        }
-
         try {
-            $extensions = (array) \sportsmanagementHelper::getExtensions($projectId);
+            $extensions = (array) SportsManagementHelper::getExtensions($projectId);
         } catch (\Throwable) {
         }
 
