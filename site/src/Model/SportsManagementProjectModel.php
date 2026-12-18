@@ -208,7 +208,8 @@ abstract class SportsManagementProjectModel extends SportsManagementModel
 
         if ($slug) {
             foreach ($rows as $row) {
-                $row->id = (int) ($row->id ?? 0) . ':' . (string) ($row->alias ?? '');
+                $alias = (string) ($row->alias ?? '');
+                $row->id = (string) (int) ($row->id ?? 0) . ($alias !== '' ? ':' . $alias : '');
             }
         }
 

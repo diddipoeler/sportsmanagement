@@ -59,7 +59,12 @@ namespace Joomla\CMS\HTML {
 namespace Joomla\CMS\Router {
     final class Route
     {
-        public static function _(string $url): string { return $url; }
+        public static bool $lastXhtml = true;
+        public static function _(string $url, bool $xhtml = true): string
+        {
+            self::$lastXhtml = $xhtml;
+            return $url;
+        }
     }
 }
 
@@ -117,6 +122,9 @@ namespace {
         ['0007:final', ['id' => 7, 'slug' => '7:final']],
         [7, ['id' => 7, 'slug' => '7']],
         ['0009', ['id' => 9, 'slug' => '9']],
+        ['0009:', ['id' => 9, 'slug' => '9']],
+        ['9:0', ['id' => 9, 'slug' => '9:0']],
+        ['9::', null],
         ['12:zweite-runde', ['id' => 12, 'slug' => '12:zweite-runde']],
         ['15:überraschung', ['id' => 15, 'slug' => '15:überraschung']],
         ['8:' . str_repeat('a', 254), ['id' => 8, 'slug' => '8:' . str_repeat('a', 254)]],
@@ -336,22 +344,39 @@ namespace {
         (object) ['value' => '2:opening', 'text' => 'Opening'],
         (object) ['value' => '7:final', 'text' => 'Final'],
     ];
+    // Imported rounds may have a trailing colon and no alias.
+    $preloaded[] = (object) ['slug' => '9:', 'value' => 9, 'text' => 'Historical round'];
     $reads = $model::$optionReads;
-    $nativeSelect = $helper::selectNavigation($project, 0, 5, '', $preloaded, 7, true);
+    $nativeSelect = $helper::selectNavigation($project, 0, 5, '', $preloaded, 9, true);
     if ($model::$optionReads !== $reads
         || !str_contains($nativeSelect, 'r=2%3Aopening')
-        || !str_contains(\Joomla\CMS\HTML\HTMLHelper::$selectedValue, 'r=7%3Afinal')
+        || !str_contains($nativeSelect, 'r=9')
+        || str_contains($nativeSelect, 'r=9%3A')
+        || !str_contains(\Joomla\CMS\HTML\HTMLHelper::$selectedValue, 'r=9')
+        || \Joomla\CMS\Router\Route::$lastXhtml
         || !str_contains(\Joomla\CMS\HTML\HTMLHelper::$attributes, 'data-jsm-selectround')
         || str_contains(\Joomla\CMS\HTML\HTMLHelper::$attributes, 'onchange=')
         || $helper::selectNavigation($project, 0, 5, '', [], 7, true) !== '') {
         throw new \RuntimeException('Native preloaded round navigation regressed.');
     }
     $round = (object) ['id' => '7:final', 'name' => '<Final>'];
+    $importedRound = (object) ['id' => '9:', 'name' => 'Historical round'];
     if ($helper::findRound([null, (object) ['id' => '7bad'], $round], 7) !== $round
         || $helper::findRound([$round], 8) !== null
+        || $helper::findRound([$round, $importedRound], 9) !== $importedRound
         || $helper::heading('Results & scores', 7, $round, ['type_section_heading' => 1]) !== 'Results &amp; scores - &lt;Final&gt;'
         || $helper::heading('Fixtures', 0, null, []) !== 'Fixtures') {
         throw new \RuntimeException('Native result heading must use escaped project round data.');
+    }
+
+    $model::$rounds = [
+        (object) ['id' => '2:opening', 'roundcode' => 1],
+        (object) ['id' => '9:', 'roundcode' => 2],
+    ];
+    $input->currentRound = 2;
+    $helper::pagenav($project);
+    if (!str_contains($helper::$nextlink, 'r=9') || str_contains($helper::$nextlink, 'r=9%3A')) {
+        throw new \RuntimeException('Imported round without an alias cannot be selected in pagination.');
     }
 
     // Oversized imported round aliases must be ignored by both the matchday

@@ -101,11 +101,14 @@ final class TeamplayersModel extends SportsManagementListModel
         $seasonId = (int) $this->getState('filter.season_id');
         $personType = (int) $this->getState('filter.persontype');
 
+        // Joomla's total-count query clears SELECT but retains bound parameters.
+        // Keep SELECT-only project IDs as safe, explicitly cast integer literals
+        // and correlate the person type with the already filtered outer row.
         $projectPosition = '(SELECT ppp.project_position_id FROM ' . $db->quoteName('#__sportsmanagement_person_project_position') . ' AS ppp'
-            . ' WHERE ppp.person_id = ppl.id AND ppp.project_id = :positionProjectId AND ppp.persontype = :positionPersonType'
+            . ' WHERE ppp.person_id = ppl.id AND ppp.project_id = ' . $projectId . ' AND ppp.persontype = tp.persontype'
             . ' ORDER BY ppp.published DESC, ppp.project_position_id ASC LIMIT 1)';
         $projectPublished = '(SELECT ppp.published FROM ' . $db->quoteName('#__sportsmanagement_person_project_position') . ' AS ppp'
-            . ' WHERE ppp.person_id = ppl.id AND ppp.project_id = :publishedProjectId AND ppp.persontype = :publishedPersonType'
+            . ' WHERE ppp.person_id = ppl.id AND ppp.project_id = ' . $projectId . ' AND ppp.persontype = tp.persontype'
             . ' ORDER BY ppp.published DESC, ppp.project_position_id ASC LIMIT 1)';
 
         $query = $db->createQuery()
@@ -129,10 +132,6 @@ final class TeamplayersModel extends SportsManagementListModel
             ->where($db->quoteName('tp.season_id') . ' = :seasonId')
             ->where($db->quoteName('tp.persontype') . ' = :personType')
             ->where($db->quoteName('ppl.published') . ' = 1')
-            ->bind(':positionProjectId', $projectId, ParameterType::INTEGER)
-            ->bind(':positionPersonType', $personType, ParameterType::INTEGER)
-            ->bind(':publishedProjectId', $projectId, ParameterType::INTEGER)
-            ->bind(':publishedPersonType', $personType, ParameterType::INTEGER)
             ->bind(':teamId', $teamId, ParameterType::INTEGER)
             ->bind(':seasonId', $seasonId, ParameterType::INTEGER)
             ->bind(':personType', $personType, ParameterType::INTEGER);

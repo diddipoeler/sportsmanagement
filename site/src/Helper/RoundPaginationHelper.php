@@ -267,7 +267,7 @@ final class RoundPaginationHelper
             }
 
             $seenRoundIds[$value['id']] = true;
-            $url = self::roundUrl($params, $value['slug'], $params['division'], '');
+            $url = self::roundUrl($params, $value['slug'], $params['division'], '', false);
             $currentUrl ??= $url;
             $rawLabel = $round->text ?? null;
             $label = is_string($rawLabel) && $rawLabel !== ''
@@ -419,7 +419,9 @@ final class RoundPaginationHelper
             return null;
         }
 
-        if (!preg_match('/^([0-9]+)(?::([\pL\pN._-]+))?$/Du', $value, $matches)) {
+        // Historical imports often have an empty alias (e.g. 7:). Route
+        // these rows by their validated numeric ID instead of dropping them.
+        if (!preg_match('/^([0-9]+)(?::([\pL\pN._-]*))?$/Du', $value, $matches)) {
             return null;
         }
 
@@ -435,7 +437,7 @@ final class RoundPaginationHelper
 
         return [
             'id' => $id,
-            'slug' => $id . (isset($matches[2]) ? ':' . $matches[2] : ''),
+            'slug' => $id . (($matches[2] ?? '') !== '' ? ':' . $matches[2] : ''),
         ];
     }
 
@@ -623,15 +625,16 @@ final class RoundPaginationHelper
      * @param string $roundSlug Validated round ID with optional alias.
      * @param int $division Selected project division.
      * @param string $anchor Optional in-page anchor such as the view top.
+     * @param bool $xhtml Whether the route is used directly as HTML rather than as a select option.
      * @return string Routed matchday URL with its optional anchor.
      */
-    private static function roundUrl(array $params, string $roundSlug, int $division, string $anchor): string
+    private static function roundUrl(array $params, string $roundSlug, int $division, string $anchor, bool $xhtml = true): string
     {
         $params['r'] = $roundSlug;
         $params['division'] = $division;
         $params['mode'] = $params['mode'] ?? 0;
         $params['order'] = $params['order'] ?? 0;
 
-        return Route::_('index.php?' . Uri::buildQuery($params)) . $anchor;
+        return Route::_('index.php?' . Uri::buildQuery($params), $xhtml) . $anchor;
     }
 }

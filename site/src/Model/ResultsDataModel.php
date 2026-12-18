@@ -125,7 +125,8 @@ final class ResultsDataModel extends SportsManagementProjectModel
             $rows = $db->loadObjectList() ?: [];
 
             foreach ($rows as $row) {
-                $row->slug = (int) ($row->id ?? 0) . ':' . (string) ($row->alias ?? '');
+                $alias = (string) ($row->alias ?? '');
+                $row->slug = (string) (int) ($row->id ?? 0) . ($alias !== '' ? ':' . $alias : '');
                 $name = trim((string) ($row->name ?? ''));
                 $row->text = $name === ''
                     ? $matchdayName . ' ' . (int) ($row->id ?? 0)

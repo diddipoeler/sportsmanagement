@@ -62,8 +62,8 @@ jobs:
           segment = project[start:end]
           if 'CONCAT_WS' in segment:
               raise SystemExit('MySQL CONCAT_WS remains in SportsManagementProjectModel::getRounds()')
-          if "$row->id = (int) ($row->id ?? 0) . ':' . (string) ($row->alias ?? '');" not in segment:
-              raise SystemExit('Project round option slug is not built in PHP')
+          if "$alias = (string) ($row->alias ?? '');" not in segment or "($alias !== '' ? ':' . $alias : '')" not in segment:
+              raise SystemExit('Project round slug must be built in PHP without a trailing colon for empty aliases')
 
           dispatcher = Path('modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php').read_text()
           if 'private function joomlaDatabase(): DatabaseInterface' not in dispatcher:

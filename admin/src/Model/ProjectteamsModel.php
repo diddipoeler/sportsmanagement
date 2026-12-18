@@ -187,13 +187,16 @@ final class ProjectteamsModel extends SportsManagementListModel
                     . ' ON ' . $db->quoteName('se.id') . ' = ' . $db->quoteName('sp.season_id')
                 );
         } else {
+            // Joomla removes the SELECT expressions for pagination totals.
+            // A bound parameter used only there would survive as an orphan.
+            // The season ID was cast to int above, so an integer SQL literal is safe.
             $playerCount = '(SELECT COUNT(tp1.id) FROM '
                 . $db->quoteName('#__sportsmanagement_season_team_person_id') . ' AS tp1'
-                . ' WHERE tp1.team_id = st.team_id AND tp1.season_id = :playerSeasonId'
+                . ' WHERE tp1.team_id = st.team_id AND tp1.season_id = ' . $seasonId
                 . ' AND tp1.persontype = 1 AND tp1.published = 1)';
             $staffCount = '(SELECT COUNT(tp2.id) FROM '
                 . $db->quoteName('#__sportsmanagement_season_team_person_id') . ' AS tp2'
-                . ' WHERE tp2.team_id = st.team_id AND tp2.season_id = :staffSeasonId'
+                . ' WHERE tp2.team_id = st.team_id AND tp2.season_id = ' . $seasonId
                 . ' AND tp2.persontype = 2 AND tp2.published = 1)';
 
             $query->select([
@@ -251,8 +254,7 @@ final class ProjectteamsModel extends SportsManagementListModel
                     'LEFT',
                     $db->quoteName('#__sportsmanagement_playground', 'plg')
                     . ' ON ' . $db->quoteName('plg.id') . ' = ' . $db->quoteName('pt.standard_playground')
-                )
-                ->bind([':playerSeasonId', ':staffSeasonId'], $seasonId, ParameterType::INTEGER);
+                );
         }
 
         $search = trim((string) $this->getState('filter.search'));

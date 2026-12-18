@@ -116,12 +116,18 @@ request leaguechampionoverview "$base&view=leaguechampionoverview&l=$league_id" 
 db "UPDATE ${t}project SET use_leaguechampion=$old_overview WHERE id=$p; UPDATE ${t}project_team SET champion=$old_champion WHERE id=$ptid"
 
 request ranking "$base&view=ranking&r=$r" 'CI Historical Home' || failed=1
+# The baseline round intentionally has no alias. Explicitly enable the native
+# result header and dropdown in the disposable fixture, regardless of defaults.
+db "UPDATE ${t}round SET alias='' WHERE id=$r;
+DELETE FROM ${t}template_config WHERE project_id=$p AND template='results';
+INSERT INTO ${t}template_config(project_id,template,params,checked_out_time)
+VALUES ($p,'results',JSON_OBJECT('show_sectionheader',1,'show_matchday_dropdown',1),'2026-01-01');"
 request results "$base&view=results&r=$r" 'CI Away' || failed=1
 # The results header must use the prepared native selector, not an old model alias.
-if python3 - frontend-reports/results.html <<'PYTHON'
+if python3 - frontend-reports/results.html "$r" <<'PYTHON'
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 import sys
 
 class NativeRoundSelect(HTMLParser):
@@ -147,9 +153,15 @@ class NativeRoundSelect(HTMLParser):
 
 parser = NativeRoundSelect()
 parser.feed(Path(sys.argv[1]).read_text(encoding='utf-8'))
-assert parser.options and parser.selected in parser.options, parser.options
+assert parser.options and parser.selected in parser.options, 'Native results dropdown missing or no selected option'
+assert 'amp;' not in parser.selected, 'Double-escaped option URL'
 url = urlsplit(urljoin('http://127.0.0.1/index.php', parser.selected))
 assert url.netloc == '127.0.0.1' and url.scheme == 'http', parser.selected
+# SEF routes can put the round in the path. Explicit query selectors must
+# contain the canonical numeric ID, never a dangling colon.
+query = parse_qs(url.query)
+if 'r' in query:
+    assert query['r'] == [sys.argv[2]], query['r']
 Path('frontend-reports/results_selected_round.url').write_text(url.path + ('?' + url.query if url.query else ''))
 print('Native results round selector and selected option confirmed.')
 PYTHON

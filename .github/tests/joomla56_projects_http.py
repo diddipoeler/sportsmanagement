@@ -244,6 +244,14 @@ def main():
     assert "boxchecked" in roster.inputs and 'id="adminForm"' in roster_source, "Native team players form missing"
     roster.token()
     print("PASS: native administrator team players list", flush=True)
+    # Joomla replaces SELECT when calculating a list total. Detect any orphan
+    # query bindings even when the list response is still HTTP 200.
+    logs = subprocess.check_output(["docker", "logs", "jsm-joomla"],
+                                   stderr=subprocess.STDOUT, text=True)
+    orphaned = re.findall(r'Undefined array key "(:[A-Za-z0-9_]+)"[^\n]*MysqliStatement[.]php', logs)
+    assert not orphaned, f"Native list pagination left orphaned SQL parameters: {sorted(set(orphaned))}"
+    print("PASS: native list pagination has no orphaned SQL bindings", flush=True)
+
     db(f"INSERT INTO {t}match (round_id,match_number,projectteam1_id,projectteam2_id,match_date,checked_out_time,approved_date,published,count_result,cancel) VALUES ({round_id},'ci-single',{team_ids[0]},{team_ids[1]},'2026-01-02','2026-01-01','2026-01-02',1,1,0)")
     match_id = db(f"SELECT id FROM {t}match WHERE round_id={round_id} AND match_number='ci-single'")
     assert match_id.isdigit()
