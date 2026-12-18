@@ -50,6 +50,11 @@ jobs:
           php -l site/helpers/predictionroute.php
           php -l site/src/Helper/HtmlPresentationHelper.php
           php -l site/src/Helper/CountriesHelper.php
+          php -l site/helpers/ranking.php
+          php -l site/src/Legacy/Ranking/JSMRanking.php
+          php -l site/src/Legacy/Ranking/JSMRankingTeamClass.php
+          php .github/tests/joomla56_ranking_native_aliases.php native-first
+          php .github/tests/joomla56_ranking_native_aliases.php legacy-first
           php -l admin/src/Helper/SportsManagementHelper.php
           php -l admin/src/Helper/Select2FormBehaviorHelper.php
           php .github/tests/joomla56_native_helper_aliases.php

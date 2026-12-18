@@ -848,8 +848,7 @@ class OptionalFilesTest(unittest.TestCase):
         """.split()}
         self.assertEqual(len(additional), 17)
         expected.update(additional)
-        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
-        match_trial = {PurePosixPath("admin/views/match/tmpl") / name for name in (
+        match_promoted = {PurePosixPath("admin/views/match/tmpl") / name for name in (
             "edit.php",
             "edit_matchextended.php",
             "edit_matchpicture.php",
@@ -870,9 +869,11 @@ class OptionalFilesTest(unittest.TestCase):
             "readpressebericht.php",
             "savepressebericht.php",
         )}
-        self.assertEqual(len(match_trial), 19)
-        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected | match_trial)
-        self.assertTrue(set(map(str, match_trial)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
+        self.assertEqual(len(match_promoted), 19)
+        expected.update(match_promoted)
+        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
+        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected)
+        self.assertTrue(set(map(str, match_promoted)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         self.assertTrue(set(map(str, additional)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         self.assertTrue(set(map(str, trial | promoted)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
 

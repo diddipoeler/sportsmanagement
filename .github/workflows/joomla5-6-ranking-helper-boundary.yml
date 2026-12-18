@@ -6,6 +6,8 @@ on:
       - joomla5-6
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Legacy/Ranking/JSMRanking.php'
+      - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/extensions/**/ranking.php'
       - 'site/src/Legacy/RankingCalculationAdapter.php'
       - 'site/src/Legacy/RankingLegacyHelper.php'
@@ -13,6 +15,8 @@ on:
   pull_request:
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Legacy/Ranking/JSMRanking.php'
+      - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/extensions/**/ranking.php'
       - 'site/src/Legacy/RankingCalculationAdapter.php'
       - 'site/src/Legacy/RankingLegacyHelper.php'
@@ -34,7 +38,7 @@ jobs:
 
           mapfile -t ranking_files < <(
             {
-              printf '%s\n' site/helpers/ranking.php
+              printf '%s\n' site/helpers/ranking.php site/src/Legacy/Ranking/JSMRanking.php site/src/Legacy/Ranking/JSMRankingTeamClass.php
               find site/extensions -type f -name ranking.php -print 2>/dev/null || true
             } | sort -u
           )
@@ -85,5 +89,7 @@ jobs:
           fi
 
           php -l site/helpers/ranking.php
+          php -l site/src/Legacy/Ranking/JSMRanking.php
+          php -l site/src/Legacy/Ranking/JSMRankingTeamClass.php
           php -l "$adapter_file"
           php -l "$bridge_file"

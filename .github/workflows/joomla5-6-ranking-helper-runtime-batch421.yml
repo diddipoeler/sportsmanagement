@@ -5,12 +5,16 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Legacy/Ranking/JSMRanking.php'
+      - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/models/pagination.php'
       - '.github/workflows/joomla5-6-ranking-helper-runtime-batch421.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Legacy/Ranking/JSMRanking.php'
+      - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/models/pagination.php'
       - '.github/workflows/joomla5-6-ranking-helper-runtime-batch421.yml'
 
@@ -30,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(site/helpers/ranking.php site/models/pagination.php)
+          files=(site/helpers/ranking.php site/src/Legacy/Ranking/JSMRanking.php site/src/Legacy/Ranking/JSMRankingTeamClass.php site/models/pagination.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -38,9 +42,9 @@ jobs:
             done
             grep -Fq -- '@version    5.6.0' "$file"
           done
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' site/helpers/ranking.php
-          ! grep -Fq -- 'Factory::getApplication()' site/helpers/ranking.php
-          ! grep -Fq -- '$app->input' site/helpers/ranking.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' site/src/Legacy/Ranking/JSMRanking.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/Legacy/Ranking/JSMRanking.php
+          ! grep -Fq -- '$app->input' site/src/Legacy/Ranking/JSMRanking.php
           grep -Fq -- 'is_file($nativeFile)' site/models/pagination.php
           grep -Fq -- 'class_alias(NativePagination::class' site/models/pagination.php
           grep -Fq -- 'throw new \RuntimeException' site/models/pagination.php

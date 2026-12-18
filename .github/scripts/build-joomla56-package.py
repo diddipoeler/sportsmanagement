@@ -576,29 +576,29 @@ def reviewed_admin_list_layout_bridges(root, extended=False):
         ("projectteam", ("edit_3.php",)),
     ):
         excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames))
-    # Match editor compatibility forwarders are a reduced-installation trial only.
-    if extended:
-        excluded.update(legacy_layout_bridges(root, "match", "Match", (
-            "edit.php",
-            "edit_matchextended.php",
-            "edit_matchpicture.php",
-            "editevents.php",
-            "editeventsbb.php",
-            "editeventsbb_away.php",
-            "editeventsbb_home.php",
-            "editlineup.php",
-            "editlineup_players.php",
-            "editlineup_players_trikot_numbers.php",
-            "editlineup_staff.php",
-            "editlineup_substitutions.php",
-            "editreferees.php",
-            "editstats.php",
-            "editstats_away.php",
-            "editstats_home.php",
-            "pressebericht.php",
-            "readpressebericht.php",
-            "savepressebericht.php",
-        )))
+    # All nineteen match editor forwarders passed the Joomla 5/6 reduced
+    # reinstall/upgrade matrix (run 50307582266). Keep native layouts only.
+    excluded.update(legacy_layout_bridges(root, "match", "Match", (
+        "edit.php",
+        "edit_matchextended.php",
+        "edit_matchpicture.php",
+        "editevents.php",
+        "editeventsbb.php",
+        "editeventsbb_away.php",
+        "editeventsbb_home.php",
+        "editlineup.php",
+        "editlineup_players.php",
+        "editlineup_players_trikot_numbers.php",
+        "editlineup_staff.php",
+        "editlineup_substitutions.php",
+        "editreferees.php",
+        "editstats.php",
+        "editstats_away.php",
+        "editstats_home.php",
+        "pressebericht.php",
+        "readpressebericht.php",
+        "savepressebericht.php",
+    )))
     return excluded
 
 

@@ -5,11 +5,15 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Legacy/Ranking/JSMRanking.php'
+      - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - '.github/workflows/joomla5-6-ranking-database-cleanup-batch358.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Legacy/Ranking/JSMRanking.php'
+      - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - '.github/workflows/joomla5-6-ranking-database-cleanup-batch358.yml'
 
 permissions:
@@ -28,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=site/helpers/ranking.php
+          file=site/src/Legacy/Ranking/JSMRanking.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"

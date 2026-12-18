@@ -48,7 +48,7 @@ final class TreetonodesModel extends SportsManagementListModel
      */
     protected function populateState($ordering = 'a.row', $direction = 'ASC')
     {
-        $app = Factory::getApplication();
+        $app = $this->administratorApplication();
         $input = $app->getInput();
         $layout = $input->getCmd('layout');
 
@@ -131,7 +131,7 @@ final class TreetonodesModel extends SportsManagementListModel
 
         $db = $this->getDatabase();
         $modified = Factory::getDate()->toSql();
-        $userId = (int) Factory::getApplication()->getIdentity()->id;
+        $userId = (int) $this->administratorApplication()->getIdentity()->id;
         $db->transactionStart();
 
         try {

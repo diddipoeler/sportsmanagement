@@ -5,6 +5,8 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Legacy/Ranking/JSMRanking.php'
+      - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'admin/models/fields/teams.php'
       - 'admin/models/fields/favteam.php'
       - 'admin/models/fields/imageselect.php'
@@ -13,6 +15,8 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Legacy/Ranking/JSMRanking.php'
+      - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'admin/models/fields/teams.php'
       - 'admin/models/fields/favteam.php'
       - 'admin/models/fields/imageselect.php'
@@ -36,6 +40,8 @@ jobs:
           set -euo pipefail
           files=(
             site/helpers/ranking.php
+            site/src/Legacy/Ranking/JSMRanking.php
+            site/src/Legacy/Ranking/JSMRankingTeamClass.php
             admin/models/fields/teams.php
             admin/models/fields/favteam.php
             admin/models/fields/imageselect.php
@@ -48,8 +54,8 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
           done
-          ! grep -Fq -- 'getVar("view")' site/helpers/ranking.php
-          grep -Fq -- "getCmd('view')" site/helpers/ranking.php
+          ! grep -Fq -- 'getVar("view")' site/src/Legacy/Ranking/JSMRanking.php
+          grep -Fq -- "getCmd('view')" site/src/Legacy/Ranking/JSMRanking.php
           for file in admin/models/fields/teams.php admin/models/fields/favteam.php admin/models/fields/imageselect.php; do
             grep -Fq -- 'throw new \RuntimeException' "$file"
           done
