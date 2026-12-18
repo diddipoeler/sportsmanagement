@@ -80,7 +80,7 @@ final class HtmlView extends BaseHtmlView
 
         $this->formparams = $this->loadStatisticParameters(
             (string) ($this->item->class ?? 'basic'),
-            (string) ($this->item->params ?? '')
+            $this->item->params ?? ''
         );
 
         ToolbarHelper::title(
@@ -120,10 +120,10 @@ final class HtmlView extends BaseHtmlView
      * allowing the edit page to remain available.
      *
      * @param string $class Statistic type used to select an XML form.
-     * @param string $stored Saved JSON or Joomla registry configuration.
+     * @param array|string|Registry $stored Saved parameters from the Joomla model or registry.
      * @return Form|null Prepared parameter form, or null if unavailable.
      */
-    private function loadStatisticParameters(string $class, string $stored): ?Form
+    private function loadStatisticParameters(string $class, array|string|Registry $stored): ?Form
     {
         $class = preg_replace('/[^A-Za-z0-9_-]/', '', trim($class)) ?: 'basic';
         $path = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/statistics/' . $class . '.xml';
@@ -139,17 +139,7 @@ final class HtmlView extends BaseHtmlView
 
         try {
             Form::addFieldPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/fields');
-            $registry = new Registry();
-
-            if ($stored !== '') {
-                $decoded = json_decode($stored, true);
-
-                if (is_array($decoded)) {
-                    $registry->loadArray($decoded);
-                } else {
-                    $registry->loadString($stored);
-                }
-            }
+            $registry = self::decodeStatisticParameters($stored);
 
             $form = Factory::getContainer()->get(FormFactoryInterface::class)->createForm(
                 'com_sportsmanagement.statistic.params.' . $class,
@@ -167,4 +157,30 @@ final class HtmlView extends BaseHtmlView
             return null;
         }
     }
+
+    /**
+     * Normalise the statistic parameters returned by Joomla's native item model.
+     * Preserve decoded arrays and registry objects as well as historical strings.
+     * @param array|string|Registry $stored Saved statistic configuration.
+     * @return Registry Independent registry for binding the form.
+     */
+    private static function decodeStatisticParameters(array|string|Registry $stored): Registry
+    {
+        $registry = new Registry();
+        if ($stored instanceof Registry) {
+            $registry->loadArray($stored->toArray());
+        } elseif (is_array($stored)) {
+            $registry->loadArray($stored);
+        } elseif ($stored !== '') {
+            $decoded = json_decode($stored, true);
+            if (is_array($decoded)) {
+                $registry->loadArray($decoded);
+            } else {
+                $registry->loadString($stored);
+            }
+        }
+
+        return $registry;
+    }
+
 }

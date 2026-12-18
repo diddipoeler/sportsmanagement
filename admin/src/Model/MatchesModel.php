@@ -479,7 +479,7 @@ final class MatchesModel extends SportsManagementListModel
      * Uses the bound project ID and a left join to sport metadata,
      * returning null for missing or invalid project selections.
      * @param int $projectId Project to look up.
-     * @return object|null Project with sport name or null.
+     * @return object|null Project with sport name and event-time configuration, or null.
      */
     public function getProject(int $projectId): ?object
     {
@@ -492,6 +492,7 @@ final class MatchesModel extends SportsManagementListModel
             ->select([
                 $db->quoteName('p') . '.*',
                 $db->quoteName('st.name', 'sport_type_name'),
+                $db->quoteName('st.eventtime', 'useeventtime'),
             ])
             ->from($db->quoteName('#__sportsmanagement_project', 'p'))
             ->join(

@@ -85,13 +85,11 @@ jobs:
           statistics_bridge=admin/views/statistics/view.html.php
           statistics_layout=admin/tmpl/statistics/default.php
 
-          grep -Fq 'SportsManagement native administrator Statistic view could not be loaded.' "$statistic_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewstatistic')" "$statistic_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$statistic_bridge" Statistic sportsmanagementViewstatistic
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Statistic edit view.' "$statistic_native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Statistic edit layout.' "$statistic_layout"
 
-          grep -Fq 'SportsManagement native administrator Statistics view could not be loaded.' "$statistics_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewStatistics')" "$statistics_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$statistics_bridge" Statistics sportsmanagementViewStatistics
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Statistics list layout.' "$statistics_layout"
 
           echo 'Joomla 5/6 batch 150 contracts OK.'

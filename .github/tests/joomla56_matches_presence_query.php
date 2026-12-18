@@ -46,6 +46,7 @@ namespace {
         public array $clauses = [];
         public array $bindings = [];
         public array $joins = [];
+        public array $selects = [];
 
         /** Record query-builder calls without contacting a SQL server. */
         public function __call(string $method, array $arguments): self
@@ -56,6 +57,8 @@ namespace {
                 $this->bindings[$arguments[0]] = [$arguments[1], $arguments[2]];
             } elseif ($method === 'join') {
                 $this->joins[] = $arguments[1];
+            } elseif ($method === 'select') {
+                $this->selects = array_merge($this->selects, (array) $arguments[0]);
             }
 
             return $this;
@@ -64,6 +67,24 @@ namespace {
 
     final class MatchPresenceTestDatabase
     {
+        private MatchPresenceTestQuery $query;
+
+        /** Capture the project lookup with its sport-type metadata. */
+        public function setQuery(MatchPresenceTestQuery $query, int $offset = 0, int $limit = 0): void
+        {
+            $this->query = $query;
+        }
+
+        /** Fail when the event-time alias needed by the editor is not selected. */
+        public function loadObject(): object
+        {
+            if (!in_array('`st`.`eventtime` AS `useeventtime`', $this->query->selects, true)
+                || ($this->query->bindings[':projectId'] ?? null) !== [37, 'integer']) {
+                throw new RuntimeException('Match project lookup must include the sport event-time setting.');
+            }
+            return (object) ['id' => 37, 'useeventtime' => 1];
+        }
+
         /** Create a fresh query recorder for each model call. */
         public function createQuery(): MatchPresenceTestQuery
         {
@@ -116,6 +137,10 @@ namespace {
     $model->fixtureState['filter.match_number_presence'] = 'filled';
     if (!in_array('1 = 0', $queryMethod->invoke($model)->clauses, true)) {
         throw new RuntimeException('Match presence filter must not query every project without a selected project.');
+    }
+
+    if ($model->getProject(37)->useeventtime !== 1 || $model->getProject(0) !== null) {
+        throw new RuntimeException('Event time setting not retained by match project lookup.');
     }
 
     echo "Match number presence filter project/round contracts verified.\n";

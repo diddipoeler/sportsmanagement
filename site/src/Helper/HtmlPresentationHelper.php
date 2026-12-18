@@ -677,7 +677,11 @@ class HtmlPresentationHelper
 			$db->setQuery($query);
 			$thisround = $db->loadObject();
 
-			if ($config['type_section_heading'] == 1 && $thisround->name != '') {
+			if (!$thisround) {
+				return;
+			}
+
+			if (($config['type_section_heading'] ?? 0) == 1 && $thisround->name != '') {
 				if ($mode == 1) {
 					$routeparameter = array();
 					$routeparameter['cfg_which_database'] = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
@@ -698,7 +702,7 @@ class HtmlPresentationHelper
 				echo ' - ' . $thisround->id . '. ' . Text::_('COM_SPORTSMANAGEMENT_RESULTS_MATCHDAY') . '&nbsp;';
 			}
 
-			if ($config['show_rounds_dates'] == 1) {
+			if (($config['show_rounds_dates'] ?? 0) == 1) {
 				echo " (";
 
 				if (!strstr($thisround->round_date_first, "0000-00-00")) {
@@ -716,8 +720,15 @@ class HtmlPresentationHelper
 			}
 		}
 
-		if (COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO) {
-			SportsManagementHelper::setDebugInfoText(__METHOD__, __FUNCTION__, __CLASS__, __LINE__, $my_text);
+		// Native views need not load the legacy bootstrap or its constants.
+		$showDebug = \defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')
+			? (bool) \constant('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')
+			: (bool) ComponentHelper::getParams('com_sportsmanagement')->get('show_debug_info', 0);
+		if ($showDebug) {
+			SportsManagementHelper::setDebugInfoText(
+				__METHOD__, __FUNCTION__, __CLASS__, __LINE__,
+				'Project ' . $projectid . ', round ' . (int) $current_round
+			);
 		}
 	}
 

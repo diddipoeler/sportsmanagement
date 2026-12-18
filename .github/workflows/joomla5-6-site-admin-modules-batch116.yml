@@ -6,8 +6,11 @@ on:
     paths:
       - 'site/tmpl/teaminfo/default_teamseasons.php'
       - 'admin/views/match/tmpl/editlineup.php'
+      - 'admin/tmpl/match/editlineup.php'
       - 'admin/views/match/tmpl/editlineup_players.php'
+      - 'admin/tmpl/match/editlineup_players.php'
       - 'admin/views/match/tmpl/editlineup_staff.php'
+      - 'admin/tmpl/match/editlineup_staff.php'
       - 'modules/mod_sportsmanagement_clubicons/mod_sportsmanagement_clubicons.xml'
       - 'modules/mod_sportsmanagement_clubicons/update-server.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch116.yml'
@@ -16,8 +19,11 @@ on:
     paths:
       - 'site/tmpl/teaminfo/default_teamseasons.php'
       - 'admin/views/match/tmpl/editlineup.php'
+      - 'admin/tmpl/match/editlineup.php'
       - 'admin/views/match/tmpl/editlineup_players.php'
+      - 'admin/tmpl/match/editlineup_players.php'
       - 'admin/views/match/tmpl/editlineup_staff.php'
+      - 'admin/tmpl/match/editlineup_staff.php'
       - 'modules/mod_sportsmanagement_clubicons/mod_sportsmanagement_clubicons.xml'
       - 'modules/mod_sportsmanagement_clubicons/update-server.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch116.yml'
@@ -41,9 +47,9 @@ jobs:
           set -euo pipefail
 
           site_layout=site/tmpl/teaminfo/default_teamseasons.php
-          admin_layout=admin/views/match/tmpl/editlineup.php
-          admin_players=admin/views/match/tmpl/editlineup_players.php
-          admin_staff=admin/views/match/tmpl/editlineup_staff.php
+          admin_layout=admin/tmpl/match/editlineup.php
+          admin_players=admin/tmpl/match/editlineup_players.php
+          admin_staff=admin/tmpl/match/editlineup_staff.php
           manifest=modules/mod_sportsmanagement_clubicons/mod_sportsmanagement_clubicons.xml
           update_xml=modules/mod_sportsmanagement_clubicons/update-server.xml
 
@@ -51,6 +57,10 @@ jobs:
           php -l "$admin_layout"
           php -l "$admin_players"
           php -l "$admin_staff"
+          for partial in editlineup editlineup_players editlineup_staff; do
+            php -l "admin/views/match/tmpl/$partial.php"
+            grep -Fq "/components/com_sportsmanagement/tmpl/match/$partial.php" "admin/views/match/tmpl/$partial.php"
+          done
           php -r '$xml = simplexml_load_file($argv[1]); if ($xml === false) { exit(1); }' "$manifest"
           php -r '$xml = simplexml_load_file($argv[1]); if ($xml === false) { exit(1); }' "$update_xml"
 

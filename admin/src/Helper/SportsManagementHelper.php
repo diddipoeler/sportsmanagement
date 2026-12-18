@@ -567,8 +567,7 @@ var <?php echo $placeholder; ?> = new Array;
 	 */
 	public static function setDebugInfoText($methode, $funktion, $klasse, $zeile, $text)
 	{
-		$app = self::administratorApplication();
-
+		// Collect diagnostics for either Joomla client; no application or database is required.
 		// Create an object for the record we are going to update.
 		$object = new stdClass;
 
