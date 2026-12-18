@@ -620,6 +620,61 @@ class OptionalFilesTest(unittest.TestCase):
                 stream.write("echo 'extra logic';\n")
             self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
 
+    def test_structure_audit_rejects_missing_native_layout_and_provider(self):
+        import contextlib
+        import io
+        spec = importlib.util.spec_from_file_location(
+            "structure_audit", ROOT / ".github/scripts/audit-joomla56-structure.py")
+        audit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(audit)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def write(relative, content):
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding="utf-8")
+
+            write("sportsmanagement.xml", """
+                <extension type="component"><namespace path="src">Test</namespace>
+                <files><folder>src</folder><folder>tmpl</folder></files>
+                <administration><files><folder>src</folder><folder>tmpl</folder>
+                <folder>services</folder></files></administration></extension>
+            """)
+            write("admin/services/provider.php", "<?php")
+            write("site/views/test/tmpl/default.php", "<?php")
+            write("site/tmpl/test/default.php", "<?php")
+            for base, kind in (("modules", "module"), ("admin/modules", "module"), ("plugins", "plugin")):
+                write(base + "/test/test.xml", f"""<extension type="{kind}">
+                    <namespace path="src">Test</namespace><files>
+                    <folder>src</folder><folder>services</folder></files></extension>""")
+                write(base + "/test/services/provider.php", "<?php")
+                write(base + "/test/src/Example.php", "<?php")
+            names = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+            with contextlib.redirect_stdout(io.StringIO()):
+                audit.audit(root, names)
+                with self.assertRaisesRegex(SystemExit, "Missing installer entry: site/tmpl/test/default.php"):
+                    audit.audit(root, names - {"site/tmpl/test/default.php"})
+                with self.assertRaisesRegex(SystemExit, "Missing installer entry: plugins/test/services/provider.php"):
+                    audit.audit(root, names - {"plugins/test/services/provider.php"})
+                (root / "site/tmpl/test/default.php").unlink()
+                with self.assertRaisesRegex(SystemExit, "Missing regular file: site/tmpl/test/default.php"):
+                    audit.audit(root)
+
+    def test_non_utf8_historical_layout_is_not_omitted(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "admin/views/agegroup/tmpl/edit.php"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"<?php // historical Latin-1 \xfc")
+            target = root / "admin/tmpl/agegroup/edit.php"
+            target.parent.mkdir(parents=True)
+            target.write_text("<?php", encoding="utf-8")
+            native = root / "admin/src/View/Agegroup/HtmlView.php"
+            native.parent.mkdir(parents=True)
+            native.write_text("<?php", encoding="utf-8")
+            self.assertFalse(BUILDER.legacy_layout_bridges(root, "agegroup", "Agegroup", ("edit.php",)))
+
     def test_reviewed_admin_list_layout_bridges(self):
         expected = {
             PurePosixPath("admin/views") / view / "tmpl/default.php"
@@ -740,8 +795,25 @@ class OptionalFilesTest(unittest.TestCase):
             admin/views/treetomatchs/tmpl/editlist.php
             admin/views/treetomatchs/tmpl/editlist_data.php
             admin/views/update/tmpl/default.php
+            admin/views/cpanel/tmpl/default.php
+            admin/views/cpanel/tmpl/default_3.php
+            admin/views/cpanel/tmpl/default_4.php
+            admin/views/cpanel/tmpl/default_4_start_menu.php
+            admin/views/cpanel/tmpl/default_start_menu.php
+            admin/views/jsmgcalendarimport/tmpl/default.php
+            admin/views/jsmgcalendarimport/tmpl/default_25.php
+            admin/views/jsmgcalendarimport/tmpl/login.php
+            admin/views/jsmgcalendarimport/tmpl/login_25.php
+            admin/views/jsmgcalendarimport/tmpl/login_3.php
+            admin/views/player/tmpl/assignperson.php
+            admin/views/player/tmpl/edit_assign.php
+            admin/views/player/tmpl/player_upload.php
+            admin/views/players/tmpl/assignconfirm.php
+            admin/views/players/tmpl/players_upload.php
+            admin/views/project/tmpl/panel.php
+            admin/views/projectteam/tmpl/edit_3.php
         """.split()}
-        self.assertEqual(len(additional), 58)
+        self.assertEqual(len(additional), 75)
         self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected | additional)
         self.assertTrue(set(map(str, additional)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         self.assertTrue(set(map(str, trial | promoted)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
@@ -870,8 +942,17 @@ class OptionalFilesTest(unittest.TestCase):
             site/views/teamstats/tmpl/default_stats.php
             site/views/teamstree/tmpl/default.php
             site/views/treetonode/tmpl/default.php
+            site/views/billardlivegames/tmpl/default.php
+            site/views/editclub/tmpl/default.php
+            site/views/editclub/tmpl/default_details.php
+            site/views/editclub/tmpl/default_extended.php
+            site/views/editclub/tmpl/default_picture.php
+            site/views/editperson/tmpl/default.php
+            site/views/editprojectteam/tmpl/default.php
+            site/views/editteam/tmpl/default.php
+            site/views/rankingplayerbillard/tmpl/default.php
         """.split()}
-        self.assertEqual(len(additional), 39)
+        self.assertEqual(len(additional), 48)
         self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT, extended=True), expected | additional)
         self.assertTrue(set(map(str, additional)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         self.assertTrue(set(map(str, trial)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))

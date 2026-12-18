@@ -2,6 +2,25 @@
 
 This branch modernises SportsManagement for Joomla 5.4 and Joomla 6 while keeping the existing data model and upgrade path intact.
 
+## Strukturstand am 18. Dezember 2026
+
+Die automatische Bestandsaufnahme (`.github/scripts/audit-joomla56-structure.py`) prüft ab jetzt auch das vollständige Standard-Installationsarchiv. Sie unterscheidet vorhandene native Pfade von tatsächlich entfernten Altdateien und ist kein Funktionstest.
+
+| Bereich | Historische PHP-Einstiege mit entsprechendem nativen Pfad |
+| --- | ---: |
+| Backend-Layouts (`admin/views/*/tmpl` → `admin/tmpl`) | 268 / 268 |
+| Frontend-Layouts (`site/views/*/tmpl` → `site/tmpl`) | 314 / 314 |
+| Backend-View-Formatdateien | 111 / 111 |
+| Frontend-View-Formatdateien | 31 / 34 |
+| Joomla-Module (29 Site, 1 Administrator) mit Namespace, src, services und Provider | 30 / 30 |
+| Joomla-Plugins mit Namespace, src, services und Provider | 8 / 8 |
+
+Die 13 nicht gleichnamig vorhandenen Frontend-Nicht-PHP-Dateien umfassen sechs historische XML-Menüdefinitionen, fünf Indexdateien und zwei Textdateien. Separate Community-Builder-Zusatzplugins (`plugins_cb`) sind nicht Teil der Prüfung der acht Joomla-Plugins.
+
+**Nicht vollständig abgeschlossen:** Globalviews/HTML (historische gemeinsame Basisklasse), Ranking/PDF und Scoresheet/HTML (PDF-Ausgabe) haben noch keinen gleichnamigen nativen Formatpfad. Zwölf Site-View- und eine Backend-View-Altimplementierung liegen in `src/View`, werden aber weiterhin für historische Aufrufer benötigt. Auch das statische Tippspielmodell `site/models/prediction.php`, Kompatibilitäts-Helper und die Legacy-Fallbacks der MVC-Factory sind noch nicht vollständig abgelöst. Die vorhandenen neuen Pfade sind kein Nachweis identischer Funktionalität, insbesondere bei Spielbearbeitung, Exporten, Tippspielen und individuellen Overrides.
+
+Nächste Prioritäten: bestätigte Layout-Weiterleitungen aus dem Standardpaket entfernen, explizite historische Pfadaufrufe zu gemeinsamen Layouts auflösen und verbleibende Format-/Legacy-Implementierungen mit separaten Funktionsregressionstests portieren. Die praktische Joomla-5/6-Installationsmatrix und die Prüfung von Bestandsdaten bleiben Freigabebedingungen.
+
 ## Migration strategy
 
 The migration remains incremental. The Joomla 5/6 component namespace, service provider and namespaced dispatchers are already active. `SportsManagementMVCFactory` resolves native MVC implementations first and retains controlled legacy fallbacks for operations not yet migrated; the site and administrator entry points remain compatibility bridges during this transition.

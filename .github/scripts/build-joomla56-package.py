@@ -238,7 +238,11 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
                 and not source.is_symlink() and not target.is_symlink()):
             continue
         # Do not omit a bridge if it has acquired any additional PHP logic.
-        code = source.read_text(encoding="utf-8")
+        try:
+            code = source.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            # Non-UTF-8 historical implementations are not exact forwarders.
+            continue
         # Strip only a complete leading PHP docblock, not arbitrary lines
         # beginning with a comment marker or PHP opening tag.
         code, opening_tags = re.subn(r"\A<\?php[ \t]*\r?\n", "", code, count=1)
@@ -544,6 +548,17 @@ def reviewed_admin_list_layout_bridges(root, extended=False):
             ("treetomatchs", ("editlist.php", "editlist_data.php")),
         ):
             excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames))
+        # Final isolated specialist layouts; keep common partials and match editors.
+        for view, filenames in (
+            ("cpanel", ("default.php", "default_3.php", "default_4.php",
+                        "default_4_start_menu.php", "default_start_menu.php")),
+            ("jsmgcalendarimport", ("default.php", "default_25.php", "login.php", "login_25.php", "login_3.php")),
+            ("player", ("assignperson.php", "edit_assign.php", "player_upload.php")),
+            ("players", ("assignconfirm.php", "players_upload.php")),
+            ("project", ("panel.php",)),
+            ("projectteam", ("edit_3.php",)),
+        ):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames))
     return excluded
 
 
@@ -604,6 +619,17 @@ def reviewed_site_layout_bridges(root, extended=False):
         ):
             excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
                             tuple("default_" + part + ".php" for part in parts), client="site"))
+        # Isolated public and edit layouts already backed by native HTML views.
+        # Do not omit the specialized editmatch or feed templates here.
+        for view, filenames in (
+            ("billardlivegames", ("default.php",)),
+            ("editclub", ("default.php", "default_details.php", "default_extended.php", "default_picture.php")),
+            ("editperson", ("default.php",)),
+            ("editprojectteam", ("default.php",)),
+            ("editteam", ("default.php",)),
+            ("rankingplayerbillard", ("default.php",)),
+        ):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames, client="site"))
     return excluded
 
 

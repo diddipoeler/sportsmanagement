@@ -149,6 +149,8 @@ jobs:
         run: python3 .github/tests/joomla56_package_optional_files.py
       - name: Build and verify Joomla ZIP
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
+      - name: Audit native structure and installer path coverage
+        run: python3 .github/scripts/audit-joomla56-structure.py --archive dist/com_sportsmanagement-joomla5-6.zip
       - name: Build separate component and module packages
         run: |
           python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist
