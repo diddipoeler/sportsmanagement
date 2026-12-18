@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 use Joomla\CMS\Feed\FeedFactory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 use Throwable;
@@ -188,28 +189,8 @@ final class RankingModel extends SportsManagementProjectModel
     /** Preserve the legacy round-option contract used by ranking forms. */
     public function getRoundOptions(string $ordering = 'ASC'): array
     {
-        if ($this->projectId <= 0) {
-            return [];
-        }
-
-        $direction = strtoupper($ordering) === 'DESC' ? 'DESC' : 'ASC';
-        $projectId = $this->projectId;
-        $db = $this->getDatabase();
-        $matchdayName = Text::_('COM_SPORTSMANAGEMENT_MATCHDAY_NAME');
-        $query = $db->createQuery()
-            ->select([
-                "CONCAT_WS(':', " . $db->quoteName('id') . ', ' . $db->quoteName('alias') . ') AS ' . $db->quoteName('slug'),
-                $db->quoteName('id', 'value'),
-                'CASE LENGTH(' . $db->quoteName('name') . ') WHEN 0 THEN CONCAT(' . $db->quote($matchdayName) . ", ' ', " . $db->quoteName('id') . ') ELSE CONCAT(' . $db->quoteName('name') . ", ' (', " . $db->quoteName('round_date_first') . ", ')') END AS " . $db->quoteName('text'),
-            ])
-            ->from($db->quoteName('#__sportsmanagement_round'))
-            ->where($db->quoteName('project_id') . ' = :roundOptionsProjectId')
-            ->order($db->quoteName('roundcode') . ' ' . $direction)
-            ->bind(':roundOptionsProjectId', $projectId, ParameterType::INTEGER);
-
         try {
-            $db->setQuery($query);
-            return $db->loadObjectList() ?: [];
+            return $this->loadRoundOptions($ordering);
         } catch (Throwable $e) {
             $this->reportDatabaseError($e);
             return [];
@@ -549,9 +530,7 @@ final class RankingModel extends SportsManagementProjectModel
      */
     private function reportDatabaseError(Throwable $e): void
     {
-        $this->siteApplication()->enqueueMessage(
-            Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR_FUNCTION_FAILED', $e->getCode(), $e->getMessage()),
-            'error'
-        );
+        Log::add(__METHOD__ . ' failed (' . get_class($e) . ').', Log::ERROR, 'com_sportsmanagement');
+        $this->siteApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
     }
 }

@@ -59,12 +59,12 @@ jobs:
               raise SystemExit('TeamModel should have exactly one Joomla DB container access')
 
           project = Path('site/src/Model/SportsManagementProjectModel.php').read_text()
-          start = project.index('private function resolveCurrentRound')
+          start = project.index('protected function resolveCurrentRound')
           end = project.index('public function', start + 20)
           segment = project[start:end]
           if 'CONCAT_WS' in segment:
               raise SystemExit('MySQL CONCAT_WS remains in resolveCurrentRound()')
-          if "$round->round_slug = (int) ($round->id ?? 0) . ':' . (string) ($round->alias ?? '');" not in segment:
+          if '$round->round_slug = self::formatRoundSlug(' not in segment:
               raise SystemExit('Current round slug is not built in PHP')
           if segment.count("$db->quoteName('r.alias')") < 3:
               raise SystemExit('Current round queries do not expose aliases for PHP slug building')

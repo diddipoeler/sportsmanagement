@@ -73,7 +73,7 @@ final class ProjectRoundReader
         if ($slug) {
             foreach ($rounds as $round) {
                 if (is_object($round)) {
-                    $round->id = (int) ($round->id ?? 0) . ':' . (string) ($round->alias ?? '');
+                    $round->id = self::formatRoundSlug((int) ($round->id ?? 0), $round->alias ?? null);
                 }
             }
         }
@@ -295,10 +295,23 @@ final class ProjectRoundReader
     private function withRoundSlug(?object $round): ?object
     {
         if ($round !== null) {
-            $round->round_slug = (int) ($round->id ?? 0) . ':' . (string) ($round->alias ?? '');
+            $round->round_slug = self::formatRoundSlug((int) ($round->id ?? 0), $round->alias ?? null);
         }
 
         return $round;
+    }
+
+    /**
+     * Keep imported aliasless round references compatible with Joomla routing.
+     * @param int $roundId Round ID.
+     * @param mixed $alias Optional stored alias.
+     * @return string Canonical reference, empty for an invalid ID.
+     */
+    private static function formatRoundSlug(int $roundId, mixed $alias): string
+    {
+        return $roundId > 0
+            ? (string) $roundId . (is_string($alias) && $alias !== '' ? ':' . $alias : '')
+            : '';
     }
 
     /**

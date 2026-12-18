@@ -27,10 +27,34 @@ namespace Joomla\CMS\MVC\Factory {
     }
 }
 
+namespace Joomla\CMS\Language {
+    final class Text
+    {
+        public static function _(string $key): string
+        {
+            return $key === 'COM_SPORTSMANAGEMENT_MATCHDAY_NAME' ? "Spieltag 'Test'" : $key;
+        }
+    }
+}
+
+namespace Joomla\CMS\Log {
+    final class Log
+    {
+        public const ERROR = 'error';
+        public static array $messages = [];
+
+        public static function add(string $message, mixed $level, string $category): void
+        {
+            self::$messages[] = [$message, $level, $category];
+        }
+    }
+}
+
 namespace Diddipoeler\Component\SportsManagement\Site\Model {
     abstract class SportsManagementModel
     {
         public object $database;
+        public object $application;
 
         /**
          * Return the synthetic database used by read-only model tests.
@@ -41,11 +65,20 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
         {
             return $this->database;
         }
+
+        /** @return object Frontend application double. */
+        protected function siteApplication(): object
+        {
+            return $this->application;
+        }
     }
 
     // Load the base model only after its Joomla framework stub exists.
     \define('_JEXEC', 1);
     require_once \dirname(__DIR__, 2) . '/site/src/Model/SportsManagementProjectModel.php';
+    foreach (['ProjectModel', 'ResultsDataModel', 'RankingModel', 'ResultsrankingDataModel'] as $modelFile) {
+        require_once \dirname(__DIR__, 2) . '/site/src/Model/' . $modelFile . '.php';
+    }
 
     class ProjectScopeTestModel extends SportsManagementProjectModel
     {
@@ -87,7 +120,9 @@ namespace {
         public array $queries = [];
         public array $divisions = [];
         public ?object $row = null;
+        public array $objectQueue = [];
         public int $writes = 0;
+        public bool $fail = false;
 
         /**
          * Allocate an isolated query with its own bound values.
@@ -100,9 +135,10 @@ namespace {
                 public array $bindings = [];
                 public array $where = [];
                 public array $order = [];
+                public array $columns = [];
 
                 /** @return self The query after selecting columns. */
-                public function select(mixed $columns): self { return $this; }
+                public function select(mixed $columns): self { $this->columns = (array) $columns; return $this; }
                 /** @return self The query after choosing the source table. */
                 public function from(mixed $table): self { return $this; }
                 /** @return self The query after adding an SQL join. */
@@ -167,12 +203,17 @@ namespace {
         public function setQuery(object $query, int $offset = 0, int $limit = 0): void
         {
             $this->queries[] = $query;
+            if ($this->fail) { throw new \RuntimeException('private-sql-password=secret'); }
         }
 
         /** @return object|null Synthetic division or round. */
-        public function loadObject(): ?object { return $this->row; }
+        public function loadObject(): ?object { return $this->objectQueue !== [] ? array_shift($this->objectQueue) : $this->row; }
+        /** @return null No season-specific logo in the fixture. */
+        public function loadResult(): mixed { return null; }
         /** @return array Synthetic project-owned division rows. */
-        public function loadObjectList(): array { return $this->divisions; }
+        public function loadObjectList(): array {
+            return array_map(static fn ($row) => is_object($row) ? clone $row : $row, $this->divisions);
+        }
 
         /**
          * Fail whenever a public model attempts to write to the database.
@@ -228,10 +269,98 @@ namespace {
     $assert($model->getCurrentRoundNumber() === 8, 'Automatic round code was not resolved.');
     $assert($database->writes === 0, 'Frontend round retrieval modified project state.');
 
+    // Exercise all four actual public model methods against the shared query.
+    $database->divisions = [
+        (object) ['id' => 17, 'alias' => 'first', 'name' => 'First', 'round_date_first' => '2026-01-01'],
+        (object) ['id' => 18, 'alias' => '', 'name' => '', 'round_date_first' => null],
+        (object) ['id' => 19, 'alias' => null, 'name' => 'Imported', 'round_date_first' => null],
+    ];
+    $application = new class {
+        public array $messages = [];
+        public function enqueueMessage(string $message, string $type): void
+        {
+            $this->messages[] = [$message, $type];
+        }
+    };
+    $models = [];
+    foreach (['ProjectModel', 'ResultsDataModel', 'RankingModel', 'ResultsrankingDataModel'] as $name) {
+        $class = 'Diddipoeler\\Component\\SportsManagement\\Site\\Model\\' . $name;
+        $reader = (new \ReflectionClass($class))->newInstanceWithoutConstructor();
+        $reader->database = $database;
+        $reader->application = $application;
+        $reader->setProjectId(9);
+        $models[$name] = $reader;
+
+        $options = $reader->getRoundOptions('DESC');
+        $assert(count($options) === 3 && array_column($options, 'value') === [17, 18, 19],
+            $name . ': round values changed');
+        $assert(array_column($options, 'slug') === ['17:first', '18', '19'],
+            $name . ': aliasless rounds were not normalised');
+        $assert(array_column($options, 'text') === ['First (2026-01-01)', "Spieltag 'Test' 18", 'Imported'],
+            $name . ': round labels were not built in PHP');
+        $assert(property_exists($options[0], 'id') === ($name === 'ResultsDataModel'),
+            $name . ': legacy option record shape changed');
+        $query = $database->queries[array_key_last($database->queries)];
+        $assert($query->bindings[':roundOptionsProjectId'] === [9, \Joomla\Database\ParameterType::INTEGER]
+            && $query->where === ['"project_id" = :roundOptionsProjectId']
+            && $query->order === ['"roundcode" DESC']
+            && !str_contains(implode(' ', $query->columns), 'CONCAT'),
+            $name . ': scoped, portable round query contract changed');
+
+        $reader->getRoundOptions('invalid');
+        $assert($database->queries[array_key_last($database->queries)]->order === ['"roundcode" ASC'],
+            $name . ': unsafe ordering did not fall back to ASC');
+        $reader->setProjectId(0);
+        $count = count($database->queries);
+        $assert($reader->getRoundOptions() === [] && count($database->queries) === $count,
+            $name . ': missing project must not execute a database query');
+        $reader->setProjectId(9);
+    }
+
+    $plain = $models['ProjectModel']->getRoundOptions('ASC', false);
+    $assert(!property_exists($plain[0], 'slug') && $plain[0]->value === 17,
+        'Project model lost the historical unslugged selector option');
+
+    // Current-round callers now share the result of the automatic/manual
+    // resolver rather than performing a fourth database read for the slug.
+    $database->objectQueue = [
+        (object) ['id' => 9, 'league_id' => 1, 'season_id' => 2,
+            'current_round' => 18, 'current_round_auto' => 0, 'auto_time' => 0],
+        (object) ['id' => 18, 'roundcode' => 2, 'alias' => ''],
+    ];
+    $count = count($database->queries);
+    $current = $models['ProjectModel']->getCurrentRoundData();
+    $assert((array) $current === ['id' => 18, 'roundcode' => 2, 'round_slug' => '18']
+        && count($database->queries) === $count + 3,
+        'Current-round compatibility object must reuse the native resolver without an extra query.');
+
+    $combined = $models['ResultsrankingDataModel'];
+    $database->row = (object) ['id' => 18, 'alias' => ''];
+    $assert($combined->getRoundSlug(18) === '18', 'Combined results lost aliasless round reference.');
+    $query = $database->queries[array_key_last($database->queries)];
+    $assert($query->bindings[':roundSlugId'][0] === 18
+        && $query->bindings[':roundSlugProjectId'][0] === 9
+        && count($query->where) === 2, 'Combined round reference lost project ownership.');
+    $database->row = (object) ['id' => 99, 'alias' => 'foreign'];
+    $assert($combined->getRoundSlug(18) === '', 'Unexpected round row was accepted.');
+
+    // The native ranking model used to expose the raw exception to visitors.
+    $database->fail = true;
+    $assert($models['RankingModel']->getRoundOptions() === []
+        && $application->messages === [['JERROR_AN_ERROR_HAS_OCCURRED', 'error']],
+        'Ranking failure must return empty choices and a generic message.');
+    $logs = \Joomla\CMS\Log\Log::$messages;
+    $assert(count($logs) === 1 && str_contains($logs[0][0], 'RuntimeException')
+        && !str_contains($logs[0][0], 'private-sql-password')
+        && $logs[0][1] === 'error' && $logs[0][2] === 'com_sportsmanagement',
+        'Ranking failure exposed private SQL details or lost sanitised diagnostics.');
+    $database->fail = false;
+    $assert($database->writes === 0, 'Round options must never write project state.');
+
     $model->setProjectId(0);
     $count = count($database->queries);
     $assert($model->getDivision(12) === null && $model->descendants(10) === [], 'Missing project bypassed read guards.');
     $assert(count($database->queries) === $count, 'Missing project ID executed database queries.');
 
-    echo "Joomla 5/6 project divisions, favourites and read-only round resolution: OK\n";
+    echo "Joomla 5/6 project divisions, favourites, shared round options and read-only resolution: OK\n";
 }

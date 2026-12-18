@@ -99,41 +99,8 @@ final class ResultsDataModel extends SportsManagementProjectModel
      */
     public function getRoundOptions(string $ordering = 'ASC'): array
     {
-        if ($this->projectId <= 0) {
-            return [];
-        }
-
-        $direction = strtoupper($ordering) === 'DESC' ? 'DESC' : 'ASC';
-        $db = $this->getDatabase();
-        $matchdayName = Text::_('COM_SPORTSMANAGEMENT_MATCHDAY_NAME');
-        $projectId = $this->projectId;
-        $query = $db->createQuery()
-            ->select([
-                $db->quoteName('id'),
-                $db->quoteName('alias'),
-                $db->quoteName('name'),
-                $db->quoteName('round_date_first'),
-                $db->quoteName('id', 'value'),
-            ])
-            ->from($db->quoteName('#__sportsmanagement_round'))
-            ->where($db->quoteName('project_id') . ' = :roundOptionsProjectId')
-            ->bind(':roundOptionsProjectId', $projectId, ParameterType::INTEGER)
-            ->order($db->quoteName('roundcode') . ' ' . $direction);
-
         try {
-            $db->setQuery($query);
-            $rows = $db->loadObjectList() ?: [];
-
-            foreach ($rows as $row) {
-                $alias = (string) ($row->alias ?? '');
-                $row->slug = (string) (int) ($row->id ?? 0) . ($alias !== '' ? ':' . $alias : '');
-                $name = trim((string) ($row->name ?? ''));
-                $row->text = $name === ''
-                    ? $matchdayName . ' ' . (int) ($row->id ?? 0)
-                    : $name . ' (' . (string) ($row->round_date_first ?? '') . ')';
-            }
-
-            return $rows;
+            return $this->loadRoundOptions($ordering, true, true);
         } catch (Throwable $e) {
             $this->reportDatabaseError($e);
             return [];
@@ -374,7 +341,7 @@ final class ResultsDataModel extends SportsManagementProjectModel
                     ? $matchId . ':' . $homeAlias . '_' . $awayAlias
                     : (string) $matchId;
                 $row->project_slug = (int) ($row->project_slug_id ?? 0) . ':' . (string) ($row->project_alias ?? '');
-                $row->round_slug = (int) ($row->round_slug_id ?? 0) . ':' . (string) ($row->round_alias ?? '');
+                $row->round_slug = self::formatRoundSlug((int) ($row->round_slug_id ?? 0), $row->round_alias ?? null);
                 $playgroundId = (int) ($row->playground_slug_id ?? 0);
                 $row->playground_slug = $playgroundId > 0
                     ? $playgroundId . ':' . (string) ($row->playground_alias ?? '')

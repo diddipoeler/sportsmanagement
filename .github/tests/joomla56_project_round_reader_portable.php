@@ -179,6 +179,11 @@ namespace {
         throw new \RuntimeException('Unslugged round order or ASC fallback changed.');
     }
 
+    $db->rows = [(object) ['id' => 5, 'alias' => '', 'roundcode' => 2]];
+    if ($model->getRounds()[0]->id !== '5' || $model->getRounds('ASC', false)[0]->id !== 5) {
+        throw new \RuntimeException('Aliasless imported round did not retain its canonical numeric ID.');
+    }
+
     $db->record = (object) ['id' => 4, 'alias' => 'opening', 'roundcode' => 1];
     $foreign = (object) ['id' => 90, 'current_round' => 2, 'current_round_auto' => 1, 'auto_time' => 7200];
     if ($model->getCurrentRound($foreign, true) !== null) {
@@ -220,6 +225,11 @@ namespace {
         if ($mode === 4 && !isset($query->binds[':roundCutoffBefore'])) {
             throw new \RuntimeException('Automatic round used an unbound UTC before-cutoff.');
         }
+    }
+
+    $db->record = (object) ['id' => 5, 'alias' => null, 'roundcode' => 2];
+    if ($model->getCurrentRound($project)?->round_slug !== '5') {
+        throw new \RuntimeException('Current round with no alias received a trailing delimiter.');
     }
 
     $missing = new \Diddipoeler\Component\SportsManagement\Site\Model\ProjectRoundReader($db, -3);

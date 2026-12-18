@@ -390,32 +390,7 @@ final class ProjectModel extends SportsManagementProjectModel
     /** Return Joomla list options for the active project's rounds. */
     public function getRoundOptions(string $ordering = 'ASC', bool $slug = true): array
     {
-        if ($this->projectId <= 0) {
-            return [];
-        }
-
-        $projectId = $this->projectId;
-        $direction = strtoupper($ordering) === 'DESC' ? 'DESC' : 'ASC';
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select($db->quoteName('r.id', 'value'))
-            ->select(
-                "CASE LENGTH(r.name) WHEN 0 THEN CONCAT('"
-                . Text::_('COM_SPORTSMANAGEMENT_MATCHDAY_NAME')
-                . "', ' ', r.id) ELSE CONCAT(r.name, ' (', r.round_date_first, ')') END AS text"
-            )
-            ->from($db->quoteName('#__sportsmanagement_round', 'r'))
-            ->where($db->quoteName('r.project_id') . ' = :roundOptionsProjectId')
-            ->bind(':roundOptionsProjectId', $projectId, ParameterType::INTEGER)
-            ->order($db->quoteName('r.roundcode') . ' ' . $direction);
-
-        if ($slug) {
-            $query->select("CONCAT_WS(':', r.id, r.alias) AS slug");
-        }
-
-        $db->setQuery($query);
-
-        return $db->loadObjectList() ?: [];
+        return $this->loadRoundOptions($ordering, $slug);
     }
 
     /** Return the historical project-team information object for one project-team id. */
@@ -596,32 +571,25 @@ final class ProjectModel extends SportsManagementProjectModel
     }
 
 
-    /** Return the resolved current round as the historical round object. */
+    /**
+     * Return the resolved current round in the historical three-field shape.
+     * Reuses the native project-scoped resolver without issuing a second
+     * round query or using database-specific string concatenation.
+     * @return object|null Round ID, round code and canonical round slug.
+     */
     public function getCurrentRoundData(): ?object
     {
-        $roundId = $this->getCurrentRound();
+        $round = $this->resolveCurrentRound();
 
-        if ($roundId <= 0 || $this->projectId <= 0) {
+        if ($round === null || (int) ($round->id ?? 0) <= 0) {
             return null;
         }
 
-        $projectId = $this->projectId;
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select([
-                $db->quoteName('r.id'),
-                $db->quoteName('r.roundcode'),
-                "CONCAT_WS(':', r.id, r.alias) AS round_slug",
-            ])
-            ->from($db->quoteName('#__sportsmanagement_round', 'r'))
-            ->where($db->quoteName('r.id') . ' = :currentRoundDataId')
-            ->where($db->quoteName('r.project_id') . ' = :currentRoundDataProjectId')
-            ->bind(':currentRoundDataId', $roundId, ParameterType::INTEGER)
-            ->bind(':currentRoundDataProjectId', $projectId, ParameterType::INTEGER);
-
-        $db->setQuery($query, 0, 1);
-
-        return $db->loadObject() ?: null;
+        return (object) [
+            'id' => $round->id,
+            'roundcode' => $round->roundcode,
+            'round_slug' => $round->round_slug,
+        ];
     }
 
     /** Return the historical project match object without legacy DB helpers. */

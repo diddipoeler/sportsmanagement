@@ -5,11 +5,19 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/src/Model/SportsManagementProjectModel.php'
+      - 'site/src/Model/ProjectModel.php'
+      - 'site/src/Model/ResultsDataModel.php'
+      - 'site/src/Model/RankingModel.php'
+      - 'site/src/Model/ResultsrankingDataModel.php'
       - '.github/tests/joomla56_project_division_round_readonly.php'
       - '.github/workflows/joomla56-project-division-round-readonly.yml'
   pull_request:
     paths:
       - 'site/src/Model/SportsManagementProjectModel.php'
+      - 'site/src/Model/ProjectModel.php'
+      - 'site/src/Model/ResultsDataModel.php'
+      - 'site/src/Model/RankingModel.php'
+      - 'site/src/Model/ResultsrankingDataModel.php'
       - '.github/tests/joomla56_project_division_round_readonly.php'
       - '.github/workflows/joomla56-project-division-round-readonly.yml'
   workflow_dispatch:

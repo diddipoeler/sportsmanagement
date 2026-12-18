@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
@@ -124,7 +125,7 @@ abstract class SportsManagementProjectModel extends SportsManagementModel
         $project->slug = (int) ($project->id ?? 0) . ':' . (string) ($project->project_alias ?? '');
         $project->league_slug = (int) ($project->league_slug_id ?? 0) . ':' . (string) ($project->league_alias ?? '');
         $project->season_slug = (int) ($project->season_slug_id ?? 0) . ':' . (string) ($project->season_alias ?? '');
-        $project->round_slug = (int) ($project->round_slug_id ?? 0) . ':' . (string) ($project->round_alias ?? '');
+        $project->round_slug = self::formatRoundSlug((int) ($project->round_slug_id ?? 0), $project->round_alias ?? null);
 
         $sportName = (string) ($project->sport_type_name ?? '');
         $prefix = 'COM_SPORTSMANAGEMENT_ST_';
@@ -208,12 +209,88 @@ abstract class SportsManagementProjectModel extends SportsManagementModel
 
         if ($slug) {
             foreach ($rows as $row) {
-                $alias = (string) ($row->alias ?? '');
-                $row->id = (string) (int) ($row->id ?? 0) . ($alias !== '' ? ':' . $alias : '');
+                $row->id = self::formatRoundSlug((int) ($row->id ?? 0), $row->alias ?? null);
             }
         }
 
         return $rows;
+    }
+
+    /**
+     * Build the canonical route reference for a round.
+     * Historical imported rounds without an alias are addressed by their
+     * numeric ID; a trailing colon would make them disappear from navigation.
+     * @param int $roundId Positive round ID.
+     * @param mixed $alias Optional stored alias.
+     * @return string Round reference, or an empty string for invalid IDs.
+     */
+    protected static function formatRoundSlug(int $roundId, mixed $alias): string
+    {
+        if ($roundId <= 0) {
+            return '';
+        }
+
+        return (string) $roundId . (is_string($alias) && $alias !== '' ? ':' . $alias : '');
+    }
+
+    /**
+     * Load project-owned round choices for all native results and ranking forms.
+     * Builds translated labels and canonical slugs in PHP so queries require
+     * neither MySQL string concatenation nor SQL-embedded translations.
+     * Keeps the numeric value and optional source columns used by old callers.
+     * @param string $ordering Round-code direction, ASC or DESC.
+     * @param bool $slug Include the canonical Joomla route reference.
+     * @param bool $includeSourceFields Preserve the result model's raw columns.
+     * @return array<int,object> Round option records.
+     */
+    protected function loadRoundOptions(string $ordering, bool $slug = true, bool $includeSourceFields = false): array
+    {
+        if ($this->projectId <= 0) {
+            return [];
+        }
+
+        $projectId = $this->projectId;
+        $direction = strtoupper($ordering) === 'DESC' ? 'DESC' : 'ASC';
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select([
+                $db->quoteName('id'),
+                $db->quoteName('alias'),
+                $db->quoteName('name'),
+                $db->quoteName('round_date_first'),
+            ])
+            ->from($db->quoteName('#__sportsmanagement_round'))
+            ->where($db->quoteName('project_id') . ' = :roundOptionsProjectId')
+            ->bind(':roundOptionsProjectId', $projectId, ParameterType::INTEGER)
+            ->order($db->quoteName('roundcode') . ' ' . $direction);
+
+        $db->setQuery($query);
+        $rounds = $db->loadObjectList() ?: [];
+        $matchdayName = Text::_('COM_SPORTSMANAGEMENT_MATCHDAY_NAME');
+        $options = [];
+
+        foreach ($rounds as $round) {
+            if (!is_object($round) || (int) ($round->id ?? 0) <= 0) {
+                continue;
+            }
+
+            $roundId = (int) $round->id;
+            $option = $includeSourceFields ? $round : new \stdClass();
+            $option->value = $round->id;
+
+            if ($slug) {
+                $option->slug = self::formatRoundSlug($roundId, $round->alias ?? null);
+            }
+
+            $name = trim((string) ($round->name ?? ''));
+            $date = (string) ($round->round_date_first ?? '');
+            $option->text = $name === ''
+                ? $matchdayName . ' ' . $roundId
+                : $name . ($date !== '' ? ' (' . $date . ')' : '');
+            $options[] = $option;
+        }
+
+        return $options;
     }
 
     /**
@@ -227,7 +304,7 @@ abstract class SportsManagementProjectModel extends SportsManagementModel
      *
      * @return object|null Resolved round record, or null when none exists.
      */
-    private function resolveCurrentRound(): ?object
+    protected function resolveCurrentRound(): ?object
     {
         $project = $this->getProject();
         if (!$project) {
@@ -325,7 +402,7 @@ abstract class SportsManagementProjectModel extends SportsManagementModel
         }
 
         if ($round) {
-            $round->round_slug = (int) ($round->id ?? 0) . ':' . (string) ($round->alias ?? '');
+            $round->round_slug = self::formatRoundSlug((int) ($round->id ?? 0), $round->alias ?? null);
         }
 
         // A site GET must not persist the derived round. An authenticated

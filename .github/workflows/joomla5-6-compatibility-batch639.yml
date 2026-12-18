@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/assets/updates/jsm_update_timestamp.php'
       - 'site/src/Model/ResultsDataModel.php'
+      - 'site/src/Model/SportsManagementProjectModel.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch639.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'admin/assets/updates/jsm_update_timestamp.php'
       - 'site/src/Model/ResultsDataModel.php'
+      - 'site/src/Model/SportsManagementProjectModel.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch639.yml'
 
@@ -63,8 +65,16 @@ jobs:
           segment = results[start:end]
           if 'CONCAT_WS' in segment or 'CONCAT(' in segment:
               raise SystemExit('MySQL concatenation remains in ResultsDataModel::getRoundOptions()')
-          if '$row->slug =' not in segment or '$row->text =' not in segment:
-              raise SystemExit('Round option slug/text are not built in PHP')
+          if '$this->loadRoundOptions($ordering, true, true)' not in segment:
+              raise SystemExit('Results round options must delegate to the native project reader')
+          base = Path('site/src/Model/SportsManagementProjectModel.php').read_text()
+          start = base.index('protected function loadRoundOptions')
+          end = base.index('protected function resolveCurrentRound', start)
+          shared = base[start:end]
+          if 'CONCAT_WS' in shared or 'CONCAT(' in shared or '$option->slug =' not in shared or '$option->text =' not in shared:
+              raise SystemExit('Shared round slug and label must be built in PHP')
+          if ':roundOptionsProjectId' not in shared or 'ParameterType::INTEGER' not in shared:
+              raise SystemExit('Shared round options must retain bound project scope')
 
           helper = Path('modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php').read_text()
           if 'CONCAT_WS' in helper:

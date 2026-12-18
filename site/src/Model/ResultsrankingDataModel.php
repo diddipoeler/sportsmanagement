@@ -78,7 +78,7 @@ final class ResultsrankingDataModel extends SportsManagementProjectModel
         $projectId = $this->projectId;
         $db = $this->getDatabase();
         $query = $db->createQuery()
-            ->select("CONCAT_WS(':', " . $db->quoteName('id') . ', ' . $db->quoteName('alias') . ')')
+            ->select([$db->quoteName('id'), $db->quoteName('alias')])
             ->from($db->quoteName('#__sportsmanagement_round'))
             ->where($db->quoteName('id') . ' = :roundSlugId')
             ->where($db->quoteName('project_id') . ' = :roundSlugProjectId')
@@ -87,7 +87,10 @@ final class ResultsrankingDataModel extends SportsManagementProjectModel
 
         try {
             $db->setQuery($query, 0, 1);
-            return (string) ($db->loadResult() ?? '');
+            $round = $db->loadObject();
+            return is_object($round) && (int) ($round->id ?? 0) === $roundId
+                ? self::formatRoundSlug($roundId, $round->alias ?? null)
+                : '';
         } catch (Throwable $e) {
             $this->reportDatabaseError($e);
             return '';
@@ -101,28 +104,8 @@ final class ResultsrankingDataModel extends SportsManagementProjectModel
      */
     public function getRoundOptions(string $ordering = 'ASC'): array
     {
-        if ($this->projectId <= 0) {
-            return [];
-        }
-
-        $projectId = $this->projectId;
-        $direction = strtoupper($ordering) === 'DESC' ? 'DESC' : 'ASC';
-        $db = $this->getDatabase();
-        $matchdayName = Text::_('COM_SPORTSMANAGEMENT_MATCHDAY_NAME');
-        $query = $db->createQuery()
-            ->select([
-                "CONCAT_WS(':', " . $db->quoteName('id') . ', ' . $db->quoteName('alias') . ') AS ' . $db->quoteName('slug'),
-                $db->quoteName('id', 'value'),
-                'CASE LENGTH(' . $db->quoteName('name') . ') WHEN 0 THEN CONCAT(' . $db->quote($matchdayName) . ", ' ', " . $db->quoteName('id') . ') ELSE CONCAT(' . $db->quoteName('name') . ", ' (', " . $db->quoteName('round_date_first') . ", ')') END AS " . $db->quoteName('text'),
-            ])
-            ->from($db->quoteName('#__sportsmanagement_round'))
-            ->where($db->quoteName('project_id') . ' = :roundOptionsProjectId')
-            ->order($db->quoteName('roundcode') . ' ' . $direction)
-            ->bind(':roundOptionsProjectId', $projectId, ParameterType::INTEGER);
-
         try {
-            $db->setQuery($query);
-            return $db->loadObjectList() ?: [];
+            return $this->loadRoundOptions($ordering);
         } catch (Throwable $e) {
             $this->reportDatabaseError($e);
             return [];

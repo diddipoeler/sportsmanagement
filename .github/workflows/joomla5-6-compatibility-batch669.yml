@@ -57,7 +57,7 @@ jobs:
               raise SystemExit('TeamstaffModel teamstaff ACL asset is missing')
 
           project = Path('site/src/Model/SportsManagementProjectModel.php').read_text()
-          start = project.index('private function resolveCurrentRound')
+          start = project.index('protected function resolveCurrentRound')
           end = project.index('public function', start + 20)
           segment = project[start:end]
           if 'INTERVAL' in segment:

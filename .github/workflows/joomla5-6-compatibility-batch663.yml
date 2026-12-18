@@ -58,11 +58,11 @@ jobs:
 
           project = Path('site/src/Model/SportsManagementProjectModel.php').read_text()
           start = project.index('public function getRounds')
-          end = project.index('private function resolveCurrentRound', start)
+          end = project.index('protected function resolveCurrentRound', start)
           segment = project[start:end]
           if 'CONCAT_WS' in segment:
               raise SystemExit('MySQL CONCAT_WS remains in SportsManagementProjectModel::getRounds()')
-          if "$alias = (string) ($row->alias ?? '');" not in segment or "($alias !== '' ? ':' . $alias : '')" not in segment:
+          if '$row->id = self::formatRoundSlug(' not in segment or "is_string($alias) && $alias !== ''" not in segment:
               raise SystemExit('Project round slug must be built in PHP without a trailing colon for empty aliases')
 
           dispatcher = Path('modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php').read_text()
