@@ -10,12 +10,13 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Component\ComponentHelper;
 
 $templatesToLoad = array('footer', 'listheader');
-sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
+SportsManagementHelper::addTemplatePaths($templatesToLoad, $this);
 ?>
 <div class="row">
 <?php
@@ -580,7 +581,7 @@ echo $this->loadTemplate('start_menu');
         </div>
     </div>
     <div class="col-md-2">
-		<?php sportsmanagementHelper::jsminfo(); ?>
+		<?php SportsManagementHelper::jsminfo(); ?>
 
     </div>
 </div>

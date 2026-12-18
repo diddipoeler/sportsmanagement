@@ -19,10 +19,6 @@ use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\DatabaseInterface;
 
-if (!class_exists('sportsmanagementHelper', false)) {
-    require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
-}
-
 /** Native MVC model for project XML exports using the shared export trait. */
 class JlxmlexportsModel extends BaseDatabaseModel
 {

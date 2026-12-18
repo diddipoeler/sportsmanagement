@@ -14,6 +14,7 @@
 
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
@@ -77,7 +78,7 @@ $roster = array_values($this->homeRoster ?? []);
                            onclick="Joomla.isChecked(this.checked);"/>
                 </td>
                 <td style="text-align: left;">
-					<?php echo $escape('(' . Text::_($row->positionname) . ') - ' . sportsmanagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, 14)) ?>
+					<?php echo $escape('(' . Text::_($row->positionname) . ') - ' . SportsManagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, 14)) ?>
                 </td>
 				<?php
 				// Total events home player

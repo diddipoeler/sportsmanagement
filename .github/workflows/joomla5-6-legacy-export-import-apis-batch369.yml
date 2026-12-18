@@ -47,7 +47,7 @@ jobs:
             ! grep -Fq -- 'Restricted access' "$file"
             ! grep -Fq -- 'JVERSION' "$file"
           done
-          grep -Fq -- 'class_alias(JlxmlexportsModel::class' admin/models/jlxmlexports.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlxmlexports.php JlxmlexportsModel sportsmanagementModelJLXMLExports
           php -l admin/src/Model/JlxmlexportsModel.php
           grep -Fq -- 'public function __construct($config = [], ?MVCFactoryInterface $factory = null)' admin/src/Model/JlxmlexportsModel.php
           grep -Fq -- '$this->setDatabase($this->jsmdb);' admin/src/Model/JlxmlexportsModel.php
@@ -56,7 +56,7 @@ jobs:
           ! grep -Fq -- 'setDbo(' admin/models/jlxmlexports.php
           ! grep -Fq -- 'getDbo()' admin/models/jlxmlexports.php
           ! grep -Fq -- 'getQuery(true)' admin/models/jlxmlexports.php
-          grep -Fq -- 'class_alias(JoomleagueimportModel::class' admin/models/joomleagueimport.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/joomleagueimport.php JoomleagueimportModel sportsmanagementModeljoomleagueimport
           ! grep -Fq -- 'Factory::getDbo' admin/src/Model/JoomleagueimportModel.php
           ! grep -Fq -- 'Table::getInstance' admin/src/Model/JoomleagueimportModel.php
           grep -Fq -- 'new ProjectteamTable($db)' admin/src/Model/JoomleagueimportModel.php

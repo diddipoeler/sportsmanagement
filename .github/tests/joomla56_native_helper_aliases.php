@@ -78,4 +78,41 @@ foreach ([
         throw new RuntimeException('Native helper consumer regressed: ' . $file);
     }
 }
+// Internal models and templates must resolve the native helper without its legacy alias.
+foreach ([
+    'admin/src/Model/JlextdbbimportModel.php',
+    'admin/src/Model/JlextdfbnetplayerimportModel.php',
+    'admin/src/Model/JlextlmoimportsModel.php',
+    'admin/src/Model/JlextprofleagimportModel.php',
+    'admin/src/Model/JlextsisimportModel.php',
+    'admin/src/Model/JlxmlexportsModel.php',
+    'admin/tmpl/cpanel/default.php',
+    'admin/tmpl/cpanel/default_3.php',
+    'admin/tmpl/cpanel/default_4.php',
+    'admin/tmpl/extensions/default_3.php',
+    'admin/tmpl/fieldsets/edit_3.php',
+    'admin/tmpl/fieldsets/edit_4.php',
+    'admin/tmpl/jlextassociations/default_data.php',
+    'admin/tmpl/jlextcountries/default_data.php',
+    'admin/tmpl/jlextsisimport/default.php',
+    'admin/tmpl/listheader/default_debug.php',
+    'admin/tmpl/match/editevents.php',
+    'admin/tmpl/match/editeventsbb_away.php',
+    'admin/tmpl/match/editeventsbb_home.php',
+    'admin/tmpl/projectpositions/default_data.php',
+    'admin/tmpl/projectteam/edit_3.php',
+] as $file) {
+    $source = file_get_contents(dirname(__DIR__, 2) . '/' . $file);
+    if (!str_contains($source, 'Helper\\SportsManagementHelper;')
+        || str_contains($source, 'sportsmanagementHelper::')
+        || str_contains($source, 'use sportsmanagementHelper;')
+        || str_contains($source, '/helpers/sportsmanagement.php')
+        || str_contains($source, '__setSportsManagementVersion')) {
+        throw new RuntimeException('Legacy helper call in ' . $file);
+    }
+}
+$siteExport = file_get_contents(JPATH_SITE . '/src/Model/JlxmlexportsModel.php');
+if (str_contains($siteExport, '/helpers/sportsmanagement.php')) {
+    throw new RuntimeException('Unused legacy helper loaded by frontend XML export.');
+}
 echo "Native helper compatibility passed.\n";

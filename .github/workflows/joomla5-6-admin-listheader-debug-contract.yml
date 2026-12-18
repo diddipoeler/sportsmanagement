@@ -134,7 +134,8 @@ jobs:
 
           debug_content = (native_dir / 'default_debug.php').read_text(encoding='utf-8')
           for needle in (
-              'sportsmanagementHelper::$_success_text',
+              'SportsManagementHelper::$_success_text',
+              'Helper\\SportsManagementHelper;',
               '<details',
               'htmlspecialchars(',
           ):

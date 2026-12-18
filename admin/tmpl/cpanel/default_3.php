@@ -10,13 +10,14 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Component\ComponentHelper;
 
 jimport('joomla.html.html.bootstrap');
 $templatesToLoad = array('footer', 'listheader');
-sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
+SportsManagementHelper::addTemplatePaths($templatesToLoad, $this);
 ?>
 <div id="jsm" class="admin override">
 	
@@ -301,7 +302,7 @@ echo $this->loadTemplate('start_menu');
                         </div>
                     </div>
                     <div class="span3">
-						<?php sportsmanagementHelper::jsminfo(); ?>
+						<?php SportsManagementHelper::jsminfo(); ?>
                         <div class="center">
 							<?php
 							$start = 1;

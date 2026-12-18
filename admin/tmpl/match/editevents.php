@@ -12,6 +12,7 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -24,7 +25,7 @@ $close  = SportsManagementAdministratorApplicationResolver::resolve()->getInput(
 
 $homeRoster = [];
 foreach (($this->rosters['home'] ?? []) as $player) {
-    $label = sportsmanagementHelper::formatName(
+    $label = SportsManagementHelper::formatName(
         null,
         $player->firstname ?? '',
         $player->nickname ?? '',
@@ -44,7 +45,7 @@ foreach (($this->rosters['home'] ?? []) as $player) {
 
 $awayRoster = [];
 foreach (($this->rosters['away'] ?? []) as $player) {
-    $label = sportsmanagementHelper::formatName(
+    $label = SportsManagementHelper::formatName(
         null,
         $player->firstname ?? '',
         $player->nickname ?? '',

@@ -9,10 +9,11 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\Language\Text;
 
-$debugEntries = isset(sportsmanagementHelper::$_success_text) && is_array(sportsmanagementHelper::$_success_text)
-    ? sportsmanagementHelper::$_success_text
+$debugEntries = isset(SportsManagementHelper::$_success_text) && is_array(SportsManagementHelper::$_success_text)
+    ? SportsManagementHelper::$_success_text
     : [];
 
 if ($debugEntries === []) {

@@ -110,12 +110,15 @@ jobs:
           for file in "${helpers[@]}"; do
             grep -Fq -- '?DatabaseInterface $database = null' "$file"
 
-            if grep -Fq -- 'Factory::getContainer()' "$file"; then
-              echo "$file still uses Factory::getContainer()" >&2
+            # The later Joomla 5/6 resolver migration uses Joomla's DI container,
+            # not the application object, and validates the resolved service.
+            if grep -Fq -- 'getApplication()->getContainer()' "$file"; then
+              echo "$file still assumes the application exposes a container" >&2
               exit 1
             fi
 
-            grep -Fq -- 'getApplication()->getContainer()->get(DatabaseInterface::class)' "$file"
+            test "$(grep -Fc -- 'Factory::getContainer()->get(DatabaseInterface::class)' "$file")" -eq 1
+            grep -Fq -- 'instanceof DatabaseInterface' "$file"
           done
 
           playground=modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php

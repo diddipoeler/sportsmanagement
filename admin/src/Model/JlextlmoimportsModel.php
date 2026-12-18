@@ -18,7 +18,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap;
 use stdClass;
-use sportsmanagementHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ImportRuntimeLimits;
@@ -771,110 +771,110 @@ WHERE project = ' . $project;
 		$output .= "<project>\n";
 
 		// Set the version of SportsManagement
-		$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setSportsManagementVersion());
+		$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setSportsManagementVersion());
 
 		// Set the project datas
 		if (isset($this->_datas['project']))
 		{
 			$app->enqueueMessage(Text::_('project daten ' . 'generiert'), '');
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setProjectData($this->_datas['project']));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setProjectData($this->_datas['project']));
 		}
 
 		// Set league data of project
 		if (isset($this->_datas['league']))
 		{
 			$app->enqueueMessage(Text::_('league daten ' . 'generiert'), '');
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setLeagueData($this->_datas['league']));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setLeagueData($this->_datas['league']));
 		}
 
 		// Set season data of project
 		if (isset($this->_datas['season']))
 		{
 			$app->enqueueMessage(Text::_('season daten ' . 'generiert'), '');
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setSeasonData($this->_datas['season']));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setSeasonData($this->_datas['season']));
 		}
 
 		// Set the rounds sportstype
 		if (isset($this->_datas['sportstype']))
 		{
 			$app->enqueueMessage(Text::_('sportstype daten ' . 'generiert'), '');
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setSportsType($this->_datas['sportstype']));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setSportsType($this->_datas['sportstype']));
 		}
 
 		// Set the rounds data
 		if (isset($this->_datas['round']))
 		{
 			$app->enqueueMessage(Text::_('round daten ' . 'generiert'), '');
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['round'], 'Round'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['round'], 'Round'));
 		}
 
 		// Set the teams data
 		if (isset($this->_datas['team']))
 		{
 			$app->enqueueMessage(Text::_('team daten ' . 'generiert'), '');
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['team'], 'JL_Team'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['team'], 'JL_Team'));
 		}
 
 		// Set the clubs data
 		if (isset($this->_datas['club']))
 		{
 			$app->enqueueMessage(Text::_('club daten ' . 'generiert'), '');
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['club'], 'Club'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['club'], 'Club'));
 		}
 
 		// Set the matches data
 		if (isset($this->_datas['match']))
 		{
 			$app->enqueueMessage(Text::_('match daten ' . 'generiert'), '');
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['match'], 'Match'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['match'], 'Match'));
 		}
 
 		// Set the positions data
 		if (isset($this->_datas['position']))
 		{
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['position'], 'Position'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['position'], 'Position'));
 		}
 
 		// Set the positions parent data
 		if (isset($this->_datas['parentposition']))
 		{
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['parentposition'], 'ParentPosition'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['parentposition'], 'ParentPosition'));
 		}
 
 		// Set position data of project
 		if (isset($this->_datas['projectposition']))
 		{
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['projectposition'], 'ProjectPosition'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['projectposition'], 'ProjectPosition'));
 		}
 
 		// Set the matchreferee data
 		if (isset($this->_datas['matchreferee']))
 		{
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['matchreferee'], 'MatchReferee'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['matchreferee'], 'MatchReferee'));
 		}
 
 		// Set the person data
 		if (isset($this->_datas['person']))
 		{
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['person'], 'Person'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['person'], 'Person'));
 		}
 
 		// Set the projectreferee data
 		if (isset($this->_datas['projectreferee']))
 		{
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['projectreferee'], 'ProjectReferee'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['projectreferee'], 'ProjectReferee'));
 		}
 
 		// Set the projectteam data
 		if (isset($this->_datas['projectteam']))
 		{
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['projectteam'], 'ProjectTeam'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['projectteam'], 'ProjectTeam'));
 		}
 
 		// Set playground data of project
 		if (isset($this->_datas['playground']))
 		{
-			$output .= sportsmanagementHelper::_addToXml(sportsmanagementHelper::_setXMLData($this->_datas['playground'], 'Playground'));
+			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['playground'], 'Playground'));
 		}
 
 		// Close the project

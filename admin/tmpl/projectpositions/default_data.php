@@ -8,6 +8,7 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 
@@ -113,7 +114,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 				<?php
 				/*
 				?>
-				<td class="center"><?php echo Text::_(sportsmanagementHelper::getSportsTypeName($row->sports_type_id)); ?></td>
+				<td class="center"><?php echo Text::_(SportsManagementHelper::getSportsTypeName($row->sports_type_id)); ?></td>
 				<?php
 				*/
 				?>

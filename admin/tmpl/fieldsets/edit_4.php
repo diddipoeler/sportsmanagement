@@ -11,6 +11,7 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -18,7 +19,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
 $templatesToLoad = array('footer', 'fieldsets');
-sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
+SportsManagementHelper::addTemplatePaths($templatesToLoad, $this);
 
 /** Include the component HTML helpers. */
 HTMLHelper::addIncludePath(

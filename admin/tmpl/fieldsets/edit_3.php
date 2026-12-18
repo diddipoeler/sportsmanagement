@@ -10,13 +10,14 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Factory;
 
 $templatesToLoad = array('footer','fieldsets');
-sportsmanagementHelper::addTemplatePaths($templatesToLoad, $this);
+SportsManagementHelper::addTemplatePaths($templatesToLoad, $this);
 /**
  * Include the component HTML helpers.
  */

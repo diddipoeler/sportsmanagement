@@ -11,6 +11,7 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -116,7 +117,7 @@ if ($this->saveOrder && !empty($this->items)) {
                             'title="' . $this->escape($imageTitle) . '"'
                         );
                     } else {
-                        echo sportsmanagementHelper::getBootstrapModalImage(
+                        echo SportsManagementHelper::getBootstrapModalImage(
                             'collapseModallogo_assocflag' . $this->item->id,
                             Uri::root() . $this->item->assocflag,
                             $this->item->name,
@@ -138,7 +139,7 @@ if ($this->saveOrder && !empty($this->items)) {
                             'title="' . $this->escape($imageTitle) . '"'
                         );
                     } else {
-                        echo sportsmanagementHelper::getBootstrapModalImage(
+                        echo SportsManagementHelper::getBootstrapModalImage(
                             'collapseModallogo_picture' . $this->item->id,
                             Uri::root() . $this->item->picture,
                             $this->item->name,
@@ -160,7 +161,7 @@ if ($this->saveOrder && !empty($this->items)) {
                             'title="' . $this->escape($imageTitle) . '"'
                         );
                     } else {
-                        echo sportsmanagementHelper::getBootstrapModalImage(
+                        echo SportsManagementHelper::getBootstrapModalImage(
                             'collapseModallogo_flag_maps' . $this->item->id,
                             Uri::root() . $this->item->flag_maps,
                             $this->item->name,
