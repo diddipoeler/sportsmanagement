@@ -27,10 +27,19 @@ jobs:
           php -l site/lib/xshv2.lib.core.php
           php -l admin/libraries/sportsmanagement/controller.php
           php -l admin/libraries/sportsmanagement/model.php
+          php -l admin/src/Legacy/JSMModelAdmin.php
+          php -l admin/src/Legacy/JSMModelLegacy.php
+          php -l admin/src/Legacy/JSMModelList.php
+          php -l admin/src/Legacy/sportsmanagementView.php
           php -l admin/src/Helper/RemoteImageDownloadHelper.php
           php -l admin/libraries/sportsmanagement/table.php
           php -l admin/src/Table/SportsManagementTable.php
           php -l site/libraries/sportsmanagement/model.php
+          php -l site/src/Legacy/JSMJoomlaServices.php
+          php -l site/src/Legacy/JSMModelLegacySite.php
+          php -l site/src/Legacy/JSMModelListSite.php
+          php -l site/src/Legacy/JSMModelSite.php
+          php -l site/src/Legacy/sportsmanagementView.php
           php -l site/src/Service/SportsManagementDatabaseResolver.php
           php -l admin/libraries/sportsmanagement/view.php
           php -l admin/libraries/sportsmanagement/formbehavior2.php

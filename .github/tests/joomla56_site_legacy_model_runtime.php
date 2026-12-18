@@ -69,6 +69,13 @@ namespace {
 
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/site/libraries/sportsmanagement/model.php';
+    foreach (['JSMModelSite', 'JSMModelListSite', 'JSMModelLegacySite'] as $alias) {
+        $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\Legacy\\' . $alias;
+        if ((new \ReflectionClass($alias))->getName() !== $native) {
+            throw new \RuntimeException('Expected namespaced model alias: ' . $alias);
+        }
+    }
+
 
     final class FixtureDriver implements DatabaseInterface
     {

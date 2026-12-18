@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/src/View/Clubs/HtmlView.php'
       - 'site/libraries/sportsmanagement/model.php'
+      - 'site/src/Legacy/JSM*.php'
       - 'modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch694.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'admin/src/View/Clubs/HtmlView.php'
       - 'site/libraries/sportsmanagement/model.php'
+      - 'site/src/Legacy/JSM*.php'
       - 'modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch694.yml'
 
@@ -37,6 +39,10 @@ jobs:
           files=(
             admin/src/View/Clubs/HtmlView.php
             site/libraries/sportsmanagement/model.php
+            site/src/Legacy/JSMJoomlaServices.php
+            site/src/Legacy/JSMModelLegacySite.php
+            site/src/Legacy/JSMModelListSite.php
+            site/src/Legacy/JSMModelSite.php
             modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php
           )
 
@@ -58,7 +64,7 @@ jobs:
           if clubs.count('SportsManagementAdministratorApplicationResolver::resolve()') != 1:
               raise SystemExit('Clubs view should resolve the administrator application only in its helper')
 
-          legacy = Path('site/libraries/sportsmanagement/model.php').read_text()
+          legacy = '\n'.join(path.read_text() for path in sorted(Path('site/src/Legacy').glob('JSM*.php')))
           if 'trait JSMJoomlaServices' not in legacy:
               raise SystemExit('Legacy site model Joomla service trait is missing')
           if 'private static function joomlaSiteApplication(): SiteApplication' not in legacy:
@@ -73,7 +79,7 @@ jobs:
               raise SystemExit('Legacy site model library should have exactly one Joomla DB container access')
           if legacy.count('self::joomlaSiteApplication()') != 3:
               raise SystemExit('Legacy site model bases still bypass centralized application access')
-          if legacy.count('self::joomlaDatabase()') != 2:
+          if legacy.count('self::joomlaDatabase()') != 1 or legacy.count('self::resolveLegacyDatabase($this->jsmjinput)') != 2:
               raise SystemExit('Legacy site database models still bypass centralized DB access')
 
           matches = Path('modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php').read_text()

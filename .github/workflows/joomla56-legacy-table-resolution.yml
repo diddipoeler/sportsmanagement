@@ -4,7 +4,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/libraries/sportsmanagement/model.php'
+      - 'admin/src/Legacy/JSMModel*.php'
       - 'site/libraries/sportsmanagement/model.php'
+      - 'site/src/Legacy/JSM*.php'
       - '.github/tests/joomla56_site_legacy_model_runtime.php'
       - 'admin/src/Table/**'
       - 'admin/src/Service/SportsManagementMVCFactory.php'
@@ -25,7 +27,9 @@ on:
   pull_request:
     paths:
       - 'admin/libraries/sportsmanagement/model.php'
+      - 'admin/src/Legacy/JSMModel*.php'
       - 'site/libraries/sportsmanagement/model.php'
+      - 'site/src/Legacy/JSM*.php'
       - '.github/tests/joomla56_site_legacy_model_runtime.php'
       - 'admin/src/Table/**'
       - 'admin/src/Service/SportsManagementMVCFactory.php'
@@ -64,7 +68,14 @@ jobs:
         run: |
           set -euo pipefail
           php -l admin/libraries/sportsmanagement/model.php
+          php -l admin/src/Legacy/JSMModelAdmin.php
+          php -l admin/src/Legacy/JSMModelLegacy.php
+          php -l admin/src/Legacy/JSMModelList.php
           php -l site/libraries/sportsmanagement/model.php
+          php -l site/src/Legacy/JSMJoomlaServices.php
+          php -l site/src/Legacy/JSMModelLegacySite.php
+          php -l site/src/Legacy/JSMModelListSite.php
+          php -l site/src/Legacy/JSMModelSite.php
           php -l .github/tests/joomla56_site_legacy_model_runtime.php
           php -l .github/tests/joomla56_legacy_table_resolution.php
           php -l admin/src/Service/SportsManagementMVCFactory.php
@@ -89,5 +100,5 @@ jobs:
         run: php -d error_reporting=-1 .github/tests/joomla56_site_legacy_model_runtime.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/src/Table/PersonTable.php .github/tests/joomla56_legacy_table_resolution.php admin/src/Service/SportsManagementMVCFactory.php .github/tests/joomla56_mvc_factory_database.php .github/tests/joomla56_site_editor_table_database.php site/libraries/sportsmanagement/model.php .github/tests/joomla56_site_legacy_model_runtime.php
-          php .github/scripts/check-php-function-docs.php admin/src/Table/PersonTable.php .github/tests/joomla56_legacy_table_resolution.php admin/src/Service/SportsManagementMVCFactory.php .github/tests/joomla56_mvc_factory_database.php .github/tests/joomla56_site_editor_table_database.php site/libraries/sportsmanagement/model.php .github/tests/joomla56_site_legacy_model_runtime.php
+          php .github/scripts/check-php-headers.php admin/src/Table/PersonTable.php .github/tests/joomla56_legacy_table_resolution.php admin/src/Service/SportsManagementMVCFactory.php .github/tests/joomla56_mvc_factory_database.php .github/tests/joomla56_site_editor_table_database.php site/libraries/sportsmanagement/model.php site/src/Legacy/JSM*.php .github/tests/joomla56_site_legacy_model_runtime.php
+          php .github/scripts/check-php-function-docs.php admin/src/Table/PersonTable.php .github/tests/joomla56_legacy_table_resolution.php admin/src/Service/SportsManagementMVCFactory.php .github/tests/joomla56_mvc_factory_database.php .github/tests/joomla56_site_editor_table_database.php site/libraries/sportsmanagement/model.php site/src/Legacy/JSM*.php .github/tests/joomla56_site_legacy_model_runtime.php

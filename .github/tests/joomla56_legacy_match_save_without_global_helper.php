@@ -391,7 +391,7 @@ namespace {
         throw new \RuntimeException('Legacy match timezone conversion needs the removed helper.');
     }
 
-    $library = file_get_contents(dirname(__DIR__, 2) . '/admin/libraries/sportsmanagement/model.php');
+    $library = implode("\n", array_map('file_get_contents', glob(dirname(__DIR__, 2) . '/admin/src/Legacy/JSMModel*.php')));
     $matchSource = file_get_contents(dirname(__DIR__, 2) . '/admin/src/Model/MatchLegacyModel.php');
 
     foreach ([

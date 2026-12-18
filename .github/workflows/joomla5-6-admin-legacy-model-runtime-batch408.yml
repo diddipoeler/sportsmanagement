@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/libraries/sportsmanagement/model.php'
+      - 'admin/src/Legacy/JSMModel*.php'
       - '.github/workflows/joomla5-6-admin-legacy-model-runtime-batch408.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/libraries/sportsmanagement/model.php'
+      - 'admin/src/Legacy/JSMModel*.php'
       - '.github/workflows/joomla5-6-admin-legacy-model-runtime-batch408.yml'
 
 permissions:
@@ -28,8 +30,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=admin/libraries/sportsmanagement/model.php
-          php -l "$file"
+          file=$(mktemp)
+          trap 'rm -f "$file"' EXIT
+          for source in admin/src/Legacy/JSMModel*.php; do
+            php -l "$source"
+            cat "$source" >> "$file"
+          done
+          php -l admin/libraries/sportsmanagement/model.php
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"
           done

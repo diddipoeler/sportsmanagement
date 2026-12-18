@@ -52,6 +52,31 @@ def audit(root, archive_names=None):
         for path, classes in library_classes:
             if classes:
                 print(f"    retained library: {path.relative_to(root)} ({', '.join(classes)})")
+        # These former runtime bases now have PSR-4 paths; their historical
+        # filenames must remain installable as alias-only compatibility bridges.
+        migrated = {
+            "admin": {"model.php": ("JSMModelAdmin", "JSMModelList", "JSMModelLegacy"),
+                      "view.php": ("sportsmanagementView",)},
+            "site": {"model.php": ("JSMJoomlaServices", "JSMModelSite", "JSMModelListSite", "JSMModelLegacySite"),
+                     "view.php": ("sportsmanagementView",)},
+        }[client]
+        native_count = 0
+        for bridge_name, names in migrated.items():
+            bridge = base / "libraries/sportsmanagement" / bridge_name
+            if not check_file(bridge):
+                continue
+            bridge_source = bridge.read_text()
+            for name in names:
+                native = base / "src/Legacy" / (name + ".php")
+                if not check_file(native):
+                    continue
+                if not re.search(r"(?m)^(?:class|trait) " + re.escape(name) + r"\b", native.read_text()):
+                    errors.append(f"Missing namespaced runtime base: {native.relative_to(root)}")
+                elif f"/src/Legacy/{name}.php" not in bridge_source or f"'{name}'" not in bridge_source:
+                    errors.append(f"Missing legacy runtime alias: {bridge.relative_to(root)} ({name})")
+                else:
+                    native_count += 1
+        print(f"  {client}: {native_count}/{sum(map(len, migrated.values()))} migrated model/view bases and shared traits")
         layouts = sorted(p for p in (base / "views").glob("*/tmpl/**/*.php") if p.is_file())
         matched = 0
         for source in layouts:

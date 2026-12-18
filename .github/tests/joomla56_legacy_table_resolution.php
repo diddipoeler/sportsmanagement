@@ -61,6 +61,13 @@ namespace {
     });
 
     require_once $root . '/admin/libraries/sportsmanagement/model.php';
+    foreach (['JSMModelAdmin', 'JSMModelList', 'JSMModelLegacy'] as $alias) {
+        $native = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Legacy\\' . $alias;
+        if ((new \ReflectionClass($alias))->getName() !== $native) {
+            throw new \RuntimeException('Expected namespaced model alias: ' . $alias);
+        }
+    }
+
     $model = (new \ReflectionClass(\JSMModelAdmin::class))->newInstanceWithoutConstructor();
     $db = new class implements \Joomla\Database\DatabaseInterface {};
     $model->jsmdb = $db;
