@@ -974,13 +974,13 @@ class OptionalFilesTest(unittest.TestCase):
                  "sishandball", "sportsmanagement", "teaminfo", "teamplan", "teamstats",
                  "tournamentbracket", "treetonode", "uefawertung")
         trial = {PurePosixPath("site/views") / name / "view.html.php" for name in names}
-        self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT), trial)
         extra = {PurePosixPath("site/views") / name / "view.html.php" for name in
                  ("billardlivegames", "rankingplayerbillard", "jltournamenttree", "matchreport",
                   "predictionuser", "rankingmatrix", "resultsmatrix", "resultsranking")}
-        self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT, extended=True), trial | extra)
-        self.assertTrue(set(map(str, extra)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, trial)))
-        self.assertTrue(set(map(str, trial)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, trial)))
+        reviewed = trial | extra
+        self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT), reviewed)
+        self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT, extended=True), reviewed)
+        self.assertTrue(set(map(str, reviewed)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, reviewed)))
         for view in ("ranking", "jsonfeed", "curve", "ical", "scoresheet", "matrix", "results"):
             self.assertNotIn(PurePosixPath("site/views") / view / "view.html.php", trial)
 
@@ -1014,8 +1014,8 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertFalse(BUILDER.reviewed_site_view_bridges(root, extended=True))
 
     def test_site_view_implementation_forwarders(self):
-        # The old HTML/PDF entry paths must remain until all legacy callers
-        # can use the native MVC factory. Never alias PDF to HTML.
+        # Historical source entry points remain available; only verified
+        # unambiguous aliases may be omitted from packages. Never alias PDF to HTML.
         migrated = ("Globalviews", "Billardlivegames", "Rankingplayerbillard", "Ical", "Jltournamenttree",
                     "Matchreport", "Predictionuser", "Rankingmatrix", "Resultsmatrix", "Resultsranking")
         for view in migrated:
@@ -1025,9 +1025,11 @@ class OptionalFilesTest(unittest.TestCase):
             relative = PurePosixPath("site/views") / view.lower() / "view.html.php"
             bridge = ROOT / relative
             self.assertIn("LegacySiteViewAliases::load('" + view + "', 'Html',", bridge.read_text())
-            self.assertNotIn(relative, BUILDER.reviewed_site_view_bridges(ROOT))
             if view not in ('Ical', 'Globalviews'):
+                self.assertIn(relative, BUILDER.reviewed_site_view_bridges(ROOT))
                 self.assertIn(relative, BUILDER.reviewed_site_view_bridges(ROOT, extended=True))
+            else:
+                self.assertNotIn(relative, BUILDER.reviewed_site_view_bridges(ROOT))
 
     def test_current_season_layout_bridges(self):
         self.assertEqual(BUILDER.legacy_season_layout_bridges(ROOT), {

@@ -26,10 +26,7 @@ final class LegacySiteViewAliases
         'Jlxmlexports', 'Json', 'Nextmatch', 'Player', 'Rankingalltime', 'Rivals',
         'Sishandball', 'Sportsmanagement', 'Teaminfo', 'Teamplan', 'Teamstats',
         'Tournamentbracket', 'Treetonode', 'Uefawertung',
-    ];
-
-    // Newly converted HTML-only aliases: package omissions are reduced-matrix trials.
-    private const TRIAL_HTML_ALIASES = [
+        // All eight additional aliases passed reduced installation run 50260902452.
         'Billardlivegames', 'Rankingplayerbillard', 'Jltournamenttree', 'Matchreport',
         'Predictionuser', 'Rankingmatrix', 'Resultsmatrix', 'Resultsranking',
     ];
@@ -51,7 +48,7 @@ final class LegacySiteViewAliases
         self::$registered = true;
 
         spl_autoload_register(static function (string $class): void {
-            foreach ([...self::REVIEWED_HTML_ALIASES, ...self::TRIAL_HTML_ALIASES] as $view) {
+            foreach (self::REVIEWED_HTML_ALIASES as $view) {
                 if (strcasecmp($class, 'sportsmanagementView' . $view) === 0) {
                     self::load($view, 'Html', $class);
                     return;

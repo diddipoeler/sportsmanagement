@@ -634,8 +634,9 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 
 def reviewed_site_view_bridges(root, extended=False):
-    """Select proven frontend HTML bridge files and explicitly trial additional aliases."""
-    # All 14 aliases passed the Joomla 5/6 reduced matrix (50171929574).
+    """Select proven frontend HTML bridge files with unambiguous lazy aliases."""
+    # All 14 initial aliases passed 50171929574; eight more passed 50260902452.
+    # The extended argument remains for callers of the earlier reduced-package API.
     loader = root / "site/src/Legacy/LegacySiteViewAliases.php"
     provider = root / "admin/services/provider.php"
     bootstrap = root / "site/sportsmanagement.php"
@@ -652,20 +653,16 @@ def reviewed_site_view_bridges(root, extended=False):
     excluded = set()
     names = ("Jlxmlexports", "Json", "Nextmatch", "Player", "Rankingalltime",
                  "Rivals", "Sishandball", "Sportsmanagement", "Teaminfo", "Teamplan",
-                 "Teamstats", "Tournamentbracket", "Treetonode", "Uefawertung")
-    if extended:
-        trial = re.search(r"private const TRIAL_HTML_ALIASES = \[(.*?)\];", registry, re.S)
-        if trial:
-            registered.update(re.findall(r"'([A-Za-z][A-Za-z0-9]*)'", trial.group(1)))
-        names += ("Billardlivegames", "Rankingplayerbillard", "Jltournamenttree", "Matchreport",
-                  "Predictionuser", "Rankingmatrix", "Resultsmatrix", "Resultsranking")
+                 "Teamstats", "Tournamentbracket", "Treetonode", "Uefawertung",
+                 "Billardlivegames", "Rankingplayerbillard", "Jltournamenttree", "Matchreport",
+                 "Predictionuser", "Rankingmatrix", "Resultsmatrix", "Resultsranking")
     for view in names:
         relative = PurePosixPath("site/views") / view.lower() / "view.html.php"
         source = root / relative
         native = root / "site/src/View" / view / "HtmlView.php"
         if view not in registered or any(not p.is_file() or p.is_symlink() for p in (source, native)):
             continue
-        # A future RAW/PDF view or alternate entry point invalidates this trial.
+        # A future RAW/PDF view or alternate entry point invalidates the omission.
         if (any(p != source for p in source.parent.glob("view.*.php"))
                 or any(p != native for p in native.parent.glob("*View.php"))):
             continue
