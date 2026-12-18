@@ -55,7 +55,16 @@ jobs:
             echo 'Legacy alias updater Uri navigation remains'
             exit 1
           fi
-          grep -Fq -- 'form method="get" id="adminForm" action=""' admin/assets/updates/jsm_update_alias.php
+          # Alias regeneration writes existing records: never restore the historical GET form.
+          grep -Fq -- 'form method="post" id="adminForm" action=""' admin/assets/updates/jsm_update_alias.php
+          grep -Fq -- "\$app->getInput()->post->getCmd('table', '')" admin/assets/updates/jsm_update_alias.php
+          grep -Fq -- "\$app->checkToken('post')" admin/assets/updates/jsm_update_alias.php
+          grep -Fq -- "->authorise('core.manage', 'com_sportsmanagement')" admin/assets/updates/jsm_update_alias.php
+          grep -Fq -- "HTMLHelper::_('form.token')" admin/assets/updates/jsm_update_alias.php
+          if grep -Fq -- 'form method="get"' admin/assets/updates/jsm_update_alias.php; then
+            echo 'Alias regeneration must not be submitted via GET' >&2
+            exit 1
+          fi
 
           python3 - <<'PY'
           from pathlib import Path

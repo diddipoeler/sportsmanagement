@@ -693,6 +693,22 @@ class OptionalFilesTest(unittest.TestCase):
                     write(f"{client}/libraries/sportsmanagement/{library}", "<?php\n" + "\n".join(bridge))
             write("site/views/test/tmpl/default.php", "<?php")
             write("site/tmpl/test/default.php", "<?php")
+            write("site/views/test/view.html.php", "<?php // historical bridge")
+            native_view = "site/src/View/Test/HtmlView.php"
+            declaration = ("<?php\nnamespace Diddipoeler\\Component\\SportsManagement\\Site\\View\\Test;\n"
+                           "class HtmlView {}\n")
+            write(native_view, declaration)
+            write("site/models/test.php", "<?php // historical bridge")
+            native_model = "site/src/Model/TestModel.php"
+            model_declaration = ("<?php\nnamespace Diddipoeler\\Component\\SportsManagement\\Site\\Model;\n"
+                                 "class TestModel {}\n")
+            write(native_model, model_declaration)
+            # Historical pagination is intentionally not a Joomla MVC model.
+            write("site/models/pagination.php", "<?php // historical pagination bridge")
+            pagination_target = "site/src/Pagination/JSMSportsmanagementPagination.php"
+            write(pagination_target,
+                  "<?php\nnamespace Diddipoeler\\Component\\SportsManagement\\Site\\Pagination;\n"
+                  "class JSMSportsmanagementPagination {}\n")
             for base, kind in (("modules", "module"), ("admin/modules", "module"), ("plugins", "plugin")):
                 write(base + "/test/test.xml", f"""<extension type="{kind}">
                     <namespace path="src">Test</namespace><files>
@@ -702,6 +718,35 @@ class OptionalFilesTest(unittest.TestCase):
             names = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
             with contextlib.redirect_stdout(io.StringIO()):
                 audit.audit(root, names)
+                with self.assertRaisesRegex(SystemExit, "Missing installer entry: site/src/View/Test/HtmlView.php"):
+                    audit.audit(root, names - {native_view})
+                (root / native_view).unlink()
+                with self.assertRaisesRegex(SystemExit, "Missing regular file: site/src/View/Test/HtmlView.php"):
+                    audit.audit(root)
+                write(native_view, "<?php // incorrectly migrated placeholder")
+                with self.assertRaisesRegex(SystemExit, "Incorrect native class namespace"):
+                    audit.audit(root, names)
+                write(native_view, declaration.replace("class HtmlView", "class IncorrectView"))
+                with self.assertRaisesRegex(SystemExit, "Missing native class declaration"):
+                    audit.audit(root, names)
+                write(native_view, declaration)
+                with self.assertRaisesRegex(SystemExit, "Missing installer entry: site/src/Model/TestModel.php"):
+                    audit.audit(root, names - {native_model})
+                with self.assertRaisesRegex(SystemExit, "Missing installer entry: site/src/Pagination/JSMSportsmanagementPagination.php"):
+                    audit.audit(root, names - {pagination_target})
+                (root / native_model).unlink()
+                with self.assertRaisesRegex(SystemExit, "Missing regular file: site/src/Model/TestModel.php"):
+                    audit.audit(root)
+                write(native_model, model_declaration)
+                write("site/models/test.php", "<?php\nclass sportsmanagementModelTest {}")
+                with self.assertRaisesRegex(SystemExit, "Historical MVC implementation returned: site/models/test.php"):
+                    audit.audit(root, names)
+                write("site/models/test.php", "<?php // historical bridge")
+                legacy_view = "site/src/View/Test/LegacyView.php"
+                write(legacy_view, "<?php")
+                with self.assertRaisesRegex(SystemExit, "Legacy view implementation returned"):
+                    audit.audit(root)
+                (root / legacy_view).unlink()
                 with self.assertRaisesRegex(SystemExit, "Missing installer entry: site/tmpl/test/default.php"):
                     audit.audit(root, names - {"site/tmpl/test/default.php"})
                 with self.assertRaisesRegex(SystemExit, "Missing installer entry: admin/src/Legacy/JSMModelAdmin.php"):

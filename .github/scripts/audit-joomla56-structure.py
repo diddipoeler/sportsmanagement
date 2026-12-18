@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inventory native path coverage; fail only on structural regressions, not legacy gaps."""
+"""Inventory and enforce the migrated Joomla structure, not feature parity."""
 import argparse
 import re
 from pathlib import Path
@@ -18,6 +18,34 @@ def audit(root, archive_names=None):
         if archive_names is not None and relative not in archive_names:
             errors.append(f"Missing installer entry: {relative}")
         return True
+
+    def check_native_class(path, client, group):
+        if not check_file(path):
+            return False
+        client_name = "Administrator" if client == "admin" else "Site"
+        namespace = rf"Diddipoeler\Component\SportsManagement\{client_name}\{group}"
+        text = path.read_text(errors="replace")
+        valid = True
+        if not re.search(r"(?m)^[ \t]*namespace\s+" + re.escape(namespace) + r"\s*;", text):
+            errors.append(f"Incorrect native class namespace: {path.relative_to(root)}")
+            valid = False
+        if not re.search(r"(?m)^[ \t]*(?:(?:abstract|final)\s+)?class\s+" + re.escape(path.stem) + r"\b", text):
+            errors.append(f"Missing native class declaration: {path.relative_to(root)}")
+            valid = False
+        return valid
+
+    # These historical class names deliberately share or rename a native
+    # implementation rather than introducing another controller/table.
+    target_overrides = {
+        ("admin", "controllers", "ajax.json.php"): "Controller/AjaxController.php",
+        ("admin", "controllers", "ajaxcalls.php"): "Controller/MatchesController.php",
+        ("admin", "tables", "jsmgcalendarimport.php"): "Table/JsmgcalendarTable.php",
+        ("admin", "tables", "player.php"): "Table/PersonTable.php",
+        ("admin", "tables", "smextxmleditor.php"): "Table/SmextxmleditorCompatibilityTable.php",
+        ("admin", "tables", "smquotestxt.php"): "Table/SmquotestxtCompatibilityTable.php",
+        ("site", "controllers", "ajax.json.php"): "Controller/AjaxController.php",
+        ("site", "models", "pagination.php"): "Pagination/JSMSportsmanagementPagination.php",
+    }
 
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     namespace = manifest.find("namespace")
@@ -42,7 +70,22 @@ def audit(root, archive_names=None):
             ]
             print(f"  {client}/{kind}: {len(implementations)} direct class declarations in {len(entries)} historical files")
             for path in implementations:
-                print(f"    retained implementation: {path.relative_to(root)}")
+                errors.append(f"Historical MVC implementation returned: {path.relative_to(root)}")
+            group = {"controllers": "Controller", "models": "Model", "tables": "Table"}[kind]
+            native_dir = base / "src" / group
+            candidates = {p.name.lower(): p for p in native_dir.glob("*.php")}
+            matched = 0
+            for source in entries:
+                override = target_overrides.get((client, kind, source.name))
+                if override is not None:
+                    target = base / "src" / override
+                    native_group = target.parent.name
+                else:
+                    filename = source.stem.capitalize() + group + ".php"
+                    target = candidates.get(filename.lower(), native_dir / filename)
+                    native_group = group
+                matched += check_native_class(target, client, native_group)
+            print(f"  {client}/{kind}: {matched}/{len(entries)} native class targets")
         libraries = sorted((base / "libraries/sportsmanagement").glob("*.php"))
         library_classes = [
             (p, re.findall(r"(?m)^[ \t]*(?:(?:abstract|final) )?class[ \t]+(\w+)", p.read_text(errors="replace")))
@@ -51,7 +94,7 @@ def audit(root, archive_names=None):
         print(f"  {client}/libraries/sportsmanagement: {sum(len(classes) for _, classes in library_classes)} direct class declarations in {len(libraries)} historical files")
         for path, classes in library_classes:
             if classes:
-                print(f"    retained library: {path.relative_to(root)} ({', '.join(classes)})")
+                errors.append(f"Historical runtime library implementation returned: {path.relative_to(root)} ({', '.join(classes)})")
         # These former runtime bases now have PSR-4 paths; their historical
         # filenames must remain installable as alias-only compatibility bridges.
         migrated = {
@@ -120,15 +163,17 @@ def audit(root, archive_names=None):
             view = source.parent.name
             kind = source.name.split(".")[1].capitalize()
             native = base / "src/View" / view.capitalize() / (kind + "View.php")
-            if not native.is_file():
+            # A same-named placeholder is not a migrated Joomla view. Require
+            # the PSR-4 client namespace and expected format class declaration.
+            if not check_native_class(native, client, rf"View\{native.parent.name}"):
                 missing_views.append(source.relative_to(root).as_posix())
-            else:
-                check_file(native)
         print(f"  same-format native view paths: {len(entries) - len(missing_views)}/{len(entries)}")
         for path in missing_views:
-            print(f"    legacy format still required: {path}")
+            print(f"    missing or invalid native view format: {path}")
         legacy_impl = sorted((base / "src/View").glob("*/Legacy*View.php"))
         print(f"  retained legacy view implementations inside src: {len(legacy_impl)}")
+        for path in legacy_impl:
+            errors.append(f"Legacy view implementation returned: {path.relative_to(root)}")
         if archive_names is not None:
             present = sum(p.relative_to(root).as_posix() in archive_names for p in layouts)
             print(f"  historical PHP layouts present in installer: {present}/{len(layouts)}")

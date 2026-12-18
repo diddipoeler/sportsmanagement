@@ -205,13 +205,16 @@ namespace {
         throw new \RuntimeException('Valid module selectors lost integer query binding.');
     }
 
+    // Diagnostics must identify the exception type without retaining raw SQL,
+    // connection details or other sensitive exception messages in the logs.
     $db->throw = true;
     if ($module->getData(new \Joomla\Registry\Registry([
         'p' => '12', 'teams' => '22',
     ]), $db) !== $empty
         || count(\Joomla\CMS\Log\Log::$messages) !== 1
-        || !str_contains(\Joomla\CMS\Log\Log::$messages[0], 'Private SQL details')) {
-        throw new \RuntimeException('Teamstatistics error handling did not protect public output.');
+        || !str_contains(\Joomla\CMS\Log\Log::$messages[0], 'statistics query failed (RuntimeException)')
+        || str_contains(\Joomla\CMS\Log\Log::$messages[0], 'Private SQL details')) {
+        throw new \RuntimeException('Teamstatistics must return empty data and log only sanitised diagnostics.');
     }
 
     echo "Joomla 5/6 site/admin/teamstatistics input and failure checks OK\n";

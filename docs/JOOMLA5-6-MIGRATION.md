@@ -4,7 +4,7 @@ This branch modernises SportsManagement for Joomla 5.4 and Joomla 6 while keepin
 
 ## Strukturstand am 18. Dezember 2026
 
-Die automatische Bestandsaufnahme (`.github/scripts/audit-joomla56-structure.py`) prüft ab jetzt auch das vollständige Standard-Installationsarchiv. Sie unterscheidet vorhandene native Pfade von tatsächlich entfernten Altdateien und ist kein Funktionstest.
+Die automatische Bestandsaufnahme (`.github/scripts/audit-joomla56-structure.py`) prüft das vollständige Standard-Installationsarchiv. Fehlende native MVC- und View-Formatpfade, falsche PSR-4-Namespaces oder Klassen, erneut eingeführte historische MVC-Klassen und Legacy-View-Implementierungen führen jetzt zu einem Fehler im Paketworkflow. Verbleibende Kompatibilitäts-Weiterleitungen bleiben ausdrücklich erlaubt. Die Strukturprüfung ist kein vollständiger Funktionstest.
 
 | Bereich | Historische PHP-Einstiege mit entsprechendem nativen Pfad |
 | --- | ---: |
@@ -12,16 +12,21 @@ Die automatische Bestandsaufnahme (`.github/scripts/audit-joomla56-structure.py`
 | Frontend-Layouts (`site/views/*/tmpl` → `site/tmpl`) | 314 / 314 |
 | Backend-View-Formatdateien | 111 / 111 |
 | Frontend-View-Formatdateien | 34 / 34 |
+| Backend-Controller-Einstiege mit nativem Ziel | 107 / 107 |
+| Backend-Model-Einstiege mit nativem Ziel | 124 / 124 |
+| Backend-Tabellen-Einstiege mit nativem Ziel | 65 / 65 |
+| Frontend-Controller-Einstiege mit nativem Ziel | 18 / 18 |
+| Frontend-Model-Einstiege mit nativem Ziel (inkl. Pagination) | 65 / 65 |
 | Joomla-Module (29 Site, 1 Administrator) mit Namespace, src, services und Provider | 30 / 30 |
 | Joomla-Plugins mit Namespace, src, services und Provider | 8 / 8 |
 
 Die 13 nicht gleichnamig vorhandenen Frontend-Nicht-PHP-Dateien umfassen sechs historische XML-Menüdefinitionen, fünf Indexdateien und zwei Textdateien. Separate Community-Builder-Zusatzplugins (`plugins_cb`) sind nicht Teil der Prüfung der acht Joomla-Plugins.
 
-**Alle erfassten View-Formatpfade sind nativ:** In der Komponente gibt es keine verbliebenen `src/View/*/LegacyView.php`-Implementierungen. Globalviews/HTML besitzt einen nativen gemeinsamen Sublayout-Kontext; es ist keine eigenständige öffentliche Seite. Die Backend-Spielbearbeitung Match verwendet auch über den historischen Einstieg die native HtmlView. Schreibende Pressebericht-Bestätigungen und Bildnavigation erfolgen ausschließlich über die abgesicherten Controller-Aufgaben, nicht über direkte Alt-View-Layouts. Historische Klassennamen bleiben über Weiterleitungen erreichbar; individuelle Aufrufe alter Init-Methoden und Template-Overrides müssen ggf. angepasst werden. Ical/RAW bleibt separat. Ranking-PDF setzt weiterhin einen verfügbaren Joomla-PDF-Renderer voraus. Die PHP-PDF-Regression und alle zwölf Joomla-Installationsszenarien des Commits `272e5153b4` waren erfolgreich. Für die neueste Migration steht die vollständige Laufzeitmatrix noch aus.
+**Alle 379 erfassten historischen MVC-Einstiege und alle View-Formatpfade haben ein natives Ziel:** In der Komponente gibt es keine verbliebenen `src/View/*/LegacyView.php`-Implementierungen. Globalviews/HTML besitzt einen nativen gemeinsamen Sublayout-Kontext; es ist keine eigenständige öffentliche Seite. Die Backend-Spielbearbeitung Match verwendet auch über den historischen Einstieg die native HtmlView. Schreibende Pressebericht-Bestätigungen und Bildnavigation erfolgen ausschließlich über die abgesicherten Controller-Aufgaben, nicht über direkte Alt-View-Layouts. Historische Klassennamen bleiben über Weiterleitungen erreichbar; individuelle Aufrufe alter Init-Methoden und Template-Overrides müssen ggf. angepasst werden. Ical/RAW bleibt separat. Ranking-PDF setzt weiterhin einen verfügbaren Joomla-PDF-Renderer voraus. Die vollständige Laufzeitmatrix des Commits [`60e51a94ff`](https://github.com/diddipoeler/sportsmanagement/commit/60e51a94ffbf8055bb2fa5c71e92662fe0cea99f) ist erfolgreich: Joomla 5 und 6 mit Standard- und getrennten Paketen (Neuinstallation und Upgrade, 8/8), reduzierten Paketen (4/4) sowie erneuter Freigabeprüfung (8/8). Die Release-Pipeline hat den Entwicklungs-Releaseentwurf mit den geprüften ZIP-Prüfsummen erstellt. Eine öffentliche produktive Freigabe oder Aktivierung der Updatefeeds wurde damit nicht durchgeführt. Von 62 gestarteten Workflows waren 59 erfolgreich, zwei ältere Prüfvorgaben waren nicht mehr mit den bereits abgesicherten Implementierungen vereinbar und ein Workflow wurde übersprungen; die korrigierten Prüfvorgaben werden im nächsten Lauf ausgewertet.
 
 **Nicht vollständig abgeschlossen:** Statische Tippspiellogik, Kompatibilitäts-Helper und Legacy-Fallbacks der MVC-Factory sind noch nicht vollständig abgelöst. Die vorhandenen neuen Pfade sind kein Nachweis identischer Funktionalität, insbesondere bei Spielbearbeitung, Exporten, Tippspielen und individuellen Overrides.
 
-Nächste Prioritäten: bestätigte Layout-Weiterleitungen aus dem Standardpaket entfernen, explizite historische Pfadaufrufe zu gemeinsamen Layouts auflösen und verbleibende Format-/Legacy-Implementierungen mit separaten Funktionsregressionstests portieren. Die praktische Joomla-5/6-Installationsmatrix und die Prüfung von Bestandsdaten bleiben Freigabebedingungen.
+Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspiellogik schrittweise ablösen, Funktionsregressionen in weniger häufig genutzten Ansichten und individuellen Overrides prüfen und die erfolgreiche Installationsmatrix bei Änderungen erhalten. Die vollständige Strukturabdeckung erlaubt es nicht, bestehende Kompatibilitätsklassen oder kundenspezifische Dateien ohne Prüfung zu entfernen.
 
 ## Migration strategy
 
@@ -41,7 +46,7 @@ The migration remains incremental. The Joomla 5/6 component namespace, service p
 
 - [ ] Migrate controllers to `Diddipoeler\\Component\\SportsManagement\\{Site|Administrator}\\Controller`.
 - [ ] Migrate models and replace static `getInstance()` patterns with the component MVC factory where practical.
-- [ ] Migrate views and templates to the Joomla 5/6 MVC naming conventions.
+- [x] Establish all audited Joomla 5/6 native view format and template paths (feature parity is a separate task).
 - [ ] Migrate tables to namespaced table classes.
 - [ ] Replace manual `JLoader::import()` dependencies with namespace autoloading.
 
@@ -54,11 +59,12 @@ The migration remains incremental. The Joomla 5/6 component namespace, service p
 
 ### Phase 4 – extensions and packaging
 
-- [ ] Validate install and update from an existing SportsManagement installation without losing data.
-- [ ] Migrate bundled modules.
-- [ ] Migrate bundled plugins.
+- [x] Validate reinstall and upgrade from the pinned 4.24.03 baseline using the preserved-data fixture on Joomla 5 and 6.
+- [x] Establish namespace, source files and service providers for all 30 audited Joomla modules.
+- [x] Establish namespace, source files and service providers for all 8 audited Joomla plugins (not the separate Community Builder extensions).
 - [ ] Validate update-server metadata.
-- [ ] Produce an installable beta ZIP for Joomla 5.4 and Joomla 6.
+- [x] Produce tested development installer ZIPs and a draft release for Joomla 5 and 6.
+- [ ] Approve a production versioned release and activate its update feeds.
 
 ## Active dispatcher and compatibility boundary
 
