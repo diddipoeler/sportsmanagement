@@ -10,6 +10,7 @@ on:
       - 'admin/layouts/joomla/searchtools/defaultjsm.php'
       - 'admin/helpers/iCalcreator.class.php'
       - 'admin/helpers/parsecsv.lib.php'
+      - 'admin/src/Legacy/Csv/ParseCsv.php'
       - 'site/helpers/iCalcreator.php'
       - 'site/libraries/dompdf/autoload.inc.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch288.yml'
@@ -23,6 +24,7 @@ on:
       - 'admin/layouts/joomla/searchtools/defaultjsm.php'
       - 'admin/helpers/iCalcreator.class.php'
       - 'admin/helpers/parsecsv.lib.php'
+      - 'admin/src/Legacy/Csv/ParseCsv.php'
       - 'site/helpers/iCalcreator.php'
       - 'site/libraries/dompdf/autoload.inc.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch288.yml'
@@ -49,6 +51,7 @@ jobs:
             admin/layouts/joomla/searchtools/defaultjsm.php
             admin/helpers/iCalcreator.class.php
             admin/helpers/parsecsv.lib.php
+            admin/src/Legacy/Csv/ParseCsv.php
             site/helpers/iCalcreator.php
             site/libraries/dompdf/autoload.inc.php
           )

@@ -15,6 +15,17 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
+    def test_retired_installer_is_experimental_and_hash_guarded(self):
+        path = PurePosixPath("admin/helpers/jinstallationhelper.php")
+        self.assertEqual(BUILDER.retired_installer_helper_trial(ROOT), {path})
+        self.assertNotIn(str(path), BUILDER.legacy_cleanup_inventory(ROOT, {path}))
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / path
+            target.parent.mkdir(parents=True)
+            target.write_bytes((ROOT / path).read_bytes() + b"\n// local customisation")
+            self.assertEqual(BUILDER.retired_installer_helper_trial(root), set())
+
     def test_cleanup_inventory_only_hashes_reviewed_php_forwarders(self):
         import hashlib
         with TemporaryDirectory() as directory:

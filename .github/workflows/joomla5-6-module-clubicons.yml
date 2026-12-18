@@ -8,6 +8,7 @@ on:
       - '.github/workflows/joomla5-6-module-clubicons.yml'
       - '.github/tests/joomla56_clubicons_rows.php'
       - 'admin/helpers/RRobin.class.php'
+      - 'admin/src/Legacy/Scheduling/RRobin.php'
       - '.github/tests/joomla56_roundrobin_clubicons_instances.php'
   pull_request:
     branches: [master]
@@ -16,6 +17,7 @@ on:
       - '.github/workflows/joomla5-6-module-clubicons.yml'
       - '.github/tests/joomla56_clubicons_rows.php'
       - 'admin/helpers/RRobin.class.php'
+      - 'admin/src/Legacy/Scheduling/RRobin.php'
       - '.github/tests/joomla56_roundrobin_clubicons_instances.php'
 
 jobs:

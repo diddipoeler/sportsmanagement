@@ -55,10 +55,13 @@ jobs:
           php -l site/src/Legacy/Ranking/JSMRankingTeamClass.php
           php .github/tests/joomla56_ranking_native_aliases.php native-first
           php .github/tests/joomla56_ranking_native_aliases.php legacy-first
-          for file in admin/src/Legacy/Calendar/*.php admin/src/Legacy/Xml/*.php site/src/Legacy/Geocoding/*.php; do
+          for file in admin/src/Legacy/Calendar/*.php admin/src/Legacy/Xml/*.php admin/src/Legacy/Scheduling/*.php admin/src/Legacy/Diagnostics/*.php admin/src/Legacy/Csv/*.php site/src/Legacy/Geocoding/*.php; do
             php -l "$file"
           done
           php .github/tests/joomla56_legacy_import_helpers_aliases.php
+          php .github/tests/joomla56-admin-sofee-xml-parser.php
+          php .github/tests/joomla56-admin-parsecsv-constructor.php
+          php .github/tests/joomla56_roundrobin_clubicons_instances.php
           php .github/tests/joomla56_admin_ical_recurrence_guards.php
           php .github/tests/joomla56-admin-xml-parser-stream.php
           php -l admin/src/Helper/SportsManagementHelper.php
@@ -291,7 +294,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Build combined experimental reduced package
-        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --output dist/com_sportsmanagement-reduced-test.zip
+        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --output dist/com_sportsmanagement-reduced-test.zip
       - name: Verify combined reduced package footprint
         shell: bash
         run: |
@@ -325,6 +328,7 @@ jobs:
                                  builder.reviewed_admin_migrated_forms(root),
                                  builder.reviewed_admin_form_revisions(root),
                                  builder.reviewed_admin_form_bridges(root),
+                                 builder.retired_installer_helper_trial(root),
                                  builder.PDF_README_FILES):
                   expected.difference_update(str(path) for path in exclusions)
               assert retained == expected, "Unexpected combined exclusions"

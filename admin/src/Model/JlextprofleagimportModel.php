@@ -19,7 +19,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap;
 use stdClass;
 use XMLReader;
-use SofeeXmlParser;
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Xml\SofeeXmlParser;
 use sportsmanagementHelper;
 use JSMCountries;
 
@@ -108,13 +108,9 @@ final class JlextprofleagimportModel extends BaseDatabaseModel
 		$maxImportMemory = ComponentHelper::getParams($option)->get('max_import_memory', 0);
 		ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '350M');
 
-		$xmlParserFile = dirname(__DIR__, 2) . '/helpers/SofeeXmlParser.php';
-
-		if (!is_file($xmlParserFile)) {
-		    throw new \RuntimeException('SportsManagement XML import parser is missing: ' . basename($xmlParserFile), 500);
-		}
-
-		require_once $xmlParserFile;
+        if (!class_exists(SofeeXmlParser::class)) {
+            throw new \RuntimeException('SportsManagement native XML import parser is unavailable.', 500);
+        }
 
 		parent::__construct($config, $factory);
 

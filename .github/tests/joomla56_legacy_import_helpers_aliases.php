@@ -21,6 +21,11 @@ foreach ([
         'SportsManagementLegacyPhp5XmlParser' => $admin . 'Xml\\SportsManagementLegacyPhp5XmlParser',
         'XMLTag' => $admin . 'Xml\\XMLTag',
     ],
+    'admin/helpers/RRobin.class.php' => ['RRobin' => $admin . 'Scheduling\\RRobin'],
+    'admin/helpers/class.roundrobin.php' => ['roundrobin' => $admin . 'Scheduling\\RoundRobin'],
+    'admin/helpers/SofeeXmlParser.php' => ['SofeeXmlParser' => $admin . 'Xml\\SofeeXmlParser'],
+    'admin/helpers/TVarDumper.php' => ['TVarDumper' => $admin . 'Diagnostics\\TVarDumper'],
+    'admin/helpers/parsecsv.lib.php' => ['parseCSV' => $admin . 'Csv\\ParseCsv'],
     'site/helpers/simpleGMapGeocoder.php' => ['JSMsimpleGMapGeocoder' => $site . 'Geocoding\\JSMsimpleGMapGeocoder'],
 ] as $entry => $aliases) {
     require $root . '/' . $entry;
@@ -35,4 +40,4 @@ $event = new Event(['summary' => '<test>']);
 if (!str_contains($event->printData(), '&lt;test&gt;')) {
     throw new RuntimeException('Calendar event escaping changed.');
 }
-echo "Seven importer and geocoder aliases verified.\n";
+echo "Twelve helper aliases verified.\n";

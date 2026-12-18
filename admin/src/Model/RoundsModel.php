@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Joomla\CMS\Application\AdministratorApplication;
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Scheduling\RRobin;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -302,8 +303,7 @@ final class RoundsModel extends SportsManagementListModel
             return false;
         }
 
-        require_once JPATH_COMPONENT_ADMINISTRATOR . '/helpers/RRobin.class.php';
-        $helper = new \RRobin();
+        $helper = new RRobin();
         $helper->create($teams);
         $schedule = $helper->getSchedule($scheduling + 1);
         $rounds = self::getRoundsOptions($projectId) ?: [];

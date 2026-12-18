@@ -269,6 +269,7 @@ class JSMsimpleGMapGeocoder
 	}
 
 	/**
+	 * Resolve coordinates for an address using the legacy OpenStreetMap lookup.
 	 * @function     getOSMGeoCoords
 	 *
 	 * @param        $address  : string
@@ -538,6 +539,7 @@ class JSMsimpleGMapGeocoder
 	}
 
 	/**
+	 * Resolve coordinates for an address using the configured Google geocoding lookup.
 	 * @function     getGeoCoords
 	 *
 	 * @param        $address  : string
@@ -589,6 +591,7 @@ class JSMsimpleGMapGeocoder
 	}
 
 	/**
+	 * Perform the historical coordinate-to-address Google lookup.
 	 * WORK IN PROGRESS...
 	 *
 	 * @function    reverseGeoCode

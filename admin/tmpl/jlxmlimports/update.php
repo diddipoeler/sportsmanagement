@@ -60,7 +60,7 @@ use Joomla\CMS\Component\ComponentHelper;
         <legend><?php echo Text::_('Post data from importform was:'); ?></legend>
         <table class='adminlist'>
             <tr>
-                <td><?php echo TVarDumper::dump($this->xml, 10, true); ?></td>
+                <td><?php echo \Diddipoeler\Component\SportsManagement\Administrator\Legacy\Diagnostics\TVarDumper::dump($this->xml, 10, true); ?></td>
             </tr>
         </table>
         </fieldset><?php
