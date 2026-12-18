@@ -164,6 +164,9 @@ final class LegacySiteModelAliases
         if (!class_exists($native)) {
             throw new \RuntimeException('SportsManagement native site model could not be loaded: ' . $target, 500);
         }
+        if ($name === 'project') {
+            $native::initialiseLegacyConstants();
+        }
         $legacy = 'sportsmanagementModel' . $name;
         if (!class_exists($legacy, false)) {
             class_alias($native, $legacy);

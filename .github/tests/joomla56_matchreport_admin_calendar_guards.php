@@ -133,7 +133,7 @@ namespace {
         public int $limit = 0;
 
         public function __construct(private object $query) {}
-        public function getQuery(bool $new = true): object { return $this->query; }
+        public function createQuery(): object { return $this->query; }
         public function quoteName(string $identifier): string { return '"' . $identifier . '"'; }
 
         public function setQuery(object $query, int $offset = 0, int $limit = 0): void

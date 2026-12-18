@@ -392,7 +392,7 @@ namespace {
     }
 
     $library = file_get_contents(dirname(__DIR__, 2) . '/admin/libraries/sportsmanagement/model.php');
-    $matchSource = file_get_contents(dirname(__DIR__, 2) . '/admin/models/match.php');
+    $matchSource = file_get_contents(dirname(__DIR__, 2) . '/admin/src/Model/MatchLegacyModel.php');
 
     foreach ([
         'sportsmanagementHelper::getDBConnection(',

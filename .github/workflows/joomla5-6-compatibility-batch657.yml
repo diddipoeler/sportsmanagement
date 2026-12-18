@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'admin/src/Model/PressReport*Trait.php'
       - 'site/models/ranking.php'
       - 'site/src/Model/RankingLegacyModel.php'
@@ -14,6 +15,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'admin/src/Model/PressReport*Trait.php'
       - 'site/models/ranking.php'
       - 'site/src/Model/RankingLegacyModel.php'
@@ -39,7 +41,7 @@ jobs:
           set -euo pipefail
 
           files=(
-            admin/models/match.php
+            admin/src/Model/MatchLegacyModel.php
             site/src/Model/RankingLegacyModel.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
           )
@@ -55,7 +57,7 @@ jobs:
           from pathlib import Path
 
           match = '\n'.join(Path(path).read_text() for path in [
-              'admin/models/match.php',
+              'admin/src/Model/MatchLegacyModel.php',
               'admin/src/Model/PressReportPreviewTrait.php',
               'admin/src/Model/PressReportPersistenceTrait.php',
           ])

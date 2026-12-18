@@ -29,7 +29,7 @@ namespace {
 
     $root = dirname(__DIR__, 2);
     $site = (string) file_get_contents($root . '/site/src/Model/SportsmanagementLegacyModel.php');
-    $admin = (string) file_get_contents($root . '/admin/helpers/sportsmanagement.php');
+    $admin = (string) file_get_contents($root . '/admin/src/Helper/SportsManagementHelper.php');
     $module = (string) file_get_contents($root . '/modules/mod_sportsmanagement_act_season/helper.php');
 
     foreach (['site' => $site, 'admin' => $admin, 'modules' => $module] as $area => $source) {

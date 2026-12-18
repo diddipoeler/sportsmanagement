@@ -1,0 +1,52 @@
+name: Joomla 5/6 remaining administrator MVC aliases
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'admin/models/match.php'
+      - 'admin/tables/smextxmleditor.php'
+      - 'admin/tables/smquotestxt.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
+      - 'admin/src/Model/PressReport*Trait.php'
+      - 'admin/src/Table/*CompatibilityTable.php'
+      - 'admin/src/Legacy/LegacyModelAliases.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
+      - '.github/tests/joomla56_admin_remaining_mvc_aliases.php'
+      - '.github/workflows/joomla56-admin-remaining-mvc-aliases.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+    paths:
+      - 'admin/models/match.php'
+      - 'admin/tables/smextxmleditor.php'
+      - 'admin/tables/smquotestxt.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
+      - 'admin/src/Model/PressReport*Trait.php'
+      - 'admin/src/Table/*CompatibilityTable.php'
+      - 'admin/src/Legacy/LegacyModelAliases.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
+      - '.github/tests/joomla56_admin_remaining_mvc_aliases.php'
+      - '.github/workflows/joomla56-admin-remaining-mvc-aliases.yml'
+permissions:
+  contents: read
+jobs:
+  aliases:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Validate namespaced model and table adapters
+        run: |
+          set -euo pipefail
+          php -l admin/src/Model/MatchLegacyModel.php
+          php -l admin/src/Table/SmextxmleditorCompatibilityTable.php
+          php -l admin/src/Table/SmquotestxtCompatibilityTable.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/match.php MatchLegacyModel
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/smextxmleditor.php SmextxmleditorCompatibilityTable
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/smquotestxt.php SmquotestxtCompatibilityTable
+          php .github/tests/joomla56_admin_remaining_mvc_aliases.php

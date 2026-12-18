@@ -11,6 +11,7 @@ on:
       - 'admin/models/databasetools.php'
       - 'admin/models/jlxmlimports.php'
       - 'admin/tables/smextxmleditor.php'
+      - 'admin/src/Table/SmextxmleditorCompatibilityTable.php'
       - '.github/workflows/joomla5-6-admin-legacy-batch318.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -22,6 +23,7 @@ on:
       - 'admin/models/databasetools.php'
       - 'admin/models/jlxmlimports.php'
       - 'admin/tables/smextxmleditor.php'
+      - 'admin/src/Table/SmextxmleditorCompatibilityTable.php'
       - '.github/workflows/joomla5-6-admin-legacy-batch318.yml'
 
 permissions:
@@ -47,7 +49,7 @@ jobs:
             admin/models/jlextcountry.php
             admin/models/databasetools.php
             admin/models/jlxmlimports.php
-            admin/tables/smextxmleditor.php
+            admin/src/Table/SmextxmleditorCompatibilityTable.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -58,5 +60,5 @@ jobs:
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
           done
-          ! grep -Fq -- '@version    1.0.05' admin/tables/smextxmleditor.php
-          grep -Fq -- 'public function __construct' admin/tables/smextxmleditor.php
+          ! grep -Fq -- '@version    1.0.05' admin/src/Table/SmextxmleditorCompatibilityTable.php
+          grep -Fq -- 'public function __construct' admin/src/Table/SmextxmleditorCompatibilityTable.php

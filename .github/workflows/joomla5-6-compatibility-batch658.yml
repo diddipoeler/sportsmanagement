@@ -5,14 +5,18 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/helpers/countries.php'
+      - 'site/src/Helper/CountriesHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch658.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/helpers/countries.php'
+      - 'site/src/Helper/CountriesHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch658.yml'
 
@@ -35,7 +39,7 @@ jobs:
           set -euo pipefail
 
           files=(
-            admin/models/match.php
+            admin/src/Model/MatchLegacyModel.php
             site/helpers/countries.php
             modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php
           )
@@ -50,7 +54,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          match = Path('admin/models/match.php').read_text()
+          match = Path('admin/src/Model/MatchLegacyModel.php').read_text()
           if 'getVar(' in match:
               raise SystemExit('Legacy getVar() remains in administrator Match model')
           for required in (
@@ -61,7 +65,7 @@ jobs:
               if required not in match:
                   raise SystemExit(f'Missing filtered Match cid array input: {required}')
 
-          countries = Path('site/helpers/countries.php').read_text()
+          countries = Path('site/src/Helper/CountriesHelper.php').read_text()
           if 'use Joomla\\CMS\\Factory;' not in countries:
               raise SystemExit('Country helper Joomla Factory import is missing')
           if '\\Joomla\\CMS\\Factory::getContainer()' in countries:

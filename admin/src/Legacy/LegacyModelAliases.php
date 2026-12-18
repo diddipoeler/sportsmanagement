@@ -55,6 +55,10 @@ final class LegacyModelAliases
     public static function loadSpecialBridge(string $target, string $legacy): void
     {
         $targets = [
+            'MatchLegacyModel' => [
+                'sportsmanagementModelMatch',
+                ['Model/MatchLegacyModel.php'],
+            ],
             'JlxmlexportsModel' => [
                 'sportsmanagementModelJLXMLExports',
                 [

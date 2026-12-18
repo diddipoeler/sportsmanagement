@@ -5,11 +5,15 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
+      - 'admin/src/Model/PressReportPreviewTrait.php'
       - '.github/workflows/joomla5-6-compatibility-batch497.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
+      - 'admin/src/Model/PressReportPreviewTrait.php'
       - '.github/workflows/joomla5-6-compatibility-batch497.yml'
 
 permissions:
@@ -29,7 +33,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=admin/models/match.php
+          file=admin/src/Model/PressReportPreviewTrait.php
           php -l "$file"
 
           for tag in '@version' '@author' '@copyright' '@license'; do

@@ -27,26 +27,6 @@ use Joomla\CMS\Component\ComponentHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\ProjectModel as NativeProjectModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\MatchreportDataModel as NativeMatchreportDataModel;
 
-if (!defined('JSM_PATH')) {
-    define('JSM_PATH', 'components/com_sportsmanagement');
-}
-
-// Keep the historical constants available for direct legacy includes while
-// using Joomla 5/6 component parameters instead of importing administrator models.
-$paramscomponent = ComponentHelper::getParams('com_sportsmanagement');
-
-if (!defined('COM_SPORTSMANAGEMENT_CFG_WHICH_DATABASE')) {
-    define('COM_SPORTSMANAGEMENT_CFG_WHICH_DATABASE', (int) $paramscomponent->get('cfg_which_database', 0));
-}
-
-if (!defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')) {
-    define('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO', (int) $paramscomponent->get('show_debug_info', 0));
-}
-
-if (!defined('COM_SPORTSMANAGEMENT_SHOW_QUERY_DEBUG_INFO')) {
-    define('COM_SPORTSMANAGEMENT_SHOW_QUERY_DEBUG_INFO', (int) $paramscomponent->get('show_query_debug_info', 0));
-}
-
 /**
  * sportsmanagementModelProject
  *
@@ -58,6 +38,40 @@ if (!defined('COM_SPORTSMANAGEMENT_SHOW_QUERY_DEBUG_INFO')) {
  */
 class ProjectLegacyModel extends BaseDatabaseModel
 {
+    /**
+     * Initialise historical configuration only when the compatibility model is used.
+     * Loading the PSR-4 class must work before Joomla has started a site application.
+     */
+    public static function initialiseLegacyConstants(): void
+    {
+        if (!defined('JSM_PATH')) {
+            define('JSM_PATH', 'components/com_sportsmanagement');
+        }
+
+        // Keep the historical constants available for direct legacy includes while
+        // using Joomla 5/6 component parameters instead of importing administrator models.
+        if (defined('COM_SPORTSMANAGEMENT_CFG_WHICH_DATABASE')
+            && defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')
+            && defined('COM_SPORTSMANAGEMENT_SHOW_QUERY_DEBUG_INFO')) {
+            return;
+        }
+
+        $paramscomponent = ComponentHelper::getParams('com_sportsmanagement');
+
+        if (!defined('COM_SPORTSMANAGEMENT_CFG_WHICH_DATABASE')) {
+            define('COM_SPORTSMANAGEMENT_CFG_WHICH_DATABASE', (int) $paramscomponent->get('cfg_which_database', 0));
+        }
+
+        if (!defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')) {
+            define('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO', (int) $paramscomponent->get('show_debug_info', 0));
+        }
+
+        if (!defined('COM_SPORTSMANAGEMENT_SHOW_QUERY_DEBUG_INFO')) {
+            define('COM_SPORTSMANAGEMENT_SHOW_QUERY_DEBUG_INFO', (int) $paramscomponent->get('show_query_debug_info', 0));
+        }
+    }
+
+
 	/**
 	 * Resolve the Joomla site application through the shared Joomla 5/6 resolver.
 	 * Load the compatibility resolver for direct includes and reject non-site clients before request data is accessed.
@@ -202,7 +216,8 @@ class ProjectLegacyModel extends BaseDatabaseModel
 	 */
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
-		parent::__construct($config, $factory);
+		self::initialiseLegacyConstants();
+		parent::__construct($config + ['name' => 'project'], $factory);
 
 		$input = self::siteApplication()->getInput();
 		self::$projectid = $input->getInt('p', 0);

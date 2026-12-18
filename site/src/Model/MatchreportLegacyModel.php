@@ -75,7 +75,7 @@ class MatchreportLegacyModel extends BaseDatabaseModel
      */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
-        parent::__construct($config, $factory);
+        parent::__construct($config + ['name' => 'matchreport'], $factory);
 
         /** @var SiteApplication $app */
         $app = Factory::getContainer()->get(SiteApplication::class);

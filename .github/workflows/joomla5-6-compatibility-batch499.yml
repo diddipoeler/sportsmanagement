@@ -5,12 +5,14 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'admin/src/Model/PressReport*Trait.php'
       - '.github/workflows/joomla5-6-compatibility-batch499.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'admin/src/Model/PressReport*Trait.php'
       - '.github/workflows/joomla5-6-compatibility-batch499.yml'
 
@@ -30,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=admin/models/match.php
+          file=admin/src/Model/MatchLegacyModel.php
           php -l "$file"
           preview=admin/src/Model/PressReportPreviewTrait.php
           persistence=admin/src/Model/PressReportPersistenceTrait.php

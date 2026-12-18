@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/models/ranking.php'
       - 'site/src/Model/RankingLegacyModel.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/models/ranking.php'
       - 'site/src/Model/RankingLegacyModel.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php'
@@ -37,7 +39,7 @@ jobs:
           set -euo pipefail
 
           files=(
-            admin/models/match.php
+            admin/src/Model/MatchLegacyModel.php
             site/src/Model/RankingLegacyModel.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
           )
@@ -52,7 +54,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          match = Path('admin/models/match.php').read_text()
+          match = Path('admin/src/Model/MatchLegacyModel.php').read_text()
           if 'CONCAT_WS' in match:
               raise SystemExit('MySQL CONCAT_WS remains in legacy Match model')
           start = match.index('function getMatchPersons')

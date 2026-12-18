@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/src/Model/MatchreportMatchDataModel.php'
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarDate.php'
       - '.github/tests/joomla56_matchreport_admin_calendar_guards.php'
       - '.github/workflows/joomla56-matchreport-admin-calendar-guards.yml'
@@ -13,6 +14,7 @@ on:
     paths:
       - 'site/src/Model/MatchreportMatchDataModel.php'
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarDate.php'
       - '.github/tests/joomla56_matchreport_admin_calendar_guards.php'
       - '.github/workflows/joomla56-matchreport-admin-calendar-guards.yml'
@@ -39,7 +41,7 @@ jobs:
           php -l site/src/Model/MatchreportMatchDataModel.php
           php -l site/src/Model/SportsManagementProjectModel.php
           php -l site/src/Model/MatchreportLegacyModel.php
-          php -l admin/models/match.php
+          php -l admin/src/Model/MatchLegacyModel.php
           php -l modules/mod_sportsmanagement_calendar/src/Runtime/CalendarDate.php
           php -l .github/tests/joomla56_matchreport_admin_calendar_guards.php
       - name: Verify PHP file metadata

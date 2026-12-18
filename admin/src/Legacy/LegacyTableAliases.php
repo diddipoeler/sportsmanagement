@@ -30,10 +30,20 @@ final class LegacyTableAliases
         }
 
         $native = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Table\\' . $target;
+        if (class_exists($legacy, false)) {
+            return;
+        }
+
         if (!class_exists($native)) {
-            foreach ([dirname(__DIR__) . '/Helper/SportsManagementDatabaseResolver.php',
-                      dirname(__DIR__) . '/Table/SportsManagementTable.php',
-                      dirname(__DIR__) . '/Table/' . $target . '.php'] as $file) {
+            $files = match ($target) {
+                'SmextxmleditorCompatibilityTable', 'SmquotestxtCompatibilityTable' => [],
+                default => [
+                    dirname(__DIR__) . '/Helper/SportsManagementDatabaseResolver.php',
+                    dirname(__DIR__) . '/Table/SportsManagementTable.php',
+                ],
+            };
+            $files[] = dirname(__DIR__) . '/Table/' . $target . '.php';
+            foreach ($files as $file) {
                 if (is_file($file)) {
                     require_once $file;
                 }

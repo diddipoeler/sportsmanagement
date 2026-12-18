@@ -6,7 +6,9 @@ namespace Joomla\CMS\MVC\Model {
 }
 namespace Joomla\CMS\Component {
     class ComponentHelper {
+        public static int $calls = 0;
         public static function getParams($component) {
+            ++self::$calls;
             return new class {
                 public function get($name, $default = null) { return $default; }
             };
@@ -24,6 +26,12 @@ namespace {
     define('JPATH_SITE', dirname(__DIR__, 2));
     $root = dirname(__DIR__, 2);
     $namespace = 'Diddipoeler\\Component\\SportsManagement\\Site\\Model\\';
+    // PSR-4 class loading must not attempt to fetch Joomla component parameters.
+    require $root . '/site/src/Model/ProjectLegacyModel.php';
+    if (\Joomla\CMS\Component\ComponentHelper::$calls !== 0
+        || defined('COM_SPORTSMANAGEMENT_CFG_WHICH_DATABASE')) {
+        throw new \RuntimeException('Project class loading requested Joomla configuration before application startup');
+    }
     foreach ([
         'project' => 'ProjectLegacyModel',
         'ranking' => 'RankingLegacyModel',
@@ -51,7 +59,8 @@ namespace {
     if (sportsmanagementModelRanking::playedCmp($a, $b) !== -2) {
         throw new \RuntimeException('Ranking comparator behavior changed');
     }
-    if (!defined('COM_SPORTSMANAGEMENT_CFG_WHICH_DATABASE') || !defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')) {
+    if (!defined('COM_SPORTSMANAGEMENT_CFG_WHICH_DATABASE') || !defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')
+        || \Joomla\CMS\Component\ComponentHelper::$calls !== 1) {
         throw new \RuntimeException('Historical Project constants are missing');
     }
     echo "Four namespaced site compatibility model aliases verified.\n";

@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch493.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch493.yml'
 
 permissions:
@@ -28,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=admin/models/match.php
+          file=admin/src/Model/MatchLegacyModel.php
           php -l "$file"
 
           for tag in '@version' '@author' '@copyright' '@license'; do
@@ -36,7 +38,7 @@ jobs:
           done
 
           grep -Fq -- '@version    5.6.0' "$file"
-          grep -Fq -- 'Factory::getApplication()->getInput()' "$file"
+          grep -Fq -- '$app->getInput()' "$file"
 
           if grep -Fq -- 'Factory::getApplication()->input' "$file"; then
             echo 'Deprecated direct application input property remains in match.php' >&2

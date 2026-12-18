@@ -13,12 +13,6 @@
  */
 \defined('_JEXEC') or die;
 
-if (!class_exists('sportsmanagementTablesmquotestxt', false)) {
-    class sportsmanagementTablesmquotestxt
-    {
-        public function __construct(&$db)
-        {
-            // Intentionally no-op: quote text files are not stored in a DB table.
-        }
-    }
-}
+require_once __DIR__ . '/../src/Legacy/LegacyTableAliases.php';
+
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('SmquotestxtCompatibilityTable', 'sportsmanagementTablesmquotestxt');

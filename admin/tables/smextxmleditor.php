@@ -15,14 +15,6 @@
  */
 \defined('_JEXEC') or die;
 
-/**
- * Legacy no-op table retained for compatibility.
- */
-class sportsmanagementTablesmextxmleditor extends JSMTable
-{
-    public function __construct(&$db)
-    {
-        // Intentionally no parent constructor: the historical XML editor table
-        // never represented a database table.
-    }
-}
+require_once __DIR__ . '/../src/Legacy/LegacyTableAliases.php';
+
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyTableAliases::loadBridge('SmextxmleditorCompatibilityTable', 'sportsmanagementTablesmextxmleditor');

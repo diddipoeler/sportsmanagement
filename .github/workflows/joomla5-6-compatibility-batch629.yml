@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/helpers/comments.php'
       - 'site/src/Helper/LegacyCommentsFacade.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/helpers/comments.php'
       - 'site/src/Helper/LegacyCommentsFacade.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
@@ -36,7 +38,7 @@ jobs:
           set -euo pipefail
 
           files=(
-            admin/models/match.php
+            admin/src/Model/MatchLegacyModel.php
             site/helpers/comments.php
             site/src/Helper/LegacyCommentsFacade.php
             modules/mod_sportsmanagement_ranking/helper.php
@@ -53,7 +55,7 @@ jobs:
           from pathlib import Path
           import re
 
-          match = Path('admin/models/match.php').read_text()
+          match = Path('admin/src/Model/MatchLegacyModel.php').read_text()
           start = match.index('public static function savesubstitution')
           end = match.find('\n\t/**', start)
           segment = match[start:end if end != -1 else None]

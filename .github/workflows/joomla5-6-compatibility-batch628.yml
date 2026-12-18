@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch628.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch628.yml'
 
 permissions:
@@ -28,12 +30,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          php -l admin/models/match.php
+          php -l admin/src/Model/MatchLegacyModel.php
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          text = Path('admin/models/match.php').read_text()
+          text = Path('admin/src/Model/MatchLegacyModel.php').read_text()
           for name in ('getProjectReferees', 'getProjectPositionsOptions'):
               match = re.search(rf'public\s+static\s+function\s+{name}\s*\([^)]*\)\s*\{{', text)
               if not match:

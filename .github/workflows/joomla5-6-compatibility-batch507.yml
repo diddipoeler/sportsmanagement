@@ -5,11 +5,15 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
+      - 'admin/src/Model/PressReportAssignmentTrait.php'
       - '.github/workflows/joomla5-6-compatibility-batch507.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/match.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
+      - 'admin/src/Model/PressReportAssignmentTrait.php'
       - '.github/workflows/joomla5-6-compatibility-batch507.yml'
 
 permissions:
@@ -28,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=admin/models/match.php
+          file=admin/src/Model/MatchLegacyModel.php
           php -l "$file"
 
           for tag in '@version' '@author' '@copyright' '@license'; do
@@ -36,7 +40,7 @@ jobs:
           done
 
           grep -Fq -- '@version    5.6.0' "$file"
-          grep -Fq -- '$app = $this->jsmapp;' "$file"
+          grep -Fq -- '$app = $this->jsmapp;' admin/src/Model/PressReportAssignmentTrait.php
           grep -Fq -- '$this->jsmapp->getUserState(' "$file"
 
           if grep -Fq -- '$jsmfactory    = Factory::getApplication();' "$file"; then
