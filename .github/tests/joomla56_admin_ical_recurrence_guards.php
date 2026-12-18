@@ -44,4 +44,17 @@ foreach ([
     }
 }
 
+// EXDATE processing uses the native PHP date API, without a Carbon dependency.
+$parser = new icaljsm(false, ['defaultTimeZone' => 'UTC', 'disableCharacterReplacement' => true]);
+$excluded = $parser->parseExdates(['EXDATE_array' => [
+    ['TZID' => 'Europe/Berlin', '20261117T120000'],
+    ['20261118T120000Z'],
+]]);
+if (count($excluded) !== 2
+    || !$excluded[0] instanceof DateTime
+    || $excluded[0]->getTimestamp() !== (new DateTimeImmutable('2026-11-17T11:00:00Z'))->getTimestamp()
+    || $excluded[1]->getTimestamp() !== (new DateTimeImmutable('2026-11-18T12:00:00Z'))->getTimestamp()) {
+    throw new RuntimeException('Calendar EXDATE timezone semantics changed.');
+}
+
 echo "Calendar recurrence validation regressions OK\n";

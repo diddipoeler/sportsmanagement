@@ -53,7 +53,6 @@ final class JlextsisimportModel extends BaseDatabaseModel
         ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
 
         require_once dirname(__DIR__, 2) . '/helpers/csvhelper.php';
-        require_once dirname(__DIR__, 2) . '/helpers/ical.php';
         require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
 
         parent::__construct($config, $factory);

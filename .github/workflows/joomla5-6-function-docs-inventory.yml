@@ -83,7 +83,10 @@ jobs:
             admin/helpers/transifex.php
             admin/helpers/parsecsv.lib.php
             admin/helpers/XMLParser.class.php
+            admin/src/Legacy/Xml/SportsManagementLegacyXmlParser.php
             admin/helpers/parser_php5.php
+            admin/src/Legacy/Xml/SportsManagementLegacyPhp5XmlParser.php
+            admin/src/Legacy/Xml/XMLTag.php
             admin/helpers/SofeeXmlParser.php
             admin/src/Model/JlxmlimportModel.php
             admin/src/Model/JoomleagueimportsModel.php

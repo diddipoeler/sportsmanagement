@@ -55,6 +55,12 @@ jobs:
           php -l site/src/Legacy/Ranking/JSMRankingTeamClass.php
           php .github/tests/joomla56_ranking_native_aliases.php native-first
           php .github/tests/joomla56_ranking_native_aliases.php legacy-first
+          for file in admin/src/Legacy/Calendar/*.php admin/src/Legacy/Xml/*.php site/src/Legacy/Geocoding/*.php; do
+            php -l "$file"
+          done
+          php .github/tests/joomla56_legacy_import_helpers_aliases.php
+          php .github/tests/joomla56_admin_ical_recurrence_guards.php
+          php .github/tests/joomla56-admin-xml-parser-stream.php
           php -l admin/src/Helper/SportsManagementHelper.php
           php -l admin/src/Helper/Select2FormBehaviorHelper.php
           php .github/tests/joomla56_native_helper_aliases.php

@@ -52,6 +52,7 @@ jobs:
             site/helpers/predictionroute.php
             site/helpers/countries.php
             site/helpers/simpleGMapGeocoder.php
+            site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php
             site/legacy/matchreportplayer.php
             site/legacy/resultsmatch.php
             site/legacy/resultsround.php
@@ -101,8 +102,12 @@ jobs:
             site/models/matrix.php
             admin/sportsmanagement.php
             admin/helpers/Event.php
+            admin/src/Legacy/Calendar/CalendarEvent.php
             admin/helpers/XMLParser.class.php
+            admin/src/Legacy/Xml/SportsManagementLegacyXmlParser.php
             admin/helpers/parser_php5.php
+            admin/src/Legacy/Xml/SportsManagementLegacyPhp5XmlParser.php
+            admin/src/Legacy/Xml/XMLTag.php
             admin/helpers/RRobin.class.php
             admin/helpers/TVarDumper.php
             admin/helpers/SofeeXmlParser.php
@@ -112,6 +117,7 @@ jobs:
             admin/helpers/transifex.php
             admin/src/Helper/TransifexHelper.php
             admin/helpers/ical.php
+            admin/src/Legacy/Calendar/IcalParser.php
             admin/models/ajax.php
             admin/models/agegroup.php
             admin/models/agegroups.php
@@ -174,7 +180,7 @@ jobs:
           grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/Helper/TransifexHelper.php
           grep -Fq 'use Joomla\Filesystem\File;' admin/src/Helper/TransifexHelper.php
           grep -Fq 'use Joomla\Filesystem\Folder;' admin/src/Helper/TransifexHelper.php
-          grep -Fq 'use Joomla\Filesystem\File;' site/helpers/simpleGMapGeocoder.php
+          grep -Fq 'use Joomla\Filesystem\File;' site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php
           # The Joomla 5/6 score-sheet bridge lazily loads each class from a
           # guarded, absolute-path dependency map rather than unconditionally
           # requiring the PDF library on every request.
@@ -183,12 +189,12 @@ jobs:
           grep -Fq 'require_once $file;' site/helpers/scoresheet.php
           grep -Fq 'class_alias(PredictionRouteCompatibilityHelper::class' site/helpers/predictionroute.php
           grep -Fq 'Uri::buildQuery($parts)' site/src/Helper/PredictionRouteCompatibilityHelper.php
-          grep -Fq 'public function __construct($xml = ' admin/helpers/parser_php5.php
+          grep -Fq 'public function __construct($xml = ' admin/src/Legacy/Xml/SportsManagementLegacyPhp5XmlParser.php
           grep -Fq 'public function __construct($passed_teams = null)' admin/helpers/class.roundrobin.php
           grep -Fq 'public function roundrobin($passed_teams = null)' admin/helpers/class.roundrobin.php
-          grep -Fq 'checkdate($month, $day, $year)' admin/helpers/ical.php
-          grep -Fq '$physicalLines = preg_split(' admin/helpers/ical.php
-          grep -Fq 'public $cal = [];' admin/helpers/ical.php
+          grep -Fq 'checkdate($month, $day, $year)' admin/src/Legacy/Calendar/IcalParser.php
+          grep -Fq '$physicalLines = preg_split(' admin/src/Legacy/Calendar/IcalParser.php
+          grep -Fq 'public $cal = [];' admin/src/Legacy/Calendar/IcalParser.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/allprojectrounds.php AllprojectroundsModel sportsmanagementModelallprojectrounds
           grep -Fq 'class_alias(EditprojectteamModel::class' site/models/editprojectteam.php
           grep -Fq 'class_alias(EditteamModel::class' site/models/editteam.php
@@ -227,7 +233,7 @@ jobs:
             exit 1
           fi
 
-          if grep -Fq 'jimport(' site/helpers/countries.php site/helpers/simpleGMapGeocoder.php; then
+          if grep -Fq 'jimport(' site/helpers/countries.php site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php; then
             echo 'Legacy site helper regressed to jimport()' >&2
             exit 1
           fi
@@ -237,17 +243,17 @@ jobs:
             exit 1
           fi
 
-          if grep -Fq 'Joomla\CMS\Filesystem\' admin/helpers/transifex.php site/helpers/simpleGMapGeocoder.php; then
+          if grep -Fq 'Joomla\CMS\Filesystem\' admin/helpers/transifex.php site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php; then
             echo 'Legacy helper regressed to the removed CMS filesystem namespace' >&2
             exit 1
           fi
 
-          if grep -Fq 'ereg(' admin/helpers/ical.php; then
+          if grep -Fq 'ereg(' admin/src/Legacy/Calendar/IcalParser.php; then
             echo 'Legacy iCal parser regressed to PHP 8-incompatible ereg()' >&2
             exit 1
           fi
 
-          if grep -Fq 'explode("[\n]"' admin/helpers/ical.php; then
+          if grep -Fq 'explode("[\n]"' admin/src/Legacy/Calendar/IcalParser.php; then
             echo 'Legacy iCal parser regressed to the literal newline delimiter' >&2
             exit 1
           fi

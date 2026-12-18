@@ -16,8 +16,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap;
 use stdClass;
 use RuntimeException;
-use ical;
-use icaljsm;
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalParser as ical;
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalRecurrenceParser as icaljsm;
 use sportsmanagementHelper;
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ImportRuntimeLimits;
@@ -79,34 +79,6 @@ final class JlextdfbnetplayerimportModel extends BaseDatabaseModel
 
 		require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
 
-
-		// Derive the class name from the driver.
-		$class_name = 'icaljsm';
-		$class_file = dirname(__DIR__, 2) . '/helpers/icaljsm.php';
-		// Require the driver file
-		     if (File::exists($class_file)) {
-		         require_once $class_file;
-		       //throw new RuntimeException(sprintf('Driver not load: %s', $class_file));
-		     }
-
-		// If the class still doesn't exist we have nothing left to do but throw an exception.  We did our best.
-		     if (!class_exists($class_name)) {
-		         throw new RuntimeException(sprintf('Driver not load: %s', $class_name));
-		     }
-
-		// Derive the class name from the driver.
-		$class_name = 'Event';
-		$class_file = dirname(__DIR__, 2) . '/helpers/Event.php';
-		// Require the driver file
-		     if (File::exists($class_file)) {
-		         require_once $class_file;
-		       //throw new RuntimeException(sprintf('Driver not load: %s', $class_file));
-		     }
-
-		// If the class still doesn't exist we have nothing left to do but throw an exception.  We did our best.
-		     if (!class_exists($class_name)) {
-		         throw new RuntimeException(sprintf('Driver not load: %s', $class_name));
-		     }
 
 		parent::__construct($config, $factory);
 

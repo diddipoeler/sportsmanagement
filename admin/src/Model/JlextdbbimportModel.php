@@ -18,7 +18,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap;
 use stdClass;
-use ical;
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalParser as ical;
 use sportsmanagementHelper;
 
 use Joomla\CMS\Language\Text;
@@ -101,7 +101,6 @@ final class JlextdbbimportModel extends BaseDatabaseModel
 		ImportRuntimeLimits::apply($maxImportTime ?: 480, $maxImportMemory ?: '150M');
 
 
-		require_once dirname(__DIR__, 2) . '/helpers/ical.php';
 		require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
 
 		parent::__construct($config, $factory);
