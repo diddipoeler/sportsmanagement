@@ -23,7 +23,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
 
 /** Native Joomla 5/6 HTML view for project rankings. */
-final class HtmlView extends SportsManagementProjectHtmlView
+class HtmlView extends SportsManagementProjectHtmlView
 {
     public array $currentRanking = [];
     public array $homeRank = [];

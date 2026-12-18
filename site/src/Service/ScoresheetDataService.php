@@ -44,6 +44,9 @@ final class ScoresheetDataService
                 if (!is_object($player)) {
                     continue;
                 }
+                if ($position >= 8) {
+                    break;
+                }
                 ++$position;
                 $fields['Spieler' . $side . $position] = trim(
                     self::text($player->lastname ?? null) . ' ' . self::text($player->firstname ?? null)

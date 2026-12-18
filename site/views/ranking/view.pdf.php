@@ -12,4 +12,6 @@
  */
 \defined('_JEXEC') or die;
 
-require_once dirname(__DIR__, 2) . '/src/View/Ranking/LegacyPdfView.php';
+require_once __DIR__ . '/../../src/Legacy/LegacySiteViewAliases.php';
+
+\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteViewAliases::load('Ranking', 'Pdf', 'sportsmanagementViewRanking');

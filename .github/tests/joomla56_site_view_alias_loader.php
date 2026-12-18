@@ -41,6 +41,28 @@ namespace {
         exit(0);
     }
 
+    if (in_array($argv[1] ?? '', ['--ranking-pdf-first', '--scoresheet-html-first'], true)) {
+        $ranking = $argv[1] === '--ranking-pdf-first';
+        $view = $ranking ? 'Ranking' : 'Scoresheet';
+        $first = $ranking ? 'Pdf' : 'Html';
+        $second = $ranking ? 'Html' : 'Raw';
+        $alias = 'sportsmanagementView' . $view;
+        $prefix = 'Diddipoeler\\Component\\SportsManagement\\Site\\View\\' . $view . '\\';
+        require $root . '/site/views/' . strtolower($view) . '/view.' . strtolower($first) . '.php';
+        require $root . '/site/views/' . strtolower($view) . '/view.' . strtolower($first) . '.php';
+        require $root . '/site/views/' . strtolower($view) . '/view.' . strtolower($second) . '.php';
+        if ((new \ReflectionClass($alias))->getName() !== $prefix . $first . 'View'
+            || (new \ReflectionClass($prefix . $second . 'View'))->getName() !== $prefix . $second . 'View') {
+            throw new \RuntimeException('Format-specific aliases collided: ' . $view);
+        }
+        if ($ranking && (new \ReflectionMethod($prefix . 'PdfView', 'prepareView'))->getDeclaringClass()->getName()
+            !== $prefix . 'HtmlView') {
+            throw new \RuntimeException('Ranking PDF does not reuse native ranking preparation.');
+        }
+        echo 'Distinct frontend formats and first-loaded historical alias passed.' . PHP_EOL;
+        exit(0);
+    }
+
     if (($argv[1] ?? '') === '--jsonfeed-html') {
         $file = $root . '/site/views/jsonfeed/view.html.php';
         require $file;
@@ -79,7 +101,7 @@ namespace {
             }
         }
     }
-    foreach ([['Ical', 'Html', 'sportsmanagementViewIcal'], ['Ranking', 'Pdf', 'sportsmanagementViewRanking'],
+    foreach ([['Ical', 'Html', 'sportsmanagementViewIcal'], ['Scoresheet', 'Pdf', 'sportsmanagementViewScoresheet'],
               ['../Matrix', 'Html', 'sportsmanagementViewMatrix'], ['Matrix', 'Html', 'unrelatedClass']] as $invalid) {
         try {
             LegacySiteViewAliases::load(...$invalid);
@@ -92,5 +114,14 @@ namespace {
         'Diddipoeler\\Component\\SportsManagement\\Site\\View\\Ical\\RawView') {
         throw new \RuntimeException('Raw view alias changed unexpectedly');
     }
-    echo 'All 21 native site view bridge aliases and format guards passed.' . PHP_EOL;
+    LegacySiteViewAliases::load('Ranking', 'Pdf', 'sportsmanagementViewRanking');
+    LegacySiteViewAliases::load('Scoresheet', 'Html', 'sportsmanagementViewScoresheet');
+    foreach (['Ranking' => 'Html', 'Scoresheet' => 'Raw'] as $view => $format) {
+        $alias = 'sportsmanagementView' . $view;
+        if ((new \ReflectionClass($alias))->getName() !==
+            'Diddipoeler\\Component\\SportsManagement\\Site\\View\\' . $view . '\\' . $format . 'View') {
+            throw new \RuntimeException('Original alias unexpectedly replaced: ' . $view);
+        }
+    }
+    echo 'All native site view bridge aliases and format guards passed.' . PHP_EOL;
 }

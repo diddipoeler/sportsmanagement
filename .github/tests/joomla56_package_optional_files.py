@@ -735,7 +735,6 @@ class OptionalFilesTest(unittest.TestCase):
         """.split()}
         self.assertEqual(len(trial), 32)
         expected.update(trial)
-        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
         additional = {PurePosixPath(path) for path in """
             admin/views/close/tmpl/default.php
             admin/views/databasetool/tmpl/default.php
@@ -795,6 +794,12 @@ class OptionalFilesTest(unittest.TestCase):
             admin/views/treetomatchs/tmpl/editlist.php
             admin/views/treetomatchs/tmpl/editlist_data.php
             admin/views/update/tmpl/default.php
+        """.split()}
+        self.assertEqual(len(additional), 58)
+        expected.update(additional)
+        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
+        self.assertTrue(set(map(str, additional)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
+        additional = {PurePosixPath(path) for path in """
             admin/views/cpanel/tmpl/default.php
             admin/views/cpanel/tmpl/default_3.php
             admin/views/cpanel/tmpl/default_4.php
@@ -813,7 +818,7 @@ class OptionalFilesTest(unittest.TestCase):
             admin/views/project/tmpl/panel.php
             admin/views/projectteam/tmpl/edit_3.php
         """.split()}
-        self.assertEqual(len(additional), 75)
+        self.assertEqual(len(additional), 17)
         self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected | additional)
         self.assertTrue(set(map(str, additional)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         self.assertTrue(set(map(str, trial | promoted)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
@@ -901,7 +906,6 @@ class OptionalFilesTest(unittest.TestCase):
         """.split()}
         self.assertEqual(len(trial), 69)
         expected.update(trial)
-        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
         additional = {PurePosixPath(path) for path in """
             site/views/curve/tmpl/default_colorlegend.php
             site/views/curve/tmpl/default_curvejs.php
@@ -942,6 +946,12 @@ class OptionalFilesTest(unittest.TestCase):
             site/views/teamstats/tmpl/default_stats.php
             site/views/teamstree/tmpl/default.php
             site/views/treetonode/tmpl/default.php
+        """.split()}
+        self.assertEqual(len(additional), 39)
+        expected.update(additional)
+        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
+        self.assertTrue(set(map(str, additional)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
+        additional = {PurePosixPath(path) for path in """
             site/views/billardlivegames/tmpl/default.php
             site/views/editclub/tmpl/default.php
             site/views/editclub/tmpl/default_details.php
@@ -952,7 +962,7 @@ class OptionalFilesTest(unittest.TestCase):
             site/views/editteam/tmpl/default.php
             site/views/rankingplayerbillard/tmpl/default.php
         """.split()}
-        self.assertEqual(len(additional), 48)
+        self.assertEqual(len(additional), 9)
         self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT, extended=True), expected | additional)
         self.assertTrue(set(map(str, additional)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         self.assertTrue(set(map(str, trial)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
@@ -1002,11 +1012,10 @@ class OptionalFilesTest(unittest.TestCase):
         # can use the native MVC factory. Never alias PDF to HTML.
         expected = {"billardlivegames", "globalviews", "ical", "jltournamenttree",
                     "matchreport", "predictionuser", "rankingmatrix",
-                    "rankingplayerbillard", "resultsmatrix", "resultsranking", "scoresheet"}
+                    "rankingplayerbillard", "resultsmatrix", "resultsranking"}
         mapping = {ROOT / "site/views" / view / "view.html.php":
                    ROOT / "site/src/View" / view.capitalize() / "LegacyView.php"
                    for view in expected}
-        mapping[ROOT / "site/views/ranking/view.pdf.php"] = ROOT / "site/src/View/Ranking/LegacyPdfView.php"
         for bridge, target in mapping.items():
             code = bridge.read_text(encoding="utf-8")
             self.assertTrue(target.is_file(), target)
@@ -1015,7 +1024,7 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertNotIn("class sportsmanagementView", code)
             self.assertIn("class sportsmanagementview" + bridge.parent.name,
                           target.read_text(encoding="utf-8").lower())
-        self.assertEqual(len(mapping), 12)
+        self.assertEqual(len(mapping), 10)
 
     def test_current_season_layout_bridges(self):
         self.assertEqual(BUILDER.legacy_season_layout_bridges(ROOT), {

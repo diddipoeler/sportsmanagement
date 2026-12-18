@@ -11,7 +11,7 @@ def verify(relative, expected_target=None, expected_alias=None):
     source = ROOT / relative
     if source.name == 'view.html.php' and source.parent.parent == ROOT / 'admin/views':
         return verify_view(source, expected_target, expected_alias)
-    if source.parent.parent == ROOT / 'site/views' and source.name in ('view.html.php', 'view.raw.php'):
+    if source.parent.parent == ROOT / 'site/views' and source.name in ('view.html.php', 'view.raw.php', 'view.pdf.php'):
         return verify_site_view(source, expected_target, expected_alias)
     if source.parent == ROOT / 'site/models':
         return verify_site_model(source, expected_target, expected_alias)

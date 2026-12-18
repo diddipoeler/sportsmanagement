@@ -245,6 +245,24 @@ db "UPDATE ${t}project SET current_round=$old_round,current_round_auto=$old_roun
 UPDATE ${prefix}extensions SET params=UNHEX('$old_component_params') WHERE type='component' AND element='com_sportsmanagement';"
 request player "$base&view=player&tid=$tid&pid=$pid" 'Player' || failed=1
 request nextmatch "$base&view=nextmatch&mid=$mid" 'CI Away' || failed=1
+# The historical HTML scoresheet URL must emit an actual filled PDF, not an
+# HTML page or a PDF with the Joomla template appended.
+if ! docker exec jsm-joomla php -r '
+    $url = "http://127.0.0.1/index.php?" . $argv[1];
+    $context = stream_context_create(["http" => ["timeout" => 20, "ignore_errors" => true]]);
+    $body = file_get_contents($url, false, $context);
+    $headers = implode("\n", $http_response_header ?? []);
+    if (!is_string($body) || !preg_match("~^HTTP/\\S+ 200(?: |$)~m", $headers)
+        || !preg_match("~^Content-Type: application/pdf(?:[;\\s]|$)~im", $headers)
+        || !str_starts_with($body, "%PDF-") || !str_ends_with(rtrim($body), "%%EOF")) {
+        fwrite(STDERR, "Scoresheet response is not a complete PDF: " . $headers . PHP_EOL);
+        exit(1);
+    }
+    echo "Native scoresheet PDF response verified." . PHP_EOL;
+  ' "$base&view=scoresheet&mid=$mid" > frontend-reports/scoresheet.status 2>&1; then
+  cat frontend-reports/scoresheet.status >&2
+  failed=1
+fi
 # Exercise the exact shared-heading/Atum failure reported on the frontend.
 request tournamentbracket "$base&view=tournamentbracket" 'id="tournamentbracket"' || failed=1
 # A successful page alone is insufficient: inspect the actual inline JSON.

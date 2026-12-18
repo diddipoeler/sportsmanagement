@@ -14,10 +14,11 @@ final class LegacySiteViewAliases
 {
     private const HTML_VIEWS = [
         'Jlxmlexports', 'Json', 'Jsonfeed', 'Matrix', 'Nextmatch', 'Player', 'Ranking',
-        'Rankingalltime', 'Results', 'Rivals', 'Sishandball', 'Sportsmanagement',
+        'Rankingalltime', 'Results', 'Rivals', 'Scoresheet', 'Sishandball', 'Sportsmanagement',
         'Teaminfo', 'Teamplan', 'Teamstats', 'Tournamentbracket', 'Treetonode', 'Uefawertung',
     ];
     private const RAW_VIEWS = ['Curve', 'Ical', 'Jsonfeed', 'Scoresheet'];
+    private const PDF_VIEWS = ['Ranking'];
     // Only HTML views without a competing legacy format or helper alias.
     private const REVIEWED_HTML_ALIASES = [
         'Jlxmlexports', 'Json', 'Nextmatch', 'Player', 'Rankingalltime', 'Rivals',
@@ -62,7 +63,7 @@ final class LegacySiteViewAliases
      * If Joomla's PSR-4 autoloader is unavailable, load the shared base classes
      * in dependency order before including the fixed native view file.
      * @param string $view Canonical native directory name.
-     * @param string $format Canonical output format (Html or Raw).
+     * @param string $format Canonical output format (Html, Raw or Pdf).
      * @param string $legacy Historical case-insensitive view class name.
      * @return void
      */
@@ -71,6 +72,7 @@ final class LegacySiteViewAliases
         $allowed = match ($format) {
             'Html' => self::HTML_VIEWS,
             'Raw' => self::RAW_VIEWS,
+            'Pdf' => self::PDF_VIEWS,
             default => [],
         };
         if (!in_array($view, $allowed, true) || strcasecmp($legacy, 'sportsmanagementView' . $view) !== 0) {
@@ -80,7 +82,7 @@ final class LegacySiteViewAliases
         $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\View\\' . $view . '\\' . $format . 'View';
         if (!class_exists($native)) {
             $files = [];
-            if ($format === 'Html' && in_array($view, self::PROJECT_VIEWS, true)) {
+            if (($format === 'Html' || $format === 'Pdf') && in_array($view, self::PROJECT_VIEWS, true)) {
                 $files = [
                     'Service/SportsManagementSiteApplicationResolver.php',
                     'View/SportsManagementHtmlView.php',
@@ -91,6 +93,9 @@ final class LegacySiteViewAliases
                 $files[] = 'View/Jsonfeed/RawView.php';
             } elseif ($view === 'Json') {
                 $files[] = 'Service/SportsManagementSiteApplicationResolver.php';
+            }
+            if ($format === 'Pdf' && $view === 'Ranking') {
+                $files[] = 'View/Ranking/HtmlView.php';
             }
             $files[] = 'View/' . $view . '/' . $format . 'View.php';
             foreach ($files as $relative) {

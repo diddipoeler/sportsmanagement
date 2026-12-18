@@ -7,7 +7,8 @@ on:
       - 'site/views/ical/view.html.php'
       - 'site/src/View/Ical/LegacyView.php'
       - 'site/views/scoresheet/view.html.php'
-      - 'site/src/View/Scoresheet/LegacyView.php'
+      - 'site/src/View/Scoresheet/HtmlView.php'
+      - 'site/src/Service/ScoresheetPdfService.php'
       - 'admin/models/fields/parentdivision.php'
       - 'admin/models/fields/playgroundlist.php'
       - 'admin/models/fields/projectlist.php'
@@ -20,7 +21,8 @@ on:
       - 'site/views/ical/view.html.php'
       - 'site/src/View/Ical/LegacyView.php'
       - 'site/views/scoresheet/view.html.php'
-      - 'site/src/View/Scoresheet/LegacyView.php'
+      - 'site/src/View/Scoresheet/HtmlView.php'
+      - 'site/src/Service/ScoresheetPdfService.php'
       - 'admin/models/fields/parentdivision.php'
       - 'admin/models/fields/playgroundlist.php'
       - 'admin/models/fields/projectlist.php'
@@ -47,7 +49,8 @@ jobs:
           set -euo pipefail
           files=(
             site/src/View/Ical/LegacyView.php
-            site/src/View/Scoresheet/LegacyView.php
+            site/src/View/Scoresheet/HtmlView.php
+            site/src/Service/ScoresheetPdfService.php
             admin/models/fields/parentdivision.php
             admin/models/fields/playgroundlist.php
             admin/models/fields/projectlist.php
@@ -80,9 +83,10 @@ jobs:
           grep -Fq -- "class_exists('sportsmanagementModelNextMatch', false)" site/src/View/Ical/LegacyView.php
           grep -Fq -- 'is_file($legacyNextmatchModel)' site/src/View/Ical/LegacyView.php
           grep -Fq -- 'Nextmatch model facade could not be loaded.' site/src/View/Ical/LegacyView.php
-          grep -Fq -- 'ScoresheetDataService::prepare(' site/src/View/Scoresheet/LegacyView.php
-          grep -Fq -- 'is_file($template)' site/src/View/Scoresheet/LegacyView.php
-          ! grep -Fq -- 'sportsmanagementModelNextMatch' site/src/View/Scoresheet/LegacyView.php
+          grep -Fq -- 'ScoresheetPdfService::render(' site/src/View/Scoresheet/HtmlView.php
+          grep -Fq -- 'ScoresheetDataService::prepare(' site/src/Service/ScoresheetPdfService.php
+          grep -Fq -- 'is_file($template)' site/src/Service/ScoresheetPdfService.php
+          ! grep -Fq -- 'sportsmanagementModelNextMatch' site/src/View/Scoresheet/HtmlView.php
 
           grep -Fq -- '!is_string($rawApiKey)' modules/mod_sportsmanagement_google_calendar/helper.php
           grep -Fq -- '!is_string($rawCalendarId)' modules/mod_sportsmanagement_google_calendar/helper.php

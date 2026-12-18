@@ -81,7 +81,7 @@ jobs:
           map_js = Path('site/assets/js/ranking-map.js').read_text(encoding='utf-8')
 
           expected = {
-              'native view': (view, 'final class HtmlView extends SportsManagementProjectHtmlView'),
+              'native view': (view, 'class HtmlView extends SportsManagementProjectHtmlView'),
               'native model': (view, 'instanceof RankingModel'),
               'native calculation adapter': (view, 'RankingCalculationAdapter::calculate'),
               'native presentation helper': (view, 'RankingPresentationHelper::columns'),

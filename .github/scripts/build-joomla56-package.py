@@ -517,37 +517,37 @@ def reviewed_admin_list_layout_bridges(root, extended=False):
         ("sportsmanagements", ("default_body.php", "default_head.php")),
     ):
         excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames))
-    # Trial: specialist native administrator views and their exact partials.
+    # All 58 specialist administrator layouts passed reduced installation 50252204493.
     # Shared fieldsets/listheader/footer and historical match forms are not included.
+    for view in ("close", "databasetool", "extensions", "github", "githubinstall",
+                 "imagehandler", "imagelist", "jlextdbbimport", "jlextdfbkeyimport",
+                 "jlextdfbnetplayerimport", "jlexthandballnet", "jlextindividualsportes",
+                 "jlextlmoimports", "jlextprofleagimport", "jlextsisimport", "jlxmlexports",
+                 "jlxmlimport", "jlxmlimports", "joomleagueimport", "joomleagueimports",
+                 "jsmgooglecalendar", "smextxmleditor", "smquotestxt", "smquotetxt",
+                 "specialextensions", "transifex", "update"):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php",)))
+    for view, filenames in (
+        ("extensions", ("default_3.php", "default_4.php")),
+        ("github", ("add_issue.php", "github_result.php")),
+        ("imagehandler", ("default_image.php", "upload.php", "uploaddraganddrop.php")),
+        ("imagelist", ("default_image.php",)),
+        ("installhelper", ("install_step_1.php", "install_step_2.php")),
+        ("jlextdfbkeyimport", ("default_getdivision.php",)),
+        ("jlextdfbnetplayerimport", ("default_update.php",)),
+        ("jlextindividualsportes", ("default_generate.php", "default_massadd.php", "default_matches.php",
+                                   "default_matches_small_bore_rifle.php", "default_matrix.php")),
+        ("jlextsisimport", ("default_update.php",)),
+        ("jlxmlimports", ("form.php", "info.php", "selectpage.php", "update.php")),
+        ("joomleagueimport", ("positions.php",)),
+        ("joomleagueimports", ("import.php", "infofield.php")),
+        ("jsmgooglecalendar", ("default_3.php",)),
+        ("transifex", ("default_data.php",)),
+        ("treeto", ("gennode.php", "gennode_data.php")),
+        ("treetomatchs", ("editlist.php", "editlist_data.php")),
+    ):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames))
     if extended:
-        for view in ("close", "databasetool", "extensions", "github", "githubinstall",
-                     "imagehandler", "imagelist", "jlextdbbimport", "jlextdfbkeyimport",
-                     "jlextdfbnetplayerimport", "jlexthandballnet", "jlextindividualsportes",
-                     "jlextlmoimports", "jlextprofleagimport", "jlextsisimport", "jlxmlexports",
-                     "jlxmlimport", "jlxmlimports", "joomleagueimport", "joomleagueimports",
-                     "jsmgooglecalendar", "smextxmleditor", "smquotestxt", "smquotetxt",
-                     "specialextensions", "transifex", "update"):
-            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php",)))
-        for view, filenames in (
-            ("extensions", ("default_3.php", "default_4.php")),
-            ("github", ("add_issue.php", "github_result.php")),
-            ("imagehandler", ("default_image.php", "upload.php", "uploaddraganddrop.php")),
-            ("imagelist", ("default_image.php",)),
-            ("installhelper", ("install_step_1.php", "install_step_2.php")),
-            ("jlextdfbkeyimport", ("default_getdivision.php",)),
-            ("jlextdfbnetplayerimport", ("default_update.php",)),
-            ("jlextindividualsportes", ("default_generate.php", "default_massadd.php", "default_matches.php",
-                                       "default_matches_small_bore_rifle.php", "default_matrix.php")),
-            ("jlextsisimport", ("default_update.php",)),
-            ("jlxmlimports", ("form.php", "info.php", "selectpage.php", "update.php")),
-            ("joomleagueimport", ("positions.php",)),
-            ("joomleagueimports", ("import.php", "infofield.php")),
-            ("jsmgooglecalendar", ("default_3.php",)),
-            ("transifex", ("default_data.php",)),
-            ("treeto", ("gennode.php", "gennode_data.php")),
-            ("treetomatchs", ("editlist.php", "editlist_data.php")),
-        ):
-            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames))
         # Final isolated specialist layouts; keep common partials and match editors.
         for view, filenames in (
             ("cpanel", ("default.php", "default_3.php", "default_4.php",
@@ -599,26 +599,26 @@ def reviewed_site_layout_bridges(root, extended=False):
     ):
         excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
                         tuple("default_" + part + ".php" for part in parts), client="site"))
-    # Trial: additional native public lists, prediction and statistics layouts.
+    # All 39 additional public layouts passed reduced installation 50252204493.
     # Keep legacy-format feeds, scoresheets, match editors and ranking matrices.
+    for view in ("leaguechampionoverview", "predictionentry", "predictionranking",
+                 "predictionresults", "predictionrules", "predictionusers", "referee",
+                 "rivals", "rosteralltime", "staff", "stats", "statsranking",
+                 "statsrankingteams", "teamstats", "teamstree", "treetonode"):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
+                                               ("default.php",), client="site"))
+    for view, parts in (
+        ("curve", ("colorlegend", "curvejs")),
+        ("referee", ("career", "description", "gameshistory", "info")),
+        ("rivals", ("rivals",)),
+        ("rosteralltime", ("players", "players_tab")),
+        ("staff", ("career", "careerstats", "description", "info", "status")),
+        ("stats", ("attendance_stats", "flashchart", "goals_stats", "ranking", "stats")),
+        ("teamstats", ("attendance_stats", "flashchart", "homeaway_goals", "stats")),
+    ):
+        excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
+                        tuple("default_" + part + ".php" for part in parts), client="site"))
     if extended:
-        for view in ("leaguechampionoverview", "predictionentry", "predictionranking",
-                     "predictionresults", "predictionrules", "predictionusers", "referee",
-                     "rivals", "rosteralltime", "staff", "stats", "statsranking",
-                     "statsrankingteams", "teamstats", "teamstree", "treetonode"):
-            excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
-                                                   ("default.php",), client="site"))
-        for view, parts in (
-            ("curve", ("colorlegend", "curvejs")),
-            ("referee", ("career", "description", "gameshistory", "info")),
-            ("rivals", ("rivals",)),
-            ("rosteralltime", ("players", "players_tab")),
-            ("staff", ("career", "careerstats", "description", "info", "status")),
-            ("stats", ("attendance_stats", "flashchart", "goals_stats", "ranking", "stats")),
-            ("teamstats", ("attendance_stats", "flashchart", "homeaway_goals", "stats")),
-        ):
-            excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
-                            tuple("default_" + part + ".php" for part in parts), client="site"))
         # Isolated public and edit layouts already backed by native HTML views.
         # Do not omit the specialized editmatch or feed templates here.
         for view, filenames in (
