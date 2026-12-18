@@ -59,15 +59,10 @@ if (
     }
 }
 
-/** Include the component HTML helpers for the Joomla 5/6 runtime. */
-// Use the owning component's helper path even before Joomla dispatches it.
-HTMLHelper::addIncludePath(JPATH_SITE . '/components/com_sportsmanagement/helpers/html');
-HTMLHelper::_('behavior.formvalidator');
-HTMLHelper::_('behavior.keepalive');
-HTMLHelper::_('jquery.framework');
-
+/** Register the legacy view's form, session and jQuery assets through Joomla. */
 $document = $app->getDocument();
 $wa = $document->getWebAssetManager();
+$wa->useScript('form.validate')->useScript('keepalive')->useScript('jquery');
 
 $params_com     = ComponentHelper::getParams('com_sportsmanagement');
 $jsmgrid        = $params_com->get('use_jsmgrid');

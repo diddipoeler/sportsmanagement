@@ -22,7 +22,7 @@ use Google_Client;
 use Google_Service_Calendar;
 use Google_Service_Calendar_Event;
 use Google_Service_Calendar_EventDateTime;
-use JSMModelAdmin;
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\JSMModelAdmin;
 use RuntimeException;
 use SMStatistic;
 use sportsmanagementModeldatabasetool;
@@ -41,6 +41,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Service\PressReportImpo
 use Joomla\CMS\Language\Text;
 use Joomla\Utilities\ArrayHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Uri\Uri;
@@ -124,10 +125,10 @@ class MatchLegacyModel extends JSMModelAdmin
  */
 public static function getSingleMatchDatas($match_id = 0)
 	{
-		$app    = Factory::getApplication();
+		$app    = self::administratorApplication();
 		$jinput = $app->getInput();
 		$db     = self::sportsManagementDatabase($jinput->getInt('cfg_which_database', 0));
-		$query  = $db->getQuery(true);
+		$query  = $db->createQuery();
 		$result = array();
 
 		$query->select('m.*');
@@ -154,7 +155,7 @@ public static function getSingleMatchDatas($match_id = 0)
  */
 public static function insertSingleMatchData($match_id=0,$match_numer='',$valuehometeamplayer_id=0, $valueawayteamplayer_id=0,$valuehomeprojectteam_id=0, $valueawayprojectteam_id=0, $round_id = 0)
 {
-$app    = Factory::getApplication();
+$app    = self::administratorApplication();
 $date          = new Date('now', new \DateTimeZone('UTC'));
 		$user          = $app->getIdentity();
         $db            = self::sportsManagementDatabase();
@@ -197,7 +198,7 @@ return false;
 	public static function getMatchEvents($match_id = 0)
 	{
 		$db         = self::sportsManagementDatabase();
-		$query      = $db->getQuery(true);
+		$query      = $db->createQuery();
 		$query->select('me.*,t.name AS team,et.name AS event,CONCAT(t1.firstname," \'",t1.nickname,"\' ",t1.lastname) AS player1');
 		$query->from('#__sportsmanagement_match_event AS me');
 		$query->join('LEFT', '#__sportsmanagement_season_team_person_id AS tp1 ON tp1.id = me.teamplayer_id');
@@ -224,7 +225,7 @@ return false;
 public static function getMatchAllSingleData($project_id = 0)
 	{
 		$db    = self::joomlaDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
         $result = array();
         $query->clear();
 		$query->select('msi.round_id,msi.match_number,msi.projectteam1_id,msi.projectteam2_id,msi.match_id,msi.teamplayer1_id,msi.teamplayer2_id,msi.team1_result,msi.team2_result,r.roundcode');
@@ -241,8 +242,8 @@ public static function getMatchAllSingleData($project_id = 0)
 		}
 		catch (Exception $e)
 		{
-Factory::getApplication()->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR_FUNCTION_FAILED', $e->getCode(), $e->getMessage()), 'notice');
-Factory::getApplication()->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAILED', __FILE__, __LINE__), 'notice');
+self::administratorApplication()->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR_FUNCTION_FAILED', $e->getCode(), $e->getMessage()), 'notice');
+self::administratorApplication()->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAILED', __FILE__, __LINE__), 'notice');
 		}
 return $result;
 
@@ -259,7 +260,7 @@ return $result;
 	public static function getMatchSingleData($match_id = 0)
 	{
 		$db    = self::joomlaDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
         $result = array();
         $query->clear();
 		$query->select('m.*');
@@ -273,8 +274,8 @@ return $result;
 		}
 		catch (Exception $e)
 		{
-Factory::getApplication()->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR_FUNCTION_FAILED', $e->getCode(), $e->getMessage()), 'notice');
-Factory::getApplication()->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAILED', __FILE__, __LINE__), 'notice');
+self::administratorApplication()->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR_FUNCTION_FAILED', $e->getCode(), $e->getMessage()), 'notice');
+self::administratorApplication()->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAILED', __FILE__, __LINE__), 'notice');
 		}
 
 
@@ -329,7 +330,7 @@ break;
 }
 }
 
-// Factory::getApplication()->enqueueMessage(__METHOD__ . ' ' . __LINE__ . '<pre>'.print_r($result,true).'</pre>'   , 'notice');
+// self::administratorApplication()->enqueueMessage(__METHOD__ . ' ' . __LINE__ . '<pre>'.print_r($result,true).'</pre>'   , 'notice');
 
 
 		return $result;
@@ -345,10 +346,10 @@ break;
 	 */
 	public static function getMatchRelationsOptions($project_id, $excludeMatchId = 0)
 	{
-		$app   = Factory::getApplication();
+		$app   = self::administratorApplication();
         $matches = array();
 		$db    = self::joomlaDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('m.id AS value,m.match_date, p.timezone, t1.name AS t1_name, t2.name AS t2_name');
 		$query->from('#__sportsmanagement_match AS m');
 		$query->join('LEFT', '#__sportsmanagement_project_team AS pt1 ON m.projectteam1_id = pt1.id');
@@ -404,14 +405,14 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getteampersons($projectteam_id = 0, $filter = false, $persontype = 0)
 	{
-		$app               = Factory::getApplication();
+		$app               = self::administratorApplication();
 		$option            = $app->getInput()->getCmd('option');
         $result = array();
 		self::$_season_id  = (int) $app->getUserState("$option.season_id", 0);
 		self::$_project_id = (int) $app->getUserState("$option.pid", 0);
 
 		$db    = self::joomlaDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('sp.id AS value');
 		$query->select('pl.firstname,pl.nickname,pl.lastname,pl.info,sp.jerseynumber,pl.ordering,pl.knvbnr');
 		$query->select('pos.name AS positionname');
@@ -464,13 +465,13 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getSubstitutions($tid = 0, $match_id = 0)
 	{
-		$app              = Factory::getApplication();
+		$app              = self::administratorApplication();
 		$option           = $app->getInput()->getCmd('option');
 		self::$_season_id = (int) $app->getUserState("$option.season_id", 0);
 		$project_id       = (int) $app->getUserState("$option.pid", 0);
 		$starttime        = microtime();
 		$db               = self::joomlaDatabase();
-		$query            = $db->getQuery(true);
+		$query            = $db->createQuery();
 
 		$in_out = array();
 		$query->select('mp.id,mp.came_in,mp.teamplayer_id,mp.match_id,mp.in_out_time');
@@ -522,13 +523,13 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getRoster($team_id = 0, $project_position_id = 0, $match_id = 0, $position_value = 0)
 	{
-		$app               = Factory::getApplication();
+		$app               = self::administratorApplication();
 		$option            = $app->getInput()->getCmd('option');
 		self::$_season_id  = (int) $app->getUserState("$option.season_id", 0);
 		self::$_project_id = (int) $app->getUserState("$option.pid", 0);
 
 		$db    = self::joomlaDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('mp.id AS table_id,mp.match_id,mp.teamplayer_id AS value,mp.trikot_number AS trikot_number,mp.captain AS captain');
 		$query->select('pl.firstname,pl.nickname,pl.lastname,pl.info,pl.ordering,pl.position_id as person_position_id');
 		$query->select('pos.name AS positionname,pos.id as position_position_id');
@@ -576,11 +577,11 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getMatchText($match_id = 0, $cfg_which_database = 0)
 	{
-		$app    = Factory::getApplication();
+		$app    = self::administratorApplication();
         $result = array();
 		$option = $app->getInput()->getCmd('option');
 		$db     = self::sportsManagementDatabase($cfg_which_database);
-		$query  = $db->getQuery(true);
+		$query  = $db->createQuery();
 		$query->select('m.*');
 		$query->select('t1.name as t1name,t2.name as t2name');
 		$query->from('#__sportsmanagement_match AS m ');
@@ -618,7 +619,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	public static function getTeamsRefereeRoster($match_id = 0)
 	{
 		$db     = self::joomlaDatabase();
-		$query  = $db->getQuery(true);
+		$query  = $db->createQuery();
 		$result = array();
 
 		$query->select('spi.id AS value,pr.name,pr.middle_name,pr.short_name,pr.alias');
@@ -653,7 +654,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	public static function getProjectReferees($already_sel = false, $project_id = 0)
 	{
 		$db     = self::joomlaDatabase();
-		$query  = $db->getQuery(true);
+		$query  = $db->createQuery();
 		$result = array();
 		$query->select('pref.id AS value,pl.firstname,pl.nickname,pl.lastname,pl.info,pos.name AS positionname');
 		$query->select('concat(pl.firstname, \' - \',pl.lastname   ) AS text');
@@ -698,10 +699,10 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getMatchPersons($projectteam_id = 0, $project_position_id = 0, $match_id = 0, $table = 'player')
 	{
-		$app               = Factory::getApplication();
+		$app               = self::administratorApplication();
 		$option            = $app->getInput()->getCmd('option');
 		$db                = self::joomlaDatabase();
-		$query             = $db->getQuery(true);
+		$query             = $db->createQuery();
 		self::$_season_id  = (int) $app->getUserState("$option.season_id", 0);
 		self::$_project_id = (int) $app->getUserState("$option.pid", 0);
 
@@ -781,11 +782,11 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getInputStats($project_id)
 	{
-		$app    = Factory::getApplication();
+		$app    = self::administratorApplication();
 		$option = $app->getInput()->getCmd('option');
 
 		$db    = self::joomlaDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		require_once JPATH_COMPONENT_ADMINISTRATOR . '/statistics/base.php';
 
@@ -823,11 +824,11 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getMatchStatsInput($match_id, $projectteam1_id, $projectteam2_id)
 	{
-		$app       = Factory::getApplication();
+		$app       = self::administratorApplication();
 		$option    = $app->getInput()->getCmd('option');
 		$starttime = microtime();
 		$db        = self::joomlaDatabase();
-		$query     = $db->getQuery(true);
+		$query     = $db->createQuery();
 		$query->select('*');
 		$query->from('#__sportsmanagement_match_statistic ');
 		$query->where('match_id = ' . $match_id);
@@ -857,12 +858,12 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getMatchStaffStatsInput($match_id = 0, $projectteam1_id = 0, $projectteam2_id = 0)
 	{
-		$app       = Factory::getApplication();
+		$app       = self::administratorApplication();
 		$option    = $app->getInput()->getCmd('option');
 		$starttime = microtime();
 
 		$db    = self::joomlaDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		$query->select('*');
 		$query->from('#__sportsmanagement_match_staff_statistic ');
@@ -893,10 +894,10 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	public static function getProjectPositionsOptions($id = 0, $person_type = 1, $project_id = 0)
 	{
 		$starttime = microtime();
-		$app       = Factory::getApplication();
+		$app       = self::administratorApplication();
 		$db        = self::joomlaDatabase();
 		$result    = '';
-		$query     = $db->getQuery(true);
+		$query     = $db->createQuery();
 
 		$query->select('ppos.id AS value,pos.name AS text,pos.id AS posid,pos.id AS pposid');
 		$query->from('#__sportsmanagement_position AS pos ');
@@ -939,11 +940,11 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getEventsOptions($project_id = 0, $match_id = 0)
 	{
-		$app       = Factory::getApplication();
+		$app       = self::administratorApplication();
 		$starttime = microtime();
 
 		$db    = self::joomlaDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		$query->select('et.id AS value,et.name AS text,et.icon AS icon');
 
@@ -989,13 +990,13 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getMatchCommentary($match_id)
 	{
-		$app       = Factory::getApplication();
+		$app       = self::administratorApplication();
 		$option    = $app->getInput()->getCmd('option');
 		$starttime = microtime();
 
 		// Get a db connection.
 		$db    = self::sportsManagementDatabase($app->getUserState("com_sportsmanagement.cfg_which_database", false));
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		$query->select('*');
 		$query->from('#__sportsmanagement_match_commentary');
@@ -1375,7 +1376,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	{
 		$app      = $this->jsmapp;
 		$db       = self::sportsManagementDatabase();
-		$query    = $db->getQuery(true);
+		$query    = $db->createQuery();
 		$match_id = $data['match_id'];
 
 		if (isset($data['cid']))
@@ -2109,7 +2110,7 @@ break;
 	{
 		$app   = $this->jsmapp;
 		$db    = self::joomlaDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		$result = false;
 
@@ -2313,9 +2314,9 @@ $this->jsmapp->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUN
 					$this->jsmdb->setQuery($this->jsmquery);
 					$result_referee = $this->jsmdb->loadResult();
 
-//Factory::getApplication()->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' result <pre>'.print_r($result,true).'</pre>'   , 'notice');
-//Factory::getApplication()->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' project_referee_id <pre>'.print_r($project_referee_id,true).'</pre>'   , 'notice');
-//Factory::getApplication()->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' result_referee <pre>'.print_r($result_referee,true).'</pre>'   , 'notice');
+//self::administratorApplication()->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' result <pre>'.print_r($result,true).'</pre>'   , 'notice');
+//self::administratorApplication()->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' project_referee_id <pre>'.print_r($project_referee_id,true).'</pre>'   , 'notice');
+//self::administratorApplication()->enqueueMessage(__METHOD__ . ' ' . __LINE__ . ' result_referee <pre>'.print_r($result_referee,true).'</pre>'   , 'notice');
 
 					if ($result_referee)
 					{
@@ -2406,11 +2407,11 @@ $this->jsmapp->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUN
 	 */
 	public static function getMatchTeams($match_id=0,$projectteam1_id=0,$projectteam2_id=0,$sports_type_name='')
 	{
-		$app    = Factory::getApplication();
+		$app    = self::administratorApplication();
         $result = array();
 		$option = $app->getInput()->getCmd('option');
 		$db     = self::sportsManagementDatabase();
-		$query  = $db->getQuery(true);
+		$query  = $db->createQuery();
 
         $query->select('mc.*');
         $query->select('u.name AS editor');
@@ -2507,10 +2508,10 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getMatchData($match_id, $cfg_which_database = 0)
 	{
-		$app   = Factory::getApplication();
+		$app   = self::administratorApplication();
         $result = array();
 		$db    = self::sportsManagementDatabase($cfg_which_database);
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('m.*,m.extended as matchextended');
 		$query->select('t1.name AS hometeam, t1.id AS t1id');
 		$query->select('t2.name as awayteam, t2.id AS t2id');
@@ -2567,9 +2568,9 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function getRefereeRoster($project_position_id = 0, $match_id = 0, $project_referee_id = 0)
 	{
-		$app   = Factory::getApplication();
+		$app   = self::administratorApplication();
 		$db     = self::joomlaDatabase();
-		$query  = $db->getQuery(true);
+		$query  = $db->createQuery();
 		$result = array();
 		$query->select('pref.id AS value,pr.firstname,pr.nickname,pr.lastname,pr.email');
 		$query->select('concat(pr.firstname, \' - \',pr.lastname) AS text');
@@ -2664,7 +2665,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		$date          = $this->jsmdate;
 		$user          = $app->getIdentity();
 		$db            = self::sportsManagementDatabase();
-		$query         = $db->getQuery(true);
+		$query         = $db->createQuery();
 		$result        = true;
 		$positions     = $post['positions'];
 		$mid           = $post['id'];
@@ -2764,7 +2765,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		$date      = $this->jsmdate;
 		$user      = $app->getIdentity();
 		$db        = self::sportsManagementDatabase();
-		$query     = $db->getQuery(true);
+		$query     = $db->createQuery();
 		$result    = true;
 		$positions = $post['staffpositions'];
 		$mid       = $post['id'];
@@ -2855,12 +2856,12 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function savesubstitution($data)
 	{
-		$app    = Factory::getApplication();
+		$app    = self::administratorApplication();
 		$option = $app->getInput()->getCmd('option');
 		$date   = new Date('now', new \DateTimeZone('UTC'));
 		$user   = $app->getIdentity();
 		$db     = self::sportsManagementDatabase();
-		$query  = $db->getQuery(true);
+		$query  = $db->createQuery();
 
 		if (empty($data['project_position_id']))
 		{
@@ -3014,9 +3015,9 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function removeSubstitution($substitution_id)
 	{
-		$app   = Factory::getApplication();
+		$app   = self::administratorApplication();
 		$db    = self::sportsManagementDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		/**
 		 * the subsitute isn't getting in so we delete the substitution
 		 */
@@ -3051,7 +3052,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	{
 		$db = self::joomlaDatabase();
 
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		// Delete all custom keys
 		$conditions = array(
@@ -3095,7 +3096,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	{
 		$db = self::joomlaDatabase();
 
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		// Delete all custom keys
 		$conditions = array(
@@ -3138,7 +3139,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function savecomment($data)
 	{
-		$app  = Factory::getApplication();
+		$app  = self::administratorApplication();
 		$date = new Date('now', new \DateTimeZone('UTC'));
 		$user = $app->getIdentity();
 
@@ -3165,7 +3166,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		}
 
 		$db                = self::joomlaDatabase();
-		$query             = $db->getQuery(true);
+		$query             = $db->createQuery();
 		$temp              = new stdClass;
 		$temp->event_time  = $data['event_time'];
 		$temp->match_id    = $data['match_id'];
@@ -3206,7 +3207,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public static function saveevent($data)
 	{
-		$app  = Factory::getApplication();
+		$app  = self::administratorApplication();
 		$date = new Date('now', new \DateTimeZone('UTC'));
 		$user = $app->getIdentity();
         $statsvalue = 0;
@@ -3242,7 +3243,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		}
 
 		$db    = self::joomlaDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
         if ( !$data['doubleevents'] )
         {
@@ -3376,6 +3377,16 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 
 		return $data;
 	}
+
+    /**
+     * Resolve the administrator application through Joomla's public container.
+     *
+     * @return AdministratorApplication Active backend application.
+     */
+    private static function administratorApplication(): AdministratorApplication
+    {
+        return Factory::getContainer()->get(AdministratorApplication::class);
+    }
 
 	/**
 	 * Resolve the SportsManagement database selected by the administrator.

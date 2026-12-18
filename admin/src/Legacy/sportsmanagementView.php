@@ -23,7 +23,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Form\Form;
@@ -31,21 +30,6 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Exception;
 use Joomla\CMS\HTML\Helpers\Sidebar;
 use sportsmanagementHelper;
-
-/** Joomla 5/6 administrator behaviors required by legacy views. */
-// Use the owning component's helper path even before Joomla dispatches it.
-HTMLHelper::addIncludePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/html');
-//HTMLHelper::_('behavior.formvalidator');
-//HTMLHelper::_('behavior.keepalive');
-//HTMLHelper::_('jquery.framework');
-
-
-//$document = $app->getDocument();
-//$wa = $document->getWebAssetManager();
-
-//$wa->useScript('core');
-//$wa->useScript('form.validate');
-//$wa->useScript('keepalive');
 
 /**
  * sportsmanagementView
@@ -1094,7 +1078,7 @@ break;
         $title  = Text::_('JTOOLBAR_BATCH');
 		$layout = new FileLayout('rosterpositions', JPATH_ROOT . '/components/com_sportsmanagement/layouts');
 		$html   = $layout->render();
-		Toolbar::getInstance('toolbar')->appendButton('Custom', $html, 'batch');
+		$this->getDocument()->getToolbar('toolbar')->appendButton('Custom', $html, 'batch');
         $modal_params           = array();
         $modal_params['title']  = Text::_('JLIB_HTML_BEHAVIOR_UPLOADER_CURRENT_TITLE');
 		$modal_params['url']    = 'index.php?option=com_sportsmanagement&view=imagelist&author=&fieldid=&tmpl=component&imagelist=1&asset=com_sportsmanagement&folder=rosterground&type=rosterground';
@@ -1108,7 +1092,7 @@ break;
 		$title  = Text::_('JTOOLBAR_BATCH');
 		$layout = new FileLayout('newissue', JPATH_ROOT . '/components/com_sportsmanagement/layouts');
 		$html   = $layout->render();
-		Toolbar::getInstance('toolbar')->appendButton('Custom', $html, 'batch');
+		$this->getDocument()->getToolbar('toolbar')->appendButton('Custom', $html, 'batch');
 
 		$modal_params           = array();
         $modal_params['title']  = Text::_('COM_SPORTSMANAGEMENT_ADMIN_GITHUB_ADD_ISSUE');

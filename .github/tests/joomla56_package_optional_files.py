@@ -653,6 +653,20 @@ class OptionalFilesTest(unittest.TestCase):
                 <folder>services</folder></files></administration></extension>
             """)
             write("admin/services/provider.php", "<?php")
+            migrated = {
+                "admin": {"model.php": ("JSMModelAdmin", "JSMModelList", "JSMModelLegacy"),
+                          "view.php": ("sportsmanagementView",)},
+                "site": {"model.php": ("JSMJoomlaServices", "JSMModelSite", "JSMModelListSite", "JSMModelLegacySite"),
+                         "view.php": ("sportsmanagementView",)},
+            }
+            for client, libraries in migrated.items():
+                for library, names in libraries.items():
+                    bridge = []
+                    for name in names:
+                        bridge.append(f"require_once '/src/Legacy/{name}.php'; class_alias(Native::{name}, '{name}');")
+                        declaration = "trait" if name == "JSMJoomlaServices" else "class"
+                        write(f"{client}/src/Legacy/{name}.php", f"<?php\n{declaration} {name} {{}}\n")
+                    write(f"{client}/libraries/sportsmanagement/{library}", "<?php\n" + "\n".join(bridge))
             write("site/views/test/tmpl/default.php", "<?php")
             write("site/tmpl/test/default.php", "<?php")
             for base, kind in (("modules", "module"), ("admin/modules", "module"), ("plugins", "plugin")):
@@ -666,6 +680,10 @@ class OptionalFilesTest(unittest.TestCase):
                 audit.audit(root, names)
                 with self.assertRaisesRegex(SystemExit, "Missing installer entry: site/tmpl/test/default.php"):
                     audit.audit(root, names - {"site/tmpl/test/default.php"})
+                with self.assertRaisesRegex(SystemExit, "Missing installer entry: admin/src/Legacy/JSMModelAdmin.php"):
+                    audit.audit(root, names - {"admin/src/Legacy/JSMModelAdmin.php"})
+                with self.assertRaisesRegex(SystemExit, "Missing installer entry: site/libraries/sportsmanagement/view.php"):
+                    audit.audit(root, names - {"site/libraries/sportsmanagement/view.php"})
                 with self.assertRaisesRegex(SystemExit, "Missing installer entry: plugins/test/services/provider.php"):
                     audit.audit(root, names - {"plugins/test/services/provider.php"})
                 (root / "site/tmpl/test/default.php").unlink()

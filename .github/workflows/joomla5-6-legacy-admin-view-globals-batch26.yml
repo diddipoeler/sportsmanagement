@@ -52,7 +52,10 @@ jobs:
             exit 1
           fi
 
-          grep -Fq "HTMLHelper::_('behavior.formvalidator');" "$file"
-          grep -Fq "HTMLHelper::_('behavior.keepalive');" "$file"
-          grep -Fq "HTMLHelper::_('jquery.framework');" "$file"
+          grep -Fq 'getWebAssetManager()' "$file"
+          grep -Fq 'getToolbar(' "$file"
+          if grep -En "HTMLHelper::(addIncludePath|register|unregister)\(|HTMLHelper::_\('(behavior\.(core|keepalive|multiselect|combobox)|jquery\.framework)'|Toolbar::getInstance\(" "$file"; then
+            echo 'Removed Joomla 6 behavior, registry or toolbar access remains.' >&2
+            exit 1
+          fi
           grep -Fq 'class sportsmanagementView extends BaseHtmlView' "$file"

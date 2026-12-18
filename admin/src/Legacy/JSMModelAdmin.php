@@ -1641,7 +1641,7 @@ $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' jsmjinput id '.$
 			}
 		}
 
-		$prefix = $this->jsmapp->getCfg('dbprefix');
+		$prefix = $this->jsmapp->getConfig()->get('dbprefix');
 
 		switch ($this->getName())
 		{

@@ -377,6 +377,11 @@ namespace {
         throw new \RuntimeException('Match model required missing global helper or ignored database selection.');
     }
 
+    $applicationMethod = new \ReflectionMethod(\sportsmanagementModelMatch::class, 'administratorApplication');
+    if ($applicationMethod->invoke(null) !== $GLOBALS['jsmLegacyApp']) {
+        throw new \RuntimeException('The static legacy match methods did not resolve the administrator application.');
+    }
+
     $dates = \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper::class;
     if ($dates::convertDate('15-11-2026', 0) !== '2026-11-15'
         || $dates::convertDate('2026-11-15', 1) !== '15-11-2026'
@@ -400,6 +405,8 @@ namespace {
         'sportsmanagementHelper::getTimestamp(',
         'sportsmanagementHelper::recordActionLog(',
         'sportsmanagementHelper::saveExtraFields(',
+        'Factory::getApplication()',
+        '->getQuery(true)',
     ] as $call) {
         if (str_contains($library, $call) || str_contains($matchSource, $call)) {
             throw new \RuntimeException('A removed global helper is still used by match saves: ' . $call);
