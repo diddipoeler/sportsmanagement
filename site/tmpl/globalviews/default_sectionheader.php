@@ -1,7 +1,7 @@
 <?php
 /**
  * SportsManagement ein Programm zur Verwaltung für alle Sportarten
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage globalviews
  * @file       default_sectionheader.php
@@ -22,6 +22,12 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\MatchTimeHelper;
 $app = Factory::getApplication();
 $input = $app->getInput();
 $view = $input->getCmd('view');
+
+// The shared fallback must never shadow the specialised native results header.
+if ($view === 'results') {
+    require dirname(__DIR__) . '/results/default_sectionheader.php';
+    return;
+}
 
 if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
     $this->getDocument()->getWebAssetManager()->registerAndUseScript(
@@ -150,68 +156,6 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
                         }
                         ?>
                     </td>
-                </tr>
-            </table>
-            <?php
-            break;
-
-        case 'results':
-            ?>
-            <table class="table">
-                <tr>
-                    <td class="contentheading">
-                        <?php
-                        if ($this->roundid) {
-                            $title = Text::_('COM_SPORTSMANAGEMENT_RESULTS_ROUND_RESULTS');
-
-                            if (isset($this->division)) {
-                                $title = Text::sprintf(
-                                    'COM_SPORTSMANAGEMENT_RESULTS_ROUND_RESULTS2',
-                                    '<i>' . $this->division->name . '</i>'
-                                );
-                            }
-
-                            HtmlPresentationHelper::showMatchdaysTitle($title, $this->roundid, $this->config);
-
-                            if ($this->showediticon) {
-                                $routeparameter = [];
-                                $routeparameter['cfg_which_database'] = $input->getInt('cfg_which_database', 0);
-                                $routeparameter['s'] = $input->getInt('s', 0);
-                                $routeparameter['p'] = sportsmanagementModelProject::$projectslug;
-                                $routeparameter['r'] = sportsmanagementModelProject::$roundslug;
-                                $routeparameter['division'] = sportsmanagementModelResults::$divisionid;
-                                $routeparameter['mode'] = sportsmanagementModelResults::$mode;
-                                $routeparameter['order'] = sportsmanagementModelResults::$order;
-                                $routeparameter['layout'] = $this->config['result_style_edit'];
-                                $link = RouteHelper::getSportsmanagementRoute('results', $routeparameter);
-
-                                $imgTitle = Text::_('COM_SPORTSMANAGEMENT_RESULTS_ENTER_EDIT_RESULTS');
-                                $desc = HTMLHelper::image(
-                                    'media/com_sportsmanagement/jl_images/edit.png',
-                                    $imgTitle,
-                                    ['title' => $imgTitle]
-                                );
-                                echo ' ' . HTMLHelper::link($link, $desc);
-                            }
-                        } else {
-                            HtmlPresentationHelper::showMatchdaysTitle(
-                                Text::_('COM_SPORTSMANAGEMENT_RESULTS_PLAN'),
-                                0,
-                                $this->config
-                            );
-                        }
-                        ?>
-                    </td>
-                    <?php if ($this->config['show_matchday_dropdown'] == 1) : ?>
-                        <form name="resultsRoundSelector" method="post">
-                            <input type="hidden" name="option" value="com_sportsmanagement">
-                            <td></td>
-                            <td class="contentheading text-end">
-                                <?php echo HtmlPresentationHelper::getRoundSelectNavigation(false, $input->getInt('cfg_which_database', 0)); ?>
-                            </td>
-                            <td></td>
-                        </form>
-                    <?php endif; ?>
                 </tr>
             </table>
             <?php

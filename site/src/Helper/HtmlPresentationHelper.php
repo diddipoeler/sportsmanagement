@@ -14,8 +14,6 @@ namespace Diddipoeler\Component\SportsManagement\Site\Helper;
 \defined('_JEXEC') or die;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
-use \sportsmanagementModelProject;
-use \sportsmanagementModelResults;
 use \stdClass;
 use \Exception;
 use Joomla\CMS\Router\Route;
@@ -733,70 +731,35 @@ class HtmlPresentationHelper
 	}
 
 	/**
-	 * sportsmanagementHelperHtml::getRoundSelectNavigation()
-	 *
-	 * @param   mixed  $form
-	 *
-	 * @return
+	 * Render the historical round selector through the native navigation service.
+	 * Derives project and season from the active site request when an older
+	 * caller has not provided the helper's project context.
+	 * @param mixed $form Whether navigation targets the results edit form.
+	 * @param mixed $cfg_which_database SportsManagement database selector.
+	 * @param mixed $s Selected season identifier.
+	 * @return string Routed matchday select list, or empty without a project.
 	 */
 	public static function getRoundSelectNavigation($form, $cfg_which_database = 0, $s = 0)
 	{
-		$app = self::siteApplication();
-
-		// JInput object
-		$jinput = $app->getInput();
-		$rounds = sportsmanagementModelProject::getRoundOptions('ASC', $cfg_which_database);
-		$division = $jinput->get('division', 0, '');
-		$roundid = $jinput->get('r', 0, '');
-
-		$routeparameter = array();
-		$routeparameter['cfg_which_database'] = sportsmanagementModelProject::$cfg_which_database;
-		$routeparameter['s'] = sportsmanagementModelProject::$seasonid;
-		$routeparameter['p'] = sportsmanagementModelProject::$projectslug;
-		$routeparameter['r'] = sportsmanagementModelProject::$roundslug;
-		$routeparameter['division'] = sportsmanagementModelResults::$divisionid;
-		$routeparameter['mode'] = sportsmanagementModelResults::$mode;
-		$routeparameter['order'] = sportsmanagementModelResults::$order;
-		$routeparameter['layout'] = sportsmanagementModelProject::$layout;
-
-		//                $routeparameter['cfg_which_database'] = $cfg_which_database;
-		//                $routeparameter['s'] = self::siteApplication()->getInput()->getInt('s',0);
-		//        $routeparameter["p"] = sportsmanagementModelProject::$_project->slug;
-		//        $routeparameter['r'] = 0;
-		//        $routeparameter['division'] = $division;
-		//        $routeparameter['mode'] = '';
-		//        $routeparameter['order'] = '';
-		//        $routeparameter['layout'] = '';
-
-		if ($form) {
-			if ($roundid != 0)
-			{
-				$routeparameter['r'] = $roundid;
-			}
-			$currenturl = RouteHelper::getSportsmanagementRoute('results', $routeparameter);
-			$options = array();
-
-			foreach ($rounds as $r) {
-				$routeparameter['r'] = $r->slug;
-				$link = RouteHelper::getSportsmanagementRoute('results', $routeparameter);
-				$options[] = HTMLHelper::_('select.option', $link, $r->text);
-			}
-		} else {
-			if ($roundid != 0)
-			{
-				$routeparameter['r'] = $roundid;
-			}
-			$currenturl = RouteHelper::getSportsmanagementRoute('results', $routeparameter);
-			$options = array();
-
-			foreach ($rounds as $r) {
-				$routeparameter['r'] = $r->slug;
-				$link = RouteHelper::getSportsmanagementRoute('results', $routeparameter);
-				$options[] = HTMLHelper::_('select.option', $link, $r->text);
-			}
+		$input = self::siteApplication()->getInput();
+		$projectId = $input->getInt('p', 0);
+		if ($projectId <= 0 && is_object(self::$project)) {
+			$projectId = (int) (self::$project->id ?? 0);
 		}
+		$project = is_object(self::$project) && (int) (self::$project->id ?? 0) === $projectId
+			? self::$project
+			: (object) [
+				'id' => $projectId,
+				'season_id' => $input->getInt('s', 0),
+				'current_round' => $input->getInt('r', 0),
+			];
 
-		return HTMLHelper::_('select.genericlist', $options, 'select-round', 'onchange="top.location.href=this.options[this.selectedIndex].value;"', 'value', 'text', $currenturl);
+		return RoundPaginationHelper::selectNavigation(
+			$project,
+			(int) $cfg_which_database === 1 ? 1 : 0,
+			(int) $s > 0 ? (int) $s : (int) ($project->season_id ?? 0),
+			$input->getCmd('layout', $form ? 'form' : '')
+		);
 	}
 
 	/**

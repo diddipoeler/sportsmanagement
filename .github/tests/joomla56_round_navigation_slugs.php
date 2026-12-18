@@ -26,6 +26,7 @@ namespace Joomla\CMS\HTML {
     {
         public static array $optionLabels = [];
         public static string $selectedValue = '';
+        public static string $attributes = '';
 
         public static function link(string $url, string $label): string
         {
@@ -42,6 +43,7 @@ namespace Joomla\CMS\HTML {
 
             if ($action === 'select.genericlist') {
                 self::$selectedValue = $args[5];
+                self::$attributes = $args[2];
 
                 return implode('|', array_map(
                     static fn (object $o): string => $o->value,
@@ -88,6 +90,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
     {
         public static array $rounds = [];
         public static array $options = [];
+        public static int $optionReads = 0;
 
         public function setDatabaseSelector(int $value): void {}
         public function setProjectId(int $value): void {}
@@ -97,6 +100,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
         }
         public function getRoundOptions(string $order): array
         {
+            ++self::$optionReads;
             return self::$options;
         }
     }
@@ -324,6 +328,30 @@ namespace {
         || !str_contains($select, 'r=7%3Afinal')
         || str_contains($select, '8invalid')) {
         throw new \RuntimeException('Results dropdown accepted malformed round IDs.');
+    }
+
+    // Native results render from the prepared view rows without a model query,
+    // a global project alias, or an inline change handler.
+    $preloaded = [
+        (object) ['value' => '2:opening', 'text' => 'Opening'],
+        (object) ['value' => '7:final', 'text' => 'Final'],
+    ];
+    $reads = $model::$optionReads;
+    $nativeSelect = $helper::selectNavigation($project, 0, 5, '', $preloaded, 7, true);
+    if ($model::$optionReads !== $reads
+        || !str_contains($nativeSelect, 'r=2%3Aopening')
+        || !str_contains(\Joomla\CMS\HTML\HTMLHelper::$selectedValue, 'r=7%3Afinal')
+        || !str_contains(\Joomla\CMS\HTML\HTMLHelper::$attributes, 'data-jsm-selectround')
+        || str_contains(\Joomla\CMS\HTML\HTMLHelper::$attributes, 'onchange=')
+        || $helper::selectNavigation($project, 0, 5, '', [], 7, true) !== '') {
+        throw new \RuntimeException('Native preloaded round navigation regressed.');
+    }
+    $round = (object) ['id' => '7:final', 'name' => '<Final>'];
+    if ($helper::findRound([null, (object) ['id' => '7bad'], $round], 7) !== $round
+        || $helper::findRound([$round], 8) !== null
+        || $helper::heading('Results & scores', 7, $round, ['type_section_heading' => 1]) !== 'Results &amp; scores - &lt;Final&gt;'
+        || $helper::heading('Fixtures', 0, null, []) !== 'Fixtures') {
+        throw new \RuntimeException('Native result heading must use escaped project round data.');
     }
 
     // Oversized imported round aliases must be ignored by both the matchday

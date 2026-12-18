@@ -76,12 +76,10 @@ jobs:
             exit 1
           fi
 
-          grep -Fq 'SportsManagement native administrator Eventtype view could not be loaded.' "$eventtype_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementVieweventtype')" "$eventtype_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$eventtype_bridge" Eventtype sportsmanagementVieweventtype
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Eventtype edit view.' "$eventtype_native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Eventtype edit layout.' "$eventtype_layout"
 
-          grep -Fq 'SportsManagement native administrator Eventtypes view could not be loaded.' "$eventtypes_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewEventtypes')" "$eventtypes_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$eventtypes_bridge" Eventtypes sportsmanagementViewEventtypes
 
           echo 'Joomla 5/6 batch 147 contracts OK.'

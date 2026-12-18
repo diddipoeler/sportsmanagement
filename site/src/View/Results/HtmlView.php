@@ -70,7 +70,16 @@ final class HtmlView extends SportsManagementHtmlView
         ResultsLegacyViewCompatibility::register();
         ResultsLegacyProjectCompatibility::register();
         $this->registerLegacyRuntimeFacades();
-        $this->addTemplatePath(JPATH_SITE . '/components/com_sportsmanagement/tmpl/globalviews');
+        // The parent already supplies shared layouts. Restore the native view
+        // directory and active Joomla template override ahead of that fallback.
+        $this->addTemplatePath(JPATH_SITE . '/components/com_sportsmanagement/tmpl/results');
+        $template = (string) $this->app->getTemplate();
+        if (preg_match('/^[A-Za-z0-9_-]+$/D', $template)) {
+            $override = JPATH_SITE . '/templates/' . $template . '/html/com_sportsmanagement/results';
+            if (is_dir($override)) {
+                $this->addTemplatePath($override);
+            }
+        }
     }
 
     /**
@@ -364,6 +373,14 @@ final class HtmlView extends SportsManagementHtmlView
         }
 
         $wa = $document->getWebAssetManager();
+        if (!empty($this->config['show_matchday_dropdown'])) {
+            $wa->registerAndUseScript(
+                'com_sportsmanagement.site.selectround',
+                $base . '/components/com_sportsmanagement/assets/js/selectround.js',
+                ['version' => 'auto'],
+                ['defer' => true]
+            );
+        }
         $wa->registerAndUseStyle(
             'com_sportsmanagement.results',
             $base . '/components/com_sportsmanagement/assets/css/results.css'

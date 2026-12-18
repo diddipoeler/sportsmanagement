@@ -209,21 +209,31 @@ final class RoundPaginationHelper
      * @param int $cfgWhichDatabase Selected SportsManagement database.
      * @param int $seasonId Explicit season or zero for the project season.
      * @param string $layout Joomla results layout to include in option URLs.
+     * @param array|null $roundOptions Already loaded project round options, or null to query them.
+     * @param int|null $selectedRound Explicit effective round from the native view.
+     * @param bool $nativeAssets Use the native change-listener asset instead of the legacy inline handler.
      * @return string Joomla select-list markup or an empty string.
      */
     public static function selectNavigation(
         $project,
         int $cfgWhichDatabase = 0,
         int $seasonId = 0,
-        string $layout = 'form'
+        string $layout = 'form',
+        ?array $roundOptions = null,
+        ?int $selectedRound = null,
+        bool $nativeAssets = false
     ): string {
         if (!is_object($project) || self::positiveProjectId($project->id ?? null) === 0
             || self::databaseSelector($cfgWhichDatabase) === null) {
             return '';
         }
 
-        $model = self::createResultsDataModel($project, $cfgWhichDatabase);
-        $rounds = $model->getRoundOptions('ASC');
+        // Native views have already fetched the options from the selected database.
+        $rounds = $roundOptions;
+        if ($rounds === null) {
+            $model = self::createResultsDataModel($project, $cfgWhichDatabase);
+            $rounds = $model->getRoundOptions('ASC');
+        }
         if (!is_array($rounds) || !$rounds) {
             return '';
         }
@@ -236,7 +246,7 @@ final class RoundPaginationHelper
         $params['mode'] = $input->getInt('mode', 0);
         $params['order'] = $input->getInt('order', 0);
 
-        $currentRound = $input->getInt(
+        $currentRound = $selectedRound ?? $input->getInt(
             'r',
             self::positiveProjectId($project->current_round ?? null)
         );
@@ -280,11 +290,81 @@ final class RoundPaginationHelper
             'select.genericlist',
             $options,
             'select-round',
-            'onchange="top.location.href=this.options[this.selectedIndex].value;"',
+            $nativeAssets
+                ? 'class="form-select w-auto ms-auto" data-jsm-selectround'
+                : 'onchange="top.location.href=this.options[this.selectedIndex].value;"',
             'value',
             'text',
             $currentUrl
         );
+    }
+
+    /**
+     * Find the selected round in the view's already loaded project-scoped rows.
+     * Supports the native model's canonical ID:alias fields without a global model.
+     * @param array $rounds Prepared round records for the current project.
+     * @param int $roundId Effective selected round identifier.
+     * @return object|null Matching round row or null for a stale selection.
+     */
+    public static function findRound(array $rounds, int $roundId): ?object
+    {
+        if ($roundId <= 0) {
+            return null;
+        }
+        foreach ($rounds as $round) {
+            if (!is_object($round)) {
+                continue;
+            }
+            $value = self::roundIdAndSlug($round->id ?? $round->slug ?? null);
+            if ($value !== null && $value['id'] === $roundId) {
+                return $round;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Render an escaped results heading with optional names and dates.
+     * Uses only the selected round from the native view, not a second database read.
+     * @param string $title Translated section title.
+     * @param int $roundId Effective selected round identifier.
+     * @param object|null $round Prepared matching round data.
+     * @param array $config Section heading and date display settings.
+     * @return string Safely escaped heading HTML.
+     */
+    public static function heading(string $title, int $roundId, ?object $round, array $config): string
+    {
+        $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $output = $escape($title);
+        if ($roundId <= 0) {
+            return $output;
+        }
+
+        $name = $round->name ?? '';
+        $label = (int) ($config['type_section_heading'] ?? 0) === 1
+            && (is_string($name) || is_int($name)) && trim((string) $name) !== ''
+            ? (string) $name
+            : $roundId . '. ' . Text::_('COM_SPORTSMANAGEMENT_RESULTS_MATCHDAY');
+        $output .= ($output !== '' ? ' - ' : '') . $escape($label);
+
+        if ($round !== null && !empty($config['show_rounds_dates'])) {
+            $dates = [];
+            foreach ([$round->round_date_first ?? '', $round->round_date_last ?? ''] as $date) {
+                if (!is_string($date) || $date === '' || str_starts_with($date, '0000-00-00')
+                    || strtotime($date) === false) {
+                    continue;
+                }
+                $dates[$date] = $escape((string) HTMLHelper::date(
+                    $date, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_CALENDAR_DATE')
+                ));
+            }
+            if ($dates !== []) {
+                $output .= ' (' . implode(' - ', $dates) . ')';
+            }
+        }
+
+        return $output;
     }
 
     /**

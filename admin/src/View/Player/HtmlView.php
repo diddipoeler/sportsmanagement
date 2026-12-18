@@ -23,7 +23,6 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Database\DatabaseInterface;
 
 /** Native Joomla 5/6 administrator form view for persons/players. */
 final class HtmlView extends BaseHtmlView
@@ -132,21 +131,6 @@ final class HtmlView extends BaseHtmlView
 
         $this->addToolbar();
         parent::display($tpl);
-    }
-
-    /**
-     * Resolve and validate Joomla's primary database service.
-     * @return DatabaseInterface
-     */
-    private static function joomlaDatabase(): DatabaseInterface
-    {
-        $database = Factory::getContainer()->get(DatabaseInterface::class);
-
-        if (!$database instanceof DatabaseInterface) {
-            throw new \RuntimeException('SportsManagement player view database service is unavailable.', 500);
-        }
-
-        return $database;
     }
 
     /**

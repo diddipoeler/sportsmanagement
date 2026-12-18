@@ -5,6 +5,8 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/assets/js/results-round.js'
+      - 'site/assets/js/selectround.js'
+      - 'site/src/Helper/RoundPaginationHelper.php'
       - 'site/tmpl/results/default_sectionheader.php'
       - 'site/tmpl/stats/default_attendance_stats.php'
       - 'site/tmpl/stats/default_goals_stats.php'
@@ -15,6 +17,8 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/assets/js/results-round.js'
+      - 'site/assets/js/selectround.js'
+      - 'site/src/Helper/RoundPaginationHelper.php'
       - 'site/tmpl/results/default_sectionheader.php'
       - 'site/tmpl/stats/default_attendance_stats.php'
       - 'site/tmpl/stats/default_goals_stats.php'
@@ -54,8 +58,10 @@ jobs:
             ! grep -Fq -- 'Restricted access' "$file"
           done
           node --check site/assets/js/results-round.js
+          node --check site/assets/js/selectround.js
           ! grep -Fqi -- 'onchange=' site/tmpl/results/default_sectionheader.php
-          grep -Fq -- 'data-jsm-results-round' site/tmpl/results/default_sectionheader.php
+          grep -Fq -- 'RoundPaginationHelper::selectNavigation(' site/tmpl/results/default_sectionheader.php
+          grep -Fq -- 'data-jsm-selectround' site/src/Helper/RoundPaginationHelper.php
           grep -Fq -- '@version    5.6.0' site/tmpl/stats/default_attendance_stats.php
           grep -Fq -- '@version    5.6.0' site/tmpl/stats/default_goals_stats.php
           grep -Fq -- '@version    5.6.0' site/tmpl/teamstats/default_attendance_stats.php

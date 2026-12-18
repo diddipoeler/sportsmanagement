@@ -117,6 +117,47 @@ db "UPDATE ${t}project SET use_leaguechampion=$old_overview WHERE id=$p; UPDATE 
 
 request ranking "$base&view=ranking&r=$r" 'CI Historical Home' || failed=1
 request results "$base&view=results&r=$r" 'CI Away' || failed=1
+# The results header must use the prepared native selector, not an old model alias.
+if python3 - frontend-reports/results.html <<'PYTHON'
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+import sys
+
+class NativeRoundSelect(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_selector = False
+        self.options = []
+        self.selected = None
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == 'select' and 'data-jsm-selectround' in values:
+            self.in_selector = True
+            assert 'onchange' not in values, values
+        elif tag == 'option' and self.in_selector:
+            self.options.append(values.get('value', ''))
+            if 'selected' in values:
+                self.selected = values.get('value')
+
+    def handle_endtag(self, tag):
+        if tag == 'select':
+            self.in_selector = False
+
+parser = NativeRoundSelect()
+parser.feed(Path(sys.argv[1]).read_text(encoding='utf-8'))
+assert parser.options and parser.selected in parser.options, parser.options
+url = urlsplit(urljoin('http://127.0.0.1/index.php', parser.selected))
+assert url.netloc == '127.0.0.1' and url.scheme == 'http', parser.selected
+Path('frontend-reports/results_selected_round.url').write_text(url.path + ('?' + url.query if url.query else ''))
+print('Native results round selector and selected option confirmed.')
+PYTHON
+then
+  request results_selected_round "$(cat frontend-reports/results_selected_round.url)" 'CI Away' || failed=1
+else
+  failed=1
+fi
 # Cover the combined views and the cross-table on actual Joomla HTTP responses.
 # Enable both logo axes only in the disposable upgrade fixture.
 db "DELETE FROM ${t}template_config WHERE project_id=$p AND template='matrix';

@@ -51,12 +51,11 @@ jobs:
           from pathlib import Path
 
           player = Path('admin/src/View/Player/HtmlView.php').read_text()
-          if player.count('private static function joomlaDatabase(): DatabaseInterface') != 1:
-              raise SystemExit('Player view must have exactly one Joomla DB helper')
-          if 'self::joomlaDatabase()' not in player:
-              raise SystemExit('Player view bypasses centralized Joomla DB access')
-          if player.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
-              raise SystemExit('Player view should have exactly one Joomla DB container access')
+          if 'joomlaDatabase(' in player or 'DatabaseInterface::class' in player:
+              raise SystemExit('Player editor must leave database reads to its model')
+          for method in ('$model->getEditorExtraFields(', '$model->getAgeGroupID('):
+              if method not in player:
+                  raise SystemExit('Player editor bypasses native model data access: ' + method)
 
           pagination = Path('site/src/Helper/RoundPaginationHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in pagination:
