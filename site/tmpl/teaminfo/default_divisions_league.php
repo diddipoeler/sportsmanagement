@@ -9,6 +9,9 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -98,13 +101,13 @@ echo $this->loadTemplate('jsm_notes');
         ?>
         <tr class="">
             <td><?php echo $season->season; ?></td>
-            <td><?php echo JSMCountries::getCountryFlag($season->leaguecountry) . $season->league; ?></td>
+            <td><?php echo CountriesHelper::getCountryFlag($season->leaguecountry) . $season->league; ?></td>
             <td>
                 <?php
                 if ($this->config['show_team_hist_picture'])
                 {
-                    $picture = !$season->season_picture ? sportsmanagementHelper::getDefaultPlaceholder('team') : $season->season_picture;
-                    echo sportsmanagementHelperHtml::getBootstrapModalImage(
+                    $picture = !$season->season_picture ? SportsManagementHelper::getDefaultPlaceholder('team') : $season->season_picture;
+                    echo HtmlPresentationHelper::getBootstrapModalImage(
                         'teaminfohistory' . $season->ptid . '-' . $season->projectid,
                         $picture,
                         $this->team->name,
@@ -117,7 +120,7 @@ echo $this->loadTemplate('jsm_notes');
                 }
                 else
                 {
-                    echo sportsmanagementHelperHtml::getBootstrapModalImage(
+                    echo HtmlPresentationHelper::getBootstrapModalImage(
                         'teaminfohistory' . $season->ptid . '-' . $season->projectid,
                         'media/com_sportsmanagement/jl_images/icon_copyright_2.png',
                         $this->team->name,
@@ -132,7 +135,7 @@ echo $this->loadTemplate('jsm_notes');
                 if ($this->showediticon)
                 {
                     $link = 'index.php?option=com_sportsmanagement&tmpl=component&view=editprojectteam&ptid=' . $season->ptid . '&tid=' . $this->teamid . '&p=' . $season->projectid;
-                    echo sportsmanagementHelperHtml::getBootstrapModalImage(
+                    echo HtmlPresentationHelper::getBootstrapModalImage(
                         'teamedit' . $season->ptid,
                         'administrator/components/com_sportsmanagement/assets/images/teams.png',
                         Text::_('COM_SPORTSMANAGEMENT_ADMIN_TEAMINFO_EDIT_DETAILS'),

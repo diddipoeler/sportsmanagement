@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Helper;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -492,14 +493,14 @@ final class ResultsLegacyViewCompatibility
 
     /**
      * Resolve the configured image placeholder for a legacy logo type.
-     * Uses the historical SportsManagement helper when installed, returning an empty string otherwise.
+     * Uses the native SportsManagement helper when installed, returning an empty string otherwise.
      * @param string $type Requested default logo or image placeholder category.
      * @return string Placeholder image path or empty string.
      */
     private static function defaultPlaceholder(string $type): string
     {
-        if (class_exists('sportsmanagementHelper') && method_exists('sportsmanagementHelper', 'getDefaultPlaceholder')) {
-            return (string) \sportsmanagementHelper::getDefaultPlaceholder($type);
+        if (class_exists(SportsManagementHelper::class) && method_exists(SportsManagementHelper::class, 'getDefaultPlaceholder')) {
+            return (string) SportsManagementHelper::getDefaultPlaceholder($type);
         }
 
         return '';
@@ -507,14 +508,14 @@ final class ResultsLegacyViewCompatibility
 
     /**
      * Resolve a country flag for legacy result rows.
-     * Uses the existing JSMCountries integration only when its helper class is loaded.
+     * Uses the native CountriesHelper integration only when its helper class is loaded.
      * @param string $country Three-letter country code.
      * @return string Flag HTML or URL supplied by the legacy helper, or empty text.
      */
     private static function countryFlag(string $country): string
     {
-        if ($country !== '' && class_exists('JSMCountries') && method_exists('JSMCountries', 'getCountryFlag')) {
-            return (string) \JSMCountries::getCountryFlag($country);
+        if ($country !== '' && class_exists(CountriesHelper::class) && method_exists(CountriesHelper::class, 'getCountryFlag')) {
+            return (string) CountriesHelper::getCountryFlag($country);
         }
 
         return '';
@@ -522,7 +523,7 @@ final class ResultsLegacyViewCompatibility
 
     /**
      * Format a result-row team name while retaining favourite-team emphasis.
-     * Delegates to the legacy formatter when available and otherwise HTML-escapes the team name safely.
+     * Delegates to the native formatter when available and otherwise HTML-escapes the team name safely.
      * @param object $team Team record containing the display name and ID.
      * @param array $config Results presentation settings.
      * @param bool $favorite Whether this team should be highlighted.
@@ -530,8 +531,8 @@ final class ResultsLegacyViewCompatibility
      */
     private static function formatTeamName(object $team, array $config, bool $favorite): string
     {
-        if (class_exists('sportsmanagementHelper') && method_exists('sportsmanagementHelper', 'formatTeamName')) {
-            return (string) \sportsmanagementHelper::formatTeamName(
+        if (class_exists(SportsManagementHelper::class) && method_exists(SportsManagementHelper::class, 'formatTeamName')) {
+            return (string) SportsManagementHelper::formatTeamName(
                 $team,
                 't' . (int) ($team->id ?? 0),
                 $config,

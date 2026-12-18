@@ -115,4 +115,25 @@ $siteExport = file_get_contents(JPATH_SITE . '/src/Model/JlxmlexportsModel.php')
 if (str_contains($siteExport, '/helpers/sportsmanagement.php')) {
     throw new RuntimeException('Unused legacy helper loaded by frontend XML export.');
 }
+
+// Native frontend layouts use the PSR-4 helpers, not their compatibility names.
+$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(JPATH_SITE . '/tmpl'));
+foreach ($iterator as $file) {
+    if (!$file->isFile() || $file->getExtension() !== 'php') {
+        continue;
+    }
+    $source = file_get_contents($file->getPathname());
+    if (preg_match('/\b(?:sportsmanagementHelper|sportsmanagementHelperHtml|sportsmanagementHelperRoute|JSMCountries)::/', $source)) {
+        throw new RuntimeException('Legacy global helper in native frontend layout: ' . $file->getPathname());
+    }
+}
+foreach ([
+    'site/src/Helper/HtmlPresentationHelper.php',
+    'site/tmpl/rankingalltime/default_rankingrows.php',
+] as $file) {
+    $source = file_get_contents(dirname(__DIR__, 2) . '/' . $file);
+    if (!str_contains($source, "SiteRouteHelper::view('matchreport'") || str_contains($source, 'getMatchReportRoute(')) {
+        throw new RuntimeException('Ranking match report route regressed: ' . $file);
+    }
+}
 echo "Native helper compatibility passed.\n";

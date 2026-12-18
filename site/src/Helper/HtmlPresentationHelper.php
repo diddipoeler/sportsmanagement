@@ -13,8 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Helper;
 
 \defined('_JEXEC') or die;
 use Joomla\CMS\Application\CMSApplicationInterface;
-use \sportsmanagementHelper;
-use \sportsmanagementHelperRoute;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use \sportsmanagementModelProject;
 use \sportsmanagementModelResults;
 use \stdClass;
@@ -101,7 +100,7 @@ class HtmlPresentationHelper
 				if ($config['show_events_with_icons'] == 1) {
 					/** Event icon as thumbnail on the tab (a placeholder icon is used when the icon does not exist) */
 					$imgTitle = Text::_($event->name);
-					$tab_content = sportsmanagementHelper::getPictureThumb($event->icon, $imgTitle, $width, $height, $type);
+					$tab_content = SportsManagementHelper::getPictureThumb($event->icon, $imgTitle, $width, $height, $type);
 				} else {
 					$tab_content = Text::_($event->name);
 				}
@@ -141,7 +140,7 @@ class HtmlPresentationHelper
 					/** Event icon as thumbnail on the tab (a placeholder icon is used when the icon does not exist) */
 					$imgTitle = Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_SUBSTITUTION');
 					$pic_tab = 'images/com_sportsmanagement/database/events/' . $project->fs_sport_type_name . '/change.png';
-					$tab_content = sportsmanagementHelper::getPictureThumb($pic_tab, $imgTitle, $width, $height, $type);
+					$tab_content = SportsManagementHelper::getPictureThumb($pic_tab, $imgTitle, $width, $height, $type);
 				} else {
 					$tab_content = Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_SUBSTITUTION');
 				}
@@ -247,7 +246,7 @@ class HtmlPresentationHelper
 				$height = 20;
 				$type = 4;
 				$imgTitle = Text::_($event->name);
-				$icon = sportsmanagementHelper::getPictureThumb($event->icon, $imgTitle, $width, $height, $type);
+				$icon = SportsManagementHelper::getPictureThumb($event->icon, $imgTitle, $width, $height, $type);
 
 				$output .= $icon;
 			}
@@ -263,7 +262,7 @@ class HtmlPresentationHelper
 			}
 
 			if (strlen($matchevent->firstname1 . $matchevent->lastname1) > 0) {
-				$output .= sportsmanagementHelper::formatName(null, $matchevent->firstname1, $matchevent->nickname1, $matchevent->lastname1, $config["name_format"]);
+				$output .= SportsManagementHelper::formatName(null, $matchevent->firstname1, $matchevent->nickname1, $matchevent->lastname1, $config["name_format"]);
 			} else {
 				$output .= Text::_('COM_SPORTSMANAGEMENT_UNKNOWN_PERSON');
 			}
@@ -315,11 +314,11 @@ class HtmlPresentationHelper
 			$output .= '&nbsp;' . $subs->in_out_time . '. ' . Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_SUBSTITUTION_MINUTE');
 			$output .= '<br />';
 			$output .= $imgOut;
-			$output .= '&nbsp;' . sportsmanagementHelper::formatName(null, $subs->out_firstname, $subs->out_nickname, $subs->out_lastname, $config["name_format"]);
+			$output .= '&nbsp;' . SportsManagementHelper::formatName(null, $subs->out_firstname, $subs->out_nickname, $subs->out_lastname, $config["name_format"]);
 			$output .= '&nbsp;(' . Text::_($subs->out_position) . ')';
 			$output .= '<br />';
 			$output .= $imgIn;
-			$output .= '&nbsp;' . sportsmanagementHelper::formatName(null, $subs->firstname, $subs->nickname, $subs->lastname, $config["name_format"]);
+			$output .= '&nbsp;' . SportsManagementHelper::formatName(null, $subs->firstname, $subs->nickname, $subs->lastname, $config["name_format"]);
 			$output .= '&nbsp;(' . Text::_($subs->in_position) . ')';
 			$output .= '<br /><br />';
 			$output .= '</li>';
@@ -588,7 +587,7 @@ class HtmlPresentationHelper
 				$routeparameter['from'] = 0;
 				$routeparameter['to'] = 0;
 				$routeparameter['division'] = $hometeam->division_slug;
-				$link = sportsmanagementHelperRoute::getSportsmanagementRoute('ranking', $routeparameter);
+				$link = RouteHelper::getSportsmanagementRoute('ranking', $routeparameter);
 
 				$output .= HTMLHelper::link($link, $hometeam->$nametype);
 			} else {
@@ -608,7 +607,7 @@ class HtmlPresentationHelper
 					$routeparameter['from'] = 0;
 					$routeparameter['to'] = 0;
 					$routeparameter['division'] = $guestteam->division_slug;
-					$link = sportsmanagementHelperRoute::getSportsmanagementRoute('ranking', $routeparameter);
+					$link = RouteHelper::getSportsmanagementRoute('ranking', $routeparameter);
 
 					$output .= HTMLHelper::link($link, $guestteam->$nametype);
 				} else {
@@ -638,7 +637,7 @@ class HtmlPresentationHelper
 		$cfg_which_database = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
 
 		// Get a db connection.
-		$db = sportsmanagementHelper::getDBConnection(true, $cfg_which_database);
+		$db = SportsManagementHelper::getDBConnection(true, $cfg_which_database);
 		$query = $db->createQuery();
 
 		$projectid = self::siteApplication()->getInput()->getInt('p', 0);
@@ -689,7 +688,7 @@ class HtmlPresentationHelper
 					$routeparameter['from'] = 0;
 					$routeparameter['to'] = 0;
 					$routeparameter['division'] = 0;
-					$link = sportsmanagementHelperRoute::getSportsmanagementRoute('ranking', $routeparameter);
+					$link = RouteHelper::getSportsmanagementRoute('ranking', $routeparameter);
 
 					echo HTMLHelper::link($link, $thisround->name);
 				} else {
@@ -718,7 +717,7 @@ class HtmlPresentationHelper
 		}
 
 		if (COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO) {
-			sportsmanagementHelper::setDebugInfoText(__METHOD__, __FUNCTION__, __CLASS__, __LINE__, $my_text);
+			SportsManagementHelper::setDebugInfoText(__METHOD__, __FUNCTION__, __CLASS__, __LINE__, $my_text);
 		}
 	}
 
@@ -763,12 +762,12 @@ class HtmlPresentationHelper
 			{
 				$routeparameter['r'] = $roundid;
 			}
-			$currenturl = sportsmanagementHelperRoute::getSportsmanagementRoute('results', $routeparameter);
+			$currenturl = RouteHelper::getSportsmanagementRoute('results', $routeparameter);
 			$options = array();
 
 			foreach ($rounds as $r) {
 				$routeparameter['r'] = $r->slug;
-				$link = sportsmanagementHelperRoute::getSportsmanagementRoute('results', $routeparameter);
+				$link = RouteHelper::getSportsmanagementRoute('results', $routeparameter);
 				$options[] = HTMLHelper::_('select.option', $link, $r->text);
 			}
 		} else {
@@ -776,12 +775,12 @@ class HtmlPresentationHelper
 			{
 				$routeparameter['r'] = $roundid;
 			}
-			$currenturl = sportsmanagementHelperRoute::getSportsmanagementRoute('results', $routeparameter);
+			$currenturl = RouteHelper::getSportsmanagementRoute('results', $routeparameter);
 			$options = array();
 
 			foreach ($rounds as $r) {
 				$routeparameter['r'] = $r->slug;
-				$link = sportsmanagementHelperRoute::getSportsmanagementRoute('results', $routeparameter);
+				$link = RouteHelper::getSportsmanagementRoute('results', $routeparameter);
 				$options[] = HTMLHelper::_('select.option', $link, $r->text);
 			}
 		}
@@ -802,7 +801,7 @@ class HtmlPresentationHelper
 		$cfg_which_database = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
 
 		// Get a db connection.
-		$db = sportsmanagementHelper::getDBConnection(true, $cfg_which_database);
+		$db = SportsManagementHelper::getDBConnection(true, $cfg_which_database);
 		$query = $db->createQuery();
 
 		if (!isset(self::$teams[$game->projectteam1_id])) {
@@ -914,7 +913,7 @@ class HtmlPresentationHelper
 			$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
 			$routeparameter['p'] = $game->project_slug;
 			$routeparameter['pgid'] = $game->playground_slug;
-			$link = sportsmanagementHelperRoute::getSportsmanagementRoute('playground', $routeparameter);
+			$link = RouteHelper::getSportsmanagementRoute('playground', $routeparameter);
 
 			$playgroundName = ($config['show_playground_name'] == 'name') ? $pginfo->name : $pginfo->short_name; ?>
 			<span class='hasTip' title='<?php echo $toolTipTitle; ?> :: <?php echo $toolTipText; ?>'>
@@ -1215,19 +1214,11 @@ class HtmlPresentationHelper
 	 */
 	public function getThumbScore($game, $projectteam_id, $attributes = null)
 	{
-		if (!$img = self::getThumbUpDownImg($game, $projectteam_id, $attributes = null)) {
+		if (!$img = self::getThumbUpDownImg($game, $projectteam_id, $attributes)) {
 			return false;
 		}
 
-		$txt = $teams[$game->projectteam1_id]->name . ' - ' . $teams[$game->projectteam2_id]->name . ' ' . $game->team1_result . ' - ' . $game->team2_result;
-
-		$attribs = array('title' => $txt);
-
-		if (is_array($attributes)) {
-			$attribs = array_merge($attributes, $attribs);
-		}
-
-		$url = Route::_(sportsmanagementHelperRoute::getMatchReportRoute($game->project_slug, $game->slug));
+		$url = SiteRouteHelper::view('matchreport', ['p' => $game->project_slug, 'mid' => $game->slug]);
 
 		return HTMLHelper::link($url, $img);
 	}
@@ -1245,7 +1236,7 @@ class HtmlPresentationHelper
 	{
 		$params = ComponentHelper::getParams('com_sportsmanagement');
 		$usefontawesome = $params->get('use_fontawesome');
-		$res = sportsmanagementHelper::getTeamMatchResult($game, $projectteam_id);
+		$res = SportsManagementHelper::getTeamMatchResult($game, $projectteam_id);
 
 		if ($res === false) {
 			return false;

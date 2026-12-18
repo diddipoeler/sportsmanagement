@@ -13,6 +13,8 @@
  */
 
 defined('_JEXEC') or die('Restricted access');
+
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 ?>
 <!-- colors legend START -->
 <?php
@@ -30,7 +32,7 @@ if ($this->tableconfig['show_colors_legend'])
         <table class="table">
             <tr>
 				<?php
-				sportsmanagementHelper::showColorsLegend($this->colors);
+				SportsManagementHelper::showColorsLegend($this->colors);
 				?>
             </tr>
         </table>

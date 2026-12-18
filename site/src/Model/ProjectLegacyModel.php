@@ -13,9 +13,9 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
-use JSMCountries;
-use sportsmanagementHelper;
-use sportsmanagementHelperHtml;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use sportsmanagementModelResults;
 use stdClass;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
@@ -770,11 +770,11 @@ class ProjectLegacyModel extends BaseDatabaseModel
 	public static function getClubIconHtml(&$team, $type = 1, $with_space = 0, $club_icon = 'logo_big', $cfg_which_database = 0, $roundcode = 0, $modalwidth = '100', $modalheight = '200', $use_jquery_modal = 0)
 	{
 		if ((int) $type === 1) {
-			if (!sportsmanagementHelper::existPicture($team->{$club_icon})) {
-				$team->{$club_icon} = sportsmanagementHelper::getDefaultPlaceholder($club_icon);
+			if (!SportsManagementHelper::existPicture($team->{$club_icon})) {
+				$team->{$club_icon} = SportsManagementHelper::getDefaultPlaceholder($club_icon);
 			}
 
-			return sportsmanagementHelperHtml::getBootstrapModalImage(
+			return HtmlPresentationHelper::getBootstrapModalImage(
 				$roundcode . 'team' . $team->team_id,
 				$team->{$club_icon},
 				$team->name,
@@ -787,7 +787,7 @@ class ProjectLegacyModel extends BaseDatabaseModel
 		}
 
 		if ((int) $type === 2 && isset($team->country)) {
-			return JSMCountries::getCountryFlag($team->country);
+			return CountriesHelper::getCountryFlag($team->country);
 		}
 
 		return '';
@@ -808,7 +808,7 @@ class ProjectLegacyModel extends BaseDatabaseModel
 
 	/**
 	 * Resolve the current legacy match on first access.
-	 * Cache the native match result and convert its date to the expected timezone when the legacy helper is available.
+	 * Cache the native match result and convert its date to the expected timezone when the native helper is available.
 	 * @return object|null Match data or null.
 	 */
 	public static function getMatch()
@@ -817,8 +817,8 @@ class ProjectLegacyModel extends BaseDatabaseModel
 			self::$_match = self::nativeProjectModel(self::$cfg_which_database)
 				->getLegacyMatch((int) self::$matchid);
 
-			if (self::$_match && class_exists('sportsmanagementHelper')) {
-				sportsmanagementHelper::convertMatchDateToTimezone(self::$_match);
+			if (self::$_match && class_exists(SportsManagementHelper::class)) {
+				SportsManagementHelper::convertMatchDateToTimezone(self::$_match);
 			}
 		}
 

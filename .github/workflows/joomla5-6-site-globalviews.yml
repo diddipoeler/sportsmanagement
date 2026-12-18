@@ -71,7 +71,7 @@ jobs:
           grep -Fq 'data-jsm-back-button' site/tmpl/globalviews/default_backbutton.php
           grep -Fq '<details' site/tmpl/globalviews/default_debug.php
           grep -Fq '<summary' site/tmpl/globalviews/default_debug.php
-          grep -Fq 'text-start' site/tmpl/globalviews/default_projectheading.php
+          grep -Fq 'contentheading' site/tmpl/globalviews/default_projectheading.php
           grep -Fq 'text-end' site/tmpl/globalviews/default_projectheading.php
           grep -Fq '$input = $app->getInput();' site/tmpl/globalviews/default_sectionheader.php
           grep -Fq '$view = $input->getCmd('"'"'view'"'"');' site/tmpl/globalviews/default_sectionheader.php

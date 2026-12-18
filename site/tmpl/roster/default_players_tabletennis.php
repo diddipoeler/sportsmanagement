@@ -9,6 +9,10 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\IndividualMatchReadService;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -24,7 +28,7 @@ $selector = $input->getInt(
 );
 
 try {
-    $database = \sportsmanagementHelper::getDBConnection(true, $selector);
+    $database = SportsManagementHelper::getDBConnection(true, $selector);
 } catch (\Throwable) {
     $database = null;
 }
@@ -55,7 +59,7 @@ foreach ($this->projectpositions as $position) {
         }
 
         foreach ($players as $row) {
-            $playerName = sportsmanagementHelper::formatName(
+            $playerName = SportsManagementHelper::formatName(
                 null,
                 $row->firstname,
                 $row->nickname,
@@ -69,9 +73,9 @@ foreach ($this->projectpositions as $position) {
                     <span itemprop="name" content="<?php echo $playerName; ?>"></span>
                     <span itemprop="birthDate" content="<?php echo $row->birthday; ?>"></span>
                     <span itemprop="deathDate" content="<?php echo $row->deathday; ?>"></span>
-                    <span itemprop="nationality" content="<?php echo JSMCountries::getCountryName($row->country); ?>"></span>
+                    <span itemprop="nationality" content="<?php echo CountriesHelper::getCountryName($row->country); ?>"></span>
                     <?php
-                    echo sportsmanagementHelperHtml::getBootstrapModalImage(
+                    echo HtmlPresentationHelper::getBootstrapModalImage(
                         'player' . $row->playerid,
                         $picture,
                         $playerName,
@@ -86,7 +90,7 @@ foreach ($this->projectpositions as $position) {
                     ?>
                 </td>
                 <td nowrap="nowrap" style="text-align:center;">
-                    <?php echo JSMCountries::getCountryFlag($row->country); ?>
+                    <?php echo CountriesHelper::getCountryFlag($row->country); ?>
                 </td>
                 <td>
                     <?php
@@ -97,7 +101,7 @@ foreach ($this->projectpositions as $position) {
                         $routeparameter['p'] = $this->project->slug;
                         $routeparameter['tid'] = $this->team->slug;
                         $routeparameter['pid'] = $row->person_slug;
-                        $link = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+                        $link = RouteHelper::getSportsmanagementRoute('player', $routeparameter);
                         echo HTMLHelper::link($link, $playerName);
                     } else {
                         echo $playerName;
@@ -111,13 +115,13 @@ foreach ($this->projectpositions as $position) {
                         switch ($this->config['show_birthday']) {
                             case 1:
                                 $birthdateStr = HTMLHelper::date($row->birthday, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_DAYDATE'));
-                                $birthdateStr .= '&nbsp;(' . sportsmanagementHelper::getAge($row->birthday, $row->deathday) . ')';
+                                $birthdateStr .= '&nbsp;(' . SportsManagementHelper::getAge($row->birthday, $row->deathday) . ')';
                                 break;
                             case 2:
                                 $birthdateStr = HTMLHelper::date($row->birthday, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_DAYDATE'));
                                 break;
                             case 3:
-                                $birthdateStr = '(' . sportsmanagementHelper::getAge($row->birthday, $row->deathday) . ')';
+                                $birthdateStr = '(' . SportsManagementHelper::getAge($row->birthday, $row->deathday) . ')';
                                 break;
                             case 4:
                                 $birthdateStr = HTMLHelper::date($row->birthday, 'Y');
@@ -127,7 +131,7 @@ foreach ($this->projectpositions as $position) {
                                 break;
                         }
 
-                        $age += sportsmanagementHelper::getAge($row->birthday, $this->lastseasondate);
+                        $age += SportsManagementHelper::getAge($row->birthday, $this->lastseasondate);
                         $countplayer++;
                     } else {
                         $birthdateStr = '-';

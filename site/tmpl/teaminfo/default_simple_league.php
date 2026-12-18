@@ -13,6 +13,7 @@
  */
 defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Component\ComponentHelper;
@@ -279,7 +280,7 @@ curl_close($ch);
                 ?>
                 <tr>
                     <td><?php echo $escape($season->season); ?></td>
-                    <td><?php echo JSMCountries::getCountryFlag($season->leaguecountry); ?> <?php echo $escape($season->league); ?></td>
+                    <td><?php echo CountriesHelper::getCountryFlag($season->leaguecountry); ?> <?php echo $escape($season->league); ?></td>
                     <td>
                         <?php if (!empty($this->config['show_team_hist_picture'])) : ?>
                             <?php

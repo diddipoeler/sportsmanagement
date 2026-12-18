@@ -8,6 +8,10 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
@@ -457,7 +461,7 @@ if (!empty($this->rows))
 //);
 
 //echo '<img src="'.$iconPath.'">';                                        
-echo sportsmanagementHelperHtml::getBootstrapModalImage(
+echo HtmlPresentationHelper::getBootstrapModalImage(
 									'show_events_stats' . $row->position_id,
 									$iconPath,
 									Text::_($eventtype->name),
@@ -551,7 +555,7 @@ echo sportsmanagementHelperHtml::getBootstrapModalImage(
                             <?php
 						}
 
-						$playerName = sportsmanagementHelper::formatName(
+						$playerName = SportsManagementHelper::formatName(
 							null, $row->firstname,
 							$row->nickname,
 							$row->lastname,
@@ -564,7 +568,7 @@ echo sportsmanagementHelperHtml::getBootstrapModalImage(
 						if ($this->config['show_player_icon'])
 						{
 							$picture    = $row->picture;
-							if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")))
+							if ((empty($picture)) || ($picture == SportsManagementHelper::getDefaultPlaceholder("player")))
 							{
 								$picture = $row->ppic;
 							}
@@ -572,7 +576,7 @@ echo sportsmanagementHelperHtml::getBootstrapModalImage(
                             /**
 							if (!curl_init($picture))
 							{
-								$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
+								$picture = SportsManagementHelper::getDefaultPlaceholder("player");
 							}
 						  */
 							?>
@@ -580,10 +584,10 @@ echo sportsmanagementHelperHtml::getBootstrapModalImage(
                               <span itemprop="name" content="<?php echo $playerName;?>"></span> 
                               <span itemprop="birthDate" content="<?php echo $row->birthday;?>"></span>
 				   <span itemprop="deathDate" content="<?php echo $row->deathday;?>"></span>
-				    <span itemprop="nationality" content="<?php echo JSMCountries::getCountryName($row->country);?>"></span>
+				    <span itemprop="nationality" content="<?php echo CountriesHelper::getCountryName($row->country);?>"></span>
                               
 								<?PHP
-								echo sportsmanagementHelperHtml::getBootstrapModalImage(
+								echo HtmlPresentationHelper::getBootstrapModalImage(
 									'player' . $row->playerid,
 									$picture,
 									$playerName,
@@ -615,7 +619,7 @@ echo sportsmanagementHelperHtml::getBootstrapModalImage(
 						{
 							?>
                             <td width=""  class=""nowrap="nowrap" style="text-align:center; ">
-							<?php echo JSMCountries::getCountryFlag($row->country); ?>
+							<?php echo CountriesHelper::getCountryFlag($row->country); ?>
                             </td>
                             <?php
 						}
@@ -636,7 +640,7 @@ echo sportsmanagementHelperHtml::getBootstrapModalImage(
 								$routeparameter['tid']                = $this->team->slug;
 								$routeparameter['pid']                = $row->person_slug;
 
-								$link = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+								$link = RouteHelper::getSportsmanagementRoute('player', $routeparameter);
                                 echo HTMLHelper::link($link, $playerName);
 							}
 							else
@@ -691,7 +695,7 @@ echo sportsmanagementHelperHtml::getBootstrapModalImage(
 								{
 									case 1:     // Show Birthday and Age
 										$birthdateStr = HTMLHelper::date($row->birthday, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_DAYDATE'));
-										$birthdateStr .= "&nbsp;(" . sportsmanagementHelper::getAge($row->birthday, $row->deathday) . ")";
+										$birthdateStr .= "&nbsp;(" . SportsManagementHelper::getAge($row->birthday, $row->deathday) . ")";
 										break;
 
 									case 2:     // Show Only Birthday
@@ -699,7 +703,7 @@ echo sportsmanagementHelperHtml::getBootstrapModalImage(
 										break;
 
 									case 3:     // Show Only Age
-										$birthdateStr = "(" . sportsmanagementHelper::getAge($row->birthday, $row->deathday) . ")";
+										$birthdateStr = "(" . SportsManagementHelper::getAge($row->birthday, $row->deathday) . ")";
 										break;
 
 									case 4:     // Show Only Year of birth
@@ -714,7 +718,7 @@ echo sportsmanagementHelperHtml::getBootstrapModalImage(
 								 * das alter berechnen zur weiterberechnung des durchschnittsalters
 								 * nicht das alter normal berechnen, sonder das alter des spielers in der saison
 								 */
-								$age += sportsmanagementHelper::getAge($row->birthday, $this->lastseasondate);
+								$age += SportsManagementHelper::getAge($row->birthday, $this->lastseasondate);
 								$countplayer++;
 							}
 							else

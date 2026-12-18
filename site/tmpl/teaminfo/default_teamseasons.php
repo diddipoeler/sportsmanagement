@@ -12,6 +12,7 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -64,7 +65,7 @@ $seasonFilter = $this->input->getInt('s', 0);
             $picture = (string) ($season->picture ?? '');
 
             if ($picture === '' || str_contains($picture, '/com_sportsmanagement/images/placeholders/placeholder_450.png')) {
-                $picture = sportsmanagementHelper::getDefaultPlaceholder('team');
+                $picture = SportsManagementHelper::getDefaultPlaceholder('team');
             }
 
             $pictureDescr = Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_PLAYERS_PICTURE')

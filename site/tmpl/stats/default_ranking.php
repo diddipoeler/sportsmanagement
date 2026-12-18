@@ -11,6 +11,7 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use Joomla\CMS\Language\Text;
 
 ?>
@@ -31,7 +32,7 @@ use Joomla\CMS\Language\Text;
             <th style="width:6px;"></th>
             <th style="width:25%;">
 				<?php
-				sportsmanagementHelperHtml::printColumnHeadingSort(Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE_RANKING_TEAM'), "name", null, "ASC");
+				HtmlPresentationHelper::printColumnHeadingSort(Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE_RANKING_TEAM'), "name", null, "ASC");
 				?>
             </th>
             <th style="width:3%;text-align:center;">
@@ -41,22 +42,22 @@ use Joomla\CMS\Language\Text;
             </th>
             <th style="width:16%;text-align:right;">
 				<?php
-				sportsmanagementHelperHtml::printColumnHeadingSort(Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE_RANKING_TOTAL'), "totalattend", null);
+				HtmlPresentationHelper::printColumnHeadingSort(Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE_RANKING_TOTAL'), "totalattend", null);
 				?>
             </th>
             <th style="width:16%;text-align:right;">
 				<?php
-				sportsmanagementHelperHtml::printColumnHeadingSort(Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE_RANKING_AVG'), "avgattend", null);
+				HtmlPresentationHelper::printColumnHeadingSort(Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE_RANKING_AVG'), "avgattend", null);
 				?>
             </th>
             <th style="width:19%;text-align:right;">
 				<?php
-				sportsmanagementHelperHtml::printColumnHeadingSort(Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE_RANKING_CAPACITY'), "capacity", null);
+				HtmlPresentationHelper::printColumnHeadingSort(Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE_RANKING_CAPACITY'), "capacity", null);
 				?>
             </th>
             <th style="width:20%;text-align:right;">
 				<?php
-				sportsmanagementHelperHtml::printColumnHeadingSort(Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE_RANKING_UTILISATION'), "utilisation", null);
+				HtmlPresentationHelper::printColumnHeadingSort(Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE_RANKING_UTILISATION'), "utilisation", null);
 				?>
             </th>
         </tr>

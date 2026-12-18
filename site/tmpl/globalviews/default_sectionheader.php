@@ -11,6 +11,9 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -68,7 +71,7 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
                         <?php
                         echo Text::sprintf(
                             'COM_SPORTSMANAGEMENT_PLAYER_INFORMATION',
-                            sportsmanagementHelper::formatName(
+                            SportsManagementHelper::formatName(
                                 null,
                                 $this->person->firstname,
                                 $this->person->nickname,
@@ -79,7 +82,7 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
 
                         if ($this->showediticon) {
                             $link = 'index.php?option=com_sportsmanagement&tmpl=component&view=editperson&id=' . $this->person->id;
-                            echo sportsmanagementHelperHtml::getBootstrapModalImage(
+                            echo HtmlPresentationHelper::getBootstrapModalImage(
                                 'editperson' . $this->person->id,
                                 'administrator/components/com_sportsmanagement/assets/images/edit.png',
                                 Text::_('COM_SPORTSMANAGEMENT_PERSON_EDIT_DETAILS'),
@@ -134,7 +137,7 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
 
                         if ($this->showediticon) {
                             $link = 'index.php?option=com_sportsmanagement&tmpl=component&view=editperson&id=' . $this->person->id;
-                            echo sportsmanagementHelperHtml::getBootstrapModalImage(
+                            echo HtmlPresentationHelper::getBootstrapModalImage(
                                 'personedit' . $this->person->id,
                                 'administrator/components/com_sportsmanagement/assets/images/edit.png',
                                 Text::_('COM_SPORTSMANAGEMENT_PERSON_EDIT_DETAILS'),
@@ -168,7 +171,7 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
                                 );
                             }
 
-                            sportsmanagementHelperHtml::showMatchdaysTitle($title, $this->roundid, $this->config);
+                            HtmlPresentationHelper::showMatchdaysTitle($title, $this->roundid, $this->config);
 
                             if ($this->showediticon) {
                                 $routeparameter = [];
@@ -180,7 +183,7 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
                                 $routeparameter['mode'] = sportsmanagementModelResults::$mode;
                                 $routeparameter['order'] = sportsmanagementModelResults::$order;
                                 $routeparameter['layout'] = $this->config['result_style_edit'];
-                                $link = sportsmanagementHelperRoute::getSportsmanagementRoute('results', $routeparameter);
+                                $link = RouteHelper::getSportsmanagementRoute('results', $routeparameter);
 
                                 $imgTitle = Text::_('COM_SPORTSMANAGEMENT_RESULTS_ENTER_EDIT_RESULTS');
                                 $desc = HTMLHelper::image(
@@ -191,7 +194,7 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
                                 echo ' ' . HTMLHelper::link($link, $desc);
                             }
                         } else {
-                            sportsmanagementHelperHtml::showMatchdaysTitle(
+                            HtmlPresentationHelper::showMatchdaysTitle(
                                 Text::_('COM_SPORTSMANAGEMENT_RESULTS_PLAN'),
                                 0,
                                 $this->config
@@ -204,7 +207,7 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
                             <input type="hidden" name="option" value="com_sportsmanagement">
                             <td></td>
                             <td class="contentheading text-end">
-                                <?php echo sportsmanagementHelperHtml::getRoundSelectNavigation(false, $input->getInt('cfg_which_database', 0)); ?>
+                                <?php echo HtmlPresentationHelper::getRoundSelectNavigation(false, $input->getInt('cfg_which_database', 0)); ?>
                             </td>
                             <td></td>
                         </form>
@@ -247,7 +250,7 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
                                 $routeparameter['division'] = 0;
                                 $routeparameter['mode'] = 0;
                                 $routeparameter['ptid'] = $this->ptid;
-                                $link = sportsmanagementHelperRoute::getSportsmanagementRoute('ical', $routeparameter);
+                                $link = RouteHelper::getSportsmanagementRoute('ical', $routeparameter);
                                 $text = HTMLHelper::_(
                                     'image',
                                     'administrator/components/com_sportsmanagement/assets/images/calendar.png',
@@ -369,7 +372,7 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
                             echo HTMLHelper::date(
                                 $this->match->match_date,
                                 Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_GAMES_DATE')
-                            ) . ' ' . sportsmanagementHelperHtml::showMatchTime(
+                            ) . ' ' . HtmlPresentationHelper::showMatchTime(
                                 $this->match,
                                 $this->config,
                                 $this->overallconfig,
@@ -394,7 +397,7 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
             if (!empty($this->showediticon) && !empty($this->project->id) && is_object($this->team ?? null)) {
                 $link = 'index.php?option=com_sportsmanagement&tmpl=component&view=editprojectteam&ptid=' . $this->projectteamid
                     . '&tid=' . $this->teamid . '&p=' . $this->project->id;
-                $ausgabe .= sportsmanagementHelperHtml::getBootstrapModalImage(
+                $ausgabe .= HtmlPresentationHelper::getBootstrapModalImage(
                     'projectteamedit' . $this->projectteamid,
                     'administrator/components/com_sportsmanagement/assets/images/edit.png',
                     Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTTEAMINFO_EDIT_DETAILS'),
@@ -407,7 +410,7 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
 
                 $link = 'index.php?option=com_sportsmanagement&tmpl=component&view=editteam&ptid=' . $this->projectteamid
                     . '&tid=' . $this->teamid . '&p=' . $this->project->id;
-                $ausgabe .= sportsmanagementHelperHtml::getBootstrapModalImage(
+                $ausgabe .= HtmlPresentationHelper::getBootstrapModalImage(
                     'teamedit' . $this->projectteamid,
                     'administrator/components/com_sportsmanagement/assets/images/teams.png',
                     Text::_('COM_SPORTSMANAGEMENT_ADMIN_TEAMINFO_EDIT_DETAILS'),
@@ -428,12 +431,12 @@ if ($view === 'roster' && !empty($this->config['show_drop_down_menue'])) {
             $this->notes[] = Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_TITLE') . ' ' . $this->club->name;
 
             if ($this->showediticon) {
-                $link = sportsmanagementHelperRoute::getClubInfoRoute(
+                $link = RouteHelper::getClubInfoRoute(
                     $this->project->id,
                     $this->club->id,
                     'club.edit'
                 );
-                $this->notes[] = sportsmanagementHelperHtml::getBootstrapModalImage(
+                $this->notes[] = HtmlPresentationHelper::getBootstrapModalImage(
                     'clubedit' . $this->club->id,
                     'administrator/components/com_sportsmanagement/assets/images/edit.png',
                     Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUBINFO_EDIT_DETAILS'),

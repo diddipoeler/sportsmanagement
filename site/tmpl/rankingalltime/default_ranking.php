@@ -9,6 +9,7 @@
  * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
@@ -43,7 +44,7 @@ defined('_JEXEC') or die('Restricted access'); ?>
 							                     "from"               => 0,
 							                     "to"                 => 0,
 							                     "division"           => 0,);
-							$query       = sportsmanagementHelperRoute::buildQuery($createroute);
+							$query       = RouteHelper::buildQuery($createroute);
 							$link        = Route::_('index.php?' . $query, false);
 
 							?>

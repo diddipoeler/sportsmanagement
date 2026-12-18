@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -134,15 +135,8 @@ final class PlayerPersistenceService
             );
         }
 
-        if (!class_exists('sportsmanagementHelper', false)) {
-            $helper = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
-            if (is_file($helper)) {
-                require_once $helper;
-            }
-        }
-
-        if (class_exists('sportsmanagementHelper', false) && method_exists('sportsmanagementHelper', 'saveExtraFields')) {
-            \sportsmanagementHelper::saveExtraFields($post, $personId);
+        if (class_exists(SportsManagementHelper::class) && method_exists(SportsManagementHelper::class, 'saveExtraFields')) {
+            SportsManagementHelper::saveExtraFields($post, $personId);
         }
     }
 

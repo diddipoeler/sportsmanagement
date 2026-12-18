@@ -15,6 +15,7 @@
 namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\Registry\Registry;
@@ -413,8 +414,8 @@ class PredictionModel extends BaseDatabaseModel
 	static function isProjectStarted($predictionProject)
 	{
 		$startDate                 = $predictionProject->start_date . " " . $predictionProject->start_time;
-		$thisTimeDate              = \sportsmanagementHelper::getTimestamp(date("Y-m-d H:i:s"), 1, $predictionProject->timezone);
-		$competitionStartTimeDate  = \sportsmanagementHelper::getTimestamp($startDate, 1, $predictionProject->timezone);
+		$thisTimeDate              = SportsManagementHelper::getTimestamp(date("Y-m-d H:i:s"), 1, $predictionProject->timezone);
+		$competitionStartTimeDate  = SportsManagementHelper::getTimestamp($startDate, 1, $predictionProject->timezone);
 		return (($thisTimeDate > $competitionStartTimeDate));
 	}
 
@@ -447,7 +448,7 @@ class PredictionModel extends BaseDatabaseModel
 			switch ($r->rien_ne_va_plus)
 			{
 				case 'FIRSTMATCH_OF_TIPPGAME':
-					$result[$r->round_id]->latestTimeToBet = \sportsmanagementHelper::getTimestamp(
+					$result[$r->round_id]->latestTimeToBet = SportsManagementHelper::getTimestamp(
 						$predictionProject->start_date . ' ' . $predictionProject->start_time,
 						1,
 						$timezone
@@ -463,7 +464,7 @@ class PredictionModel extends BaseDatabaseModel
 
 						if ($firstMatchTimestamp !== false)
 						{
-							$result[$r->round_id]->latestTimeToBet = \sportsmanagementHelper::getTimestamp(
+							$result[$r->round_id]->latestTimeToBet = SportsManagementHelper::getTimestamp(
 								date('Y-m-d', $firstMatchTimestamp),
 								1,
 								$timezone
@@ -715,8 +716,8 @@ $recipient = array();
 				}
 
 				$closingtime   = $configprediction['closing_time'];// 3600=1 hour
-				$matchTimeDate = \sportsmanagementHelper::getTimestamp($result->match_date, 1, $predictionProjectSettings->timezone);
-				$thisTimeDate  = \sportsmanagementHelper::getTimestamp(date("Y-m-d H:i:s"), 1, $predictionProjectSettings->timezone);
+				$matchTimeDate = SportsManagementHelper::getTimestamp($result->match_date, 1, $predictionProjectSettings->timezone);
+				$thisTimeDate  = SportsManagementHelper::getTimestamp(date("Y-m-d H:i:s"), 1, $predictionProjectSettings->timezone);
 				$matchTimeDate = $matchTimeDate - $closingtime;
 
 				$body  .= "<tr class='" . $class . "'>";

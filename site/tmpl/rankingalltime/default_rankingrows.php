@@ -10,20 +10,14 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Router\Route;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Factory;
 
-/** welche joomla version ? */
-if (version_compare(substr(JVERSION, 0, 3), '4.0', 'ge'))
-{
-	HTMLHelper::_('behavior.keepalive');
-}
-elseif (version_compare(substr(JVERSION, 0, 3), '3.0', 'ge'))
-{
-	HTMLHelper::_('behavior.tooltip');
-}
+HTMLHelper::_('behavior.keepalive');
 
 $current  = $this->current;
 $previous = $this->previousRanking[$this->division] ?? [];
@@ -120,7 +114,7 @@ foreach ($current as $ptid => $team)
 	}
 
 	echo ">";
-	echo sportsmanagementHelperHtml::getLastRankImg($team, $previous, $ptid);
+	echo HtmlPresentationHelper::getLastRankImg($team, $previous, $ptid);
 	echo '</td>';
 	echo "\n";
 
@@ -156,22 +150,22 @@ foreach ($current as $ptid => $team)
 
 		if ($config['show_logo_small_table'] == "country_flag")
 		{
-			sportsmanagementHelper::showClubIcon($team->team, 2);
+			SportsManagementHelper::showClubIcon($team->team, 2);
 		}
 		elseif ($config['show_logo_small_table'] == "logo_small_country_flag")
 		{
-			echo sportsmanagementHelper::getPictureThumb(
+			echo SportsManagementHelper::getPictureThumb(
 					$team->team->logo_small,
 					$team->team->name,
 					$config['team_picture_width'],
 					$config['team_picture_height'], 3
 				) . ' ';
-			sportsmanagementHelper::showClubIcon($team->team, 2);
+			SportsManagementHelper::showClubIcon($team->team, 2);
 		}
 		elseif ($config['show_logo_small_table'] == "country_flag_logo_small")
 		{
-			sportsmanagementHelper::showClubIcon($team->team, 2);
-			echo ' ' . sportsmanagementHelper::getPictureThumb(
+			SportsManagementHelper::showClubIcon($team->team, 2);
+			echo ' ' . SportsManagementHelper::getPictureThumb(
 					$team->team->logo_small,
 					$team->team->name,
 					$config['team_picture_width'],
@@ -215,7 +209,7 @@ foreach ($current as $ptid => $team)
 	echo ">";
 	$isFavTeam               = in_array($team->team->id, explode(",", (string) ($this->project->fav_team ?? "")));
 	$config['highlight_fav'] = $isFavTeam;
-	echo sportsmanagementHelper::formatTeamName($team->team, 'tr' . $team->team->id, $config, $isFavTeam, null, $this->databaseSelector);
+	echo SportsManagementHelper::formatTeamName($team->team, 'tr' . $team->team->id, $config, $isFavTeam, null, $this->databaseSelector);
 	echo ' (' . $this->escape((string) ($team->team->unique_id ?? '')) . ')';
 	echo '</td>';
 	echo "\n";
@@ -261,7 +255,7 @@ foreach ($current as $ptid => $team)
 				if (($config['show_wdl_teamplan_link']) == 1)
 				{
 					//				    $routeparameter['mode'] = 1;
-					//                    $teamplan_link  = sportsmanagementHelperRoute::getSportsmanagementRoute('teamplan',$routeparameter);
+					//                    $teamplan_link  = RouteHelper::getSportsmanagementRoute('teamplan',$routeparameter);
 					//					echo HTMLHelper::link($teamplan_link, $team->cnt_won);
 					printf($format, $team->cnt_won);
 				}
@@ -287,7 +281,7 @@ foreach ($current as $ptid => $team)
 				if (($config['show_wdl_teamplan_link']) == 1)
 				{
 					//				    $routeparameter['mode'] = 2;
-					//                    $teamplan_link  = sportsmanagementHelperRoute::getSportsmanagementRoute('teamplan',$routeparameter);
+					//                    $teamplan_link  = RouteHelper::getSportsmanagementRoute('teamplan',$routeparameter);
 					//					echo HTMLHelper::link($teamplan_link, $team->cnt_draw);
 					printf($format, $team->cnt_draw);
 				}
@@ -313,7 +307,7 @@ foreach ($current as $ptid => $team)
 				if (($config['show_wdl_teamplan_link']) == 1)
 				{
 					//				    $routeparameter['mode'] = 3;
-					//                    $teamplan_link  = sportsmanagementHelperRoute::getSportsmanagementRoute('teamplan',$routeparameter);
+					//                    $teamplan_link  = RouteHelper::getSportsmanagementRoute('teamplan',$routeparameter);
 					//					echo HTMLHelper::link($teamplan_link, $team->cnt_lost);
 					printf($format, $team->cnt_lost);
 				}
@@ -765,13 +759,13 @@ foreach ($current as $ptid => $team)
 					$txt     = $this->teams[$g->projectteam1_id]->name . ' [ ' . $g->team1_result . ' - ' . $g->team2_result . ' ] ' . $this->teams[$g->projectteam2_id]->name;
 					$attribs = array('title' => $txt);
 
-					if (!$img = sportsmanagementHelperHtml::getThumbUpDownImg($g, $ptid, $attribs))
+					if (!$img = HtmlPresentationHelper::getThumbUpDownImg($g, $ptid, $attribs))
 					{
 						continue;
 					}
 
 
-					switch (sportsmanagementHelper::getTeamMatchResult($g, $ptid))
+					switch (SportsManagementHelper::getTeamMatchResult($g, $ptid))
 					{
 						case -1:
 							$attr = array('class' => 'thumblost');
@@ -784,7 +778,7 @@ foreach ($current as $ptid => $team)
 							break;
 					}
 
-					$url = Route::_(sportsmanagementHelperRoute::getMatchReportRoute($g->project_slug, $g->slug));
+					$url = SiteRouteHelper::view('matchreport', ['p' => $g->project_slug, 'mid' => $g->slug]);
 					echo HTMLHelper::link($url, $img, $attr);
 				}
 

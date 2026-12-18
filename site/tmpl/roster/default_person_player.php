@@ -8,6 +8,10 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
@@ -16,7 +20,7 @@ use Joomla\CMS\Factory;
 ?>
 <div class="jl_rosterperson jl_rp<?php echo $this->k; ?>">
 	<?php
-	$personName = sportsmanagementHelper::formatName(null, $this->row->firstname, $this->row->nickname, $this->row->lastname, $this->config["name_format"]);
+	$personName = SportsManagementHelper::formatName(null, $this->row->firstname, $this->row->nickname, $this->row->lastname, $this->config["name_format"]);
 
 	if ($this->config['show_player_icon'])
 	{
@@ -33,7 +37,7 @@ use Joomla\CMS\Factory;
         <div class="jl_rosterperson_picture_column">
             <div class="jl_rosterperson_pic">
 				<?php
-				echo sportsmanagementHelperHtml::getBootstrapModalImage(
+				echo HtmlPresentationHelper::getBootstrapModalImage(
 					'personplayer' . $this->row->person_id,
 					$picture,
 					$personName,
@@ -81,7 +85,7 @@ use Joomla\CMS\Factory;
 				$routeparameter['tid']                = $this->team->slug;
 				$routeparameter['pid']                = $this->row->person_slug;
 				echo ($this->config['link_player'] == 1) ?
-					HTMLHelper::link(sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter), $personName)
+					HTMLHelper::link(RouteHelper::getSportsmanagementRoute('player', $routeparameter), $personName)
 					: $personName;
 				?>
 					<br/>&nbsp;
@@ -180,7 +184,7 @@ if (!empty($this->playertool[0]->away))
 						</span>
                         <span class="jl_roster_persondetails_data">
 		<?php
-		echo sportsmanagementHelper::getAge($this->row->birthday, $this->row->deathday);
+		echo SportsManagementHelper::getAge($this->row->birthday, $this->row->deathday);
 		?>
 						</span>
                     </div>
@@ -230,7 +234,7 @@ if (!empty($this->playertool[0]->away))
 	</span><!-- /.jsm_roster_persondetails_label -->
                     <span class="jl_roster_persondetails_data">
 <?php
-echo JSMCountries::getCountryFlag($this->row->country);
+echo CountriesHelper::getCountryFlag($this->row->country);
 ?>
 	</span><!-- /.jsm_roster_persondetails_data -->
                 </div>

@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -303,10 +304,10 @@ final class JltournamenttreeModel extends SportsManagementProjectModel
         foreach ($this->bracket[$minimumRoundCode] as $bracketItem) {
             $bracketItem->firstname = '';
             $bracketItem->firstcountry = '';
-            $bracketItem->firstlogo = Uri::base() . \sportsmanagementHelper::getDefaultPlaceholder('clublogobig');
+            $bracketItem->firstlogo = Uri::base() . SportsManagementHelper::getDefaultPlaceholder('clublogobig');
             $bracketItem->secondname = '';
             $bracketItem->secondcountry = '';
-            $bracketItem->secondlogo = Uri::base() . \sportsmanagementHelper::getDefaultPlaceholder('clublogobig');
+            $bracketItem->secondlogo = Uri::base() . SportsManagementHelper::getDefaultPlaceholder('clublogobig');
 
             $firstTeam = $teamInfo[(int) $bracketItem->projectteam1_id] ?? null;
             if ($firstTeam) {

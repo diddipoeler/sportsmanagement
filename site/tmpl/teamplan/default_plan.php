@@ -10,6 +10,9 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -458,7 +461,7 @@ if (!empty($this->matches))
 					{
 						?>
                         <td id="teamplan-spielgruppe">
-							<?php echo sportsmanagementHelperHtml::showDivisonRemark($hometeam, $guestteam, $this->config, $match->division_slug); ?>
+							<?php echo HtmlPresentationHelper::showDivisonRemark($hometeam, $guestteam, $this->config, $match->division_slug); ?>
                         </td>
 						<?php
 					}
@@ -466,7 +469,7 @@ if (!empty($this->matches))
 					{
 						?>
                         <td id="teamplan-spielort">
-							<?php sportsmanagementHelperHtml::showMatchPlayground($match, $this->config); ?>
+							<?php HtmlPresentationHelper::showMatchPlayground($match, $this->config); ?>
                         </td>
 						<?php
 					}
@@ -518,7 +521,7 @@ if (!empty($this->matches))
 					if ($this->config['show_time'])
 					{
 						?>
-                        <td width="10%" id="teamplan-spieluhrzeit"><?php echo sportsmanagementHelperHtml::showMatchTime(
+                        <td width="10%" id="teamplan-spieluhrzeit"><?php echo HtmlPresentationHelper::showMatchTime(
 								$match,
 								$this->config,
 								$this->overallconfig,
@@ -582,7 +585,7 @@ if (!empty($this->matches))
 						$awaylink = null;
 					}
 					$isFavTeam = in_array($hometeam->id, $this->favteams);
-					$home      = sportsmanagementHelper::formatTeamName($hometeam, "g" . $match->id . "t" . $hometeam->id, $this->config, $isFavTeam, $homelink, Factory::getApplication()->input->getInt('cfg_which_database', 0));
+					$home      = SportsManagementHelper::formatTeamName($hometeam, "g" . $match->id . "t" . $hometeam->id, $this->config, $isFavTeam, $homelink, Factory::getApplication()->input->getInt('cfg_which_database', 0));
 
 					$teamA .= '<td class="' . $class1 . '" id="teamplan-spielheim">' . $home . '</td>';
 
@@ -694,12 +697,12 @@ if (!empty($this->matches))
 						case 2 :
 							{
 								$teamA .= '<td class="' . $class1 . '" id="teamplan-spielheimlogo">';
-								$teamA .= JSMCountries::getCountryFlag($hometeam->country);
+								$teamA .= CountriesHelper::getCountryFlag($hometeam->country);
 								$teamA .= '</td>';
 								$teamB .= '<td class="' . $class2 . '" id="teamplan-spielgastlogo">';
                                 if ( property_exists($guestteam, "id") )
                     {
-								$teamB .= JSMCountries::getCountryFlag($guestteam->country);
+								$teamB .= CountriesHelper::getCountryFlag($guestteam->country);
                                 }
 								$teamB .= '</td>';
 							}
@@ -708,7 +711,7 @@ if (!empty($this->matches))
 						case 3:
 							{
 								$teamA .= '<td class="' . $class1 . '" id="teamplan-spielheimlogo">';
-								$teamA .= sportsmanagementHelper::getPictureThumb(
+								$teamA .= SportsManagementHelper::getPictureThumb(
 									$hometeam->picture,
 									$hometeam->name,
 									$this->config['team_picture_width'],
@@ -719,7 +722,7 @@ if (!empty($this->matches))
 								$teamB .= '<td class="' . $class2 . '" id="teamplan-spielgastlogo">';
                                 if ( property_exists($guestteam, "id") )
                     {
-								$teamB .= sportsmanagementHelper::getPictureThumb(
+								$teamB .= SportsManagementHelper::getPictureThumb(
 									$guestteam->picture,
 									$guestteam->name,
 									$this->config['team_picture_width'],
@@ -736,7 +739,7 @@ if (!empty($this->matches))
                     if ( property_exists($guestteam, "id") )
                     {
 					$isFavTeam = in_array($guestteam->id, $this->favteams);
-					$away      = sportsmanagementHelper::formatTeamName($guestteam, "g" . $match->id . "t" . $guestteam->id, $this->config, $isFavTeam, $awaylink, Factory::getApplication()->input->getInt('cfg_which_database', 0));
+					$away      = SportsManagementHelper::formatTeamName($guestteam, "g" . $match->id . "t" . $guestteam->id, $this->config, $isFavTeam, $awaylink, Factory::getApplication()->input->getInt('cfg_which_database', 0));
                     }
 					$teamB .= '<td class="' . $class2 . '" id="teamplan-spielgast">' . $away . '</td>';
 
@@ -1016,7 +1019,7 @@ usort($match->referees, function ($a, $b) {
 										{
 											$output      .= '<span class="hasTip" title="' . Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_REF_FUNCTION') . '::' . Text::_($match->referees[$i]->referee_position_name) . '">';
 											//$ref         = $match->referees[$i]->referee_lastname . ',' . $match->referees[$i]->referee_firstname;
-                                            $ref = sportsmanagementHelper::formatName(null, $match->referees[$i]->referee_firstname, $match->referees[$i]->referee_nickname, $match->referees[$i]->referee_lastname, $this->config["referee_name_format"]);
+                                            $ref = SportsManagementHelper::formatName(null, $match->referees[$i]->referee_firstname, $match->referees[$i]->referee_nickname, $match->referees[$i]->referee_lastname, $this->config["referee_name_format"]);
 											$toolTipText .= $ref . ' (' . Text::_($match->referees[$i]->referee_position_name) . ')' . '&lt;br /&gt;';
 											if ($this->config['show_referee_link'])
 											{
@@ -1066,7 +1069,7 @@ usort($match->referees, function ($a, $b) {
 					?>
 
 					<?php if (($this->config['show_thumbs_picture']) & ($teamid > 0)) : ?>
-                        <td><?php echo sportsmanagementHelperHtml::getThumbUpDownImg($match, $this->ptid); ?></td>
+                        <td><?php echo HtmlPresentationHelper::getThumbUpDownImg($match, $this->ptid); ?></td>
 					<?php endif; ?>
 
 					<?php
@@ -1153,7 +1156,7 @@ usort($match->referees, function ($a, $b) {
                                         <td>
 											<?php
 
-											echo sportsmanagementHelperHtml::showEventsContainerInResults(
+											echo HtmlPresentationHelper::showEventsContainerInResults(
 												$match,
 												$this->projectevents,
 												$events,

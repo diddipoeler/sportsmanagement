@@ -10,6 +10,7 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use Joomla\CMS\Language\Text;
 
 
@@ -21,7 +22,7 @@ $column_names = explode(',', $this->config['ordered_columns_names']);
 <thead>
 <tr class="sectiontableheader">
     <th class="rankheader" colspan="3">
-		<?php sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking(Text::_('COM_SPORTSMANAGEMENT_RANKING_POSITION'), "rank", $this->config, "ASC"); ?>
+		<?php HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking(Text::_('COM_SPORTSMANAGEMENT_RANKING_POSITION'), "rank", $this->config, "ASC"); ?>
     </th>
 
 	<?php
@@ -32,7 +33,7 @@ $column_names = explode(',', $this->config['ordered_columns_names']);
 	?>
 
     <th class="teamheader">
-		<?php sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking(Text::_('COM_SPORTSMANAGEMENT_RANKING_TEAM'), "name", $this->config, "ASC"); ?>
+		<?php HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking(Text::_('COM_SPORTSMANAGEMENT_RANKING_TEAM'), "name", $this->config, "ASC"); ?>
     </th>
 
 	<?php
@@ -54,63 +55,63 @@ $column_names = explode(',', $this->config['ordered_columns_names']);
 			case 'PLAYED':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "played", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "played", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'WINS':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "won", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "won", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'TIES':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "draw", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "draw", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'LOSSES':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "loss", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "loss", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'WOT':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "wot", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "wot", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'WSO':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "wso", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "wso", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'LOT':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "lot", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "lot", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'LSO':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "lso", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "lso", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'WINPCT':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "winpct", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "winpct", $this->config);
 				echo '</span></th>';
 				break;
 
@@ -131,7 +132,7 @@ $column_names = explode(',', $this->config['ordered_columns_names']);
 			case 'LEGS_DIFF':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "legsdiff", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "legsdiff", $this->config);
 				echo '</span></th>';
 				break;
 
@@ -145,28 +146,28 @@ $column_names = explode(',', $this->config['ordered_columns_names']);
 			case 'BALLS_DIFF':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "ballsdiff", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "ballsdiff", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'LEGS_RATIO':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "legsratio", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "legsratio", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'SCOREFOR':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "goalsfor", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "goalsfor", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'SCOREAGAINST':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "goalsagainst", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "goalsagainst", $this->config);
 				echo '</span></th>';
 				break;
 
@@ -180,63 +181,63 @@ $column_names = explode(',', $this->config['ordered_columns_names']);
 			case 'RESULTS':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "goalsp", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "goalsp", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'DIFF':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "diff", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "diff", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'POINTS':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "points", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "points", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'NEGPOINTS':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "negpoints", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "negpoints", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'OLDNEGPOINTS':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "negpoints", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "negpoints", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'POINTS_RATIO':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "pointsratio", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "pointsratio", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'BONUS':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "bonus", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "bonus", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'START':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "start", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "start", $this->config);
 				echo '</span></th>';
 				break;
 
 			case 'QUOT':
 				echo '<th class="headers">';
 				echo '<span class="hasTip" title="' . $toolTipTitle . '::' . $toolTipText . '">';
-				sportsmanagementHelperHtml::printColumnHeadingSortAllTimeRanking($column_names[$k], "quot", $this->config);
+				HtmlPresentationHelper::printColumnHeadingSortAllTimeRanking($column_names[$k], "quot", $this->config);
 				echo '</span></th>';
 				break;
 

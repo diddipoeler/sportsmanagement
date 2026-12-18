@@ -9,6 +9,8 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -46,19 +48,19 @@ foreach ($this->rows as $position_id => $players): ?>
                             </td>
                             <td style="width: 55px;padding:0px;">
 								<?php
-								$playerName = sportsmanagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, $this->config["name_format"]);
+								$playerName = SportsManagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, $this->config["name_format"]);
 								$imgTitle   = Text::sprintf($playerName);
 								$picture    = $row->picture;
-								if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")))
+								if ((empty($picture)) || ($picture == SportsManagementHelper::getDefaultPlaceholder("player")))
 								{
 									$picture = $row->ppic;
 								}
 								if (!curl_init($picture))
 								{
-									$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
+									$picture = SportsManagementHelper::getDefaultPlaceholder("player");
 								}
 
-								echo sportsmanagementHelperHtml::getBootstrapModalImage(
+								echo HtmlPresentationHelper::getBootstrapModalImage(
 									'rosterplayer' . $row->person_id,
 									$picture,
 									$playerName,

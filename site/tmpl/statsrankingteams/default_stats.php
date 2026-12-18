@@ -14,6 +14,8 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Component\ComponentHelper;
 
@@ -60,9 +62,9 @@ $input = $this->input;
         $routeparameter['tid'] = $teamId;
         $routeparameter['ptid'] = 0;
         $routeparameter['division'] = 0;
-        $link = sportsmanagementHelperRoute::getSportsmanagementRoute('teaminfo', $routeparameter);
+        $link = RouteHelper::getSportsmanagementRoute('teaminfo', $routeparameter);
         $isFavTeam = false;
-        $teamName = sportsmanagementHelper::formatTeamName(
+        $teamName = SportsManagementHelper::formatTeamName(
             $team,
             't' . $teamId . 'st' . $rank . 'p',
             $this->config,

@@ -8,6 +8,10 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Factory;
@@ -143,7 +147,7 @@ if (count($this->stafflist) > 0)
 
                        <?php
 //					}
-					$playerName = sportsmanagementHelper::formatName(
+					$playerName = SportsManagementHelper::formatName(
 						null, $row->firstname,
 						$row->nickname,
 						$row->lastname,
@@ -152,21 +156,21 @@ if (count($this->stafflist) > 0)
 					if ($this->config['show_staff_icon'])
 					{
 						$picture = $row->picture;
-						if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")))
+						if ((empty($picture)) || ($picture == SportsManagementHelper::getDefaultPlaceholder("player")))
 						{
 							$picture = $row->ppic;
 						}
                         /**
 if ( !File::exists(Uri::root() .$picture) )
 							{
-								$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
+								$picture = SportsManagementHelper::getDefaultPlaceholder("player");
 							}
 						*/
 						?>
                         <td class="" width="" nowrap="nowrap">
 							<?php
 
-							echo sportsmanagementHelperHtml::getBootstrapModalImage(
+							echo HtmlPresentationHelper::getBootstrapModalImage(
 								'staff' . $row->playerid,
 								$picture,
 								$playerName,
@@ -192,7 +196,7 @@ if ( !File::exists(Uri::root() .$picture) )
 					if ($this->config['show_country_flag_staff'])
 					{ ?>
                         <td class="" width="" nowrap="nowrap" style="text-align:center; ">
-						<?php echo JSMCountries::getCountryFlag($row->country); ?>
+						<?php echo CountriesHelper::getCountryFlag($row->country); ?>
                         </td><?php
 					}
                     elseif ($this->config['show_country_flag'])
@@ -213,7 +217,7 @@ if ( !File::exists(Uri::root() .$picture) )
 							$routeparameter['tid']                = $this->team->slug;
 							$routeparameter['pid']                = $row->person_slug;
 
-							$link = sportsmanagementHelperRoute::getSportsmanagementRoute('staff', $routeparameter);
+							$link = RouteHelper::getSportsmanagementRoute('staff', $routeparameter);
 							echo HTMLHelper::link($link, '<span class="staffname">' . $playerName . '</span>');
 						}
 						else
@@ -233,13 +237,13 @@ if ( !File::exists(Uri::root() .$picture) )
 							{
 								case 1:     // show Birthday and Age
 									$birthdateStr = HTMLHelper::date($row->birthday, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_DAYDATE'));
-									$birthdateStr .= "&nbsp;(" . sportsmanagementHelper::getAge($row->birthday, $row->deathday) . ")";
+									$birthdateStr .= "&nbsp;(" . SportsManagementHelper::getAge($row->birthday, $row->deathday) . ")";
 									break;
 								case 2:     // show Only Birthday
 									$birthdateStr = HTMLHelper::date($row->birthday, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_DAYDATE'));
 									break;
 								case 3:     // show Only Age
-									$birthdateStr = "(" . sportsmanagementHelper::getAge($row->birthday, $row->deathday) . ")";
+									$birthdateStr = "(" . SportsManagementHelper::getAge($row->birthday, $row->deathday) . ")";
 									break;
 								case 4:     // show Only Year of birth
 									$birthdateStr = HTMLHelper::date($row->birthday, 'Y');

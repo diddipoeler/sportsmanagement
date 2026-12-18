@@ -8,6 +8,9 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Factory;
@@ -77,7 +80,7 @@ use Joomla\CMS\Filesystem\File;
                         <td>
                             <div class="player-name">
 								<?php
-								$playerName = sportsmanagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, $this->config["name_format"]);
+								$playerName = SportsManagementHelper::formatName(null, $row->firstname, $row->nickname, $row->lastname, $this->config["name_format"]);
 								if ($this->config['link_player'])
 								{
 									$routeparameter                       = array();
@@ -87,7 +90,7 @@ use Joomla\CMS\Filesystem\File;
 									$routeparameter['tid']                = $this->team->slug;
 									$routeparameter['pid']                = $row->person_slug;
 
-									$link = sportsmanagementHelperRoute::getSportsmanagementRoute('staff', $routeparameter);
+									$link = RouteHelper::getSportsmanagementRoute('staff', $routeparameter);
 
 									echo HTMLHelper::link($link, '<i>' . $playerName . '</i>');
 								}
@@ -143,15 +146,15 @@ use Joomla\CMS\Filesystem\File;
 
 							$imgTitle = Text::sprintf($playerName);
 							$picture  = $row->picture;
-							if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")))
+							if ((empty($picture)) || ($picture == SportsManagementHelper::getDefaultPlaceholder("player")))
 							{
 								$picture = $row->ppic;
 							}
 							if (!file_exists($picture))
 							{
-								$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
+								$picture = SportsManagementHelper::getDefaultPlaceholder("player");
 							}
-							echo sportsmanagementHelperHtml::getBootstrapModalImage(
+							echo HtmlPresentationHelper::getBootstrapModalImage(
 								'rosterstaff' . $row->person_id,
 								$picture,
 								$playerName,
@@ -203,7 +206,7 @@ use Joomla\CMS\Filesystem\File;
 								$routeparameter['p']                  = $this->project->slug;
 								$routeparameter['tid']                = $this->team->slug;
 								$routeparameter['pid']                = $row->person_slug;
-								$link                                 = sportsmanagementHelperRoute::getSportsmanagementRoute('staff', $routeparameter);
+								$link                                 = RouteHelper::getSportsmanagementRoute('staff', $routeparameter);
 								echo HTMLHelper::link($link, '<i>' . $playerName . '</i>'); ?></div>
                         </td>
                     </tr>

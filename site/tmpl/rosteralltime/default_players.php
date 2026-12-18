@@ -9,6 +9,10 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Factory;
@@ -214,24 +218,24 @@ if (!empty($this->rows))
 						<?php
 
 						//}
-						$playerName = sportsmanagementHelper::formatName(null, $players->firstname,
+						$playerName = SportsManagementHelper::formatName(null, $players->firstname,
 							$players->nickname,
 							$players->lastname,
 							$this->config["name_format"]);
 						if ($this->config['show_player_icon'])
 						{
 							$picture = $players->picture;
-							if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")))
+							if ((empty($picture)) || ($picture == SportsManagementHelper::getDefaultPlaceholder("player")))
 							{
 								$picture = $players->ppic;
 							}
 							if (!file_exists($picture))
 							{
-								$picture = sportsmanagementHelper::getDefaultPlaceholder("player");
+								$picture = SportsManagementHelper::getDefaultPlaceholder("player");
 							} ?>
                             <td width="40" class="td_c" nowrap="nowrap">
 							<?PHP
-							echo sportsmanagementHelperHtml::getBootstrapModalImage('allplayer' . $players->pid, 
+							echo HtmlPresentationHelper::getBootstrapModalImage('allplayer' . $players->pid,
                             $picture, 
                             $playerName, 
                             $this->config['player_picture_width'], 
@@ -247,7 +251,7 @@ if (!empty($this->rows))
 						if ($this->config['show_country_flag'])
 						{ ?>
                             <td width="16" nowrap="nowrap" style="text-align:center; ">
-							<?php echo JSMCountries::getCountryFlag($players->country); ?>
+							<?php echo CountriesHelper::getCountryFlag($players->country); ?>
                             </td><?php
 						}
 
@@ -262,7 +266,7 @@ if (!empty($this->rows))
 								$routeparameter['tid']                = $players->team_slug;
 								$routeparameter['pid']                = $players->person_slug;
 
-								$link = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+								$link = RouteHelper::getSportsmanagementRoute('player', $routeparameter);
 								echo HTMLHelper::link($link, '<span class="playername">' . $playerName . '</span>');
 							}
 							else
@@ -283,13 +287,13 @@ if (!empty($this->rows))
 									{
 										case 1:     // show Birthday and Age
 											$birthdateStr = HTMLHelper::date($players->birthday, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_DAYDATE'));
-											$birthdateStr .= "&nbsp;(" . sportsmanagementHelper::getAge($players->birthday, $players->deathday) . ")";
+											$birthdateStr .= "&nbsp;(" . SportsManagementHelper::getAge($players->birthday, $players->deathday) . ")";
 											break;
 										case 2:     // show Only Birthday
 											$birthdateStr = HTMLHelper::date($players->birthday, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_DAYDATE'));
 											break;
 										case 3:     // show Only Age
-											$birthdateStr = "(" . sportsmanagementHelper::getAge($players->birthday, $players->deathday) . ")";
+											$birthdateStr = "(" . SportsManagementHelper::getAge($players->birthday, $players->deathday) . ")";
 											break;
 										case 4:     // show Only Year of birth
 											$birthdateStr = HTMLHelper::date($players->birthday, 'Y');
@@ -299,7 +303,7 @@ if (!empty($this->rows))
 											break;
 									}
 									// das alter berechnen zur weiterberechnung des durchschnittsalters
-									$age += sportsmanagementHelper::getAge($players->birthday, $players->deathday);
+									$age += SportsManagementHelper::getAge($players->birthday, $players->deathday);
 									$countplayer++;
 
 								}

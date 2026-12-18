@@ -11,11 +11,12 @@
  * https://github.com/parallax/jsPDF
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
-if (class_exists('sportsmanagementHelper', false)) {
-    sportsmanagementHelper::addTemplatePaths(['globalviews'], $this);
+if (class_exists(SportsManagementHelper::class)) {
+    SportsManagementHelper::addTemplatePaths(['globalviews'], $this);
 }
 
 echo htmlspecialchars((string) $this->project->name, ENT_QUOTES, 'UTF-8');

@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementProjectModel;
 use Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader;
 use Joomla\CMS\Document\HtmlDocument;
@@ -188,11 +189,11 @@ abstract class SportsManagementProjectHtmlView extends SportsManagementHtmlView
             return;
         }
 
-        if (!$this->requiresLegacyPresentationDependencies() || !class_exists('sportsmanagementHelper', false)) {
+        if (!$this->requiresLegacyPresentationDependencies() || !class_exists(SportsManagementHelper::class, false)) {
             return;
         }
 
-        $this->debug = (array) (\sportsmanagementHelper::$_success_text ?? []);
+        $this->debug = (array) (SportsManagementHelper::$_success_text ?? []);
     }
 
     /**

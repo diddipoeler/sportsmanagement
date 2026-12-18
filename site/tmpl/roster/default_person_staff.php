@@ -8,6 +8,10 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Factory;
@@ -15,7 +19,7 @@ use Joomla\CMS\Factory;
 ?>
 <div class="jl_rosterperson jl_rp<?php echo $this->k; ?>">
 	<?php
-	$personName = sportsmanagementHelper::formatName(null, $this->row->firstname, $this->row->nickname, $this->row->lastname, $this->config["name_format_staff"]);
+	$personName = SportsManagementHelper::formatName(null, $this->row->firstname, $this->row->nickname, $this->row->lastname, $this->config["name_format_staff"]);
 
 	if ($this->config['show_staff_icon'] == 1)
 	{
@@ -37,7 +41,7 @@ use Joomla\CMS\Factory;
         <div class="jl_rosterperson_staffpicture_column">
             <div class="jl_roster_staffperson_pic">
 				<?php
-				echo sportsmanagementHelperHtml::getBootstrapModalImage(
+				echo HtmlPresentationHelper::getBootstrapModalImage(
 					'st' . $this->row->person_id,
 					$picture,
 					$personName,
@@ -66,7 +70,7 @@ use Joomla\CMS\Factory;
 				$routeparameter['pid']                = $this->row->person_slug;
 
 				echo ($this->config['link_staff'] == 1) ?
-					HTMLHelper::link(sportsmanagementHelperRoute::getSportsmanagementRoute('staff', $routeparameter), $personName)
+					HTMLHelper::link(RouteHelper::getSportsmanagementRoute('staff', $routeparameter), $personName)
 					: $personName;
 				?>
 					<br/>&nbsp;
@@ -160,7 +164,7 @@ echo $staff_position;
 		<?php echo Text::_("COM_SPORTSMANAGEMENT_PERSON_AGE"); ?>
 						</span>
                         <span class="jl_roster_persondetails_data">
-		<?php echo sportsmanagementHelper::getAge($this->row->birthday, $this->row->deathday); ?>
+		<?php echo SportsManagementHelper::getAge($this->row->birthday, $this->row->deathday); ?>
 						</span>
                     </div>
 					<?php
@@ -206,7 +210,7 @@ echo $staff_position;
 	</span><!-- /.jl_roster_persondetails_label -->
                     <span class="jl_roster_persondetails_data">
 <?php
-echo JSMCountries::getCountryFlag($this->row->country);
+echo CountriesHelper::getCountryFlag($this->row->country);
 ?>
 	</span><!-- /.jl_roster_persondetails_data -->
                 </div>

@@ -8,6 +8,10 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
@@ -499,7 +503,7 @@ if (!empty($this->rows))
                             <td class="" width=""><?php echo $value; ?></td><?php
 						}
 
-						$playerName = sportsmanagementHelper::formatName(
+						$playerName = SportsManagementHelper::formatName(
 							null, $row->firstname,
 							$row->nickname,
 							$row->lastname,
@@ -513,7 +517,7 @@ if (!empty($this->rows))
 						{
 							$picture = $row->ppic;
 /*
-							if ((empty($picture)) || ($picture == sportsmanagementHelper::getDefaultPlaceholder("player")))
+							if ((empty($picture)) || ($picture == SportsManagementHelper::getDefaultPlaceholder("player")))
 							{
 								$picture = $row->ppic;
 							}
@@ -526,10 +530,10 @@ $picture = $row->picture;
                               <span itemprop="name" content="<?php echo $playerName;?>"></span> 
                               <span itemprop="birthDate" content="<?php echo $row->birthday;?>"></span>
 				   <span itemprop="deathDate" content="<?php echo $row->deathday;?>"></span>
-				    <span itemprop="nationality" content="<?php echo JSMCountries::getCountryName($row->country);?>"></span>
+				    <span itemprop="nationality" content="<?php echo CountriesHelper::getCountryName($row->country);?>"></span>
                               
 								<?PHP
-								echo sportsmanagementHelperHtml::getBootstrapModalImage(
+								echo HtmlPresentationHelper::getBootstrapModalImage(
 									'player' . $row->playerid,
 									$picture,
 									$playerName,
@@ -561,7 +565,7 @@ $picture = $row->picture;
 						{
 							?>
                             <td width=""  class=""nowrap="nowrap" style="text-align:center; ">
-							<?php echo JSMCountries::getCountryFlag($row->country); ?>
+							<?php echo CountriesHelper::getCountryFlag($row->country); ?>
                             </td><?php
 						}
                         elseif ($this->config['show_country_flag_staff'])
@@ -584,7 +588,7 @@ $picture = $row->picture;
 								$routeparameter['tid']                = $this->team->slug;
 								$routeparameter['pid']                = $row->person_slug;
 
-								$link = sportsmanagementHelperRoute::getSportsmanagementRoute('player', $routeparameter);
+								$link = RouteHelper::getSportsmanagementRoute('player', $routeparameter);
 								//echo HTMLHelper::link($link, '<span class="playername">' . $playerName . '</span>');
                                 echo HTMLHelper::link($link, $playerName);
 							}
@@ -640,7 +644,7 @@ $picture = $row->picture;
 								{
 									case 1:     // Show Birthday and Age
 										$birthdateStr = HTMLHelper::date($row->birthday, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_DAYDATE'));
-										$birthdateStr .= "&nbsp;(" . sportsmanagementHelper::getAge($row->birthday, $row->deathday) . ")";
+										$birthdateStr .= "&nbsp;(" . SportsManagementHelper::getAge($row->birthday, $row->deathday) . ")";
 										break;
 
 									case 2:     // Show Only Birthday
@@ -648,7 +652,7 @@ $picture = $row->picture;
 										break;
 
 									case 3:     // Show Only Age
-										$birthdateStr = "(" . sportsmanagementHelper::getAge($row->birthday, $row->deathday) . ")";
+										$birthdateStr = "(" . SportsManagementHelper::getAge($row->birthday, $row->deathday) . ")";
 										break;
 
 									case 4:     // Show Only Year of birth
@@ -663,7 +667,7 @@ $picture = $row->picture;
 								 * das alter berechnen zur weiterberechnung des durchschnittsalters
 								 * nicht das alter normal berechnen, sonder das alter des spielers in der saison
 								 */
-								$age += sportsmanagementHelper::getAge($row->birthday, $this->lastseasondate);
+								$age += SportsManagementHelper::getAge($row->birthday, $this->lastseasondate);
 								$countplayer++;
 							}
 							else

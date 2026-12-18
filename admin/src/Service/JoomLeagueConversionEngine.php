@@ -15,7 +15,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 
 use Exception;
 use stdClass;
-use sportsmanagementHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ImportRuntimeLimits;
 use Joomla\CMS\Factory;
@@ -3643,7 +3643,7 @@ $this->jsmapp->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR
 			{
 				if ($projekt->modified != $dbjsm->getNullDate())
 				{
-					$projekt->modified_timestamp = sportsmanagementHelper::getTimestamp($projekt->modified);
+					$projekt->modified_timestamp = SportsManagementHelper::getTimestamp($projekt->modified);
 
 					// Create an object for the record we are going to update.
 					$object = new stdClass;
@@ -3675,7 +3675,7 @@ $this->jsmapp->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR
 			{
 				if ($match->match_date != $dbjsm->getNullDate())
 				{
-					$match->match_timestamp = sportsmanagementHelper::getTimestamp($match->match_date);
+					$match->match_timestamp = SportsManagementHelper::getTimestamp($match->match_date);
 
 					// Create an object for the record we are going to update.
 					$object = new stdClass;
