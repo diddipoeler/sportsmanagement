@@ -47,7 +47,7 @@ final class LegacyAdministratorMvcAliases
             $aliases['sportsmanagementcontroller' . strtolower($name)] = 'Controller\\' . $name . 'Controller';
         }
 
-        // Specialist MVC aliases staged for reduced installer verification.
+        // Specialist MVC aliases verified on Joomla 5 and 6.
         foreach ([
             'Cpanel', 'Github', 'Githubinstall', 'Imagehandler', 'Installhelper',
             'Jlextdbbimport', 'Jlextdfbkeyimport', 'Jlextdfbnetplayerimport', 'Jlexthandballnet', 'Jlextlmoimports',

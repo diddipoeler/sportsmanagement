@@ -13,6 +13,8 @@ def verify(relative, expected_target=None, expected_alias=None):
         return verify_view(source, expected_target, expected_alias)
     if source.parent.parent == ROOT / 'site/views' and source.name in ('view.html.php', 'view.raw.php'):
         return verify_site_view(source, expected_target, expected_alias)
+    if source.parent == ROOT / 'site/models':
+        return verify_site_model(source, expected_target, expected_alias)
     kind = {"tables": "Table", "models": "Model", "controllers": "Controller"}[source.parent.name]
     loader_name = "Legacy" + kind + "Aliases"
     loader = ROOT / "admin/src/Legacy" / (loader_name + ".php")
@@ -37,6 +39,31 @@ def verify(relative, expected_target=None, expected_alias=None):
     if method == "loadSpecialBridge":
         assert "'" + target + "' => [" in loader_code and "'" + alias + "'" in loader_code
     print(f"{relative}: {alias} -> {target} ({method})")
+
+
+def verify_site_model(source, expected_target=None, expected_alias=None):
+    """Check a pure site model bridge and its explicit native loader target."""
+    name = source.stem
+    alias = 'sportsmanagementModel' + name
+    code = source.read_text(encoding='utf-8')
+    code = re.sub(r"\A<\?php\s*", "", code, count=1)
+    code = re.sub(r"\A(?:\s*/\*\*(?:(?!\*/)[\s\S])*\*/\s*)+", "", code)
+    expected = (
+        r"\defined('_JEXEC') or die;" + "\n\n"
+        "require_once __DIR__ . '/../src/Legacy/LegacySiteModelAliases.php';\n\n"
+        r"\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::load('"
+        + name + "');"
+    )
+    assert code.strip() in (expected, expected.removeprefix("\\")), f"{source}: not a pure site model bridge"
+    loader = (ROOT / 'site/src/Legacy/LegacySiteModelAliases.php').read_text(encoding='utf-8')
+    match = re.search(r"'" + re.escape(name) + r"' => '([A-Za-z0-9]+Model)'", loader)
+    assert match, f"{source}: no native model target"
+    target = match.group(1)
+    assert expected_target is None or expected_target == target, (source, target)
+    assert expected_alias is None or expected_alias.lower() == alias.lower(), (source, alias)
+    assert (ROOT / 'site/src/Model' / (target + '.php')).is_file(), target
+    assert 'class_alias(' in loader and 'function load(' in loader
+    print(f'{source.relative_to(ROOT)}: {alias} -> {target}')
 
 
 def verify_view(source, expected_target=None, expected_alias=None):

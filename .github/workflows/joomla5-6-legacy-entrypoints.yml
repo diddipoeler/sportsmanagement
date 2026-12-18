@@ -164,7 +164,8 @@ jobs:
 
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/sportsmanagement.php
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/router.php
-          grep -Fq 'Factory::getContainer()->get(SiteApplication::class)' site/helpers/route.php
+          grep -Fq "class_alias(RouteHelper::class, 'sportsmanagementHelperRoute')" site/helpers/route.php
+          grep -Fq 'Factory::getContainer()->get(SiteApplication::class)' site/src/Helper/RouteHelper.php
           grep -Fq 'class_alias(JSMSportsmanagementPagination::class' site/helpers/jsmpagination.php
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/legacy/resultsmatch.php
           ! grep -Fq 'Factory::getApplication()' site/legacy/resultsmatch.php
@@ -180,32 +181,33 @@ jobs:
           grep -Fq "__DIR__ . '/scoresheet/fpdm.php'" site/helpers/scoresheet.php
           grep -Fq 'if (!class_exists($class, false) && is_file($file))' site/helpers/scoresheet.php
           grep -Fq 'require_once $file;' site/helpers/scoresheet.php
-          grep -Fq 'Uri::buildQuery($parts)' site/helpers/predictionroute.php
+          grep -Fq 'class_alias(PredictionRouteCompatibilityHelper::class' site/helpers/predictionroute.php
+          grep -Fq 'Uri::buildQuery($parts)' site/src/Helper/PredictionRouteCompatibilityHelper.php
           grep -Fq 'public function __construct($xml = ' admin/helpers/parser_php5.php
           grep -Fq 'public function __construct($passed_teams = null)' admin/helpers/class.roundrobin.php
           grep -Fq 'public function roundrobin($passed_teams = null)' admin/helpers/class.roundrobin.php
           grep -Fq 'checkdate($month, $day, $year)' admin/helpers/ical.php
           grep -Fq '$physicalLines = preg_split(' admin/helpers/ical.php
           grep -Fq 'public $cal = [];' admin/helpers/ical.php
-          grep -Fq 'class_alias(AllprojectroundsModel::class' site/models/allprojectrounds.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/allprojectrounds.php AllprojectroundsModel sportsmanagementModelallprojectrounds
           grep -Fq 'class_alias(EditprojectteamModel::class' site/models/editprojectteam.php
           grep -Fq 'class_alias(EditteamModel::class' site/models/editteam.php
-          grep -Fq 'class_alias(EventsrankingModel::class' site/models/eventsranking.php
-          grep -Fq 'class_alias(HitlistModel::class' site/models/hitlist.php
-          grep -Fq 'class_alias(JsonfeedModel::class' site/models/jsonfeed.php
-          grep -Fq 'class_alias(PlaygroundModel::class' site/models/playground.php
-          grep -Fq 'class_alias(PredictionentryModel::class' site/models/predictionentry.php
-          grep -Fq 'class_alias(PredictionusersModel::class' site/models/predictionusers.php
-          grep -Fq 'class_alias(JlextassociationModel::class' admin/models/jlextassociation.php
-          grep -Fq 'class_alias(JlextassociationsModel::class' admin/models/jlextassociations.php
-          grep -Fq 'class_alias(JlextcountriesModel::class' admin/models/jlextcountries.php
-          grep -Fq 'class_alias(JlextcountryModel::class' admin/models/jlextcountry.php
-          grep -Fq 'class_alias(JlextfederationModel::class' admin/models/jlextfederation.php
-          grep -Fq 'class_alias(ProjectModel::class' admin/models/project.php
-          grep -Fq 'class_alias(ProjectpositionModel::class' admin/models/projectposition.php
-          grep -Fq 'class_alias(ProjectpositionsModel::class' admin/models/projectpositions.php
-          grep -Fq 'class_alias(RoundModel::class' admin/models/round.php
-          grep -Fq 'class_alias(SeasonModel::class' admin/models/season.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/eventsranking.php EventsrankingModel sportsmanagementModeleventsranking
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/hitlist.php HitlistModel sportsmanagementModelhitlist
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/jsonfeed.php JsonfeedModel sportsmanagementModeljsonfeed
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/playground.php PlaygroundModel sportsmanagementModelplayground
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionentry.php PredictionentryModel sportsmanagementModelpredictionentry
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionusers.php PredictionusersModel sportsmanagementModelpredictionusers
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextassociation.php JlextassociationModel sportsmanagementModeljlextassociation
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextassociations.php JlextassociationsModel sportsmanagementModeljlextassociations
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextcountries.php JlextcountriesModel sportsmanagementModeljlextcountries
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextcountry.php JlextcountryModel sportsmanagementModeljlextcountry
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextfederation.php JlextfederationModel sportsmanagementModeljlextfederation
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/project.php ProjectModel sportsmanagementModelproject
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectposition.php ProjectpositionModel sportsmanagementModelprojectposition
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectpositions.php ProjectpositionsModel sportsmanagementModelprojectpositions
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/round.php RoundModel sportsmanagementModelround
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/season.php SeasonModel sportsmanagementModelseason
 
           if grep -Fq 'Factory::getApplication()' \
             site/sportsmanagement.php \

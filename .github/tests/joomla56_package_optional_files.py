@@ -339,7 +339,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_current_reviewed_administrator_mvc_bridges(self):
         excluded = BUILDER.reviewed_administrator_mvc_bridges(ROOT)
-        self.assertEqual(len(excluded), 140)
+        self.assertEqual(len(excluded), 217)
         extended = BUILDER.reviewed_administrator_mvc_bridges(ROOT, extended=True)
         trial = {PurePosixPath(path) for path in """
             admin/controllers/cpanel.php
@@ -421,8 +421,9 @@ class OptionalFilesTest(unittest.TestCase):
             admin/models/updates.php
         """.split()}
         self.assertEqual(len(trial), 77)
-        self.assertEqual(extended, excluded | trial)
-        self.assertTrue(set(map(str, trial)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, excluded)))
+        self.assertEqual(extended, excluded)
+        self.assertEqual(BUILDER.reviewed_specialist_administrator_mvc_bridges(ROOT), trial)
+        self.assertTrue(set(map(str, trial)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, excluded)))
         self.assertTrue({
             PurePosixPath(f"admin/models/{name}.php")
             for name in ("predictionround", "predictiontemplate", "predictionproject", "jsmgcalendar",
@@ -438,7 +439,7 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertIn(PurePosixPath('admin/controllers/predictiontemplates.php'), excluded)
         self.assertIn(PurePosixPath('admin/models/treetonode.php'), excluded)
         self.assertIn(PurePosixPath('admin/controllers/smimageimports.php'), excluded)
-        self.assertNotIn(PurePosixPath('admin/models/treetomatch.php'), excluded)
+        self.assertIn(PurePosixPath('admin/models/treetomatch.php'), excluded)
         self.assertIn(PurePosixPath('admin/models/treetomatch.php'), extended)
         self.assertNotIn(PurePosixPath('admin/models/databasetool.php'), extended)
         self.assertNotIn(PurePosixPath('admin/models/jlextindividualsport.php'), extended)
@@ -452,7 +453,7 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertIn(PurePosixPath("admin/controllers/clubs.php"), excluded)
         self.assertNotIn(PurePosixPath("admin/models/match.php"), excluded)
 
-    def test_specialist_mvc_trial_requires_exact_bridge_and_alias(self):
+    def test_specialist_mvc_requires_exact_bridge_and_alias(self):
         relative = PurePosixPath("admin/controllers/github.php")
         files = (relative, PurePosixPath("admin/src/Controller/GithubController.php"),
                  PurePosixPath("admin/src/Legacy/LegacyControllerAliases.php"),
@@ -465,7 +466,7 @@ class OptionalFilesTest(unittest.TestCase):
                 target.write_bytes((ROOT / path).read_bytes())
             source = root / relative
             code = source.read_text(encoding="utf-8")
-            self.assertNotIn(relative, BUILDER.reviewed_administrator_mvc_bridges(root))
+            self.assertIn(relative, BUILDER.reviewed_administrator_mvc_bridges(root))
             self.assertIn(relative, BUILDER.reviewed_administrator_mvc_bridges(root, extended=True))
             for modified in (code + "\necho 'custom';",
                              code.replace("src/Legacy/LegacyControllerAliases.php", "src/legacy/LegacyControllerAliases.php")):
@@ -680,7 +681,69 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual(len(trial), 32)
         expected.update(trial)
         self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
-        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected)
+        additional = {PurePosixPath(path) for path in """
+            admin/views/close/tmpl/default.php
+            admin/views/databasetool/tmpl/default.php
+            admin/views/extensions/tmpl/default.php
+            admin/views/extensions/tmpl/default_3.php
+            admin/views/extensions/tmpl/default_4.php
+            admin/views/github/tmpl/add_issue.php
+            admin/views/github/tmpl/default.php
+            admin/views/github/tmpl/github_result.php
+            admin/views/githubinstall/tmpl/default.php
+            admin/views/imagehandler/tmpl/default.php
+            admin/views/imagehandler/tmpl/default_image.php
+            admin/views/imagehandler/tmpl/upload.php
+            admin/views/imagehandler/tmpl/uploaddraganddrop.php
+            admin/views/imagelist/tmpl/default.php
+            admin/views/imagelist/tmpl/default_image.php
+            admin/views/installhelper/tmpl/install_step_1.php
+            admin/views/installhelper/tmpl/install_step_2.php
+            admin/views/jlextdbbimport/tmpl/default.php
+            admin/views/jlextdfbkeyimport/tmpl/default.php
+            admin/views/jlextdfbkeyimport/tmpl/default_getdivision.php
+            admin/views/jlextdfbnetplayerimport/tmpl/default.php
+            admin/views/jlextdfbnetplayerimport/tmpl/default_update.php
+            admin/views/jlexthandballnet/tmpl/default.php
+            admin/views/jlextindividualsportes/tmpl/default.php
+            admin/views/jlextindividualsportes/tmpl/default_generate.php
+            admin/views/jlextindividualsportes/tmpl/default_massadd.php
+            admin/views/jlextindividualsportes/tmpl/default_matches.php
+            admin/views/jlextindividualsportes/tmpl/default_matches_small_bore_rifle.php
+            admin/views/jlextindividualsportes/tmpl/default_matrix.php
+            admin/views/jlextlmoimports/tmpl/default.php
+            admin/views/jlextprofleagimport/tmpl/default.php
+            admin/views/jlextsisimport/tmpl/default.php
+            admin/views/jlextsisimport/tmpl/default_update.php
+            admin/views/jlxmlexports/tmpl/default.php
+            admin/views/jlxmlimport/tmpl/default.php
+            admin/views/jlxmlimports/tmpl/default.php
+            admin/views/jlxmlimports/tmpl/form.php
+            admin/views/jlxmlimports/tmpl/info.php
+            admin/views/jlxmlimports/tmpl/selectpage.php
+            admin/views/jlxmlimports/tmpl/update.php
+            admin/views/joomleagueimport/tmpl/default.php
+            admin/views/joomleagueimport/tmpl/positions.php
+            admin/views/joomleagueimports/tmpl/default.php
+            admin/views/joomleagueimports/tmpl/import.php
+            admin/views/joomleagueimports/tmpl/infofield.php
+            admin/views/jsmgooglecalendar/tmpl/default.php
+            admin/views/jsmgooglecalendar/tmpl/default_3.php
+            admin/views/smextxmleditor/tmpl/default.php
+            admin/views/smquotestxt/tmpl/default.php
+            admin/views/smquotetxt/tmpl/default.php
+            admin/views/specialextensions/tmpl/default.php
+            admin/views/transifex/tmpl/default.php
+            admin/views/transifex/tmpl/default_data.php
+            admin/views/treeto/tmpl/gennode.php
+            admin/views/treeto/tmpl/gennode_data.php
+            admin/views/treetomatchs/tmpl/editlist.php
+            admin/views/treetomatchs/tmpl/editlist_data.php
+            admin/views/update/tmpl/default.php
+        """.split()}
+        self.assertEqual(len(additional), 58)
+        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected | additional)
+        self.assertTrue(set(map(str, additional)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         self.assertTrue(set(map(str, trial | promoted)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
 
     def test_reviewed_site_layout_bridges(self):
@@ -767,7 +830,50 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual(len(trial), 69)
         expected.update(trial)
         self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
-        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT, extended=True), expected)
+        additional = {PurePosixPath(path) for path in """
+            site/views/curve/tmpl/default_colorlegend.php
+            site/views/curve/tmpl/default_curvejs.php
+            site/views/leaguechampionoverview/tmpl/default.php
+            site/views/predictionentry/tmpl/default.php
+            site/views/predictionranking/tmpl/default.php
+            site/views/predictionresults/tmpl/default.php
+            site/views/predictionrules/tmpl/default.php
+            site/views/predictionusers/tmpl/default.php
+            site/views/referee/tmpl/default.php
+            site/views/referee/tmpl/default_career.php
+            site/views/referee/tmpl/default_description.php
+            site/views/referee/tmpl/default_gameshistory.php
+            site/views/referee/tmpl/default_info.php
+            site/views/rivals/tmpl/default.php
+            site/views/rivals/tmpl/default_rivals.php
+            site/views/rosteralltime/tmpl/default.php
+            site/views/rosteralltime/tmpl/default_players.php
+            site/views/rosteralltime/tmpl/default_players_tab.php
+            site/views/staff/tmpl/default.php
+            site/views/staff/tmpl/default_career.php
+            site/views/staff/tmpl/default_careerstats.php
+            site/views/staff/tmpl/default_description.php
+            site/views/staff/tmpl/default_info.php
+            site/views/staff/tmpl/default_status.php
+            site/views/stats/tmpl/default.php
+            site/views/stats/tmpl/default_attendance_stats.php
+            site/views/stats/tmpl/default_flashchart.php
+            site/views/stats/tmpl/default_goals_stats.php
+            site/views/stats/tmpl/default_ranking.php
+            site/views/stats/tmpl/default_stats.php
+            site/views/statsranking/tmpl/default.php
+            site/views/statsrankingteams/tmpl/default.php
+            site/views/teamstats/tmpl/default.php
+            site/views/teamstats/tmpl/default_attendance_stats.php
+            site/views/teamstats/tmpl/default_flashchart.php
+            site/views/teamstats/tmpl/default_homeaway_goals.php
+            site/views/teamstats/tmpl/default_stats.php
+            site/views/teamstree/tmpl/default.php
+            site/views/treetonode/tmpl/default.php
+        """.split()}
+        self.assertEqual(len(additional), 39)
+        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT, extended=True), expected | additional)
+        self.assertTrue(set(map(str, additional)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         self.assertTrue(set(map(str, trial)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
 
     def test_current_reviewed_site_view_bridges(self):
@@ -775,13 +881,13 @@ class OptionalFilesTest(unittest.TestCase):
                  "sishandball", "sportsmanagement", "teaminfo", "teamplan", "teamstats",
                  "tournamentbracket", "treetonode", "uefawertung")
         trial = {PurePosixPath("site/views") / name / "view.html.php" for name in names}
-        self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT), set())
+        self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT), trial)
         self.assertEqual(BUILDER.reviewed_site_view_bridges(ROOT, extended=True), trial)
-        self.assertTrue(set(map(str, trial)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, set())))
+        self.assertTrue(set(map(str, trial)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, trial)))
         for view in ("ranking", "jsonfeed", "curve", "ical", "scoresheet", "matrix", "results"):
             self.assertNotIn(PurePosixPath("site/views") / view / "view.html.php", trial)
 
-    def test_site_view_trial_requires_exact_bridge_and_unambiguous_registration(self):
+    def test_site_view_requires_exact_bridge_and_unambiguous_registration(self):
         relative = PurePosixPath("site/views/teaminfo/view.html.php")
         files = (relative, PurePosixPath("site/src/View/Teaminfo/HtmlView.php"),
                  PurePosixPath("site/src/Legacy/LegacySiteViewAliases.php"),

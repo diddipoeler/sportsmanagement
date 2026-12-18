@@ -70,6 +70,8 @@ jobs:
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/userlist.php
           grep -Fq -- 'is_file($nativeField)' admin/models/fields/userlist.php
 
-          grep -Fq -- 'min(2500, max(1, (int) $maxEvents))' modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq -- 'self::normaliseEventLimit($maxEvents)' modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq -- 'min(2500, max(1, $value))' modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq -- 'min(2500, max(1, $limit))' modules/mod_sportsmanagement_google_calendar/helper.php
           grep -Fq -- 'catch (\Throwable $e)' modules/mod_sportsmanagement_google_calendar/helper.php
           grep -Fq -- "Log::ERROR" modules/mod_sportsmanagement_google_calendar/helper.php

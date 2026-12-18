@@ -414,6 +414,14 @@ jobs:
           done
           docker exec --user www-data jsm-joomla sh -c 'printf "\\n<!-- CI custom legacy form -->\\n" >> "$1"' sh "$base/models/forms/jsmgcalendar.xml"
           docker exec jsm-joomla sha256sum "$base/models/forms/jsmgcalendar.xml" > legacy-form-before.txt
+          sitebase=/var/www/html/components/com_sportsmanagement
+          docker exec --user www-data jsm-joomla mkdir -p "$sitebase/views/teaminfo" "$sitebase/views/player" "$base/models"
+          docker cp site/views/teaminfo/view.html.php "jsm-joomla:$sitebase/views/teaminfo/view.html.php"
+          docker cp site/views/player/view.html.php "jsm-joomla:$sitebase/views/player/view.html.php"
+          docker cp admin/models/github.php "jsm-joomla:$base/models/github.php"
+          docker exec jsm-joomla chown www-data:www-data "$sitebase/views/teaminfo/view.html.php" "$sitebase/views/player/view.html.php" "$base/models/github.php"
+          docker exec --user www-data jsm-joomla sh -c 'printf "\n// CI custom frontend view marker\n" >> "$1"' sh "$sitebase/views/player/view.html.php"
+          docker exec jsm-joomla sha256sum "$sitebase/views/player/view.html.php" > legacy-site-custom-before.txt
       - name: Reinstall or upgrade JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
@@ -436,6 +444,13 @@ jobs:
           for form in projectteam jsmgcalendar; do
             docker exec jsm-joomla test -f "$base/forms/$form.xml"
           done
+          sitebase=/var/www/html/components/com_sportsmanagement
+          docker exec jsm-joomla test ! -e "$sitebase/views/teaminfo/view.html.php"
+          docker exec jsm-joomla test ! -e "$base/models/github.php"
+          docker exec jsm-joomla test -f "$sitebase/src/View/Teaminfo/HtmlView.php"
+          docker exec jsm-joomla test -f "$base/src/Model/GithubModel.php"
+          docker exec jsm-joomla sha256sum "$sitebase/views/player/view.html.php" > legacy-site-custom-after.txt
+          diff -u legacy-site-custom-before.txt legacy-site-custom-after.txt
       - name: Verify restored or preserved country catalogue
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
@@ -654,7 +669,7 @@ jobs:
           spec.loader.exec_module(builder)
           extended = os.environ['REDUCED'] == 'true'
           excluded = builder.reviewed_administrator_mvc_bridges(root, extended=extended)
-          assert len(excluded) == (217 if extended else 140), excluded
+          assert len(excluded) == 217, excluded
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               for path in sorted(excluded):
@@ -670,34 +685,34 @@ jobs:
                   if os.environ["SCENARIO"] == "upgrade":
                       subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
-          if extended:
-              candidates = excluded - builder.reviewed_administrator_mvc_bridges(root)
-              aliases = {}
-              for path in sorted(candidates):
-                  kind = "Model" if path.parent.name == "models" else "Controller"
-                  aliases["sportsmanagement" + kind + path.stem] = (
-                      "Administrator\\" + kind + "\\" + path.stem.capitalize() + kind)
-              # Resolve the trial aliases in a fresh PHP process, after the
-              # individual PHP forwarding files have been removed.
-              php = r"""
-              define('_JEXEC', 1);
-              define('JPATH_SITE', '/var/www/html');
-              define('JPATH_LIBRARIES', JPATH_SITE . '/libraries');
-              define('JPATH_ADMINISTRATOR', JPATH_SITE . '/administrator');
-              $admin = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement';
-              require JPATH_LIBRARIES . '/vendor/autoload.php';
-              require $admin . '/services/provider.php';
-              \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorMvcAliases::register();
-              $prefix = 'Diddipoeler\\Component\\SportsManagement\\';
-              foreach (json_decode($argv[1], true, 512, JSON_THROW_ON_ERROR) as $alias => $relative) {
-                  if (!class_exists($alias) || (new ReflectionClass($alias))->getName() !== $prefix . $relative) {
-                      throw new RuntimeException('Administrator MVC alias failed: ' . $alias);
-                  }
+          candidates = builder.reviewed_specialist_administrator_mvc_bridges(root)
+          assert len(candidates) == 77, candidates
+          aliases = {}
+          for path in sorted(candidates):
+              kind = "Model" if path.parent.name == "models" else "Controller"
+              aliases["sportsmanagement" + kind + path.stem] = (
+                  "Administrator\\" + kind + "\\" + path.stem.capitalize() + kind)
+          # Resolve the proven specialist aliases in a fresh PHP process, after the
+          # individual PHP forwarding files have been removed.
+          php = r"""
+          define('_JEXEC', 1);
+          define('JPATH_SITE', '/var/www/html');
+          define('JPATH_LIBRARIES', JPATH_SITE . '/libraries');
+          define('JPATH_ADMINISTRATOR', JPATH_SITE . '/administrator');
+          $admin = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement';
+          require JPATH_LIBRARIES . '/vendor/autoload.php';
+          require $admin . '/services/provider.php';
+          \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorMvcAliases::register();
+          $prefix = 'Diddipoeler\\Component\\SportsManagement\\';
+          foreach (json_decode($argv[1], true, 512, JSON_THROW_ON_ERROR) as $alias => $relative) {
+              if (!class_exists($alias) || (new ReflectionClass($alias))->getName() !== $prefix . $relative) {
+                  throw new RuntimeException('Administrator MVC alias failed: ' . $alias);
               }
-              """
-              subprocess.run(["docker", "exec", "--user", "www-data", "jsm-joomla",
-                              "php", "-r", php, json.dumps(aliases)], check=True)
-              print("Resolved", len(aliases), "specialist native aliases without individual bridge files")
+          }
+          """
+          subprocess.run(["docker", "exec", "--user", "www-data", "jsm-joomla",
+                          "php", "-r", php, json.dumps(aliases)], check=True)
+          print("Resolved", len(aliases), "specialist native aliases without individual bridge files")
           print("Verified", len(excluded), "absent administrator MVC bridges")
           PY
       - name: Exercise frontend without reviewed legacy layouts after upgrade
@@ -898,8 +913,7 @@ jobs:
             }
             if (class_exists("sportsmanagementViewMatch")) { throw new RuntimeException("Special Match view should not be aliased"); }
           ' -- "${views[@]}"
-      - name: Verify experimental frontend view aliases without legacy entry points
-        if: inputs.reduced
+      - name: Verify reviewed frontend view aliases without legacy entry points
         env:
           SCENARIO: ${{ matrix.scenario }}
         run: |

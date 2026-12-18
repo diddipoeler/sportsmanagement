@@ -58,8 +58,9 @@ jobs:
           ! grep -Fq -- 'Factory::getApplication()' site/views/jsonfeed/tmpl/module.php
           grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' site/views/jsonfeed/tmpl/module.php
 
-          grep -Fq -- 'use Joomla\CMS\Document\HtmlDocument;' site/views/event/tmpl/default.php
-          grep -Fq -- 'instanceof HtmlDocument' site/views/event/tmpl/default.php
+          grep -Fq -- "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/event/default.php';" site/views/event/tmpl/default.php
+          grep -Fq -- '$this->getDocument()->getWebAssetManager()' site/tmpl/event/default.php
+          grep -Fq -- 'registerAndUseStyle(' site/tmpl/event/default.php
 
           ! grep -Fq -- 'Factory::getContainer()->get(SiteApplication::class)' site/sportsmanagement.php
           grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' site/sportsmanagement.php

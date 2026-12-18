@@ -374,77 +374,85 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
                 expected = expected.replace("die;\n\n", "die;\n", 1)
             if code.strip().lower() == expected.lower():
                 excluded.add(relative)
-    if extended:
-        # Keep new specialist aliases experimental until the reduced installation
-        # and alias-resolution checks have run on both Joomla versions.
-        section = registry.read_text(encoding="utf-8").split(
-            "// Specialist MVC aliases staged for reduced installer verification.", 1)
-        if len(section) == 2:
-            for kind, directory, candidates in (
-                ("Controller", "controllers", (
-                    "cpanel", "github", "githubinstall", "imagehandler", "installhelper",
-                    "jlextdbbimport", "jlextdfbkeyimport", "jlextdfbnetplayerimport", "jlexthandballnet", "jlextlmoimports",
-                    "jlextprofleagimport", "jlextsisimport", "jlxmlexports", "jlxmlimport", "joomleagueimport",
-                    "joomleagueimports", "jsmgcalendar", "predictionproject", "predictionround", "predictiontemplate",
-                    "smextxmleditor", "smextxmleditors", "smquotetxt", "transifex", "update",
-                    "currentseason", "databasetool", "databasetools", "jlextindividualsport", "jlextindividualsportes",
-                    "jsmgcalendarimport", "teamtrainingsdata", "teamtrainingsdatas", "treetomatch",
-                )),
-                ("Model", "models", (
-                    "cpanel", "github", "githubinstall", "imagehandler", "imagelist",
-                    "installhelper", "jlextdbbimport", "jlextdfbkeyimport", "jlextdfbnetplayerimport", "jlexthandballnet",
-                    "jlextlmoimports", "jlextprofleagimport", "jlextsisimport", "jlxmlimports", "smextxmleditor",
-                    "smextxmleditors", "smquotestxt", "smquotetxt", "specialextensions", "updates",
-                    "currentseasons", "databasetools", "jlextindividualsportes", "jsmgcalendarimport", "matchevent",
-                    "matchplayer", "matchreferee", "matchstaff", "matchstaffstatistic", "matchstatistic",
-                    "positioneventtype", "positionstatistic", "quickadd", "seasonperson", "seasonteam",
-                    "seasonteamperson", "teamstaff", "teamstaffs", "trainingdata", "trainingsdata",
-                    "treetomatch", "treetomatchs", "treetonodes",
-                )),
-            ):
-                target_section = re.search(
-                    r"foreach \(\[([^\]]*)\] as \$name\) \{\s*"
-                    + r"\$aliases\['sportsmanagement" + kind.lower() + r"'",
-                    section[1].split("// Project-team list model", 1)[0], re.S)
-                if not target_section:
+    excluded.update(reviewed_specialist_administrator_mvc_bridges(root))
+    return excluded
+
+
+def reviewed_specialist_administrator_mvc_bridges(root):
+    """Select the proven specialist MVC aliases with exact native bridges."""
+    registry = root / "admin/src/Legacy/LegacyAdministratorMvcAliases.php"
+    if not registry.is_file() or registry.is_symlink():
+        return set()
+    excluded = set()
+    # All 77 specialist aliases passed the Joomla 5/6 reduced matrix (50171929574).
+    section = registry.read_text(encoding="utf-8").split(
+        "// Specialist MVC aliases verified on Joomla 5 and 6.", 1)
+    if len(section) == 2:
+        for kind, directory, candidates in (
+            ("Controller", "controllers", (
+                "cpanel", "github", "githubinstall", "imagehandler", "installhelper",
+                "jlextdbbimport", "jlextdfbkeyimport", "jlextdfbnetplayerimport", "jlexthandballnet", "jlextlmoimports",
+                "jlextprofleagimport", "jlextsisimport", "jlxmlexports", "jlxmlimport", "joomleagueimport",
+                "joomleagueimports", "jsmgcalendar", "predictionproject", "predictionround", "predictiontemplate",
+                "smextxmleditor", "smextxmleditors", "smquotetxt", "transifex", "update",
+                "currentseason", "databasetool", "databasetools", "jlextindividualsport", "jlextindividualsportes",
+                "jsmgcalendarimport", "teamtrainingsdata", "teamtrainingsdatas", "treetomatch",
+            )),
+            ("Model", "models", (
+                "cpanel", "github", "githubinstall", "imagehandler", "imagelist",
+                "installhelper", "jlextdbbimport", "jlextdfbkeyimport", "jlextdfbnetplayerimport", "jlexthandballnet",
+                "jlextlmoimports", "jlextprofleagimport", "jlextsisimport", "jlxmlimports", "smextxmleditor",
+                "smextxmleditors", "smquotestxt", "smquotetxt", "specialextensions", "updates",
+                "currentseasons", "databasetools", "jlextindividualsportes", "jsmgcalendarimport", "matchevent",
+                "matchplayer", "matchreferee", "matchstaff", "matchstaffstatistic", "matchstatistic",
+                "positioneventtype", "positionstatistic", "quickadd", "seasonperson", "seasonteam",
+                "seasonteamperson", "teamstaff", "teamstaffs", "trainingdata", "trainingsdata",
+                "treetomatch", "treetomatchs", "treetonodes",
+            )),
+        ):
+            target_section = re.search(
+                r"foreach \(\[([^\]]*)\] as \$name\) \{\s*"
+                + r"\$aliases\['sportsmanagement" + kind.lower() + r"'",
+                section[1].split("// Project-team list model", 1)[0], re.S)
+            if not target_section:
+                continue
+            registered = set(re.findall(r"'([A-Za-z][A-Za-z0-9]*)'", target_section.group(1)))
+            loader = root / "admin/src/Legacy" / ("Legacy" + kind + "Aliases.php")
+            if not loader.is_file() or loader.is_symlink():
+                continue
+            methods = ("loadNativeBridge", "loadAdminBridge",
+                       "loadFormBridge" if kind == "Controller" else "loadListBridge")
+            for name in candidates:
+                target = name.capitalize() + kind
+                relative = PurePosixPath("admin") / directory / (name + ".php")
+                source = root / relative
+                native = root / "admin/src" / kind / (target + ".php")
+                if name.capitalize() not in registered or any(
+                        not path.is_file() or path.is_symlink() for path in (source, native)):
                     continue
-                registered = set(re.findall(r"'([A-Za-z][A-Za-z0-9]*)'", target_section.group(1)))
-                loader = root / "admin/src/Legacy" / ("Legacy" + kind + "Aliases.php")
-                if not loader.is_file() or loader.is_symlink():
-                    continue
-                methods = ("loadNativeBridge", "loadAdminBridge",
-                           "loadFormBridge" if kind == "Controller" else "loadListBridge")
-                for name in candidates:
-                    target = name.capitalize() + kind
-                    relative = PurePosixPath("admin") / directory / (name + ".php")
-                    source = root / relative
-                    native = root / "admin/src" / kind / (target + ".php")
-                    if name.capitalize() not in registered or any(
-                            not path.is_file() or path.is_symlink() for path in (source, native)):
-                        continue
-                    code = source.read_text(encoding="utf-8")
-                    code = re.sub(r"\A<\?php\s*", "", code, count=1)
-                    code = re.sub(r"\A/\*\*.*?\*/\s*", "", code, count=1, flags=re.S)
-                    statements = [line.strip() for line in code.splitlines() if line.strip()]
-                    # Older forwarding entries use the equivalent explicit guard.
-                    if statements and statements[0] == "defined('_JEXEC') or die('Restricted access');":
-                        statements[0] = r"\defined('_JEXEC') or die;"
-                    for method in methods:
-                        expected = [
-                            r"\defined('_JEXEC') or die;",
-                            "require_once __DIR__ . '/../src/Legacy/Legacy" + kind + "Aliases.php';",
-                            r"\Diddipoeler\Component\SportsManagement\Administrator\Legacy\Legacy"
-                            + kind + "Aliases::" + method + "('" + target + "', 'sportsmanagement"
-                            + kind + name + "');",
-                        ]
-                        # Paths and native target names are case-sensitive on Linux.
-                        # Only historical PHP global aliases are case-insensitive.
-                        prefix, alias = expected[2].rsplit("', '", 1)
-                        if (len(statements) == 3 and statements[:2] == expected[:2]
-                                and statements[2].startswith(prefix + "', '")
-                                and statements[2][len(prefix) + 4:].lower() == alias.lower()):
-                            excluded.add(relative)
-                            break
+                code = source.read_text(encoding="utf-8")
+                code = re.sub(r"\A<\?php\s*", "", code, count=1)
+                code = re.sub(r"\A/\*\*.*?\*/\s*", "", code, count=1, flags=re.S)
+                statements = [line.strip() for line in code.splitlines() if line.strip()]
+                # Older forwarding entries use the equivalent explicit guard.
+                if statements and statements[0] == "defined('_JEXEC') or die('Restricted access');":
+                    statements[0] = r"\defined('_JEXEC') or die;"
+                for method in methods:
+                    expected = [
+                        r"\defined('_JEXEC') or die;",
+                        "require_once __DIR__ . '/../src/Legacy/Legacy" + kind + "Aliases.php';",
+                        r"\Diddipoeler\Component\SportsManagement\Administrator\Legacy\Legacy"
+                        + kind + "Aliases::" + method + "('" + target + "', 'sportsmanagement"
+                        + kind + name + "');",
+                    ]
+                    # Paths and native target names are case-sensitive on Linux.
+                    # Only historical PHP global aliases are case-insensitive.
+                    prefix, alias = expected[2].rsplit("', '", 1)
+                    if (len(statements) == 3 and statements[:2] == expected[:2]
+                            and statements[2].startswith(prefix + "', '")
+                            and statements[2][len(prefix) + 4:].lower() == alias.lower()):
+                        excluded.add(relative)
+                        break
     return excluded
 
 
@@ -505,6 +513,37 @@ def reviewed_admin_list_layout_bridges(root, extended=False):
         ("sportsmanagements", ("default_body.php", "default_head.php")),
     ):
         excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames))
+    # Trial: specialist native administrator views and their exact partials.
+    # Shared fieldsets/listheader/footer and historical match forms are not included.
+    if extended:
+        for view in ("close", "databasetool", "extensions", "github", "githubinstall",
+                     "imagehandler", "imagelist", "jlextdbbimport", "jlextdfbkeyimport",
+                     "jlextdfbnetplayerimport", "jlexthandballnet", "jlextindividualsportes",
+                     "jlextlmoimports", "jlextprofleagimport", "jlextsisimport", "jlxmlexports",
+                     "jlxmlimport", "jlxmlimports", "joomleagueimport", "joomleagueimports",
+                     "jsmgooglecalendar", "smextxmleditor", "smquotestxt", "smquotetxt",
+                     "specialextensions", "transifex", "update"):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), ("default.php",)))
+        for view, filenames in (
+            ("extensions", ("default_3.php", "default_4.php")),
+            ("github", ("add_issue.php", "github_result.php")),
+            ("imagehandler", ("default_image.php", "upload.php", "uploaddraganddrop.php")),
+            ("imagelist", ("default_image.php",)),
+            ("installhelper", ("install_step_1.php", "install_step_2.php")),
+            ("jlextdfbkeyimport", ("default_getdivision.php",)),
+            ("jlextdfbnetplayerimport", ("default_update.php",)),
+            ("jlextindividualsportes", ("default_generate.php", "default_massadd.php", "default_matches.php",
+                                       "default_matches_small_bore_rifle.php", "default_matrix.php")),
+            ("jlextsisimport", ("default_update.php",)),
+            ("jlxmlimports", ("form.php", "info.php", "selectpage.php", "update.php")),
+            ("joomleagueimport", ("positions.php",)),
+            ("joomleagueimports", ("import.php", "infofield.php")),
+            ("jsmgooglecalendar", ("default_3.php",)),
+            ("transifex", ("default_data.php",)),
+            ("treeto", ("gennode.php", "gennode_data.php")),
+            ("treetomatchs", ("editlist.php", "editlist_data.php")),
+        ):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(), filenames))
     return excluded
 
 
@@ -545,13 +584,32 @@ def reviewed_site_layout_bridges(root, extended=False):
     ):
         excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
                         tuple("default_" + part + ".php" for part in parts), client="site"))
+    # Trial: additional native public lists, prediction and statistics layouts.
+    # Keep legacy-format feeds, scoresheets, match editors and ranking matrices.
+    if extended:
+        for view in ("leaguechampionoverview", "predictionentry", "predictionranking",
+                     "predictionresults", "predictionrules", "predictionusers", "referee",
+                     "rivals", "rosteralltime", "staff", "stats", "statsranking",
+                     "statsrankingteams", "teamstats", "teamstree", "treetonode"):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
+                                                   ("default.php",), client="site"))
+        for view, parts in (
+            ("curve", ("colorlegend", "curvejs")),
+            ("referee", ("career", "description", "gameshistory", "info")),
+            ("rivals", ("rivals",)),
+            ("rosteralltime", ("players", "players_tab")),
+            ("staff", ("career", "careerstats", "description", "info", "status")),
+            ("stats", ("attendance_stats", "flashchart", "goals_stats", "ranking", "stats")),
+            ("teamstats", ("attendance_stats", "flashchart", "homeaway_goals", "stats")),
+        ):
+            excluded.update(legacy_layout_bridges(root, view, view.capitalize(),
+                            tuple("default_" + part + ".php" for part in parts), client="site"))
     return excluded
 
 
 def reviewed_site_view_bridges(root, extended=False):
-    """Select exact, format-unambiguous frontend HTML bridge files for testing."""
-    if not extended:
-        return set()
+    """Select proven format-unambiguous frontend HTML bridge files."""
+    # All 14 aliases passed the Joomla 5/6 reduced matrix (50171929574).
     loader = root / "site/src/Legacy/LegacySiteViewAliases.php"
     provider = root / "admin/services/provider.php"
     bootstrap = root / "site/sportsmanagement.php"
