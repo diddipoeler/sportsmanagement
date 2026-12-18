@@ -15,6 +15,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -208,7 +209,7 @@ final class TeamplanCommentsFacade
      */
     private function getSportsManagementMatchLink(object $match, object $project): string
     {
-        $input = Factory::getApplication()->getInput();
+        $input = SportsManagementSiteApplicationResolver::resolve()->getInput();
         $parameters = [
             'cfg_which_database' => $input->getInt('cfg_which_database', 0),
             's' => $input->getInt('s', 0),

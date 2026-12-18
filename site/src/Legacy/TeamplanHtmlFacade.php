@@ -16,6 +16,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
@@ -37,7 +38,7 @@ final class TeamplanHtmlFacade
      */
     private static function siteApplication(): CMSApplicationInterface
     {
-        return Factory::getApplication();
+        return SportsManagementSiteApplicationResolver::resolve();
     }
 
     public static $project = null;

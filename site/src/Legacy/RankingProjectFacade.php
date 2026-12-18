@@ -15,6 +15,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementProjectModel;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
 
@@ -119,7 +120,7 @@ final class RankingProjectFacade
         $project = $projectId === $model->getProjectId()
             ? $model->getProject()
             : self::loadProject($projectId);
-        $input = Factory::getApplication()->getInput();
+        $input = SportsManagementSiteApplicationResolver::resolve()->getInput();
 
         self::$projectid = $projectId;
         self::$_project = $project;

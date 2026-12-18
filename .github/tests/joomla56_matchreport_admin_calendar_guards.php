@@ -86,6 +86,9 @@ namespace {
         public object $jsmdb;
     }
 
+    // The isolated model stub must also represent the new namespaced parent.
+    class_alias(JSMModelAdmin::class, 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Legacy\\JSMModelAdmin');
+
     require_once $root . '/site/src/Model/MatchreportMatchDataModel.php';
 
     $class = new \ReflectionClass(

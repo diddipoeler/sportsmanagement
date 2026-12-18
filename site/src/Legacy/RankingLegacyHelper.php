@@ -15,6 +15,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\Database\DatabaseInterface;
 
 /**
@@ -33,7 +34,7 @@ final class RankingLegacyHelper
      */
     private static function siteApplication(): CMSApplicationInterface
     {
-        return Factory::getApplication();
+        return SportsManagementSiteApplicationResolver::resolve();
     }
 
     /**

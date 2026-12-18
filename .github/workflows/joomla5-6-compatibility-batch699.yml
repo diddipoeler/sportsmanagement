@@ -67,8 +67,8 @@ jobs:
               raise SystemExit('Ranking legacy helper bypasses centralized application access')
           if 'self::joomlaDatabase(),' not in ranking:
               raise SystemExit('Ranking legacy helper bypasses centralized Joomla DB access')
-          if ranking.count('Factory::getApplication()') != 1:
-              raise SystemExit('Ranking legacy helper should call Factory::getApplication only in its helper')
+          if ranking.count('SportsManagementSiteApplicationResolver::resolve()') != 1 or 'Factory::getApplication()' in ranking:
+              raise SystemExit('Ranking legacy helper should use the validated Joomla site application resolver only in its helper')
           if ranking.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('Ranking legacy helper should have exactly one Joomla DB container access')
 

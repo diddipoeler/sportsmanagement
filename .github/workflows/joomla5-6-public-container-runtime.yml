@@ -73,6 +73,17 @@ jobs:
           ! grep -Fq 'SportsManagementSiteApplicationResolver' "$module_eventsranking"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_eventsranking"
 
+          # Frontend compatibility facades must use the validated site service.
+          for facade in RankingLegacyHelper RankingProjectFacade TeamplanHtmlFacade TeamplanCommentsFacade; do
+            file="site/src/Legacy/${facade}.php"
+            php -l "$file"
+            grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$file"
+            if grep -Fq 'Factory::getApplication()' "$file"; then
+              echo "Legacy frontend application access remains in $file" >&2
+              exit 1
+            fi
+          done
+
           runtime_roots=(admin/src site/src modules)
 
           protected_container_hits="$(grep -R -n --include='*.php' -E '\$(app|[A-Za-z_][A-Za-z0-9_]*app[A-Za-z0-9_]*)->getContainer\(|->getApplication\(\)->getContainer\(|->siteApplication\(\)->getContainer\(|->administratorApplication\(\)->getContainer\(' "${runtime_roots[@]}" || true)"

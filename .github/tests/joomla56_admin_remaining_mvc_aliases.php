@@ -20,6 +20,9 @@ class JSMModelAdmin
     }
 }
 
+// The isolated model stub must also represent the new namespaced parent.
+class_alias(JSMModelAdmin::class, 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Legacy\\JSMModelAdmin');
+
 class JSMTable {}
 
 $root = dirname(__DIR__, 2);

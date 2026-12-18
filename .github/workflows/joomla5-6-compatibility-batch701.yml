@@ -61,8 +61,8 @@ jobs:
           teamplan = Path('site/src/Legacy/TeamplanHtmlFacade.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in teamplan:
               raise SystemExit('Teamplan legacy site application helper is missing')
-          if teamplan.count('Factory::getApplication()') != 1:
-              raise SystemExit('Teamplan legacy facade should call Factory::getApplication only in its helper')
+          if teamplan.count('SportsManagementSiteApplicationResolver::resolve()') != 1 or 'Factory::getApplication()' in teamplan:
+              raise SystemExit('Teamplan legacy facade should use the validated Joomla site application resolver only in its helper')
           if teamplan.count('self::siteApplication()->getInput()') != 2:
               raise SystemExit('Teamplan legacy facade still bypasses centralized application access')
 
@@ -77,6 +77,6 @@ jobs:
               raise SystemExit('Ranking module should resolve the site application only in its helper')
           if ranking.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('Ranking module should have exactly one Joomla DB container access')
-          if ranking.count('self::joomlaDatabase()') != 2:
-              raise SystemExit('Ranking module should reuse centralized Joomla DB access twice')
+          if ranking.count('self::joomlaDatabase()') != 3:
+              raise SystemExit('Ranking module should reuse centralized Joomla DB access in all three paths')
           PY
