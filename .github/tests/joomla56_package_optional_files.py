@@ -797,7 +797,6 @@ class OptionalFilesTest(unittest.TestCase):
         """.split()}
         self.assertEqual(len(additional), 58)
         expected.update(additional)
-        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
         self.assertTrue(set(map(str, additional)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         additional = {PurePosixPath(path) for path in """
             admin/views/cpanel/tmpl/default.php
@@ -819,8 +818,10 @@ class OptionalFilesTest(unittest.TestCase):
             admin/views/projectteam/tmpl/edit_3.php
         """.split()}
         self.assertEqual(len(additional), 17)
-        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected | additional)
-        self.assertTrue(set(map(str, additional)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
+        expected.update(additional)
+        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT), expected)
+        self.assertEqual(BUILDER.reviewed_admin_list_layout_bridges(ROOT, extended=True), expected)
+        self.assertTrue(set(map(str, additional)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         self.assertTrue(set(map(str, trial | promoted)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
 
     def test_reviewed_site_layout_bridges(self):
@@ -949,7 +950,6 @@ class OptionalFilesTest(unittest.TestCase):
         """.split()}
         self.assertEqual(len(additional), 39)
         expected.update(additional)
-        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
         self.assertTrue(set(map(str, additional)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         additional = {PurePosixPath(path) for path in """
             site/views/billardlivegames/tmpl/default.php
@@ -963,8 +963,10 @@ class OptionalFilesTest(unittest.TestCase):
             site/views/rankingplayerbillard/tmpl/default.php
         """.split()}
         self.assertEqual(len(additional), 9)
-        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT, extended=True), expected | additional)
-        self.assertTrue(set(map(str, additional)).isdisjoint(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
+        expected.update(additional)
+        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT), expected)
+        self.assertEqual(BUILDER.reviewed_site_layout_bridges(ROOT, extended=True), expected)
+        self.assertTrue(set(map(str, additional)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
         self.assertTrue(set(map(str, trial)) <= set(BUILDER.legacy_cleanup_inventory(ROOT, expected)))
 
     def test_current_reviewed_site_view_bridges(self):

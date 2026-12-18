@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/src/View/Cpanel/HtmlView.php'
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch693.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/src/View/Cpanel/HtmlView.php'
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch693.yml'
@@ -36,7 +38,7 @@ jobs:
 
           files=(
             admin/src/View/Cpanel/HtmlView.php
-            site/models/prediction.php
+            site/src/Model/PredictionModel.php
             modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
           )
 
@@ -58,7 +60,7 @@ jobs:
           if cpanel.count('SportsManagementAdministratorApplicationResolver::resolve()') != 1:
               raise SystemExit('Cpanel view should resolve the administrator application only in its helper')
 
-          prediction = Path('site/models/prediction.php').read_text()
+          prediction = Path('site/src/Model/PredictionModel.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in prediction:
               raise SystemExit('Legacy prediction model application helper is missing')
           if prediction.count('Factory::getApplication()') != 1:

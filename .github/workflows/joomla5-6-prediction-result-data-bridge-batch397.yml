@@ -4,12 +4,14 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-result-data-bridge-batch397.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-result-data-bridge-batch397.yml'
@@ -30,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(site/models/prediction.php site/src/Model/SportsManagementPredictionModel.php)
+          files=(site/src/Model/PredictionModel.php site/src/Model/SportsManagementPredictionModel.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -41,9 +43,9 @@ jobs:
           for method in getPredictionMemberAvatarValue getPredictionRoundBettingRules getPredictionMemberResults updatePredictionResult; do
             grep -Fq -- "function $method" site/src/Model/SportsManagementPredictionModel.php
           done
-          grep -Fq -- 'nativePredictionModel()->getPredictionMemberAvatarValue' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getPredictionRoundBettingRules' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getPredictionMemberResults' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->updatePredictionResult' site/models/prediction.php
-          test "$(grep -Fc -- 'sportsmanagementHelper::getDBConnection' site/models/prediction.php)" -eq 1
-          test "$(grep -Fc -- '->disconnect()' site/models/prediction.php)" -eq 2
+          grep -Fq -- 'nativePredictionModel()->getPredictionMemberAvatarValue' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getPredictionRoundBettingRules' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getPredictionMemberResults' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->updatePredictionResult' site/src/Model/PredictionModel.php
+          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' site/src/Model/PredictionModel.php
+          ! grep -Fq -- '->disconnect()' site/src/Model/PredictionModel.php

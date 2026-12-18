@@ -4,12 +4,14 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-data-bridge-batch384.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-data-bridge-batch384.yml'
@@ -30,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(site/models/prediction.php site/src/Model/SportsManagementPredictionModel.php)
+          files=(site/src/Model/PredictionModel.php site/src/Model/SportsManagementPredictionModel.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -42,4 +44,4 @@ jobs:
           for method in getPredictionGameAdminIds getProjectLastRoundId isCurrentUserApprovedMember getCurrentUserMembershipStatus getPredictionProjectById getPredictionRoundOptions; do
             grep -Fq -- "function $method" site/src/Model/SportsManagementPredictionModel.php
           done
-          ! grep -Fq -- 'version_compare(JVERSION' <(sed -n '/function getPredictionGameAdmins/,/function sendMemberTipResults/p' site/models/prediction.php)
+          ! grep -Fq -- 'version_compare(JVERSION' <(sed -n '/function getPredictionGameAdmins/,/function sendMemberTipResults/p' site/src/Model/PredictionModel.php)

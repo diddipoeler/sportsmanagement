@@ -4,16 +4,20 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/models/predictionrules.php'
       - 'site/models/sishandball.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - '.github/workflows/joomla5-6-compatibility-batch476.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/models/predictionrules.php'
       - 'site/models/sishandball.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - '.github/workflows/joomla5-6-compatibility-batch476.yml'
 
 permissions:
@@ -33,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/models/prediction.php
+            site/src/Model/PredictionModel.php
             site/models/predictionrules.php
             site/models/sishandball.php
           )
@@ -43,16 +47,15 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
           done
 
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/prediction.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/prediction.php
-          grep -Fq -- 'SportsManagementPredictionReadModel.php' site/models/prediction.php
+          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/src/Model/PredictionModel.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/src/Model/PredictionModel.php
+          grep -Fq -- 'SportsManagementPredictionReadModel.php' site/src/Model/PredictionModel.php
 
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/predictionrules.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/predictionrules.php
-          grep -Fq -- 'SportsManagementPredictionModel.php' site/models/predictionrules.php
-
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/sishandball.php
-          grep -Fq -- 'is_file($nativeFile)' site/models/sishandball.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionrules.php PredictionrulesModel sportsmanagementModelPredictionRules
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/sishandball.php SishandballModel sportsmanagementModelSishandball
+          grep -Fq -- "'predictionrules' => ['SportsManagementModel', 'SportsManagementPredictionModel']" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- "'sishandball' => []" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'Service/SportsManagementSiteApplicationResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php

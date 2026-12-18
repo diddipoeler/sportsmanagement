@@ -4,12 +4,14 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-email-bridge-batch387.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-email-bridge-batch387.yml'
@@ -30,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(site/models/prediction.php site/src/Model/SportsManagementPredictionModel.php)
+          files=(site/src/Model/PredictionModel.php site/src/Model/SportsManagementPredictionModel.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -41,9 +43,9 @@ jobs:
           for method in getPredictionMemberEmailAddress getSystemAdminEmailAddresses getPredictionGameAdminEmailAddresses getMemberPredictionTotalCount; do
             grep -Fq -- "function $method" site/src/Model/SportsManagementPredictionModel.php
           done
-          ! grep -Fq -- 'version_compare(JVERSION' site/models/prediction.php
-          ! grep -Fq -- 'loadResultArray' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getPredictionMemberEmailAddress' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getSystemAdminEmailAddresses' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getPredictionGameAdminEmailAddresses' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getMemberPredictionTotalCount' site/models/prediction.php
+          ! grep -Fq -- 'version_compare(JVERSION' site/src/Model/PredictionModel.php
+          ! grep -Fq -- 'loadResultArray' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getPredictionMemberEmailAddress' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getSystemAdminEmailAddresses' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getPredictionGameAdminEmailAddresses' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getMemberPredictionTotalCount' site/src/Model/PredictionModel.php

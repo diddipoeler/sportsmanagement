@@ -74,8 +74,7 @@ jobs:
           layout=admin/tmpl/division/edit.php
           projects=admin/src/View/Projects/HtmlView.php
 
-          grep -Fq 'SportsManagement native administrator Division view could not be loaded.' "$bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewDivision')" "$bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$bridge" Division sportsmanagementViewDivision
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Division edit view.' "$native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Division edit layout.' "$layout"
 

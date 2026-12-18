@@ -44,6 +44,16 @@ namespace {
         ob_start();
         try {
             $body = ScoresheetPdfService::render($match, $players, $players);
+            // The original files have compact /Type/Annot/Subtype/Widget dictionaries.
+            // Check that the actual value changed, not merely that a PDF was returned.
+            $expected = 'FEFF004300490020004C00650061006700750065';
+            if (!preg_match('~/T\(Bewerb\)\s*/V\s*<' . $expected . '>~i', $body)) {
+                throw new \RuntimeException('Expected filled PDF field is missing.');
+            }
+            if (!preg_match('~startxref\s+(\d+)\s+%%EOF\s*$~', $body, $xref)
+                || substr($body, (int) $xref[1], 4) !== 'xref') {
+                throw new \RuntimeException('Invalid PDF cross-reference offset.');
+            }
             if (ob_get_contents() !== '' || !str_starts_with($body, '%PDF-')
                 || !str_ends_with(rtrim($body), '%%EOF') || strlen($body) < 1000) {
                 throw new \RuntimeException('Invalid PDF bytes or unexpected parser output.');

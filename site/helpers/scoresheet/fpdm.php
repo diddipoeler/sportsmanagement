@@ -51,6 +51,12 @@ require_once("FilterFlate.php");
 require_once("FilterLZW.php");
 require_once("FilterStandard.php");
 
+// The compatibility bootstrap can preload these classes before FPDM itself.
+// In that case require_once does not run their registration statements again.
+// Match exactly the filters implemented by getFilter(), even after preloading.
+$FPDM_FILTERS = array("ASCIIHexDecode", "ASCII85Decode", "FlateDecode", "LZWDecode", "Standard");
+
+
 
 $__tmp = version_compare(phpversion(), "5") == -1 ? array('FPDM') : array('FPDM', false);
 if (!call_user_func_array('class_exists', $__tmp)) {
@@ -1741,7 +1747,8 @@ if (!call_user_func_array('class_exists', $__tmp)) {
 											//now process the stream, ie unpack it if needed
 											//by decoding in the reverse order the streams have been encoded 
 											//This is done by applying decode using the filters in the order given by /Filter. 
-											foreach($filters as $filter_name) {
+											// Decoded stream text is only used for verbose diagnostics.
+											foreach (($verbose_parsing || $verbose_decoding) ? $filters : [] as $filter_name) {
 												
 												$stream_filter=$this->getFilter($filter_name);
 												$stream_content=$stream_filter->decode($stream_content);

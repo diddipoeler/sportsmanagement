@@ -4,11 +4,13 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - '.github/workflows/joomla5-6-prediction-constructor-cleanup-batch379.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - '.github/workflows/joomla5-6-prediction-constructor-cleanup-batch379.yml'
 
@@ -28,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=site/models/prediction.php
+          file=site/src/Model/PredictionModel.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"

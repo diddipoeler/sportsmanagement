@@ -4,12 +4,14 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-lookup-bridge-batch393.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-lookup-bridge-batch393.yml'
@@ -30,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(site/models/prediction.php site/src/Model/SportsManagementPredictionModel.php)
+          files=(site/src/Model/PredictionModel.php site/src/Model/SportsManagementPredictionModel.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -41,9 +43,9 @@ jobs:
           for method in getProjectTeamDisplayValue getProjectTeamClubLogo getProjectTeamClubCountry getPredictionGroupOptions getPredictionMemberOptions getPredictionProjectNameOptions; do
             grep -Fq -- "function $method" site/src/Model/SportsManagementPredictionModel.php
           done
-          grep -Fq -- 'nativePredictionModel()->getProjectTeamDisplayValue' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getProjectTeamClubLogo' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getProjectTeamClubCountry' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getPredictionGroupOptions' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getPredictionMemberOptions' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getPredictionProjectNameOptions' site/models/prediction.php
+          grep -Fq -- 'nativePredictionModel()->getProjectTeamDisplayValue' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getProjectTeamClubLogo' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getProjectTeamClubCountry' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getPredictionGroupOptions' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getPredictionMemberOptions' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getPredictionProjectNameOptions' site/src/Model/PredictionModel.php

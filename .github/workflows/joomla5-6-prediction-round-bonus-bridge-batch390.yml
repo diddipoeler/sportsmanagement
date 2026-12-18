@@ -4,12 +4,14 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-round-bonus-bridge-batch390.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-round-bonus-bridge-batch390.yml'
@@ -30,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(site/models/prediction.php site/src/Model/SportsManagementPredictionModel.php)
+          files=(site/src/Model/PredictionModel.php site/src/Model/SportsManagementPredictionModel.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -41,10 +43,10 @@ jobs:
           for method in resolveLegacyRoundSlug getPredictionChampionSettings getPredictionFinal4Settings getPredictionRoundRatingCharts getProjectCurrentRoundSlug getMemberPredictionJokerCount; do
             grep -Fq -- "function $method" site/src/Model/SportsManagementPredictionModel.php
           done
-          ! grep -Fq -- '->disconnect()' <(sed -n '/function getChampionPoints/,/function getPredictionMember/p' site/models/prediction.php)
-          grep -Fq -- 'nativePredictionModel()->resolveLegacyRoundSlug' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getPredictionChampionSettings' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getPredictionFinal4Settings' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getPredictionRoundRatingCharts' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getProjectCurrentRoundSlug' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getMemberPredictionJokerCount' site/models/prediction.php
+          ! grep -Fq -- '->disconnect()' <(sed -n '/function getChampionPoints/,/function getPredictionMember/p' site/src/Model/PredictionModel.php)
+          grep -Fq -- 'nativePredictionModel()->resolveLegacyRoundSlug' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getPredictionChampionSettings' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getPredictionFinal4Settings' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getPredictionRoundRatingCharts' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getProjectCurrentRoundSlug' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getMemberPredictionJokerCount' site/src/Model/PredictionModel.php

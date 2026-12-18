@@ -4,12 +4,14 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-members-bridge-batch398.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-members-bridge-batch398.yml'
@@ -30,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(site/models/prediction.php site/src/Model/SportsManagementPredictionModel.php)
+          files=(site/src/Model/PredictionModel.php site/src/Model/SportsManagementPredictionModel.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -40,7 +42,7 @@ jobs:
           done
           grep -Fq -- 'function buildPredictionMembersQuery' site/src/Model/SportsManagementPredictionModel.php
           grep -Fq -- 'function getPredictionMembers' site/src/Model/SportsManagementPredictionModel.php
-          grep -Fq -- 'nativePredictionModel()->buildPredictionMembersQuery' site/models/prediction.php
-          grep -Fq -- 'nativePredictionModel()->getPredictionMembers' site/models/prediction.php
-          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' site/models/prediction.php
-          ! grep -Fq -- '->disconnect()' site/models/prediction.php
+          grep -Fq -- 'nativePredictionModel()->buildPredictionMembersQuery' site/src/Model/PredictionModel.php
+          grep -Fq -- 'nativePredictionModel()->getPredictionMembers' site/src/Model/PredictionModel.php
+          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' site/src/Model/PredictionModel.php
+          ! grep -Fq -- '->disconnect()' site/src/Model/PredictionModel.php

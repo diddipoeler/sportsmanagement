@@ -4,13 +4,19 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_prediction_native_alias.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-native-bridge-batch383.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Model/PredictionModel.php'
       - 'site/models/prediction.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_prediction_native_alias.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - '.github/workflows/joomla5-6-prediction-native-bridge-batch383.yml'
 
@@ -31,8 +37,9 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/models/prediction.php
+            site/src/Model/PredictionModel.php
             site/src/Model/SportsManagementPredictionModel.php
+            site/models/prediction.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -42,7 +49,9 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
           done
-          grep -Fq -- 'private static function nativePredictionModel' site/models/prediction.php
+          grep -Fq -- 'private static function nativePredictionModel' site/src/Model/PredictionModel.php
           grep -Fq -- 'public function setLegacyContext' site/src/Model/SportsManagementPredictionModel.php
-          ! grep -Fq -- 'version_compare(JVERSION' <(sed -n '/function getPredictionTemplateConfig/,/function getPredictionOverallConfig/p' site/models/prediction.php)
-          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' <(sed -n '/function getPredictionGame/,/function getPredictionGameAdmins/p' site/models/prediction.php)
+          ! grep -Fq -- 'version_compare(JVERSION' <(sed -n '/function getPredictionTemplateConfig/,/function getPredictionOverallConfig/p' site/src/Model/PredictionModel.php)
+          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' <(sed -n '/function getPredictionGame/,/function getPredictionGameAdmins/p' site/src/Model/PredictionModel.php)
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/prediction.php PredictionModel sportsmanagementModelPrediction
+          php .github/tests/joomla56_prediction_native_alias.php
