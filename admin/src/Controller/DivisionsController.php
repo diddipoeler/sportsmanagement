@@ -78,6 +78,30 @@ class DivisionsController extends SportsManagementAdminController
     }
 
     /**
+     * Delete selected divisions using the native Joomla administrator workflow.
+     * Enforces a POST form token and component deletion permission before the
+     * model validates the project and its dependent records.
+     * @return void
+     */
+    public function delete()
+    {
+        $this->assertWritePermission('core.delete');
+
+        parent::delete();
+    }
+
+    /**
+     * Keep inherited list actions on the selected project after submission.
+     * @return string Additional redirect query string.
+     */
+    protected function getRedirectToListAppend()
+    {
+        $projectId = $this->getProjectId();
+
+        return parent::getRedirectToListAppend() . ($projectId > 0 ? '&pid=' . $projectId : '');
+    }
+
+    /**
      * Save division order submitted by the administrator list view.
      * Requires core.admin permission, collects posted IDs and ordering
      * values and delegates persistence to the native division model.
@@ -146,6 +170,8 @@ class DivisionsController extends SportsManagementAdminController
     {
         $option = $this->app->getInput()->getCmd('option', 'com_sportsmanagement');
 
-        return (int) $this->app->getUserState($option . '.pid', 0);
+        $projectId = $this->app->getInput()->getInt('pid', 0);
+
+        return $projectId > 0 ? $projectId : max(0, (int) $this->app->getUserState($option . '.pid', 0));
     }
 }

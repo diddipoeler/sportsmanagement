@@ -47,6 +47,12 @@ Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspi
 - Ranking- und Ergebnis-Modell teilen eine gebundene Abfrage für das veröffentlichte Projekt des ausgewählten Tippspiels inklusive der Startdatum-Korrektur und denselben projektgebundenen aktuellen Spieltag mit lokaler Fallback-Runde. Die numerische Rückgabe bleibt erhalten. Der doppelte Fallback im Ergebnis-Modell entfällt.
 - Die isolierten PHP-8.3/8.4-Regressionsprüfungen decken beide öffentlichen Modellpfade, Mitglieder ohne Joomla-Konto, Mannschaften, fehlende Projektzuordnungen und aliaslose Routen ab. Die neuen Laufzeittests stehen noch aus; Datenbankschema und Tippbewertung bleiben unverändert.
 
+## Divisionen im Backend: natives Löschen (19. Dezember 2026)
+
+- Die native Liste registriert den Joomla-Löschen-Button für `divisions.delete` mit Auswahlpflicht und Bestätigungsdialog ausschließlich bei `core.delete`, gültigem Projekt und außerhalb der Massenerfassung. Controller und Model prüfen die Berechtigung, der Controller verlangt einen POST-Token und der Redirect behält den Projektscope.
+- Die native Löschoperation prüft alle ausgewählten IDs vor dem ersten Löschvorgang auf Projektzugehörigkeit und Verweise durch Unterdivisionen, Spiele, Projektteams, zusätzliche Mannschaftszuordnungen und Turnierbäume. Verknüpfte Divisionen werden nicht automatisch kaskadiert entfernt. Die zugehörigen Fehlermeldungen sind auf Deutsch und Englisch vorhanden.
+- Eine Regression prüft Toolbar, Berechtigungen, Token, Projektscope, Verknüpfungen und die Delegation an Joomla; PHP-8.3/8.4-Ausführung steht aus. Die ältere Tippspiel-Strukturprüfung verwendet ebenfalls die bereits vorhandenen zentralen Alias-Prüfungen anstelle historischer direkter Klassendeklarationen.
+
 ## Migration strategy
 
 The migration remains incremental. The Joomla 5/6 component namespace, service provider and namespaced dispatchers are already active. `SportsManagementMVCFactory` resolves native MVC implementations first and retains controlled legacy fallbacks for operations not yet migrated; the site and administrator entry points remain compatibility bridges during this transition.

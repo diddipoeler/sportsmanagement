@@ -6,6 +6,7 @@ on:
       - joomla5-6
     paths:
       - 'admin/tables/predictionentry.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/predictiongame.php'
       - 'admin/tables/predictionmember.php'
       - 'admin/tables/predictionproject.php'
@@ -16,6 +17,8 @@ on:
       - 'admin/src/Table/PredictionprojectTable.php'
       - 'admin/src/Table/PredictionresultTable.php'
       - 'site/models/predictionranking.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/Model/PredictionrankingModel.php'
       - 'site/tmpl/predictionranking/**/*.php'
       - 'site/views/predictionranking/tmpl/**/*.php'
@@ -27,6 +30,7 @@ on:
       - joomla5-6
     paths:
       - 'admin/tables/predictionentry.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/predictiongame.php'
       - 'admin/tables/predictionmember.php'
       - 'admin/tables/predictionproject.php'
@@ -37,6 +41,8 @@ on:
       - 'admin/src/Table/PredictionprojectTable.php'
       - 'admin/src/Table/PredictionresultTable.php'
       - 'site/models/predictionranking.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/src/Model/PredictionrankingModel.php'
       - 'site/tmpl/predictionranking/**/*.php'
       - 'site/views/predictionranking/tmpl/**/*.php'
@@ -104,24 +110,27 @@ jobs:
 
           grep -Fq 'final class PredictionentryTable extends SportsManagementTable' admin/src/Table/PredictionentryTable.php
           grep -Fq "#__sportsmanagement_prediction_member" admin/src/Table/PredictionentryTable.php
-          grep -Fq 'class_alias(PredictionentryTable::class' admin/tables/predictionentry.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionentry.php PredictionentryTable sportsmanagementTablePredictionentry
           ! grep -Fq 'extends JSMTable' admin/tables/predictionentry.php
 
           grep -Fq 'final class PredictionresultTable extends SportsManagementTable' admin/src/Table/PredictionresultTable.php
           grep -Fq "#__sportsmanagement_prediction_result" admin/src/Table/PredictionresultTable.php
           grep -Fq 'project_id' admin/src/Table/PredictionresultTable.php
-          grep -Fq 'class_alias(PredictionresultTable::class' admin/tables/predictionresult.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionresult.php PredictionresultTable sportsmanagementTablePredictionresult
           ! grep -Fq 'extends JSMTable' admin/tables/predictionresult.php
 
           grep -Fq 'final class PredictiongameTable extends SportsManagementTable' admin/src/Table/PredictiongameTable.php
           grep -Fq 'final class PredictionmemberTable extends SportsManagementTable' admin/src/Table/PredictionmemberTable.php
           grep -Fq 'final class PredictionprojectTable extends SportsManagementTable' admin/src/Table/PredictionprojectTable.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictiongame.php PredictiongameTable sportsmanagementTablePredictiongame
           ! grep -Fq 'extends JSMTable' admin/tables/predictiongame.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionmember.php PredictionmemberTable sportsmanagementTablePredictionmember
           ! grep -Fq 'extends JSMTable' admin/tables/predictionmember.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionproject.php PredictionprojectTable sportsmanagementTablePredictionproject
           ! grep -Fq 'extends JSMTable' admin/tables/predictionproject.php
 
           grep -Fq 'final class PredictionrankingModel extends SportsManagementPredictionReadModel' site/src/Model/PredictionrankingModel.php
-          grep -Fq "class_alias(PredictionrankingModel::class, 'sportsmanagementModelPredictionRanking')" site/models/predictionranking.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionranking.php PredictionrankingModel sportsmanagementModelPredictionRanking
 
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_matches/services/provider.php
           grep -Fq 'class Dispatcher extends AbstractModuleDispatcher' modules/mod_sportsmanagement_matches/src/Dispatcher/Dispatcher.php

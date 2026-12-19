@@ -114,9 +114,8 @@ final class HtmlView extends BaseHtmlView
             . '&issuelayout='
             . '&pid=' . $this->projectId;
 
-        $app->getDocument()
-            ->getToolbar('toolbar')
-            ->popupButton('massadd', Text::_('COM_SPORTSMANAGEMENT_ADMIN_DIVISIONS_MASSADD_BUTTON'))
+        $toolbar = $app->getDocument()->getToolbar('toolbar');
+        $toolbar->popupButton('massadd', Text::_('COM_SPORTSMANAGEMENT_ADMIN_DIVISIONS_MASSADD_BUTTON'))
             ->url($popupUrl)
             ->icon('new')
             ->iframeWidth((int) $params->get('modal_popup_width', 0))
@@ -124,5 +123,13 @@ final class HtmlView extends BaseHtmlView
 
         ToolbarHelper::addNew('division.add');
         ToolbarHelper::editList('division.edit');
+
+        // Divisions support direct deletion, not a separate trash state.
+        if ($this->projectId > 0 && $this->getLayout() !== 'massadd'
+            && $user !== null && $user->authorise('core.delete', 'com_sportsmanagement')) {
+            $toolbar->delete('divisions.delete', 'JTOOLBAR_DELETE')
+                ->message('JGLOBAL_CONFIRM_DELETE')
+                ->listCheck(true);
+        }
     }
 }

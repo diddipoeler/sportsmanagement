@@ -44,6 +44,93 @@ final class DivisionModel extends SportsManagementAdminModel
     }
 
     /**
+     * Delete selected divisions without leaving linked competition records orphaned.
+     * Validate the complete selection against the active project before invoking
+     * Joomla's native deletion and plugin events. Linked teams, matches, tree
+     * records and child divisions must be reassigned or removed first.
+     * @param array $pks Division identifiers, updated by Joomla's parent model.
+     * @return bool Whether the selected divisions were deleted.
+     */
+    public function delete(&$pks)
+    {
+        $app = $this->administratorApplication();
+        $user = $app->getIdentity();
+        if ($user === null || !$user->authorise('core.delete', 'com_sportsmanagement')) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'));
+
+            return false;
+        }
+
+        $projectId = $app->getInput()->getInt('pid', 0);
+        if ($projectId <= 0) {
+            $projectId = (int) $app->getUserState('com_sportsmanagement.pid', 0);
+        }
+
+        $ids = [];
+        foreach ((array) $pks as $value) {
+            $id = is_int($value) ? $value : (
+                is_string($value) && preg_match('/^[0-9]+$/D', $value) === 1
+                    ? filter_var(ltrim($value, '0'), FILTER_VALIDATE_INT)
+                    : false
+            );
+            if ($id === false || $id <= 0) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'));
+
+                return false;
+            }
+            $ids[$id] = $id;
+        }
+        $ids = array_values($ids);
+        if ($projectId <= 0 || !$ids) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'));
+
+            return false;
+        }
+
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__sportsmanagement_division'))
+            ->where($db->quoteName('project_id') . ' = :deleteDivisionProjectId')
+            ->bind(':deleteDivisionProjectId', $projectId, ParameterType::INTEGER)
+            ->whereIn($db->quoteName('id'), $ids, ParameterType::INTEGER);
+        $db->setQuery($query);
+        $found = array_map('intval', $db->loadColumn() ?: []);
+
+        if (array_diff($ids, $found)) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'));
+
+            return false;
+        }
+
+        $references = [
+            '#__sportsmanagement_division' => 'parent_id',
+            '#__sportsmanagement_match' => 'division_id',
+            '#__sportsmanagement_project_team' => 'division_id',
+            '#__sportsmanagement_project_team_division' => 'division_id',
+            '#__sportsmanagement_treeto' => 'division_id',
+        ];
+
+        foreach ($references as $table => $column) {
+            $query = $db->createQuery()
+                ->select('1')
+                ->from($db->quoteName($table))
+                ->whereIn($db->quoteName($column), $ids, ParameterType::INTEGER);
+            $db->setQuery($query, 0, 1);
+
+            if ($db->loadResult()) {
+                $this->setError(Text::_('COM_SPORTSMANAGEMENT_DIVISION_IN_USE'));
+
+                return false;
+            }
+        }
+
+        $pks = $ids;
+
+        return parent::delete($pks);
+    }
+
+    /**
      * Load the division edit form and media settings.
      *
      * @param array $data data argument.
