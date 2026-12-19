@@ -39,25 +39,12 @@ final class PlayersModel extends SportsManagementListModel
      */
     protected function getListQuery()
     {
-        $app = $this->administratorApplication();
-        $input = $app->getInput();
-        $whichView = $input->getCmd('whichview');
-        $layout = preg_replace('/_[34]$/', '', strtolower($input->getCmd('layout', 'default')));
-        $assignLayout = in_array($layout, ['assignpersons', 'assignpersonsclub'], true);
-        $assignClub = $input->getBool('assignclub') || $layout === 'assignpersonsclub';
-        $option = 'com_sportsmanagement';
-
-        $personType = $whichView === 'seasons' ? 0 : (int) $app->getUserState($option . '.persontype', 0);
-        $projectId = $whichView === 'seasons' ? 0 : (int) $app->getUserState($option . '.pid', 0);
-        $teamId = $whichView === 'seasons' ? 0 : (int) $app->getUserState($option . '.team_id', 0);
-        $seasonId = $whichView === 'seasons' ? 0 : (int) $app->getUserState($option . '.season_id', 0);
-
-        if ($assignLayout) {
-            $seasonId = max(0, $input->getInt('season_id', $seasonId));
-            $teamId = max(0, $input->getInt('team_id', $teamId));
-            $personType = max(0, $input->getInt('persontype', $personType));
-            $projectId = max(0, $input->getInt('project_id', $input->getInt('pid', $projectId)));
-        }
+        [
+            'whichView' => $whichView,
+            'assignLayout' => $assignLayout, 'assignClub' => $assignClub,
+            'personType' => $personType, 'projectId' => $projectId,
+            'teamId' => $teamId, 'seasonId' => $seasonId,
+        ] = $this->getAssignmentContext();
 
         $db = $this->getDatabase();
         $query = $db->createQuery()
@@ -69,24 +56,33 @@ final class PlayersModel extends SportsManagementListModel
             ->join('LEFT', $db->quoteName('#__sportsmanagement_agegroup', 'ag') . ' ON ag.id = pl.agegroup_id')
             ->join('LEFT', $db->quoteName('#__users', 'uc') . ' ON uc.id = pl.checked_out');
 
+        // Use a correlated eligibility check instead of joining person-season
+        // assignments into the outer list. One person may have multiple eligible
+        // records, but the row and its pagination total must remain unique.
         if ($assignLayout && $assignClub) {
-            $query->join('INNER', $db->quoteName('#__sportsmanagement_season_person_id', 'sp') . ' ON sp.person_id = pl.id')
+            $eligible = $db->createQuery()
+                ->select('1')
+                ->from($db->quoteName('#__sportsmanagement_season_person_id', 'sp'))
                 ->join('INNER', $db->quoteName('#__sportsmanagement_club', 'c') . ' ON c.id = sp.club_id')
-                ->join('INNER', $db->quoteName('#__sportsmanagement_team', 't') . ' ON t.club_id = c.id');
+                ->join('INNER', $db->quoteName('#__sportsmanagement_team', 't') . ' ON t.club_id = c.id')
+                ->where('sp.person_id = pl.id');
 
             if ($seasonId > 0) {
-                $query->where('sp.season_id = :assignClubSeasonId')
-                    ->bind(':assignClubSeasonId', $seasonId, ParameterType::INTEGER);
+                $eligible->where('sp.season_id = ' . $seasonId);
             }
 
             if ($teamId > 0) {
-                $query->where('t.id = :assignClubTeamId')
-                    ->bind(':assignClubTeamId', $teamId, ParameterType::INTEGER);
+                $eligible->where('t.id = ' . $teamId);
             }
+
+            $query->where('EXISTS (' . $eligible . ')');
         } elseif ($assignLayout && $whichView !== 'seasons' && $seasonId > 0) {
-            $query->join('INNER', $db->quoteName('#__sportsmanagement_season_person_id', 'sp') . ' ON sp.person_id = pl.id')
-                ->where('sp.season_id = :assignSeasonPersonId')
-                ->bind(':assignSeasonPersonId', $seasonId, ParameterType::INTEGER);
+            $eligible = $db->createQuery()
+                ->select('1')
+                ->from($db->quoteName('#__sportsmanagement_season_person_id', 'sp'))
+                ->where('sp.person_id = pl.id')
+                ->where('sp.season_id = ' . $seasonId);
+            $query->where('EXISTS (' . $eligible . ')');
         }
 
         $rawSearch = $this->getState('filter.search', '');
@@ -134,61 +130,34 @@ final class PlayersModel extends SportsManagementListModel
                 ->bind(':playerPublished', $published, ParameterType::INTEGER);
         }
 
-        if ($assignLayout && !$assignClub && $seasonId > 0) {
-            $sub = $db->createQuery()->select('stp.person_id');
+        // NOT EXISTS is safe even if a historical assignment contains a NULL
+        // person ID. The typed context values do not create subquery bindings
+        // that could be lost when Joomla clones the outer query for its count.
+        if ($assignLayout && $seasonId > 0 && (!$assignClub || in_array($personType, [1, 2, 3], true))) {
+            $sub = $db->createQuery()->select('1')->where('stp.person_id = pl.id');
 
             switch ($personType) {
                 case 1:
                 case 2:
                     $sub->from($db->quoteName('#__sportsmanagement_season_team_person_id', 'stp'))
-                        ->where('stp.team_id = :assignedTeamId')
-                        ->where('stp.season_id = :assignedSeasonId')
-                        ->where('stp.persontype = :assignedPersonType');
-                    $query->bind(':assignedTeamId', $teamId, ParameterType::INTEGER)
-                        ->bind(':assignedSeasonId', $seasonId, ParameterType::INTEGER)
-                        ->bind(':assignedPersonType', $personType, ParameterType::INTEGER);
+                        ->where('stp.team_id = ' . $teamId)
+                        ->where('stp.season_id = ' . $seasonId)
+                        ->where('stp.persontype = ' . $personType);
                     break;
                 case 3:
                     $sub->from($db->quoteName('#__sportsmanagement_season_person_id', 'stp'))
                         ->join('INNER', $db->quoteName('#__sportsmanagement_project_referee', 'pr') . ' ON pr.person_id = stp.id')
-                        ->where('stp.season_id = :assignedRefSeasonId')
+                        ->where('stp.season_id = ' . $seasonId)
                         ->where('stp.persontype = 3')
-                        ->where('pr.project_id = :assignedRefProjectId');
-                    $query->bind(':assignedRefSeasonId', $seasonId, ParameterType::INTEGER)
-                        ->bind(':assignedRefProjectId', $projectId, ParameterType::INTEGER);
+                        ->where('pr.project_id = ' . $projectId);
                     break;
                 default:
                     $sub->from($db->quoteName('#__sportsmanagement_season_person_id', 'stp'))
-                        ->where('stp.season_id = :assignedSeasonOnlyId');
-                    $query->bind(':assignedSeasonOnlyId', $seasonId, ParameterType::INTEGER);
+                        ->where('stp.season_id = ' . $seasonId);
                     break;
             }
 
-            $query->where('pl.id NOT IN (' . $sub . ')');
-        }
-
-        if ($assignLayout && $assignClub && $seasonId > 0 && in_array($personType, [1, 2, 3], true)) {
-            $sub = $db->createQuery()->select('stp.person_id');
-
-            if ($personType === 3) {
-                $sub->from($db->quoteName('#__sportsmanagement_season_person_id', 'stp'))
-                    ->join('INNER', $db->quoteName('#__sportsmanagement_project_referee', 'pr') . ' ON pr.person_id = stp.id')
-                    ->where('stp.season_id = :clubRefSeasonId')
-                    ->where('stp.persontype = 3')
-                    ->where('pr.project_id = :clubRefProjectId');
-                $query->bind(':clubRefSeasonId', $seasonId, ParameterType::INTEGER)
-                    ->bind(':clubRefProjectId', $projectId, ParameterType::INTEGER);
-            } else {
-                $sub->from($db->quoteName('#__sportsmanagement_season_team_person_id', 'stp'))
-                    ->where('stp.team_id = :clubAssignedTeamId')
-                    ->where('stp.season_id = :clubAssignedSeasonId')
-                    ->where('stp.persontype = :clubAssignedPersonType');
-                $query->bind(':clubAssignedTeamId', $teamId, ParameterType::INTEGER)
-                    ->bind(':clubAssignedSeasonId', $seasonId, ParameterType::INTEGER)
-                    ->bind(':clubAssignedPersonType', $personType, ParameterType::INTEGER);
-            }
-
-            $query->where('pl.id NOT IN (' . $sub . ')');
+            $query->where('NOT EXISTS (' . $sub . ')');
         }
 
         $orderMap = [
@@ -203,6 +172,51 @@ final class PlayersModel extends SportsManagementListModel
         $query->order(($orderMap[$ordering] ?? 'pl.lastname') . ' ' . ($direction === 'DESC' ? 'DESC' : 'ASC'));
 
         return $query;
+    }
+
+    /**
+     * Resolve the same assignment context for the list query and cache key.
+     * Retains legacy modal URL overrides and the season-person selection mode.
+     * @return array<string,mixed> Layout, project, season, team and person type.
+     */
+    private function getAssignmentContext(): array
+    {
+        $app = $this->administratorApplication();
+        $input = $app->getInput();
+        $whichView = $input->getCmd('whichview');
+        $layout = preg_replace('/_[34]$/', '', strtolower($input->getCmd('layout', 'default')));
+        $assignLayout = in_array($layout, ['assignpersons', 'assignpersonsclub'], true);
+        $assignClub = $input->getBool('assignclub') || $layout === 'assignpersonsclub';
+        $option = 'com_sportsmanagement';
+
+        $personType = $whichView === 'seasons' ? 0 : (int) $app->getUserState($option . '.persontype', 0);
+        $projectId = $whichView === 'seasons' ? 0 : (int) $app->getUserState($option . '.pid', 0);
+        $teamId = $whichView === 'seasons' ? 0 : (int) $app->getUserState($option . '.team_id', 0);
+        $seasonId = $whichView === 'seasons' ? 0 : (int) $app->getUserState($option . '.season_id', 0);
+
+        if ($assignLayout) {
+            $seasonId = max(0, $input->getInt('season_id', $seasonId));
+            $teamId = max(0, $input->getInt('team_id', $teamId));
+            $personType = max(0, $input->getInt('persontype', $personType));
+            $projectId = max(0, $input->getInt('project_id', $input->getInt('pid', $projectId)));
+        }
+        return compact('whichView', 'layout', 'assignLayout', 'assignClub', 'personType', 'projectId', 'teamId', 'seasonId');
+    }
+
+    /**
+     * Separate person results and totals by assignment context and filters.
+     * @param string $id Optional Joomla cache-purpose prefix.
+     * @return string Filter- and context-specific cache key.
+     */
+    protected function getStoreId($id = '')
+    {
+        $filters = [];
+        foreach (['search', 'search_nation', 'search_agegroup', 'sports_type', 'state'] as $filter) {
+            $value = $this->getState('filter.' . $filter);
+            $filters[] = is_scalar($value) ? (string) $value : '';
+        }
+
+        return parent::getStoreId($id . ':' . serialize([$this->getAssignmentContext(), $filters]));
     }
 
     /**
@@ -443,7 +457,6 @@ final class PlayersModel extends SportsManagementListModel
         parent::populateState($ordering, $direction);
 
         $app = $this->administratorApplication();
-        $input = $app->getInput();
         // Native search tools take precedence over explicitly submitted legacy filters.
         $input = $app->getInput();
         $native = $input->get('filter', [], 'array');

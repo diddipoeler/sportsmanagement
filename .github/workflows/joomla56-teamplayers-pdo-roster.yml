@@ -6,6 +6,9 @@ on:
       - 'admin/src/Model/TeamplayersModel.php'
       - 'admin/src/View/Teamplayers/HtmlView.php'
       - 'admin/src/Model/SportsManagementListModel.php'
+      - 'admin/src/Model/PlayersModel.php'
+      - 'admin/src/Model/TeamsModel.php'
+      - 'admin/src/Model/ProjectteamsModel.php'
       - '.github/tests/joomla56_teamplayers_pdo_roster.php'
       - '.github/workflows/joomla56-teamplayers-pdo-roster.yml'
   pull_request:
@@ -14,6 +17,9 @@ on:
       - 'admin/src/Model/TeamplayersModel.php'
       - 'admin/src/View/Teamplayers/HtmlView.php'
       - 'admin/src/Model/SportsManagementListModel.php'
+      - 'admin/src/Model/PlayersModel.php'
+      - 'admin/src/Model/TeamsModel.php'
+      - 'admin/src/Model/ProjectteamsModel.php'
       - '.github/tests/joomla56_teamplayers_pdo_roster.php'
       - '.github/workflows/joomla56-teamplayers-pdo-roster.yml'
   workflow_dispatch:
@@ -44,12 +50,15 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: pdo_mysql
+          extensions: pdo_mysql, mbstring
           coverage: none
       - name: Lint native roster sources
         run: |
           php -l admin/src/Model/TeamplayersModel.php
+          php -l admin/src/Model/PlayersModel.php
+          php -l admin/src/Model/TeamsModel.php
+          php -l admin/src/Model/ProjectteamsModel.php
           php -l admin/src/View/Teamplayers/HtmlView.php
           php -l .github/tests/joomla56_teamplayers_pdo_roster.php
-      - name: Execute native PDO queries against MariaDB
+      - name: Execute native roster and assignment PDO queries against MariaDB
         run: php .github/tests/joomla56_teamplayers_pdo_roster.php

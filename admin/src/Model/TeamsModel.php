@@ -201,12 +201,13 @@ final class TeamsModel extends SportsManagementListModel
 
             if ($seasonId > 0) {
                 $subQuery = $db->createQuery()
-                    ->select($db->quoteName('stp.team_id'))
+                    ->select('1')
                     ->from($db->quoteName('#__sportsmanagement_season_team_id', 'stp'))
-                    ->where($db->quoteName('stp.season_id') . ' = :teamSeasonId');
+                    ->where($db->quoteName('stp.team_id') . ' = ' . $db->quoteName('t.id'))
+                    ->where($db->quoteName('stp.season_id') . ' = ' . $seasonId);
 
-                $query->where($db->quoteName('t.id') . ' NOT IN (' . $subQuery . ')')
-                    ->bind(':teamSeasonId', $seasonId, ParameterType::INTEGER);
+                // NULL values in imported season relations must not hide all teams.
+                $query->where('NOT EXISTS (' . $subQuery . ')');
             }
         }
 

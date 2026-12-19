@@ -59,6 +59,12 @@ Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspi
 - Suchbegriff, Status, Projekt, Mannschaft, Saison und Personentyp sind Teil des Listencache-Schlüssels; Projekt-/Teamkontext wird bei einem Wechsel neu aufgelöst. Die Ansicht zeigt keine unverarbeiteten SQL- oder Verbindungsfehler an. Keine Änderung der Datenbanktabellen.
 - Ein isolierter Test führt die tatsächliche Abfrage des Models mit echtem MySQL-PDO gegen MariaDB aus, einschließlich Count-Clone, Pagination, Spielern/Betreuern, Suche mit Sonderzeichen und Filterwechsel; GitHub-Ergebnis steht noch aus. Der Divisions-Löschtest des vorherigen Commits war erfolgreich. Zwei ältere Dokumentationsprüfungen und der historische Divisions-Alias-Check werden durch PHPDoc und den gemeinsamen Alias-Validator korrigiert.
 
+## Native Zuordnungslisten und Paginierung
+
+- Der Teamplayers-PDO-Regressionstest mit MariaDB bestätigt die SQL-Abfrage einschließlich Suche, Paginierung und Gesamtzahl.
+- `PlayersModel` und `TeamsModel` verwenden korrelierte `EXISTS`-/`NOT EXISTS`-Abfragen für Personen-, Vereins-, Saison- und Mannschaftszuordnungen. Mehrere Zuordnungen erzeugen keine mehrfachen Listeneinträge, und historische NULL-IDs blockieren die Auswahl nicht.
+- Personen- und Projektmannschaftslisten trennen Ergebnis- und Gesamtzahl-Caches nach Zuordnungskontext und Filtern. Der PDO-Test wurde entsprechend erweitert; die vollständige Joomla-Laufzeitprüfung bleibt separat erforderlich.
+
 ## Migration strategy
 
 The migration remains incremental. The Joomla 5/6 component namespace, service provider and namespaced dispatchers are already active. `SportsManagementMVCFactory` resolves native MVC implementations first and retains controlled legacy fallbacks for operations not yet migrated; the site and administrator entry points remain compatibility bridges during this transition.

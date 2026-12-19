@@ -144,6 +144,10 @@ final class ProjectteamsModel extends SportsManagementListModel
             ->where($db->quoteName('pt.project_id') . ' = :projectId')
             ->bind(':projectId', $projectId, ParameterType::INTEGER);
 
+        if ($projectId <= 0) {
+            $query->where('1 = 0');
+        }
+
         if ($individual) {
             $query->select([
                 $db->quoteName('sp.id', 'season_team_id'),
@@ -371,13 +375,31 @@ final class ProjectteamsModel extends SportsManagementListModel
     }
 
     /**
+     * Scope cached lists and pagination totals to the selected project and filters.
+     * @param string $id Optional cache-purpose prefix.
+     * @return string Project- and filter-specific Joomla cache key.
+     */
+    protected function getStoreId($id = '')
+    {
+        $filters = [];
+        foreach (['pid', 'search', 'state', 'is_in_score', 'use_finally', 'search_division', 'search_nation', 'playground_id'] as $filter) {
+            $value = $this->getState('filter.' . $filter);
+            $filters[] = is_scalar($value) ? (string) $value : '';
+        }
+
+        return parent::getStoreId($id . ':' . serialize($filters));
+    }
+
+    /**
      * Load the selected project's competition and season context.
      * @return ?object
      */
     public function getProjectContext(): ?object
     {
-        if ($this->project === null) {
-            $this->project = $this->relationService()->getProject((int) $this->getState('filter.pid'));
+        $projectId = (int) $this->getState('filter.pid');
+
+        if ($this->project === null || (int) $this->project->id !== $projectId) {
+            $this->project = $this->relationService()->getProject($projectId);
         }
 
         return $this->project;
