@@ -29,6 +29,10 @@ use RuntimeException;
  */
 final class HtmlView extends BaseHtmlView
 {
+    /**
+     * Resolve the active Joomla backend application for the division view.
+     * @return CMSApplicationInterface Valid administrator application.
+     */
     private static function administratorApplication(): CMSApplicationInterface
     {
         return SportsManagementAdministratorApplicationResolver::resolve();
@@ -45,6 +49,11 @@ final class HtmlView extends BaseHtmlView
     public int $project_id = 0;
     public int $close = 0;
 
+    /**
+     * Load the selected project's divisions, pagination and layout context.
+     * @param string|null $tpl Optional template suffix.
+     * @return void
+     */
     public function display($tpl = null)
     {
         $model = $this->getModel();
@@ -74,6 +83,10 @@ final class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /**
+     * Register division management actions, including authorised deletion.
+     * @return void
+     */
     private function addToolbar(): void
     {
         $title = Text::_('COM_SPORTSMANAGEMENT_ADMIN_DIVS_TITLE');

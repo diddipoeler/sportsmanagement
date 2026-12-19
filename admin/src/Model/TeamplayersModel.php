@@ -101,9 +101,9 @@ final class TeamplayersModel extends SportsManagementListModel
         $seasonId = (int) $this->getState('filter.season_id');
         $personType = (int) $this->getState('filter.persontype');
 
-        // Joomla's total-count query clears SELECT but retains bound parameters.
-        // Keep SELECT-only project IDs as safe, explicitly cast integer literals
-        // and correlate the person type with the already filtered outer row.
+        // The same list query is cloned and rewritten by Joomla for pagination.
+        // Keep its SQL self-contained: typed integers and driver-quoted search
+        // literals avoid stale/extra PDO bindings (SQLSTATE HY093) in either path.
         $projectPosition = '(SELECT ppp.project_position_id FROM ' . $db->quoteName('#__sportsmanagement_person_project_position') . ' AS ppp'
             . ' WHERE ppp.person_id = ppl.id AND ppp.project_id = ' . $projectId . ' AND ppp.persontype = tp.persontype'
             . ' ORDER BY ppp.published DESC, ppp.project_position_id ASC LIMIT 1)';
@@ -128,32 +128,30 @@ final class TeamplayersModel extends SportsManagementListModel
             ->from($db->quoteName('#__sportsmanagement_season_team_person_id', 'tp'))
             ->join('INNER', $db->quoteName('#__sportsmanagement_person', 'ppl') . ' ON ppl.id = tp.person_id')
             ->join('LEFT', $db->quoteName('#__users', 'u') . ' ON u.id = tp.checked_out')
-            ->where($db->quoteName('tp.team_id') . ' = :teamId')
-            ->where($db->quoteName('tp.season_id') . ' = :seasonId')
-            ->where($db->quoteName('tp.persontype') . ' = :personType')
-            ->where($db->quoteName('ppl.published') . ' = 1')
-            ->bind(':teamId', $teamId, ParameterType::INTEGER)
-            ->bind(':seasonId', $seasonId, ParameterType::INTEGER)
-            ->bind(':personType', $personType, ParameterType::INTEGER);
+            ->where($db->quoteName('tp.team_id') . ' = ' . $teamId)
+            ->where($db->quoteName('tp.season_id') . ' = ' . $seasonId)
+            ->where($db->quoteName('tp.persontype') . ' = ' . $personType)
+            ->where($db->quoteName('ppl.published') . ' = 1');
 
-        $search = trim((string) $this->getState('filter.search'));
+        if ($projectId <= 0 || $teamId <= 0 || $seasonId <= 0 || $personType <= 0) {
+            $query->where('1 = 0');
+        }
+
+        $search = $this->getState('filter.search', '');
+        $search = is_string($search) ? trim($search) : '';
         if ($search !== '') {
             $token = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $quoted = $db->quote($token);
             $query->where(
-                '(LOWER(' . $db->quoteName('ppl.lastname') . ') LIKE LOWER(:searchLastname) ESCAPE \'!\''
-                . ' OR LOWER(' . $db->quoteName('ppl.firstname') . ') LIKE LOWER(:searchFirstname) ESCAPE \'!\''
-                . ' OR LOWER(' . $db->quoteName('ppl.nickname') . ') LIKE LOWER(:searchNickname) ESCAPE \'!\')'
-            )
-                ->bind(':searchLastname', $token, ParameterType::STRING)
-                ->bind(':searchFirstname', $token, ParameterType::STRING)
-                ->bind(':searchNickname', $token, ParameterType::STRING);
+                '(LOWER(' . $db->quoteName('ppl.lastname') . ') LIKE LOWER(' . $quoted . ') ESCAPE \'!\''
+                . ' OR LOWER(' . $db->quoteName('ppl.firstname') . ') LIKE LOWER(' . $quoted . ') ESCAPE \'!\''
+                . ' OR LOWER(' . $db->quoteName('ppl.nickname') . ') LIKE LOWER(' . $quoted . ') ESCAPE \'!\')'
+            );
         }
 
         $state = $this->getState('filter.state');
         if ($state !== '' && is_numeric($state)) {
-            $published = (int) $state;
-            $query->where($db->quoteName('tp.published') . ' = :published')
-                ->bind(':published', $published, ParameterType::INTEGER);
+            $query->where($db->quoteName('tp.published') . ' = ' . (int) $state);
         }
 
         $map = [
@@ -169,13 +167,32 @@ final class TeamplayersModel extends SportsManagementListModel
     }
 
     /**
+     * Separate cached roster queries, rows and totals by project and filters.
+     * Joomla's base store ID includes ordering and pagination but not the
+     * SportsManagement project, season, team, person type or search values.
+     * @param string $id Optional cache-purpose prefix.
+     * @return string Joomla list cache identifier.
+     */
+    protected function getStoreId($id = '')
+    {
+        $filters = [];
+        foreach (['pid', 'project_team_id', 'team_id', 'season_id', 'persontype', 'search', 'state'] as $filter) {
+            $value = $this->getState('filter.' . $filter);
+            $filters[] = is_scalar($value) ? (string) $value : '';
+        }
+
+        return parent::getStoreId($id . ':' . serialize($filters));
+    }
+
+    /**
      * Load the active project record used by list actions.
      * @return ?object
      */
     public function getProjectContext(): ?object
     {
-        if ($this->project === null) {
-            $this->project = $this->relationService()->getProject((int) $this->getState('filter.pid'));
+        $projectId = (int) $this->getState('filter.pid');
+        if ($this->project === null || (int) $this->project->id !== $projectId) {
+            $this->project = $this->relationService()->getProject($projectId);
         }
         return $this->project;
     }
@@ -186,8 +203,11 @@ final class TeamplayersModel extends SportsManagementListModel
      */
     public function getTeamContext(): ?object
     {
-        if ($this->teamContext === null) {
-            $this->teamContext = $this->relationService()->getProjectTeam((int) $this->getState('filter.project_team_id'), (int) $this->getState('filter.pid'));
+        $projectId = (int) $this->getState('filter.pid');
+        $projectTeamId = (int) $this->getState('filter.project_team_id');
+        if ($this->teamContext === null || (int) $this->teamContext->project_id !== $projectId
+            || (int) $this->teamContext->project_team_id !== $projectTeamId) {
+            $this->teamContext = $this->relationService()->getProjectTeam($projectTeamId, $projectId);
         }
         return $this->teamContext;
     }

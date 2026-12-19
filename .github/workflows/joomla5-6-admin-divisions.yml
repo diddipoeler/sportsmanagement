@@ -6,6 +6,9 @@ on:
       - joomla5-6
     paths:
       - 'admin/views/divisions/**'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/tmpl/divisions/**'
       - 'admin/src/View/Divisions/**'
       - 'admin/src/Model/DivisionsModel.php'
@@ -17,6 +20,9 @@ on:
       - master
     paths:
       - 'admin/views/divisions/**'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/tmpl/divisions/**'
       - 'admin/src/View/Divisions/**'
       - 'admin/src/Model/DivisionsModel.php'
@@ -61,6 +67,7 @@ jobs:
       - name: Validate native divisions contracts
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/divisions/view.html.php Divisions sportsmanagementViewDivisions
           python3 - <<'PY'
           from pathlib import Path
 
@@ -73,7 +80,6 @@ jobs:
           model = Path('admin/src/Model/DivisionsModel.php').read_text(encoding='utf-8')
 
           expected = {
-              'legacy view alias': (legacy_view, "class_alias(HtmlView::class, 'sportsmanagementViewDivisions')"),
               'legacy default bridge': (legacy_default, 'components/com_sportsmanagement/tmpl/divisions/default.php'),
               'legacy massadd bridge': (legacy_massadd, 'components/com_sportsmanagement/tmpl/divisions/massadd.php'),
               'native view': (native_view, 'final class HtmlView extends BaseHtmlView'),
@@ -82,6 +88,7 @@ jobs:
               'native project': (native_view, '$model->getProject()'),
               'native table': (native_view, 'new DivisionTable($model->getSportsManagementDatabase())'),
               'massadd layout normalization': (native_view, "['massadd', 'massadd_3', 'massadd_4']"),
+              'native delete toolbar': (native_view, "->delete('divisions.delete', 'JTOOLBAR_DELETE')"),
               'saveshort toolbar': (native_view, "ToolbarHelper::apply('divisions.saveshort')"),
               'massadd toolbar': (native_view, "->popupButton('massadd', Text::_('COM_SPORTSMANAGEMENT_ADMIN_DIVISIONS_MASSADD_BUTTON'))"),
               'division-to-project toolbar': (native_view, "ToolbarHelper::publish('divisions.divisiontoproject'"),

@@ -18,6 +18,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
@@ -41,6 +42,12 @@ final class HtmlView extends BaseHtmlView
     public string $assignModal = '';
     public string $assignClubModal = '';
 
+    /**
+     * Load the roster and its project/season context, then render the list.
+     * Report query failures without exposing SQL or connection details.
+     * @param string|null $tpl Optional Joomla template suffix.
+     * @return void
+     */
     public function display($tpl = null)
     {
         $app = self::administratorApplication();
@@ -64,7 +71,8 @@ final class HtmlView extends BaseHtmlView
         }
 
         if ($errors = $model->getErrors()) {
-            throw new \RuntimeException(implode("\n", $errors), 500);
+            Log::add(__METHOD__ . ': roster model reported ' . count((array) $errors) . ' error(s).', Log::ERROR, 'com_sportsmanagement');
+            throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 500);
         }
 
         try {
@@ -73,7 +81,8 @@ final class HtmlView extends BaseHtmlView
         } catch (\Throwable $e) {
             $this->filterForm = null;
             $this->activeFilters = [];
-            $app->enqueueMessage($e->getMessage(), 'warning');
+            Log::add(__METHOD__ . ': filter form unavailable (' . get_class($e) . ').', Log::WARNING, 'com_sportsmanagement');
+            $app->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'warning');
         }
 
         $params = ComponentHelper::getParams('com_sportsmanagement');
@@ -91,6 +100,10 @@ final class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /**
+     * Resolve the Joomla administrator application from its service container.
+     * @return AdministratorApplication Active backend application.
+     */
     private static function administratorApplication(): AdministratorApplication
     {
         /** @var AdministratorApplication $app */
@@ -103,6 +116,10 @@ final class HtmlView extends BaseHtmlView
         return $app;
     }
 
+    /**
+     * Register roster management and person assignment toolbar actions.
+     * @return void
+     */
     private function addToolbar(): void
     {
         $titleKey = $this->personType === 2
@@ -156,6 +173,11 @@ final class HtmlView extends BaseHtmlView
         );
     }
 
+    /**
+     * Prepare the project-scoped person and optional club assignment dialogs.
+     * @param bool $includeClubModal Whether to include the club assignment dialog.
+     * @return void
+     */
     private function prepareModals(bool $includeClubModal): void
     {
         $baseQuery = [

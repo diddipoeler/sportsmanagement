@@ -53,6 +53,12 @@ Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspi
 - Die native Löschoperation prüft alle ausgewählten IDs vor dem ersten Löschvorgang auf Projektzugehörigkeit und Verweise durch Unterdivisionen, Spiele, Projektteams, zusätzliche Mannschaftszuordnungen und Turnierbäume. Verknüpfte Divisionen werden nicht automatisch kaskadiert entfernt. Die zugehörigen Fehlermeldungen sind auf Deutsch und Englisch vorhanden.
 - Eine Regression prüft Toolbar, Berechtigungen, Token, Projektscope, Verknüpfungen und die Delegation an Joomla; PHP-8.3/8.4-Ausführung steht aus. Die ältere Tippspiel-Strukturprüfung verwendet ebenfalls die bereits vorhandenen zentralen Alias-Prüfungen anstelle historischer direkter Klassendeklarationen.
 
+## Backend-Teamplayers: PDO-Fehler HY093 (19. Dezember 2026)
+
+- Die gemeldete View-Zeile 67 gibt Fehler aus dem Listenmodell weiter. Die native Kaderliste erzeugt jetzt eine vollständig eigenständige Abfrage mit typisierten IDs und über den Datenbanktreiber gequoteten Suchmustern. Joomla kann die SELECT- und ORDER-Bestandteile für die Zählabfrage austauschen, ohne PDO-Bindings zu verlieren. Die LIKE-Sonderzeichen bleiben maskiert.
+- Suchbegriff, Status, Projekt, Mannschaft, Saison und Personentyp sind Teil des Listencache-Schlüssels; Projekt-/Teamkontext wird bei einem Wechsel neu aufgelöst. Die Ansicht zeigt keine unverarbeiteten SQL- oder Verbindungsfehler an. Keine Änderung der Datenbanktabellen.
+- Ein isolierter Test führt die tatsächliche Abfrage des Models mit echtem MySQL-PDO gegen MariaDB aus, einschließlich Count-Clone, Pagination, Spielern/Betreuern, Suche mit Sonderzeichen und Filterwechsel; GitHub-Ergebnis steht noch aus. Der Divisions-Löschtest des vorherigen Commits war erfolgreich. Zwei ältere Dokumentationsprüfungen und der historische Divisions-Alias-Check werden durch PHPDoc und den gemeinsamen Alias-Validator korrigiert.
+
 ## Migration strategy
 
 The migration remains incremental. The Joomla 5/6 component namespace, service provider and namespaced dispatchers are already active. `SportsManagementMVCFactory` resolves native MVC implementations first and retains controlled legacy fallbacks for operations not yet migrated; the site and administrator entry points remain compatibility bridges during this transition.
