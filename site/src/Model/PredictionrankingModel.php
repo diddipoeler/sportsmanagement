@@ -139,67 +139,10 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
             return null;
         }
 
-        $predictionGameId = $this->predictionGameId;
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select([
-                'pp.*',
-                $db->quoteName('p.name', 'projectName'),
-                $db->quoteName('p.alias', 'projectAlias'),
-                $db->quoteName('p.start_date'),
-                $db->quoteName('p.start_time'),
-                $db->quoteName('p.timezone'),
-                $db->quoteName('p.current_round'),
-                $db->quoteName('p.master_template'),
-                "CONCAT_WS(':', p.id, p.alias) AS project_slug",
-            ])
-            ->from($db->quoteName('#__sportsmanagement_prediction_project', 'pp'))
-            ->join('INNER', $db->quoteName('#__sportsmanagement_project', 'p') . ' ON ' . $db->quoteName('p.id') . ' = ' . $db->quoteName('pp.project_id'))
-            ->where($db->quoteName('pp.prediction_id') . ' = :rankingPredictionId')
-            ->where($db->quoteName('pp.project_id') . ' = :rankingProjectId')
-            ->where($db->quoteName('pp.published') . ' = 1')
-            ->bind(':rankingPredictionId', $predictionGameId, ParameterType::INTEGER)
-            ->bind(':rankingProjectId', $projectId, ParameterType::INTEGER);
-        $db->setQuery($query, 0, 1);
-        $project = $db->loadObject() ?: null;
-
-        if ($project && ($project->start_date ?? '') === '0000-00-00') {
-            $roundProjectId = (int) $project->project_id;
-            $roundQuery = $db->createQuery()
-                ->select('MIN(' . $db->quoteName('round_date_first') . ')')
-                ->from($db->quoteName('#__sportsmanagement_round'))
-                ->where($db->quoteName('project_id') . ' = :rankingRoundProjectId')
-                ->bind(':rankingRoundProjectId', $roundProjectId, ParameterType::INTEGER);
-            $db->setQuery($roundQuery);
-            $project->start_date = $db->loadResult();
-        }
+        $project = $this->loadPublishedPredictionProject($projectId);
 
         $this->rankingProject = $project;
         return $this->rankingProject;
-    }
-
-    /**
-     * Retrieve the current round for a project via Joomla's DB API.
-     * Uses a bound positive project ID and returns zero when the project
-     * cannot be selected from the database.
-     * @param int|null $projectId Optional explicit project identifier.
-     * @return int Current competition round ID.
-     */
-    public function getProjectCurrentRoundId(?int $projectId = null): int
-    {
-        $projectId ??= $this->getProjectId();
-        if ($projectId <= 0) {
-            return 0;
-        }
-
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select($db->quoteName('current_round'))
-            ->from($db->quoteName('#__sportsmanagement_project'))
-            ->where($db->quoteName('id') . ' = :currentRoundProjectId')
-            ->bind(':currentRoundProjectId', $projectId, ParameterType::INTEGER);
-        $db->setQuery($query, 0, 1);
-        return (int) $db->loadResult();
     }
 
     /**

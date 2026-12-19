@@ -11,6 +11,8 @@ on:
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - 'site/src/Model/SportsManagementPredictionReadModel.php'
       - 'site/src/Model/PredictionentryModel.php'
+      - 'site/src/Model/PredictionrankingModel.php'
+      - 'site/src/Model/PredictionresultsModel.php'
       - '.github/tests/joomla56_prediction_round_portability.php'
       - '.github/workflows/joomla5-6-prediction-native-bridge-batch383.yml'
   pull_request:
@@ -23,6 +25,8 @@ on:
       - 'site/src/Model/SportsManagementPredictionModel.php'
       - 'site/src/Model/SportsManagementPredictionReadModel.php'
       - 'site/src/Model/PredictionentryModel.php'
+      - 'site/src/Model/PredictionrankingModel.php'
+      - 'site/src/Model/PredictionresultsModel.php'
       - '.github/tests/joomla56_prediction_round_portability.php'
       - '.github/workflows/joomla5-6-prediction-native-bridge-batch383.yml'
 
@@ -51,6 +55,8 @@ jobs:
             site/src/Model/SportsManagementPredictionModel.php
             site/src/Model/SportsManagementPredictionReadModel.php
             site/src/Model/PredictionentryModel.php
+            site/src/Model/PredictionrankingModel.php
+            site/src/Model/PredictionresultsModel.php
             site/models/prediction.php
           )
           for file in "${files[@]}"; do
@@ -69,3 +75,7 @@ jobs:
           php .github/tests/joomla56_prediction_native_alias.php
           php -l .github/tests/joomla56_prediction_round_portability.php
           php .github/tests/joomla56_prediction_round_portability.php
+          if grep -F 'CONCAT_WS(' site/src/Model/*Prediction*.php; then
+            echo 'Unexpected MySQL-only prediction route expression'
+            exit 1
+          fi

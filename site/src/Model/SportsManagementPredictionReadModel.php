@@ -100,6 +100,72 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
     }
 
     /**
+     * Read one published project attached to the active prediction game.
+     * Shares the ranking and results field contract and preserves the
+     * historical start-date fallback for imported zero dates.
+     * @param int $projectId Selected sports project identifier.
+     * @return object|null Configured prediction project, or null.
+     */
+    protected function loadPublishedPredictionProject(int $projectId): ?object
+    {
+        if ($projectId <= 0 || $this->predictionGameId <= 0) {
+            return null;
+        }
+
+        $predictionGameId = $this->predictionGameId;
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select([
+                'pp.*',
+                $db->quoteName('p.name', 'projectName'),
+                $db->quoteName('p.alias', 'projectAlias'),
+                $db->quoteName('p.start_date'),
+                $db->quoteName('p.start_time'),
+                $db->quoteName('p.timezone'),
+                $db->quoteName('p.current_round'),
+                $db->quoteName('p.master_template'),
+            ])
+            ->from($db->quoteName('#__sportsmanagement_prediction_project', 'pp'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project', 'p') . ' ON ' . $db->quoteName('p.id') . ' = ' . $db->quoteName('pp.project_id'))
+            ->where($db->quoteName('pp.prediction_id') . ' = :publishedPredictionId')
+            ->where($db->quoteName('pp.project_id') . ' = :publishedProjectId')
+            ->where($db->quoteName('pp.published') . ' = 1')
+            ->bind(':publishedPredictionId', $predictionGameId, ParameterType::INTEGER)
+            ->bind(':publishedProjectId', $projectId, ParameterType::INTEGER);
+        $db->setQuery($query, 0, 1);
+        $project = $db->loadObject() ?: null;
+
+        if ($project) {
+            $project->project_slug = self::formatPredictionSlug((int) $project->project_id, $project->projectAlias ?? null);
+        }
+
+        if ($project && ($project->start_date ?? '') === '0000-00-00') {
+            $roundProjectId = (int) $project->project_id;
+            $roundQuery = $db->createQuery()
+                ->select('MIN(' . $db->quoteName('round_date_first') . ')')
+                ->from($db->quoteName('#__sportsmanagement_round'))
+                ->where($db->quoteName('project_id') . ' = :publishedRoundProjectId')
+                ->bind(':publishedRoundProjectId', $roundProjectId, ParameterType::INTEGER);
+            $db->setQuery($roundQuery);
+            $project->start_date = $db->loadResult();
+        }
+
+        return $project;
+    }
+
+    /**
+     * Resolve the current round ID without trusting a foreign project pointer.
+     * Uses the shared current-round reader, including its local first-round
+     * fallback, while retaining the historical numeric return value.
+     * @param int|null $projectId Explicit project or the active selection.
+     * @return int Project-owned round identifier or zero.
+     */
+    public function getProjectCurrentRoundId(?int $projectId = null): int
+    {
+        return (int) $this->getProjectCurrentRoundSlug($projectId ?? $this->getProjectId());
+    }
+
+    /**
      * Load prediction group identifiers and names as selection options sorted alphabetically.
      * @return array Prediction group options.
      */
@@ -260,7 +326,6 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
                 $db->quoteName('c.logo_middle'),
                 $db->quoteName('c.logo_big'),
                 $db->quoteName('c.country'),
-                "CONCAT_WS(':',t.id,t.alias) AS team_slug",
             ])
             ->from($db->quoteName('#__sportsmanagement_project_team', 'pt'))
             ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON ' . $db->quoteName('st.id') . ' = ' . $db->quoteName('pt.team_id'))
@@ -270,7 +335,12 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
             ->bind(':projectTeamInfoId', $projectTeamId, ParameterType::INTEGER);
         $db->setQuery($query, 0, 1);
 
-        return $db->loadObject() ?: null;
+        $team = $db->loadObject() ?: null;
+        if ($team) {
+            $team->team_slug = self::formatPredictionSlug((int) $team->team_id, $team->alias ?? null);
+        }
+
+        return $team;
     }
 
     /**

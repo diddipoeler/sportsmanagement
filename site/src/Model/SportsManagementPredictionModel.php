@@ -314,8 +314,7 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
         $db = $this->getDatabase();
         $query = $db->createQuery()
             ->select([
-                "CONCAT_WS(':', pm.id, u.username) AS pmID",
-                "CONCAT_WS(':', u.id, u.username) AS joomuserID",
+                $db->quoteName('u.id', 'jsm_route_user_id'),
                 $db->quoteName('pm.registerDate', 'pmRegisterDate'),
                 'pm.*',
                 $db->quoteName('u.name'),
@@ -344,7 +343,16 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
 
         $db->setQuery($query, 0, 1);
 
-        return $db->loadObject() ?: $empty;
+        $member = $db->loadObject();
+        if (!$member) {
+            return $empty;
+        }
+
+        $member->pmID = self::formatPredictionSlug((int) $member->id, $member->username ?? null);
+        $member->joomuserID = self::formatPredictionSlug((int) ($member->jsm_route_user_id ?? 0), $member->username ?? null);
+        unset($member->jsm_route_user_id);
+
+        return $member;
     }
 
     /**
@@ -367,7 +375,8 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
                 $db->quoteName('p.start_date'),
                 $db->quoteName('p.start_time'),
                 $db->quoteName('p.timezone'),
-                "CONCAT_WS(':', p.id, p.alias) AS project_slug",
+                $db->quoteName('p.id', 'jsm_route_project_id'),
+                $db->quoteName('p.alias', 'jsm_route_alias'),
             ])
             ->from($db->quoteName('#__sportsmanagement_prediction_project', 'pp'))
             ->join('LEFT', $db->quoteName('#__sportsmanagement_project', 'p') . ' ON ' . $db->quoteName('p.id') . ' = ' . $db->quoteName('pp.project_id'))
@@ -378,6 +387,8 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
         $projects = $db->loadObjectList() ?: [];
 
         foreach ($projects as $project) {
+            $project->project_slug = self::formatPredictionSlug((int) ($project->jsm_route_project_id ?? 0), $project->jsm_route_alias ?? null);
+            unset($project->jsm_route_project_id, $project->jsm_route_alias);
             if (($project->start_date ?? '') === '0000-00-00') {
                 $roundProjectId = (int) $project->project_id;
                 $roundQuery = $db->createQuery()

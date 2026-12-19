@@ -67,10 +67,6 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
             $this->roundId = $this->getProjectCurrentRoundId($projectId);
         }
 
-        if ($this->roundId <= 0 || !$this->roundBelongsToProject($this->roundId, $projectId)) {
-            $this->roundId = $this->getFirstProjectRoundId($projectId);
-        }
-
         return $this->roundId;
     }
 
@@ -120,39 +116,7 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
             return null;
         }
 
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select([
-                'pp.*',
-                $db->quoteName('p.name', 'projectName'),
-                $db->quoteName('p.alias', 'projectAlias'),
-                $db->quoteName('p.start_date'),
-                $db->quoteName('p.start_time'),
-                $db->quoteName('p.timezone'),
-                $db->quoteName('p.current_round'),
-                $db->quoteName('p.master_template'),
-                "CONCAT_WS(':', p.id, p.alias) AS project_slug",
-            ])
-            ->from($db->quoteName('#__sportsmanagement_prediction_project', 'pp'))
-            ->join('INNER', $db->quoteName('#__sportsmanagement_project', 'p') . ' ON ' . $db->quoteName('p.id') . ' = ' . $db->quoteName('pp.project_id'))
-            ->where($db->quoteName('pp.prediction_id') . ' = :resultsPredictionId')
-            ->where($db->quoteName('pp.project_id') . ' = :resultsProjectId')
-            ->where($db->quoteName('pp.published') . ' = 1')
-            ->bind(':resultsPredictionId', $this->predictionGameId, ParameterType::INTEGER)
-            ->bind(':resultsProjectId', $projectId, ParameterType::INTEGER);
-        $db->setQuery($query, 0, 1);
-        $project = $db->loadObject() ?: null;
-
-        if ($project && ($project->start_date ?? '') === '0000-00-00') {
-            $projectRoundId = (int) $project->project_id;
-            $roundQuery = $db->createQuery()
-                ->select('MIN(' . $db->quoteName('round_date_first') . ')')
-                ->from($db->quoteName('#__sportsmanagement_round'))
-                ->where($db->quoteName('project_id') . ' = :resultsRoundProjectId')
-                ->bind(':resultsRoundProjectId', $projectRoundId, ParameterType::INTEGER);
-            $db->setQuery($roundQuery);
-            $project->start_date = $db->loadResult();
-        }
+        $project = $this->loadPublishedPredictionProject($projectId);
 
         $this->resultsProject = $project;
         return $this->resultsProject;
@@ -169,29 +133,6 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
             $this->getPredictionTemplateConfig('predictionoverall'),
             $this->getPredictionTemplateConfig('predictionresults')
         );
-    }
-
-    /**
-     * Read the current round for a selected project.
-     *
-     * @param ?int $projectId projectId value.
-     * @return int
-     */
-    public function getProjectCurrentRoundId(?int $projectId = null): int
-    {
-        $projectId ??= $this->getProjectId();
-        if ($projectId <= 0) {
-            return 0;
-        }
-
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select($db->quoteName('current_round'))
-            ->from($db->quoteName('#__sportsmanagement_project'))
-            ->where($db->quoteName('id') . ' = :currentRoundProjectId')
-            ->bind(':currentRoundProjectId', $projectId, ParameterType::INTEGER);
-        $db->setQuery($query, 0, 1);
-        return (int) $db->loadResult();
     }
 
     /**
@@ -777,24 +718,6 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
             ->bind(':belongsProjectId', $projectId, ParameterType::INTEGER);
         $db->setQuery($query);
         return (int) $db->loadResult() > 0;
-    }
-
-    /**
-     * Find the first round of a selected project.
-     *
-     * @param int $projectId projectId value.
-     * @return int
-     */
-    private function getFirstProjectRoundId(int $projectId): int
-    {
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select('MIN(' . $db->quoteName('id') . ')')
-            ->from($db->quoteName('#__sportsmanagement_round'))
-            ->where($db->quoteName('project_id') . ' = :firstRoundProjectId')
-            ->bind(':firstRoundProjectId', $projectId, ParameterType::INTEGER);
-        $db->setQuery($query);
-        return (int) $db->loadResult();
     }
 
     /**

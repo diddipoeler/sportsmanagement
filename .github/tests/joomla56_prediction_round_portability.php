@@ -37,11 +37,13 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
 namespace {
     use Diddipoeler\Component\SportsManagement\Site\Model\PredictionentryModel;
     use Diddipoeler\Component\SportsManagement\Site\Model\PredictionModel;
+    use Diddipoeler\Component\SportsManagement\Site\Model\PredictionrankingModel;
+    use Diddipoeler\Component\SportsManagement\Site\Model\PredictionresultsModel;
     use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementModel;
 
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
-    foreach (['SportsManagementPredictionModel', 'SportsManagementPredictionReadModel', 'PredictionentryModel', 'PredictionModel'] as $name) {
+    foreach (['SportsManagementPredictionModel', 'SportsManagementPredictionReadModel', 'PredictionentryModel', 'PredictionModel', 'PredictionrankingModel', 'PredictionresultsModel'] as $name) {
         require_once $root . '/site/src/Model/' . $name . '.php';
     }
     /** Query recorder rejecting database-specific slug expressions. */
@@ -127,6 +129,46 @@ namespace {
     $db->results[] = [(object) ['id' => 20, 'prediction_id' => 7, 'pjName' => 'Project', 'jsm_route_alias' => '']];
     $options = $model->getPredictionProjectNameOptions(4, 'DESC');
     expectPrediction((array) $options[0] === ['id' => 20, 'prediction_id' => 7, 'pjName' => 'Project', 'slug' => '7'], 'Prediction project options changed historical fields.');
+    // Membership references must retain the actual joined user ID, not an orphaned foreign key.
+    $model->setLegacyContext(4, 17, 7);
+    $db->results[] = (object) ['id' => 17, 'user_id' => 9, 'username' => 'player', 'jsm_route_user_id' => 9];
+    $member = $model->getPredictionMember();
+    expectPrediction($member->pmID === '17:player' && $member->joomuserID === '9:player' && !property_exists($member, 'jsm_route_user_id'), 'Member route contract changed.');
+    expectPrediction(end($db->queries)->params === [':predictionMemberGameId' => 4, ':predictionMemberId' => 17], 'Member query lost its game scope.');
+    $db->results[] = (object) ['id' => 17, 'user_id' => 9, 'username' => null, 'jsm_route_user_id' => null];
+    $member = $model->getPredictionMember();
+    expectPrediction($member->pmID === '17' && $member->joomuserID === '', 'Missing joined user must not acquire an account route.');
+    $db->results[] = null;
+    expectPrediction($model->getPredictionMember()->pmID === 0, 'Missing member must still return an empty identity.');
+
+    $db->results[] = [
+        (object) ['project_id' => 7, 'start_date' => '2026-01-01', 'jsm_route_project_id' => 7, 'jsm_route_alias' => ''],
+        (object) ['project_id' => 98, 'start_date' => null, 'jsm_route_project_id' => null, 'jsm_route_alias' => null],
+    ];
+    $projects = $model->getPredictionProjects();
+    expectPrediction($projects[0]->project_slug === '7' && $projects[1]->project_slug === '', 'Project list must preserve aliasless and missing joins.');
+    expectPrediction(!property_exists($projects[0], 'jsm_route_alias') && !property_exists($projects[0], 'jsm_route_project_id'), 'Internal project routing columns leaked into the public object.');
+    $db->results[] = (object) ['team_id' => 21, 'alias' => ''];
+    expectPrediction($model->getProjectTeamInfo(44)->team_slug === '21', 'Aliasless team route failed.');
+    $db->results[] = null;
+    expectPrediction($model->getProjectTeamInfo(44) === null, 'Missing team must stay null.');
+
+    // Exercise both public project-model entry points, not only the common helper.
+    foreach ([PredictionrankingModel::class => 'getRankingProject', PredictionresultsModel::class => 'getResultsProject'] as $class => $method) {
+        $reader = new $class();
+        $reader->setLegacyContext(4, 0, 7);
+        $db->results[] = [(object) ['project_id' => 7, 'start_date' => '2026-01-01', 'jsm_route_project_id' => 7, 'jsm_route_alias' => '']];
+        $db->results[] = (object) ['project_id' => 7, 'projectAlias' => '', 'start_date' => '0000-00-00', 'master_template' => 5];
+        $db->results[] = '2026-01-01';
+        $project = $reader->$method();
+        expectPrediction($project->project_slug === '7' && $project->start_date === '2026-01-01' && $project->master_template === 5, 'Shared published-project metadata or zero-date fallback changed.');
+        $query = $db->queries[count($db->queries) - 2];
+        expectPrediction($query->params === [':publishedPredictionId' => 4, ':publishedProjectId' => 7] && in_array('pp.published = 1', $query->where, true), 'Shared project lookup must require the published game/project assignment.');
+        $db->results = [null, (object) ['id' => 11, 'alias' => 'round-one']];
+        expectPrediction($reader->getProjectCurrentRoundId(7) === 11, 'Ranking/results round must fall back locally, as a numeric ID.');
+        $db->results = [null, null];
+        expectPrediction($reader->getProjectCurrentRoundId(7) === 0, 'Project without rounds must return zero.');
+    }
     expectPrediction(!$db->results && !$alternate->results, 'Not all regression read fixtures were consumed.');
     echo "Joomla 5/6 prediction round portability passed.\n";
 }
