@@ -31,6 +31,12 @@ final class LegacySiteControllerAliases
         'updsportsmanagement' => 'UpdsportsmanagementController',
     ];
 
+    /** Return whether an identifier belongs to the reviewed native controller map. */
+    public static function supportsReviewed(string $name): bool
+    {
+        return isset(self::CONTROLLERS[$name]);
+    }
+
     /**
      * Resolve reviewed controller fallbacks without an individual bridge file.
      * @param string $name Registered site controller identifier.
@@ -38,8 +44,7 @@ final class LegacySiteControllerAliases
      */
     public static function loadReviewed(string $name): bool
     {
-        if (!in_array($name, ['allpersons', 'eventsranking', 'jlxmlexports', 'predictionentry', 'predictionranking', 'predictionresults', 'predictionusers', 'treetonode', 'uefawertung',
-                'editmatch', 'editperson', 'imagehandler', 'predictiongame', 'results', 'updsportsmanagement', 'predictionuser'], true)) {
+        if (!self::supportsReviewed($name)) {
             return false;
         }
         self::load($name);

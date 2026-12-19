@@ -69,8 +69,9 @@ jobs:
               raise SystemExit('Prediction mail must use the Joomla mailer and application services')
           if any(method in prediction for method in ('Factory::getMailer()', 'Factory::getConfig()', 'Factory::getDocument()')):
               raise SystemExit('Removed Joomla Factory methods remain in prediction mail')
-          if prediction.count('self::siteApplication()') < 7:
-              raise SystemExit('Legacy prediction model still bypasses centralized Joomla application access')
+          # Pure scoring and ranking no longer require application access.
+          if 'self::siteApplication()' not in prediction:
+              raise SystemExit('Remaining prediction application access must use the resolver')
 
           liveticker = Path('modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in liveticker:

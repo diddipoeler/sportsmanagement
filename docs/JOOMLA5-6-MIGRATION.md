@@ -66,6 +66,13 @@ Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspi
 - Beide Backend-Matches-Layouts zeigen den projektweiten Geltungsbereich an, behalten die Projektauswahl/Mannschaft bei der Formularübertragung und verwenden eine stabile Zweitsortierung für gleiche Spieldaten oder Spielnummern.
 - Der native PDO-/MariaDB-Test prüft beide Filter einzeln und kombiniert, Projektgrenzen, Zusatzfilter, Sortierung, Gesamtzahlen und Seitenwechsel. Eine vollständige Joomla-Installation bleibt zusätzlich zu testen.
 
+## Native Joomla-MVC-Auflösung und Layout-Kompatibilität
+
+- `SportsManagementMVCFactory` prüft Namen, Client-Präfixe und Ausgabeformate vor dem nativen und historischen Klassenlookup. Strukturierte, überlange und pfadartige Werte führen zu keinem Bootstrap. Gültige native Namen gehen weiterhin zuerst an Joomla.
+- Die alte fest kodierte Liste dreier Frontend-Views entfällt: Ein im Standardpaket vorhandenes natives HTML-Layout hat beim kompatiblen View-Retry Vorrang. Explizite Template-Pfade, noch nicht migrierte benutzerdefinierte Layouts, Nicht-HTML-Formate und externe Erweiterungsverzeichnisse bleiben kompatibel.
+- Controller-, Model- und View-Altloader starten ihre jeweiligen Bootstraps erst für eine geprüfte Brücke bzw. eine vorhandene Datei. Die zentrale Liste der geprüften Site-Controller dient zugleich dem Lookup. Die Extension-Suche bevorzugt den nativen PSR-4-Helper und behält die historische Alias-Option bei.
+- Ein dedizierter PHP-8.3/8.4-Test prüft nativen Vorrang, Legacy-Ausweichpfade, explizite Overrides, Erweiterungen, ungültige MVC-Eingaben und die bestehende Datenbank-Injektion. Die Tippspiel-Punkteregression und das Joomla-Paket des vorherigen Commits `4c70c73f57` waren erfolgreich. Die veraltete feste Mindestzahl von Anwendungsresolver-Aufrufen im Kompatibilitätsworkflow 693 wird durch die Prüfung der weiterhin benötigten Resolver-Aufrufe ersetzt.
+
 ## Native Tippspiel-Punkteberechnung und Ranglisten
 
 - Der gemeinsame zustandslose Dienst `PredictionScoringService` enthält die bisherigen nativen Standard-/Toto-Punktregeln, Joker- und Spieltagsbewertungen sowie die Ranglistensortierung. Der historische Klassenalias delegiert ebenfalls dorthin; die öffentlichen Methoden bleiben bestehen. Die Tippanzahl-Sortierung des historischen Vergleichers berücksichtigt nun tatsächlich die Zahl der Tipps statt sie durch den Namensvergleich zu überschreiben.

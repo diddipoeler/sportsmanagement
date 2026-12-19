@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementAdminModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ImagehandlerModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel;
@@ -52,7 +53,13 @@ final class SportsManagementMVCFactory extends MVCFactory
         CMSApplicationInterface $app,
         Input $input
     ) {
-        $prefix = $this->normalisePrefix((string) $prefix);
+        if (!$this->validNativeName($name)) {
+            return null;
+        }
+        $prefix = $this->validatedPrefix($prefix);
+        if ($prefix === null) {
+            return null;
+        }
         // Preserve the historical match AJAX task prefix without loading
         // the global legacy controller or its bootstrap. Joomla still
         // performs normal controller construction and task dispatch.
@@ -87,7 +94,13 @@ final class SportsManagementMVCFactory extends MVCFactory
      */
     public function createModel($name, $prefix = '', array $config = [])
     {
-        $prefix = $this->normalisePrefix((string) $prefix);
+        if (!$this->validNativeName($name)) {
+            return null;
+        }
+        $prefix = $this->validatedPrefix($prefix);
+        if ($prefix === null) {
+            return null;
+        }
 
         // Joomla 6 no longer supports injecting the database through the model constructor.
         // SportsManagement restores the resolved database through setDatabase() below.
@@ -109,8 +122,8 @@ final class SportsManagementMVCFactory extends MVCFactory
      *
      * Chooses a validated default HTML type, configures a legacy template
      * directory if the new template has not been ported, then tries Joomla's
-     * native view factory. Missing views may be loaded through their legacy
-     * compatibility aliases and retried with the historical template path.
+     * native view factory. Missing views may be loaded through compatibility
+     * aliases and retried with the matching native or legacy layout path.
      *
      * @param string $name Requested MVC view.
      * @param string $prefix Site or administrator prefix.
@@ -120,9 +133,22 @@ final class SportsManagementMVCFactory extends MVCFactory
      */
     public function createView($name, $prefix = '', $type = '', array $config = [])
     {
-        $prefix = $this->normalisePrefix((string) $prefix);
+        if (!$this->validNativeName($name)) {
+            return null;
+        }
+        $prefix = $this->validatedPrefix($prefix);
+        if ($prefix === null) {
+            return null;
+        }
+        if ($type !== null && !is_string($type)) {
+            return null;
+        }
         $type = trim((string) $type);
         $type = $type !== '' ? $type : 'html';
+        if (!$this->validLegacyName($type)) {
+            return null;
+        }
+        $explicitTemplatePath = isset($config['template_path']);
         $this->bridgeAdministratorTemplatePath((string) $name, $prefix, $type, $config);
         $view = parent::createView($name, $prefix, $type, $config);
 
@@ -136,22 +162,75 @@ final class SportsManagementMVCFactory extends MVCFactory
             return null;
         }
 
-        $viewName = strtolower((string) $name);
-        $legacyTemplatePath = $legacyBasePath . '/views/' . $viewName . '/tmpl';
-        $nativeTemplatePath = $legacyBasePath . '/tmpl/' . $viewName;
-
-        // Only switch complete, explicitly migrated frontend layout sets.
-        // Keep legacy class resolution and all other clients/formats unchanged.
-        if ($prefix === 'Site' && strtolower($type) === 'html'
-            && $legacyBasePath === JPATH_SITE . '/components/com_sportsmanagement'
-            && in_array($viewName, ['matchreport', 'rankingmatrix', 'rankingplayerbillard'], true)
-            && is_file($nativeTemplatePath . '/default.php')) {
-            $config['template_path'] = $nativeTemplatePath;
-        } else {
-            $config['template_path'] = $legacyTemplatePath;
+        // Caller-supplied paths and third-party extension layouts are preserved.
+        // Packaged HTML views use their native layout directory whenever possible.
+        if (!$explicitTemplatePath) {
+            $config['template_path'] = $this->fallbackViewTemplatePath(
+                $legacyBasePath, $prefix, (string) $name, $type, $config
+            );
         }
 
         return parent::createView($name, $prefix, $type, $config);
+    }
+
+    /**
+     * Resolve a layout for the exact component or extension that supplied the compatibility view.
+     * @param string $basePath Root containing the resolved historical view.
+     * @param string $prefix Normalised MVC client.
+     * @param string $name View identifier.
+     * @param string $type View format.
+     * @param array $config Factory options, including the requested layout.
+     * @return string Native or historical layout directory.
+     */
+    private function fallbackViewTemplatePath(string $basePath, string $prefix, string $name, string $type, array $config): string
+    {
+        $viewName = strtolower($name);
+        $legacy = $basePath . '/views/' . $viewName . '/tmpl';
+        $native = $basePath . '/tmpl/' . $viewName;
+
+        if (strtolower($type) !== 'html' || $basePath !== $this->legacyBasePath($prefix)
+            || !is_file($native . '/default.php')) {
+            return $legacy;
+        }
+
+        // Respect an installed custom layout that has not been migrated.
+        $layout = $config['layout'] ?? 'default';
+        if (is_string($layout) && strlen($layout) <= 128 && preg_match('/^[A-Za-z0-9_-]+$/D', $layout) === 1
+            && !is_file($native . '/' . $layout . '.php') && is_file($legacy . '/' . $layout . '.php')) {
+            return $legacy;
+        }
+
+        return $native;
+    }
+
+    /**
+     * Validate the native name without coercing structured input into PHP strings.
+     * Empty names are left to Joomla's existing native default resolution.
+     * @param mixed $name Requested MVC identifier.
+     * @return bool Whether Joomla may attempt native resolution.
+     */
+    private function validNativeName(mixed $name): bool
+    {
+        return is_string($name) && ($name === '' || $this->validLegacyName($name));
+    }
+
+    /**
+     * Validate a prefix before passing it to Joomla class lookup or the legacy bootstrap.
+     * @param mixed $prefix Requested MVC client prefix.
+     * @return string|null Validated canonical prefix, or null for malformed input.
+     */
+    private function validatedPrefix(mixed $prefix): ?string
+    {
+        if ($prefix !== null && !is_string($prefix)) {
+            return null;
+        }
+
+        $clean = trim(trim((string) $prefix), '\\');
+        if ($clean !== '' && !$this->validLegacyName($clean)) {
+            return null;
+        }
+
+        return $this->normalisePrefix($clean);
     }
 
     /**
@@ -201,8 +280,8 @@ final class SportsManagementMVCFactory extends MVCFactory
     /**
      * Load a legacy controller and expose it through the namespaced MVC factory.
      *
-     * Rejects invalid controller names, boots the matching client, searches
-     * approved component and installed extension paths, and aliases supported
+     * Rejects invalid controller names, searches approved component and
+     * installed extension paths, boots only a reviewed or existing bridge, and aliases supported
      * historical class names to Joomla's controller namespace.
      *
      * @param string $name Requested legacy controller name.
@@ -222,17 +301,21 @@ final class SportsManagementMVCFactory extends MVCFactory
             return false;
         }
 
-        $this->bootLegacy($prefix, $name);
         $targetClass = 'Diddipoeler\\Component\\SportsManagement\\' . $prefix . '\\Controller\\' . ucfirst($name) . 'Controller';
 
         if (class_exists($targetClass, false)) {
             return true;
         }
 
+        $booted = false;
         if ($prefix === 'Site'
-            && \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::loadReviewed(strtolower($name))
-            && class_exists($targetClass, false)) {
-            return true;
+            && \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::supportsReviewed(strtolower($name))) {
+            $this->bootLegacy($prefix, $name);
+            $booted = true;
+            if (\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::loadReviewed(strtolower($name))
+                && class_exists($targetClass, false)) {
+                return true;
+            }
         }
 
         foreach ($this->legacySearchPaths($prefix) as $searchPath) {
@@ -242,6 +325,10 @@ final class SportsManagementMVCFactory extends MVCFactory
                 continue;
             }
 
+            if (!$booted) {
+                $this->bootLegacy($prefix, $name);
+                $booted = true;
+            }
             require_once $file;
 
             if (class_exists($targetClass, false)) {
@@ -264,9 +351,9 @@ final class SportsManagementMVCFactory extends MVCFactory
     /**
      * Resolve an older model implementation through the Joomla 5/6 class alias.
      *
-     * Validates the model identifier and client path, initialises the legacy
-     * bootstrap, then searches component and extension model files until the
-     * expected namespaced or historic model class becomes available.
+     * Validates the model identifier and client path, searches component and
+     * extension model files, and initialises a bootstrap only when the
+     * expected namespaced or historic model file exists.
      *
      * @param string $name Requested legacy model.
      * @param string $prefix Model client prefix.
@@ -284,7 +371,6 @@ final class SportsManagementMVCFactory extends MVCFactory
             return false;
         }
 
-        $this->bootLegacy($prefix, $name);
         $targetClass = 'Diddipoeler\\Component\\SportsManagement\\' . $prefix . '\\Model\\' . ucfirst($name) . 'Model';
 
         if (class_exists($targetClass, false)) {
@@ -298,6 +384,7 @@ final class SportsManagementMVCFactory extends MVCFactory
                 continue;
             }
 
+            $this->bootLegacy($prefix, $name);
             require_once $file;
             $legacyClass = 'sportsmanagementModel' . ucfirst($name);
 
@@ -317,7 +404,7 @@ final class SportsManagementMVCFactory extends MVCFactory
      * Prepare a legacy view class when no native implementation was found.
      *
      * Validates the view name and output type, boots the relevant site or
-     * administrator view dependencies, includes eligible legacy view files,
+     * administrator view dependencies only for existing legacy view files,
      * and registers their namespace alias for Joomla's view factory.
      *
      * @param string $name Legacy view identifier.
@@ -337,12 +424,6 @@ final class SportsManagementMVCFactory extends MVCFactory
             return null;
         }
 
-        if ($prefix === 'Site') {
-            SiteLegacyBootstrap::bootViewForView($name);
-        } else {
-            $this->bootLegacy($prefix, $name);
-        }
-
         $targetClass = 'Diddipoeler\\Component\\SportsManagement\\' . $prefix . '\\View\\' . ucfirst($name) . '\\' . ucfirst($type) . 'View';
 
         foreach ($this->legacySearchPaths($prefix) as $searchPath) {
@@ -352,6 +433,11 @@ final class SportsManagementMVCFactory extends MVCFactory
                 continue;
             }
 
+            if ($prefix === 'Site') {
+                SiteLegacyBootstrap::bootViewForView($name);
+            } else {
+                $this->bootLegacy($prefix, $name);
+            }
             require_once $file;
             $legacyClass = 'sportsmanagementView' . ucfirst($name);
 
@@ -392,20 +478,23 @@ final class SportsManagementMVCFactory extends MVCFactory
             return $paths;
         }
 
-        if (!class_exists('sportsmanagementHelper')) {
-            $helperFile = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
-
-            if (is_file($helperFile)) {
-                require_once $helperFile;
-            }
-        }
-
-        if (!class_exists('sportsmanagementHelper')) {
-            return $paths;
-        }
-
         try {
-            $extensions = \sportsmanagementHelper::getExtensions();
+            // Prefer the PSR-4 helper. Keep the historical alias only for installed
+            // extensions and older manually loaded component entry points.
+            if (class_exists(SportsManagementHelper::class)) {
+                $extensions = SportsManagementHelper::getExtensions();
+            } else {
+                if (!class_exists('sportsmanagementHelper')) {
+                    $helperFile = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
+                    if (is_file($helperFile)) {
+                        require_once $helperFile;
+                    }
+                }
+                if (!class_exists('sportsmanagementHelper')) {
+                    return $paths;
+                }
+                $extensions = \sportsmanagementHelper::getExtensions();
+            }
         } catch (\Throwable) {
             return $paths;
         }
