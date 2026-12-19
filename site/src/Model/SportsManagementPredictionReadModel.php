@@ -96,29 +96,7 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
      */
     public function getRoundNames(int $projectId = 0, string $ordering = 'ASC', ?array $roundIds = null): array
     {
-        $projectId = $projectId ?: $this->projectId;
-        if ($projectId <= 0) {
-            return [];
-        }
-
-        $db = $this->getDatabase();
-        $ordering = strtoupper($ordering) === 'DESC' ? 'DESC' : 'ASC';
-        $query = $db->createQuery()
-            ->select("CONCAT_WS(':',id,alias) AS value")
-            ->select($db->quoteName('name', 'text'))
-            ->from($db->quoteName('#__sportsmanagement_round'))
-            ->where($db->quoteName('project_id') . ' = :roundNamesProjectId')
-            ->bind(':roundNamesProjectId', $projectId, ParameterType::INTEGER)
-            ->order($db->quoteName('id') . ' ' . $ordering);
-
-        $ids = array_values(array_filter(array_map('intval', (array) $roundIds)));
-        if ($ids) {
-            $query->whereIn($db->quoteName('id'), $ids, ParameterType::INTEGER);
-        }
-
-        $db->setQuery($query);
-
-        return $db->loadObjectList() ?: [];
+        return $this->getPredictionRoundOptions($projectId ?: $this->projectId, $ordering, $roundIds ?? []);
     }
 
     /**

@@ -1553,13 +1553,12 @@ $recipient = array();
 	 */
 	static function getRoundNames($project_id, $ordering = 'ASC', $round_ids = null)
 	{
-		if (empty(self::$_roundNames)) {
-			self::$_roundNames = self::nativePredictionModel()->getPredictionRoundOptions(
-				(int) $project_id,
-				(string) $ordering,
-				is_array($round_ids) ? $round_ids : []
-			);
-		}
+		// A single static cache cannot distinguish project, round filter, ordering or database.
+		self::$_roundNames = self::nativePredictionModel()->getPredictionRoundOptions(
+			(int) $project_id,
+			(string) $ordering,
+			is_array($round_ids) ? $round_ids : []
+		);
 
 		return self::$_roundNames;
 	}

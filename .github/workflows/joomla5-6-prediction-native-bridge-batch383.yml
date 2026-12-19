@@ -9,6 +9,9 @@ on:
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - '.github/tests/joomla56_prediction_native_alias.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
+      - 'site/src/Model/SportsManagementPredictionReadModel.php'
+      - 'site/src/Model/PredictionentryModel.php'
+      - '.github/tests/joomla56_prediction_round_portability.php'
       - '.github/workflows/joomla5-6-prediction-native-bridge-batch383.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +21,9 @@ on:
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - '.github/tests/joomla56_prediction_native_alias.php'
       - 'site/src/Model/SportsManagementPredictionModel.php'
+      - 'site/src/Model/SportsManagementPredictionReadModel.php'
+      - 'site/src/Model/PredictionentryModel.php'
+      - '.github/tests/joomla56_prediction_round_portability.php'
       - '.github/workflows/joomla5-6-prediction-native-bridge-batch383.yml'
 
 permissions:
@@ -26,11 +32,15 @@ permissions:
 jobs:
   compatibility:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php }}
           coverage: none
       - name: Validate prediction native bridge
         shell: bash
@@ -39,6 +49,8 @@ jobs:
           files=(
             site/src/Model/PredictionModel.php
             site/src/Model/SportsManagementPredictionModel.php
+            site/src/Model/SportsManagementPredictionReadModel.php
+            site/src/Model/PredictionentryModel.php
             site/models/prediction.php
           )
           for file in "${files[@]}"; do
@@ -55,3 +67,5 @@ jobs:
           ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' <(sed -n '/function getPredictionGame/,/function getPredictionGameAdmins/p' site/src/Model/PredictionModel.php)
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/prediction.php PredictionModel sportsmanagementModelPrediction
           php .github/tests/joomla56_prediction_native_alias.php
+          php -l .github/tests/joomla56_prediction_round_portability.php
+          php .github/tests/joomla56_prediction_round_portability.php

@@ -237,14 +237,18 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
         $db = $this->getDatabase();
         $query = $db->createQuery()
             ->select('*')
-            ->select("CONCAT_WS(':', id, alias) AS slug")
             ->from($db->quoteName('#__sportsmanagement_prediction_game'))
             ->where($db->quoteName('id') . ' = :predictionGameId')
             ->where($db->quoteName('published') . ' = 1')
             ->bind(':predictionGameId', $predictionGameId, ParameterType::INTEGER);
         $db->setQuery($query, 0, 1);
 
-        return $db->loadObject() ?: null;
+        $game = $db->loadObject() ?: null;
+        if ($game !== null) {
+            $game->slug = self::formatPredictionSlug((int) $game->id, $game->alias ?? null);
+        }
+
+        return $game;
     }
 
     /**
@@ -667,7 +671,25 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
         return $project;
     }
 
-    /** Return legacy round select options for a project. */
+    /**
+     * Build a canonical route reference, including for imports without an alias.
+     * @param int $id Positive entity identifier.
+     * @param mixed $alias Optional stored alias.
+     * @return string Route reference, or an empty string for invalid identifiers.
+     */
+    protected static function formatPredictionSlug(int $id, mixed $alias): string
+    {
+        return $id > 0 ? (string) $id . (is_string($alias) && $alias !== '' ? ':' . $alias : '') : '';
+    }
+
+    /**
+     * Return project-bound round options in the historical value/text shape.
+     * Builds route references in PHP rather than using MySQL CONCAT_WS.
+     * @param int $projectId Sports project identifier.
+     * @param string $ordering ASC or DESC by round identifier.
+     * @param array $roundIds Optional allowed round identifiers; empty means all.
+     * @return array Round choices containing only value and text.
+     */
     public function getPredictionRoundOptions(int $projectId, string $ordering = 'ASC', array $roundIds = []): array
     {
         if ($projectId <= 0) {
@@ -675,10 +697,29 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
         }
 
         $direction = strtoupper($ordering) === 'DESC' ? 'DESC' : 'ASC';
+        $ids = [];
+        foreach ($roundIds as $rawId) {
+            if (is_int($rawId)) {
+                $id = $rawId;
+            } elseif (is_string($rawId) && preg_match('/^[0-9]+$/D', $rawId) === 1) {
+                $id = filter_var(ltrim($rawId, '0'), FILTER_VALIDATE_INT);
+            } else {
+                continue;
+            }
+            if ($id !== false && $id > 0) {
+                $ids[$id] = $id;
+            }
+        }
+        $ids = array_values($ids);
+        if ($roundIds !== [] && $ids === []) {
+            return [];
+        }
+
         $db = $this->getDatabase();
         $query = $db->createQuery()
             ->select([
-                "CONCAT_WS(':', id, alias) AS value",
+                $db->quoteName('id'),
+                $db->quoteName('alias'),
                 $db->quoteName('name', 'text'),
             ])
             ->from($db->quoteName('#__sportsmanagement_round'))
@@ -686,14 +727,20 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
             ->bind(':predictionRoundOptionsProjectId', $projectId, ParameterType::INTEGER)
             ->order($db->quoteName('id') . ' ' . $direction);
 
-        $ids = array_values(array_filter(array_map('intval', $roundIds), static fn (int $id): bool => $id > 0));
         if ($ids) {
             $query->whereIn($db->quoteName('id'), $ids, ParameterType::INTEGER);
         }
 
         $db->setQuery($query);
+        $options = [];
+        foreach ($db->loadObjectList() ?: [] as $round) {
+            $options[] = (object) [
+                'value' => self::formatPredictionSlug((int) $round->id, $round->alias ?? null),
+                'text' => $round->text,
+            ];
+        }
 
-        return $db->loadObjectList() ?: [];
+        return $options;
     }
 
 
@@ -821,7 +868,7 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
 
         if ($roundId > 0) {
             $query = $db->createQuery()
-                ->select($db->quoteName('roundcode'))
+                ->select($db->quoteName('id'))
                 ->from($db->quoteName('#__sportsmanagement_round'))
                 ->where($db->quoteName('project_id') . ' = :roundCheckProjectId')
                 ->where($db->quoteName('id') . ' = :roundCheckRoundId')
@@ -830,7 +877,7 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
 
             $db->setQuery($query, 0, 1);
 
-            if ($db->loadResult()) {
+            if ((int) $db->loadResult() > 0) {
                 return null;
             }
         }
@@ -930,34 +977,37 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
 
         $db = $this->getDatabase();
         $query = $db->createQuery()
-            ->select("CONCAT_WS(':', " . $db->quoteName('r.id') . ', ' . $db->quoteName('r.alias') . ')')
+            ->select([$db->quoteName('r.id'), $db->quoteName('r.alias')])
             ->from($db->quoteName('#__sportsmanagement_round', 'r'))
             ->join(
                 'INNER',
                 $db->quoteName('#__sportsmanagement_project', 'p')
                 . ' ON ' . $db->quoteName('p.current_round') . ' = ' . $db->quoteName('r.id')
+                . ' AND ' . $db->quoteName('p.id') . ' = ' . $db->quoteName('r.project_id')
             )
             ->where($db->quoteName('p.id') . ' = :currentRoundProjectId')
             ->bind(':currentRoundProjectId', $projectId, ParameterType::INTEGER);
 
         $db->setQuery($query, 0, 1);
-        $slug = $db->loadResult();
+        $round = $db->loadObject();
 
-        if ($slug) {
-            return (string) $slug;
+        if ($round && (int) $round->id > 0) {
+            return self::formatPredictionSlug((int) $round->id, $round->alias ?? null);
         }
 
         $fallbackQuery = $db->createQuery()
-            ->select("CONCAT_WS(':', " . $db->quoteName('r.id') . ', ' . $db->quoteName('r.alias') . ')')
+            ->select([$db->quoteName('r.id'), $db->quoteName('r.alias')])
             ->from($db->quoteName('#__sportsmanagement_round', 'r'))
             ->where($db->quoteName('r.project_id') . ' = :fallbackRoundProjectId')
             ->bind(':fallbackRoundProjectId', $projectId, ParameterType::INTEGER)
             ->order($db->quoteName('r.id') . ' ASC');
 
         $db->setQuery($fallbackQuery, 0, 1);
-        $slug = $db->loadResult();
+        $round = $db->loadObject();
 
-        return $slug ? (string) $slug : null;
+        return $round && (int) $round->id > 0
+            ? self::formatPredictionSlug((int) $round->id, $round->alias ?? null)
+            : null;
     }
 
     /** Count jokers already used by one member in the active prediction game. */
@@ -1173,7 +1223,7 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
                 $db->quoteName('ppj.id'),
                 $db->quoteName('pj.id', 'prediction_id'),
                 $db->quoteName('pj.name', 'pjName'),
-                "CONCAT_WS(':', " . $db->quoteName('pj.id') . ', ' . $db->quoteName('pj.alias') . ') AS ' . $db->quoteName('slug'),
+                $db->quoteName('pj.alias', 'jsm_route_alias'),
             ])
             ->from($db->quoteName('#__sportsmanagement_project', 'pj'))
             ->join(
@@ -1187,7 +1237,13 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
 
         $db->setQuery($query);
 
-        return $db->loadObjectList() ?: [];
+        $options = $db->loadObjectList() ?: [];
+        foreach ($options as $option) {
+            $option->slug = self::formatPredictionSlug((int) $option->prediction_id, $option->jsm_route_alias ?? null);
+            unset($option->jsm_route_alias);
+        }
+
+        return $options;
     }
 
 
