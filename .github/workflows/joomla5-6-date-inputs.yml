@@ -6,16 +6,20 @@ name: Joomla 5/6 site admin module date compatibility
     paths:
       - 'site/src/Helper/SportsManagementDateHelper.php'
       - 'admin/helpers/sportsmanagement.php'
+      - 'admin/src/Helper/SportsManagementHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - '.github/tests/joomla56_date_input_normalisation.php'
+      - '.github/tests/joomla56_core_runtime_followup.php'
       - '.github/workflows/joomla5-6-date-inputs.yml'
   pull_request:
     branches: [master]
     paths:
       - 'site/src/Helper/SportsManagementDateHelper.php'
       - 'admin/helpers/sportsmanagement.php'
+      - 'admin/src/Helper/SportsManagementHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - '.github/tests/joomla56_date_input_normalisation.php'
+      - '.github/tests/joomla56_core_runtime_followup.php'
       - '.github/workflows/joomla5-6-date-inputs.yml'
 
 jobs:
@@ -38,6 +42,7 @@ jobs:
           for file in \
             site/src/Helper/SportsManagementDateHelper.php \
             admin/helpers/sportsmanagement.php \
+            admin/src/Helper/SportsManagementHelper.php \
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php \
             .github/tests/joomla56_date_input_normalisation.php; do
             php -l "$file"
@@ -45,6 +50,7 @@ jobs:
           php .github/tests/phpdoc_metadata.php \
             site/src/Helper/SportsManagementDateHelper.php \
             admin/helpers/sportsmanagement.php \
+            admin/src/Helper/SportsManagementHelper.php \
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
 
       - name: Run cross-area date and birthday regressions

@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/src/Model/RankingModel.php'
       - 'admin/helpers/sportsmanagement.php'
+      - 'admin/src/Helper/SportsManagementHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php'
       - '.github/tests/joomla56_core_runtime_followup.php'
@@ -37,6 +38,7 @@ jobs:
           for file in \
             site/src/Model/RankingModel.php \
             admin/helpers/sportsmanagement.php \
+            admin/src/Helper/SportsManagementHelper.php \
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php \
             modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php \
             .github/tests/joomla56_core_runtime_followup.php; do

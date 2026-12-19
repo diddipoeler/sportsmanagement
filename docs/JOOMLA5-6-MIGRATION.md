@@ -33,7 +33,7 @@ Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspi
 - Projekt-, Ranking-, Results- und Resultsranking-Datenmodelle delegieren ihre öffentlichen Spieltagsoptionen an eine gemeinsame projektgebundene PHP-Methode. Rückgabefelder und die Option ohne URL-Slug bleiben kompatibel.
 - Fehlende Aliase erzeugen eine reine numerische Spieltags-ID. Auch der historische Round-Reader und die aktuelle Spieltagsauflösung verwenden dieses Format. `ProjectModel::getCurrentRoundData()` übernimmt das bereits aufgelöste Ergebnis ohne eine zusätzliche SQL-Abfrage.
 - Ranking-Datenbankfehler zeigen im Frontend nur einen allgemeinen Fehlertext und protokollieren den Exception-Typ statt SQL-Details.
-- Die PHP-8.3/8.4-Regressionsprüfungen decken die vier öffentlichen Modellmethoden, Projektscope, optionale Slugs, aliaslose Imports, den entfallenen zusätzlichen Datenbankzugriff und die öffentliche Fehlerbehandlung ab. Die reale Joomla-Installationsmatrix wird für diesen neuen Quellstand erneut ausgeführt.
+- Die PHP-8.3/8.4-Regressionsprüfungen decken die vier öffentlichen Modellmethoden, Projektscope, optionale Slugs, aliaslose Imports, den entfallenen zusätzlichen Datenbankzugriff und die öffentliche Fehlerbehandlung ab. Die reale Joomla-Installationsmatrix des Commits [`2ac8b6c667`](https://github.com/diddipoeler/sportsmanagement/commit/2ac8b6c6678a581a4dde4039e3a75a3bffbbf30a) ist erfolgreich (8/8 Neuinstallationen und Upgrades, Standard- und getrennte Pakete). Die neuen Spieltagsregressionen sowie der Paketworkflow sind ebenfalls erfolgreich. Ein älterer Action-Logs-Test suchte noch im historischen Helper statt im nativen `admin/src/Helper/SportsManagementHelper.php`. Die Prüfvorgabe und beide betroffenen Workflow-Pfadfilter wurden korrigiert; zusätzlich wird die Identität des historischen Klassenalias mit der nativen Klasse geprüft. Die erneute PHP-Prüfung dieser Teständerung steht noch aus.
 
 ## Migration strategy
 
@@ -51,10 +51,11 @@ The migration remains incremental. The Joomla 5/6 component namespace, service p
 
 ### Phase 2 – MVC migration
 
-- [ ] Migrate controllers to `Diddipoeler\\Component\\SportsManagement\\{Site|Administrator}\\Controller`.
-- [ ] Migrate models and replace static `getInstance()` patterns with the component MVC factory where practical.
+- [x] Establish native controller paths for all audited entry points in `Diddipoeler\\Component\\SportsManagement\\{Site|Administrator}\\Controller`.
+- [x] Establish native model paths for all audited entry points.
+- [ ] Replace remaining internal static `getInstance()` patterns with the component MVC factory where practical.
 - [x] Establish all audited Joomla 5/6 native view format and template paths (feature parity is a separate task).
-- [ ] Migrate tables to namespaced table classes.
+- [x] Establish namespaced table classes for all audited table entry points.
 - [ ] Replace manual `JLoader::import()` dependencies with namespace autoloading.
 
 ### Phase 3 – compatibility cleanup

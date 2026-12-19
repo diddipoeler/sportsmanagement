@@ -13,6 +13,7 @@ $root = dirname(__DIR__, 2);
 $files = [
     'site/src/Model/RankingModel.php',
     'admin/helpers/sportsmanagement.php',
+    'admin/src/Helper/SportsManagementHelper.php',
     'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php',
     'modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php',
 ];
@@ -47,7 +48,8 @@ if (str_contains($matchQuery, 'CONCAT_WS(') || str_contains($matchQuery, 'CHAR_L
     throw new RuntimeException('Ranking match slugs must not use MySQL-only functions.');
 }
 
-$administrator = $sources['admin/helpers/sportsmanagement.php'];
+// The historical path is now only an alias; inspect the native implementation.
+$administrator = $sources['admin/src/Helper/SportsManagementHelper.php'];
 foreach (["->bootComponent('com_actionlogs')", '->getMVCFactory()->createModel('] as $required) {
     if (!str_contains($administrator, $required)) {
         throw new RuntimeException('Administrator Action Logs MVC factory migration is missing.');
@@ -70,15 +72,24 @@ if (!str_contains($moduleHelper, 'catch (\Throwable)')
 // Pure date formatting can be exercised without booting Joomla.
 defined('_JEXEC') || define('_JEXEC', 1);
 require_once $root . '/admin/helpers/sportsmanagement.php';
+$nativeHelper = \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper::class;
+$legacyHelper = new ReflectionClass('sportsmanagementHelper');
+if ($legacyHelper->getName() !== $nativeHelper
+    || realpath($legacyHelper->getFileName()) !== realpath($root . '/admin/src/Helper/SportsManagementHelper.php')) {
+    throw new RuntimeException('The administrator helper compatibility alias must resolve to the native implementation.');
+}
 foreach ([
     ['31122011', 1, '2011-12-31'],
     ['2011-12-31', 1, '31-12-2011'],
     ['31-12-2011', 2, '2011-12-31'],
+    ['2024-02-29 12:34:56', 1, '29-02-2024'],
+    ['2023-02-29', 1, ''],
+    ['31-04-2026', 2, ''],
     [null, 1, ''],
 ] as [$input, $direction, $expected]) {
     $actual = sportsmanagementHelper::convertDate($input, $direction);
-    if ($actual !== $expected) {
-        throw new RuntimeException('Legacy administrator date conversion regression.');
+    if ($actual !== $expected || $nativeHelper::convertDate($input, $direction) !== $expected) {
+        throw new RuntimeException('Native/legacy administrator date conversion regression.');
     }
 }
 
