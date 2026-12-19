@@ -37,6 +37,16 @@ namespace Joomla\CMS\Language {
         public static function _(string $key): string { return $key; }
     }
 }
+namespace Joomla\CMS\Uri {
+    class Uri
+    {
+        /**
+         * Return the local media base without requiring the live Joomla application.
+         * @return string Stable URL used by the local database fixture.
+         */
+        public static function root(): string { return 'https://example.test/'; }
+    }
+}
 namespace Joomla\CMS\Log {
     class Log
     {

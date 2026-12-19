@@ -1,6 +1,6 @@
 <?php
 /**
- * Exercise the same native Teamplayers list/count SQL with real MySQL PDO.
+ * Exercise native roster, assignment and fixture list/count SQL with real MySQL PDO.
  * @version    5.6.0
  * @author     SportsManagement contributors
  * @copyright  Copyright (C) 2026 SportsManagement contributors
@@ -34,9 +34,10 @@ namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Model\PlayersModel;
     use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamsModel;
     use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectteamsModel;
+    use Diddipoeler\Component\SportsManagement\Administrator\Model\MatchesModel;
 
     define('_JEXEC', 1);
-    foreach (['TeamplayersModel', 'PlayersModel', 'TeamsModel', 'ProjectteamsModel'] as $name) {
+    foreach (['TeamplayersModel', 'PlayersModel', 'TeamsModel', 'ProjectteamsModel', 'MatchesModel'] as $name) {
         require dirname(__DIR__, 2) . '/admin/src/Model/' . $name . '.php';
     }
 
@@ -110,7 +111,8 @@ namespace {
         'sportsmanagement_person_project_position', 'users', 'sportsmanagement_agegroup',
         'sportsmanagement_sports_type', 'sportsmanagement_club', 'sportsmanagement_team',
         'sportsmanagement_season_person_id', 'sportsmanagement_project_referee',
-        'sportsmanagement_season_team_id'];
+        'sportsmanagement_season_team_id', 'sportsmanagement_match', 'sportsmanagement_round',
+        'sportsmanagement_project_team', 'sportsmanagement_division'];
     register_shutdown_function(static function () use ($pdo, $prefix, $tables): void {
         foreach ($tables as $table) {
             $pdo->exec('DROP TABLE IF EXISTS ' . $prefix . $table);
@@ -278,4 +280,95 @@ namespace {
     $projectteams->state['filter.search_division'] = 5;
     expectRoster($projectStore->invoke($projectteams) !== $newProjectKey, 'Division filter reused old project team totals.');
     echo "Native PDO person and team assignments, uniqueness, NULL safety, counts and project caches passed.\n";
+
+    // Two projects, two rounds in the selected project, and all presence combinations.
+    $pdo->exec($sql('CREATE TABLE #__sportsmanagement_round (id INT, project_id INT)'));
+    $pdo->exec($sql('CREATE TABLE #__sportsmanagement_division (id INT)'));
+    $pdo->exec($sql('CREATE TABLE #__sportsmanagement_project_team (id INT, division_id INT)'));
+    $pdo->exec($sql('CREATE TABLE #__sportsmanagement_match
+        (id INT, round_id INT, match_number VARCHAR(50), match_date DATETIME NULL,
+         projectteam1_id INT, projectteam2_id INT, checked_out INT, published INT,
+         notes VARCHAR(100), matchcode VARCHAR(100), ordering INT)'));
+    $pdo->exec($sql('INSERT INTO #__sportsmanagement_round VALUES (101,7),(102,7),(201,8)'));
+    $pdo->exec($sql('INSERT INTO #__sportsmanagement_division VALUES (1),(2)'));
+    $pdo->exec($sql('INSERT INTO #__sportsmanagement_project_team VALUES (51,1),(52,1),(53,2),(54,2),(81,2),(82,2)'));
+    // Insert a historical zero date in a permissive session, then query with strict date checks.
+    $oldSqlMode = (string) $pdo->query('SELECT @@SESSION.sql_mode')->fetchColumn();
+    $pdo->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES'");
+    $pdo->exec($sql("INSERT INTO #__sportsmanagement_match
+        (id,round_id,match_number,match_date,projectteam1_id,projectteam2_id,published) VALUES
+        (1,101,'A','2026-01-01 10:00:00',51,52,1),
+        (2,101,'',NULL,51,52,1),
+        (3,102,'0','2026-01-08 10:00:00',51,53,1),
+        (4,102,'  ','0000-00-00 00:00:00',53,54,1),
+        (5,102,NULL,'2026-01-08 10:00:00',53,54,0),
+        (6,102,'B',NULL,53,54,1),
+        (7,201,'A','2026-01-01 10:00:00',81,82,1),
+        (8,201,'',NULL,81,82,1)"));
+    $pdo->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE'");
+
+    $matches = (new \ReflectionClass(MatchesModel::class))->newInstanceWithoutConstructor();
+    $matches->database = $database;
+    $matches->state = ['context.project_id' => 7, 'context.round_id' => 101,
+        'list.ordering' => 'mc.id', 'list.direction' => 'ASC'];
+    $fixtureQuery = new \ReflectionMethod($matches, 'getListQuery');
+    $fixtureStore = new \ReflectionMethod($matches, 'getStoreId');
+    $baseKey = $fixtureStore->invoke($matches);
+
+    checkAssignmentList($matches, [1, 2]);
+    $matches->state['filter.match_date_presence'] = 'filled';
+    checkAssignmentList($matches, [1, 3, 5]);
+    expectRoster($fixtureStore->invoke($matches) !== $baseKey, 'Filled-date filter reused round-only cache.');
+    $filledKey = $fixtureStore->invoke($matches);
+    $query = $fixtureQuery->invoke($matches);
+    expectRoster(!array_key_exists(':roundId', $query->params), 'Project-wide date filter retained the round binding.');
+    expectRoster((int) $database->execute($query, ' LIMIT 1 OFFSET 1')->fetchColumn() === 3,
+        'Project-wide date pagination omitted another round.');
+    $matches->state['filter.match_date_presence'] = 'empty';
+    checkAssignmentList($matches, [2, 4, 6]);
+    expectRoster($fixtureStore->invoke($matches) !== $filledKey, 'Empty-date filter reused filled-date results.');
+    $matches->state['filter.match_number_presence'] = 'filled';
+    checkAssignmentList($matches, [6]);
+    $matches->state['filter.match_date_presence'] = 'filled';
+    $matches->state['filter.match_number_presence'] = 'empty';
+    checkAssignmentList($matches, [5]);
+    $matches->state['filter.match_number_presence'] = '';
+    $matches->state['context.project_team_id'] = 51;
+    checkAssignmentList($matches, [1, 3]);
+    $matches->state['context.project_team_id'] = 0;
+    $matches->state['filter.division'] = 1;
+    checkAssignmentList($matches, [1, 3]);
+    $matches->state['filter.division'] = 0;
+    $matches->state['filter.state'] = '1';
+    checkAssignmentList($matches, [1, 3]);
+    $matches->state['filter.state'] = '';
+    $unsearchedKey = $fixtureStore->invoke($matches);
+    $matches->state['filter.search'] = '3';
+    checkAssignmentList($matches, [3]);
+    expectRoster($fixtureStore->invoke($matches) !== $unsearchedKey, 'Match search reused unfiltered totals.');
+    $matches->state['filter.search'] = '';
+
+    // Equal dates are sorted deterministically and the chosen ordering remains intact.
+    $matches->state['list.ordering'] = 'mc.match_date';
+    $matches->state['list.direction'] = 'DESC';
+    $rows = $database->execute($fixtureQuery->invoke($matches))->fetchAll(\PDO::FETCH_ASSOC);
+    expectRoster(array_map('intval', array_column($rows, 'id')) === [5, 3, 1],
+        'Date sorting or tie-breaking across rounds changed.');
+    $matches->state['list.ordering'] = 'mc.id';
+    $matches->state['list.direction'] = 'ASC';
+    $matches->state['filter.match_date_presence'] = '';
+    $matches->state['filter.match_number_presence'] = 'filled';
+    checkAssignmentList($matches, [1, 3, 6]);
+    $matches->state['filter.match_number_presence'] = 'empty';
+    checkAssignmentList($matches, [2, 4, 5]);
+    $matches->state['filter.match_number_presence'] = '';
+    checkAssignmentList($matches, [1, 2]);
+    $matches->state['context.round_id'] = 201;
+    checkAssignmentList($matches, []);
+    $matches->state['filter.match_date_presence'] = 'filled';
+    checkAssignmentList($matches, [1, 3, 5]);
+    $matches->state['context.project_id'] = 0;
+    checkAssignmentList($matches, []);
+    $pdo->exec('SET SESSION sql_mode = ' . $pdo->quote($oldSqlMode));
+    echo "Native PDO matches: project-wide presence filters, scope, combined filters, sorting, counts and pagination passed.\n";
 }

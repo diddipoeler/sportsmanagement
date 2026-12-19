@@ -4,6 +4,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/src/Model/TeamplayersModel.php'
+      - 'admin/src/Model/MatchesModel.php'
+      - 'admin/src/View/Matches/**'
+      - 'admin/tmpl/matches/**'
       - 'admin/src/View/Teamplayers/HtmlView.php'
       - 'admin/src/Model/SportsManagementListModel.php'
       - 'admin/src/Model/PlayersModel.php'
@@ -15,6 +18,9 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/src/Model/TeamplayersModel.php'
+      - 'admin/src/Model/MatchesModel.php'
+      - 'admin/src/View/Matches/**'
+      - 'admin/tmpl/matches/**'
       - 'admin/src/View/Teamplayers/HtmlView.php'
       - 'admin/src/Model/SportsManagementListModel.php'
       - 'admin/src/Model/PlayersModel.php'
@@ -55,10 +61,14 @@ jobs:
       - name: Lint native roster sources
         run: |
           php -l admin/src/Model/TeamplayersModel.php
+          php -l admin/src/Model/MatchesModel.php
+          php -l admin/tmpl/matches/default_presence_filters.php
+          php -l admin/tmpl/matches/default_4_matches.php
+          php -l admin/tmpl/matches/default_matches_small_bore_rifle.php
           php -l admin/src/Model/PlayersModel.php
           php -l admin/src/Model/TeamsModel.php
           php -l admin/src/Model/ProjectteamsModel.php
           php -l admin/src/View/Teamplayers/HtmlView.php
           php -l .github/tests/joomla56_teamplayers_pdo_roster.php
-      - name: Execute native roster and assignment PDO queries against MariaDB
+      - name: Execute native roster, assignment and match PDO queries against MariaDB
         run: php .github/tests/joomla56_teamplayers_pdo_roster.php

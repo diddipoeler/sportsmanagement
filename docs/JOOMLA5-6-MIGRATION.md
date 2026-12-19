@@ -59,6 +59,13 @@ Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspi
 - Suchbegriff, Status, Projekt, Mannschaft, Saison und Personentyp sind Teil des Listencache-Schlüssels; Projekt-/Teamkontext wird bei einem Wechsel neu aufgelöst. Die Ansicht zeigt keine unverarbeiteten SQL- oder Verbindungsfehler an. Keine Änderung der Datenbanktabellen.
 - Ein isolierter Test führt die tatsächliche Abfrage des Models mit echtem MySQL-PDO gegen MariaDB aus, einschließlich Count-Clone, Pagination, Spielern/Betreuern, Suche mit Sonderzeichen und Filterwechsel; GitHub-Ergebnis steht noch aus. Der Divisions-Löschtest des vorherigen Commits war erfolgreich. Zwei ältere Dokumentationsprüfungen und der historische Divisions-Alias-Check werden durch PHPDoc und den gemeinsamen Alias-Validator korrigiert.
 
+## Backend Matches – projektweite Anwesenheitsfilter
+
+- Beide Auswahlfelder (Spielnummer und Spieldatum, gefüllt/nicht gefüllt) durchsuchen bei aktivem Filter alle Spieltage des gewählten Projekts. Ohne Anwesenheitsfilter gilt wieder der gemerkte Spieltag. Mannschaft, Spielklasse, Suche und Veröffentlichungsstatus bleiben als weitere Filter gültig.
+- Fehlende Spieldaten umfassen NULL, leere historische Werte und das alte Nulldatum. Die SQL-Abfrage vermeidet ungültige DATETIME-Literale.
+- Beide Backend-Matches-Layouts zeigen den projektweiten Geltungsbereich an, behalten die Projektauswahl/Mannschaft bei der Formularübertragung und verwenden eine stabile Zweitsortierung für gleiche Spieldaten oder Spielnummern.
+- Der native PDO-/MariaDB-Test prüft beide Filter einzeln und kombiniert, Projektgrenzen, Zusatzfilter, Sortierung, Gesamtzahlen und Seitenwechsel. Eine vollständige Joomla-Installation bleibt zusätzlich zu testen.
+
 ## Native Zuordnungslisten und Paginierung
 
 - Der Teamplayers-PDO-Regressionstest mit MariaDB bestätigt die SQL-Abfrage einschließlich Suche, Paginierung und Gesamtzahl.

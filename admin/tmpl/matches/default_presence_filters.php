@@ -30,8 +30,19 @@ $options = [
     <?php endforeach; ?>
     <button type="submit" class="btn btn-primary"><?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?></button>
 </div>
-<?php if (in_array($this->state->get('filter.match_number_presence', ''), ['filled', 'empty'], true)) : ?>
-    <div id="jsm-match-number-all-rounds" class="alert alert-info py-2" role="status">
-        <?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_MATCHNR') . ': ' . Text::_('COM_SPORTSMANAGEMENT_XML_ALL_PROJECT_ROUNDS_LAYOUT_TITLE'); ?>
+<?php
+$numberActive = in_array($this->state->get('filter.match_number_presence', ''), ['filled', 'empty'], true);
+$dateActive = in_array($this->state->get('filter.match_date_presence', ''), ['filled', 'empty'], true);
+$activeLabels = [];
+if ($numberActive) {
+    $activeLabels[] = Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_MATCHNR');
+}
+if ($dateActive) {
+    $activeLabels[] = Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_DATE_FILTER');
+}
+?>
+<?php if ($activeLabels) : ?>
+    <div id="<?php echo $numberActive ? 'jsm-match-number-all-rounds' : 'jsm-match-date-all-rounds'; ?>" class="alert alert-info py-2" role="status">
+        <?php echo implode(' / ', $activeLabels) . ': ' . Text::_('COM_SPORTSMANAGEMENT_XML_ALL_PROJECT_ROUNDS_LAYOUT_TITLE'); ?>
     </div>
 <?php endif; ?>

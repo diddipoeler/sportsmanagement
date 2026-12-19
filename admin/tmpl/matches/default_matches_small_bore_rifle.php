@@ -47,7 +47,13 @@ use Joomla\CMS\Uri\Uri;
     }
 </style>
 <div id="editcell">
-    <legend><?php echo Text::sprintf('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_TITLE2', '<i>' . $this->roundws->name . '</i>', '<i>' . $this->projectws->name . '</i>'); ?></legend>
+    <?php
+    $projectWidePresence = in_array($this->state->get('filter.match_number_presence', ''), ['filled', 'empty'], true)
+        || in_array($this->state->get('filter.match_date_presence', ''), ['filled', 'empty'], true);
+    ?>
+    <legend><?php echo $projectWidePresence
+        ? Text::_('COM_SPORTSMANAGEMENT_XML_ALL_PROJECT_ROUNDS_LAYOUT_TITLE') . ' – ' . $this->escape((string) $this->projectws->name)
+        : Text::sprintf('COM_SPORTSMANAGEMENT_ADMIN_MATCHES_TITLE2', '<i>' . $this->escape((string) $this->roundws->name) . '</i>', '<i>' . $this->escape((string) $this->projectws->name) . '</i>'); ?></legend>
 
 	<?php echo $this->loadTemplate('teamselect'); ?>
 	<?php echo $this->loadTemplate('roundselect'); ?>
@@ -689,7 +695,9 @@ echo HTMLHelper::_('image', $imageFile, $imageTitle,$image_attributes);
 <input type='hidden' name='filter_order' value='<?php echo $this->sortColumn; ?>'/>
 <input type='hidden' name='filter_order_Dir' value='<?php echo $this->sortDirection; ?>'/>
 <input type='hidden' name='rid' value='<?php echo $this->roundws->id; ?>'/>
-<input type='hidden' name='project_id' value='<?php echo $this->roundws->project_id; ?>'/>
+<input type='hidden' name='project_id' value='<?php echo (int) $this->project_id; ?>'/>
+        <input type='hidden' name='pid' value='<?php echo (int) $this->project_id; ?>'/>
+        <input type='hidden' name='projectteam' value='<?php echo (int) $this->projectteamsel; ?>'/>
 <input type='hidden' name='act' value=''/>
 <input type='hidden' name='task' value=''/>
 <?php echo HTMLHelper::_('form.token') . "\n"; ?>

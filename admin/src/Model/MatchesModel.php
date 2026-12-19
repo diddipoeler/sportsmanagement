@@ -160,9 +160,9 @@ final class MatchesModel extends SportsManagementListModel
      * Build the filtered backend list query for fixtures.
      * Joins match rows with editorial and division information and
      * restricts results by selected project, round, team and other
-     * administrator filters while applying approved sort columns. A match
-     * number presence filter deliberately searches every round of the
-     * selected project, without changing the remembered round selection.
+     * administrator filters while applying approved sort columns. Either
+     * presence filter searches every round of the selected project,
+     * without changing the remembered round selection.
      * @return \Joomla\Database\DatabaseQuery Joomla match-list query.
      */
     protected function getListQuery()
@@ -171,6 +171,7 @@ final class MatchesModel extends SportsManagementListModel
         $projectId = (int) $this->getState('context.project_id');
         $roundId = (int) $this->getState('context.round_id');
         $matchNumberPresence = $this->getState('filter.match_number_presence', '');
+        $matchDatePresence = $this->getState('filter.match_date_presence', '');
         $projectTeamId = (int) $this->getState('context.project_team_id');
         $divisionId = (int) $this->getState('filter.division');
 
@@ -223,7 +224,9 @@ final class MatchesModel extends SportsManagementListModel
                 ->bind(':projectId', $projectId, ParameterType::INTEGER);
         }
 
-        if ($roundId > 0 && !in_array($matchNumberPresence, ['filled', 'empty'], true)) {
+        // Both presence filters apply independently across the current project.
+        if ($roundId > 0 && !in_array($matchNumberPresence, ['filled', 'empty'], true)
+            && !in_array($matchDatePresence, ['filled', 'empty'], true)) {
             $query->where($db->quoteName('mc.round_id') . ' = :roundId')
                 ->bind(':roundId', $roundId, ParameterType::INTEGER);
         }
@@ -306,7 +309,12 @@ final class MatchesModel extends SportsManagementListModel
         ];
         $ordering = (string) $this->getState('list.ordering', 'mc.match_date');
         $direction = strtoupper((string) $this->getState('list.direction', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
-        $query->order(($orderMap[$ordering] ?? $orderMap['mc.match_date']) . ' ' . $direction);
+        $orderColumn = $orderMap[$ordering] ?? $orderMap['mc.match_date'];
+        $query->order($orderColumn . ' ' . $direction);
+        // Equal dates/numbers must not shift between pages of a multi-round list.
+        if ($orderColumn !== $orderMap['mc.id']) {
+            $query->order($orderMap['mc.id'] . ' ' . $direction);
+        }
 
         return $query;
     }
@@ -319,7 +327,8 @@ final class MatchesModel extends SportsManagementListModel
     protected function getStoreId($id = '')
     {
         foreach (['context.project_id', 'context.round_id', 'context.project_team_id', 'context.season_id',
-            'filter.division', 'filter.match_number_presence', 'filter.match_date_presence'] as $field) {
+            'filter.division', 'filter.match_number_presence', 'filter.match_date_presence',
+            'filter.search', 'filter.state'] as $field) {
             $id .= ':' . (string) $this->getState($field, '');
         }
 
