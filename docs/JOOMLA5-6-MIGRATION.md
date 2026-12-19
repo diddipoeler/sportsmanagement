@@ -28,6 +28,12 @@ Die 13 nicht gleichnamig vorhandenen Frontend-Nicht-PHP-Dateien umfassen sechs h
 
 Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspiellogik schrittweise ablösen, Funktionsregressionen in weniger häufig genutzten Ansichten und individuellen Overrides prüfen und die erfolgreiche Installationsmatrix bei Änderungen erhalten. Die vollständige Strukturabdeckung erlaubt es nicht, bestehende Kompatibilitätsklassen oder kundenspezifische Dateien ohne Prüfung zu entfernen.
 
+## Projektbilder im nativen Mediendialog (19. Dezember 2026)
+
+- Die Backend-Projektübersicht öffnet den Joomla-Medienmanager mit `joomla.dialog-autocreate` und dem nativen Joomla-Dialog (iframe). Der Projektordner bleibt auf die jeweilige Projekt-ID bezogen. `tmpl=component` zeigt den Medienmanager mit seiner kompakten Werkzeugleiste ohne die übrige Administrator-Navigation.
+- Schließen über das X, den sichtbaren Button „Schließen“ oder Escape. Die Projektliste bleibt ohne Neuladen im Hintergrund erhalten, einschließlich Filter und nicht gespeicherter Eingaben. Ohne JavaScript führt der normale Link weiterhin in einem separaten Tab zum vollständigen Medienmanager. Die Rechte für Medienoperationen werden weiterhin von Joomla geprüft.
+- Keine Änderung am Joomla-Kern. Regressionstest für beide URLs, die nativen Schließen-Aktionen und den Fallback: `.github/tests/joomla56_project_media_dialog.php`. Ein interaktiver Test in installierten Joomla-Systemen bleibt zusätzlich erforderlich.
+
 ## Gemeinsame native Spieltagsabfragen (18. Dezember 2026)
 
 - Projekt-, Ranking-, Results- und Resultsranking-Datenmodelle delegieren ihre öffentlichen Spieltagsoptionen an eine gemeinsame projektgebundene PHP-Methode. Rückgabefelder und die Option ohne URL-Slug bleiben kompatibel.

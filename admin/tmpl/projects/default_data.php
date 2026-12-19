@@ -190,16 +190,11 @@ $this->getDocument()->getWebAssetManager()->usePreset('choicesjs')->useScript('w
                     $picture = (string) ($item->picture ?? '');
                     $absolute = $picture !== '' ? JPATH_SITE . '/' . ltrim($picture, '/') : '';
                     if ($picture !== '' && is_file($absolute)) : ?>
-                        <img src="<?php echo Uri::root() . ltrim($picture, '/'); ?>" alt="" style="max-height:45px;max-width:70px" />
+                        <img src="<?php echo htmlspecialchars(Uri::root() . ltrim($picture, '/'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" alt="" style="max-height:45px;max-width:70px" />
                     <?php else : ?>
                         <span class="badge bg-secondary"><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_PERSONS_NO_IMAGE'); ?></span>
                     <?php endif; ?>
-                    <div class="mt-1">
-                        <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener"
-                           href="index.php?option=com_media&path=local-images:/com_sportsmanagement/database/projectimages/<?php echo $id; ?>">
-                            <?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_PROJECTSPICTURE'); ?>
-                        </a>
-                    </div>
+                    <?php require __DIR__ . '/default_projectmedia.php'; ?>
                 </td>
                 <td>
                     <?php if ((int) ($item->current_round ?? 0) > 0) : ?>
