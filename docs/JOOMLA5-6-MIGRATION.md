@@ -28,6 +28,13 @@ Die 13 nicht gleichnamig vorhandenen Frontend-Nicht-PHP-Dateien umfassen sechs h
 
 Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspiellogik schrittweise ablösen, Funktionsregressionen in weniger häufig genutzten Ansichten und individuellen Overrides prüfen und die erfolgreiche Installationsmatrix bei Änderungen erhalten. Die vollständige Strukturabdeckung erlaubt es nicht, bestehende Kompatibilitätsklassen oder kundenspezifische Dateien ohne Prüfung zu entfernen.
 
+## Native Tippspiel-Tippergebnisse, Auswahl und Kontext (19. Dezember 2026)
+
+- Die historische Ergebnismail `PredictionModel::sendMemberTipResults()` behält ihre öffentliche Signatur, verwendet jedoch die native Entry-Abfrage und den namespaced `PredictionResultReceiptService`. Es gibt keine internen Aufrufe der nicht mehr vorhandenen statischen Entry-Methoden. Die Mail erhält ausschließlich die explizit gewählte Spiel-/Projekt-/Spieltag-/Mitgliedszuordnung; ein Ausweichziel sowie fremde oder blockierte Konten werden nicht akzeptiert. Der Ergebnisbericht enthält Datum, Mannschaften, Ergebnis, Tipp, Punkte, optional freigegebene Tendenzen und Hilfetext; dynamische HTML-Werte werden maskiert. Die moderne Bestätigung beim Tippspeichern bleibt unverändert. Kein Eingriff in Tabellen oder Bewertungsregeln.
+- Die native Spieltagsauswahl nutzt die gemeinsame projektgebundene Leseoperation, behält numerische Formularwerte und liefert bei aktivierter, aber leerer oder ungültiger Einschränkung keine Spieltage. Die Entry-Konfigurations-, Mitglieds- und Projektcaches werden bei expliziten Kontextwechseln zurückgesetzt.
+- Die Fixture-Abfrage verwendet separate Platzhalter für die Projektbedingung in JOIN und WHERE; die Tendenzabfrage ist zusätzlich projektgebunden. Der fehlerhafte englische Platzhalter der Mailbestätigung wurde korrigiert.
+- Der PHP-8.3/8.4-Regressionstest prüft Auswahl, Cache-Wechsel, Mailziel und Autorisierung, Query-Bindings, Tendenzen sowie den HTML-Bericht. Eine echte SMTP-Sendung und die Browserdarstellung in einem Joomla-System sind nicht Teil dieses isolierten Tests.
+
 ## Projektbilder im nativen Mediendialog (19. Dezember 2026)
 
 - Die Backend-Projektübersicht öffnet den Joomla-Medienmanager mit `joomla.dialog-autocreate` und dem nativen Joomla-Dialog (iframe). Der Projektordner bleibt auf die jeweilige Projekt-ID bezogen. `tmpl=component` zeigt den Medienmanager mit seiner kompakten Werkzeugleiste ohne die übrige Administrator-Navigation.

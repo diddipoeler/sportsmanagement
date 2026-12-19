@@ -4,6 +4,8 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/src/Service/PredictionScoringService.php'
+      - 'site/src/Service/PredictionResultReceiptService.php'
+      - 'site/language/en-GB/en-GB.com_sportsmanagement.ini'
       - 'site/src/Model/Prediction*Model.php'
       - 'site/src/Model/SportsManagementPrediction*Model.php'
       - '.github/tests/joomla56_prediction_round_portability.php'
@@ -12,6 +14,8 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/src/Service/PredictionScoringService.php'
+      - 'site/src/Service/PredictionResultReceiptService.php'
+      - 'site/language/en-GB/en-GB.com_sportsmanagement.ini'
       - 'site/src/Model/Prediction*Model.php'
       - 'site/src/Model/SportsManagementPrediction*Model.php'
       - '.github/tests/joomla56_prediction_round_portability.php'
@@ -35,6 +39,8 @@ jobs:
       - name: Lint native prediction models and shared scoring
         run: |
           php -l site/src/Service/PredictionScoringService.php
+          php -l site/src/Service/PredictionResultReceiptService.php
+          php -l site/src/Model/PredictionentryModel.php
           php -l site/src/Model/SportsManagementPredictionReadModel.php
           php -l site/src/Model/PredictionModel.php
           php -l site/src/Model/PredictionrankingModel.php

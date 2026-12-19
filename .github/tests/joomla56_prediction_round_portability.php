@@ -9,6 +9,12 @@
  */
 declare(strict_types=1);
 
+namespace Joomla\CMS\Language {
+    final class Text {
+        public static function _(string $key): string { return $key; }
+        public static function sprintf(string $key, mixed ...$args): string { return $key . ':' . implode(':', $args); }
+    }
+}
 namespace Joomla\Database {
     final class ParameterType { public const INTEGER = 1; }
 }
@@ -44,6 +50,7 @@ namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
     require_once $root . '/site/src/Service/PredictionScoringService.php';
+    require_once $root . '/site/src/Service/PredictionResultReceiptService.php';
     foreach (['SportsManagementPredictionModel', 'SportsManagementPredictionReadModel', 'PredictionentryModel', 'PredictionModel', 'PredictionrankingModel', 'PredictionresultsModel'] as $name) {
         require_once $root . '/site/src/Model/' . $name . '.php';
     }
@@ -62,7 +69,8 @@ namespace {
         public function from(string $table): self { return $this; }
         public function where(string $expression): self { $this->where[] = $expression; return $this; }
         public function bind(string $key, mixed $value, int $type): self { $this->params[$key] = $value; return $this; }
-        public function order(string $order): self { $this->orders[] = $order; return $this; }
+        public function order(string|array $order): self { $this->orders[] = $order; return $this; }
+        public function group(array|string $fields): self { return $this; }
         public function whereIn(string $field, array $values, int $type): self { $this->filters[$field] = $values; return $this; }
         public function join(string $type, string $on): self { $this->joins[] = $on; return $this; }
     }
@@ -257,6 +265,89 @@ namespace {
         && $query->params[':resultsPredictionId'] === 4, 'Batched member results escaped game/project/member scope.');
     expectPrediction($model->getPredictionResultsByMember(7, 11, 12, [$members[2]]) === []
         && count($db->queries) === $queryCount + 1, 'Missing user triggered an unfiltered query.');
+
+    // A real native entry model must discard all three context-specific caches.
+    foreach (['entryConfig' => ['old' => true], 'entryMember' => (object) ['id' => 17], 'entryProject' => (object) ['project_id' => 7]] as $property => $value) {
+        (new \ReflectionProperty(PredictionentryModel::class, $property))->setValue($model, $value);
+    }
+    $model->setLegacyContext(9, 21, 8, 41, 1);
+    foreach (['entryConfig', 'entryMember', 'entryProject'] as $property) {
+        expectPrediction((new \ReflectionProperty(PredictionentryModel::class, $property))->getValue($model) === null, 'Entry reused old ' . $property . ' cache.');
+    }
+
+    $entry = new class extends PredictionentryModel {
+        public array $fixtureConfig = [];
+        public object $fixtureProject;
+        public object $fixtureMember;
+        public bool $allow = true;
+        public int $fixtureRound = 11;
+        public bool $gamePublished = true;
+        public function getPredictionGame(): ?object {
+            return $this->gamePublished ? (object) ['id' => $this->getPredictionGameId()] : null;
+        }
+        public function getPredictionProjects(): array { return [$this->fixtureProject]; }
+        public function getEntryMember(): object { return $this->fixtureMember; }
+        public function getPredictionTemplateConfig(string $template): array {
+            return $template === 'predictionentry' ? $this->fixtureConfig : [];
+        }
+        public function canActAsEntryMember(?object $member = null): bool { return $this->allow; }
+        public function isAllowedAdmin(int $memberUserId = 0): bool { return false; }
+        protected function isMatchEditable(object $match, object $project, object $member, array $config): bool { return false; }
+    };
+    $entry->fixtureProject = (object) ['project_id' => 7, 'projectName' => 'Project <one>', 'timezone' => 'UTC'];
+    $entry->fixtureMember = (object) ['id' => 17, 'pmID' => '17:member', 'user_id' => 9, 'approved' => 1];
+    $entry->fixtureConfig = ['use_pred_select_rounds' => 1, 'predictionroundid' => 'invalid'];
+    $entry->setLegacyContext(4, 17, 7, 11);
+    $queryCount = count($db->queries);
+    expectPrediction($entry->getRoundOptions() === [] && $entry->getRoundId() === 0
+        && count($db->queries) === $queryCount, 'An enabled empty round selection must not expose every round.');
+    $entry->fixtureConfig = ['use_pred_select_rounds' => 1, 'predictionroundid' => '11:one,12', 'show_tipp_tendence' => 1, 'show_logo_small' => 'no_logo'];
+    $entry->setLegacyContext(4, 17, 7, 11);
+    $db->results[] = [(object) ['id' => 11, 'alias' => 'one', 'text' => 'First']];
+    $entryOptions = $entry->getRoundOptions();
+    expectPrediction((array) $entryOptions[0] === ['value' => 11, 'text' => 'First']
+        && end($db->queries)->filters === ['id' => [11, 12]], 'Entry selector must retain numeric options while using the shared reader.');
+
+    // Reject a foreign project or unpublished game before reading any member's tips.
+    $count = count($db->queries);
+    expectPrediction($entry->getResultReceiptContext(17, 9, 8, 11) === null
+        && count($db->queries) === $count, 'Receipt silently changed the requested project.');
+    $entry->gamePublished = false;
+    expectPrediction($entry->getResultReceiptContext(17, 9, 7, 11) === null, 'Receipt accepted unpublished game.');
+    $entry->gamePublished = true;
+    $db->results[] = 11;
+    expectPrediction($entry->getResultReceiptContext(17, 99, 7, 11) === null, 'Receipt accepted another Joomla user.');
+    $entry->allow = false;
+    $db->results[] = 11;
+    expectPrediction($entry->getResultReceiptContext(17, 9, 7, 11) === null, 'Receipt accepted an unauthorised actor.');
+    $entry->allow = true;
+
+    // Run the actual fixture query and tendency aggregation with explicit project bindings.
+    $entry->setLegacyContext(4, 17, 7, 11);
+    $fixture = (object) ['id' => 101, 'round_id' => 11, 'match_date' => '2020-01-01 12:00:00',
+        'home_name' => 'Home <team>', 'away_name' => 'Away & team', 'team1_result' => 2, 'team2_result' => 1,
+        'tipp_home' => 2, 'tipp_away' => 1, 'tipp' => 1, 'joker' => 0];
+    $db->results = [11, 11, [$fixture], [(object) ['match_id' => 101, 'tipp' => 1, 'total' => 2]], null];
+    $context = $entry->getResultReceiptContext(17, 9, 7, 11);
+    expectPrediction($context !== null && $context['matches'][0]->tendency === ['total' => 2, 'home' => 2, 'draw' => 0, 'away' => 0], 'Scoped receipt rows or tendency counts changed.');
+    $fixtureQuery = $db->queries[count($db->queries) - 3];
+    expectPrediction($fixtureQuery->params[':entryPredictionId'] === 4 && $fixtureQuery->params[':entryUserId'] === 9
+        && $fixtureQuery->params[':entryProjectId'] === 7 && $fixtureQuery->params[':entryTipProjectId'] === 7,
+        'Entry query must bind the membership join and project filter independently.');
+    $tendencyQuery = $db->queries[count($db->queries) - 2];
+    expectPrediction($tendencyQuery->params[':tendencyPredictionId'] === 4 && $tendencyQuery->params[':tendencyProjectId'] === 7
+        && $tendencyQuery->filters === ['match_id' => [101]], 'Tendency query must retain both game and project scope.');
+
+    $receipt = new \Diddipoeler\Component\SportsManagement\Site\Service\PredictionResultReceiptService();
+    $mail = $receipt->render($context['project'], $context['matches'], array_merge($context['config'], ['show_help' => 1]),
+        static function (object $project, object $match): int {
+            expectPrediction($match->matchRoundId === 11, 'Receipt scoring lost the round identifier.');
+            return 5;
+        }, static fn(int $mode): string => '<p>Help</p>');
+    expectPrediction(str_contains($mail, 'Project &lt;one&gt;') && str_contains($mail, 'Home &lt;team&gt;')
+        && str_contains($mail, 'Away &amp; team') && str_contains($mail, '2:1')
+        && str_contains($mail, '<p>Help</p>') && str_contains($mail, 'TOTAL_POINTS_COUNT:5') && str_contains($mail, 'PERCENT_HOME_WIN:100:2'),
+        'Receipt lost its results, scores or HTML escaping.');
 
     expectPrediction(!$db->results && !$alternate->results, 'Not all regression read fixtures were consumed.');
     echo "Joomla 5/6 prediction round portability passed.\n";

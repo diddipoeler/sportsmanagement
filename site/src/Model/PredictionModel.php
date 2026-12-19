@@ -20,13 +20,11 @@ use Joomla\CMS\Access\Access;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\Registry\Registry;
 
-use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Date\Date;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService;
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionResultReceiptService;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -603,328 +601,77 @@ class PredictionModel extends BaseDatabaseModel
 	 */
 	public static function sendMemberTipResults($predictionMemberID, $predictionGameID, $RoundID, $ProjectID, $joomlaUserID)
 	{
+        $app = self::siteApplication();
 
-		// Reference global application object
-		$app = self::siteApplication();
-$recipient = array();
-		// JInput object
-		$jinput   = $app->getInput();
-		$option   = $jinput->getCmd('option');
+        try {
+            // Historical entry points may supply numeric strings. Reject
+            // malformed IDs before resolving any member or sending mail.
+            $ids = [];
+            foreach ([$predictionMemberID, $predictionGameID, $RoundID, $ProjectID, $joomlaUserID] as $value) {
+                if (!is_int($value) && !is_string($value)) {
+                    throw new \UnexpectedValueException('Invalid receipt target.');
+                }
+                $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                if ($id === false) {
+                    throw new \UnexpectedValueException('Invalid receipt target.');
+                }
+                $ids[] = $id;
+            }
+            [$memberId, $gameId, $roundId, $projectId, $userId] = $ids;
 
-		$configprediction          = self::getPredictionTemplateConfig('predictionentry');
-		$overallConfig             = self::getPredictionOverallConfig();
-		$configprediction          = array_merge($overallConfig, $configprediction);
-		$predictionProjectSettings = self::getPredictionProject($ProjectID);
-		$predictionProject         = self::getPredictionGame();
-		$predictionProjectS        = self::getPredictionProjectS();
-		$match_ids                 = array();
-		$round_ids                 = array();
+            $model = self::nativePredictionModel();
+            $model->setLegacyContext($gameId, $memberId, $projectId, $roundId, (int) self::$cfg_which_database);
+            $context = $model->getResultReceiptContext($memberId, $userId, $projectId, $roundId);
+            if ($context === null) {
+                throw new \RuntimeException('Prediction receipt target is not authorised.');
+            }
 
-		if ($configprediction['use_pred_select_matches'])
-		{
-			$match_ids = $configprediction['predictionmatchid'];
-		}
+            $account = $model->getPredictionMemberEmailAddress($memberId);
+            if ((int) ($account->user_id ?? 0) !== $userId
+                || !filter_var($account->email ?? '', FILTER_VALIDATE_EMAIL)) {
+                throw new \RuntimeException('Prediction receipt recipient is not available.');
+            }
 
-		if ($configprediction['use_pred_select_rounds'])
-		{
-			$round_ids = $configprediction['predictionroundid'];
-		}
+            $settings = $app->getConfig();
+            $sender = (string) $settings->get('mailfrom');
+            $recipients = [(string) $account->email];
+            if (!empty($context['config']['send_admin_user_tipentry']) && filter_var($sender, FILTER_VALIDATE_EMAIL)) {
+                $recipients[] = $sender;
+            }
+            $recipients = array_values(array_unique($recipients));
 
-		$roundResults = \sportsmanagementModelPredictionEntry::getMatchesDataForPredictionEntry(
-			(int) $predictionGameID,
-			(int) $ProjectID,
-			(int) $RoundID,
-			$joomlaUserID,
-			$match_ids,
-			$round_ids
-		);
+            // Keep historical loading support for calls outside Joomla's
+            // autoloaded component entry, while preferring the native class.
+            if (!class_exists(PredictionResultReceiptService::class)) {
+                require_once __DIR__ . '/../Service/PredictionResultReceiptService.php';
+            }
+            $service = new PredictionResultReceiptService();
+            $body = $service->render(
+                $context['project'],
+                $context['matches'],
+                $context['config'],
+                $model->scorePredictionResult(...),
+                $model->createHelpText(...)
+            );
 
-		$predictionGameMemberMail = self::getPredictionMemberEMailAdress($predictionMemberID)->email;
+            $mailer = Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
+            $mailer->isHtml(true);
+            $mailer->setSender([$sender, (string) $settings->get('fromname')]);
+            $mailer->addRecipient($recipients);
+            $mailer->setSubject(Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_MAIL_TITLE'));
+            $mailer->setBody($body);
 
-		// Fetch the mail object
-		$mailer = Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
+            if ($mailer->send() !== true) {
+                throw new \RuntimeException('Prediction receipt could not be sent.');
+            }
 
-		// Als html
-		$mailer->isHTML(true);
-
-		// Set a sender
-		$config = $app->getConfig();
-
-		$sender           = array($config->get('mailfrom'), $config->get('fromname'));
-		$adminsenderemail = $config->get('mailfrom');
-
-		// $sender = array($config->getValue('config.mailfrom'),$config->getValue('config.fromname'));
-		$mailer->setSender($sender);
-
-		$recipient[] = $predictionGameMemberMail;
-
-		/**
-		 * zur sicherheit die tipeingaben auch dem admin zusenden
-		 * template: overall
-		 * parameter: send_admin_user_tipentry
-		 */
-		if ($configprediction['send_admin_user_tipentry'])
-		{
-			$recipient[] = $sender[0];
-			//$recipient = $sender[0];
-
-		}
-
-		// $mailer->addRecipient($predictionGameMemberMail);
-		$mailer->addRecipient($recipient);
-
-		/**
-		 * Create the mail
-		 */
-		$mailer->setSubject(Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_MAIL_TITLE'));
-
-		foreach ($predictionProjectS AS $predictionProject)
-		{
-			$body        = '';
-			$totalPoints = 0;
-			/**
-			 * jetzt die ergebnisse
-			 */
-			$body .= "<html>";
-
-			$body .= "<table class='blog' cellpadding='0' cellspacing='0' width='100%'>";
-			$body .= "<tr>";
-			$body .= "<td class='sectiontableheader'>";
-			$body .= Text::sprintf('COM_SPORTSMANAGEMENT_PRED_HEAD_ACTUAL_PRED_GAME', '<b><i>' . $predictionProject->projectName . '</i></b>');
-			$body .= "</td>";
-			$body .= "</tr>";
-			$body .= "</table>";
-
-			$body .= "<table width='100%' cellpadding='0' cellspacing='0'>";
-
-			$body .= "<tr>";
-			$body .= "<th class='sectiontableheader' style='text-align:center;'>" . Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_DATE_TIME') . "</th>";
-			$body .= "<th class='sectiontableheader' style='text-align:center;' colspan='5' >" . Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_MATCH') . "</th>";
-			$body .= "<th class='sectiontableheader' style='text-align:center;'>" . Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_RESULT') . "</th>";
-			$body .= "<th class='sectiontableheader' style='text-align:center;'>" . Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_YOURS') . "</th>";
-			$body .= "<th class='sectiontableheader' style='text-align:center;'>" . Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_POINTS') . "</th>";
-			$body .= "</tr>";
-
-			/**
-			 * schleife über die ergebnisse in der runde
-			 */
-			foreach ($roundResults AS $result)
-			{
-				$class = '';
-
-				$resultHome = (isset($result->team1_result)) ? $result->team1_result : '-';
-
-				if (isset($result->team1_result_decision))
-				{
-					$resultHome = $result->team1_result_decision;
-				}
-
-				$resultAway = (isset($result->team2_result)) ? $result->team2_result : '-';
-
-				if (isset($result->team2_result_decision))
-				{
-					$resultAway = $result->team2_result_decision;
-				}
-
-				$closingtime   = $configprediction['closing_time'];// 3600=1 hour
-				$matchTimeDate = SportsManagementHelper::getTimestamp($result->match_date, 1, $predictionProjectSettings->timezone);
-				$thisTimeDate  = SportsManagementHelper::getTimestamp(date("Y-m-d H:i:s"), 1, $predictionProjectSettings->timezone);
-				$matchTimeDate = $matchTimeDate - $closingtime;
-
-				$body  .= "<tr class='" . $class . "'>";
-				$body  .= "<td class='td_c'>";
-				$jdate = new Date($result->match_date);
-				$jdate->setTimezone(new \DateTimeZone($predictionProjectSettings->timezone));
-				$body .= $jdate->format('d.m.Y H:i');
-
-				$body .= "</td>";
-
-				$homeName = self::getMatchTeam($result->projectteam1_id);
-				$awayName = self::getMatchTeam($result->projectteam2_id);
-				/**
-				 * clublogo oder vereinsflagge hometeam
-				 */
-				$body .= "<td nowrap='nowrap' class='td_r'>";
-				$body .= $homeName;
-				$body .= "</td>";
-				$body .= "<td nowrap='nowrap' class='td_c'>";
-
-				if ($configprediction['show_logo_small'] == 1)
-				{
-					$logo_home = self::getMatchTeamClubLogo($result->projectteam1_id);
-
-					if (($logo_home == '') || (!file_exists($logo_home)))
-					{
-						$logo_home = 'images/com_sportsmanagement/database/placeholders/placeholder_small.gif';
-					}
-
-					$imgTitle = Text::sprintf('COM_SPORTSMANAGEMENT_PRED_ENTRY_LOGO_OF', $homeName);
-					$body     .= HTMLHelper::image(Uri::root() . $logo_home, $imgTitle, array(' title' => $imgTitle));
-					$body     .= ' ';
-				}
-
-				if ($configprediction['show_logo_small'] == 2)
-				{
-					$country_home = self::getMatchTeamClubFlag($result->projectteam1_id);
-					$body         .= \JSMCountries::getCountryFlag($country_home);
-				}
-
-				$body .= "</td>";
-
-				$body .= "<td nowrap='nowrap' class='td_c'>";
-				$body .= "<b>" . $configprediction['seperator'] . "</b>";
-				$body .= "</td>";
-				/**
-				 * clublogo oder vereinsflagge awayteam
-				 */
-				$body .= "<td nowrap='nowrap' class='td_c'>";
-
-				if ($configprediction['show_logo_small'] == 1)
-				{
-					$logo_away = self::getMatchTeamClubLogo($result->projectteam2_id);
-
-					if (($logo_away == '') || (!file_exists($logo_away)))
-					{
-						$logo_away = 'images/com_sportsmanagement/database/placeholders/placeholder_small.gif';
-					}
-
-					$imgTitle = Text::sprintf('COM_SPORTSMANAGEMENT_PRED_ENTRY_LOGO_OF', $awayName);
-					$body     .= ' ';
-					$body     .= HTMLHelper::image(Uri::root() . $logo_away, $imgTitle, array(' title' => $imgTitle));
-				}
-
-				if ($configprediction['show_logo_small'] == 2)
-				{
-					$country_away = self::getMatchTeamClubFlag($result->projectteam2_id);
-					$body         .= \JSMCountries::getCountryFlag($country_away);
-				}
-
-				$body .= "</td>";
-				$body .= "<td nowrap='nowrap' class='td_l'>";
-				$body .= $awayName;
-				$body .= "</td>";
-
-				/**
-				 * spielergebnisse
-				 */
-				$body .= "<td class='td_c'>";
-				$body .= $resultHome . $configprediction['seperator'] . $resultAway;
-				$body .= "</td>";
-
-				/**
-				 * tippergebnisse
-				 */
-				$body .= "<td class='td_c'>";
-				/**
-				 * Tipp in normal mode
-				 */
-				if ($predictionProject->mode == '0')
-				{
-					$body .= $result->tipp_home . $configprediction['seperator'] . $result->tipp_away;
-				}
-
-				/**
-				 * Tipp in toto mode
-				 */
-				if ($predictionProject->mode == '1')
-				{
-					$body .= $result->tipp;
-				}
-
-				$body .= "</td>";
-
-				/**
-				 * punkte
-				 */
-				$body        .= "<td class='td_c'>";
-				$points      = self::getMemberPredictionPointsForSelectedMatch($predictionProject, $result);
-				$totalPoints = $totalPoints + $points;
-				$body        .= $points;
-				$body        .= "</td>";
-				$body        .= "</tr>";
-				/**
-				 * tendencen im tippspiel
-				 */
-				if ($configprediction['show_tipp_tendence'])
-				{
-					$body .= "<tr class='tipp_tendence'>";
-					$body .= "<td class='td_c'>";
-					$body .= "&nbsp;";
-					$body .= "</td>";
-
-					$body .= "<td class='td_l' colspan='8'>";
-
-					$totalCount = \sportsmanagementModelPredictionEntry::getTippCount($ProjectID, $result->id, 3);
-					$homeCount  = \sportsmanagementModelPredictionEntry::getTippCount($ProjectID, $result->id, 1);
-					$awayCount  = \sportsmanagementModelPredictionEntry::getTippCount($ProjectID, $result->id, 2);
-					$drawCount  = \sportsmanagementModelPredictionEntry::getTippCount($ProjectID, $result->id, 0);
-
-					if ($totalCount > 0)
-					{
-						$percentageH = round(($homeCount * 100 / $totalCount), 2);
-						$percentageD = round(($drawCount * 100 / $totalCount), 2);
-						$percentageA = round(($awayCount * 100 / $totalCount), 2);
-					}
-					else
-					{
-						$percentageH = 0;
-						$percentageD = 0;
-						$percentageA = 0;
-					}
-
-					$body .= "<span style='color:" . $configprediction['color_home_win'] . "' >";
-					$body .= Text::sprintf('COM_SPORTSMANAGEMENT_PRED_ENTRY_PERCENT_HOME_WIN', $percentageH, $homeCount) . "</span><br />";
-					$body .= "<span style='color:" . $configprediction['color_draw'] . "'>";
-					$body .= Text::sprintf('COM_SPORTSMANAGEMENT_PRED_ENTRY_PERCENT_DRAW', $percentageD, $drawCount) . "</span><br />";
-					$body .= "<span style='color:" . $configprediction['color_guest_win'] . "'>";
-					$body .= Text::sprintf('COM_SPORTSMANAGEMENT_PRED_ENTRY_PERCENT_AWAY_WIN', $percentageA, $awayCount) . "</span>";
-					$body .= "</td>";
-
-					// $body .= "<td colspan='8'>&nbsp;</td>";
-					$body .= "</tr>";
-				}
-				else
-				{
-					// $k = (1-$k);
-				}
-			}
-
-			$body .= "<tr>";
-			$body .= "<td colspan='8'>&nbsp;</td>";
-			$body .= "<td class='td_c'>" . Text::sprintf('COM_SPORTSMANAGEMENT_PRED_ENTRY_TOTAL_POINTS_COUNT', $totalPoints) . "</td>";
-			$body .= "</tr>";
-
-			$body .= "<table>";
-
-			if (($configprediction['show_help'] == 1) || ($configprediction['show_help'] == 2))
-			{
-				$body .= \sportsmanagementModelPredictionEntry::createHelptText($predictionProject->mode);
-			}
-
-			$body .= "</html>";
-		}
-
-		$mailer->setBody($body);
-
-		if ($configprediction['admin_debug'])
-		{
-		}
-
-		/**
-		 * Sending the mail
-		 */
-		$send = $mailer->Send();
-
-		if ($send !== true)
-		{
-			$app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_MAIL_SEND_ERROR'), 'Error');
-		}
-		else
-		{
-			$emailadresses = implode(",", $recipient);
-			$app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_PRED_ENTRY_MAIL_SEND_OK', $emailadresses), 'notice');
-		}
-
+            $app->enqueueMessage(Text::sprintf(
+                'COM_SPORTSMANAGEMENT_PRED_ENTRY_MAIL_SEND_OK',
+                htmlspecialchars(implode(', ', $recipients), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+            ), 'notice');
+        } catch (\Throwable) {
+            $app->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_MAIL_SEND_ERROR'), 'error');
+        }
 	}
 
 	/**

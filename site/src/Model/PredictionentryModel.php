@@ -24,6 +24,56 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
     private ?array $entryConfig = null;
 
     /**
+     * Discard entry-specific caches whenever a historical caller selects a context.
+     */
+    public function setLegacyContext(
+        int $predictionGameId = 0,
+        int $predictionMemberId = 0,
+        int $projectId = 0,
+        int $roundId = 0,
+        int $databaseSelector = 0
+    ): void {
+        parent::setLegacyContext($predictionGameId, $predictionMemberId, $projectId, $roundId, $databaseSelector);
+
+        $this->entryMember = null;
+        $this->entryProject = null;
+        $this->entryConfig = null;
+    }
+
+    /**
+     * Resolve an explicit historical result-mail target without accepting
+     * the usual entry-view fallback to another project, round or member.
+     *
+     * @return array{project: object, member: object, matches: array, config: array}|null
+     */
+    public function getResultReceiptContext(int $memberId, int $userId, int $projectId, int $roundId): ?array
+    {
+        if (min($this->predictionGameId, $memberId, $userId, $projectId, $roundId) <= 0
+            || !$this->getPredictionGame()
+            || $this->getProjectId() !== $projectId
+            || $this->getRoundId() !== $roundId) {
+            return null;
+        }
+
+        $project = $this->getEntryProject();
+        $member = $this->getEntryMember();
+
+        if (!$project
+            || $this->getSelectedMemberNumericId() !== $memberId
+            || (int) ($member->user_id ?? 0) !== $userId
+            || !$this->canActAsEntryMember($member)) {
+            return null;
+        }
+
+        return [
+            'project' => $project,
+            'member' => $member,
+            'matches' => $this->getEntryMatches(),
+            'config' => $this->getEntryConfig(),
+        ];
+    }
+
+    /**
      * Combine prediction-overall and entry-specific display settings.
      * Caches the merged template configuration and supplies defaults for
      * match selection, table appearance, deadlines, logos and help text.
@@ -103,6 +153,10 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
         }
 
         $allowedRoundIds = $this->allowedRoundIds();
+        if (!empty($this->getEntryConfig()['use_pred_select_rounds']) && !$allowedRoundIds) {
+            $this->roundId = 0;
+            return 0;
+        }
         if ($this->roundId > 0
             && $this->roundBelongsToProject($projectId, $this->roundId)
             && (!$allowedRoundIds || in_array($this->roundId, $allowedRoundIds, true))) {
@@ -339,25 +393,19 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
         if ($projectId <= 0) {
             return [];
         }
-
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select([
-                $db->quoteName('id', 'value'),
-                $db->quoteName('name', 'text'),
-            ])
-            ->from($db->quoteName('#__sportsmanagement_round'))
-            ->where($db->quoteName('project_id') . ' = :roundOptionsProjectId')
-            ->order($db->quoteName('id') . ' ASC')
-            ->bind(':roundOptionsProjectId', $projectId, ParameterType::INTEGER);
-
         $allowedRoundIds = $this->allowedRoundIds();
-        if ($allowedRoundIds) {
-            $query->whereIn($db->quoteName('id'), $allowedRoundIds, ParameterType::INTEGER);
+        if (!empty($this->getEntryConfig()['use_pred_select_rounds']) && !$allowedRoundIds) {
+            return [];
         }
 
-        $db->setQuery($query);
-        return $db->loadObjectList() ?: [];
+        $options = $this->getPredictionRoundOptions($projectId, 'ASC', $allowedRoundIds);
+
+        // Entry forms historically submit numeric round IDs, not routing slugs.
+        foreach ($options as $option) {
+            $option->value = (int) $option->value;
+        }
+
+        return $options;
     }
 
     /**
@@ -419,7 +467,7 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
                 . ' ON ' . $db->quoteName('pr.match_id') . ' = ' . $db->quoteName('m.id')
                 . ' AND ' . $db->quoteName('pr.prediction_id') . ' = :entryPredictionId'
                 . ' AND ' . $db->quoteName('pr.user_id') . ' = :entryUserId'
-                . ' AND ' . $db->quoteName('pr.project_id') . ' = :entryProjectId')
+                . ' AND ' . $db->quoteName('pr.project_id') . ' = :entryTipProjectId')
             ->join('LEFT', $db->quoteName('#__sportsmanagement_project_team', 'pth') . ' ON ' . $db->quoteName('pth.id') . ' = ' . $db->quoteName('m.projectteam1_id'))
             ->join('LEFT', $db->quoteName('#__sportsmanagement_season_team_id', 'sth') . ' ON ' . $db->quoteName('sth.id') . ' = ' . $db->quoteName('pth.team_id'))
             ->join('LEFT', $db->quoteName('#__sportsmanagement_team', 'th') . ' ON ' . $db->quoteName('th.id') . ' = ' . $db->quoteName('sth.team_id'))
@@ -437,6 +485,7 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
             ->bind(':entryPredictionId', $predictionGameId, ParameterType::INTEGER)
             ->bind(':entryUserId', $memberUserId, ParameterType::INTEGER)
             ->bind(':entryProjectId', $projectId, ParameterType::INTEGER)
+            ->bind(':entryTipProjectId', $projectId, ParameterType::INTEGER)
             ->bind(':entryRoundId', $roundId, ParameterType::INTEGER);
 
         $allowedMatchIds = !empty($config['use_pred_select_matches'])
@@ -466,7 +515,7 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
 
         $db->setQuery($query);
         $rows = $db->loadObjectList() ?: [];
-        $tendencies = !empty($config['show_tipp_tendence']) ? $this->getTipTendencies(array_column($rows, 'id')) : [];
+        $tendencies = !empty($config['show_tipp_tendence']) ? $this->getTipTendencies($projectId, array_column($rows, 'id')) : [];
 
         foreach ($rows as $row) {
             $row->editable = $this->isMatchEditable($row, $project, $member, $config);
@@ -957,13 +1006,14 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
      * Aggregate submitted tendency tips for selected match identifiers.
      * Uses a bound prediction game and integer match ID filter, groups
      * by match and tendency, and returns counts for optional table stats.
+     * @param int $projectId Project containing the selected fixtures.
      * @param array $matchIds Fixture IDs for the current entry round.
      * @return array Grouped tendency totals by match.
      */
-    private function getTipTendencies(array $matchIds): array
+    private function getTipTendencies(int $projectId, array $matchIds): array
     {
         $ids = array_values(array_filter(array_map('intval', $matchIds)));
-        if (!$ids || $this->predictionGameId <= 0) {
+        if (!$ids || $this->predictionGameId <= 0 || $projectId <= 0) {
             return [];
         }
 
@@ -977,10 +1027,12 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
             ])
             ->from($db->quoteName('#__sportsmanagement_prediction_result'))
             ->where($db->quoteName('prediction_id') . ' = :tendencyPredictionId')
+            ->where($db->quoteName('project_id') . ' = :tendencyProjectId')
             ->whereIn($db->quoteName('match_id'), $ids, ParameterType::INTEGER)
             ->where($db->quoteName('tipp') . ' IS NOT NULL')
             ->group([$db->quoteName('match_id'), $db->quoteName('tipp')])
-            ->bind(':tendencyPredictionId', $predictionGameId, ParameterType::INTEGER);
+            ->bind(':tendencyPredictionId', $predictionGameId, ParameterType::INTEGER)
+            ->bind(':tendencyProjectId', $projectId, ParameterType::INTEGER);
         $db->setQuery($query);
 
         $stats = [];
