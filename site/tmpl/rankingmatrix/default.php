@@ -58,7 +58,8 @@ $color = $rankingcolors['color'];
 Mit abweichendem Text: Wenn der Linktext anders heißen soll als die Zielseite, trennen Sie Ziel und Text mit einem senkrechten Strich (|).[[Hauptseite|Zurück zur Startseite]]
 */
 $mediawikitable[] = '|-';
-$mediawikitable[] = '|'.$team->_finaltablerank.'||[['.$team->clubname.' |<span style="background-color: '.$color.';">'.$team->_name.'</span>]]||'.$team->_matches_finally.'||'.$team->_won_finally.'||'.$team->_draws_finally.'||'.$team->_lost_finally.'||'.$team->_homegoals_finally.':'.$team->_guestgoals_finally.'||'.$team->_diffgoals_finally.'||'.$team->_points_finally.':'.$team->_neg_points_finally;
+//$mediawikitable[] = '|'.$team->_finaltablerank.'||[['.$team->clubname.' |<span style="background-color: '.$color.';">'.$team->_name.'</span>]]||'.$team->_matches_finally.'||'.$team->_won_finally.'||'.$team->_draws_finally.'||'.$team->_lost_finally.'||'.$team->_homegoals_finally.':'.$team->_guestgoals_finally.'||'.$team->_diffgoals_finally.'||'.$team->_points_finally.':'.$team->_neg_points_finally;
+$mediawikitable[] = '|'.$team->_finaltablerank.'||[['.$team->clubname.' |<span style="background-color: '.$color.';">'.$team->_name.'</span>]]||'.$team->cnt_matches.'||'.$team->cnt_won.'||'.$team->cnt_draw.'||'.$team->cnt_lost.'||'.$team->sum_team1_result.':'.$team->sum_team2_result.'||'.$team->diff_team_results.'||'.$team->sum_points.':'.$team->neg_points;    
 }
 }
 //echo __LINE__.'<pre>'.print_r($this->currentRanking,true).'</pre>';
