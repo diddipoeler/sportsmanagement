@@ -207,6 +207,7 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
         $groupRows = [];
         $from = $this->getFromRoundId();
         $to = $this->getToRoundId();
+        $resultsByMember = $this->getPredictionResultsByMember((int) $project->project_id, $from, $to, $members);
 
         foreach ($members as $member) {
             $memberId = (int) ($member->pmID ?? 0);
@@ -214,12 +215,7 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
                 continue;
             }
 
-            $results = $this->getPredictionMembersResultsList(
-                (int) $project->project_id,
-                $from,
-                $to,
-                (int) ($member->user_id ?? 0)
-            );
+            $results = $resultsByMember[$memberId] ?? [];
 
             $stats = [
                 'predictionsCount' => 0,
@@ -235,8 +231,14 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
                     continue;
                 }
 
-                $stats['predictionsCount']++;
                 $normalised = $this->normaliseResultForScoring($resultRow, (int) ($config['use_match_result'] ?? 0));
+                if (!isset($normalised->homeResult, $normalised->awayResult)
+                    || ((int) ($project->mode ?? 0) === 0 && !isset($normalised->prHomeTipp, $normalised->prAwayTipp))
+                    || ((int) ($project->mode ?? 0) !== 0 && !isset($normalised->prTipp))) {
+                    continue;
+                }
+
+                $stats['predictionsCount']++;
                 $resultObject = $this->createResultObject(
                     (int) $normalised->homeResult,
                     (int) $normalised->awayResult,

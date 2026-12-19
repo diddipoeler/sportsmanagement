@@ -66,6 +66,13 @@ Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspi
 - Beide Backend-Matches-Layouts zeigen den projektweiten Geltungsbereich an, behalten die Projektauswahl/Mannschaft bei der Formularübertragung und verwenden eine stabile Zweitsortierung für gleiche Spieldaten oder Spielnummern.
 - Der native PDO-/MariaDB-Test prüft beide Filter einzeln und kombiniert, Projektgrenzen, Zusatzfilter, Sortierung, Gesamtzahlen und Seitenwechsel. Eine vollständige Joomla-Installation bleibt zusätzlich zu testen.
 
+## Native Tippspiel-Punkteberechnung und Ranglisten
+
+- Der gemeinsame zustandslose Dienst `PredictionScoringService` enthält die bisherigen nativen Standard-/Toto-Punktregeln, Joker- und Spieltagsbewertungen sowie die Ranglistensortierung. Der historische Klassenalias delegiert ebenfalls dorthin; die öffentlichen Methoden bleiben bestehen. Die Tippanzahl-Sortierung des historischen Vergleichers berücksichtigt nun tatsächlich die Zahl der Tipps statt sie durch den Namensvergleich zu überschreiben.
+- Native Lese-Modelle laden veröffentlichte Spieltagsbewertungen über eine gemeinsame Methode und halten sie instanzbezogen nach Spiel-ID und Datenbankverbindung vor. Die historische Punkteberechnung verwendet keine globale, spielübergreifende Bewertungsmatrix mehr.
+- Rankings und Ergebnisse laden ausgewählte Mitgliedertipps in begrenzten, projekt- und tippspielgebundenen Abfrageblöcken (maximal 500 Mitglieder). Mitglieder ohne Benutzerzuordnung lösen keine unbeschränkte Abfrage aus. Unvollständige Tipps bzw. Ergebnisse erhalten in der Rangliste keine fiktiven 0:0-Punkte.
+- Die PHP-8.3/8.4-Regression prüft die Bewertungskategorien, Joker, Toto, fehlende Tipps, Spiel-/Datenbankwechsel, Gleichstand und Mitgliederscope. Die MariaDB-Regressionsprüfungen für den vorherigen Matches-/Kader-Commit `9b3138a447`, der RandomPlayer-Test und der Installationspaket-Workflow waren erfolgreich.
+
 ## Native Zuordnungslisten und Paginierung
 
 - Der Teamplayers-PDO-Regressionstest mit MariaDB bestätigt die SQL-Abfrage einschließlich Suche, Paginierung und Gesamtzahl.

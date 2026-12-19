@@ -279,6 +279,9 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
         $members = $this->getPredictionMembersList($config, $avatarConfig);
         $closingTimes = $this->getRoundClosingTimes($project);
         $currentMemberId = $this->getCurrentPredictionMemberNumericId();
+        $resultsByMember = $matchIds
+            ? $this->getPredictionResultsByMember((int) $project->project_id, $roundId, $roundId, $members)
+            : [];
         $rows = [];
 
         foreach ($members as $member) {
@@ -287,12 +290,7 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
                 continue;
             }
 
-            $resultRows = $this->getPredictionMembersResultsList(
-                (int) $project->project_id,
-                $roundId,
-                $roundId,
-                (int) ($member->user_id ?? 0)
-            );
+            $resultRows = $resultsByMember[$memberId] ?? [];
 
             $stats = [
                 'predictionsCount' => 0,
@@ -306,7 +304,7 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
 
             foreach ($resultRows as $resultRow) {
                 $matchId = (int) ($resultRow->matchID ?? 0);
-                if ($matchIds && !isset($matchIds[$matchId])) {
+                if (!isset($matchIds[$matchId])) {
                     continue;
                 }
 

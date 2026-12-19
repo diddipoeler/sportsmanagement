@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 
@@ -18,6 +19,8 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
 {
     protected int $groupRanking = 0;
     protected int $rankingType = 0;
+    private ?object $roundRatingsDatabase = null;
+    private array $roundRatingCache = [];
 
     /**
      * Initialise the shared prediction model and copy the inherited group ranking and ranking type settings into the read-model properties.
@@ -237,6 +240,56 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
      */
     public function getPredictionMembersResultsList(int $projectId, int $roundFrom, int $roundTo = 0, int $userId = 0): array
     {
+        return $this->loadPredictionMemberResults($projectId, $roundFrom, $roundTo, $userId);
+    }
+
+    /**
+     * Read eligible member results in bounded batches instead of one query per member.
+     * @param int $projectId Selected project.
+     * @param int $roundFrom First selected round.
+     * @param int $roundTo Last selected round.
+     * @param array $members Visible prediction member records.
+     * @return array Results keyed by prediction member ID.
+     */
+    public function getPredictionResultsByMember(int $projectId, int $roundFrom, int $roundTo, array $members): array
+    {
+        if ($projectId <= 0 || $this->predictionGameId <= 0) {
+            return [];
+        }
+
+        $ids = [];
+        foreach ($members as $member) {
+            $id = (int) ($member->pmID ?? 0);
+            if ($id > 0 && (int) ($member->user_id ?? 0) > 0) {
+                $ids[$id] = $id;
+            }
+        }
+
+        $grouped = [];
+        foreach (array_chunk(array_values($ids), 500) as $batch) {
+            $selected = array_fill_keys($batch, true);
+            foreach ($this->loadPredictionMemberResults($projectId, $roundFrom, $roundTo, 0, $batch) as $row) {
+                $id = (int) ($row->pmID ?? 0);
+                if (isset($selected[$id])) {
+                    $grouped[$id][] = $row;
+                }
+            }
+        }
+
+        return $grouped;
+    }
+
+    /**
+     * Execute the shared project/game-scoped member-result query.
+     * @param int $projectId Project ID, or zero for historical all-project callers.
+     * @param int $roundFrom First round ID.
+     * @param int $roundTo Last round ID or zero.
+     * @param int $userId Optional Joomla user ID.
+     * @param array $memberIds Optional selected prediction member IDs.
+     * @return array Match and prediction records.
+     */
+    private function loadPredictionMemberResults(int $projectId, int $roundFrom, int $roundTo, int $userId, array $memberIds = []): array
+    {
         if ($this->predictionGameId <= 0) {
             return [];
         }
@@ -296,6 +349,10 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
         if ($userId > 0) {
             $query->where($db->quoteName('pr.user_id') . ' = :resultsUserId')
                 ->bind(':resultsUserId', $userId, ParameterType::INTEGER);
+        }
+
+        if ($memberIds) {
+            $query->whereIn($db->quoteName('pm.id'), $memberIds, ParameterType::INTEGER);
         }
 
         $db->setQuery($query);
@@ -379,84 +436,33 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
      */
     public function scorePredictionResult(object $project, object $result): int
     {
-        if ((int) ($project->mode ?? 0) !== 0) {
-            if (!isset($result->team1_result, $result->team2_result, $result->tipp)) {
-                return 0;
-            }
-
-            $correct = ($result->team1_result > $result->team2_result && (string) $result->tipp === '1')
-                || ($result->team1_result < $result->team2_result && (string) $result->tipp === '2')
-                || ($result->team1_result == $result->team2_result && (string) $result->tipp === '0');
-
-            return $correct ? (int) ($project->points_tipp ?? 0) : 0;
-        }
-
-        if (!isset($result->team1_result, $result->team2_result, $result->tipp_home, $result->tipp_away)) {
+        $scoring = new PredictionScoringService();
+        if (!$scoring->canScore($project, $result)) {
             return 0;
         }
 
-        $rating = $this->rating($project, !empty($result->joker));
-        if (empty($result->joker) && !empty($result->matchRoundId)) {
+        $roundRatings = [];
+        if ((int) ($project->mode ?? 0) === 0 && empty($result->joker) && !empty($result->matchRoundId)) {
             $roundRatings = $this->roundRatings($project);
-            if (isset($roundRatings[(int) $result->matchRoundId])) {
-                $rating = $roundRatings[(int) $result->matchRoundId];
-            }
         }
 
-        return $this->score($rating, $result);
+        return $scoring->scoreResult($project, $result, $roundRatings);
     }
 
     /**
-     * Sort member totals using up to five configured ranking criteria, fall back to standard points and prediction counts, and break remaining ties by name. Marks consecutive equal-point entries with a dash rank.
+     * Compute the sorted rank labels with the same stateless rules as legacy callers.
      * @param array $rows Member aggregate records.
      * @param array $config Ranking sort settings.
-     * @return array Sorted member rows with rank labels.
+     * @return array Sorted member rows.
      */
     public function computeMembersRanking(array $rows, array $config): array
     {
-        $keys = [];
-        for ($i = 1; $i <= 5; $i++) {
-            $value = (string) ($config['sort_order_' . $i] ?? '');
-            if ($value !== '') {
-                $keys[] = $value;
-            }
-        }
-        $keys = $keys ?: ['points', 'correct_tips', 'correct_diffs', 'correct_tend', 'count_tips_p'];
-
-        uasort($rows, static function (array $a, array $b) use ($keys): int {
-            foreach ($keys as $key) {
-                $result = match ($key) {
-                    'points' => (int) ($b['totalPoints'] ?? 0) <=> (int) ($a['totalPoints'] ?? 0),
-                    'correct_tips', 'correct_tipps' => (int) ($b['totalTop'] ?? 0) <=> (int) ($a['totalTop'] ?? 0),
-                    'correct_diffs' => (int) ($b['totalDiff'] ?? 0) <=> (int) ($a['totalDiff'] ?? 0),
-                    'correct_tend' => (int) ($b['totalTend'] ?? 0) <=> (int) ($a['totalTend'] ?? 0),
-                    'count_tips_p' => (int) ($b['predictionsCount'] ?? 0) <=> (int) ($a['predictionsCount'] ?? 0),
-                    'count_tips_m' => (int) ($a['predictionsCount'] ?? 0) <=> (int) ($b['predictionsCount'] ?? 0),
-                    default => 0,
-                };
-
-                if ($result !== 0) {
-                    return $result;
-                }
-            }
-
-            return strcasecmp((string) ($a['membernameAtoZ'] ?? ''), (string) ($b['membernameAtoZ'] ?? ''));
-        });
-
-        $position = 0;
-        $previousPoints = null;
-        foreach ($rows as $key => $row) {
-            $position++;
-            $points = (int) ($row['totalPoints'] ?? 0);
-            $rows[$key]['rank'] = $previousPoints !== null && $points === $previousPoints ? '-' : $position;
-            $previousPoints = $points;
-        }
-
-        return $rows;
+        return (new PredictionScoringService())->rankMembers($rows, $config);
     }
 
     /**
-     * Load published round-specific point settings for the prediction game, indexed by round identifier.
+     * Reuse published round ratings within this model instance and database.
+     * A different prediction game or database connection has its own cache.
      * @param object $project Prediction project configuration.
      * @return array Round rating records.
      */
@@ -468,68 +474,18 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
         }
 
         $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select([
-                'round_id',
-                'points_tipp',
-                'points_correct_result',
-                'points_correct_diff',
-                'points_correct_draw',
-                'points_correct_tendence',
-            ])
-            ->from($db->quoteName('#__sportsmanagement_prediction_tippround'))
-            ->where($db->quoteName('prediction_id') . ' = :roundRatingsPredictionId')
-            ->where($db->quoteName('published') . ' = 1')
-            ->bind(':roundRatingsPredictionId', $predictionId, ParameterType::INTEGER);
-        $db->setQuery($query);
+        if ($this->roundRatingsDatabase !== $db) {
+            $this->roundRatingCache = [];
+            $this->roundRatingsDatabase = $db;
+        }
 
-        return $db->loadObjectList('round_id') ?: [];
+        if (!array_key_exists($predictionId, $this->roundRatingCache)) {
+            $this->roundRatingCache[$predictionId] = $this->getPredictionRoundRatingCharts($predictionId);
+        }
+
+        return $this->roundRatingCache[$predictionId];
     }
 
-    /**
-     * Build the scoring configuration from the normal or joker point fields of a prediction project.
-     * @param object $project Prediction project configuration.
-     * @param bool $joker Whether to use joker-specific fields.
-     * @return object Point values for scoring categories.
-     */
-    private function rating(object $project, bool $joker): object
-    {
-        $suffix = $joker ? '_joker' : '';
-
-        return (object) [
-            'points_tipp' => (int) ($project->{'points_tipp' . $suffix} ?? 0),
-            'points_correct_result' => (int) ($project->{'points_correct_result' . $suffix} ?? 0),
-            'points_correct_diff' => (int) ($project->{'points_correct_diff' . $suffix} ?? 0),
-            'points_correct_draw' => (int) ($project->{'points_correct_draw' . $suffix} ?? 0),
-            'points_correct_tendence' => (int) ($project->{'points_correct_tendence' . $suffix} ?? 0),
-        ];
-    }
-
-    /**
-     * Award points in priority order for an exact result, correct draw, goal difference, winning tendency or participation according to the supplied rating.
-     * @param object $rating Point configuration.
-     * @param object $result Actual and predicted scores.
-     * @return int Awarded points.
-     */
-    private function score(object $rating, object $result): int
-    {
-        if ($result->team1_result == $result->tipp_home && $result->team2_result == $result->tipp_away) {
-            return (int) $rating->points_correct_result;
-        }
-        if ($result->team1_result == $result->team2_result
-            && ($result->team1_result - $result->team2_result) == ($result->tipp_home - $result->tipp_away)) {
-            return (int) $rating->points_correct_draw;
-        }
-        if (($result->team1_result - $result->team2_result) == ($result->tipp_home - $result->tipp_away)) {
-            return (int) $rating->points_correct_diff;
-        }
-        if ((($result->team1_result - $result->team2_result) > 0 && ($result->tipp_home - $result->tipp_away) > 0)
-            || (($result->team1_result - $result->team2_result) < 0 && ($result->tipp_home - $result->tipp_away) < 0)) {
-            return (int) $rating->points_correct_tendence;
-        }
-
-        return (int) $rating->points_tipp;
-    }
     /**
      * Load chronological points records for the prediction user chart.
      * Uses the current game, member and optional project selection

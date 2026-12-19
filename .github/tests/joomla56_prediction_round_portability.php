@@ -43,6 +43,7 @@ namespace {
 
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
+    require_once $root . '/site/src/Service/PredictionScoringService.php';
     foreach (['SportsManagementPredictionModel', 'SportsManagementPredictionReadModel', 'PredictionentryModel', 'PredictionModel', 'PredictionrankingModel', 'PredictionresultsModel'] as $name) {
         require_once $root . '/site/src/Model/' . $name . '.php';
     }
@@ -169,6 +170,94 @@ namespace {
         $db->results = [null, null];
         expectPrediction($reader->getProjectCurrentRoundId(7) === 0, 'Project without rounds must return zero.');
     }
+    // Real native and historical scoring must share rules without sharing another game's ratings.
+    $project = (object) [
+        'prediction_id' => 4, 'mode' => 0, 'points_tipp' => 1,
+        'points_correct_result' => 5, 'points_correct_diff' => 3,
+        'points_correct_draw' => 2, 'points_correct_tendence' => 1,
+        'points_correct_result_joker' => 12,
+    ];
+    $result = $model->createResultObject(2, 1, 1, 2, 1, false, 0, 0, 11);
+    $rating = static fn (int $exact): object => (object) [
+        'round_id' => 11, 'points_correct_result' => $exact, 'points_tipp' => 1,
+        'points_correct_diff' => 3, 'points_correct_draw' => 2, 'points_correct_tendence' => 1,
+    ];
+    $model->setLegacyContext(4, 17, 7);
+    $db->results[] = [11 => $rating(8)];
+    $queryCount = count($db->queries);
+    expectPrediction($model->scorePredictionResult($project, $result) === 8
+        && $model->scorePredictionResult($project, $result) === 8
+        && count($db->queries) === $queryCount + 1, 'Round ratings must be reused within one native game.');
+    expectPrediction(end($db->queries)->params[':ratingPredictionId'] === 4, 'Round rating query lost game scope.');
+    $other = clone $project;
+    $other->prediction_id = 5;
+    $db->results[] = [11 => $rating(9)];
+    expectPrediction($model->scorePredictionResult($other, $result) === 9, 'Native score reused another game rating.');
+    $model->setLegacyContext(4, 17, 7, 0, 1);
+    $alternate->results[] = [11 => $rating(10)];
+    expectPrediction($model->scorePredictionResult($project, $result) === 10, 'Native score reused a different database rating.');
+    $model->setLegacyContext(4, 17, 7);
+    PredictionModel::$cfg_which_database = 0;
+    $db->results[] = [11 => $rating(6)];
+    expectPrediction(PredictionModel::getMemberPredictionPointsForSelectedMatch($project, $result) === 6, 'Historical standard scoring disagrees.');
+    $db->results[] = [11 => $rating(7)];
+    expectPrediction(PredictionModel::getMemberPredictionPointsForSelectedMatch($other, $result) === 7, 'Historical chart leaked across games.');
+    PredictionModel::$cfg_which_database = 1;
+    $alternate->results[] = [11 => $rating(13)];
+    expectPrediction(PredictionModel::getMemberPredictionPointsForSelectedMatch($project, $result) === 13, 'Historical chart leaked across connections.');
+    PredictionModel::$cfg_which_database = 0;
+
+    $result->joker = true;
+    $queryCount = count($db->queries);
+    expectPrediction($model->scorePredictionResult($project, $result) === 12
+        && PredictionModel::getMemberPredictionPointsForSelectedMatch($project, $result) === 12
+        && count($db->queries) === $queryCount, 'Joker scoring must bypass round overrides.');
+    $result->joker = false;
+    $result->matchRoundId = 0;
+    foreach ([[2,1,2,1,5],[2,1,3,2,3],[2,1,4,0,1],[1,1,2,2,2],[2,1,0,1,1]] as [$home,$away,$tipHome,$tipAway,$points]) {
+        $result = $model->createResultObject($home, $away, 1, $tipHome, $tipAway, false);
+        expectPrediction($model->scorePredictionResult($project, $result) === $points
+            && PredictionModel::getMemberPredictionPointsForSelectedMatch($project, $result) === $points,
+            'Native and historical score category differs.');
+    }
+    $result->tipp_home = null;
+    expectPrediction($model->scorePredictionResult($project, $result) === 0
+        && PredictionModel::getMemberPredictionPointsForSelectedMatch($project, $result) === 0,
+        'A missing prediction must not be scored as zero goals.');
+    $toto = clone $project;
+    $toto->mode = 1;
+    $toto->points_tipp = 4;
+    $result->tipp = 1;
+    expectPrediction($model->scorePredictionResult($toto, $result) === 4
+        && PredictionModel::getMemberPredictionPointsForSelectedMatch($toto, $result) === 4,
+        'Toto outcome scoring changed.');
+
+    $rows = [11 => ['totalPoints' => 7, 'predictionsCount' => 2, 'membernameAtoZ' => 'Ada'],
+        12 => ['totalPoints' => 7, 'predictionsCount' => 5, 'membernameAtoZ' => 'Zed'],
+        13 => ['totalPoints' => 3, 'predictionsCount' => 9, 'membernameAtoZ' => 'Else']];
+    $config = ['sort_order_1' => 'points', 'sort_order_2' => 'count_tips_p'];
+    $ranked = $model->computeMembersRanking($rows, $config);
+    expectPrediction(array_keys($ranked) === [12, 11, 13] && $ranked[11]['rank'] === '-'
+        && PredictionModel::computeMembersRanking($rows, $config) === $ranked
+        && PredictionModel::compare($rows[12], $rows[11]) < 0, 'Ranking count, keys or equal-point labels changed.');
+    $config['sort_order_2'] = 'count_tips_m';
+    expectPrediction(array_keys(PredictionModel::computeMembersRanking($rows, $config)) === [11, 12, 13], 'Ascending prediction counts must be respected.');
+
+    // A member without an associated user must never inherit all game predictions.
+    $members = [(object) ['pmID' => 17, 'user_id' => 8],
+        (object) ['pmID' => 18, 'user_id' => 9], (object) ['pmID' => 19, 'user_id' => 0]];
+    $db->results[] = [(object) ['pmID' => 17, 'matchID' => 101],
+        (object) ['pmID' => 18, 'matchID' => 101], (object) ['pmID' => 19, 'matchID' => 102]];
+    $queryCount = count($db->queries);
+    $grouped = $model->getPredictionResultsByMember(7, 11, 12, $members);
+    $query = end($db->queries);
+    expectPrediction(array_keys($grouped) === [17, 18] && count($db->queries) === $queryCount + 1
+        && $query->filters === ['pm.id' => [17, 18]]
+        && $query->params[':resultsProjectId'] === 7 && $query->params[':resultsRoundTo'] === 12
+        && $query->params[':resultsPredictionId'] === 4, 'Batched member results escaped game/project/member scope.');
+    expectPrediction($model->getPredictionResultsByMember(7, 11, 12, [$members[2]]) === []
+        && count($db->queries) === $queryCount + 1, 'Missing user triggered an unfiltered query.');
+
     expectPrediction(!$db->results && !$alternate->results, 'Not all regression read fixtures were consumed.');
     echo "Joomla 5/6 prediction round portability passed.\n";
 }

@@ -26,6 +26,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -85,6 +86,16 @@ class PredictionModel extends BaseDatabaseModel
 
 		return $model;
 	}
+
+    /** Resolve the shared stateless rules for historical non-autoloaded entry points. */
+    private static function scoringService(): PredictionScoringService
+    {
+        if (!class_exists(PredictionScoringService::class)) {
+            require_once __DIR__ . '/../Service/PredictionScoringService.php';
+        }
+
+        return new PredictionScoringService();
+    }
 
 	static $_predictionGame = null;
 
@@ -1102,59 +1113,19 @@ $recipient = array();
 	 */
 	static function getMemberPredictionPointsForSelectedMatch(&$predictionProject, &$result)
 	{
-		static $ratingChart = null;
-		if (!$ratingChart)
-		{
-			// setup predition points information
-			$ratingChart = self::createRatingChart($predictionProject);
-		}
-		if ($predictionProject->mode == 0)    // Standard prediction Mode
-		{
-			if ((!isset($result->team1_result)) || (!isset($result->team2_result)) || (!isset($result->tipp_home)) || (!isset($result->tipp_away)))
-			{
-				return 0;
-			}
+        $scoring = self::scoringService();
+        if (!$scoring->canScore($predictionProject, $result)) {
+            return 0;
+        }
 
-			if (!$result->joker)    // No Joker was used for this prediction
-			{
-				// check, if special predition Round settings available
-				if (isset($result->matchRoundId) && isset($ratingChart[$result->matchRoundId]))
-				{
-					return self::scoreMatchPredictionPoints($ratingChart[$result->matchRoundId], $result);
-				}
-				return self::scoreMatchPredictionPoints($ratingChart['default'], $result);
-			}
-			else    // Member took a Joker for this prediction
-			{
-				return self::scoreMatchPredictionPoints($ratingChart['joker'], $result);
-			}
-		}
-		else    // Toto Mode - No Joker is used here
-		{
-			if ((!isset($result->team1_result)) || (!isset($result->team2_result)))
-			{
-				return 0;
-			}
+        // Do not cache a chart globally: another game or database may be selected
+        // by a historical caller during the same request.
+        $roundRatings = [];
+        if ((int) ($predictionProject->mode ?? 0) === 0 && empty($result->joker) && !empty($result->matchRoundId)) {
+            $roundRatings = self::getPredictionTippRoundsRatingCharts($predictionProject) ?: [];
+        }
 
-			if (($result->team1_result > $result->team2_result) && ($result->tipp == "1"))
-			{
-				return $predictionProject->points_tipp;
-			}
-
-			if (($result->team1_result < $result->team2_result) && ($result->tipp == "2"))
-			{
-				return $predictionProject->points_tipp;
-			}
-
-			if (($result->team1_result == $result->team2_result) && ($result->tipp == "0"))
-			{
-				return $predictionProject->points_tipp;
-			}
-
-			return 0;
-		}
-
-		return 'ERROR';
+        return $scoring->scoreResult($predictionProject, $result, $roundRatings);
 	}
 
 
@@ -1170,38 +1141,7 @@ $recipient = array();
 	 */
 	public static function scoreMatchPredictionPoints(&$ratingObject, &$result)
 	{
-		// Prediction Result is the same as the match result / Top Tipp
-		if (($result->team1_result == $result->tipp_home) && ($result->team2_result == $result->tipp_away))
-		{
-			return $ratingObject->points_correct_result;
-		}
-
-		// Prediction Result is not the same as the match result but the correct difference between home and
-		// away result was tipped and the matchresult is draw
-		if (($result->team1_result == $result->team2_result)
-			&& ($result->team1_result - $result->team2_result) == ($result->tipp_home - $result->tipp_away)
-		)
-		{
-			return $ratingObject->points_correct_draw;
-		}
-
-		// Prediction Result is not the same as the match result but the correct difference between home and
-		// away result was tipped
-		if (($result->team1_result - $result->team2_result) == ($result->tipp_home - $result->tipp_away))
-		{
-			return $ratingObject->points_correct_diff;
-		}
-
-		// Prediction Result is not the same as the match result but the tendence of the result is correct
-		if (((($result->team1_result - $result->team2_result) > 0) && (($result->tipp_home - $result->tipp_away) > 0))
-			|| ((($result->team1_result - $result->team2_result) < 0) && (($result->tipp_home - $result->tipp_away) < 0))
-		)
-		{
-			return $ratingObject->points_correct_tendence;
-		}
-
-		// Prediction Result is totally wrong but we check if there is at least one point to give ;-)
-		return $ratingObject->points_tipp;
+        return self::scoringService()->scoreStandard($ratingObject, $result);
 	}
 
 	/**
@@ -1573,54 +1513,7 @@ $recipient = array();
 	 */
 	static function compare($a, $b)
 	{
-		// Reference global application object
-		$app = self::siteApplication();
-
-		// JInput object
-		$jinput = $app->getInput();
-		$option = $jinput->getCmd('option');
-
-		$res = 0;
-		$i   = 1;
-
-		// While (array_key_exists('sort_order_'.$i,$this->table_config) and $res==0)
-		while (array_key_exists('sort_order_' . $i, self::$table_config) && $res == 0)
-		{
-			switch (self::$table_config['sort_order_' . $i++])
-			{
-				// 1. decision: more points
-				case 'points':
-					$res = -($a['totalPoints'] - $b['totalPoints']);
-					break;
-
-				case 'correct_tips':
-					$res = -($a['totalTop'] - $b['totalTop']);
-					break;
-
-				case 'correct_diffs':
-					$res = -($a['totalDiff'] - $b['totalDiff']);
-					break;
-
-				case 'correct_tend':
-					$res = -($a['totalTend'] - $b['totalTend']);
-					break;
-
-				case 'count_tips_p':
-					$res = -($a['predictionsCount'] - $b['predictionsCount']);
-					$res = strcasecmp($a['membernameAtoZ'], $b['membernameAtoZ']);
-					break;
-
-				case 'count_tips_m':
-					$res = +($a['predictionsCount'] - $b['predictionsCount']);
-					$res = strcasecmp($a['membernameAtoZ'], $b['membernameAtoZ']);
-					break;
-
-				default:
-					break;
-			}
-		}
-
-		return $res;
+        return self::scoringService()->compareRows($a, $b, is_array(self::$table_config) ? self::$table_config : []);
 	}
 
 	/**
@@ -1633,40 +1526,8 @@ $recipient = array();
 	 */
 	static function computeMembersRanking($membersResultsArray, $config)
 	{
-		// Reference global application object
-		$app = self::siteApplication();
-
-		// JInput object
-		$jinput = $app->getInput();
-		$option = $jinput->getCmd('option');
-
-		self::$table_config = $config;
-		$dummy              = $membersResultsArray;
-
-		uasort($dummy, [self::class, 'compare']);
-
-		$i         = 1;
-		$lfdnumber = 1;
-
-		foreach ($dummy AS $key => $value)
-		{
-			if ($lfdnumber > 1 && ($dummy[$array_pos]['totalPoints'] == $dummy[$key]['totalPoints']))
-			{
-				// Gleiche punkte
-				$dummy[$key]['rank'] = '-';
-			}
-			else
-			{
-				$dummy[$key]['rank'] = $i;
-			}
-
-			$i++;
-
-			$lfdnumber++;
-			$array_pos = $key;
-		}
-
-		return $dummy;
+        self::$table_config = is_array($config) ? $config : [];
+        return self::scoringService()->rankMembers($membersResultsArray, self::$table_config);
 	}
 
 	/**
