@@ -1,20 +1,12 @@
 <?php
 /**
- * SportsManagement ein Programm zur Verwaltung für alle Sportarten
- * @version    1.0.05
- * @package    Sportsmanagement
- * @subpackage globalviews
- * @file       default_jsminfo.php
+ * Legacy compatibility bridge for the native Joomla 5/6 layout.
+ *
+ * @version    5.6.0
  * @author     diddipoeler, stony, svdoldie und donclumsy (diddipoeler@gmx.de)
  * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
-defined('_JEXEC') or die('Restricted access');
+\defined('_JEXEC') or die;
 
-?>
-<div class="<?php echo $this->divclassrow; ?>" id="backbuttonfooter">
-	<?PHP
-	echo $this->loadTemplate('backbutton');
-	echo $this->loadTemplate('footer');
-	?>
-</div>
+require JPATH_SITE . '/components/com_sportsmanagement/tmpl/globalviews/default_jsminfo.php';

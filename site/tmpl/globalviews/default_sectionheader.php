@@ -14,12 +14,12 @@ defined('_JEXEC') or die('Restricted access');
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Site\Helper\MatchTimeHelper;
 
-$app = Factory::getApplication();
+$app = $this->app ?? SportsManagementSiteApplicationResolver::resolve();
 $input = $app->getInput();
 $view = $input->getCmd('view');
 

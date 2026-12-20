@@ -13,13 +13,13 @@
  */
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 
-$app = Factory::getApplication();
+$app = $this->app ?? SportsManagementSiteApplicationResolver::resolve();
 $this->view = $app->getInput()->getCmd('view');
 $this->showmap = false;
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * SportsManagement ein Programm zur Verwaltung für alle Sportarten
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage globalviews
  * @file       default_jsm_warnings.php
@@ -10,21 +10,13 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 defined('_JEXEC') or die('Restricted access');
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
-if (version_compare(substr(JVERSION, 0, 3), '4.0', 'ge'))
-{
 $boxicon = 'fas fa-exclamation-triangle fa-2x fa-pull-left';
-}
-else	
-{
-$boxicon = 'info-tab warning-icon';	
-}
 ?>
 
 <?php
-if ( $this->warnings )
+if (!empty($this->warnings))
 {
 $warnings = implode("<br>",$this->warnings);  
 ?>

@@ -1,6 +1,6 @@
 <?php
 /** SportsManagement ein Programm zur Verwaltung für alle Sportarten
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage teamplan
  * @file       default_plan_sorted_by_date.php
@@ -16,7 +16,8 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
-use Joomla\CMS\Factory;
+use Joomla\CMS\Date\Date;
+use Diddipoeler\Component\SportsManagement\Site\Helper\TeamLogoHelper;
 
 $history_link = '';
 if (!isset($this->config['show_matchreport_column']))
@@ -28,7 +29,7 @@ if (!isset($this->config['show_matchreport_column']))
 <?php
 if (!empty($this->matches))
 {
-	$teamid = Factory::getApplication()->input->getInt('tid');
+	$teamid = $this->teamId;
 	?>
     <!--	<thead> -->
 	<div class="<?php echo $this->divclassrow; ?> table-responsive" id="teamplanoutput">
@@ -58,7 +59,7 @@ if (!empty($this->matches))
 			//if date is the same dont show header
 			if (substr($match->match_date, 0, 10) != $pr_id)
 			{
-				$jdate = Factory::getDate($match->match_date);
+				$jdate = new Date($match->match_date);
 				$jdate->setTimezone(new DateTimeZone($this->project->timezone));
 				?>
                 <div class="<?php echo $this->divclassrow; ?> table-responsive" id="teamplansbd">
@@ -165,8 +166,8 @@ if (!empty($this->matches))
 					?>
                     <td width='3%' class='ko'>
 						<?php
-						$events = sportsmanagementModelProject::getMatchEvents($match->id);
-						$subs   = sportsmanagementModelProject::getMatchSubstitutions($match->id);
+						$events = $this->matchEvents[(int) $match->id] ?? [];
+						$subs   = $this->matchSubstitutions[(int) $match->id] ?? [];
 
 						if ($this->config['use_tabs_events'])
 						{
@@ -180,11 +181,17 @@ if (!empty($this->matches))
 
 						if ($hasEvents)
 						{
-							$link   = "javascript:void(0);";
-							$img    = HTMLHelper::image('media/com_sportsmanagement/jl_images/events.png', 'events.png');
-							$params = array("title"   => Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_EVENTS'),
-							                "onclick" => 'switchMenu(\'info' . $match->id . '\');return false;');
-							echo HTMLHelper::link($link, $img, $params);
+							$target = 'info' . (int) $match->id;
+							$label = Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_EVENTS');
+							$img = HTMLHelper::image('media/com_sportsmanagement/jl_images/events.png', $label);
+							$params = [
+							    'title' => $label,
+							    'data-jsm-teamplan-toggle' => 'true',
+							    'data-jsm-teamplan-target' => $target,
+							    'aria-controls' => $target,
+							    'aria-expanded' => 'false',
+							];
+							echo HTMLHelper::link('#' . $target, $img, $params);
 						}
 						?>
                     </td>
@@ -263,8 +270,8 @@ if (!empty($this->matches))
 				if ($this->config['show_historylink'])
 				{
 					$routeparameter                       = array();
-					$routeparameter['cfg_which_database'] = Factory::getApplication()->input->getInt('cfg_which_database', 0);
-					$routeparameter['s']                  = Factory::getApplication()->input->getInt('s', 0);
+					$routeparameter['cfg_which_database'] = $this->databaseSelector;
+					$routeparameter['s']                  = $this->seasonId;
 					$routeparameter['p']                  = $this->project->slug;
 					$routeparameter['mid']                = $match->id;
 					$history_link                         = SiteRouteHelper::view('nextmatch', $routeparameter);
@@ -273,8 +280,8 @@ if (!empty($this->matches))
 				if ($this->config['show_teamplan_link'])
 				{
 					$routeparameter                       = array();
-					$routeparameter['cfg_which_database'] = Factory::getApplication()->input->getInt('cfg_which_database', 0);
-					$routeparameter['s']                  = Factory::getApplication()->input->getInt('s', 0);
+					$routeparameter['cfg_which_database'] = $this->databaseSelector;
+					$routeparameter['s']                  = $this->seasonId;
 					$routeparameter['p']                  = $this->project->slug;
 					$routeparameter['tid']                = $hometeam->team_slug;
 					$routeparameter['division']           = $match->division_slug;
@@ -293,7 +300,7 @@ if (!empty($this->matches))
 					$awaylink = null;
 				}
 				$isFavTeam = in_array($hometeam->id, $this->favteams);
-				$home      = SportsManagementHelper::formatTeamName($hometeam, "g" . $match->id . "t" . $hometeam->id, $this->config, $isFavTeam, $homelink, Factory::getApplication()->input->getInt('cfg_which_database', 0));
+				$home      = SportsManagementHelper::formatTeamName($hometeam, "g" . $match->id . "t" . $hometeam->id, $this->config, $isFavTeam, $homelink, $this->databaseSelector);
 
 				$teamA .= '<td width="30%" class="' . $class1 . '">' . $home . '</td>';
 
@@ -303,25 +310,11 @@ if (!empty($this->matches))
 					case 1 :
 						{
 							$teamA .= '<td class="' . $class1 . '">';
-							$teamA .= ' ' . sportsmanagementModelProject::getClubIconHtml($hometeam, 1,
-									0,
-									'logo_small',
-									Factory::getApplication()->input->getInt('cfg_which_database', 0),
-									$match->id,
-									$this->modalwidth,
-									$this->modalheight,
-									$this->overallconfig['use_jquery_modal']);
+							$teamA .= ' ' . TeamLogoHelper::renderVariant($hometeam, 'logo_small', 'teamplan-' . (int) $match->id . '-home-logo_small', 20, (int) $this->modalwidth, (int) $this->modalheight, (int) ($this->overallconfig['use_jquery_modal'] ?? 0));
 							$teamA .= '</td>';
 
 							$teamB .= '<td class="' . $class2 . '">';
-							$teamB .= sportsmanagementModelProject::getClubIconHtml($guestteam, 1,
-									0,
-									'logo_small',
-									Factory::getApplication()->input->getInt('cfg_which_database', 0),
-									$match->id,
-									$this->modalwidth,
-									$this->modalheight,
-									$this->overallconfig['use_jquery_modal']) . ' ';
+							$teamB .= TeamLogoHelper::renderVariant($guestteam, 'logo_small', 'teamplan-' . (int) $match->id . '-away-logo_small', 20, (int) $this->modalwidth, (int) $this->modalheight, (int) ($this->overallconfig['use_jquery_modal'] ?? 0)) . ' ';
 							$teamB .= '</td>';
 						}
 						break;
@@ -361,7 +354,7 @@ if (!empty($this->matches))
 				$seperator = '<td width="10">' . $this->config['seperator'] . '</td>';
 
 				$isFavTeam = in_array($guestteam->id, $this->favteams);
-				$away      = SportsManagementHelper::formatTeamName($guestteam, "g" . $match->id . "t" . $guestteam->id, $this->config, $isFavTeam, $awaylink, Factory::getApplication()->input->getInt('cfg_which_database', 0));
+				$away      = SportsManagementHelper::formatTeamName($guestteam, "g" . $match->id . "t" . $guestteam->id, $this->config, $isFavTeam, $awaylink, $this->databaseSelector);
 
 				$teamB .= '<td width="30%" class="' . $class2 . '">' . $away . '</td>';
 
@@ -462,8 +455,8 @@ if (!empty($this->matches))
 
 					//Link
 					$routeparameter                       = array();
-					$routeparameter['cfg_which_database'] = Factory::getApplication()->input->getInt('cfg_which_database', 0);
-					$routeparameter['s']                  = Factory::getApplication()->input->getInt('s', 0);
+					$routeparameter['cfg_which_database'] = $this->databaseSelector;
+					$routeparameter['s']                  = $this->seasonId;
 					$routeparameter['p']                  = $this->project->slug;
 					$routeparameter['mid']                = $match->match_slug;
 					if (isset($match->team1_result))
@@ -646,8 +639,8 @@ usort($match->referees, function ($a, $b) {
 										if ($this->config['show_referee_link'])
 										{
 											$routeparameter                       = array();
-											$routeparameter['cfg_which_database'] = Factory::getApplication()->input->getInt('cfg_which_database', 0);
-											$routeparameter['s']                  = Factory::getApplication()->input->getInt('s', 0);
+											$routeparameter['cfg_which_database'] = $this->databaseSelector;
+											$routeparameter['s']                  = $this->seasonId;
 											$routeparameter['p']                  = $this->project->slug;
 											$routeparameter['pid']                = $match->referees[$i]->referee_id;
 											$link                                 = SiteRouteHelper::view('referee', $routeparameter);
@@ -702,8 +695,8 @@ usort($match->referees, function ($a, $b) {
 						if (!$match->cancel)
 						{
 							$routeparameter                       = array();
-							$routeparameter['cfg_which_database'] = Factory::getApplication()->input->getInt('cfg_which_database', 0);
-							$routeparameter['s']                  = Factory::getApplication()->input->getInt('s', 0);
+							$routeparameter['cfg_which_database'] = $this->databaseSelector;
+							$routeparameter['s']                  = $this->seasonId;
 							$routeparameter['p']                  = $this->project->slug;
 							$routeparameter['mid']                = $match->match_slug;
 							if (isset($match->team1_result))

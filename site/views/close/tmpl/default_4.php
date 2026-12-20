@@ -1,6 +1,6 @@
 <?php
 /**
- * Legacy Joomla 4 compatibility alias for the site close layout.
+ * Legacy compatibility bridge for the native Joomla 5/6 layout.
  *
  * @version    5.6.0
  * @author     diddipoeler
@@ -9,4 +9,4 @@
  */
 \defined('_JEXEC') or die;
 
-require __DIR__ . '/default.php';
+require JPATH_SITE . '/components/com_sportsmanagement/tmpl/close/default_4.php';
