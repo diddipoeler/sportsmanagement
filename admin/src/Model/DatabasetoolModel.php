@@ -792,6 +792,11 @@ final class DatabasetoolModel extends BaseDatabaseModel
         $sportTypeName = (string) $db->loadResult();
         $parts = explode('_', $sportTypeName);
         $sportToken = strtolower((string) array_pop($parts));
+
+        if (preg_match('/^[a-z0-9-]+$/D', $sportToken) !== 1) {
+            return Text::_('JERROR_AN_ERROR_HAS_OCCURRED');
+        }
+
         $filename = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/xml_files/agegroup_'
             . strtolower($country) . '_' . $sportToken . '.xml';
         $xml = $this->loadXml($filename);

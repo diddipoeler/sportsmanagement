@@ -12,6 +12,9 @@ on:
       - 'admin/views/sportstypes/view.html.php'
       - 'admin/tmpl/sportstypes/default.php'
       - 'modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.xml'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - '.github/workflows/joomla5-6-site-admin-gcalendar-batch149.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -24,6 +27,9 @@ on:
       - 'admin/views/sportstypes/view.html.php'
       - 'admin/tmpl/sportstypes/default.php'
       - 'modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.xml'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - '.github/workflows/joomla5-6-site-admin-gcalendar-batch149.yml'
 
 permissions:
@@ -83,13 +89,11 @@ jobs:
           sportstypes_layout=admin/tmpl/sportstypes/default.php
           manifest=modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.xml
 
-          grep -Fq 'SportsManagement native administrator Sportstype view could not be loaded.' "$sportstype_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewSportsType')" "$sportstype_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$sportstype_bridge"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Sportstype edit view.' "$sportstype_native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Sportstype edit layout.' "$sportstype_layout"
 
-          grep -Fq 'SportsManagement native administrator Sportstypes view could not be loaded.' "$sportstypes_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewSportsTypes')" "$sportstypes_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$sportstypes_bridge"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Sportstypes list layout.' "$sportstypes_layout"
 
           grep -Fq '<version>5.6.0</version>' "$manifest"

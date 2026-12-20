@@ -10,6 +10,17 @@ on:
       - 'admin/src/View/Agegroups/**'
       - 'admin/src/Dispatcher/Dispatcher.php'
       - 'admin/src/Model/AgegroupsModel.php'
+      - 'admin/src/Model/AgegroupModel.php'
+      - 'admin/src/Controller/AgegroupsController.php'
+      - 'admin/forms/filter_agegroups.xml'
+      - 'admin/src/Field/JsmorderingField.php'
+      - 'admin/src/Model/SportstypesModel.php'
+      - 'admin/tmpl/sportstypes/**'
+      - 'admin/forms/filter_sportstypes.xml'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/tests/joomla56_admin_list_filters.php'
       - 'admin/src/Model/DatabasetoolModel.php'
       - '.github/workflows/joomla5-6-admin-agegroups.yml'
   pull_request:
@@ -21,6 +32,17 @@ on:
       - 'admin/src/View/Agegroups/**'
       - 'admin/src/Dispatcher/Dispatcher.php'
       - 'admin/src/Model/AgegroupsModel.php'
+      - 'admin/src/Model/AgegroupModel.php'
+      - 'admin/src/Controller/AgegroupsController.php'
+      - 'admin/forms/filter_agegroups.xml'
+      - 'admin/src/Field/JsmorderingField.php'
+      - 'admin/src/Model/SportstypesModel.php'
+      - 'admin/tmpl/sportstypes/**'
+      - 'admin/forms/filter_sportstypes.xml'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/tests/joomla56_admin_list_filters.php'
       - 'admin/src/Model/DatabasetoolModel.php'
       - '.github/workflows/joomla5-6-admin-agegroups.yml'
 
@@ -57,7 +79,7 @@ jobs:
           native_view=admin/src/View/Agegroups/HtmlView.php
           native_template=admin/tmpl/agegroups/default.php
 
-          grep -q "class_alias(HtmlView::class, 'sportsmanagementViewagegroups')" "$legacy_view"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$legacy_view"
           grep -q 'components/com_sportsmanagement/tmpl/agegroups/default.php' "$legacy_template"
 
           php -l admin/src/Dispatcher/Dispatcher.php
@@ -73,9 +95,26 @@ jobs:
 
           grep -q 'final class HtmlView extends BaseHtmlView' "$native_view"
           grep -q 'instanceof AgegroupsModel' "$native_view"
-          grep -q "bootComponent('com_sportsmanagement')->getMVCFactory()" "$native_view"
-          grep -q "createModel('Databasetool', 'Administrator')" "$native_view"
-          grep -q 'insertAgegroup' "$native_view"
+          grep -q 'getFilterForm()' "$native_view"
+          grep -q 'getActiveFilters()' "$native_view"
+          if grep -Eq 'seedAgegroups|insertAgegroup|createModel\(' "$native_view"; then
+            echo 'Agegroups listing must be read-only' >&2
+            exit 1
+          fi
+          grep -q "assertWritePermission('core.create')" admin/src/Controller/AgegroupsController.php
+          grep -q 'importSelectedAgeGroups' admin/src/Controller/AgegroupsController.php
+          grep -q "joomla.searchtools.default" "$native_template"
+
+          php -l admin/src/Field/JsmorderingField.php
+          php -l admin/src/Model/AgegroupModel.php
+          php -l admin/src/Controller/AgegroupsController.php
+          php -l admin/src/Model/SportstypesModel.php
+          php -l admin/tmpl/sportstypes/default.php
+          php -l admin/tmpl/sportstypes/default_data.php
+          php -l admin/tmpl/agegroups/default_data.php
+          php .github/tests/joomla56_admin_agegroups_model_options.php
+          php .github/tests/joomla56_admin_list_filters.php
+          python3 -c 'import xml.etree.ElementTree as ET; [ET.parse(p) for p in ("admin/forms/filter_agegroups.xml", "admin/forms/filter_sportstypes.xml")]'
           grep -q "ToolbarHelper::apply('agegroups.saveshort')" "$native_view"
           grep -q "ToolbarHelper::custom('agegroups.import'" "$native_view"
           grep -q "ToolbarHelper::archiveList('agegroup.export'" "$native_view"

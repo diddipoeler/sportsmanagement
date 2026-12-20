@@ -12,18 +12,18 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 ?>
 <div class="table-responsive">
-                    <table class="table table-striped table-hover mb-0">
+                    <table class="table table-striped table-hover mb-0" id="agegroupsList">
                         <thead>
                             <tr>
                                 <th class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></th>
-                                <th><?php echo Text::_('JGLOBAL_TITLE'); ?></th>
-                                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SPORT_TYPE'); ?></th>
-                                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_AGEGROUP_AGE_FROM'); ?></th>
-                                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_AGEGROUP_AGE_TO'); ?></th>
-                                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_AGEGROUP_SHORT_DEADLINE_DAY'); ?></th>
-                                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_AGEGROUP_COUNTRY'); ?></th>
-                                <th><?php echo Text::_('JSTATUS'); ?></th>
-                                <th><?php echo Text::_('JGLOBAL_FIELD_ID_LABEL'); ?></th>
+                                <th><?php echo HTMLHelper::_('searchtools.sort', 'JGLOBAL_TITLE', 'obj.name', $listDirn, $listOrder); ?></th>
+                                <th><?php echo HTMLHelper::_('searchtools.sort', 'COM_SPORTSMANAGEMENT_GLOBAL_SPORT_TYPE', 'sportstype', $listDirn, $listOrder); ?></th>
+                                <th><?php echo HTMLHelper::_('searchtools.sort', 'COM_SPORTSMANAGEMENT_ADMIN_AGEGROUP_AGE_FROM', 'obj.age_from', $listDirn, $listOrder); ?></th>
+                                <th><?php echo HTMLHelper::_('searchtools.sort', 'COM_SPORTSMANAGEMENT_ADMIN_AGEGROUP_AGE_TO', 'obj.age_to', $listDirn, $listOrder); ?></th>
+                                <th><?php echo HTMLHelper::_('searchtools.sort', 'COM_SPORTSMANAGEMENT_ADMIN_AGEGROUP_SHORT_DEADLINE_DAY', 'obj.deadline_day', $listDirn, $listOrder); ?></th>
+                                <th><?php echo HTMLHelper::_('searchtools.sort', 'COM_SPORTSMANAGEMENT_ADMIN_AGEGROUP_COUNTRY', 'obj.country', $listDirn, $listOrder); ?></th>
+                                <th><?php echo HTMLHelper::_('searchtools.sort', 'JSTATUS', 'obj.published', $listDirn, $listOrder); ?></th>
+                                <th><?php echo HTMLHelper::_('searchtools.sort', 'JGLOBAL_FIELD_ID_LABEL', 'obj.id', $listDirn, $listOrder); ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -36,9 +36,16 @@ use Joomla\CMS\Router\Route;
                                 <tr>
                                     <td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, (int) $item->id); ?></td>
                                     <td>
-                                        <a href="<?php echo Route::_('index.php?option=com_sportsmanagement&task=agegroup.edit&id=' . (int) $item->id); ?>">
+                                        <?php if ($canEdit) : ?>
+                                            <a href="<?php echo Route::_('index.php?option=com_sportsmanagement&task=agegroup.edit&id=' . (int) $item->id); ?>">
+                                                <?php echo htmlspecialchars((string) $item->name, ENT_QUOTES, 'UTF-8'); ?>
+                                            </a>
+                                            <input class="form-control form-control-sm mt-1" name="name<?php echo (int) $item->id; ?>"
+                                                aria-label="<?php echo Text::_('JGLOBAL_TITLE', true); ?>"
+                                                value="<?php echo htmlspecialchars((string) $item->name, ENT_QUOTES, 'UTF-8'); ?>">
+                                        <?php else : ?>
                                             <?php echo htmlspecialchars((string) $item->name, ENT_QUOTES, 'UTF-8'); ?>
-                                        </a>
+                                        <?php endif; ?>
                                     </td>
                                     <td><?php echo htmlspecialchars((string) $item->sportstype, ENT_QUOTES, 'UTF-8'); ?></td>
                                     <td><?php echo htmlspecialchars((string) $item->age_from, ENT_QUOTES, 'UTF-8'); ?></td>

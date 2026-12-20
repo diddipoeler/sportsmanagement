@@ -15,6 +15,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
+
 /**
  * List controller for age groups.
  */
@@ -32,7 +34,6 @@ class AgegroupsController extends SportsManagementAdminController
      */
     public function saveshort(): void
     {
-        $this->checkToken();
         $this->assertWritePermission();
 
         $model = $this->getModel();
@@ -61,7 +62,6 @@ class AgegroupsController extends SportsManagementAdminController
      */
     public function import(): void
     {
-        $this->checkToken();
         $this->assertWritePermission('core.create');
 
         $model = $this->getModel();
@@ -70,9 +70,46 @@ class AgegroupsController extends SportsManagementAdminController
             throw new \RuntimeException('SportsManagement age-group import model could not be loaded.', 500);
         }
 
-        $message = $model->importAgeGroupFile();
+        $post = $this->app->getInput()->post;
+        $filter = $post->get('filter', [], 'array');
+        $country = $filter['search_nation'] ?? $post->get('filter_search_nation', '', 'raw');
+        $sport = $filter['sports_type'] ?? $post->get('filter_sports_type', '', 'raw');
+        $country = is_string($country) ? strtoupper(trim($country)) : null;
+        $sportId = is_scalar($sport) && (is_string($sport) || is_int($sport))
+            ? filter_var($sport, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+            : false;
+        $hasCountry = $country !== '' && $country !== '0';
+        $hasSport = $sport !== '' && $sport !== '0' && $sport !== 0;
+        $url = 'index.php?option=com_sportsmanagement&view=agegroups';
 
-        $this->setRedirect('index.php?option=com_sportsmanagement&view=agegroups', $message);
+        if (!$hasCountry && !$hasSport) {
+            $model->importAgeGroupFile();
+            $this->setRedirect($url);
+
+            return;
+        }
+
+        if (!$hasCountry || !$hasSport || $country === null
+            || preg_match('/^[A-Z]{3}$/D', $country) !== 1 || $sportId === false) {
+            $this->setRedirect(
+                $url,
+                Text::sprintf(
+                    'JLIB_FORM_VALIDATE_FIELD_INVALID',
+                    Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_COUNTRY') . ' / '
+                        . Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SPORT_TYPE')
+                ),
+                'warning'
+            );
+
+            return;
+        }
+
+        if (!method_exists($model, 'importSelectedAgeGroups')) {
+            throw new \RuntimeException('SportsManagement age-group import model could not be loaded.', 500);
+        }
+
+        $message = $model->importSelectedAgeGroups($country, $sportId);
+        $this->setRedirect($url, $message);
     }
 
     /**

@@ -40,7 +40,7 @@ final class SportstypesModel extends SportsManagementListModel
             's.sportsart', 'sportsart',
             's.id', 'id',
             's.ordering', 'ordering',
-            's.published', 'published', 'state',
+            's.published', 'published', 'state', 'search',
             's.modified', 'modified',
             's.modified_by', 'modified_by',
             's.checked_out', 'checked_out',
@@ -63,14 +63,67 @@ final class SportstypesModel extends SportsManagementListModel
         parent::populateState($ordering, $direction);
 
         $app = $this->administratorApplication();
-        $this->setState(
-            'filter.search',
-            $app->getUserStateFromRequest($this->context . '.filter.search', 'filter_search', '', 'string')
-        );
-        $this->setState(
-            'filter.state',
-            $app->getUserStateFromRequest($this->context . '.filter.state', 'filter_state', '', 'string')
-        );
+        $input = $app->getInput();
+        $native = $input->get('filter', [], 'array');
+        $native = is_array($native) ? $native : [];
+        $saved = $app->getUserState($this->context . '.filter', []);
+        $saved = is_array($saved) ? $saved : [];
+        $legacyChanged = false;
+
+        foreach (['search', 'state'] as $filter) {
+            $legacy = 'filter_' . $filter;
+
+            if (array_key_exists($filter, $native)) {
+                $raw = $native[$filter];
+            } elseif ($input->exists($legacy)) {
+                $raw = $input->get($legacy, '', 'raw');
+                $legacyChanged = $legacyChanged || ($saved[$filter] ?? '') !== $raw;
+            } else {
+                $raw = $saved[$filter] ?? '';
+            }
+
+            $value = is_string($raw) || is_int($raw) ? trim((string) $raw) : '';
+            $this->setState('filter.' . $filter, $value);
+            $saved[$filter] = $value;
+        }
+
+        $app->setUserState($this->context . '.filter', $saved);
+
+        if ($legacyChanged) {
+            $this->setState('list.start', 0);
+            $app->setUserState($this->context . '.list.start', 0);
+        }
+
+        // Native search tools submit list[fullordering]. Accept the historical
+        // sort fields only when the native ordering was not submitted.
+        $list = $input->get('list', [], 'array');
+
+        if (!is_array($list) || !array_key_exists('fullordering', $list)) {
+            if ($input->exists('filter_order') || $input->exists('filter_order_Dir')) {
+                $order = $input->get('filter_order', $this->getState('list.ordering', 's.name'), 'cmd');
+                $dir = strtoupper($input->get('filter_order_Dir', $this->getState('list.direction', 'ASC'), 'cmd'));
+                $order = in_array($order, $this->filter_fields, true) ? $order : 's.name';
+                $dir = $dir === 'DESC' ? 'DESC' : 'ASC';
+                $this->setState('list.ordering', $order);
+                $this->setState('list.direction', $dir);
+                $savedList = $app->getUserState($this->context . '.list', []);
+                $savedList = is_array($savedList) ? $savedList : [];
+                $savedList['fullordering'] = $order . ' ' . $dir;
+                $app->setUserState($this->context . '.list', $savedList);
+            }
+        }
+    }
+
+    /**
+     * Include all filters in Joomla's list/query cache identity.
+     */
+    protected function getStoreId($id = '')
+    {
+        foreach (['search', 'state'] as $filter) {
+            $id .= ':' . serialize($this->getState('filter.' . $filter, ''));
+        }
+
+        return parent::getStoreId($id);
     }
 
     /**

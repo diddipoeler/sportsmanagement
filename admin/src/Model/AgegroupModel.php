@@ -90,6 +90,34 @@ class AgegroupModel extends SportsManagementAdminModel
     }
 
     /**
+     * Import a single explicitly selected country/sport pair from bundled XML.
+     * The administrator controller validates the POST token and creation ACL.
+     */
+    public function importSelectedAgeGroups(string $country, int $sportId): string
+    {
+        if (preg_match('/^[A-Z]{3}$/D', $country) !== 1 || $sportId <= 0) {
+            return Text::_('JERROR_AN_ERROR_HAS_OCCURRED');
+        }
+
+        $tool = $this->getMVCFactory()->createModel(
+            'Databasetool',
+            'Administrator',
+            ['ignore_request' => true]
+        );
+
+        if (!$tool instanceof DatabasetoolModel) {
+            throw new \RuntimeException('SportsManagement age-group import model could not be loaded.', 500);
+        }
+
+        // Database tool messages contain legacy HTML; render only safe text.
+        return htmlspecialchars(
+            strip_tags(str_replace('<br />', ' ', $tool->insertAgegroup($country, $sportId))),
+            ENT_QUOTES,
+            'UTF-8'
+        );
+    }
+
+    /**
      * Save selected age group names and aliases from the compact list.
      *
      * Loads selected IDs from Joomla POST, regenerates URL-safe aliases,
@@ -155,7 +183,13 @@ class AgegroupModel extends SportsManagementAdminModel
                     throw new \RuntimeException((string) $table->getError());
                 }
 
-                $table->name = trim((string) ($post['name' . $pk] ?? $table->name));
+                $name = $post['name' . $pk] ?? $table->name;
+
+                if (!is_string($name) || trim($name) === '') {
+                    throw new \RuntimeException('Invalid age-group name.');
+                }
+
+                $table->name = trim($name);
                 $table->alias = OutputFilter::stringURLSafe($table->name);
                 $table->modified = $modified;
                 $table->modified_by = (int) $user->id;

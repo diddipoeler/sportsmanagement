@@ -39,7 +39,8 @@ class AgegroupsModel extends SportsManagementListModel
             'sportstype',
             'obj.id', 'id',
             'obj.ordering', 'ordering',
-            'obj.published', 'published',
+            'obj.published', 'published', 'state',
+            'search', 'sports_type', 'search_nation',
             'obj.modified', 'modified',
         ];
 
@@ -59,43 +60,67 @@ class AgegroupsModel extends SportsManagementListModel
         parent::populateState($ordering, $direction);
 
         $app = $this->administratorApplication();
-
-        // Native search tools take precedence over explicitly submitted legacy filters.
         $input = $app->getInput();
         $native = $input->get('filter', [], 'array');
         $native = is_array($native) ? $native : [];
         $saved = $app->getUserState($this->context . '.filter', []);
         $saved = is_array($saved) ? $saved : [];
+        $legacyChanged = false;
+
         foreach (['search', 'state', 'sports_type', 'search_nation'] as $filter) {
             $legacy = 'filter_' . $filter;
+
             if (array_key_exists($filter, $native)) {
                 $raw = $native[$filter];
             } elseif ($input->exists($legacy)) {
                 $raw = $input->get($legacy, '', 'raw');
+                $legacyChanged = $legacyChanged || ($saved[$filter] ?? '') !== $raw;
             } else {
-                continue;
+                $raw = $saved[$filter] ?? '';
             }
+
             $value = is_string($raw) || is_int($raw) ? trim((string) $raw) : '';
             $this->setState('filter.' . $filter, $value);
             $saved[$filter] = $value;
         }
+
         $app->setUserState($this->context . '.filter', $saved);
 
-        $order = $app->getUserStateFromRequest(
-            $this->context . '.filter_order',
-            'filter_order',
-            'obj.name',
-            'cmd'
-        );
-        $direction = strtoupper((string) $app->getUserStateFromRequest(
-            $this->context . '.filter_order_Dir',
-            'filter_order_Dir',
-            'ASC',
-            'cmd'
-        ));
+        if ($legacyChanged) {
+            $this->setState('list.start', 0);
+            $app->setUserState($this->context . '.list.start', 0);
+        }
 
-        $this->setState('list.ordering', in_array($order, $this->filter_fields, true) ? $order : 'obj.name');
-        $this->setState('list.direction', $direction === 'DESC' ? 'DESC' : 'ASC');
+        // Native search tools submit list[fullordering]. Accept the historical
+        // sort fields only when the native ordering was not submitted.
+        $list = $input->get('list', [], 'array');
+
+        if (!is_array($list) || !array_key_exists('fullordering', $list)) {
+            if ($input->exists('filter_order') || $input->exists('filter_order_Dir')) {
+                $order = $input->get('filter_order', $this->getState('list.ordering', 'obj.name'), 'cmd');
+                $dir = strtoupper($input->get('filter_order_Dir', $this->getState('list.direction', 'ASC'), 'cmd'));
+                $order = in_array($order, $this->filter_fields, true) ? $order : 'obj.name';
+                $dir = $dir === 'DESC' ? 'DESC' : 'ASC';
+                $this->setState('list.ordering', $order);
+                $this->setState('list.direction', $dir);
+                $savedList = $app->getUserState($this->context . '.list', []);
+                $savedList = is_array($savedList) ? $savedList : [];
+                $savedList['fullordering'] = $order . ' ' . $dir;
+                $app->setUserState($this->context . '.list', $savedList);
+            }
+        }
+    }
+
+    /**
+     * Include all filters in Joomla's list/query cache identity.
+     */
+    protected function getStoreId($id = '')
+    {
+        foreach (['search', 'state', 'sports_type', 'search_nation'] as $filter) {
+            $id .= ':' . serialize($this->getState('filter.' . $filter, ''));
+        }
+
+        return parent::getStoreId($id);
     }
 
     /**
