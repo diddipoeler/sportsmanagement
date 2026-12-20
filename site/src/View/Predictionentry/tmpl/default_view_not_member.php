@@ -40,6 +40,8 @@ use Joomla\CMS\Router\Route;
         <input type="hidden" name="prediction_id" value="<?php echo (int) $this->predictionGameID; ?>">
         <input type="hidden" name="pj" value="<?php echo (int) $this->projectID; ?>">
         <input type="hidden" name="r" value="<?php echo (int) $this->roundID; ?>">
+        <input type="hidden" name="pggroup" value="<?php echo (int) $this->predictionGroupID; ?>">
+        <input type="hidden" name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>">
         <?php echo HTMLHelper::_('form.token'); ?>
     </form>
 <?php endif; ?>

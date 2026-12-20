@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Predictionresults;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\PredictionresultsModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementPredictionHtmlView;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -92,10 +94,6 @@ final class HtmlView extends SportsManagementPredictionHtmlView
         $this->ausgabeende = $this->limitstart + $this->limit;
         $this->headertitle = Text::_('COM_SPORTSMANAGEMENT_PRED_RESULTS_TITLE');
         $this->getDocument()->setTitle($this->headertitle);
-
-        if (!class_exists('JSMCountries', false)) {
-            require_once JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php';
-        }
     }
 
     /**
@@ -124,7 +122,8 @@ final class HtmlView extends SportsManagementPredictionHtmlView
     public function memberAvatar(object $member): string
     {
         $name = (string) (($member->aliasName ?? '') ?: ($member->name ?? ''));
-        $isOwnProfile = (int) ($member->pmID ?? 0) === $this->currentPredictionMemberID;
+        $memberId = (int) ($member->pmID ?? 0);
+        $isOwnProfile = $memberId > 0 && $memberId === $this->currentPredictionMemberID;
         $picture = (string) ($member->avatar ?? '');
         if ((!$isOwnProfile && empty($member->show_profile)) || $picture === '' || !$this->localImageExists($picture)) {
             $picture = 'images/com_sportsmanagement/database/placeholders/placeholder_150_2.png';
@@ -153,9 +152,18 @@ final class HtmlView extends SportsManagementPredictionHtmlView
         $name = (string) (($member->aliasName ?? '') ?: ($member->name ?? ''));
         $canOpenProfile = !empty($member->show_profile) || (int) ($row['pmID'] ?? 0) === $this->currentPredictionMemberID;
 
-        if (!empty($this->config['link_name_to']) && $canOpenProfile && class_exists('JSMPredictionHelperRoute')) {
-            $link = \JSMPredictionHelperRoute::getPredictionMemberRoute($this->predictionGameID, (int) $row['pmID']);
-            return HTMLHelper::link($link, htmlspecialchars($name, ENT_QUOTES, 'UTF-8'));
+        $memberId = (int) ($row['pmID'] ?? 0);
+        if (!empty($this->config['link_name_to']) && $canOpenProfile && $memberId > 0 && $this->predictionGameID > 0) {
+            $link = PredictionRouteHelper::member(
+                $this->predictionGameID,
+                $memberId,
+                null,
+                $this->projectID,
+                $this->predictionGroupID,
+                $this->roundID,
+                $this->databaseSelector
+            );
+            return HTMLHelper::link($link, htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
         }
 
         return htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
@@ -177,10 +185,11 @@ final class HtmlView extends SportsManagementPredictionHtmlView
 
         if ($mode === 'country_flag') {
             $country = (string) ($match->{$prefix . 'Country'} ?? '');
-            if ($country !== '' && class_exists('JSMCountries')) {
-                return (string) \JSMCountries::getCountryFlag($country);
+            if ($country === '') {
+                return '';
             }
-            return htmlspecialchars($country, ENT_QUOTES, 'UTF-8');
+
+            return CountryPresentationHelper::flag($country) ?: htmlspecialchars($country, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         }
 
         if (in_array($mode, ['logo_small', 'logo_middle', 'logo_big'], true)) {

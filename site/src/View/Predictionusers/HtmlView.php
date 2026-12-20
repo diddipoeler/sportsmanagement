@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Predictionusers;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\PersonProfileRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\PredictionusersModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementPredictionHtmlView;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -116,7 +117,7 @@ final class HtmlView extends SportsManagementPredictionHtmlView
      */
     public function memberAvatar(): string
     {
-        if (empty($this->config['show_photo']) || $this->predictionMemberID <= 0) {
+        if (!$this->canViewProfile || empty($this->config['show_photo']) || $this->predictionMemberID <= 0) {
             return '';
         }
 
@@ -154,31 +155,30 @@ final class HtmlView extends SportsManagementPredictionHtmlView
     /**
      * Render the member name with an optional external profile link.
      * Escapes the member text and delegates supported Joomla Contacts or
-     * Community Builder routes to the legacy route compatibility helper.
+     * Community Builder routes to the native person-profile route helper.
      * @return string Escaped or linked member name markup.
      */
     public function memberNameLink(): string
     {
-        $name = htmlspecialchars($this->memberDisplayName(), ENT_QUOTES, 'UTF-8');
+        $name = htmlspecialchars($this->memberDisplayName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $userId = (int) ($this->predictionMember->user_id ?? 0);
-        if ($userId <= 0 || !class_exists('sportsmanagementHelperRoute')) {
+        if (!$this->canViewProfile || $userId <= 0) {
             return $name;
         }
 
         $mode = (int) ($this->config['show_user_profile'] ?? 0);
-        if ($mode === 1 && method_exists('sportsmanagementHelperRoute', 'getContactRoute')) {
-            return HTMLHelper::link(\sportsmanagementHelperRoute::getContactRoute($userId), $name);
-        }
-        if ($mode === 2 && method_exists('sportsmanagementHelperRoute', 'getUserProfileRouteCBE')) {
-            $link = \sportsmanagementHelperRoute::getUserProfileRouteCBE(
+        $link = match ($mode) {
+            1 => PersonProfileRouteHelper::contact($userId, $this->databaseSelector),
+            2 => PersonProfileRouteHelper::cbe(
                 $userId,
                 $this->predictionGameID,
-                $this->predictionMember->pmID ?? $this->predictionMemberID
-            );
-            return HTMLHelper::link($link, $name);
-        }
+                $this->predictionMemberID,
+                $this->databaseSelector
+            ),
+            default => '',
+        };
 
-        return $name;
+        return $link !== '' ? HTMLHelper::link($link, $name) : $name;
     }
 
     /**

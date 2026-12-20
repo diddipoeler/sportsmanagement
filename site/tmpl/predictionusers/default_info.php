@@ -46,6 +46,7 @@ $renderTeams = static function (array $rows, string $emptyKey): string {
             <input type="hidden" name="uid" value="<?php echo (int) $this->predictionMemberID; ?>">
             <input type="hidden" name="r" value="<?php echo (int) $this->roundID; ?>">
             <input type="hidden" name="pggroup" value="<?php echo (int) $this->predictionGroupID; ?>">
+            <input type="hidden" name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>">
             <input type="hidden" name="task" value="predictionusers.selectprojectround">
             <label for="predictionusers-project" class="visually-hidden"><?php echo Text::_('COM_SPORTSMANAGEMENT_ALL_PROJECTS'); ?></label>
             <select id="predictionusers-project" name="pj" class="form-select inputbox" onchange="this.form.submit()">

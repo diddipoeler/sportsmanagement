@@ -10,7 +10,7 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
-use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteHelper;
 
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
@@ -25,14 +25,15 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
             <?= $this->loadTemplate('rankflashchart') ?>
         <?php endif; ?>
         <?php if ($this->showediticon) : ?>
-            <a class="btn btn-outline-primary" href="<?= $escape(SiteRouteHelper::view('predictionuser', [
-                'prediction_id' => $this->predictionGameID,
-                'uid' => $this->memberID,
-                'pj' => $this->projectID,
-                'r' => $this->roundID,
-                'cfg_which_database' => $this->databaseSelector,
-                'layout' => 'edit',
-            ])) ?>"><?= $escape(Text::_('JACTION_EDIT')) ?></a>
+            <a class="btn btn-outline-primary" href="<?= $escape(PredictionRouteHelper::member(
+                $this->predictionGameID,
+                $this->memberID,
+                'edit',
+                $this->projectID,
+                $this->predictionGroupID,
+                $this->roundID,
+                $this->databaseSelector
+            )) ?>"><?= $escape(Text::_('JACTION_EDIT')) ?></a>
         <?php endif; ?>
     <?php else : ?>
         <p class="alert alert-info"><?= $escape(Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_MEMBER_NO_PROFILE_SHOW')) ?></p>

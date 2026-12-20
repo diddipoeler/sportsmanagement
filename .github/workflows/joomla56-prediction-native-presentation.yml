@@ -1,0 +1,58 @@
+name: Joomla 5/6 native prediction presentation
+
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/Helper/PredictionRouteHelper.php'
+      - 'site/src/Helper/SiteRouteHelper.php'
+      - 'site/src/Helper/PersonProfileRouteHelper.php'
+      - 'site/src/Helper/CountryPresentationHelper.php'
+      - 'site/src/View/Prediction*/**'
+      - 'site/tmpl/prediction*/**'
+      - '.github/tests/joomla56_prediction_native_presentation.php'
+      - '.github/workflows/joomla56-prediction-native-presentation.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+    paths:
+      - 'site/src/Helper/PredictionRouteHelper.php'
+      - 'site/src/Helper/SiteRouteHelper.php'
+      - 'site/src/Helper/PersonProfileRouteHelper.php'
+      - 'site/src/Helper/CountryPresentationHelper.php'
+      - 'site/src/View/Prediction*/**'
+      - 'site/tmpl/prediction*/**'
+      - '.github/tests/joomla56_prediction_native_presentation.php'
+      - '.github/workflows/joomla56-prediction-native-presentation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prediction-presentation:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Lint native helpers, views, templates and regression
+        run: |
+          php -l site/src/Helper/PredictionRouteHelper.php
+          php -l site/src/View/Predictionresults/HtmlView.php
+          php -l site/src/View/Predictionusers/HtmlView.php
+          php -l site/tmpl/predictionheading/default_predictionheading.php
+          php -l site/tmpl/predictionranking/default_ranking.php
+          php -l site/tmpl/predictionuser/default.php
+          php -l site/tmpl/predictionusers/default_info.php
+          php -l site/tmpl/predictionentry/default_view_not_member.php
+          php -l site/src/View/Predictionusers/tmpl/default_info.php
+          php -l site/src/View/Predictionentry/tmpl/default_view_not_member.php
+          php -l .github/tests/joomla56_prediction_native_presentation.php
+      - name: Exercise prediction routes, privacy and native templates
+        run: php .github/tests/joomla56_prediction_native_presentation.php

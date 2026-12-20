@@ -9,6 +9,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -107,13 +108,12 @@ $logoForTeam = static function (?object $team, string $size): string {
         $member = $row['member'] ?? null;
         $isCurrent = !$this->groupRanking && (int) $key === $currentMemberId;
         $style = $isCurrent ? 'background-color:' . htmlspecialchars((string) $this->config['background_color_ranking'], ENT_QUOTES, 'UTF-8') . ';color:black;' : '';
-        $detailsUrl = JSMPredictionHelperRoute::getPredictionResultsRoute(
+        $detailsUrl = PredictionRouteHelper::results(
             $this->predictionGameID,
             $this->roundID,
             $this->projectID,
             $this->groupRanking ? 0 : (int) $key,
-            '',
-            $this->groupRanking ? (int) $row['pg_group_id'] : 0,
+            $this->groupRanking ? (int) $row['pg_group_id'] : $this->predictionGroupID,
             $this->databaseSelector
         );
         ?>
@@ -129,7 +129,7 @@ $logoForTeam = static function (?object $team, string $size): string {
                     <?php
                     $avatar = (string) ($member->avatar ?? '');
                     $avatarPath = JPATH_ROOT . '/' . ltrim($avatar, '/');
-                    if ($avatar === '' || !is_file($avatarPath)) {
+                    if ((!$isCurrent && empty($member->show_profile)) || $avatar === '' || !is_file($avatarPath)) {
                         $avatar = 'images/com_sportsmanagement/database/placeholders/placeholder_150_2.png';
                     }
                     ?>
@@ -139,7 +139,7 @@ $logoForTeam = static function (?object $team, string $size): string {
                     <?php
                     $displayName = (string) (($member->aliasName ?? '') ?: ($member->name ?? ''));
                     if (!empty($this->config['link_name_to']) && (!empty($member->show_profile) || $isCurrent)) {
-                        $memberUrl = JSMPredictionHelperRoute::getPredictionMemberRoute($this->predictionGameID, (int) $key, 0, $this->projectID, 0, $this->roundID, $this->databaseSelector);
+                        $memberUrl = PredictionRouteHelper::member($this->predictionGameID, (int) $key, null, $this->projectID, $this->predictionGroupID, $this->roundID, $this->databaseSelector);
                         echo '<a href="' . htmlspecialchars($memberUrl, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($displayName, ENT_QUOTES, 'UTF-8') . '</a>';
                     } else {
                         echo htmlspecialchars($displayName, ENT_QUOTES, 'UTF-8');

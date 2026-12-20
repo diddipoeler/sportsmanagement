@@ -161,6 +161,21 @@ final class PredictionRouteHelper
     }
 
     /**
+     * Build the rules page for the selected prediction game and database.
+     *
+     * @param int $predictionId Prediction game ID.
+     * @param int $database Component database selector.
+     * @return string Routed prediction rules URL.
+     */
+    public static function rules(int $predictionId, int $database = 0): string
+    {
+        return SiteRouteHelper::view('predictionrules', [
+            'cfg_which_database' => self::databaseSelector($database),
+            'prediction_id' => max(0, $predictionId),
+        ]);
+    }
+
+    /**
      * Restrict prediction routes to supported database selections.
      *
      * Joomla's SportsManagement database resolver recognises zero for the
