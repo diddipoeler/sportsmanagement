@@ -21,6 +21,7 @@ use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
@@ -423,46 +424,90 @@ final class ProjectModel extends SportsManagementAdminModel
     }
 
     /**
-     * Delete selected projects after checking the user's component ACL.
+     * Delete selected projects and their existing dependent data atomically.
      *
-     * Rejects missing or unauthorised identities before removing dependent rows.
-     * Passes strictly validated project keys to the dependent-data cleanup and
-     * then to Joomla's inherited project deletion.
+     * Validate the entire selection, including checkout ownership and native
+     * Joomla delete permission, before removing any related records. Keep
+     * cleanup and the inherited deletion (including plugin vetoes) in one
+     * transaction so a failed project deletion cannot leave empty projects.
      *
      * @param mixed $pks Project primary keys, passed by reference.
-     * @return bool Whether the deletion was permitted and completed.
+     * @return bool Whether every selected project was deleted.
      */
     public function delete(&$pks)
     {
         if (!$this->canWriteProjects('core.delete')) {
+            $this->setError(Text::_('JERROR_ALERTNOAUTHOR'));
             return false;
         }
 
         $ids = $this->normaliseIds($pks);
-
-        if (!$ids) {
+        if (!$ids || !is_array($pks) || count($pks) > 5000) {
+            $this->setError(Text::_('JGLOBAL_NO_ITEM_SELECTED'));
             return false;
         }
 
-        if (!$this->deleteProjectsData($ids)) {
+        // Do not silently drop malformed IDs from a destructive selection.
+        foreach ($pks as $id) {
+            if (!$this->normaliseIds([$id])) {
+                $this->setError(Text::_('JGLOBAL_NO_ITEM_SELECTED'));
+                return false;
+            }
+        }
+
+        $db = $this->getDatabase();
+        $started = false;
+        $previousCount = self::$db_num_rows;
+
+        try {
+            $db->transactionStart();
+            $started = true;
+            $table = $this->getTable();
+            $actor = (int) $this->administratorApplication()->getIdentity()->id;
+
+            foreach ($ids as $id) {
+                if (!$table->load($id) || !$this->canDelete($table)
+                    || ((int) ($table->checked_out ?? 0) > 0 && (int) $table->checked_out !== $actor)) {
+                    throw new \RuntimeException('Project unavailable for deletion.');
+                }
+            }
+
+            $this->removeProjectDependencies($ids);
+            $deleted = $ids;
+            if (!parent::delete($deleted) || array_values($deleted) !== $ids) {
+                throw new \RuntimeException('Joomla rejected project deletion.');
+            }
+
+            $db->transactionCommit();
+            $started = false;
+        } catch (\Throwable $e) {
+            if ($started) {
+                $db->transactionRollback();
+            }
+            self::$db_num_rows = $previousCount;
+            Log::add(__METHOD__ . ' failed (' . get_class($e) . ').', Log::WARNING, 'com_sportsmanagement');
+            $this->setError(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
             return false;
         }
 
         $pks = $ids;
-        $this->administratorApplication()->setUserState('com_sportsmanagement.pid', 0);
+        $app = $this->administratorApplication();
+        if (in_array((int) $app->getUserState('com_sportsmanagement.pid', 0), $ids, true)) {
+            $app->setUserState('com_sportsmanagement.pid', 0);
+        }
 
-        return parent::delete($pks);
+        return true;
     }
 
     /**
-     * Delete dependent round, match and project records before parent deletion.
+     * Retain the legacy dependent-record cleanup entry point.
      *
-     * Checks component delete permission even for direct helper calls, resolves
-     * dependent records and removes the related records transactionally.
-     * A failed database operation rolls back the dependent-record cleanup.
+     * The project list's delete operation instead includes cleanup in the
+     * same transaction as the native Joomla project deletion. This method
+     * remains available to callers requiring only the historical cleanup.
      *
      * @param mixed $pk Project identifiers to clean up.
-     * @return bool Whether the dependent-data cleanup completed.
+     * @return bool Whether the dependent-record cleanup completed.
      */
     public function deleteProjectsData($pk = []): bool
     {
@@ -471,60 +516,77 @@ final class ProjectModel extends SportsManagementAdminModel
         }
 
         $projectIds = $this->normaliseIds($pk);
-
         if (!$projectIds) {
             return true;
         }
 
         $db = $this->getDatabase();
-
+        $started = false;
+        $previousCount = self::$db_num_rows;
         try {
-            $roundIds = $this->loadIdsForProjects('#__sportsmanagement_round', 'project_id', $projectIds);
-            $matchIds = $roundIds
-                ? $this->loadIds('#__sportsmanagement_match', 'round_id', $roundIds)
-                : [];
-
             $db->transactionStart();
-
-            if ($matchIds) {
-                foreach ([
-                    '#__sportsmanagement_match_commentary',
-                    '#__sportsmanagement_match_event',
-                    '#__sportsmanagement_match_player',
-                    '#__sportsmanagement_match_referee',
-                    '#__sportsmanagement_match_single',
-                    '#__sportsmanagement_match_staff',
-                    '#__sportsmanagement_match_staff_statistic',
-                    '#__sportsmanagement_match_statistic',
-                ] as $table) {
-                    $this->deleteFromExistingTable($table, 'match_id', $matchIds);
-                }
-
-                $this->deleteFromExistingTable('#__sportsmanagement_match', 'id', $matchIds);
-            }
-
-            foreach ([
-                '#__sportsmanagement_person_project_position',
-                '#__sportsmanagement_project_position',
-                '#__sportsmanagement_project_referee',
-                '#__sportsmanagement_project_team',
-                '#__sportsmanagement_division',
-            ] as $table) {
-                $this->deleteFromExistingTable($table, 'project_id', $projectIds);
-            }
-
-            if ($roundIds) {
-                $this->deleteFromExistingTable('#__sportsmanagement_round', 'id', $roundIds);
-            }
-
+            $started = true;
+            $this->removeProjectDependencies($projectIds);
             $db->transactionCommit();
 
             return true;
         } catch (\Throwable $e) {
-            $db->transactionRollback();
-            $this->setError($e->getMessage());
+            if ($started) {
+                $db->transactionRollback();
+            }
+            self::$db_num_rows = $previousCount;
+            Log::add(__METHOD__ . ' failed (' . get_class($e) . ').', Log::WARNING, 'com_sportsmanagement');
+            $this->setError(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
 
             return false;
+        }
+    }
+
+    /**
+     * Remove the existing project-dependent match, round and project data.
+     *
+     * The caller owns the transaction and must already have validated the
+     * selected project IDs and delete permission.
+     *
+     * @param array $projectIds Validated project identifiers.
+     * @return void
+     */
+    private function removeProjectDependencies(array $projectIds): void
+    {
+        $roundIds = $this->loadIdsForProjects('#__sportsmanagement_round', 'project_id', $projectIds);
+        $matchIds = $roundIds
+            ? $this->loadIds('#__sportsmanagement_match', 'round_id', $roundIds)
+            : [];
+
+        if ($matchIds) {
+            foreach ([
+                '#__sportsmanagement_match_commentary',
+                '#__sportsmanagement_match_event',
+                '#__sportsmanagement_match_player',
+                '#__sportsmanagement_match_referee',
+                '#__sportsmanagement_match_single',
+                '#__sportsmanagement_match_staff',
+                '#__sportsmanagement_match_staff_statistic',
+                '#__sportsmanagement_match_statistic',
+            ] as $table) {
+                $this->deleteFromExistingTable($table, 'match_id', $matchIds);
+            }
+
+            $this->deleteFromExistingTable('#__sportsmanagement_match', 'id', $matchIds);
+        }
+
+        foreach ([
+            '#__sportsmanagement_person_project_position',
+            '#__sportsmanagement_project_position',
+            '#__sportsmanagement_project_referee',
+            '#__sportsmanagement_project_team',
+            '#__sportsmanagement_division',
+        ] as $table) {
+            $this->deleteFromExistingTable($table, 'project_id', $projectIds);
+        }
+
+        if ($roundIds) {
+            $this->deleteFromExistingTable('#__sportsmanagement_round', 'id', $roundIds);
         }
     }
 
@@ -871,7 +933,9 @@ final class ProjectModel extends SportsManagementAdminModel
             ->delete($db->quoteName($table))
             ->whereIn($db->quoteName($field), $ids, ParameterType::INTEGER);
         $db->setQuery($query);
-        $db->execute();
+        if (!$db->execute()) {
+            throw new \RuntimeException('Project dependency deletion failed.');
+        }
         self::$db_num_rows += (int) $db->getAffectedRows();
     }
 
@@ -1010,7 +1074,7 @@ final class ProjectModel extends SportsManagementAdminModel
         $identity = $this->administratorApplication()->getIdentity();
 
         return is_object($identity)
-            && (int) ($identity->id ?? 0) > 0
+            && $this->normaliseIds([$identity->id ?? null]) !== []
             && method_exists($identity, 'authorise')
             && $identity->authorise($permission, 'com_sportsmanagement');
     }

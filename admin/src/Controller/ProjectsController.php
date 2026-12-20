@@ -59,6 +59,48 @@ final class ProjectsController extends SportsManagementAdminController
     }
 
     /**
+     * Permanently remove selected projects using Joomla's list controller.
+     *
+     * Require an authenticated administrator, the POST form token and
+     * component delete permission. Reject malformed or empty POST selections
+     * before Joomla's integer filter can coerce them into different IDs.
+     *
+     * @return void
+     * @throws \RuntimeException When the token or permission is invalid.
+     */
+    public function delete()
+    {
+        $this->assertProjectPermission('core.delete');
+        $input = $this->app->getInput();
+        $raw = $input->post->get('cid', [], 'raw');
+        $ids = [];
+
+        if (is_array($raw) && count($raw) <= 5000) {
+            foreach ($raw as $value) {
+                $id = self::authenticatedUserId($value);
+                if ($id === 0) {
+                    $ids = [];
+                    break;
+                }
+                $ids[$id] = $id;
+            }
+        }
+
+        if (!$ids) {
+            $this->setRedirect(
+                Route::_('index.php?option=com_sportsmanagement&view=projects', false),
+                Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_SAVE_NO_SELECT'),
+                'warning'
+            );
+            return;
+        }
+
+        // AdminController::delete reads the main input, not just POST.
+        $input->set('cid', array_values($ids));
+        parent::delete();
+    }
+
+    /**
      * Resolve a project model with the Joomla administrator MVC factory.
      *
      * Uses the Project model by default, preserves the list controller's
@@ -141,19 +183,7 @@ final class ProjectsController extends SportsManagementAdminController
             throw new \InvalidArgumentException('Unsupported SportsManagement project action.', 400);
         }
 
-        if (!Session::checkToken('post')) {
-            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
-        }
-
-        $identity = $this->app->getIdentity();
-
-        // An ACL shim may grant access for a guest or malformed identity.
-        // Only a real authenticated user can reach project write models.
-        if (!is_object($identity) || self::authenticatedUserId($identity->id ?? null) === 0
-            || !is_callable([$identity, 'authorise'])
-            || !$identity->authorise($permission, 'com_sportsmanagement')) {
-            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
-        }
+        $this->assertProjectPermission($permission);
 
         $model = $this->getModel();
 
@@ -175,5 +205,29 @@ final class ProjectsController extends SportsManagementAdminController
             $message,
             $ok ? 'message' : 'warning'
         );
+    }
+
+    /**
+     * Enforce POST token validation and component ACL for project writes.
+     *
+     * @param string $permission Required component permission.
+     * @return void
+     * @throws \RuntimeException When the request is unauthenticated or forbidden.
+     */
+    private function assertProjectPermission(string $permission): void
+    {
+        if (!Session::checkToken('post')) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+        }
+
+        $identity = $this->app->getIdentity();
+
+        // An ACL shim may grant access for a guest or malformed identity.
+        // Only a real authenticated user can reach project write models.
+        if (!is_object($identity) || self::authenticatedUserId($identity->id ?? null) === 0
+            || !is_callable([$identity, 'authorise'])
+            || !$identity->authorise($permission, 'com_sportsmanagement')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
     }
 }

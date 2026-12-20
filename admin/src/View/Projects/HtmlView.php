@@ -191,6 +191,15 @@ final class HtmlView extends BaseHtmlView
         ToolbarHelper::checkin('projects.checkin');
         ToolbarHelper::trash('projects.trash');
 
+        // Permanent deletion is distinct from moving a project to the trash.
+        if (is_object($this->user) && (int) ($this->user->id ?? 0) > 0
+            && $this->user->authorise('core.delete', 'com_sportsmanagement')) {
+            self::administratorApplication()->getDocument()->getToolbar('toolbar')
+                ->delete('projects.delete', 'JTOOLBAR_DELETE')
+                ->message('JGLOBAL_CONFIRM_DELETE')
+                ->listCheck(true);
+        }
+
         if ($this->user && $this->user->authorise('core.admin', 'com_sportsmanagement')) {
             ToolbarHelper::preferences('com_sportsmanagement');
         }

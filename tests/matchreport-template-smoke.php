@@ -6,15 +6,6 @@
  */
 declare(strict_types=1);
 
-namespace Joomla\CMS {
-    final class Factory {
-        public static function getApplication() {
-            return new class {
-                public function getTemplate(): string { return 'cassiopeia'; }
-            };
-        }
-    }
-}
 namespace Joomla\CMS\HTML {
     final class HTMLHelper {
         public static function _(...$args): void {}
@@ -33,6 +24,7 @@ namespace {
         throw new ErrorException($message, 0, $severity, $file, $line);
     });
     final class ReportFixture {
+        public object $app;
         public ?object $match;
         public ?object $project;
         public ?object $team1;
@@ -53,6 +45,9 @@ namespace {
         public bool $extended2 = false;
         public string $divclasscontainer = 'container-fluid';
         public function __construct(string $sport) {
+            $this->app = new class {
+                public function getTemplate(): string { return 'cassiopeia'; }
+            };
             $this->project = (object) ['sport_type_name' => $sport];
             $this->match = (object) ['summary' => 'Match summary'];
             $this->team1 = (object) ['id' => 1];

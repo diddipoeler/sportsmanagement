@@ -12,11 +12,19 @@
  */
 declare(strict_types=1);
 
+namespace Joomla\CMS\Language {
+    final class Text {
+        public static function _(string $key): string { return $key; }
+    }
+}
+
 namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
     class SportsManagementAdminModel
     {
         public object $testApp;
         public int $databaseRequests = 0;
+        public function setError(string $message): void {}
+
 
         /**
          * Supply the current fake Joomla backend application.
