@@ -55,7 +55,9 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rankingmatrix/view.html.php Rankingmatrix sportsmanagementViewRankingmatrix
           grep -Fq -- 'parent::prepareView()' site/src/View/Rankingmatrix/HtmlView.php
           grep -Fq -- 'instanceof HtmlDocument' site/src/View/Rankingmatrix/HtmlView.php
-          grep -Fq -- 'registerAndUseScript(' site/src/View/Rankingmatrix/HtmlView.php
+          grep -Fq -- "assetExists('script', \$assetName)" site/src/View/Rankingmatrix/HtmlView.php
+          grep -Fq -- 'registerScript(' site/src/View/Rankingmatrix/HtmlView.php
+          grep -Fq -- 'useScript($assetName)' site/src/View/Rankingmatrix/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' site/src/View/Rankingmatrix/HtmlView.php
           ! grep -Fq -- 'addCustomTag(' site/src/View/Rankingmatrix/HtmlView.php
           ! grep -Fq -- '->addScript(' site/src/View/Rankingmatrix/HtmlView.php

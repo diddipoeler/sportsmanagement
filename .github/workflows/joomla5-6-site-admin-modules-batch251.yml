@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/results/tmpl/form.php'
+      - 'site/tmpl/results/form.php'
       - 'admin/src/Field/DependsqlField.php'
       - 'admin/src/Field/MultidependsqlField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
@@ -15,6 +16,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/results/tmpl/form.php'
+      - 'site/tmpl/results/form.php'
       - 'admin/src/Field/DependsqlField.php'
       - 'admin/src/Field/MultidependsqlField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
@@ -56,8 +58,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/views/results/tmpl/form.php
-          ! grep -Fq 'Factory::getApplication()' site/views/results/tmpl/form.php
+          grep -Fq "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/results/form.php';" site/views/results/tmpl/form.php
+          php -l site/tmpl/results/form.php
+          grep -Fq -- '$this->input->getInt' site/tmpl/results/form.php
+          grep -Fq -- "HTMLHelper::_('form.token')" site/tmpl/results/form.php
+          ! grep -Fq 'Factory::getApplication()' site/tmpl/results/form.php
 
           grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/Field/DependsqlField.php
           grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/Field/MultidependsqlField.php

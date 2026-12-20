@@ -5,9 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/results/tmpl/form_row.php'
+      - 'site/tmpl/results/form_row.php'
       - 'site/views/results/tmpl/form_bootstrap_row.php'
+      - 'site/tmpl/results/form_bootstrap_row.php'
       - 'site/views/results/tmpl/form_dfcday.php'
+      - 'site/tmpl/results/form_dfcday.php'
       - 'site/views/results/tmpl/form_dfcday_row.php'
+      - 'site/tmpl/results/form_dfcday_row.php'
       - 'site/views/teaminfo/tmpl/default_teaminfo.php'
       - 'admin/views/project/tmpl/panel.php'
       - 'admin/views/players/tmpl/default.php'
@@ -16,9 +20,13 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/results/tmpl/form_row.php'
+      - 'site/tmpl/results/form_row.php'
       - 'site/views/results/tmpl/form_bootstrap_row.php'
+      - 'site/tmpl/results/form_bootstrap_row.php'
       - 'site/views/results/tmpl/form_dfcday.php'
+      - 'site/tmpl/results/form_dfcday.php'
       - 'site/views/results/tmpl/form_dfcday_row.php'
+      - 'site/tmpl/results/form_dfcday_row.php'
       - 'site/views/teaminfo/tmpl/default_teaminfo.php'
       - 'admin/views/project/tmpl/panel.php'
       - 'admin/views/players/tmpl/default.php'
@@ -61,13 +69,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in             site/views/results/tmpl/form_row.php             site/views/results/tmpl/form_bootstrap_row.php             site/views/results/tmpl/form_dfcday.php             site/views/results/tmpl/form_dfcday_row.php; do
-            grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
-            if grep -Fq -- 'Factory::getApplication()' "$file"; then
-              echo "$file regressed to Factory::getApplication()" >&2
+          for name in form_row.php form_bootstrap_row.php form_dfcday.php form_dfcday_row.php; do
+            legacy="site/views/results/tmpl/$name"
+            native="site/tmpl/results/$name"
+            grep -Fq -- "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/results/$name';" "$legacy"
+            php -l "$native"
+            if grep -Fq -- 'Factory::getApplication()' "$native"; then
+              echo "$native regressed to Factory::getApplication()" >&2
               exit 1
             fi
           done
+          grep -Fq -- '$match->allowed' site/tmpl/results/form_row.php
+          grep -Fq -- "require __DIR__ . '/form_row.php';" site/tmpl/results/form_bootstrap_row.php
+          grep -Fq -- "require __DIR__ . '/form_row.php';" site/tmpl/results/form_dfcday_row.php
+          grep -Fq -- "require __DIR__ . '/form.php';" site/tmpl/results/form_dfcday.php
           grep -Fq -- "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/teaminfo/default_teaminfo.php';" site/views/teaminfo/tmpl/default_teaminfo.php
           grep -Fq -- "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/project/panel.php';" admin/views/project/tmpl/panel.php
           grep -Fq -- "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/players/default.php';" admin/views/players/tmpl/default.php
