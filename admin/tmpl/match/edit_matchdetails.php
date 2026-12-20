@@ -10,6 +10,10 @@
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+
+if (!isset($renderFields)) {
+    require __DIR__ . '/edit_context.php';
+}
 ?>            <fieldset class="options-form mb-4">
                 <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_F_MD'); ?></legend>
                 <?php $renderFields($this->form->getFieldset('matchdetails')); ?>

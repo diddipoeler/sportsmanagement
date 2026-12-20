@@ -10,6 +10,10 @@
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+
+if (!isset($renderFields, $escape)) {
+    require __DIR__ . '/edit_context.php';
+}
 ?>            <fieldset class="options-form">
                 <legend><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_F_SD'); ?></legend>
                 <?php if (($this->match->hometeam ?? '') !== '' || ($this->match->awayteam ?? '') !== '') : ?>

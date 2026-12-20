@@ -12,6 +12,10 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+
+$user ??= $this->getCurrentUser();
+$listOrder ??= (string) $this->state->get('list.ordering', 'obj.name');
+$listDirn ??= (string) $this->state->get('list.direction', 'ASC');
 ?>
 <div class="table-responsive">
         <table class="table table-striped" id="eventtypesList">

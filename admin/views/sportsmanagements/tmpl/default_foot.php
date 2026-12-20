@@ -3,7 +3,7 @@
  *
  * SportsManagement ein Programm zur Verwaltung für alle Sportarten
  *
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage sportsmanagements
  * @file       default_foot.php
@@ -11,10 +11,6 @@
  * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
+\defined('_JEXEC') or die;
 
-
-defined('_JEXEC') or die('Restricted Access');
-?>
-<tr>
-    <td colspan="3"><?php echo $this->pagination->getListFooter(); ?></td>
-</tr>
+require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/sportsmanagements/default_foot.php';

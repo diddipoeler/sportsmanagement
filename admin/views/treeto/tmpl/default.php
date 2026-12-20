@@ -9,4 +9,4 @@
  */
 \defined('_JEXEC') or die;
 
-require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/treeto/edit.php';
+require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/treeto/default.php';

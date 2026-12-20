@@ -9,10 +9,4 @@
  */
 \defined('_JEXEC') or die;
 
-$nativeTemplate = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/cpanel/native.php';
-
-if (!is_file($nativeTemplate)) {
-    throw new \RuntimeException('SportsManagement native Joomla 5/6 cPanel template could not be loaded.', 500);
-}
-
-require $nativeTemplate;
+require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/cpanel/native.php';

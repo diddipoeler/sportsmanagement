@@ -12,6 +12,8 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagement
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 
+
+$escape ??= static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 ?>
 <div id="editcell">
     <!--		<fieldset class="adminform"> -->

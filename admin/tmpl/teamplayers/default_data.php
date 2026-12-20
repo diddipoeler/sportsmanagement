@@ -7,12 +7,16 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 \defined('_JEXEC') or die;
-use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+
+// Support direct layout loading as well as inclusion from the full native list.
+if (!isset($user, $listOrder, $listDirn, $isPlayer, $renderOptions)) {
+    require __DIR__ . '/list_context.php';
+}
 ?><div class="table-responsive">
         <table class="table table-striped align-middle" id="teamplayersList">
             <thead>

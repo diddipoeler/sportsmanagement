@@ -7,6 +7,7 @@ on:
       - 'site/views/editperson/tmpl/assignperson.php'
       - 'site/tmpl/editperson/assignperson.php'
       - 'site/assets/js/assignperson.js'
+      - 'admin/tmpl/match/editstats.php'
       - 'admin/views/match/tmpl/editstats.php'
       - 'admin/assets/js/matchstats.js'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
@@ -22,6 +23,7 @@ on:
       - 'site/views/editperson/tmpl/assignperson.php'
       - 'site/tmpl/editperson/assignperson.php'
       - 'site/assets/js/assignperson.js'
+      - 'admin/tmpl/match/editstats.php'
       - 'admin/views/match/tmpl/editstats.php'
       - 'admin/assets/js/matchstats.js'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
@@ -47,7 +49,7 @@ jobs:
           set -euo pipefail
           files=(
             site/tmpl/editperson/assignperson.php
-            admin/views/match/tmpl/editstats.php
+            admin/tmpl/match/editstats.php
             modules/mod_sportsmanagement_eventsranking/helper.php
           )
           for file in "${files[@]}"; do
@@ -66,13 +68,13 @@ jobs:
 
           grep -Fq "'com_sportsmanagement.site.assignperson'" site/tmpl/editperson/assignperson.php
           grep -Fq 'data-jsm-assign-person' site/tmpl/editperson/assignperson.php
-          grep -Fq "'com_sportsmanagement.admin.matchstats'" admin/views/match/tmpl/editstats.php
-          grep -Fq "HTMLHelper::_('uitab.startTabSet'" admin/views/match/tmpl/editstats.php
-          grep -Fq '$this->app->getInput()' admin/views/match/tmpl/editstats.php
+          grep -Fq "'com_sportsmanagement.admin.matchstats'" admin/tmpl/match/editstats.php
+          grep -Fq "HTMLHelper::_('uitab.startTabSet'" admin/tmpl/match/editstats.php
+          grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()->getInput()' admin/tmpl/match/editstats.php
 
           if grep -Eiq '<script[[:space:]>]|onclick[[:space:]]*=|onchange[[:space:]]*=' \
             site/tmpl/editperson/assignperson.php \
-            admin/views/match/tmpl/editstats.php; then
+            admin/tmpl/match/editstats.php; then
             echo 'Popup layouts regressed to inline JavaScript.' >&2
             exit 1
           fi

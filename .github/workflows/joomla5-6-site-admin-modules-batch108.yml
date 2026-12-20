@@ -7,6 +7,7 @@ on:
       - 'site/views/editperson/tmpl/assignperson.php'
       - 'site/tmpl/editperson/assignperson.php'
       - 'site/assets/js/assignperson.js'
+      - 'admin/tmpl/match/editstats.php'
       - 'admin/views/match/tmpl/editstats.php'
       - 'admin/assets/js/matchstats.js'
       - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.xml'
@@ -18,6 +19,7 @@ on:
       - 'site/views/editperson/tmpl/assignperson.php'
       - 'site/tmpl/editperson/assignperson.php'
       - 'site/assets/js/assignperson.js'
+      - 'admin/tmpl/match/editstats.php'
       - 'admin/views/match/tmpl/editstats.php'
       - 'admin/assets/js/matchstats.js'
       - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.xml'
@@ -44,7 +46,7 @@ jobs:
 
           php_files=(
             site/tmpl/editperson/assignperson.php
-            admin/views/match/tmpl/editstats.php
+            admin/tmpl/match/editstats.php
           )
 
           for file in "${php_files[@]}"; do
@@ -71,11 +73,11 @@ jobs:
             exit 1
           fi
 
-          admin_layout=admin/views/match/tmpl/editstats.php
+          admin_layout=admin/tmpl/match/editstats.php
           admin_js=admin/assets/js/matchstats.js
           grep -Fq "registerAndUseScript(" "$admin_layout"
           grep -Fq "'com_sportsmanagement.admin.matchstats'" "$admin_layout"
-          grep -Fq '$this->app->getInput()' "$admin_layout"
+          grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()->getInput()' "$admin_layout"
           grep -Fq "HTMLHelper::_('uitab.startTabSet'" "$admin_layout"
           grep -Fq 'data-jsm-match-stats-form' "$admin_layout"
           grep -Fq 'window.SportsManagementMatchStats' "$admin_js"

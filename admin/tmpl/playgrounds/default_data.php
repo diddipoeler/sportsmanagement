@@ -11,6 +11,12 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+
+$user ??= $this->getCurrentUser();
+$listOrder ??= (string) $this->state->get('list.ordering', 'v.name');
+$listDirn ??= (string) $this->state->get('list.direction', 'ASC');
+$canEdit ??= $user->authorise('core.edit', 'com_sportsmanagement');
+$canChange ??= $user->authorise('core.edit.state', 'com_sportsmanagement');
 ?><div class="table-responsive">
         <table class="table table-striped align-middle" id="playgroundsList">
             <caption class="visually-hidden"><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_PLAYGROUNDS_TITLE'); ?></caption>

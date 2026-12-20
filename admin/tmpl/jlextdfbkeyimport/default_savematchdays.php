@@ -11,9 +11,13 @@
 /** SportsManagement DFB-key match creation template. */
 defined('_JEXEC') or die('Restricted access');
 
-use Joomla\CMS\Factory;
+use Joomla\CMS\Date\Date;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+
+// The native view registers these paths; direct partial loads need them too.
+$this->addTemplatePath(dirname(__DIR__) . '/footer');
+$this->addTemplatePath(dirname(__DIR__) . '/listheader');
 
 $this->tips[] = Text::_('COM_SPORTSMANAGEMENT_ADMIN_DFBKEYS_INFO_12');
 echo $this->loadTemplate('jsm_notes');
@@ -55,7 +59,7 @@ echo $this->loadTemplate('jsm_tips');
                         </td>
                         <td>
                             <?php
-                            $date = Factory::getDate($rowdays->match_date)->format('d-m-Y');
+                            $date = (new Date($rowdays->match_date))->format('d-m-Y');
                             echo HTMLHelper::calendar(
                                 $date,
                                 'match_date[' . $i . ']',

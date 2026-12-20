@@ -9,4 +9,4 @@
  */
 \defined('_JEXEC') or die;
 
-require __DIR__ . '/default.php';
+require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/close/default_4.php';

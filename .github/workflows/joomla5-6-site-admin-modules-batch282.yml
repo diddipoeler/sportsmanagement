@@ -90,7 +90,9 @@ jobs:
           grep -Fq -- "require __DIR__ . '/default.php';" site/tmpl/close/default_3.php
           grep -Fq -- "/components/com_sportsmanagement/tmpl/close/default_3.php" site/views/close/tmpl/default_3.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/editmatch/edit_fieldsets.php' site/views/editmatch/tmpl/edit_fieldsets.php
-          grep -Fq -- "require __DIR__ . '/default.php';" admin/views/close/tmpl/default_4.php
-          grep -Fq -- 'class_alias(MatchSingleTable::class' admin/tables/matchsingle.php
+          grep -Fq -- "require __DIR__ . '/default.php';" admin/tmpl/close/default_4.php
+          grep -Fq -- "/components/com_sportsmanagement/tmpl/close/default_4.php" admin/views/close/tmpl/default_4.php
+          grep -Fq -- "LegacyTableAliases::loadBridge('MatchSingleTable', 'sportsmanagementTableMatchSingle')" admin/tables/matchsingle.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
           grep -Fq -- 'services/provider.php' admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.php
           echo 'Joomla 5/6 batch 282 contracts OK.'

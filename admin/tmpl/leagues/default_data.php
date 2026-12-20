@@ -11,6 +11,11 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+
+// Support direct layout loading as well as inclusion from the full native list.
+if (!isset($user, $listOrder, $listDirn, $renderOptions, $renderCountryOptions)) {
+    require __DIR__ . '/list_context.php';
+}
 ?><div class="table-responsive">
     <table class="table table-striped" id="leaguesList">
       <thead>

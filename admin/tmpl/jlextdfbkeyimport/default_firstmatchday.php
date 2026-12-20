@@ -14,6 +14,10 @@ defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
+// The native view registers these paths; direct partial loads need them too.
+$this->addTemplatePath(dirname(__DIR__) . '/footer');
+$this->addTemplatePath(dirname(__DIR__) . '/listheader');
+
 $this->tips[] = Text::_('COM_SPORTSMANAGEMENT_ADMIN_DFBKEYS_INFO_2');
 echo $this->loadTemplate('jsm_notes');
 echo $this->loadTemplate('jsm_tips');

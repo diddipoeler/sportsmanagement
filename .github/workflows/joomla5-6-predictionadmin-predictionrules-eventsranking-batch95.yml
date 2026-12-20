@@ -74,8 +74,8 @@ jobs:
           grep -Fq 'use Joomla\CMS\Language\Text;' "$site_layout"
           grep -Fq 'scoreRuleExample' "$site_layout"
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\PredictionadminTable;' "$admin_bridge"
-          grep -Fq "class_alias(PredictionadminTable::class, 'sportsmanagementTablePredictionAdmin')" "$admin_bridge"
+          grep -Fq "LegacyTableAliases::loadBridge('PredictionadminTable', 'sportsmanagementTablePredictionAdmin')" "$admin_bridge"
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
           grep -Fq 'extends SportsManagementTable' "$admin_table"
           grep -Fq 'DatabaseInterface' "$admin_table"
           grep -Fq '#__sportsmanagement_prediction_admin' "$admin_table"

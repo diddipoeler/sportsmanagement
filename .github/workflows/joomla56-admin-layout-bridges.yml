@@ -1,0 +1,40 @@
+name: Joomla 5/6 administrator layout bridges
+
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'admin/views/*/tmpl/**'
+      - 'admin/tmpl/**'
+      - '.github/tests/joomla56_admin_layout_bridges.php'
+      - '.github/workflows/joomla56-admin-layout-bridges.yml'
+  pull_request:
+    paths:
+      - 'admin/views/*/tmpl/**'
+      - 'admin/tmpl/**'
+      - '.github/tests/joomla56_admin_layout_bridges.php'
+      - '.github/workflows/joomla56-admin-layout-bridges.yml'
+  workflow_dispatch:
+
+jobs:
+  administrator-layout-bridges:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Validate single-source layouts and direct partial rendering
+        run: php -d error_reporting=-1 .github/tests/joomla56_admin_layout_bridges.php
+      - name: Lint native and compatibility layouts
+        shell: bash
+        run: |
+          set -euo pipefail
+          find admin/views -path '*/tmpl/*.php' -print0 | xargs -0 -r -n1 php -l
+          find admin/tmpl -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+          php -l .github/tests/joomla56_admin_layout_bridges.php

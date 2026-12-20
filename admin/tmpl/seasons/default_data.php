@@ -11,6 +11,10 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+
+$user ??= $this->getCurrentUser();
+$listOrder ??= (string) $this->state->get('list.ordering', 's.name');
+$listDirn ??= (string) $this->state->get('list.direction', 'DESC');
 ?><div class="table-responsive">
         <table class="table table-striped" id="seasonsList">
             <thead>

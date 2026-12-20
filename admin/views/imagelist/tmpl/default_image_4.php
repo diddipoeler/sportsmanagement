@@ -9,4 +9,4 @@
  */
 \defined('_JEXEC') or die;
 
-require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/imagelist/default_image.php';
+require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/imagelist/default_image_4.php';
