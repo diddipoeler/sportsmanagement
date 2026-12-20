@@ -51,7 +51,8 @@ jobs:
           set -euo pipefail
 
           grep -Fq -- 'use Joomla\CMS\Document\HtmlDocument;' site/src/View/Rankingalltime/HtmlView.php
-          grep -Fq -- 'if ($document instanceof HtmlDocument)' site/src/View/Rankingalltime/HtmlView.php
+          grep -Fq -- 'if ($this->mapTeams && $document instanceof HtmlDocument)' site/src/View/Rankingalltime/HtmlView.php
+          ! grep -Fq -- 'smsportsmanagement.js' site/src/View/Rankingalltime/HtmlView.php
           ! grep -Fq -- '$this->getDocument()->getWebAssetManager()' site/src/View/Rankingalltime/HtmlView.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Predictionmember/HtmlView.php
