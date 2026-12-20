@@ -21,7 +21,9 @@ on:
       - 'admin/views/leagues/view.html.php'
       - 'admin/views/leagues/tmpl/default.php'
       - 'admin/tmpl/leagues/default.php'
+      - 'admin/tmpl/leagues/default_data.php'
       - 'admin/tmpl/seasons/default.php'
+      - 'admin/tmpl/seasons/default_data.php'
       - 'admin/tables/club.php'
       - 'admin/tables/league.php'
       - 'admin/tables/match.php'
@@ -52,7 +54,9 @@ on:
       - 'admin/views/leagues/view.html.php'
       - 'admin/views/leagues/tmpl/default.php'
       - 'admin/tmpl/leagues/default.php'
+      - 'admin/tmpl/leagues/default_data.php'
       - 'admin/tmpl/seasons/default.php'
+      - 'admin/tmpl/seasons/default_data.php'
       - 'admin/tables/club.php'
       - 'admin/tables/league.php'
       - 'admin/tables/match.php'
@@ -93,7 +97,9 @@ jobs:
             admin/views/leagues/view.html.php \
             admin/views/leagues/tmpl/default.php \
             admin/tmpl/leagues/default.php \
+            admin/tmpl/leagues/default_data.php \
             admin/tmpl/seasons/default.php \
+            admin/tmpl/seasons/default_data.php \
             admin/tables/club.php \
             admin/tables/league.php \
             admin/tables/match.php \
@@ -290,12 +296,22 @@ jobs:
               raise SystemExit('Staff career compatibility bridge target missing')
 
           admin = Path('admin/tmpl/leagues/default.php').read_text(encoding='utf-8')
-          for needle in ('joomla.searchtools.default', "HTMLHelper::_('searchtools.sort'", "HTMLHelper::_('form.token'"):
+          admin_data = Path('admin/tmpl/leagues/default_data.php').read_text(encoding='utf-8')
+          if "require __DIR__ . '/default_data.php';" not in admin:
+              raise SystemExit('Leagues list table partial is not included')
+          if "HTMLHelper::_('searchtools.sort'" not in admin_data:
+              raise SystemExit('Leagues partial is missing Joomla searchtools sorting')
+          for needle in ('joomla.searchtools.default', "HTMLHelper::_('form.token'"):
               if needle not in admin:
                   raise SystemExit(f'Leagues native administrator contract missing: {needle}')
 
           seasons = Path('admin/tmpl/seasons/default.php').read_text(encoding='utf-8')
-          for needle in ('joomla.searchtools.default', "HTMLHelper::_('searchtools.sort'", "HTMLHelper::_('form.token'"):
+          seasons_data = Path('admin/tmpl/seasons/default_data.php').read_text(encoding='utf-8')
+          if "require __DIR__ . '/default_data.php';" not in seasons:
+              raise SystemExit('Seasons list table partial is not included')
+          if "HTMLHelper::_('searchtools.sort'" not in seasons_data:
+              raise SystemExit('Seasons partial is missing Joomla searchtools sorting')
+          for needle in ('joomla.searchtools.default', "HTMLHelper::_('form.token'"):
               if needle not in seasons:
                   raise SystemExit(f'Seasons native administrator contract missing: {needle}')
 

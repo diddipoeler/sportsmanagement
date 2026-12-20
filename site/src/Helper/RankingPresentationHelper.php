@@ -177,6 +177,26 @@ final class RankingPresentationHelper
     }
 
     /**
+     * Render a safe inline cell background that Bootstrap 5 cannot cover
+     * with its default table background or striped/hover inset shadow.
+     *
+     * @param string $color Configured ranking colour.
+     * @return string CSS declarations or empty text if no valid colour exists.
+     */
+    public static function cellBackground(string $color): string
+    {
+        $color = self::safeColor(trim($color));
+
+        if ($color === '') {
+            return '';
+        }
+
+        return 'background-color:' . $color . ';--bs-table-bg:' . $color
+            . ';--bs-table-accent-bg:transparent;--bs-table-bg-type:transparent;'
+            . '--bs-table-bg-state:transparent;box-shadow:none;';
+    }
+
+    /**
      * Map a configured ranking column code to a supported sort key.
      * @param string $code Ranking presentation column identifier.
      * @return string Recognised ranking sort key.

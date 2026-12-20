@@ -29,6 +29,7 @@ final class TeamPresentationHelper
      * @param int $databaseSelector Component database selector.
      * @param int $seasonId Selected season.
      * @param string|null $link Optional destination URL.
+     * @param bool $nativeDisclosure Use browser-native expandable links instead of legacy JavaScript.
      * @return string Team name HTML.
      */
     public static function formatName(
@@ -39,14 +40,9 @@ final class TeamPresentationHelper
         ?object $project = null,
         int $databaseSelector = 0,
         int $seasonId = 0,
-        ?string $link = null
+        ?string $link = null,
+        bool $nativeDisclosure = false
     ): string {
-        $resultsBelow = self::enabledSetting($config['results_below'] ?? null)
-            && self::enabledSetting($config['show_logo_small'] ?? null);
-        $javascriptFunction = $resultsBelow ? 'visibleMenu' : 'switchMenu';
-        $container = $resultsBelow ? 'span' : 'div';
-        $hiddenStyle = $resultsBelow ? 'visibility:hidden' : 'display:none';
-
         $showInfoLink = self::selectedOption($config['show_info_link'] ?? 0, [0, 1, 2], 0);
         $hasStandardAction = self::hasStandardAction($config);
         $showActions = ($showInfoLink === 2 && $isFavourite)
@@ -60,6 +56,28 @@ final class TeamPresentationHelper
         if (!$showActions || $teamId <= 0 || $projectId <= 0) {
             return self::wrapLink($description, $link);
         }
+
+        if ($nativeDisclosure && $link === null) {
+            $actions = self::renderActions($team, $config, $databaseSelector, $seasonId);
+
+            if ($actions === '') {
+                return self::wrapLink($description, $link);
+            }
+
+            // A native disclosure works with a keyboard and without Joomla's
+            // backward compatibility plugin, jQuery or inline event handlers.
+            return '<details class="jsm-team-actions">'
+                . '<summary class="text-primary" style="cursor:pointer;">' . $description . '</summary>'
+                . '<div id="' . self::escape($containerId) . '" class="mt-1">'
+                . $actions
+                . '</div></details>';
+        }
+
+        $resultsBelow = self::enabledSetting($config['results_below'] ?? null)
+            && self::enabledSetting($config['show_logo_small'] ?? null);
+        $javascriptFunction = $resultsBelow ? 'visibleMenu' : 'switchMenu';
+        $container = $resultsBelow ? 'span' : 'div';
+        $hiddenStyle = $resultsBelow ? 'visibility:hidden' : 'display:none';
 
         $onclick = $javascriptFunction . "('" . $containerId . "');return false;";
         $output = HTMLHelper::link('javascript:void(0);', $description, ['onclick' => $onclick]);

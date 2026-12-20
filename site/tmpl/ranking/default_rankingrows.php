@@ -34,27 +34,26 @@ use Joomla\CMS\Language\Text;
                 $rank = (int) ($rankingTeam->rank ?? 0);
                 $previous = ($rankingContext['previousRanking'] ?? $this->previousRanking)[$divisionId][$projectTeamId] ?? null;
                 $color = RankingPresentationHelper::colorForRank($rank, $colors);
-                $rowStyle = $color !== '' && !empty(($rankingContext['config'] ?? $this->config)['use_background_row_color'])
-                    ? 'background-color:' . $color . ';'
-                    : '';
-                $rankStyle = $color !== '' && empty(($rankingContext['config'] ?? $this->config)['use_background_row_color'])
-                    ? 'background-color:' . $color . ';'
-                    : '';
+                $background = RankingPresentationHelper::cellBackground($color);
+                $colorWholeRow = !empty(($rankingContext['config'] ?? $this->config)['use_background_row_color']);
+                $rowStyle = $colorWholeRow ? $background : '';
+                $rankStyle = $background;
+                $cellStyle = $rowStyle !== '' ? ' style="' . $this->escape($rowStyle) . '"' : '';
                 ?>
                 <tr class="team<?php echo $projectTeamId; ?>"<?php echo $rowStyle !== '' ? ' style="' . $this->escape($rowStyle) . '"' : ''; ?>>
                     <td class="text-end"<?php echo $rankStyle !== '' ? ' style="' . $this->escape($rankStyle) . '"' : ''; ?>>
                         <?php echo $rank > 0 ? $rank : '&nbsp;'; ?>
                     </td>
                     <?php if ($showLastRank) : ?>
-                        <td class="text-center"><?php echo RankingPresentationHelper::trend($rankingTeam, is_object($previous) ? $previous : null); ?></td>
-                        <td class="text-end"><?php echo is_object($previous) && isset($previous->rank) ? (int) $previous->rank : '&nbsp;'; ?></td>
+                        <td class="text-center"<?php echo $cellStyle; ?>><?php echo RankingPresentationHelper::trend($rankingTeam, is_object($previous) ? $previous : null); ?></td>
+                        <td class="text-end"<?php echo $cellStyle; ?>><?php echo is_object($previous) && isset($previous->rank) ? (int) $previous->rank : '&nbsp;'; ?></td>
                     <?php endif; ?>
                     <?php if ($showLogo) : ?>
-                        <td class="text-center">
+                        <td class="text-center"<?php echo $cellStyle; ?>>
                             <?php echo $teamIcon($displayTeam, $tableId . '-team-' . $teamId); ?>
                         </td>
                     <?php endif; ?>
-                    <td class="text-nowrap">
+                    <td class="text-nowrap"<?php echo $cellStyle; ?>>
                         <?php
                         echo TeamPresentationHelper::formatName(
                             $displayTeam,
@@ -63,7 +62,8 @@ use Joomla\CMS\Language\Text;
                             $isFavourite,
                             $this->project,
                             ($rankingContext['cfg_which_database'] ?? $this->cfg_which_database),
-                            ($rankingContext['season_id'] ?? $this->season_id)
+                            ($rankingContext['season_id'] ?? $this->season_id),
+                            nativeDisclosure: true
                         );
                         if (!empty(($rankingContext['config'] ?? $this->config)['show_unique_id']) && trim((string) ($displayTeam->unique_id ?? '')) !== '') {
                             echo ' (' . $this->escape((string) $displayTeam->unique_id) . ')';
@@ -96,7 +96,7 @@ use Joomla\CMS\Language\Text;
                             );
                         }
                         ?>
-                        <td class="text-end text-nowrap"><?php echo $value !== '' ? $value : '&nbsp;'; ?></td>
+                        <td class="text-end text-nowrap"<?php echo $cellStyle; ?>><?php echo $value !== '' ? $value : '&nbsp;'; ?></td>
                     <?php endforeach; ?>
                 </tr>
             <?php endforeach; ?>

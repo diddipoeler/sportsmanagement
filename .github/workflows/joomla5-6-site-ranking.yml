@@ -12,6 +12,8 @@ on:
       - 'site/language/de-DE/de-DE.com_sportsmanagement.ini'
       - 'site/language/en-GB/en-GB.com_sportsmanagement.ini'
       - 'site/src/Helper/RankingPresentationHelper.php'
+      - 'site/src/Helper/TeamPresentationHelper.php'
+      - '.github/tests/joomla56_ranking_frontend_presentation.php'
       - '.github/scripts/test-ranking-translations.php'
       - 'site/assets/js/ranking-export.js'
       - 'site/assets/js/ranking-map.js'
@@ -27,6 +29,8 @@ on:
       - 'site/language/de-DE/de-DE.com_sportsmanagement.ini'
       - 'site/language/en-GB/en-GB.com_sportsmanagement.ini'
       - 'site/src/Helper/RankingPresentationHelper.php'
+      - 'site/src/Helper/TeamPresentationHelper.php'
+      - '.github/tests/joomla56_ranking_frontend_presentation.php'
       - '.github/scripts/test-ranking-translations.php'
       - 'site/assets/js/ranking-export.js'
       - 'site/assets/js/ranking-map.js'
@@ -55,6 +59,10 @@ jobs:
             site/tmpl/ranking/default_nav.php \
             site/tmpl/ranking/default_notes.php \
             site/tmpl/ranking/default_rssfeed.php \
+            site/src/Helper/RankingPresentationHelper.php \
+            site/src/Helper/TeamPresentationHelper.php \
+            site/tmpl/ranking/default_rankingrows.php \
+            .github/tests/joomla56_ranking_frontend_presentation.php \
             site/tmpl/ranking/default_table.php; do
             test -f "$file"
             php -l "$file"
@@ -147,3 +155,6 @@ jobs:
 
       - name: Check frontend ranking translations
         run: php .github/scripts/test-ranking-translations.php
+
+      - name: Test rendered ranking colors and native team links
+        run: php .github/tests/joomla56_ranking_frontend_presentation.php
