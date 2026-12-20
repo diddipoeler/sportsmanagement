@@ -91,7 +91,8 @@ jobs:
           grep -Fq -- '/components/com_sportsmanagement/tmpl/teamstats/default_stats.php' site/views/teamstats/tmpl/default_stats.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/statistics/default.php' admin/views/statistics/tmpl/default.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/statistics/default_data.php' admin/views/statistics/tmpl/default_data.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/template/edit.php' admin/views/template/tmpl/default.php
+          grep -Fq -- '/components/com_sportsmanagement/tmpl/template/default.php' admin/views/template/tmpl/default.php
+          grep -Fq -- '/components/com_sportsmanagement/tmpl/template/edit.php' admin/tmpl/template/default.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/templates/default.php' admin/views/templates/tmpl/default.php
 
       - name: Validate Joomla 5/6 module service contracts

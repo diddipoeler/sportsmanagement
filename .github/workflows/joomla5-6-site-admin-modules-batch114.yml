@@ -6,6 +6,8 @@ on:
     paths:
       - 'site/tmpl/allpersons/default.php'
       - 'admin/views/match/tmpl/edit_altdecision.php'
+      - 'admin/tmpl/match/edit_altdecision.php'
+      - 'admin/forms/match.xml'
       - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - 'modules/mod_sportsmanagement_count_rekord/update-server.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch114.yml'
@@ -14,6 +16,8 @@ on:
     paths:
       - 'site/tmpl/allpersons/default.php'
       - 'admin/views/match/tmpl/edit_altdecision.php'
+      - 'admin/tmpl/match/edit_altdecision.php'
+      - 'admin/forms/match.xml'
       - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - 'modules/mod_sportsmanagement_count_rekord/update-server.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch114.yml'
@@ -37,7 +41,7 @@ jobs:
           set -euo pipefail
 
           site_layout=site/tmpl/allpersons/default.php
-          admin_layout=admin/views/match/tmpl/edit_altdecision.php
+          admin_layout=admin/tmpl/match/edit_altdecision.php
           manifest=modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml
           update_xml=modules/mod_sportsmanagement_count_rekord/update-server.xml
 
@@ -56,9 +60,8 @@ jobs:
             exit 1
           fi
 
-          grep -Fq "document.addEventListener('DOMContentLoaded'" "$admin_layout"
-          grep -Fq "altDecision.addEventListener('change'" "$admin_layout"
-          grep -Fq 'altDecisionFields.hidden' "$admin_layout"
+          grep -Fq "renderFieldset('matchalternativ')" "$admin_layout"
+          grep -Fq 'showon="alt_decision:1"' admin/forms/match.xml
           if grep -Fq 'jQuery(' "$admin_layout" || \
              grep -Fq ".addEvent('change'" "$admin_layout" || \
              grep -Fq "\$('alt_decision')" "$admin_layout"; then

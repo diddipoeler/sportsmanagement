@@ -5,12 +5,14 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/*/tmpl/**'
+      - 'site/src/View/*/tmpl/**'
       - 'site/tmpl/**'
       - '.github/tests/joomla56_frontend_layout_bridges.php'
       - '.github/workflows/joomla56-frontend-layout-bridges.yml'
   pull_request:
     paths:
       - 'site/views/*/tmpl/**'
+      - 'site/src/View/*/tmpl/**'
       - 'site/tmpl/**'
       - '.github/tests/joomla56_frontend_layout_bridges.php'
       - '.github/workflows/joomla56-frontend-layout-bridges.yml'
@@ -36,5 +38,6 @@ jobs:
         run: |
           set -euo pipefail
           find site/views -path '*/tmpl/*.php' -print0 | xargs -0 -r -n1 php -l
+          find site/src/View -path '*/tmpl/*.php' -print0 | xargs -0 -r -n1 php -l
           find site/tmpl -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
           php -l .github/tests/joomla56_frontend_layout_bridges.php

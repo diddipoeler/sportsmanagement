@@ -82,9 +82,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq -- 'COM_SPORTSMANAGEMENT_PRED_ENTRY_CONTROLLER_MSG_1' site/src/View/Predictionentry/tmpl/default_view_tippentry_done.php
+          grep -Fq -- 'COM_SPORTSMANAGEMENT_PRED_ENTRY_CONTROLLER_MSG_1' site/tmpl/predictionentry/default_view_tippentry_done.php
+          grep -Fq -- '/components/com_sportsmanagement/tmpl/predictionentry/default_view_tippentry_done.php' site/src/View/Predictionentry/tmpl/default_view_tippentry_done.php
           grep -Fq -- 'AdminController' site/extensions/jsmhandball/admin/controllers/jsmhandball.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/treetonode/edit.php' admin/views/treetonode/tmpl/default.php
+          grep -Fq -- '/components/com_sportsmanagement/tmpl/treetonode/default.php' admin/views/treetonode/tmpl/default.php
+          grep -Fq -- '/components/com_sportsmanagement/tmpl/treetonode/edit.php' admin/tmpl/treetonode/default.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/treetonodes/default_data.php' admin/views/treetonodes/tmpl/default_data.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/treetos/default_data.php' admin/views/treetos/tmpl/default_data.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/updates/default_data.php' admin/views/updates/tmpl/default_data.php

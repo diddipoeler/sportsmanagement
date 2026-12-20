@@ -108,7 +108,8 @@ jobs:
           grep -Fq -- '/components/com_sportsmanagement/tmpl/playground/default_googlemap_route.php' site/views/playground/tmpl/default_googlemap_route.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/match/edit.php' admin/views/match/tmpl/edit.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/rosterposition/edit.php' admin/views/rosterposition/tmpl/edit.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/rounds/default_data.php' admin/views/rounds/tmpl/default_4_data.php
+          grep -Fq -- '/components/com_sportsmanagement/tmpl/rounds/default_4_data.php' admin/views/rounds/tmpl/default_4_data.php
+          grep -Fq -- '/components/com_sportsmanagement/tmpl/rounds/default_data.php' admin/tmpl/rounds/default_4_data.php
 
       - name: Validate Calendar LiveScore Joomla service access
         shell: bash

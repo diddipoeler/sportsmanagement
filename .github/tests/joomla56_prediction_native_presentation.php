@@ -217,7 +217,10 @@ namespace {
         $contents = file_get_contents(JPATH_ROOT . '/' . $native);
         expect(str_contains($contents, 'name="cfg_which_database"') && str_contains($contents, 'name="pggroup"'),
             'Prediction form lost selected DB/group: ' . $native);
-        expect($contents === file_get_contents(JPATH_ROOT . '/' . $duplicate), 'Compatibility layout diverged: ' . $duplicate);
+        $bridge = file_get_contents(JPATH_ROOT . '/' . $duplicate);
+        $target = substr($native, strlen('site/'));
+        expect(str_contains($bridge, "require JPATH_SITE . '/components/com_sportsmanagement/" . $target . "';"),
+            'Compatibility layout does not delegate to the native implementation: ' . $duplicate);
     }
     expect(!class_exists('JSMPredictionHelperRoute', false) && !class_exists('sportsmanagementHelperRoute', false)
         && !class_exists('JSMCountries', false), 'Native views unexpectedly loaded a global helper alias.');

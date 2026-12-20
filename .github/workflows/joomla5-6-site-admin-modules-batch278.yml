@@ -81,7 +81,8 @@ jobs:
           set -euo pipefail
           grep -Fq -- '/components/com_sportsmanagement/tmpl/hitlist/default_items.php' site/views/hitlist/tmpl/default_items.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/installhelper/install_step_1.php' admin/views/installhelper/tmpl/install_step_1.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/predictions/default.php' admin/views/predictions/tmpl/default_4.php
+          grep -Fq -- '/components/com_sportsmanagement/tmpl/predictions/default_4.php' admin/views/predictions/tmpl/default_4.php
+          grep -Fq -- '/components/com_sportsmanagement/tmpl/predictions/default.php' admin/tmpl/predictions/default_4.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/template/edit.php' admin/views/template/tmpl/edit.php
 
       - name: Validate application-container module services

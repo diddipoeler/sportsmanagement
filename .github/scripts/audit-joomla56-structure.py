@@ -121,12 +121,55 @@ def audit(root, archive_names=None):
                     native_count += 1
         print(f"  {client}: {native_count}/{sum(map(len, migrated.values()))} migrated model/view bases and shared traits")
         layouts = sorted(p for p in (base / "views").glob("*/tmpl/**/*.php") if p.is_file())
-        matched = 0
+        matched = delegated = 0
+        # The historical match-details subform has a deliberately distinct
+        # native implementation from the complete native editor fieldset.
+        layout_aliases = {
+            ("admin", "match/edit_matchdetails.php"): "match/edit_matchdetails_legacy.php",
+        }
+        jpath = "JPATH_ADMINISTRATOR" if client == "admin" else "JPATH_SITE"
         for source in layouts:
             view, _, *parts = source.relative_to(base / "views").parts
-            target = base / "tmpl" / view / Path(*parts)
+            relative = (Path(view) / Path(*parts)).as_posix()
+            target = base / "tmpl" / relative
             matched += check_file(target)
+            delegated_relative = layout_aliases.get((client, relative), relative)
+            if delegated_relative != relative:
+                check_file(base / "tmpl" / delegated_relative)
+
+            # The PHP-token tests additionally validate the literal syntax.
+            # Here the package inventory rejects implementation code and
+            # requires the exact canonical target for every historical entry.
+            code = source.read_text(encoding="utf-8")
+            code = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
+            code = re.sub(r"(?m)^\s*//[^\n]*$", "", code)
+            code = re.sub(r"\s+", "", code)
+            expected = (r"<?php\defined('_JEXEC')ordie;require" + jpath
+                        + ".'/components/com_sportsmanagement/tmpl/" + delegated_relative + "';")
+            if code != expected:
+                errors.append(f"Historical layout is not a native bridge: {source.relative_to(root)}")
+            else:
+                delegated += 1
         print(f"{client}: {matched}/{len(layouts)} historical PHP layouts have a native path")
+        print(f"  {delegated}/{len(layouts)} historical PHP layouts are pure native bridges")
+
+        nested_layouts = sorted((base / "src/View").glob("*/tmpl/**/*.php"))
+        nested_delegated = 0
+        for source in nested_layouts:
+            view, _, *parts = source.relative_to(base / "src/View").parts
+            relative = (Path(view.lower()) / Path(*parts)).as_posix()
+            check_file(base / "tmpl" / relative)
+            code = source.read_text(encoding="utf-8")
+            code = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
+            code = re.sub(r"(?m)^\s*//[^\n]*$", "", code)
+            code = re.sub(r"\s+", "", code)
+            expected = (r"<?php\defined('_JEXEC')ordie;require" + jpath
+                        + ".'/components/com_sportsmanagement/tmpl/" + relative + "';")
+            if code != expected:
+                errors.append(f"Nested view layout duplicates native implementation: {source.relative_to(root)}")
+            else:
+                nested_delegated += 1
+        print(f"  {nested_delegated}/{len(nested_layouts)} nested view PHP layouts are pure native bridges")
 
         other_missing = []
         configuration_metadata = []

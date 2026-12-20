@@ -11,8 +11,11 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
 $count = 0;
-foreach (glob($root . '/site/views/*/tmpl/*.php') as $old) {
-    $view = basename(dirname($old, 2));
+$nestedCount = 0;
+$historical = glob($root . '/site/views/*/tmpl/*.php');
+$nested = glob($root . '/site/src/View/*/tmpl/*.php');
+foreach (array_merge($historical, $nested) as $old) {
+    $view = strtolower(basename(dirname($old, 2)));
     $relative = 'tmpl/' . $view . '/' . basename($old);
     $native = $root . '/site/' . $relative;
     if (!is_file($native)) {
@@ -38,7 +41,14 @@ foreach (glob($root . '/site/views/*/tmpl/*.php') as $old) {
     if (!str_contains(file_get_contents($native), '_JEXEC')) {
         throw new RuntimeException('Native target is missing the Joomla guard: ' . $native);
     }
-    ++$count;
+    if (str_contains($old, '/site/src/View/')) {
+        ++$nestedCount;
+    } else {
+        ++$count;
+    }
+}
+if ($nestedCount !== 11) {
+    throw new RuntimeException('Unexpected duplicate prediction layout inventory: ' . $nestedCount);
 }
 if ($count !== 314) {
     throw new RuntimeException('Unexpected legacy frontend layout inventory: ' . $count);
@@ -96,4 +106,4 @@ foreach ([[0, true], [23, false]] as [$id, $allowed]) {
         throw new RuntimeException('An unauthorized prediction entry rendered its form.');
     }
 }
-echo "All {$count} legacy frontend PHP layouts delegate to native implementations; native presentation contracts OK.\n";
+echo "All {$count} legacy frontend PHP layouts and {$nestedCount} nested prediction layouts delegate to native implementations; native presentation contracts OK.\n";

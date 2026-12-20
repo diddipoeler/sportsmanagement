@@ -94,6 +94,12 @@ namespace {
             };
             $this->item = (object) ['id' => 12, 'old_match_id' => 42, 'new_match_id' => 0];
             $this->form = new class {
+                public function renderFieldset(string $name): string {
+                    if ($name !== 'matchalternativ') {
+                        throw new RuntimeException('Unexpected decision fieldset.');
+                    }
+                    return '<div data-showon="fixture"><input name="fixture"></div>';
+                }
                 public function getFieldset(string $name): array {
                     return [(object) ['type' => 'text', 'label' => '<label>fixture</label>', 'input' => '<input name="fixture">']];
                 }
@@ -142,6 +148,10 @@ namespace {
         if (!str_contains($out, '<input name="fixture">')) {
             throw new RuntimeException('Native match partial lost prepared form fields: ' . $name);
         }
+    }
+    $decision = $view->render($root . '/admin/tmpl/match/edit_altdecision.php');
+    if (!str_contains($decision, 'data-showon="fixture"')) {
+        throw new RuntimeException('Decision partial bypassed Joomla fieldset rendering.');
     }
     $relation = $view->render($root . '/admin/tmpl/match/edit_matchrelation.php');
     if (!str_contains($relation, 'jform[old_match_id]') || !str_contains($relation, 'id=42')) {

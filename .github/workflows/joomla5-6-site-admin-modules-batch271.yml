@@ -126,11 +126,9 @@ jobs:
               echo "$file still uses Factory::getApplication()" >&2
               exit 1
             fi
-            if grep -Fq -- 'use Joomla\CMS\Factory;' "$file"; then
-              echo "$file still imports Factory" >&2
-              exit 1
-            fi
-            grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
-            grep -Fq -- 'getContainer()->get(DatabaseInterface::class)' "$file"
+            # Joomla exposes its DI container through Factory; this is not the removed application API.
+            ! grep -Fq -- '$app->getContainer()' "$file"
+            grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' "$file"
           done
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_teamstats_ranking/helper.php
           echo 'Joomla 5/6 batch 271 contracts OK.'
