@@ -15,6 +15,10 @@ on:
       - 'site/src/Helper/ExtendedFormHelper.php'
       - '.github/scripts/test-match-extended-data.php'
       - 'site/src/Service/MatchTimelineFormatter.php'
+      - 'site/src/Service/MatchReportEventOrder.php'
+      - 'site/assets/js/matchreport-ui.js'
+      - '.github/scripts/test-matchreport-layouts.php'
+      - '.github/scripts/test-matchreport-ui.js'
       - 'site/src/Service/MatchTooltipFormatter.php'
       - 'site/views/matchreport/**'
       - 'site/src/View/Matchreport/**'
@@ -39,6 +43,10 @@ on:
       - 'site/src/Helper/ExtendedFormHelper.php'
       - '.github/scripts/test-match-extended-data.php'
       - 'site/src/Service/MatchTimelineFormatter.php'
+      - 'site/src/Service/MatchReportEventOrder.php'
+      - 'site/assets/js/matchreport-ui.js'
+      - '.github/scripts/test-matchreport-layouts.php'
+      - '.github/scripts/test-matchreport-ui.js'
       - 'site/src/Service/MatchTooltipFormatter.php'
       - 'site/views/matchreport/**'
       - 'site/src/View/Matchreport/**'
@@ -85,7 +93,9 @@ jobs:
           php -l site/src/View/Matchreport/MatchReportPresentationTrait.php
           php -l site/src/View/Matchreport/HtmlView.php
           php -l site/src/Dispatcher/Dispatcher.php
-          php -l site/tmpl/matchreport/default.php
+          find site/views/matchreport/tmpl site/tmpl/matchreport -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l site/src/Service/MatchReportEventOrder.php
+          php -l .github/scripts/test-matchreport-layouts.php
           php -l .github/scripts/test-match-report-data.php
           php -l .github/scripts/test-match-result-formatter.php
           php -l .github/scripts/test-match-timeline-formatter.php
@@ -108,6 +118,12 @@ jobs:
         run: |
           php -l .github/scripts/test-match-presentation.php
           php .github/scripts/test-match-presentation.php
+
+      - name: Native layouts, stable event ordering and scoped animation
+        run: |
+          php .github/scripts/test-matchreport-layouts.php
+          node --check site/assets/js/matchreport-ui.js
+          node .github/scripts/test-matchreport-ui.js
 
       - name: Native view preparation and dispatcher guard
         run: php .github/scripts/test-match-native-view.php

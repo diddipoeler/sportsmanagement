@@ -20,197 +20,116 @@ use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
 
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$eventTypes = array_values((array) ($this->eventtypes ?? []));
 ?>
-<!-- START of match events -->
-<h2>
-	<?php
-	echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_EVENTS');
-	?>
-</h2>
+<h2><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_EVENTS'); ?></h2>
 <?php
-if ($this->config['show_timeline'] && !$this->config['show_timeline_under_results'])
+if (!empty($this->config['show_timeline']) && empty($this->config['show_timeline_under_results']))
 {
-	echo $this->loadTemplate('timeline');
+    echo $this->loadTemplate('timeline');
 }
 
-if (COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO)
+if (!$eventTypes)
 {
-	$visible = 'text';
-}
-else
-{
-	$visible = 'hidden';
+    return;
 }
 
-/**
- *
- * joomla 3 anfang ------------------------------------------------------------------------
- */
-if (version_compare(JVERSION, '3.0.0', 'ge'))
-{
-	// Joomla! 3.0 code here
-	$idxTab = 0;
+// Joomla's own Bootstrap 5 tab asset (no Joomla 3 branch or jQuery).
+HTMLHelper::_('bootstrap.tab');
+?>
+<ul class="nav nav-tabs" id="matchreport-event-tabs" role="tablist">
+    <?php foreach ($eventTypes as $index => $event) :
+        $id = (int) $event->id;
+        $label = Text::_($event->name);
+        $icon = (string) ($event->icon ?? '');
+        ?>
+        <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link<?php echo $index === 0 ? ' active' : ''; ?>"
+                    id="event-tab-<?php echo $id; ?>" data-bs-toggle="tab" data-bs-target="#event<?php echo $id; ?>"
+                    role="tab" aria-controls="event<?php echo $id; ?>" aria-selected="<?php echo $index === 0 ? 'true' : 'false'; ?>">
+                <?php
+                if ($icon !== '' && $icon !== '/events/event.gif') {
+                    echo HTMLHelper::image(Uri::root() . $icon, '', ['style' => 'max-height:40px;']);
+                }
+                echo $escape($label);
+                ?>
+            </button>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<div class="tab-content">
+    <?php foreach ($eventTypes as $index => $event) : $id = (int) $event->id; ?>
+        <div class="tab-pane fade<?php echo $index === 0 ? ' show active' : ''; ?>"
+             id="event<?php echo $id; ?>" role="tabpanel" aria-labelledby="event-tab-<?php echo $id; ?>" tabindex="0">
+            <?php
+        foreach ((array) ($this->matchevents ?? []) as $me)
+        {
+            if ($me->event_type_id == $event->id
+                && ($me->ptid == $this->match->projectteam1_id || $me->ptid == $this->match->projectteam2_id)
+            )
+            {
+                if ((int) ($this->config['show_event_minute'] ?? 0) === 1 && ($me->event_time ?? 0) > 0)
+                {
+                    $prefix = str_pad($me->event_time, 2, '0', STR_PAD_LEFT) . "' ";
+                }
+                else
+                {
+                    $prefix = null;
+                }
 
-	?>
-	<!-- This is a list with tabs names. anfang -->
-	<div class="panel with-nav-tabs panel-default">
-		<!-- Tabs-heading anfang -->
-		<div class="panel-heading">
-			<!-- Tabs-Navs anfang -->
-			<ul class="nav nav-tabs" role="tablist">
-				<?PHP
-				foreach ($this->eventtypes AS $event)
-				{
-					$active = ($idxTab == 0) ? 'in active' : '';
+                $match_player = MatchNameFormatter::html($prefix, $me->firstname1 ?? '', $me->nickname1 ?? '', $me->lastname1 ?? '', $this->config["name_format"] ?? 0);
 
-					$pic_tab = $event->icon;
+                if ((int) ($this->config['event_link_player'] ?? 0) === 1 && (int) ($me->playerid ?? 0) > 0)
+                {
+                    $routeparameter                       = array();
+                    $routeparameter['cfg_which_database'] = $this->input->getInt('cfg_which_database', 0);
+                    $routeparameter['s']                  = $this->input->getInt('s', 0);
+                    $routeparameter['p']                  = $this->project->slug;
+                    $routeparameter['tid']                = $me->team_id;
+                    $routeparameter['pid']                = $me->playerid;
+                    $player_link                          = SiteRouteHelper::view('player', $routeparameter);
+                    $match_player                         = HTMLHelper::link($player_link, $match_player);
+                }
 
-					if ($pic_tab == '/events/event.gif')
-					{
-						$text_bild = '';
-						$text	  = Text::_($event->name);
-					}
-					else
-					{
-						$imgTitle  = Text::_($event->name);
-						$imgTitle2 = array(' title' => $imgTitle, ' alt' => $imgTitle, ' style' => 'max-height:40px;');
-						$text_bild = HTMLHelper::image(Uri::root() . $pic_tab, $imgTitle, $imgTitle2);
-						$text	  = Text::_($event->name);
-					}
+                echo $match_player;
 
+                // Only show event sum and match notice when set to on in template cofig
+                $sum_notice = "";
 
-					if (version_compare(substr(JVERSION, 0, 3), '4.0', 'ge'))
-					{
-						?>
-						<li role="presentation" class="<?PHP echo $active; ?>"><a href="#event<?PHP echo $event->id; ?>"
-																				  role="tab"
-																				  data-bs-toggle="tab"><?PHP echo $text_bild . $text; ?></a>
-						</li>
-						<?PHP
-					}
-					elseif (version_compare(substr(JVERSION, 0, 3), '3.0', 'ge'))
-					{
-						?>
-						<li role="presentation" class="<?PHP echo $active; ?>"><a href="#event<?PHP echo $event->id; ?>"
-																				  role="tab"
-																				  data-toggle="tab"><?PHP echo $text_bild . $text; ?></a>
-						</li>
-						<?PHP
-					}
-					$idxTab++;
-				}
-				?>
-				<!-- Tabs-Navs ende -->
-			</ul>
-			<!-- Tabs-heading ende -->
-		</div>
+                if ((int) ($this->config['show_event_sum'] ?? 0) === 1 || (int) ($this->config['show_event_notice'] ?? 0) === 1)
+                {
+                    if (((int) ($this->config['show_event_sum'] ?? 0) === 1 && ($me->event_sum ?? 0) > 0) || ((int) ($this->config['show_event_notice'] ?? 0) === 1 && strlen((string) ($me->notice ?? '')) > 0))
+                    {
+                        $sum_notice .= ' (';
 
-
-		<!-- Tab-Inhalte anfang-->
-		<div class="panel-body">
-			<!-- Tab-content anfang-->
-			<div class="tab-content">
-				<?PHP
-				$idxTab = 0;
-
-				foreach ($this->eventtypes AS $event)
-				{
-					$active = ($idxTab == 0) ? 'in active' : '';
-					$text   = Text::_($event->name);
-
-					?>
-					<!-- Tab-event anfang-->
-					<div role="tabpanel" class="tab-pane fade <?PHP echo $active; ?>"
-						 id="event<?PHP echo $event->id; ?>">
-						<?PHP
-						$idxTab++;
-
-						foreach ($this->matchevents AS $me)
-						{
-							if ($me->event_type_id == $event->id
-								&& ($me->ptid == $this->match->projectteam1_id || $me->ptid == $this->match->projectteam2_id)
-							)
-							{
-								if ($this->config['show_event_minute'] == 1 && $me->event_time > 0)
-								{
-									$prefix = str_pad($me->event_time, 2, '0', STR_PAD_LEFT) . "' ";
-								}
-								else
-								{
-									$prefix = null;
-								}
-
-								$match_player = MatchNameFormatter::html($prefix, $me->firstname1, $me->nickname1, $me->lastname1, $this->config["name_format"] ?? 0);
-
-								if ($this->config['event_link_player'] == 1 && $me->playerid != 0)
-								{
-									$routeparameter					   = array();
-									$routeparameter['cfg_which_database'] = $this->jinput->getInt('cfg_which_database', 0);
-									$routeparameter['s']				  = $this->jinput->getInt('s', 0);
-									$routeparameter['p']				  = $this->project->slug;
-									$routeparameter['tid']				= $me->team_id;
-									$routeparameter['pid']				= $me->playerid;
-									$player_link						  = SiteRouteHelper::view('player', $routeparameter);
-									$match_player						 = HTMLHelper::link($player_link, $match_player);
-								}
-
-								echo $match_player;
-
-								// Only show event sum and match notice when set to on in template cofig
-								$sum_notice = "";
-
-								if ($this->config['show_event_sum'] == 1 || $this->config['show_event_notice'] == 1)
-								{
-									if (($this->config['show_event_sum'] == 1 && $me->event_sum > 0) || ($this->config['show_event_notice'] == 1 && strlen($me->notice) > 0))
-									{
-										$sum_notice .= ' (';
-
-										if ($this->config['show_event_sum'] == 1 && $me->event_sum > 0)
-										{
-											$sum_notice .= $me->event_sum;
-										}
+                        if ((int) ($this->config['show_event_sum'] ?? 0) === 1 && ($me->event_sum ?? 0) > 0)
+                        {
+                            $sum_notice .= $escape($me->event_sum ?? '');
+                        }
 
 
-										if (($this->config['show_event_sum'] == 1 && $me->event_sum > 0) && ($this->config['show_event_notice'] == 1 && strlen($me->notice) > 0))
-										{
-											$sum_notice .= ' | ';
-										}
+                        if (((int) ($this->config['show_event_sum'] ?? 0) === 1 && ($me->event_sum ?? 0) > 0) && ((int) ($this->config['show_event_notice'] ?? 0) === 1 && strlen((string) ($me->notice ?? '')) > 0))
+                        {
+                            $sum_notice .= ' | ';
+                        }
 
 
-										if ($this->config['show_event_notice'] == 1 && strlen($me->notice) > 0)
-										{
-											$sum_notice .= $me->notice;
-										}
+                        if ((int) ($this->config['show_event_notice'] ?? 0) === 1 && strlen((string) ($me->notice ?? '')) > 0)
+                        {
+                            $sum_notice .= $escape($me->notice ?? '');
+                        }
 
-										$sum_notice .= ')';
-									}
-								}
+                        $sum_notice .= ')';
+                    }
+                }
 
-								echo $sum_notice;
+                echo $sum_notice;
 
-								echo '<br>';
-							}
-						}
-						?>
-						<!-- Tab-event ende-->
-					</div>
-
-					<?php
-				}
-				?>
-
-				<!-- Tab-content ende-->
-			</div>
-			<!-- Tab-Inhalte ende-->
-		</div>
-		<!-- This is a list with tabs names. ende -->
-	</div>
-
-	<?PHP
-}
-
-/**
- *
- * joomla 3 ende ------------------------------------------------------------------------
- */
-
+                echo '<br>';
+            }
+        }
+            ?>
+        </div>
+    <?php endforeach; ?>
+</div>

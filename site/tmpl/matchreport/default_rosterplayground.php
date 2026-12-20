@@ -15,39 +15,26 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchPictureResolver;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Document\HtmlDocument;
+use Joomla\CMS\Uri\Uri;
 
 $placeholder = (string) ComponentHelper::getParams('com_sportsmanagement')->get('ph_player', '');
 
 $fadeDelay = max(0, min(5000, (int) ($this->config['roster_playground_player_fade'] ?? 0)));
 $animatePlayers = !empty($this->config['roster_playground_player_jquery_fade']);
-$div_display = ''; // Keep the lineup visible even when JavaScript is unavailable.
-if ($animatePlayers) {
-    ?>
-    <script>
-    (() => {
-        const reveal = () => {
-            const players = document.querySelectorAll('[data-jsm-playground-player]');
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            players.forEach((player, index) => {
-                player.style.opacity = '0';
-                window.setTimeout(() => {
-                    if (player) {
-                        player.style.opacity = '1';
-                        if (typeof player.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                            player.animate([{opacity: 0}, {opacity: 1}], {duration: 350});
-                        }
-                    }
-                }, (index + 1) * <?php echo $fadeDelay; ?>);
-            });
-        };
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', reveal, {once: true});
-        } else {
-            reveal();
-        }
-    })();
-    </script>
-    <?php
+// The lineup remains visible when JavaScript or animations are unavailable.
+if ($animatePlayers && $this->getDocument() instanceof HtmlDocument) {
+    $assets = $this->getDocument()->getWebAssetManager();
+    $assetName = 'com_sportsmanagement.site.matchreport-ui';
+    if (!$assets->assetExists('script', $assetName)) {
+        $assets->registerScript(
+            $assetName,
+            Uri::root(true) . '/components/com_sportsmanagement/assets/js/matchreport-ui.js',
+            ['version' => 'auto'],
+            ['defer' => true]
+        );
+    }
+    $assets->useScript($assetName);
 }
 
 
@@ -62,7 +49,7 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
 
 ?>
 
-<div class="flash">
+<div class="flash"<?php if ($animatePlayers) : ?> data-jsm-playground-fade-delay="<?php echo $fadeDelay; ?>"<?php endif; ?>>
     <table align="center" style="width: 100% ;" border="0">
         <tr>
             <td colspan="5" align="center">
@@ -252,7 +239,7 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
 												?>
 
                                                 <div data-jsm-playground-player
-                                                     style="display:<?php echo $div_display; ?>;position:absolute; width:103px; left:<?PHP echo (int) ($this->schemahome[$schemahome][$testlauf]['heim']['links'] ?? 0); ?>px; top:<?PHP echo (int) ($this->schemahome[$schemahome][$testlauf]['heim']['oben'] ?? 0); ?>px; text-align:center;">
+                                                     style="position:absolute; width:103px; left:<?PHP echo (int) ($this->schemahome[$schemahome][$testlauf]['heim']['links'] ?? 0); ?>px; top:<?PHP echo (int) ($this->schemahome[$schemahome][$testlauf]['heim']['oben'] ?? 0); ?>px; text-align:center;">
 
 													<?PHP
 													echo ModalImageHelper::render(
@@ -319,7 +306,7 @@ for ($a = 0; $a < sizeof($favteams1); $a++)
 			
 												?>
                                                 <div data-jsm-playground-player
-                                                     style="display:<?php echo $div_display; ?>;position:absolute; width:103px; left:<?PHP echo (int) ($this->schemaaway[$schemaguest][$testlauf]['gast']['links'] ?? 0); ?>px; top:<?PHP echo (int) ($this->schemaaway[$schemaguest][$testlauf]['gast']['oben'] ?? 0); ?>px; text-align:center;">
+                                                     style="position:absolute; width:103px; left:<?PHP echo (int) ($this->schemaaway[$schemaguest][$testlauf]['gast']['links'] ?? 0); ?>px; top:<?PHP echo (int) ($this->schemaaway[$schemaguest][$testlauf]['gast']['oben'] ?? 0); ?>px; text-align:center;">
 													<?PHP
 													echo ModalImageHelper::render(
 														'rosterplaygroundperson' . $player->person_id,

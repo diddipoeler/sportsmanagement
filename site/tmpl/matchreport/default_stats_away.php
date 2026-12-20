@@ -1,7 +1,7 @@
 <?php
 /**
  * SportsManagement ein Programm zur Verwaltung für alle Sportarten
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage matchreport
  * @file       default_stats_away.php
@@ -14,7 +14,6 @@ use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Factory;
 
 ?>
 <div class="<?php echo $this->divclassrow; ?> table-responsive" id="matchreport-stats-away">
@@ -71,8 +70,8 @@ use Joomla\CMS\Factory;
                                     <div class="col-lg-5 col-md-5 col-sm-5 col-xs-5 d-flex justify-content-start" style="">
 										<?php
 										$routeparameter                       = array();
-										$routeparameter['cfg_which_database'] = Factory::getApplication()->input->getInt('cfg_which_database', 0);
-										$routeparameter['s']                  = Factory::getApplication()->input->getInt('s', 0);
+										$routeparameter['cfg_which_database'] = $this->input->getInt('cfg_which_database', 0);
+										$routeparameter['s']                  = $this->input->getInt('s', 0);
 										$routeparameter['p']                  = $this->project->slug;
 										$routeparameter['tid']                = $player->team_slug;
 										$routeparameter['pid']                = $player->person_slug;
@@ -127,8 +126,8 @@ use Joomla\CMS\Factory;
                                     <div class="col-lg-5 col-md-5 col-sm-5 col-xs-5 d-flex justify-content-start" style="">
 										<?php
 										$routeparameter                       = array();
-										$routeparameter['cfg_which_database'] = Factory::getApplication()->input->getInt('cfg_which_database', 0);
-										$routeparameter['s']                  = Factory::getApplication()->input->getInt('s', 0);
+										$routeparameter['cfg_which_database'] = $this->input->getInt('cfg_which_database', 0);
+										$routeparameter['s']                  = $this->input->getInt('s', 0);
 										$routeparameter['p']                  = $this->project->slug;
 										$routeparameter['tid']                = $sub->team_slug;
 										$routeparameter['pid']                = $sub->sub_person_slug;
@@ -226,8 +225,8 @@ use Joomla\CMS\Factory;
                                     <div class="col-lg-5 col-md-5 col-sm-5 col-xs-5 d-flex justify-content-start" style="">
 										<?php
 										$routeparameter                       = array();
-										$routeparameter['cfg_which_database'] = Factory::getApplication()->input->getInt('cfg_which_database', 0);
-										$routeparameter['s']                  = Factory::getApplication()->input->getInt('s', 0);
+										$routeparameter['cfg_which_database'] = $this->input->getInt('cfg_which_database', 0);
+										$routeparameter['s']                  = $this->input->getInt('s', 0);
 										$routeparameter['p']                  = $this->project->slug;
 										$routeparameter['tid']                = $player->team_slug;
 										$routeparameter['pid']                = $player->person_slug;

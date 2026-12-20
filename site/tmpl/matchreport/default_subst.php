@@ -1,7 +1,7 @@
 <?php
 /**
  * SportsManagement ein Programm zur Verwaltung für alle Sportarten
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage matchreport
  * @file       default_subst.php
@@ -11,19 +11,16 @@
  */
 defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchReportEventOrder;
 
-usort(
-	$this->substitutes, function ($a, $b) {
-	return $a->in_out_time > $b->in_out_time;
-}
-);
+$substitutes = MatchReportEventOrder::ordered((array) ($this->substitutes ?? []));
 ?>
 <!-- START of Substitutions -->
 <div class="<?php echo $this->divclassrow; ?> " id="matchreport-subst">
 	<?php
 	if ($this->config['show_substitutions'])
 	{
-		if (!empty($this->substitutes))
+		if (!empty($substitutes))
 		{
 			?>
             <h2><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_SUBSTITUTES'); ?></h2>
@@ -33,7 +30,7 @@ usort(
                       
                         <ul class="">
                           <?php
-							foreach ($this->substitutes as $sub)
+							foreach ($substitutes as $sub)
 							{
 								if ($sub->ptid == $this->match->projectteam1_id)
 								{
@@ -50,7 +47,7 @@ usort(
                     <div class="col-lg-5 col-md-5 col-sm-5 col-xs-5 d-flex justify-content-start" style="">
                         <ul class="">
                           <?php
-							foreach ($this->substitutes as $sub)
+							foreach ($substitutes as $sub)
 							{
 								if ($sub->ptid == $this->match->projectteam2_id)
 								{

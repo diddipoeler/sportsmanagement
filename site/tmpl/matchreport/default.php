@@ -1,7 +1,7 @@
 <?php
 /**
  * SportsManagement ein Programm zur Verwaltung für alle Sportarten
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage matchreport
  * @file       default.php
@@ -25,7 +25,7 @@ HTMLHelper::_('behavior.keepalive');
 
 // Preserve shared layout overrides and optional view extensions without the legacy helper.
 $this->addTemplatePath(JPATH_SITE . '/components/com_sportsmanagement/tmpl/globalviews');
-$app = \Joomla\CMS\Factory::getApplication();
+$app = $this->app;
 $template = $app->getTemplate();
 if (is_string($template) && preg_match('/^[a-zA-Z0-9_-]+$/D', $template)) {
     $override = JPATH_SITE . '/templates/' . $template . '/html/com_sportsmanagement/globalviews';

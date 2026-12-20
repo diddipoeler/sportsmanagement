@@ -19,6 +19,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\TeamLogoHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchReportEventOrder;
 
 $logoIndex = 0;
 $eventLogo = static function ($team) use (&$logoIndex): string {
@@ -63,25 +64,17 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 		$IconArr[$event->id] = $event->icon;
 	}
 
-	//get sort order from fes
-	global $sortEventsDesc;
-	$sortEventsDesc = isset($this->config['sort_events_desc']) ? $this->config['sort_events_desc'] : '1';
-
-	if ($this->config['show_substitutions'])
+	$matchevents = (array) ($this->matchevents ?? []);
+	if (!empty($this->config['show_substitutions']))
 	{
-		$matchevents = array_merge($this->matchevents, $this->substitutes);
-		usort($matchevents, "compareMatchEventsSubs");
+		$matchevents = array_merge($matchevents, (array) ($this->substitutes ?? []));
 	}
-	else
-	{
-		$matchevents = $this->matchevents;
-	}
+	$matchevents = MatchReportEventOrder::ordered($matchevents, (int) ($this->config['sort_events_desc'] ?? 1) === 1);
 
 	foreach ($matchevents AS $me)
 	{
 	if( !property_exists($me,'in_out_time') )   
 	{
-	$me->in_out_time = 0;   
 	?>
 
     <tr class="" id="event-<?php echo $me->event_id; ?>">
@@ -363,66 +356,6 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 		$k = 1 - $k;
 		}
 
-		function compareMatchEventsSubs($a, $b)
-		{
-			global $sortEventsDesc;
-			$a_value = null;
-			$b_value = null;
-
-			if (isset($a->event_time))
-			{
-				$a_value = $a->event_time;
-			}
-            elseif (isset($a->in_out_time))
-			{
-				$a_value = $a->in_out_time;
-			}
-
-			if (isset($b->event_time))
-			{
-				$b_value = $b->event_time;
-			}
-            elseif (isset($b->in_out_time))
-			{
-				$b_value = $b->in_out_time;
-			}
-
-			//if ($a_value === null || $b_value === null) {
-			//    throw new Exception("No time attribute found or object is null.");
-			//}
-
-			if ($sortEventsDesc == 1)
-			{
-				if ($a_value < $b_value)
-				{
-					return 1;
-				}
-                elseif ($a_value == $b_value)
-				{
-					return 0;
-				}
-				else
-				{
-					return -1;
-				}
-			}
-			else
-			{
-				if ($a_value > $b_value)
-				{
-					return 1;
-				}
-                elseif ($a_value == $b_value)
-				{
-					return 0;
-				}
-				else
-				{
-					return -1;
-				}
-			}
-
-		}
 
 		?>
 

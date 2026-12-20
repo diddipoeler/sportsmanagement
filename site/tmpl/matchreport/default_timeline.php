@@ -39,15 +39,7 @@ $imageRoot = rtrim(Uri::root(true), '/') . '/images/com_sportsmanagement/databas
 HTMLHelper::_('bootstrap.tooltip', '.hasTooltip', ['placement' => $tooltipPlacement]);
 ?>
 <!-- START of match timeline -->
-<div class="<?php echo $divClassRow; ?>" id="matchreport-timeline">
-    <script type="text/javascript">
-        function gotoevent(row) {
-            const target = document.getElementById('event-' + row);
-            if (target) {
-                target.scrollIntoView();
-            }
-        }
-    </script>
+<div class="<?php echo htmlspecialchars($divClassRow, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" id="matchreport-timeline">
     <h2><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_TIMELINE'); ?></h2>
     <div id="timelineheader" class="row-fluid" style="position:relative;height:15px;">
         <div id="timelinetop" style="position:relative;width:100%;">

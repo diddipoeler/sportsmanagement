@@ -35,13 +35,18 @@ namespace Joomla\CMS\Language {
 namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
+    define('JPATH_SITE', $root);
     require $root . '/site/src/Helper/SiteRouteHelper.php';
     require $root . '/site/src/Service/MatchNameFormatter.php';
+    require $root . '/site/src/Service/MatchPictureResolver.php';
+    require $root . '/site/src/Service/MatchTimelineFormatter.php';
+    require $root . '/site/src/Service/MatchTooltipFormatter.php';
     require $root . '/site/src/View/Matchreport/MatchReportPresentationTrait.php';
     $view = new class {
         use \Diddipoeler\Component\SportsManagement\Site\View\Matchreport\MatchReportPresentationTrait;
         public $input;
         public $project;
+        public $match;
         public array $config = [];
         public array $matchevents = [];
     };
@@ -73,6 +78,20 @@ namespace {
     $sub->team_id = 6;
     if (str_contains($view->showSubstitution($sub), '<a ')) {
         throw new RuntimeException('Non-favorite team was linked.');
+    }
+    $view->project->game_regular_time = 90;
+    $view->match = (object) ['match_result_type' => 0];
+    $view->config['use_tabs_events'] = 2;
+    $event->event_id = 17;
+    $type = (object) ['name' => 'Goal', 'icon' => 'images/goal.png'];
+    $timeline = $view->_formatTimelineEvent($event, $type, 'Tom', '', 'Müller', '', 1);
+    if (!str_contains($timeline, 'href="#event-17"') || !str_contains($timeline, 'top: -25px;')
+        || str_contains($timeline, 'onclick=') || substr_count($timeline, '<img ') !== 1) {
+        throw new RuntimeException('Timeline navigation is not a native anchor.');
+    }
+    $view->config['use_tabs_events'] = 1;
+    if (str_contains($view->_formatTimelineEvent($event, $type, 'Tom', '', 'Müller', ''), '<a ')) {
+        throw new RuntimeException('Non-ticker timeline event was linked.');
     }
     echo "Match presentation and native player routing passed.\n";
 }

@@ -332,25 +332,25 @@ trait MatchReportPresentationTrait
         $tiptext .= '<br />' . MatchNameFormatter::html(null, $firstname, $nickname, $lastname, ($this->config["name_format"] ?? 0));
         $time    = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTimelineFormatter::percentage($matchEvent->event_time ?? null, $this->getTimelineMatchTime());
 
+        $position = 'position: absolute;left: ' . $time . '%;';
         if ($two_events_per_minute == 1)
         {
-            $result .= "\n" . '<img class="hasTip" style="position: absolute;left: ' . $time . '%; top: -25px;" src="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute((string) $event->icon) . '" alt="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext) . '" title="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext);
+            $position .= ' top: -25px;';
         }
         elseif ($two_events_per_minute == 2)
         {
-            $result .= "\n" . '<img class="hasTip" style="position: absolute;left: ' . $time . '%; top: 25px;" src="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute((string) $event->icon) . '" alt="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext) . '" title="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext);
-        }
-        else
-        {
-            $result .= "\n" . '<img class="hasTip" style="position: absolute;left: ' . $time . '%;" src="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute((string) $event->icon) . '" alt="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext) . '" title="' . \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext);
+            $position .= ' top: 25px;';
         }
 
-        if (($this->config['use_tabs_events'] ?? 0) == 2)
-        {
-            $result .= '" onclick="gotoevent(' . (int) ($matchEvent->event_id ?? 0) . ')';
-        }
-
-        $result .= '" />';
+        $eventId = (int) ($matchEvent->event_id ?? 0);
+        $link = (int) ($this->config['use_tabs_events'] ?? 0) === 2 && $eventId > 0;
+        $icon = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute((string) $event->icon);
+        $title = \Diddipoeler\Component\SportsManagement\Site\Service\MatchTooltipFormatter::attribute($tiptext);
+        $image = '<img class="hasTip"' . ($link ? '' : ' style="' . $position . '"')
+            . ' src="' . $icon . '" alt="' . $title . '" title="' . $title . '" />';
+        $result .= "\n" . ($link
+            ? '<a href="#event-' . $eventId . '" style="' . $position . '">' . $image . '</a>'
+            : $image);
 
         return $result;
     }
