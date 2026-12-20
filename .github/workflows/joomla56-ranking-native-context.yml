@@ -1,0 +1,43 @@
+name: Joomla 5/6 native ranking context
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/Legacy/Ranking*.php'
+      - 'site/src/Legacy/CurveRankingAdapter.php'
+      - 'site/src/Legacy/Ranking/JSMRanking.php'
+      - 'site/src/Model/NextmatchModel.php'
+      - 'site/src/Model/TeaminfoModel.php'
+      - '.github/tests/joomla56_ranking_native_context.php'
+      - '.github/workflows/joomla56-ranking-native-context.yml'
+  pull_request:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/Legacy/Ranking*.php'
+      - 'site/src/Legacy/CurveRankingAdapter.php'
+      - 'site/src/Legacy/Ranking/JSMRanking.php'
+      - 'site/src/Model/NextmatchModel.php'
+      - 'site/src/Model/TeaminfoModel.php'
+      - '.github/tests/joomla56_ranking_native_context.php'
+      - '.github/workflows/joomla56-ranking-native-context.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.1', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: |
+          php -l site/src/Legacy/Ranking/JSMRanking.php
+          php -l site/src/Legacy/RankingProjectFacade.php
+          php .github/tests/joomla56_ranking_native_context.php
+          php .github/tests/joomla56_ranking_native_aliases.php
+          php .github/tests/joomla56_ranking_native_aliases.php native-first

@@ -35,6 +35,7 @@ use Joomla\Registry\Registry;
 final class RankingProjectFacade
 {
     private static ?SportsManagementProjectModel $model = null;
+    private static int $modelDatabaseSelector = 0;
 
     // Public legacy state still read directly by historical ranking code.
     public static $_project = null;
@@ -50,13 +51,28 @@ final class RankingProjectFacade
     /**
      * Install the native project model and synchronise the public legacy ranking state with its current project.
      * @param SportsManagementProjectModel $model Native project model.
+     * @param int|null $databaseSelector Explicit database choice, or the request selection when omitted.
      * @return void
      */
-    public static function setModel(SportsManagementProjectModel $model): void
+    public static function setModel(SportsManagementProjectModel $model, ?int $databaseSelector = null): void
     {
         self::$model = $model;
+        $databaseSelector ??= SportsManagementSiteApplicationResolver::resolve()->getInput()->getInt('cfg_which_database', 0);
+        self::$modelDatabaseSelector = $databaseSelector === 1 ? 1 : 0;
+        self::$cfg_which_database = self::$modelDatabaseSelector;
         self::$projectid = $model->getProjectId();
         self::synchroniseLegacyState(self::$projectid);
+    }
+
+    /**
+     * Check whether the facade is still bound to the engine's native model and source database.
+     * @param SportsManagementProjectModel $model Engine's model.
+     * @param int $databaseSelector Model's database selector.
+     * @return bool Whether the binding is current.
+     */
+    public static function isBoundTo(SportsManagementProjectModel $model, int $databaseSelector): bool
+    {
+        return self::$model === $model && self::$modelDatabaseSelector === ($databaseSelector === 1 ? 1 : 0);
     }
 
     /**
@@ -68,7 +84,7 @@ final class RankingProjectFacade
     public static function setProjectID($id, $databaseSelector = 0): void
     {
         self::$projectid = max(0, (int) $id);
-        self::$cfg_which_database = (int) $databaseSelector;
+        self::$cfg_which_database = (int) $databaseSelector === 1 ? 1 : 0;
         self::$_project = null;
         self::$_current_round = 0;
         self::synchroniseLegacyState(self::$projectid);
@@ -83,10 +99,10 @@ final class RankingProjectFacade
      */
     public static function getTemplateConfig($template, $databaseSelector = 0, $context = ''): array
     {
-        self::$cfg_which_database = (int) $databaseSelector;
+        self::$cfg_which_database = (int) $databaseSelector === 1 ? 1 : 0;
         $projectId = self::$projectid > 0 ? (int) self::$projectid : self::model()->getProjectId();
 
-        if ($projectId === self::model()->getProjectId()) {
+        if ($projectId === self::model()->getProjectId() && self::$cfg_which_database === self::$modelDatabaseSelector) {
             return self::model()->getTemplateConfig((string) $template);
         }
 
@@ -101,7 +117,7 @@ final class RankingProjectFacade
      */
     public static function getProject($databaseSelector = 0, $context = ''): ?object
     {
-        self::$cfg_which_database = (int) $databaseSelector;
+        self::$cfg_which_database = (int) $databaseSelector === 1 ? 1 : 0;
         $projectId = self::$projectid > 0 ? (int) self::$projectid : self::model()->getProjectId();
         self::synchroniseLegacyState($projectId);
 
@@ -117,7 +133,7 @@ final class RankingProjectFacade
     {
         $model = self::model();
         $projectId = $projectId > 0 ? $projectId : $model->getProjectId();
-        $project = $projectId === $model->getProjectId()
+        $project = $projectId === $model->getProjectId() && self::$cfg_which_database === self::$modelDatabaseSelector
             ? $model->getProject()
             : self::loadProject($projectId);
         $input = SportsManagementSiteApplicationResolver::resolve()->getInput();
@@ -130,10 +146,6 @@ final class RankingProjectFacade
         self::$roundslug = (string) ($project->round_slug ?? '');
         self::$divisionslug = (string) $input->getString('division', '');
         self::$layout = (string) $input->getCmd('layout', '');
-
-        if (self::$cfg_which_database === 0) {
-            self::$cfg_which_database = $input->getInt('cfg_which_database', 0);
-        }
     }
 
     /**

@@ -57,6 +57,39 @@ namespace {
             return true;
         }
     }
+    /** Execute the real installer preflight against the optional MariaDB integration database. */
+    final class LiveReplayDatabase implements \Joomla\Database\DatabaseInterface
+    {
+        public array $commands = [];
+        private string $query = '';
+
+        /** @param \PDO $pdo Connected MariaDB fixture. */
+        public function __construct(private \PDO $pdo) {}
+        /** Return the integration schema prefix. @return string Prefix. */
+        public function getPrefix(): string { return 'jsm_'; }
+        /** Read actual table names. @return array Table names. */
+        public function getTableList(): array { return $this->pdo->query('SHOW TABLES')->fetchAll(\PDO::FETCH_COLUMN); }
+        /** Read actual column names and types. @param string $table Table. @return array Column metadata. */
+        public function getTableColumns(string $table): array
+        {
+            $columns = [];
+            foreach ($this->pdo->query('SHOW COLUMNS FROM ' . $this->quoteName($table)) as $row) {
+                $columns[$row['Field']] = $row['Type'];
+            }
+            return $columns;
+        }
+        /** Quote SQL identifiers. @param string $name Identifier. @return string Quoted identifier. */
+        public function quoteName(string $name): string { return chr(96) . str_replace(chr(96), str_repeat(chr(96), 2), $name) . chr(96); }
+        /** Record the pending DDL. @param string $query Installer SQL. @return void */
+        public function setQuery(string $query): void { $this->query = $query; }
+        /** Execute installer DDL against MariaDB. @return bool Whether it succeeded. */
+        public function execute(): bool
+        {
+            $this->commands[] = $this->query;
+            return $this->pdo->exec($this->query) !== false;
+        }
+    }
+
     /** Assert a migration invariant. @param bool $ok Condition. @param string $message Error. @return void */
     function requireReplay(bool $ok, string $message): void
     {
@@ -112,4 +145,20 @@ namespace {
     $sql = file_get_contents(dirname(__DIR__, 2) . '/admin/sql/updates/mysql/4.24.03.sql');
     requireReplay(!preg_match('/^\s*ALTER TABLE/im', $sql), 'Historical SQL can replay duplicate DDL.');
     echo "Installer schema replay tests passed (all eight partial-column combinations).\n";
+
+    $dsn = getenv('JSM_SCHEMA_TEST_DSN');
+    if ($dsn !== false && $dsn !== '') {
+        $pdo = new \PDO($dsn, 'root', (string) getenv('MYSQL_PWD'), [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]);
+        $live = new LiveReplayDatabase($pdo);
+        \Joomla\CMS\Factory::$container->db = $live;
+        $method->invoke($installer);
+        requireReplay(count($live->commands) === 3, 'Real MariaDB migration did not add all three missing columns.');
+        $method->invoke($installer);
+        requireReplay(count($live->commands) === 3, 'Repeated MariaDB preflight must not issue additional DDL.');
+        requireReplay((int) $pdo->query("SELECT COUNT(*) FROM jsm_sportsmanagement_round WHERE id=99 AND name='Existing round'")->fetchColumn() === 1,
+            'Migration lost existing round data.');
+        requireReplay((int) $pdo->query("SELECT COUNT(*) FROM jsm_sportsmanagement_season WHERE id=99 AND name='Existing season'")->fetchColumn() === 1,
+            'Migration lost existing season data.');
+        echo "Real MariaDB installer preflight and replay passed.\n";
+    }
 }

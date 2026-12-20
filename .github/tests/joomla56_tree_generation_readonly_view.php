@@ -33,6 +33,11 @@ namespace Joomla\CMS\Session {
         }
     }
 }
+namespace Joomla\CMS\Date {
+    class Date {
+        public function toSql(): string { return '2026-10-16 12:00:00'; }
+    }
+}
 namespace Joomla\CMS {
     class Factory {
         public static function getApplication(): object { return $GLOBALS['generationApp']; }

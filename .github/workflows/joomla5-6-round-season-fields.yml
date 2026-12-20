@@ -22,6 +22,8 @@ on:
       - '.github/tests/joomla56_admin_form_save_acl.php'
       - '.github/tests/joomla56_round_short_dates.php'
       - '.github/tests/joomla56_round_notes_season_picture.php'
+      - '.github/tests/joomla56_installer_schema_replay.php'
+      - 'script.joomla56.php'
       - '.github/workflows/joomla5-6-round-season-fields.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -44,6 +46,8 @@ on:
       - '.github/tests/joomla56_admin_form_save_acl.php'
       - '.github/tests/joomla56_round_short_dates.php'
       - '.github/tests/joomla56_round_notes_season_picture.php'
+      - '.github/tests/joomla56_installer_schema_replay.php'
+      - 'script.joomla56.php'
       - '.github/workflows/joomla5-6-round-season-fields.yml'
 
 permissions:
@@ -122,7 +126,12 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq mariadb-client
-      - name: Apply 4.24.03 migration to existing tables
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql
+          coverage: none
+      - name: Apply installer preflight and replay the historical schema marker
         shell: bash
         env:
           MYSQL_PWD: integration-test
@@ -130,6 +139,9 @@ jobs:
           set -euo pipefail
           db() { mariadb --host=127.0.0.1 --port=3306 --user=root --database=sportsmanagement_test --batch --skip-column-names "$@"; }
           db -e "CREATE TABLE jsm_sportsmanagement_round (id INT PRIMARY KEY, name VARCHAR(75)); CREATE TABLE jsm_sportsmanagement_season (id INT PRIMARY KEY, name VARCHAR(75));"
+          db -e "INSERT INTO jsm_sportsmanagement_round (id, name) VALUES (99, 'Existing round'); INSERT INTO jsm_sportsmanagement_season (id, name) VALUES (99, 'Existing season');"
+          JSM_SCHEMA_TEST_DSN='mysql:host=127.0.0.1;port=3306;dbname=sportsmanagement_test' php .github/tests/joomla56_installer_schema_replay.php
+          sed 's/#__/jsm_/g' admin/sql/updates/mysql/4.24.03.sql | db
           sed 's/#__/jsm_/g' admin/sql/updates/mysql/4.24.03.sql | db
           for entry in \
             "jsm_sportsmanagement_round notes text" \

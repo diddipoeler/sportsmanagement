@@ -38,21 +38,11 @@ final class CurveRankingAdapter
             return [];
         }
 
-        RankingProjectFacade::setModel($model);
-        if (!class_exists('sportsmanagementModelProject', false)) {
-            class_alias(RankingProjectFacade::class, 'sportsmanagementModelProject');
-        }
-
         if (!class_exists(JSMRanking::class)) {
             return [];
         }
 
-        $ranking = JSMRanking::getInstance($project, $databaseSelector);
-        if (!$ranking) {
-            return [];
-        }
-
-        $ranking->setProjectId((int) ($project->id ?? 0), $databaseSelector);
+        $ranking = JSMRanking::getNativeInstance($model, $project, $databaseSelector);
         $firstRoundId = (int) ($rounds[0]->id ?? 0);
         if ($firstRoundId <= 0) {
             return [];

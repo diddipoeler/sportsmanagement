@@ -12,6 +12,9 @@
 namespace Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking;
 
 \defined('_JEXEC') or die;
+use Diddipoeler\Component\SportsManagement\Site\Legacy\RankingProjectFacade;
+use Diddipoeler\Component\SportsManagement\Site\Legacy\RankingLegacyHelper;
+use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementProjectModel;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\SiteApplication;
@@ -23,7 +26,6 @@ use Joomla\Database\DatabaseInterface;
 use Exception;
 use stdClass;
 use sportsmanagementHelper;
-use sportsmanagementModelProject;
 
 /**
  * JSMRanking
@@ -36,6 +38,10 @@ use sportsmanagementModelProject;
  */
 class JSMRanking extends \stdClass
 {
+    private string $projectProvider = 'sportsmanagementModelProject';
+    private ?SportsManagementProjectModel $nativeProjectModel = null;
+    private int $nativeDatabaseSelector = 0;
+
     /**
      * Resolve the Joomla or configured external SportsManagement database.
      */
@@ -125,6 +131,41 @@ class JSMRanking extends \stdClass
 	 */
 	public static function getInstance($project = null, $cfg_which_database = 0)
 	{
+        return self::createInstance($project, $cfg_which_database);
+    }
+
+    /**
+     * Create the ranking engine with an explicitly bound Joomla MVC project model.
+     * The generic engine reads the native facade even if a historical global
+     * model is already loaded. Sport-specific extension subclasses retain their
+     * existing global compatibility contract.
+     * @param SportsManagementProjectModel $model Active native model.
+     * @param object $project Selected project.
+     * @param int $databaseSelector Explicit database selector.
+     * @return object Ranking engine.
+     */
+    public static function getNativeInstance(SportsManagementProjectModel $model, object $project, int $databaseSelector = 0): object
+    {
+        RankingProjectFacade::setModel($model, $databaseSelector);
+        if (!class_exists('sportsmanagementModelProject', false)) {
+            class_alias(RankingProjectFacade::class, 'sportsmanagementModelProject');
+        }
+        if (!class_exists('sportsmanagementHelper', false)) {
+            class_alias(RankingLegacyHelper::class, 'sportsmanagementHelper');
+        }
+
+        return self::createInstance($project, $databaseSelector, $model);
+    }
+
+    /**
+     * Load registered sport-specific implementations or initialise the generic engine.
+     * @param mixed $project Requested project, or null for an unconfigured engine.
+     * @param int $cfg_which_database Database selector.
+     * @param SportsManagementProjectModel|null $nativeModel Explicit model for the generic native engine.
+     * @return object Ranking engine.
+     */
+    private static function createInstance($project, $cfg_which_database, ?SportsManagementProjectModel $nativeModel = null): object
+    {
         // Third-party sport-specific ranking extensions still extend the global names.
         // Register those aliases even when the native factory was called directly.
         if (!class_exists('JSMRanking', false)) {
@@ -139,7 +180,9 @@ class JSMRanking extends \stdClass
 
 		if ($project)
 		{
-			$extensions = sportsmanagementHelper::getExtensions($project->id);
+			$extensions = $nativeModel !== null
+                ? RankingLegacyHelper::getExtensions($project->id)
+                : sportsmanagementHelper::getExtensions($project->id);
 			foreach ($extensions as $type)
 			{
 				$classname = 'JSMRanking' . ucfirst($type);
@@ -163,6 +206,11 @@ class JSMRanking extends \stdClass
 			}
 
 			$obj = new JSMRanking;
+            if ($nativeModel !== null) {
+                $obj->projectProvider = RankingProjectFacade::class;
+                $obj->nativeProjectModel = $nativeModel;
+                $obj->nativeDatabaseSelector = (int) $cfg_which_database === 1 ? 1 : 0;
+            }
 			$obj->setProjectId($project->id, $cfg_which_database);
 			return $obj;
 		}
@@ -170,6 +218,21 @@ class JSMRanking extends \stdClass
 		$obj = new JSMRanking;
 		return $obj;
 	}
+
+
+    /**
+     * Rebind the native provider if another ranking engine replaced the facade's active model.
+     * @return string Project provider class name.
+     */
+    private function activeProjectProvider(): string
+    {
+        if ($this->nativeProjectModel !== null
+            && !RankingProjectFacade::isBoundTo($this->nativeProjectModel, $this->nativeDatabaseSelector)) {
+            RankingProjectFacade::setModel($this->nativeProjectModel, $this->nativeDatabaseSelector);
+        }
+
+        return $this->projectProvider;
+    }
 
 
 	/**
@@ -184,8 +247,9 @@ class JSMRanking extends \stdClass
 		$app    = self::siteApplication();
 		$option = $app->getInput()->getCmd('option');
 		$this->_projectid = (int) $id;
-		sportsmanagementModelProject::setProjectID($id, $cfg_which_database);
-		$this->_params = sportsmanagementModelProject::getTemplateConfig('ranking', $cfg_which_database, __METHOD__);
+        $provider = $this->activeProjectProvider();
+        $provider::setProjectID($id, $cfg_which_database);
+        $this->_params = $provider::getTemplateConfig('ranking', $cfg_which_database, __METHOD__);
 		$this->_data = null;
 	}
 
@@ -247,7 +311,13 @@ class JSMRanking extends \stdClass
 		$to       = $this->_to;
 		$division = $this->_division;
 
-		$project = sportsmanagementModelProject::getProject($cfg_which_database, __METHOD__);
+        $provider = $this->activeProjectProvider();
+        if ($this->nativeProjectModel !== null
+            && ((int) RankingProjectFacade::$projectid !== (int) $this->_projectid
+                || (int) RankingProjectFacade::$cfg_which_database !== (int) $cfg_which_database)) {
+            $provider::setProjectID($this->_projectid, $cfg_which_database);
+        }
+        $project = $provider::getProject($cfg_which_database, __METHOD__);
 		$data    = self::_initData($cfg_which_database,$sports_type_name);
 
 /* echo __METHOD__.' '.__LINE__ .' data <pre>'.print_r($data,true).'</pre>'; */

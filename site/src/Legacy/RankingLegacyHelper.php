@@ -21,10 +21,9 @@ use Joomla\Database\DatabaseInterface;
 /**
  * Internal compatibility helper for the native ranking view.
  *
- * The historical JSMRanking engine still calls the global sportsmanagementHelper
- * name. RankingCalculationAdapter aliases this class to that legacy name, so the
- * frontend ranking path can use the narrow compatibility API without loading the
- * administrator helper.
+ * The native ranking engine calls this helper directly. The historical global
+ * sportsmanagementHelper alias remains available for sport-specific extensions
+ * that still use the former API.
  */
 final class RankingLegacyHelper
 {

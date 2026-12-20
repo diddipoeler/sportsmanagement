@@ -193,34 +193,12 @@ final class RankingCalculationAdapter
     /** Resolve the native ranking engine while retaining historical extension facades. */
     private static function createEngine(RankingModel $model, object $project, int $databaseSelector): ?object
     {
-        RankingProjectFacade::setModel($model);
-        if (!class_exists('sportsmanagementModelProject', false)) {
-            class_alias(RankingProjectFacade::class, 'sportsmanagementModelProject');
-        }
-
-        if (!class_exists('sportsmanagementHelper', false)) {
-            if (!class_exists(RankingLegacyHelper::class)) {
-                return null;
-            }
-
-            class_alias(RankingLegacyHelper::class, 'sportsmanagementHelper');
-        }
-
-        if (!class_exists('sportsmanagementHelper', false)) {
-            return null;
-        }
-
-        if (!class_exists(JSMRanking::class)) {
+        if (!class_exists(JSMRanking::class) || !class_exists(RankingLegacyHelper::class)) {
             return null;
         }
 
         RankingLegacyHelper::resetMessages();
-        $engine = JSMRanking::getInstance($project, $databaseSelector);
-        if (!$engine) {
-            return null;
-        }
-
-        $engine->setProjectId((int) ($project->id ?? 0), $databaseSelector);
+        $engine = JSMRanking::getNativeInstance($model, $project, $databaseSelector);
 
         return $engine;
     }

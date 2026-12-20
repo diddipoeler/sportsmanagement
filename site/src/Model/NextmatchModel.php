@@ -70,6 +70,25 @@ final class NextmatchModel extends SportsManagementProjectModel
     }
 
     /**
+     * Rebind match reads and clear cached context when selecting another database.
+     * @param int $selector Explicit database selector.
+     * @return void
+     */
+    public function setDatabaseSelector(int $selector): void
+    {
+        $selector = $selector === 1 ? 1 : 0;
+        parent::setDatabaseSelector($selector);
+        if ($selector !== $this->databaseSelector) {
+            $this->databaseSelector = $selector;
+            $this->match = null;
+            $this->teams = null;
+            $this->ranking = null;
+            $this->homeDivisionId = 0;
+            $this->awayDivisionId = 0;
+        }
+    }
+
+    /**
      * Return whether next-match pictures are requested.
      * @return int Picture display option.
      */
@@ -665,8 +684,7 @@ final class NextmatchModel extends SportsManagementProjectModel
         }
 
         $divisionId = $this->homeDivisionId === $this->awayDivisionId ? $this->homeDivisionId : 0;
-        $ranking = JSMRanking::getInstance($project, $this->databaseSelector);
-        $ranking->setProjectId((int) $project->id, $this->databaseSelector);
+        $ranking = JSMRanking::getNativeInstance($this, $project, $this->databaseSelector);
         $this->ranking = $ranking->getRanking(
             0,
             $this->getCurrentRound(),

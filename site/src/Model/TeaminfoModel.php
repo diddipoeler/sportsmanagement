@@ -392,11 +392,10 @@ final class TeaminfoModel extends SportsManagementProjectModel
             return [];
         }
 
-        $ranking = JSMRanking::getInstance($project, self::$cfg_which_database);
-        if (!$ranking) {
-            return [];
-        }
-        $ranking->setProjectId($projectId, self::$cfg_which_database);
+        $projectModel = new ProjectModel();
+        $projectModel->setDatabaseSelector(self::$cfg_which_database);
+        $projectModel->setProjectId($projectId);
+        $ranking = JSMRanking::getNativeInstance($projectModel, $project, self::$cfg_which_database);
         $currentRound = self::resolveCurrentRoundId($project);
         if ($currentRound <= 0) {
             return [];
