@@ -52,10 +52,14 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq "class_alias(ProjectModel::class, 'sportsmanagementModelProject')" admin/models/project.php
-          grep -Fq "class_alias(ProjectsModel::class, 'sportsmanagementModelProjects')" admin/models/projects.php
-          grep -Fq "class_alias(PlaygroundModel::class, 'sportsmanagementModelPlayground')" admin/models/playground.php
-          grep -Fq "class_alias(PlaygroundsModel::class, 'sportsmanagementModelPlaygrounds')" admin/models/playgrounds.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('ProjectModel', 'sportsmanagementModelProject')" admin/models/project.php
+          grep -Fq "LegacyModelAliases::loadListBridge('ProjectsModel', 'sportsmanagementModelProjects')" admin/models/projects.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('PlaygroundModel', 'sportsmanagementModelPlayground')" admin/models/playground.php
+          grep -Fq "LegacyModelAliases::loadListBridge('PlaygroundsModel', 'sportsmanagementModelPlaygrounds')" admin/models/playgrounds.php
+
+          # The thin legacy entry points use the shared native model alias loader.
+          php -l admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
 
           grep -Fq 'final class ProjectModel extends SportsManagementAdminModel' admin/src/Model/ProjectModel.php
           grep -Fq 'final class ProjectsModel extends SportsManagementListModel' admin/src/Model/ProjectsModel.php
