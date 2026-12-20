@@ -11,7 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
+use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
@@ -76,7 +76,7 @@ final class ProjectrefereesModel extends SportsManagementListModel
         $db->setQuery($query);
         $current = array_flip(array_map('intval', $db->loadColumn() ?: []));
         $added = 0;
-        $modified = Factory::getDate()->toSql();
+        $modified = (new Date())->toSql();
         $userId = (int) $app->getIdentity()->id;
 
         foreach ($seasonPersonIds as $seasonPersonId) {

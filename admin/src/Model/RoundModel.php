@@ -16,7 +16,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagement
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\RoundTable;
 use Joomla\CMS\Application\CMSApplicationInterface;
-use Joomla\CMS\Factory;
+use Joomla\CMS\Date\Date;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
@@ -198,7 +198,7 @@ final class RoundModel extends SportsManagementAdminModel
         }
 
         $db = $this->getDatabase();
-        $date = Factory::getDate();
+        $date = new Date();
         $user = $app->getIdentity();
 
         try {
@@ -333,7 +333,7 @@ final class RoundModel extends SportsManagementAdminModel
         $nextRoundCode = $this->getMaxRound($projectId) + 1;
         $db = $this->getDatabase();
         $user = $app->getIdentity();
-        $modified = Factory::getDate()->toSql();
+        $modified = (new Date())->toSql();
         $message = '';
 
         try {

@@ -92,27 +92,12 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $this->teamPlayers = $playerModel->getTeamPlayers();
 
         $contactTeamOnly = !empty($this->config['show_contact_team_member_only']);
-        $this->isContactDataVisible = PersonModel::isContactDataVisible($contactTeamOnly);
-
-        if (!$this->isContactDataVisible && $contactTeamOnly) {
-            $userId = (int) ($this->app->getIdentity()->id ?? 0);
-            $userSeasonTeamIds = $userId > 0
-                ? PersonModel::_getProjectTeamIds4UserId($userId)
-                : [];
-            $playerSeasonTeamIds = [];
-
-            foreach ($this->teamPlayers as $playerTeam) {
-                $seasonTeamId = (int) ($playerTeam->team_id ?? 0);
-                if ($seasonTeamId > 0) {
-                    $playerSeasonTeamIds[$seasonTeamId] = $seasonTeamId;
-                }
-            }
-
-            $this->isContactDataVisible = (bool) array_intersect(
-                array_map('intval', $userSeasonTeamIds),
-                array_values($playerSeasonTeamIds)
-            );
-        }
+        $this->isContactDataVisible = PersonModel::isContactDataVisible(
+            $contactTeamOnly,
+            $playerModel->getProjectId(),
+            (int) ($this->person->id ?? 0),
+            $databaseSelector
+        );
 
         $this->config['show_players_layout'] = $this->config['show_players_layout'] ?? 'no_tabs';
 
@@ -164,7 +149,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
             2
         );
         $this->AllEvents = $playerModel->getAllEvents($sportstype);
-        $this->showediticon = PersonModel::getAllowed($this->config['edit_own_player'] ?? 0);
+        $this->showediticon = PersonModel::getAllowed($this->config['edit_own_player'] ?? 0, $playerModel->getProjectId(), $databaseSelector);
         $this->stats = $playerModel->getProjectStats();
 
         if (!empty($this->config['show_gameshistory'])) {

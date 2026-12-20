@@ -11,7 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
+use Joomla\CMS\Date\Date;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
@@ -130,7 +130,7 @@ final class TreetonodesModel extends SportsManagementListModel
         }
 
         $db = $this->getDatabase();
-        $modified = Factory::getDate()->toSql();
+        $modified = (new Date())->toSql();
         $userId = (int) $this->administratorApplication()->getIdentity()->id;
         $db->transactionStart();
 

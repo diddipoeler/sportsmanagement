@@ -104,34 +104,30 @@ final class PersonModel extends SportsManagementProjectModel
      * @param mixed $config_editOwnPlayer Whether own-profile editing is enabled.
      * @return bool Whether editing is permitted.
      */
-    public static function getAllowed($config_editOwnPlayer)
+    public static function getAllowed($config_editOwnPlayer, ?int $projectId = null, ?int $selector = null)
     {
         $user = self::frontendApplication()->getIdentity();
 
-        return self::_isAdmin($user) || self::_isOwnPlayer($user, $config_editOwnPlayer);
+        return self::_isAdmin($user, $projectId, $selector)
+            || self::_isOwnPlayer($user, $config_editOwnPlayer, $selector);
     }
 
     /**
-     * Check authenticated project administrator/editor privileges through the legacy project bridge, then fall back to the component person.edit permission.
+     * Check authenticated project administrator/editor privileges through the native project model, then fall back to the component person.edit permission.
      * @param object|null $user Joomla identity.
      * @return bool Whether administrative editing is permitted.
      */
-    public static function _isAdmin($user)
+    public static function _isAdmin($user, ?int $projectId = null, ?int $selector = null)
     {
         if ((int) ($user->id ?? 0) <= 0) {
             return false;
         }
 
-        if (class_exists('sportsmanagementModelProject')) {
-            $project = \sportsmanagementModelProject::getProject();
-            if ($project && \sportsmanagementModelProject::isUserProjectAdminOrEditor((int) $user->id, $project)) {
-                return true;
-            }
+        if (self::isProjectEditor((int) $user->id, $projectId, $selector)) {
+            return true;
         }
 
-        $option = self::frontendApplication()->getInput()->getCmd('option', 'com_sportsmanagement');
-
-        return $user->authorise('person.edit', $option);
+        return $user->authorise('person.edit', 'com_sportsmanagement');
     }
 
     /**
@@ -140,13 +136,13 @@ final class PersonModel extends SportsManagementProjectModel
      * @param mixed $config_editOwnPlayer Own-profile edit setting.
      * @return bool Whether the current person belongs to the user.
      */
-    public static function _isOwnPlayer($user, $config_editOwnPlayer)
+    public static function _isOwnPlayer($user, $config_editOwnPlayer, ?int $selector = null)
     {
         if (!$config_editOwnPlayer || (int) ($user->id ?? 0) <= 0) {
             return false;
         }
 
-        $person = self::getPerson();
+        $person = self::getPerson(0, $selector);
 
         return $person && (int) ($person->user_id ?? 0) === (int) $user->id;
     }
@@ -154,33 +150,112 @@ final class PersonModel extends SportsManagementProjectModel
     /**
      * Determine whether contact details may be displayed. When restricted, allow project administrators or users whose team membership matches the current player's team context.
      * @param mixed $config_showContactDataOnlyTeamMembers Contact visibility restriction.
+     * @param int|null $projectId Explicit project ID.
+     * @param int|null $personId Explicit person ID.
+     * @param int|null $selector Selected database.
      * @return bool Whether the contact details may be shown.
      */
-    public static function isContactDataVisible($config_showContactDataOnlyTeamMembers = [])
+    public static function isContactDataVisible($config_showContactDataOnlyTeamMembers = [], ?int $projectId = null, ?int $personId = null, ?int $selector = null)
     {
         if (!$config_showContactDataOnlyTeamMembers) {
             return true;
         }
 
-        $user = self::frontendApplication()->getIdentity();
-        $userId = (int) ($user->id ?? 0);
-
-        if (class_exists('sportsmanagementModelProject')) {
-            $project = \sportsmanagementModelProject::getProject();
-            if ($project && \sportsmanagementModelProject::isUserProjectAdminOrEditor($userId, $project)) {
-                return true;
-            }
-        }
-
-        if ($userId <= 0 || !class_exists('sportsmanagementModelPlayer')) {
+        $userId = (int) (self::frontendApplication()->getIdentity()->id ?? 0);
+        if ($userId <= 0) {
             return false;
         }
 
-        $projectTeamIds = self::_getProjectTeamIds4UserId($userId);
-        $teamplayer = \sportsmanagementModelPlayer::getTeamPlayer();
-        $projectTeamId = (int) ($teamplayer->projectteam_id ?? 0);
+        $projectId = self::selectedProjectId($projectId);
+        $personId ??= self::$personid > 0 ? self::$personid : self::frontendApplication()->getInput()->getInt('pid', 0);
+        $selector ??= self::$cfg_which_database;
 
-        return $projectTeamId > 0 && in_array($projectTeamId, $projectTeamIds, true);
+        if (self::isProjectEditor($userId, $projectId, $selector)) {
+            return true;
+        }
+
+        if ($projectId <= 0 || $personId <= 0) {
+            return false;
+        }
+
+        // Match both published memberships against the same team AND season in the selected project.
+        try {
+            $db = self::database($selector);
+            $query = $db->createQuery()
+                ->select('1')
+                ->from($db->quoteName('#__sportsmanagement_project', 'p'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt')
+                    . ' ON ' . $db->quoteName('pt.project_id') . ' = ' . $db->quoteName('p.id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st')
+                    . ' ON ' . $db->quoteName('st.id') . ' = ' . $db->quoteName('pt.team_id')
+                    . ' AND ' . $db->quoteName('st.season_id') . ' = ' . $db->quoteName('p.season_id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_person_id', 'target')
+                    . ' ON ' . $db->quoteName('target.team_id') . ' = ' . $db->quoteName('st.team_id')
+                    . ' AND ' . $db->quoteName('target.season_id') . ' = ' . $db->quoteName('st.season_id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_person_id', 'viewer')
+                    . ' ON ' . $db->quoteName('viewer.team_id') . ' = ' . $db->quoteName('st.team_id')
+                    . ' AND ' . $db->quoteName('viewer.season_id') . ' = ' . $db->quoteName('st.season_id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_person', 'vp')
+                    . ' ON ' . $db->quoteName('vp.id') . ' = ' . $db->quoteName('viewer.person_id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_person', 'tp')
+                    . ' ON ' . $db->quoteName('tp.id') . ' = ' . $db->quoteName('target.person_id'))
+                ->where($db->quoteName('p.id') . ' = :contactProjectId')
+                ->where($db->quoteName('p.published') . ' = 1')
+                ->where($db->quoteName('target.person_id') . ' = :contactPersonId')
+                ->where($db->quoteName('target.published') . ' = 1')
+                ->where($db->quoteName('viewer.published') . ' = 1')
+                ->where($db->quoteName('vp.user_id') . ' = :contactUserId')
+                ->where($db->quoteName('vp.published') . ' = 1')
+                ->where($db->quoteName('tp.published') . ' = 1')
+                ->where($db->quoteName('viewer.persontype') . ' IN (1,2)')
+                ->where($db->quoteName('target.persontype') . ' IN (1,2)')
+                ->bind(':contactProjectId', $projectId, ParameterType::INTEGER)
+                ->bind(':contactPersonId', $personId, ParameterType::INTEGER)
+                ->bind(':contactUserId', $userId, ParameterType::INTEGER);
+            $db->setQuery($query, 0, 1);
+
+            return (bool) $db->loadResult();
+        } catch (\Throwable $e) {
+            // Do not disclose contact information when the membership cannot be verified.
+            return false;
+        }
+    }
+
+    /**
+     * Resolve an explicit project or the active person/request context.
+     * @param int|null $projectId Optional explicit project identifier.
+     * @return int Active project identifier.
+     */
+    private static function selectedProjectId(?int $projectId): int
+    {
+        return $projectId ?? (self::$projectid > 0
+            ? self::$projectid
+            : self::frontendApplication()->getInput()->getInt('p', 0));
+    }
+
+    /**
+     * Check project-specific editor privileges using the selected database.
+     * @param int $userId Authenticated Joomla user identifier.
+     * @param int|null $projectId Optional explicit project identifier.
+     * @param int|null $selector Optional database selector.
+     * @return bool Whether project editing is permitted.
+     */
+    private static function isProjectEditor(int $userId, ?int $projectId, ?int $selector): bool
+    {
+        $projectId = self::selectedProjectId($projectId);
+        if ($userId <= 0 || $projectId <= 0) {
+            return false;
+        }
+
+        try {
+            $project = new ProjectModel();
+            $project->setDatabaseSelector($selector ?? self::$cfg_which_database);
+            $project->setProjectId($projectId);
+
+            return $project->isUserProjectAdminOrEditor($userId);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /**
@@ -311,11 +386,11 @@ final class PersonModel extends SportsManagementProjectModel
     /**
      * Resolve the selected person and database context, optionally increment the profile hit counter, and load the person record with its routing slug into legacy static state.
      * @param mixed $personid Explicit person identifier or zero for current context.
-     * @param mixed $cfg_which_database Database selector.
+     * @param mixed $cfg_which_database Database selector; null retains the current context.
      * @param mixed $inserthits Whether to increment profile hits.
      * @return object|null Person record or null.
      */
-    public static function getPerson($personid = 0, $cfg_which_database = 0, $inserthits = 0)
+    public static function getPerson($personid = 0, $cfg_which_database = null, $inserthits = 0)
     {
         $personId = max(0, (int) $personid);
         if ($personId > 0) {
@@ -324,12 +399,8 @@ final class PersonModel extends SportsManagementProjectModel
             self::$personid = self::frontendApplication()->getInput()->getInt('pid', 0);
         }
 
-        $selector = max(0, (int) $cfg_which_database);
-        if ($selector > 0 || self::$cfg_which_database === 0) {
-            self::$cfg_which_database = $selector;
-        } else {
-            $selector = self::$cfg_which_database;
-        }
+        $selector = $cfg_which_database === null ? self::$cfg_which_database : max(0, (int) $cfg_which_database);
+        self::$cfg_which_database = $selector;
 
         if (self::$personid <= 0) {
             self::$person = null;
@@ -380,40 +451,20 @@ final class PersonModel extends SportsManagementProjectModel
     }
 
     /**
-     * Collect position identifiers from the legacy player history and retrieve published event definitions assigned to those positions.
+     * Retrieve published event definitions from the native player history in the selected database.
      * @return array<int,object> Event type records.
      */
     public function getAllEvents()
     {
-        if (!class_exists('sportsmanagementModelPlayer')) {
+        if (self::$personid <= 0) {
             return [];
         }
 
-        $history = \sportsmanagementModelPlayer::getPlayerHistory();
-        $positionIds = [];
+        $player = new PlayerModel();
+        $player->setDatabaseSelector(self::$cfg_which_database);
+        $player->setProjectId(self::$projectid);
 
-        foreach ($history ?: [] as $row) {
-            $positionId = (int) ($row->position_id ?? 0);
-            if ($positionId > 0) {
-                $positionIds[$positionId] = $positionId;
-            }
-        }
-
-        if (!$positionIds) {
-            return [];
-        }
-
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select('et.*')
-            ->from($db->quoteName('#__sportsmanagement_eventtype', 'et'))
-            ->join('INNER', $db->quoteName('#__sportsmanagement_position_eventtype', 'pet') . ' ON ' . $db->quoteName('pet.eventtype_id') . ' = ' . $db->quoteName('et.id'))
-            ->where($db->quoteName('et.published') . ' = 1')
-            ->whereIn($db->quoteName('pet.position_id'), array_values($positionIds), ParameterType::INTEGER)
-            ->order($db->quoteName('et.ordering') . ' ASC');
-        $db->setQuery($query);
-
-        return $db->loadObjectList() ?: [];
+        return $player->getAllEvents(0, self::$personid);
     }
 
     /**

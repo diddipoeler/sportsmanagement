@@ -12,7 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Factory;
+use Joomla\CMS\Date\Date;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Uri\Uri;
@@ -273,7 +273,7 @@ final class JsmgcalendarimportModel extends SportsManagementListModel
                     $calendarParams->set('action-create', true);
                     $calendarParams->set('action-edit', true);
                     $calendarParams->set('action-delete', true);
-                    $now = Factory::getDate()->toSql();
+                    $now = (new Date())->toSql();
 
                     if ($existingId <= 0) {
                         $row = (object) [

@@ -1,0 +1,39 @@
+name: Joomla 5/6 native person contact context
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/Model/PersonModel.php'
+      - 'site/src/Model/PlayerModel.php'
+      - 'site/src/View/Player/HtmlView.php'
+      - '.github/tests/joomla56_person_native_contact.php'
+      - '.github/workflows/joomla56-native-person-contact.yml'
+  pull_request:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/Model/PersonModel.php'
+      - 'site/src/Model/PlayerModel.php'
+      - 'site/src/View/Player/HtmlView.php'
+      - '.github/tests/joomla56_person_native_contact.php'
+      - '.github/workflows/joomla56-native-person-contact.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.1', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite
+          coverage: none
+      - run: |
+          php -l site/src/Model/PersonModel.php
+          php -l site/src/Model/PlayerModel.php
+          php -l site/src/View/Player/HtmlView.php
+          php .github/tests/joomla56_person_native_contact.php

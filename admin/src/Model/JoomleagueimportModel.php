@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\JoomLeagueConversionEngine;
 use stdClass;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Factory;
@@ -87,10 +88,10 @@ class JoomleagueimportModel extends ListModel
 
         // Restore shared import state as well as SQL writes if conversion fails.
         $snapshot = [
-            \sportsmanagementModeljoomleagueimports::$_success,
-            \sportsmanagementModeljoomleagueimports::$team_player,
-            \sportsmanagementModeljoomleagueimports::$team_staff,
-            \sportsmanagementModeljoomleagueimports::$project_referee,
+            JoomLeagueConversionEngine::$_success,
+            JoomLeagueConversionEngine::$team_player,
+            JoomLeagueConversionEngine::$team_staff,
+            JoomLeagueConversionEngine::$project_referee,
         ];
         $db->transactionStart(true);
         try {
@@ -98,9 +99,9 @@ class JoomleagueimportModel extends ListModel
 		if (preg_match("/project_team/i", $jsm_table))
 		{
 			$my_text = '';
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$storeInfo . '"<strong> ( ' . __METHOD__ . ' )  ( ' . __LINE__ . ' ) </strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$storeInfo . '"<strong> ( ' . __METHOD__ . ' )  ( ' . __LINE__ . ' ) </strong>' . '</span>';
 			$my_text .= '<br />';
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$existingInDbColor . '"<strong>Daten aus der Tabelle: ( ' . $jl_table . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$existingInDbColor . '"<strong>Daten aus der Tabelle: ( ' . $jl_table . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
@@ -121,7 +122,7 @@ class JoomleagueimportModel extends ListModel
 			$db->setQuery($query);
 			$importprojectname = $db->loadResult();
 
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$existingInDbColor . '"<strong>Daten aus dem Projekt: ( ' . htmlspecialchars((string) $importprojectname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$existingInDbColor . '"<strong>Daten aus dem Projekt: ( ' . htmlspecialchars((string) $importprojectname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
@@ -235,20 +236,20 @@ class JoomleagueimportModel extends ListModel
 					}
 				}
 
-				$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$storeSuccessColor . '"<strong>Projectteam: ( ' . $row->team_id . ' ) mit ( ' . $new_id . ' ) umgesetzt!</strong>' . '</span>';
+				$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$storeSuccessColor . '"<strong>Projectteam: ( ' . $row->team_id . ' ) mit ( ' . $new_id . ' ) umgesetzt!</strong>' . '</span>';
 				$my_text .= '<br />';
 			}
-			\sportsmanagementModeljoomleagueimports::$_success['Projectteam:'] = (\sportsmanagementModeljoomleagueimports::$_success['Projectteam:'] ?? '') . $my_text;
+			JoomLeagueConversionEngine::$_success['Projectteam:'] = (JoomLeagueConversionEngine::$_success['Projectteam:'] ?? '') . $my_text;
 		}
 		elseif (preg_match("/team_player/i", $jsm_table))
 		{
 			/** umsetzung der teamplayer */
-			\sportsmanagementModeljoomleagueimports::$team_player[$project_id][0] = 0;
+			JoomLeagueConversionEngine::$team_player[$project_id][0] = 0;
 			$my_text = '';
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$storeInfo . '"<strong> ( ' . __METHOD__ . ' )  ( ' . __LINE__ . ' ) </strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$storeInfo . '"<strong> ( ' . __METHOD__ . ' )  ( ' . __LINE__ . ' ) </strong>' . '</span>';
 			$my_text .= '<br />';
 
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$existingInDbColor . '"<strong>Daten aus der Tabelle: ( ' . $jl_table . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$existingInDbColor . '"<strong>Daten aus der Tabelle: ( ' . $jl_table . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
@@ -260,7 +261,7 @@ class JoomleagueimportModel extends ListModel
 			$db->setQuery($query);
 			$importprojectname = $db->loadResult();
 
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$existingInDbColor . '"<strong>team_player Daten aus dem Projekt: ( ' . htmlspecialchars((string) $importprojectname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$existingInDbColor . '"<strong>team_player Daten aus dem Projekt: ( ' . htmlspecialchars((string) $importprojectname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
@@ -361,12 +362,12 @@ class JoomleagueimportModel extends ListModel
 					{
 					}
 
-					$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$storeSuccessColor . '"<strong>Team PLayer: [' . htmlspecialchars((string) $row->firstname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' - ' . htmlspecialchars((string) $row->lastname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ] ( ' . $row->person_id . ' ) mit ( ' . $new_id . ' ) umgesetzt!</strong>' . '</span>';
+					$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$storeSuccessColor . '"<strong>Team PLayer: [' . htmlspecialchars((string) $row->firstname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' - ' . htmlspecialchars((string) $row->lastname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ] ( ' . $row->person_id . ' ) mit ( ' . $new_id . ' ) umgesetzt!</strong>' . '</span>';
 					$my_text .= '<br />';
 				}
 				else
 				{
-					$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$existingInDbColor . '"<strong>Team PLayer: [' . htmlspecialchars((string) $row->firstname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' - ' . htmlspecialchars((string) $row->lastname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ] ( ' . $row->person_id . ' ) mit ( ' . $new_id . ' ) vorhanden!</strong>' . '</span>';
+					$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$existingInDbColor . '"<strong>Team PLayer: [' . htmlspecialchars((string) $row->firstname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' - ' . htmlspecialchars((string) $row->lastname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ] ( ' . $row->person_id . ' ) mit ( ' . $new_id . ' ) vorhanden!</strong>' . '</span>';
 					$my_text .= '<br />';
 				}
 
@@ -390,9 +391,9 @@ class JoomleagueimportModel extends ListModel
                     throw new \RuntimeException('Legacy assignment deletion failed.');
                 }
 
-				\sportsmanagementModeljoomleagueimports::$team_player[$project_id][$row->id] = $new_id;
+				JoomLeagueConversionEngine::$team_player[$project_id][$row->id] = $new_id;
 			}
-			\sportsmanagementModeljoomleagueimports::$_success['Team Player Projekt(' . $project_id . '):'] = (\sportsmanagementModeljoomleagueimports::$_success['Team Player Projekt(' . $project_id . '):'] ?? '') . $my_text;
+			JoomLeagueConversionEngine::$_success['Team Player Projekt(' . $project_id . '):'] = (JoomLeagueConversionEngine::$_success['Team Player Projekt(' . $project_id . '):'] ?? '') . $my_text;
 		}
 		elseif (preg_match("/team_staff/i", $jsm_table))
 		{
@@ -401,12 +402,12 @@ class JoomleagueimportModel extends ListModel
 			 */
 
 			$my_text = '';
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$storeInfo . '"<strong> ( ' . __METHOD__ . ' )  ( ' . __LINE__ . ' ) </strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$storeInfo . '"<strong> ( ' . __METHOD__ . ' )  ( ' . __LINE__ . ' ) </strong>' . '</span>';
 			$my_text .= '<br />';
 
-			\sportsmanagementModeljoomleagueimports::$team_staff[$project_id][0] = 0;
+			JoomLeagueConversionEngine::$team_staff[$project_id][0] = 0;
 
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$existingInDbColor . '"<strong>Daten aus der Tabelle: ( ' . $jl_table . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$existingInDbColor . '"<strong>Daten aus der Tabelle: ( ' . $jl_table . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
@@ -418,7 +419,7 @@ class JoomleagueimportModel extends ListModel
 			$db->setQuery($query);
 			$importprojectname = $db->loadResult();
 
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$existingInDbColor . '"<strong>team_player Daten aus dem Projekt: ( ' . htmlspecialchars((string) $importprojectname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$existingInDbColor . '"<strong>team_player Daten aus dem Projekt: ( ' . htmlspecialchars((string) $importprojectname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
@@ -519,12 +520,12 @@ class JoomleagueimportModel extends ListModel
 					{
 					}
 
-					$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$storeSuccessColor . '"<strong>Team Staff: [' . htmlspecialchars((string) $row->firstname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' - ' . htmlspecialchars((string) $row->lastname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ] ( ' . $row->id . ' ) mit ( ' . $new_id . ' ) umgesetzt!</strong>' . '</span>';
+					$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$storeSuccessColor . '"<strong>Team Staff: [' . htmlspecialchars((string) $row->firstname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' - ' . htmlspecialchars((string) $row->lastname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ] ( ' . $row->id . ' ) mit ( ' . $new_id . ' ) umgesetzt!</strong>' . '</span>';
 					$my_text .= '<br />';
 				}
 				else
 				{
-					$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$existingInDbColor . '"<strong>Team Staff: [' . htmlspecialchars((string) $row->firstname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' - ' . htmlspecialchars((string) $row->lastname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ] ( ' . $row->id . ' ) mit ( ' . $new_id . ' ) vorhanden!</strong>' . '</span>';
+					$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$existingInDbColor . '"<strong>Team Staff: [' . htmlspecialchars((string) $row->firstname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' - ' . htmlspecialchars((string) $row->lastname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ] ( ' . $row->id . ' ) mit ( ' . $new_id . ' ) vorhanden!</strong>' . '</span>';
 					$my_text .= '<br />';
 				}
 
@@ -544,20 +545,20 @@ class JoomleagueimportModel extends ListModel
                     throw new \RuntimeException('Legacy assignment deletion failed.');
                 }
 
-				\sportsmanagementModeljoomleagueimports::$team_staff[$project_id][$row->id] = $new_id;
+				JoomLeagueConversionEngine::$team_staff[$project_id][$row->id] = $new_id;
 			}
-			\sportsmanagementModeljoomleagueimports::$_success['Team Staff (' . $project_id . '):'] = (\sportsmanagementModeljoomleagueimports::$_success['Team Staff (' . $project_id . '):'] ?? '') . $my_text;
+			JoomLeagueConversionEngine::$_success['Team Staff (' . $project_id . '):'] = (JoomLeagueConversionEngine::$_success['Team Staff (' . $project_id . '):'] ?? '') . $my_text;
 		}
 		elseif (preg_match("/project_referee/i", $jsm_table))
 		{
 			/** projekt schiedsrichter */
 			$my_text = '';
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$storeInfo . '"<strong> ( ' . __METHOD__ . ' )  ( ' . __LINE__ . ' ) </strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$storeInfo . '"<strong> ( ' . __METHOD__ . ' )  ( ' . __LINE__ . ' ) </strong>' . '</span>';
 			$my_text .= '<br />';
 
-			\sportsmanagementModeljoomleagueimports::$project_referee[$project_id][0] = 0;
+			JoomLeagueConversionEngine::$project_referee[$project_id][0] = 0;
 
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$existingInDbColor . '"<strong>Daten aus der Tabelle: ( ' . $jsm_table . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$existingInDbColor . '"<strong>Daten aus der Tabelle: ( ' . $jsm_table . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
@@ -569,7 +570,7 @@ class JoomleagueimportModel extends ListModel
 			$db->setQuery($query);
 			$importprojectname = $db->loadResult();
 
-			$my_text .= '<span style="color:' . \sportsmanagementModeljoomleagueimports::$existingInDbColor . '"<strong>team_player Daten aus dem Projekt: ( ' . htmlspecialchars((string) $importprojectname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
+			$my_text .= '<span style="color:' . JoomLeagueConversionEngine::$existingInDbColor . '"<strong>team_player Daten aus dem Projekt: ( ' . htmlspecialchars((string) $importprojectname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ) werden in die neue Struktur umgesetzt!"!</strong>' . '</span>';
 			$my_text .= '<br />';
 
 			$query = $db->createQuery();
@@ -628,18 +629,18 @@ class JoomleagueimportModel extends ListModel
                 }
                 $my_text .= '<br />Project Referee: ' . (int) $row->person_id . ' -> ' . (int) $new_id . '<br />';
 
-				\sportsmanagementModeljoomleagueimports::$project_referee[$project_id][$row->person_id] = $new_id;
+				JoomLeagueConversionEngine::$project_referee[$project_id][$row->person_id] = $new_id;
 			}
-			\sportsmanagementModeljoomleagueimports::$_success['Project Referee neue Struktur (' . $project_id . '):'] = (\sportsmanagementModeljoomleagueimports::$_success['Project Referee neue Struktur (' . $project_id . '):'] ?? '') . $my_text;
+			JoomLeagueConversionEngine::$_success['Project Referee neue Struktur (' . $project_id . '):'] = (JoomLeagueConversionEngine::$_success['Project Referee neue Struktur (' . $project_id . '):'] ?? '') . $my_text;
 		}
 
             $db->transactionCommit(true);
         } catch (\Throwable $error) {
             [
-                \sportsmanagementModeljoomleagueimports::$_success,
-                \sportsmanagementModeljoomleagueimports::$team_player,
-                \sportsmanagementModeljoomleagueimports::$team_staff,
-                \sportsmanagementModeljoomleagueimports::$project_referee,
+                JoomLeagueConversionEngine::$_success,
+                JoomLeagueConversionEngine::$team_player,
+                JoomLeagueConversionEngine::$team_staff,
+                JoomLeagueConversionEngine::$project_referee,
             ] = $snapshot;
             $db->transactionRollback(true);
             throw $error;

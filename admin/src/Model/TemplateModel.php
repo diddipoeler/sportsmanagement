@@ -14,6 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 
 use Joomla\CMS\Application\AdministratorApplication;
+use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormFactoryInterface;
 use Joomla\CMS\Form\FormHelper;
@@ -182,7 +183,7 @@ final class TemplateModel extends SportsManagementAdminModel
         $row->project_id = $projectId;
         $row->checked_out = 0;
         $row->checked_out_time = $db->getNullDate();
-        $row->modified = Factory::getDate()->toSql();
+        $row->modified = (new Date())->toSql();
         $row->modified_by = $userId;
 
         try {
@@ -263,7 +264,7 @@ final class TemplateModel extends SportsManagementAdminModel
                 $update = (object) [
                     'id' => $id,
                     'params' => json_encode($params, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-                    'modified' => Factory::getDate()->toSql(),
+                    'modified' => (new Date())->toSql(),
                     'modified_by' => $userId,
                 ];
                 $db->updateObject('#__sportsmanagement_template_config', $update, 'id');
@@ -386,7 +387,7 @@ final class TemplateModel extends SportsManagementAdminModel
         $row = (object) [
             'id' => $id,
             'params' => $encoded,
-            'modified' => Factory::getDate()->toSql(),
+            'modified' => (new Date())->toSql(),
             'modified_by' => $userId,
         ];
 

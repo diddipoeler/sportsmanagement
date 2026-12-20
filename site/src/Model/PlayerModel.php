@@ -264,13 +264,12 @@ final class PlayerModel extends SportsManagementProjectModel
      * @param int $personType Person type filter.
      * @return array<int,object> Historical player assignments.
      */
-    public function getPlayerHistory(int $sportsTypeId = 0, string $order = 'ASC', int $personType = 1): array
+    public function getPlayerHistory(int $sportsTypeId = 0, string $order = 'ASC', int $personType = 1, ?int $personId = null): array
     {
-        if ($this->personId <= 0) {
+        $personId ??= $this->personId;
+        if ($personId <= 0) {
             return [];
         }
-
-        $personId = $this->personId;
         $personType = max(1, $personType);
         $db = $this->getDatabase();
         $query = $db->createQuery()
@@ -371,9 +370,9 @@ final class PlayerModel extends SportsManagementProjectModel
      * @param int $sportsTypeId Optional sports-type filter.
      * @return array<int,object> Available event types.
      */
-    public function getAllEvents(int $sportsTypeId = 0): array
+    public function getAllEvents(int $sportsTypeId = 0, ?int $personId = null): array
     {
-        $history = $this->getPlayerHistory($sportsTypeId, 'ASC', 1);
+        $history = $this->getPlayerHistory($sportsTypeId, 'ASC', 1, $personId);
         $positionIds = [];
 
         foreach ($history as $row) {

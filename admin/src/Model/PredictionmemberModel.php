@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Table\PredictionmemberTable;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -86,7 +87,7 @@ final class PredictionmemberModel extends SportsManagementAdminModel
         }
 
         $db = $this->getDatabase();
-        $date = Factory::getDate()->toSql();
+        $date = (new Date())->toSql();
         $userId = (int) $app->getIdentity()->id;
         $errors = 0;
 

@@ -12,7 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Service\ProjectRelationService;
-use Joomla\CMS\Factory;
+use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
@@ -1352,7 +1352,7 @@ final class ProjectteamsModel extends SportsManagementListModel
 
         $db = $this->getDatabase();
         $projectId = (int) $this->getState('filter.pid');
-        $now = Factory::getDate()->toSql();
+        $now = (new Date())->toSql();
         $userId = (int) $app->getIdentity()->id;
         $ok = true;
         $intFields = [
@@ -1483,7 +1483,7 @@ final class ProjectteamsModel extends SportsManagementListModel
             $object = (object) ['id' => $id, $field => $value];
 
             if ($metadata) {
-                $object->modified = Factory::getDate()->toSql();
+                $object->modified = (new Date())->toSql();
                 $object->modified_by = (int) $app->getIdentity()->id;
             }
 

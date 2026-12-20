@@ -25,7 +25,6 @@ use Google_Service_Calendar_EventDateTime;
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\JSMModelAdmin;
 use RuntimeException;
 use SMStatistic;
-use sportsmanagementModeldatabasetool;
 use stdClass;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
@@ -1321,7 +1320,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 				{
 					if (!$row->store())
 					{
-						sportsmanagementModeldatabasetool::writeErrorLog(
+						DatabasetoolModel::writeErrorLog(
 							get_class($this),
 							__FUNCTION__,
 							__FILE__,
@@ -1334,7 +1333,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 				}
 				catch (\Throwable $e)
 				{
-					sportsmanagementModeldatabasetool::writeErrorLog(
+					DatabasetoolModel::writeErrorLog(
 						get_class($this),
 						__FUNCTION__,
 						__FILE__,
@@ -2293,7 +2292,7 @@ $this->jsmapp->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUN
 
 		$this->jsmdb->setQuery($this->jsmquery);
 
-		if (!sportsmanagementModeldatabasetool::runJoomlaQuery(__CLASS__, $this->jsmdb))
+		if (!DatabasetoolModel::runJoomlaQuery(__CLASS__, $this->jsmdb))
 		{
 			$result = false;
 		}
@@ -2331,7 +2330,7 @@ $this->jsmapp->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUN
 						}
 						catch (Exception $e)
 						{
-							sportsmanagementModeldatabasetool::writeErrorLog(get_class($this), __FUNCTION__, __FILE__, $e->getMessage(), __LINE__);
+							DatabasetoolModel::writeErrorLog(get_class($this), __FUNCTION__, __FILE__, $e->getMessage(), __LINE__);
 						}
 					}
 					else

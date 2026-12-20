@@ -15,7 +15,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagement
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchWriteService;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\MatchSingleTable;
-use Joomla\CMS\Factory;
+use Joomla\CMS\Date\Date;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
@@ -45,7 +45,7 @@ final class JlextindividualsportModel extends SportsManagementAdminModel
         return (new IndividualMatchAdminService($this->getDatabase()))->generateSingles(
             $app->getInput()->post->getArray(),
             $this->requireImportIdentityId($app),
-            Factory::getDate()->toSql()
+            (new Date())->toSql()
         );
     }
 
@@ -79,7 +79,7 @@ final class JlextindividualsportModel extends SportsManagementAdminModel
             $input->post->getArray(),
             $ids,
             $this->requireImportIdentityId($app),
-            Factory::getDate()->toSql()
+            (new Date())->toSql()
         );
     }
 

@@ -141,7 +141,7 @@ final class PlayerLegacyModel extends SportsManagementProjectModel
             $this->setDatabaseSelector(1);
         }
 
-        $history = $this->player()->getPlayerHistory((int) $sportstype, (string) $order, (int) $persontype);
+        $history = $this->player()->getPlayerHistory((int) $sportstype, (string) $order, (int) $persontype, self::$personid > 0 ? self::$personid : null);
 
         if ((int) $persontype === 2) {
             self::$_playerhistorystaff = $history;

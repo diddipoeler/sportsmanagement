@@ -691,7 +691,10 @@ class OptionalFilesTest(unittest.TestCase):
                         declaration = "trait" if name == "JSMJoomlaServices" else "class"
                         write(f"{client}/src/Legacy/{name}.php", f"<?php\n{declaration} {name} {{}}\n")
                     write(f"{client}/libraries/sportsmanagement/{library}", "<?php\n" + "\n".join(bridge))
-            write("site/views/test/tmpl/default.php", "<?php")
+            bridge = ("<?php\n\\defined('_JEXEC') or die;\n"
+                      "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/test/default.php';\n")
+            write("site/views/test/tmpl/default.php", bridge)
+            write("site/src/View/Test/tmpl/default.php", bridge)
             write("site/tmpl/test/default.php", "<?php")
             write("site/views/test/view.html.php", "<?php // historical bridge")
             native_view = "site/src/View/Test/HtmlView.php"
@@ -718,6 +721,14 @@ class OptionalFilesTest(unittest.TestCase):
             names = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
             with contextlib.redirect_stdout(io.StringIO()):
                 audit.audit(root, names)
+                write("site/src/View/Test/tmpl/default.php", "<?php echo 'duplicate';")
+                with self.assertRaisesRegex(SystemExit, "Nested view layout duplicates native implementation"):
+                    audit.audit(root, names)
+                write("site/src/View/Test/tmpl/default.php", bridge)
+                write("site/views/test/tmpl/default.php", "<?php echo 'duplicate';")
+                with self.assertRaisesRegex(SystemExit, "Historical layout is not a native bridge"):
+                    audit.audit(root, names)
+                write("site/views/test/tmpl/default.php", bridge)
                 with self.assertRaisesRegex(SystemExit, "Missing installer entry: site/src/View/Test/HtmlView.php"):
                     audit.audit(root, names - {native_view})
                 (root / native_view).unlink()

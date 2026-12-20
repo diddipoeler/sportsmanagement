@@ -16,7 +16,6 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
-use sportsmanagementModelResults;
 use stdClass;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -351,8 +350,8 @@ class ProjectLegacyModel extends BaseDatabaseModel
 	{
 		$round = self::increaseRound($cfg_which_database);
 
-		if ($view === 'result' && class_exists('sportsmanagementModelResults')) {
-			sportsmanagementModelResults::$roundid = $round ? (int) $round->id : 0;
+		if ($view === 'result' && class_exists(ResultsModel::class)) {
+			ResultsModel::$roundid = $round ? (int) $round->id : 0;
 		}
 
 		return $round ? (int) $round->id : 0;

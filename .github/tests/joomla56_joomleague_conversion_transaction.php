@@ -28,13 +28,14 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     class SportsManagementAdministratorApplicationResolver {
         public static function resolve(): object { return $GLOBALS['conversionApp']; }
     }
-}
-namespace {
-    define('_JEXEC', 1);
-    class sportsmanagementModeljoomleagueimports {
+    class JoomLeagueConversionEngine {
         public static array $_success = [], $team_player = [], $team_staff = [], $project_referee = [];
         public static string $storeInfo = 'black', $existingInDbColor = 'blue', $storeSuccessColor = 'green';
     }
+}
+namespace {
+    use Diddipoeler\Component\SportsManagement\Administrator\Service\JoomLeagueConversionEngine;
+    define('_JEXEC', 1);
     class ConversionQuery {
         public string $table = '';
         public array $conditions = [];
@@ -102,7 +103,7 @@ namespace {
         $model->newstructurjlimport(0, $table, $table, 5);
         if ($db->commits !== 1 || count($db->writes) !== 3
             || $db->writes[1][1]->persontype !== $personType
-            || sportsmanagementModeljoomleagueimports::${$type}[5][7] !== 102) {
+            || JoomLeagueConversionEngine::${$type}[5][7] !== 102) {
             throw new \RuntimeException('Successful person conversion failed.');
         }
         $lookup = array_filter($db->queries, static fn($q) => $q->table === '#__sportsmanagement_season_team_person_id');
@@ -112,14 +113,14 @@ namespace {
         foreach (['#__sportsmanagement_season_person_id', '#__sportsmanagement_season_team_person_id', 'delete'] as $failure) {
             $db = $GLOBALS['conversionDb'] = new ConversionDb();
             $db->failure = $failure;
-            $state = sportsmanagementModeljoomleagueimports::${$type};
-            $messages = sportsmanagementModeljoomleagueimports::$_success;
+            $state = JoomLeagueConversionEngine::${$type};
+            $messages = JoomLeagueConversionEngine::$_success;
             $failed = false;
             try { $model->newstructurjlimport(0, $table, $table, 5); }
             catch (\RuntimeException $error) { $failed = true; }
             if (!$failed || $db->rollbacks !== 1 || $db->commits !== 0 || $db->writes !== []
-                || $state !== sportsmanagementModeljoomleagueimports::${$type}
-                || $messages !== sportsmanagementModeljoomleagueimports::$_success) {
+                || $state !== JoomLeagueConversionEngine::${$type}
+                || $messages !== JoomLeagueConversionEngine::$_success) {
                 throw new \RuntimeException('Failed conversion did not roll back.');
             }
         }
@@ -128,7 +129,7 @@ namespace {
     $db->existingReferee = true;
     $table = '#__sportsmanagement_project_referee';
     $model->newstructurjlimport(0, $table, $table, 5);
-    if (sportsmanagementModeljoomleagueimports::$project_referee[5][42] !== 77 || $db->writes !== []) {
+    if (JoomLeagueConversionEngine::$project_referee[5][42] !== 77 || $db->writes !== []) {
         throw new \RuntimeException('Existing referee ID was replaced.');
     }
     $db = $GLOBALS['conversionDb'] = new ConversionDb();

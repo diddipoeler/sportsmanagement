@@ -11,7 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
+use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
 
 /**
@@ -54,7 +54,7 @@ final class InstallhelperModel extends SportsManagementAdminModel
         $db = $this->getDatabase();
         $profile = new \stdClass();
         $profile->name = 'COM_SPORTSMANAGEMENT_ST_' . strtoupper($sportsType);
-        $profile->modified = Factory::getDate()->toSql();
+        $profile->modified = (new Date())->toSql();
         $profile->modified_by = (int) $user->id;
         $profile->checked_out = 0;
         $profile->checked_out_time = $db->getNullDate();
