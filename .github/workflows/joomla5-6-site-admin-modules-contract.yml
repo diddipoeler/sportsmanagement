@@ -29,6 +29,8 @@ on:
       - 'admin/tables/match.php'
       - 'admin/tables/season.php'
       - 'admin/tables/treeto.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
@@ -62,6 +64,8 @@ on:
       - 'admin/tables/match.php'
       - 'admin/tables/season.php'
       - 'admin/tables/treeto.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
@@ -315,6 +319,11 @@ jobs:
               if needle not in seasons:
                   raise SystemExit(f'Seasons native administrator contract missing: {needle}')
 
+          from importlib.util import spec_from_file_location, module_from_spec
+          spec = spec_from_file_location('legacy_bridge_contract', '.github/tests/joomla56_legacy_bridge_contract.py')
+          validator = module_from_spec(spec)
+          spec.loader.exec_module(validator)
+
           for table_bridge, native_class in (
               (Path('admin/tables/club.php'), 'ClubTable'),
               (Path('admin/tables/league.php'), 'LeagueTable'),
@@ -325,8 +334,7 @@ jobs:
               content = table_bridge.read_text(encoding='utf-8')
               if 'sportsmanagementHelper::' in content:
                   raise SystemExit(f'{table_bridge}: legacy helper dependency remains')
-              if f'class_alias({native_class}::class' not in content:
-                  raise SystemExit(f'{table_bridge}: native table bridge contract missing')
+              validator.verify(str(table_bridge), native_class)
               if "\\defined('_JEXEC') or die;" not in content:
                   raise SystemExit(f'{table_bridge}: Joomla 5/6 guard missing')
 

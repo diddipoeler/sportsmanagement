@@ -137,6 +137,8 @@ final class RankingalltimeModel extends SportsManagementProjectModel
                 $db->quoteName('pt.checked_out_time'),
                 $db->quoteName('pt.picture'),
                 $db->quoteName('pt.project_id'),
+                $db->quoteName('p.season_id'),
+                $db->quoteName('pt.reason'),
                 $db->quoteName('t.id'),
                 $db->quoteName('t.name'),
                 $db->quoteName('t.short_name'),

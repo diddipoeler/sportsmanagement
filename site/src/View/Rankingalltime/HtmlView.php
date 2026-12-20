@@ -59,6 +59,24 @@ final class HtmlView extends SportsManagementProjectHtmlView
     }
 
     /**
+     * The standard all-time ranking layout uses native links and disclosures.
+     * @return bool False because no general jQuery script is needed.
+     */
+    protected function requiresJquery(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Load JCE MediaBox only for its explicitly configured image popup mode.
+     * @return bool True if JCE MediaBox is selected.
+     */
+    protected function requiresJceMediaBox(): bool
+    {
+        return (int) ($this->overallconfig['use_jquery_modal'] ?? 0) === 2;
+    }
+
+    /**
      * Assemble all-time standings over the configured projects and seasons.
      *
      * Resolves the native RankingalltimeModel and calculator, merges active
@@ -89,13 +107,6 @@ final class HtmlView extends SportsManagementProjectHtmlView
 
         $document = $this->getDocument();
 
-        if ($document instanceof HtmlDocument) {
-            $document->getWebAssetManager()->useScript('bootstrap.collapse');
-            $document->getWebAssetManager()->registerAndUseScript(
-                'com_sportsmanagement.site.core',
-                'components/com_sportsmanagement/assets/js/smsportsmanagement.js'
-            );
-        }
 
         $this->projectids = $dataModel->getProjectIds();
         $this->projectnames = $dataModel->getProjectNames();

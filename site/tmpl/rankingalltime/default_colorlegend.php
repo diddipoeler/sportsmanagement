@@ -1,43 +1,17 @@
 <?php
 /**
- *
- * SportsManagement ein Programm zur Verwaltung für alle Sportarten
+ * Reuse the native standalone ranking legend for all-time color ranges.
  *
  * @version    5.6.0
- * @package    Sportsmanagement
- * @subpackage rankingalltime
- * @file       default_colorlegend.php
- * @author     diddipoeler, stony, svdoldie und donclumsy (diddipoeler@gmx.de)
- * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
+ * @author     diddipoeler
+ * @copyright  Copyright (C) diddipoeler
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
+\defined('_JEXEC') or die;
 
-defined('_JEXEC') or die('Restricted access');
-
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
-?>
-<!-- colors legend START -->
-<?php
-if (!isset($this->tableconfig['show_colors_legend']))
-{
-	$this->tableconfig['show_colors_legend'] = 1;
+if (empty($this->tableconfig['show_colors_legend'] ?? 1) || $this->colors === []) {
+    return;
 }
 
-
-if ($this->tableconfig['show_colors_legend'])
-{
-	?>
-    <br/>
-    <div class="<?php echo $this->divclassrow; ?> table-responsive" id="colorlegend">
-        <table class="table">
-            <tr>
-				<?php
-				SportsManagementHelper::showColorsLegend($this->colors);
-				?>
-            </tr>
-        </table>
-    </div>
-	<?php
-}
-?>
-<!-- colors legend END -->
+$rankingContext = ['colorsByDivision' => [0 => $this->colors]];
+require dirname(__DIR__) . '/ranking/default_legend.php';

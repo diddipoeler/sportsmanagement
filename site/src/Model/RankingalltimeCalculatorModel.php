@@ -434,7 +434,9 @@ final class RankingalltimeCalculatorModel extends SportsManagementModel
             }
         }
 
-        $ranking = $this->sortRanking($ranking, $rankingOrder);
+        // Calculate ranks in the configured competition order, never in the
+        // order of a clicked presentation column.
+        $ranking = $this->sortRanking($ranking, $rankingOrder, false);
 
         $rank = 0;
         $previousPoints = null;
@@ -446,19 +448,20 @@ final class RankingalltimeCalculatorModel extends SportsManagementModel
             $row->rank = $rank;
         }
 
-        return [0 => $ranking];
+        return [0 => $this->sortRanking($ranking, $rankingOrder)];
     }
 
     /**
      * Sort accumulated team records by the explicit request criterion or configured priority criteria. Interpret ascending and descending suffixes, default to descending points and use case-insensitive team names as the final tie-breaker.
      * @param array $ranking Team records keyed by team identifier.
      * @param array $rankingOrder Configured ranking criteria.
+     * @param bool $honourRequest Whether to apply the selected display order.
      * @return array Sorted ranking with original keys preserved.
      */
-    private function sortRanking(array $ranking, array $rankingOrder): array
+    private function sortRanking(array $ranking, array $rankingOrder, bool $honourRequest = true): array
     {
         $input = $this->siteApplication()->getInput();
-        $requestedOrder = $this->normaliseCriterion($input->getString('order', ''));
+        $requestedOrder = $honourRequest ? $this->normaliseCriterion($input->getString('order', '')) : '';
         $requestedDirection = strtoupper($input->getCmd('dir', 'DESC')) === 'ASC' ? 1 : -1;
 
         $criteria = [];
@@ -511,7 +514,13 @@ final class RankingalltimeCalculatorModel extends SportsManagementModel
     private function compareCriterion(object $first, object $second, string $criterion): int
     {
         $field = match ($criterion) {
+            'rank' => 'rank',
             'played' => 'cnt_matches',
+            'wot' => 'cnt_wot',
+            'wso' => 'cnt_wso',
+            'lot' => 'cnt_lot',
+            'lso' => 'cnt_lso',
+            'ballsdiff' => 'diff_team_balls',
             'won', 'wins' => 'cnt_won',
             'draw', 'draws', 'tie', 'ties' => 'cnt_draw',
             'loss', 'losses' => 'cnt_lost',

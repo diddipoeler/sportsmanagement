@@ -1,41 +1,12 @@
 <?php
 /**
+ * Historical all-time ranking layout forwarding to the Joomla 5/6 template.
  *
- * SportsManagement ein Programm zur Verwaltung für alle Sportarten
- *
- * @version    1.0.05
- * @package    Sportsmanagement
- * @subpackage rankingalltime
- * @file       default_colorlegend.php
- * @author     diddipoeler, stony, svdoldie und donclumsy (diddipoeler@gmx.de)
- * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
+ * @version    5.6.0
+ * @author     diddipoeler
+ * @copyright  Copyright (C) diddipoeler
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
+\defined('_JEXEC') or die;
 
-defined('_JEXEC') or die('Restricted access');
-?>
-<!-- colors legend START -->
-<?php
-if (!isset($this->tableconfig['show_colors_legend']))
-{
-	$this->tableconfig['show_colors_legend'] = 1;
-}
-
-
-if ($this->tableconfig['show_colors_legend'])
-{
-	?>
-    <br/>
-    <div class="<?php echo $this->divclassrow; ?> table-responsive" id="colorlegend">
-        <table class="table">
-            <tr>
-				<?php
-				sportsmanagementHelper::showColorsLegend($this->colors);
-				?>
-            </tr>
-        </table>
-    </div>
-	<?php
-}
-?>
-<!-- colors legend END -->
+require JPATH_SITE . '/components/com_sportsmanagement/tmpl/rankingalltime/default_colorlegend.php';

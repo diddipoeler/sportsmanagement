@@ -28,6 +28,13 @@ Die 13 nicht gleichnamig vorhandenen Frontend-Nicht-PHP-Dateien umfassen sechs h
 
 Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspiellogik schrittweise ablösen, Funktionsregressionen in weniger häufig genutzten Ansichten und individuellen Overrides prüfen und die erfolgreiche Installationsmatrix bei Änderungen erhalten. Die vollständige Strukturabdeckung erlaubt es nicht, bestehende Kompatibilitätsklassen oder kundenspezifische Dateien ohne Prüfung zu entfernen.
 
+## Native ewige Tabelle (20. Dezember 2026)
+
+- Die ewige Tabelle nutzt die gemeinsame HTML-Ausgabe für Mannschaftsaktionen, Logos, Legendenfarben und Trendanzeigen. Rangfarben gelten für echte Tabellenplätze, auch bei einer geänderten Anzeigesortierung. Die Optionen für Rangzelle oder ganze Zeile und für sichtbare Vorjahresplatzierungen bleiben erhalten.
+- Die Links übernehmen Datenbank, Projekt, Projektmannschaft und Saison aus dem zugehörigen Datensatz; die Projektliste verwendet native Details-Elemente. Die historische Layoutstruktur leitet weiterhin an die nativen Dateien weiter. Die Punkteaggregation bleibt unverändert.
+- Berechnete Ränge werden unabhängig von der angeklickten Spalten-Sortierung vergeben. Die neue PHP-Regression prüft Rangstabilität, Farbmodus, Tabellenkopf/-körper, Links, Legende und die gemeinsame Akkumulatorprüfung. Alte Drittanbieter-Overrides und die Darstellung in einer echten Joomla-Installation bleiben separat zu prüfen.
+- Der allgemeine Administrator-Vertrag prüft die fünf historischen Tabellen-Einstiege mit dem gemeinsamen Alias-Validator statt direkte `class_alias`-Aufrufe in jeder Datei zu verlangen.
+
 ## Native Listenfilter für Altersgruppen, Sportarten, Ereignisse, Positionen und Statistiken (20. Dezember 2026)
 
 - Die fünf Backend-Listen verwenden Joomla-Suchwerkzeuge, namespaced Formularfelder und gemeinsame Filter-/Sortierlogik im Service `AdministratorListFilterState`. Explizite native Filter (einschließlich leerer Werte und Status 0) haben Vorrang. Alte Formularparameter bleiben für individuelle Erweiterungen lesbar; die Statistikliste unterstützt weiterhin `filter_published`.

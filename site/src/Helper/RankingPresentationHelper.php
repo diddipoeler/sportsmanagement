@@ -319,10 +319,10 @@ final class RankingPresentationHelper
      * @param string $value Configured colour name or functional colour.
      * @return string Valid CSS colour or empty text.
      */
-    private static function safeColor(string $value): string
+    public static function safeColor(string $value): string
     {
-        return preg_match('/^(#[0-9a-f]{3,8}|[a-z]+|rgba?\([0-9.,% ]+\)|hsla?\([0-9.,% ]+\))$/i', $value)
-            ? $value
+        return preg_match('/^(#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+|rgba?\([0-9.,% ]+\)|hsla?\([0-9.,% ]+\))$/iD', trim($value))
+            ? trim($value)
             : '';
     }
 

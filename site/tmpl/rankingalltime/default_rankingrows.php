@@ -15,226 +15,109 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Factory;
-
-HTMLHelper::_('behavior.keepalive');
+use Diddipoeler\Component\SportsManagement\Site\Helper\RankingPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\TeamPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\TeamLogoHelper;
 
 $current  = $this->current;
 $previous = $this->previousRanking[$this->division] ?? [];
 $config   = $this->tableconfig;
-$counter  = 1;
-$k        = 0;
-$j        = 0;
 $temprank = 0;
-$columns  = explode(",", $config['ordered_columns']);
+$columns = RankingPresentationHelper::columns($config);
+$project = $this->project ?? null;
+$favourites = array_map('intval', explode(',', (string) ($project->fav_team ?? '')));
+$logoSetting = (string) ($config['show_logo_small_table'] ?? 'no_logo');
+$showLastRank = !empty($config['last_ranking']);
+$showLogo = $logoSetting !== 'no_logo';
+$ref_won = $ref_lost = 0;
+foreach ($current as $leader) {
+    if ((int) ($leader->rank ?? 0) === 1) {
+        $ref_won = (int) ($leader->cnt_won ?? 0);
+        $ref_lost = (int) ($leader->cnt_lost ?? 0);
+        break;
+    }
+}
 
 foreach ($current as $ptid => $team)
 {
 	if (!isset($this->teams[$ptid])) { continue; }
-	$team->team = $this->teams[$ptid];
-
-	/** Table colors */
-	$color = "";
-
-	if (isset($this->colors[$j]["from"]) && $counter == $this->colors[$j]["from"])
-	{
-		$color = $this->colors[$j]["color"];
-	}
-
-	if (isset($this->colors[$j]["from"]) && isset($this->colors[$j]["to"])
-		&& ($counter > $this->colors[$j]["from"] && $counter <= $this->colors[$j]["to"])
-	)
-	{
-		$color = $this->colors[$j]["color"];
-	}
-
-	if (isset($this->colors[$j]["to"]) && $counter == $this->colors[$j]["to"])
-	{
-		$j++;
-	}
-
-	/** Favorite Team */
-	$format   = "%s";
-	$favStyle = '';
-
-	if (in_array($team->team->id, explode(",", (string) ($this->project->fav_team ?? ""))) && $this->project->fav_team_highlight_type == 1)
-	{
-		if (trim($this->project->fav_team_color) != "")
-		{
-			$color = trim($this->project->fav_team_color);
-		}
-
-		$format   = "%s";
-		$favStyle = ' style="';
-		$favStyle .= ($this->project->fav_team_text_bold != '') ? 'font-weight:bold;' : '';
-		$favStyle .= (trim($this->project->fav_team_text_color) != '') ? 'color:' . trim($this->project->fav_team_text_color) . ';' : '';
-
-		if ($favStyle != ' style="')
-		{
-			$favStyle .= '"';
-		}
-		else
-		{
-			$favStyle = '';
-		}
-	}
-
-	echo "\n\n";
-	echo '<tr class=""' . $favStyle . '>';
-	echo "\n";
-
-	/** rank row */
-	echo '<td class="rankingrow_rank" ';
-
-	if ($color != '')
-	{
-		echo ' style="background-color: ' . $color . '"';
-	}
-
-	echo ' align="right" nowrap="nowrap">';
-
-	if ($team->rank != $temprank)
-	{
-		printf($format, $team->rank);
-	}
-	else
-	{
-		echo "-";
-	}
-
-	echo '</td>';
-	echo "\n";
-
-	/** Last rank (image) */
-	echo '<td class="rankingrow_lastrankimg" ';
-
-	if ($color != '' && $config['use_background_row_color'])
-	{
-		echo " style='background-color: " . $color . "'";
-	}
-
-	echo ">";
-	echo HtmlPresentationHelper::getLastRankImg($team, $previous, $ptid);
-	echo '</td>';
-	echo "\n";
-
-	/** Last rank (number) */
-	echo '<td class="rankingrow_lastrank" nowrap="nowrap" ';
-
-	if ($color != '' && $config['use_background_row_color'])
-	{
-		echo 'style="background-color:' . $color . '"';
-	}
-
-	echo '>';
-
-	if (($this->tableconfig['last_ranking']) && (isset($previous[$ptid]->rank)))
-	{
-		echo "(" . $previous[$ptid]->rank . ")";
-	}
-
-	echo '</td>';
-	echo "\n";
-
-	/** logo - jersey */
-	if ($config['show_logo_small_table'] != "no_logo")
-	{
-		echo '<td class="rankingrow_logo"';
-
-		if ($color != '' && $config['use_background_row_color'])
-		{
-			echo ' style="background-color: ' . $color . '"';
-		}
-
-		echo ">";
-
-		if ($config['show_logo_small_table'] == "country_flag")
-		{
-			SportsManagementHelper::showClubIcon($team->team, 2);
-		}
-		elseif ($config['show_logo_small_table'] == "logo_small_country_flag")
-		{
-			echo SportsManagementHelper::getPictureThumb(
-					$team->team->logo_small,
-					$team->team->name,
-					$config['team_picture_width'],
-					$config['team_picture_height'], 3
-				) . ' ';
-			SportsManagementHelper::showClubIcon($team->team, 2);
-		}
-		elseif ($config['show_logo_small_table'] == "country_flag_logo_small")
-		{
-			SportsManagementHelper::showClubIcon($team->team, 2);
-			echo ' ' . SportsManagementHelper::getPictureThumb(
-					$team->team->logo_small,
-					$team->team->name,
-					$config['team_picture_width'],
-					$config['team_picture_height'], 3
-				);
-		}
-		else
-		{
-			$pic = $config['show_logo_small_table'];
-
-			if ( !$team->team->$pic )
-			{
-			$team->team->$pic = 'images/com_sportsmanagement/database/clubs/large/placeholder_wappen_150.png';	
-			}
-			switch ($pic)
-			{
-				case 'logo_small':
-					echo HTMLHelper::image($team->team->$pic, $team->team->name, array('title' => $team->team->name, 'width' => '20'));
-					break;
-				case 'logo_middle':
-					echo HTMLHelper::image($team->team->$pic, $team->team->name, array('title' => $team->team->name, 'width' => '20'));
-					break;
-				case 'logo_big':
-					echo HTMLHelper::image($team->team->$pic, $team->team->name, array('title' => $team->team->name, 'width' => '20'));
-					break;
-			}
-		}
-
-		echo '</td>';
-		echo "\n";
-	}
-
-	/** Team name */
-	echo '<td class="rankingrow_teamname" nowrap="nowrap"';
-
-	if ($color != '' && $config['use_background_row_color'])
-	{
-		echo ' style="background-color: ' . $color . '"';
-	}
-
-	echo ">";
-	$isFavTeam               = in_array($team->team->id, explode(",", (string) ($this->project->fav_team ?? "")));
-	$config['highlight_fav'] = $isFavTeam;
-	echo SportsManagementHelper::formatTeamName($team->team, 'tr' . $team->team->id, $config, $isFavTeam, null, $this->databaseSelector);
-	echo ' (' . $this->escape((string) ($team->team->unique_id ?? '')) . ')';
-	echo '</td>';
-	echo "\n";
+    $displayTeam = $this->teams[$ptid];
+    $rank = (int) ($team->rank ?? 0);
+    $format = "%s";
+    $isFavTeam = in_array((int) ($displayTeam->id ?? 0), $favourites, true);
+    $color = RankingPresentationHelper::colorForRank($rank, $this->colors);
+    $textStyle = '';
+    if ($isFavTeam && (int) ($project->fav_team_highlight_type ?? 0) === 1) {
+        $favColor = RankingPresentationHelper::safeColor((string) ($project->fav_team_color ?? ''));
+        if ($favColor !== '') {
+            $color = $favColor;
+        }
+        $textColor = RankingPresentationHelper::safeColor((string) ($project->fav_team_text_color ?? ''));
+        $textStyle = (!empty($project->fav_team_text_bold) ? 'font-weight:bold;' : '')
+            . ($textColor !== '' ? 'color:' . $textColor . ';--bs-table-color:' . $textColor . ';' : '');
+    }
+    $background = RankingPresentationHelper::cellBackground($color);
+    $rowBackground = !empty($config['use_background_row_color']) ? $background : '';
+    $cellStyle = $rowBackground . $textStyle;
+    $rankStyle = $background . $textStyle;
+    $cellAttribute = $cellStyle !== '' ? ' style="' . $this->escape($cellStyle) . '"' : '';
+    $rankAttribute = $rankStyle !== '' ? ' style="' . $this->escape($rankStyle) . '"' : '';
+    $old = $previous[$ptid] ?? null;
+    $target = 'rankingalltime-' . (int) $this->division . '-' . (int) $ptid;
+    ?>
+    <tr>
+        <td class="rankingrow_rank text-end text-nowrap"<?php echo $rankAttribute; ?>><?php echo $rank !== $temprank ? $rank : '–'; ?></td>
+        <?php if ($showLastRank) : ?>
+            <td class="rankingrow_lastrankimg"<?php echo $cellAttribute; ?>><?php echo RankingPresentationHelper::trend($team, is_object($old) ? $old : null); ?></td>
+            <td class="rankingrow_lastrank text-end"<?php echo $cellAttribute; ?>><?php echo isset($old->rank) ? (int) $old->rank : ''; ?></td>
+        <?php endif; ?>
+        <?php if ($showLogo) : ?>
+            <td class="rankingrow_logo"<?php echo $cellAttribute; ?>>
+                <?php
+                $flag = static fn (): string => CountryPresentationHelper::flag((string) ($displayTeam->country ?? ''));
+                $logo = fn (string $property): string => TeamLogoHelper::renderVariant(
+                    $displayTeam, $property, $target,
+                    max(1, (int) ($config['team_picture_width'] ?? 20)),
+                    $this->modalwidth, $this->modalheight,
+                    (int) ($this->overallconfig['use_jquery_modal'] ?? 0)
+                );
+                echo match ($logoSetting) {
+                    'country_flag' => $flag(),
+                    'logo_small_country_flag' => $logo('logo_small') . ' ' . $flag(),
+                    'country_flag_logo_small' => $flag() . ' ' . $logo('logo_small'),
+                    'logo_middle' => $logo('logo_middle'),
+                    'logo_big' => $logo('logo_big'),
+                    default => $logo('logo_small'),
+                };
+                ?>
+            </td>
+        <?php endif; ?>
+        <td class="rankingrow_teamname text-nowrap"<?php echo $cellAttribute; ?>>
+            <?php
+            $nameConfig = $config;
+            $nameConfig['highlight_fav'] = $isFavTeam ? 1 : 0;
+            echo TeamPresentationHelper::formatName(
+                $displayTeam, $target . '-', $nameConfig, $isFavTeam, $project,
+                $this->databaseSelector, (int) ($displayTeam->season_id ?? 0),
+                nativeDisclosure: true
+            );
+            if (trim((string) ($displayTeam->unique_id ?? '')) !== '') {
+                echo ' (' . $this->escape((string) $displayTeam->unique_id) . ')';
+            }
+            ?>
+        </td>
+    <?php
 
 	/** START OPTIONAL COLUMNS DISPLAY */
-	foreach ($columns AS $c)
+	foreach ($columns as $column)
 	{
-		//	   $routeparameter = array();
-		//       $routeparameter['cfg_which_database'] = Factory::getApplication()->input->getInt('cfg_which_database', 0);
-		//       $routeparameter['s'] = Factory::getApplication()->input->getInt('s', 0);
-		//       $routeparameter['p'] = $this->project->slug;
-		//       $routeparameter['tid'] = $team->team->team_slug;
-		//       $routeparameter['division'] = 0;
-		//       $routeparameter['mode'] = 0;
-		//       $routeparameter['ptid'] = $team->ptid_slug;
-
-		switch (trim(strtoupper($c)))
+		switch ($column['code'])
 		{
 			case 'PLAYED':
 				echo '<td class="rankingrow_played" ';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, $team->cnt_matches);
@@ -245,14 +128,11 @@ foreach ($current as $ptid => $team)
 			case 'WINS':
 				echo '<td class="rankingrow" ';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 
-				if (($config['show_wdl_teamplan_link']) == 1)
+				if (!empty($config['show_wdl_teamplan_link']))
 				{
 					//				    $routeparameter['mode'] = 1;
 					//                    $teamplan_link  = RouteHelper::getSportsmanagementRoute('teamplan',$routeparameter);
@@ -271,14 +151,11 @@ foreach ($current as $ptid => $team)
 			case 'TIES':
 				echo '<td class="rankingrow" ';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 
-				if (($config['show_wdl_teamplan_link']) == 1)
+				if (!empty($config['show_wdl_teamplan_link']))
 				{
 					//				    $routeparameter['mode'] = 2;
 					//                    $teamplan_link  = RouteHelper::getSportsmanagementRoute('teamplan',$routeparameter);
@@ -297,14 +174,11 @@ foreach ($current as $ptid => $team)
 			case 'LOSSES':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 
-				if (($config['show_wdl_teamplan_link']) == 1)
+				if (!empty($config['show_wdl_teamplan_link']))
 				{
 					//				    $routeparameter['mode'] = 3;
 					//                    $teamplan_link  = RouteHelper::getSportsmanagementRoute('teamplan',$routeparameter);
@@ -323,10 +197,7 @@ foreach ($current as $ptid => $team)
 			case 'WOT':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, $team->cnt_wot);
@@ -337,10 +208,7 @@ foreach ($current as $ptid => $team)
 			case 'WSO':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, $team->cnt_wso);
@@ -351,10 +219,7 @@ foreach ($current as $ptid => $team)
 			case 'LOT':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, $team->cnt_lot);
@@ -365,10 +230,7 @@ foreach ($current as $ptid => $team)
 			case 'LSO':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, $team->cnt_lso);
@@ -379,10 +241,7 @@ foreach ($current as $ptid => $team)
 			case 'WINPCT':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, sprintf("%.3F", ($team->winpct())));
@@ -391,19 +250,10 @@ foreach ($current as $ptid => $team)
 				break;
 
 			case 'GB':
-				// GB calculation, store wins and loss count of the team in first place
-				if ($team->rank == 1)
-				{
-					$ref_won  = $team->cnt_won;
-					$ref_lost = $team->cnt_lost;
-				}
 
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, round((($ref_won - $team->cnt_won) - ($ref_lost - $team->cnt_lost)) / 2, 1));
@@ -415,10 +265,7 @@ foreach ($current as $ptid => $team)
 			case 'LEGS':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, sprintf("%s:%s", $team->sum_team1_legs, $team->sum_team2_legs));
@@ -429,10 +276,7 @@ foreach ($current as $ptid => $team)
 			case 'LEGS_DIFF':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, $team->diff_team_legs);
@@ -443,10 +287,7 @@ foreach ($current as $ptid => $team)
 			case 'BALLS':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, sprintf("%s:%s", $team->sum_team1_balls, $team->sum_team2_balls));
@@ -457,10 +298,7 @@ foreach ($current as $ptid => $team)
 			case 'BALLS_DIFF':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, $team->diff_team_balls);
@@ -471,10 +309,7 @@ foreach ($current as $ptid => $team)
 			case 'LEGS_RATIO':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				$legsratio = round(($team->legsRatio()), 2);
@@ -486,10 +321,7 @@ foreach ($current as $ptid => $team)
 			case 'SCOREFOR':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, sprintf("%s", $team->sum_team1_result));
@@ -500,10 +332,7 @@ foreach ($current as $ptid => $team)
 			case 'SCOREAGAINST':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, sprintf("%s", $team->sum_team2_result));
@@ -514,10 +343,7 @@ foreach ($current as $ptid => $team)
 			case 'SCOREPCT':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				$scorepct = round(($team->scorePct()), 2);
@@ -530,10 +356,7 @@ foreach ($current as $ptid => $team)
 			case 'RESULTS':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, sprintf("%s" . ":" . "%s", $team->sum_team1_result, $team->sum_team2_result));
@@ -544,10 +367,7 @@ foreach ($current as $ptid => $team)
 			case 'DIFF':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, $team->diff_team_results);
@@ -558,10 +378,7 @@ foreach ($current as $ptid => $team)
 			case 'POINTS':
 				echo '<td class="rankingrow_points"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, $team->getPoints());
@@ -572,10 +389,7 @@ foreach ($current as $ptid => $team)
 			case 'NEGPOINTS':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, $team->neg_points);
@@ -586,10 +400,7 @@ foreach ($current as $ptid => $team)
 			case 'OLDNEGPOINTS':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, sprintf("%s" . ":" . "%s", $team->getPoints(), $team->neg_points));
@@ -600,10 +411,7 @@ foreach ($current as $ptid => $team)
 			case 'POINTS_RATIO':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				$pointsratio = round(($team->pointsRatio()), 2);
@@ -615,10 +423,7 @@ foreach ($current as $ptid => $team)
 			case 'BONUS':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				printf($format, $team->bonus_points);
@@ -629,23 +434,16 @@ foreach ($current as $ptid => $team)
 			case 'START':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 
-				if ((($team->team->start_points) != 0) && (($config['show_manipulations']) == 1))
-				{
-					$toolTipTitle = Text::_('COM_SPORTSMANAGEMENT_START');
-					$toolTipText  = $team->team->reason;
-					echo '<span class="hasTip" title="' . $toolTipTitle . ' :: ' . $toolTipText . '">' . printf($format, $team->team->start_points) . '</span>';
-				}
-				else
-				{
-					printf($format, $team->team->start_points);
-				}
+				$start = $this->escape((string) ($displayTeam->start_points ?? 0));
+                if (!empty($displayTeam->start_points) && !empty($config['show_manipulations'])) {
+                    echo '<span title="' . $this->escape(Text::_('COM_SPORTSMANAGEMENT_START') . ': ' . (string) ($displayTeam->reason ?? '')) . '">' . $start . '</span>';
+                } else {
+                    echo $start;
+                }
 
 				echo '</td>';
 				echo "\n";
@@ -654,10 +452,7 @@ foreach ($current as $ptid => $team)
 			case 'QUOT':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				$pointsquot = number_format($team->pointsQuot(), 3, ",", ".");
@@ -669,13 +464,10 @@ foreach ($current as $ptid => $team)
 			case 'TADMIN':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
-				printf($format, $team->team->username);
+				echo $this->escape((string) ($displayTeam->username ?? ''));
 				echo '</td>';
 				echo "\n";
 				break;
@@ -683,10 +475,7 @@ foreach ($current as $ptid => $team)
 			case 'GFA':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				$gfa = round(($team->getGFA()), 2);
@@ -699,10 +488,7 @@ foreach ($current as $ptid => $team)
 			case 'GAA':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				$gaa = round(($team->getGAA()), 2);
@@ -715,10 +501,7 @@ foreach ($current as $ptid => $team)
 			case 'PPG':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				$gaa = round(($team->getPPG()), 2);
@@ -731,10 +514,7 @@ foreach ($current as $ptid => $team)
 			case 'PPP':
 				echo '<td class="rankingrow"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 				$gaa = round(($team->getPPP()), 2);
@@ -747,16 +527,13 @@ foreach ($current as $ptid => $team)
 			case 'LASTGAMES':
 				echo '<td class="rankingrow lastgames"';
 
-				if ($color != '' && $config['use_background_row_color'])
-				{
-					echo 'style="background-color:' . $color . '"';
-				}
+				echo $cellAttribute;
 
 				echo '>';
 
 				foreach (($this->previousgames[$ptid] ?? []) as $g)
 				{
-					$txt     = $this->teams[$g->projectteam1_id]->name . ' [ ' . $g->team1_result . ' - ' . $g->team2_result . ' ] ' . $this->teams[$g->projectteam2_id]->name;
+					$txt = (string) ($this->teams[$g->projectteam1_id]->name ?? '') . ' [ ' . (string) ($g->team1_result ?? '') . ' - ' . (string) ($g->team2_result ?? '') . ' ] ' . (string) ($this->teams[$g->projectteam2_id]->name ?? '');
 					$attribs = array('title' => $txt);
 
 					if (!$img = HtmlPresentationHelper::getThumbUpDownImg($g, $ptid, $attribs))
@@ -765,6 +542,7 @@ foreach ($current as $ptid => $team)
 					}
 
 
+					$attr = [];
 					switch (SportsManagementHelper::getTeamMatchResult($g, $ptid))
 					{
 						case -1:
@@ -785,12 +563,13 @@ foreach ($current as $ptid => $team)
 				echo '</td>';
 				echo "\n";
 				break;
+            default:
+                echo '<td class="rankingrow"' . $cellAttribute . '>' . RankingPresentationHelper::value($team, $column['code']) . '</td>';
+                break;
 		}
 	}
 
 	echo '</tr>';
 	echo "\n";
-	$k = 1 - $k;
-	$counter++;
-	$temprank = $team->rank;
+	$temprank = $rank;
 }

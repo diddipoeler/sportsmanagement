@@ -1,127 +1,49 @@
 <?php
 /**
- * SportsManagement ein Programm zur Verwaltung für alle Sportarten
+ * Native all-time ranking project links and responsive standings.
+ *
  * @version    5.6.0
- * @package    Sportsmanagement
- * @subpackage rankingalltime
- * @file       default_ranking.php
- * @author     diddipoeler, stony, svdoldie und donclumsy (diddipoeler@gmx.de)
- * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
+ * @author     diddipoeler
+ * @copyright  Copyright (C) diddipoeler
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
-use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
+\defined('_JEXEC') or die;
+
+use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Router\Route;
-
-defined('_JEXEC') or die('Restricted access'); ?>
-
-<div class="<?php echo $this->divclassrow; ?> table-responsive">
-    <!-- content -->
-
-    <div class="panel-group" id="projectnames">
-
-        <div class="panel panel-default">
-            <div class="panel-heading">
-                <h4 class="panel-title">
-                    <a data-bs-toggle="collapse" data-bs-parent="#projectnames"
-                       href="#viewprojectnames"><?php echo Text::_('COM_SPORTSMANAGEMENT_ALLPROJECTS_PAGE_TITLE'); ?></a>
-                </h4>
-            </div>
-            <div id="viewprojectnames" class="panel-collapse collapse">
-                <div class="panel-body">
-                    <table class="table">
-						<?php
-
-						foreach ($this->projectnames as $value)
-						{
-							$createroute = array("option"             => "com_sportsmanagement",
-							                     "view"               => "ranking",
-							                     "cfg_which_database" => $this->databaseSelector,
-							                     "s"                  => 0,
-							                     "p"                  => $value->project_slug,
-							                     "type"               => 0,
-							                     "r"                  => 0,
-							                     "from"               => 0,
-							                     "to"                 => 0,
-							                     "division"           => 0,);
-							$query       = RouteHelper::buildQuery($createroute);
-							$link        = Route::_('index.php?' . $query, false);
-
-							?>
-                            <tr>
-                                <td>
-                                    <a href="<?PHP echo $this->escape($link); ?>" class="btn btn-primary btn-lg btn-block"
-                                       role="button">
-										<?PHP
-										echo $this->escape(Text::_($value->name));
-										?>
-                                    </a>
-                                </td>
-                            </tr>
-							<?php
-						}
-						?>
-                    </table>
-                </div>
-            </div>
-        </div>
-
+?>
+<?php if ($this->projectnames !== []) : ?>
+    <details class="mb-3" id="projectnames">
+        <summary class="text-primary" style="cursor:pointer;"><?= $this->escape(Text::_('COM_SPORTSMANAGEMENT_ALLPROJECTS_PAGE_TITLE')) ?></summary>
+        <ul class="list-unstyled mt-2">
+            <?php foreach ($this->projectnames as $value) : ?>
+                <?php
+                $link = SiteRouteHelper::view('ranking', [
+                    'cfg_which_database' => $this->databaseSelector,
+                    's' => (int) ($value->season_id ?? 0),
+                    'p' => (string) ($value->project_slug ?? $value->id ?? ''),
+                    'type' => 0, 'r' => 0, 'from' => 0, 'to' => 0, 'division' => 0,
+                ]);
+                ?>
+                <li class="mb-1"><a href="<?= $this->escape($link) ?>"><?= $this->escape(Text::_((string) $value->name)) ?></a></li>
+            <?php endforeach; ?>
+        </ul>
+    </details>
+<?php endif; ?>
+<?php foreach ($this->currentRanking as $division => $cu_rk) : ?>
+    <?php if ($cu_rk === []) { continue; } ?>
+    <?php
+    $this->division = (int) $division;
+    $this->current = $cu_rk;
+    ?>
+    <?php if ($division) : ?>
+        <h3 class="h5"><?= $this->escape((string) ($this->divisions[$division]->name ?? '')) ?></h3>
+    <?php endif; ?>
+    <div class="table-responsive mb-3">
+        <table class="<?= $this->escape(trim((string) ($this->tableconfig['table_class'] ?? 'table table-striped')) ?: 'table table-striped') ?>" id="rankingalltime-<?= (int) $division ?>">
+            <?= $this->loadTemplate('rankingheading') ?>
+            <tbody><?= $this->loadTemplate('rankingrows') ?></tbody>
+        </table>
     </div>
-
-
-	<?php
-	foreach ($this->currentRanking as $division => $cu_rk)
-	{
-		if ($division)
-		{
-			?>
-            <table class="table">
-                <tr>
-                    <td class="contentheading">
-						<?php
-						// Get the division name from the first team of the division
-						foreach ($cu_rk as $ptid => $team)
-						{
-							echo $this->escape((string) ($this->divisions[$division]->name ?? ''));
-							break;
-						}
-						?>
-                    </td>
-                </tr>
-            </table>
-
-            <table class="table">
-				<?php
-				foreach ($cu_rk as $ptid => $team)
-				{
-					break;
-				}
-
-				$this->division = $division;
-				$this->current  = &$cu_rk;
-				echo $this->loadTemplate('rankingrows');
-				?>
-            </table>
-			<?php
-		}
-		else
-		{
-			?>
-            <table class="table">
-				<?php
-				echo $this->loadTemplate('rankingheading');
-				$this->division = $division;
-				$this->current  = &$cu_rk;
-				echo $this->loadTemplate('rankingrows');
-				?>
-            </table>
-            <br/>
-			<?php
-		}
-	}
-	?>
-</div>
-<!-- ranking END -->
-
-
-
+<?php endforeach; ?>
+<?= $this->loadTemplate('colorlegend') ?>

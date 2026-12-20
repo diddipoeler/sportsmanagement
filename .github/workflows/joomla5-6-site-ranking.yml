@@ -5,6 +5,12 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/src/View/Ranking/**'
+      - 'site/src/View/Rankingalltime/**'
+      - 'site/src/Model/Rankingalltime*.php'
+      - 'site/tmpl/rankingalltime/**'
+      - 'site/views/rankingalltime/**'
+      - '.github/tests/joomla56_alltime_ranking_presentation.php'
+      - '.github/tests/joomla56_alltime_accumulators.php'
       - 'site/src/Model/RankingModel.php'
       - 'site/src/Model/RankingMapModel.php'
       - 'site/views/ranking/**'
@@ -22,6 +28,12 @@ on:
     branches: [master]
     paths:
       - 'site/src/View/Ranking/**'
+      - 'site/src/View/Rankingalltime/**'
+      - 'site/src/Model/Rankingalltime*.php'
+      - 'site/tmpl/rankingalltime/**'
+      - 'site/views/rankingalltime/**'
+      - '.github/tests/joomla56_alltime_ranking_presentation.php'
+      - '.github/tests/joomla56_alltime_accumulators.php'
       - 'site/src/Model/RankingModel.php'
       - 'site/src/Model/RankingMapModel.php'
       - 'site/views/ranking/**'
@@ -158,3 +170,9 @@ jobs:
 
       - name: Test rendered ranking colors and native team links
         run: php .github/tests/joomla56_ranking_frontend_presentation.php
+
+      - name: Test all-time ranking display, rank calculation and mixed season totals
+        run: |
+          php -l site/src/View/Rankingalltime/HtmlView.php
+          php .github/tests/joomla56_alltime_accumulators.php
+          php .github/tests/joomla56_alltime_ranking_presentation.php
