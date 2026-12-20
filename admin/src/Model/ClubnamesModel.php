@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorListFilterState;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 
@@ -30,7 +31,8 @@ final class ClubnamesModel extends SportsManagementListModel
             'obj.name', 'name',
             'obj.name_long', 'name_long',
             'obj.country', 'country',
-            'obj.published', 'published', 'state',
+            'obj.published', 'published', 'state', 'search',
+            'search_nation',
             'obj.ordering', 'ordering',
             'obj.id', 'id',
         ];
@@ -39,10 +41,11 @@ final class ClubnamesModel extends SportsManagementListModel
     }
 
     /**
-     * Restore the club-alias list state and legacy country filter.
-     * Invokes the parent list-state implementation and honours the old
-     * country-filter request name without re-entering lazy state loading.
-     * @param string $ordering Default alias ordering.
+     * Restore native Joomla list filters and historical request aliases.
+     * Validate the selected ordering, preserve user state and reset pagination
+     * when an older filter parameter changes.
+     *
+     * @param string $ordering Default ordering column.
      * @param string $direction Default sort direction.
      * @return void
      */
@@ -50,14 +53,40 @@ final class ClubnamesModel extends SportsManagementListModel
     {
         parent::populateState($ordering, $direction);
 
-        // Do not re-enter Joomla's lazy getState() initialisation while populateState() is running.
-        if ((string) $this->state->get('filter.search_nation', '') === '') {
-            $legacyCountry = $this->administratorApplication()->getInput()->getString('filter_search_nation');
+        $app = $this->administratorApplication();
+        $normalized = AdministratorListFilterState::restore(
+            $app,
+            $this->context,
+            [
+                'search' => ['filter_search'],
+                'state' => ['filter_state'],
+                'search_nation' => ['filter_search_nation'],
+            ],
+            $this->filter_fields,
+            (string) $ordering,
+            (string) $direction,
+            (string) $this->getState('list.ordering', $ordering),
+            (string) $this->getState('list.direction', $direction)
+        );
 
-            if ($legacyCountry !== '') {
-                $this->setState('filter.search_nation', $legacyCountry);
-            }
+        foreach ($normalized as $key => $value) {
+            $this->setState($key, $value);
         }
+    }
+
+    /**
+     * Include the active filters in Joomla's list and query cache identity.
+     *
+     * @param string $id Optional cache identifier.
+     * @return string Filter-specific store identifier.
+     */
+    protected function getStoreId($id = '')
+    {
+        foreach (['search', 'state', 'search_nation'] as $filter) {
+            $id .= ':' . serialize($this->getState('filter.' . $filter, ''));
+        }
+
+        return parent::getStoreId($id);
     }
 
     /**

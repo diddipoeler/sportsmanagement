@@ -19,6 +19,21 @@ on:
       - 'admin/src/Model/PositionsModel.php'
       - 'admin/src/Model/StatisticsModel.php'
       - 'admin/src/Service/AdministratorListFilterState.php'
+      - 'admin/src/Model/LeaguesModel.php'
+      - 'admin/forms/filter_leagues.xml'
+      - 'admin/tmpl/leagues/**'
+      - 'admin/src/Model/PlaygroundsModel.php'
+      - 'admin/forms/filter_playgrounds.xml'
+      - 'admin/tmpl/playgrounds/**'
+      - 'admin/src/Model/ClubnamesModel.php'
+      - 'admin/forms/filter_clubnames.xml'
+      - 'admin/tmpl/clubnames/**'
+      - 'admin/src/Model/ExtrafieldsModel.php'
+      - 'admin/forms/filter_extrafields.xml'
+      - 'admin/tmpl/extrafields/**'
+      - 'admin/src/Model/RosterpositionsModel.php'
+      - 'admin/forms/filter_rosterpositions.xml'
+      - 'admin/tmpl/rosterpositions/**'
       - 'admin/forms/filter_eventtypes.xml'
       - 'admin/forms/filter_positions.xml'
       - 'admin/forms/filter_statistics.xml'
@@ -52,6 +67,21 @@ on:
       - 'admin/src/Model/PositionsModel.php'
       - 'admin/src/Model/StatisticsModel.php'
       - 'admin/src/Service/AdministratorListFilterState.php'
+      - 'admin/src/Model/LeaguesModel.php'
+      - 'admin/forms/filter_leagues.xml'
+      - 'admin/tmpl/leagues/**'
+      - 'admin/src/Model/PlaygroundsModel.php'
+      - 'admin/forms/filter_playgrounds.xml'
+      - 'admin/tmpl/playgrounds/**'
+      - 'admin/src/Model/ClubnamesModel.php'
+      - 'admin/forms/filter_clubnames.xml'
+      - 'admin/tmpl/clubnames/**'
+      - 'admin/src/Model/ExtrafieldsModel.php'
+      - 'admin/forms/filter_extrafields.xml'
+      - 'admin/tmpl/extrafields/**'
+      - 'admin/src/Model/RosterpositionsModel.php'
+      - 'admin/forms/filter_rosterpositions.xml'
+      - 'admin/tmpl/rosterpositions/**'
       - 'admin/forms/filter_eventtypes.xml'
       - 'admin/forms/filter_positions.xml'
       - 'admin/forms/filter_statistics.xml'
@@ -140,13 +170,17 @@ jobs:
           php -l admin/src/Model/PositionsModel.php
           php -l admin/src/Model/StatisticsModel.php
           php -l admin/src/View/Statistics/HtmlView.php
+          for name in Leagues Playgrounds Clubnames Extrafields Rosterpositions; do
+            php -l "admin/src/Model/${name}Model.php"
+          done
           php .github/tests/joomla56_admin_list_filters.php
           python3 - <<'PY'
           from pathlib import Path
           import re
           import xml.etree.ElementTree as ET
 
-          for name in ('agegroups', 'sportstypes', 'eventtypes', 'positions', 'statistics'):
+          for name in ('agegroups', 'sportstypes', 'eventtypes', 'positions', 'statistics',
+                       'leagues', 'playgrounds', 'clubnames', 'extrafields', 'rosterpositions'):
               form = ET.parse(f'admin/forms/filter_{name}.xml').getroot()
               fields = form.find("./fields[@name='list']")
               ordering = fields.find("./field[@name='fullordering']")

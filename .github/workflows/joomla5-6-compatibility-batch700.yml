@@ -51,12 +51,13 @@ jobs:
           from pathlib import Path
 
           statistics = Path('admin/src/View/Statistics/HtmlView.php').read_text()
-          if 'private static function administratorApplication(): CMSApplicationInterface' not in statistics:
-              raise SystemExit('Statistics administrator application helper is missing')
-          if 'self::administratorApplication()' not in statistics:
-              raise SystemExit('Statistics view bypasses centralized administrator application access')
-          if statistics.count('SportsManagementAdministratorApplicationResolver::resolve()') != 1:
-              raise SystemExit('Statistics view should resolve the administrator application only in its helper')
+          required = ('instanceof StatisticsModel', '$model->getItems()', '$model->getFilterForm()', '$model->getActiveFilters()')
+          for token in required:
+              if token not in statistics:
+                  raise SystemExit(f'Statistics view is missing the native MVC contract: {token}')
+          for token in ('Factory::getApplication(', 'Factory::getContainer(', 'SportsManagementAdministratorApplicationResolver::resolve()', 'bootComponent(', 'select.genericList'):
+              if token in statistics:
+                  raise SystemExit(f'Statistics native list view still constructs its own application or filter: {token}')
 
           comments = Path('site/src/Helper/MatchCommentsHelper.php').read_text()
           if 'private static function siteApplication(): SiteApplication' not in comments:

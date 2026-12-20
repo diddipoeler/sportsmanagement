@@ -36,6 +36,13 @@ Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspi
 - Die bestehende Altersgruppenliste ist lesend; der XML-Import erfolgt ausdrücklich über den autorisierten Controller. Die PHPDoc-Beschreibungen und die Prüfungen historischer Model-/View-Aliase wurden auf die zentralen Weiterleitungen abgestimmt.
 - Die erweiterte Regression deckt fünf Model-Filter, Sortierpriorität, Cache-Identität, Paginierung und Formular-/Spaltenzuordnung ab. Ein vollständiger Browser-Funktionstest mit vorhandenen Joomla-Daten und benutzerdefinierten Overrides bleibt offen.
 
+## Gemeinsame Listenfilter für zehn Backend-Bereiche (20. Dezember 2026)
+
+- Ligen, Spielstätten, alternative Vereinsnamen, Zusatzfelder und Kaderpositionen verwenden ebenfalls den namespaced Service `AdministratorListFilterState`. Native Filterwerte und Sortierung haben Vorrang vor den historischen Request-Aliasen; alte Links und explizite Filterparameter bleiben lesbar.
+- Die Joomla-XML-Sortierfelder enthalten beide Sortierrichtungen aller anklickbaren Tabellenspalten. Die alten versteckten Sortierfelder entfallen aus den Standardlayouts; die native Multiselect-Ressource wird über den WebAssetManager geladen. Abhängige Länder-/Verbandsoptionen der Ligen behalten ihre gemeinsamen Sitzungsschlüssel.
+- Der gemeinsame Regressionstest prüft nun zehn Models und die zugehörigen Filterformulare, insbesondere Status 0, Filter-Reset, Sortierpriorität, Cache-Identität, Paginierung und abhängige Ligafilter. Die Länder-Anzeige-Regressionsprüfung verwendet weiterhin das Produktionslayout.
+- Die früheren Alias-Prüfungen für Vereinsnamen und Zusatzfelder sowie der Statistik-View-Vertrag wurden an die bereits native MVC-Struktur angepasst. Ein vollständiger Browser-Test mit echten Bestandsdaten und individuellen Overrides bleibt erforderlich.
+
 ## Native Tippspiel-Navigation und Profilansichten (20. Dezember 2026)
 
 - Die Standardansichten, Kopfzeile und Rangliste rufen die namespaced `PredictionRouteHelper`, `PersonProfileRouteHelper` und `CountryPresentationHelper` direkt auf. Regeln, Tippabgabe, Ergebnisse, Rangliste, Gruppenranking, Mitgliedsprofil und Bearbeitung behalten die jeweils relevanten Spiel-/Projekt-/Spieltag-/Gruppen- und Datenbankparameter. Die CBE-Profilroute verwendet die numerische Mitglieds-ID.

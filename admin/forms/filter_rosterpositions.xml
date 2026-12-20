@@ -1,2 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<form><fields name="filter"><field name="search" type="text" inputmode="search" label="JGLOBAL_LOOKING_FOR" hint="JSEARCH_FILTER"/><field name="state" type="status" label="JOPTION_SELECT_PUBLISHED" onchange="this.form.submit();"><option value="">JOPTION_SELECT_PUBLISHED</option></field></fields><fields name="list"><field name="fullordering" type="list" label="JGLOBAL_SORT_BY" default="obj.name ASC" onchange="this.form.submit();"><option value="">JGLOBAL_SORT_BY</option><option value="obj.name ASC">JGLOBAL_TITLE_ASC</option><option value="obj.name DESC">JGLOBAL_TITLE_DESC</option><option value="obj.players ASC">COM_SPORTSMANAGEMENT_ADMIN_ROSTERPOSITIONS_PLAYERS</option><option value="obj.id ASC">JGRID_HEADING_ID</option><option value="obj.id DESC">JGRID_HEADING_ID</option></field><field name="limit" type="limitbox" label="JGLOBAL_LIST_LIMIT" default="25" onchange="this.form.submit();"/></fields></form>
+<form>
+  <fields name="filter" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
+    <field name="search" type="text" inputmode="search" label="JGLOBAL_LOOKING_FOR" hint="JSEARCH_FILTER" />
+    <field name="state" type="status" label="JOPTION_SELECT_PUBLISHED" onchange="this.form.submit();">
+      <option value="">JOPTION_SELECT_PUBLISHED</option>
+    </field>
+  </fields>
+  <fields name="list" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
+    <field name="fullordering" type="Jsmordering" label="JGLOBAL_SORT_BY" default="obj.name ASC" onchange="this.form.submit();">
+      <option value="obj.name ASC">COM_SPORTSMANAGEMENT_ADMIN_ROSTERPOSITIONS_NAME</option>
+      <option value="obj.name DESC">COM_SPORTSMANAGEMENT_ADMIN_ROSTERPOSITIONS_NAME</option>
+      <option value="obj.short_name ASC">COM_SPORTSMANAGEMENT_ADMIN_ROSTERPOSITIONS_SHORT_NAME</option>
+      <option value="obj.short_name DESC">COM_SPORTSMANAGEMENT_ADMIN_ROSTERPOSITIONS_SHORT_NAME</option>
+      <option value="obj.players ASC">COM_SPORTSMANAGEMENT_ADMIN_ROSTERPOSITIONS_PLAYERS</option>
+      <option value="obj.players DESC">COM_SPORTSMANAGEMENT_ADMIN_ROSTERPOSITIONS_PLAYERS</option>
+      <option value="obj.published ASC">JSTATUS</option>
+      <option value="obj.published DESC">JSTATUS</option>
+      <option value="obj.id ASC">JGRID_HEADING_ID</option>
+      <option value="obj.id DESC">JGRID_HEADING_ID</option>
+    </field>
+    <field name="limit" type="limitbox" label="JGLOBAL_LIST_LIMIT" default="25" onchange="this.form.submit();" />
+  </fields>
+</form>

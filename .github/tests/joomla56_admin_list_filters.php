@@ -1,6 +1,6 @@
 <?php
 /**
- * Test five native administrator list models' filter precedence and cache identity.
+ * Test ten native administrator list models' filter precedence and cache identity.
  * @version    5.6.0
  * @author     SportsManagement contributors
  * @copyright  Copyright (C) SportsManagement contributors
@@ -131,6 +131,11 @@ namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Model\EventtypesModel;
     use Diddipoeler\Component\SportsManagement\Administrator\Model\PositionsModel;
     use Diddipoeler\Component\SportsManagement\Administrator\Model\StatisticsModel;
+    use Diddipoeler\Component\SportsManagement\Administrator\Model\LeaguesModel;
+    use Diddipoeler\Component\SportsManagement\Administrator\Model\PlaygroundsModel;
+    use Diddipoeler\Component\SportsManagement\Administrator\Model\ClubnamesModel;
+    use Diddipoeler\Component\SportsManagement\Administrator\Model\ExtrafieldsModel;
+    use Diddipoeler\Component\SportsManagement\Administrator\Model\RosterpositionsModel;
 
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/admin/src/Service/AdministratorListFilterState.php';
@@ -139,6 +144,11 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Model/StatisticsModel.php';
     require dirname(__DIR__, 2) . '/admin/src/Model/AgegroupsModel.php';
     require dirname(__DIR__, 2) . '/admin/src/Model/SportstypesModel.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/LeaguesModel.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/PlaygroundsModel.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/ClubnamesModel.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/ExtrafieldsModel.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/RosterpositionsModel.php';
 
     function same($expected, $actual, string $reason): void
     {
@@ -147,25 +157,35 @@ namespace {
         }
     }
 
-    foreach ([new AgegroupsModel(), new SportstypesModel(), new EventtypesModel(), new PositionsModel(), new StatisticsModel()] as $model) {
-        $age = $model instanceof AgegroupsModel;
-        $position = $model instanceof PositionsModel;
-        $sporttypes = $model instanceof SportstypesModel;
-        $prefix = $sporttypes ? 's' : ($position ? 'po' : 'obj');
+    $cases = [
+        [new AgegroupsModel(), 'obj', ['search_nation' => 'DEU', 'sports_type' => '2']],
+        [new SportstypesModel(), 's', []],
+        [new EventtypesModel(), 'obj', ['sports_type' => '2']],
+        [new PositionsModel(), 'po', ['sports_type' => '2', 'persontype' => '3']],
+        [new StatisticsModel(), 'obj', ['sports_type' => '2']],
+        [new LeaguesModel(), 'obj', [
+            'search_nation' => 'DEU',
+            'search_agegroup' => '3',
+            'search_league_level' => '4',
+            'search_champions_complete' => '0',
+            'search_associations_leagues' => '6',
+            'search_federation' => '5',
+        ]],
+        [new PlaygroundsModel(), 'v', ['search_nation' => 'DEU']],
+        [new ClubnamesModel(), 'obj', ['search_nation' => 'DEU']],
+        [new ExtrafieldsModel(), 'obj', []],
+        [new RosterpositionsModel(), 'obj', []],
+    ];
+
+    foreach ($cases as [$model, $prefix, $additionalFilters]) {
         $column = $prefix . '.id';
-        $filter = ['search' => 'native', 'state' => '0'];
-        if (!$sporttypes) {
-            $filter['sports_type'] = '2';
-        }
-        if ($age) {
-            $filter['search_nation'] = 'DEU';
-        }
-        if ($position) {
-            $filter['persontype'] = '3';
-        }
+        $filter = ['search' => 'native', 'state' => '0'] + $additionalFilters;
 
         $model->reload([
             'filter' => $filter,
+            'filter_search_nation' => 'FRA',
+            'filter_search_federation' => '9',
+            'filter_search_champions_complete' => '1',
             'filter_search' => 'old',
             'filter_state' => '1',
             'list' => ['fullordering' => $column . ' DESC'],
@@ -176,6 +196,12 @@ namespace {
         same('0', $model->getState('filter.state'), 'Zero is a valid status');
         same($column, $model->getState('list.ordering'), 'Native ordering wins');
         same('DESC', $model->getState('list.direction'), 'Native order direction wins');
+        if ($model instanceof LeaguesModel) {
+            same('DEU', $model->app->getUserState('com_sportsmanagement.leaguenation', ''), 'Dependent league country remains native');
+            same('5', $model->app->getUserState('com_sportsmanagement.leaguefederation', ''), 'Dependent league federation remains native');
+            same('0', $model->getState('filter.search_champions_complete'), 'Zero is a valid champions-complete choice');
+        }
+
         $filtered = $model->cacheKey();
 
         $model->reload([]);
@@ -190,9 +216,20 @@ namespace {
             $model->setState('filter.' . $key, $value);
         }
 
-        $model->reload(['filter' => array_fill_keys(array_keys($filter), ''), 'filter_search' => 'old']);
+        $model->reload([
+            'filter' => array_fill_keys(array_keys($filter), ''),
+            'filter_search' => 'old', 'filter_search_nation' => 'FRA', 'filter_search_federation' => '9',
+        ]);
         same('', $model->getState('filter.search'), 'Native reset overrides legacy search');
         same('', $model->getState('filter.state'), 'Native reset clears status');
+        foreach (array_keys($additionalFilters) as $key) {
+            same('', $model->getState('filter.' . $key), 'Native reset clears ' . $key);
+        }
+
+        if ($model instanceof LeaguesModel) {
+            same('', $model->app->getUserState('com_sportsmanagement.leaguenation', 'old'), 'Dependent league country is cleared');
+            same('', $model->app->getUserState('com_sportsmanagement.leaguefederation', 'old'), 'Dependent league federation is cleared');
+        }
         if ($filtered === $model->cacheKey()) {
             throw new \RuntimeException('Different filters must not share a list cache key');
         }
@@ -207,11 +244,11 @@ namespace {
         same($column, $model->getState('list.ordering'), 'Legacy sort survives next request');
         same('1', $model->getState('filter.state'), 'Legacy status survives next request');
 
-        if ($model instanceof StatisticsModel) {
+        if ($model instanceof StatisticsModel || $model instanceof RosterpositionsModel) {
             $model->reload(['filter_published' => '0']);
-            same('0', $model->getState('filter.state'), 'Historic statistics publication selector remains supported');
+            same('0', $model->getState('filter.state'), 'Historic publication selector remains supported');
             $model->reload(['filter' => ['state' => ''], 'filter_published' => '1']);
-            same('', $model->getState('filter.state'), 'Native status reset wins over historic statistics selector');
+            same('', $model->getState('filter.state'), 'Native status reset wins over historic publication selector');
         }
 
         $model->reload(['list' => ['fullordering' => 'invalid SQL DESC'], 'filter_order' => $column]);
@@ -222,5 +259,5 @@ namespace {
         same('0', $model->getState('filter.state'), 'Other filters remain usable');
     }
 
-    echo "Five native administrator list models: filter, sorting, pagination and cache regression checks passed.\n";
+    echo "Ten native administrator list models: filter, sorting, pagination and cache regression checks passed.\n";
 }

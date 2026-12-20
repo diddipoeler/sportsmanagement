@@ -4,6 +4,9 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/clubnames/**'
       - 'admin/tmpl/clubnames/**'
       - 'admin/src/View/Clubnames/**'
@@ -13,6 +16,9 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/clubnames/**'
       - 'admin/tmpl/clubnames/**'
       - 'admin/src/View/Clubnames/**'
@@ -44,6 +50,7 @@ jobs:
       - name: Validate native club names contracts
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/clubnames/view.html.php
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
@@ -55,7 +62,7 @@ jobs:
           model = Path('admin/src/Model/ClubnamesModel.php').read_text(encoding='utf-8')
 
           checks = {
-              'legacy alias': (legacy_view, "class_alias(HtmlView::class, 'sportsmanagementViewClubnames')"),
+              'legacy alias': (legacy_view, "LegacyAdministratorViewAliases::load("),
               'legacy template bridge': (legacy_template, 'components/com_sportsmanagement/tmpl/clubnames/default.php'),
               'native view': (native_view, 'final class HtmlView extends BaseHtmlView'),
               'native model contract': (native_view, 'instanceof ClubnamesModel'),

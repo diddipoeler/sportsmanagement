@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<form addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
-	<fields name="filter" >
+<form>
+	<fields name="filter" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 		<field
 			name="search"
 			type="text"
@@ -23,17 +23,23 @@
 		
     </fields>
 	
-<fields name="list">	
-	
-<field
-			name="limit"
-			type="limitbox"
-			label="COM_SPORTSMANAGEMENT_LIST_LIMIT"
-			description="COM_SPORTSMANAGEMENT_LIST_LIMIT_DESC"
-			class="input-mini"
-			default="25"
-			onchange="this.form.submit();"
-		/>
-	
-</fields>	
-</form>    
+<fields name="list" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
+    <field name="fullordering" type="Jsmordering" label="JGLOBAL_SORT_BY" default="obj.name ASC" onchange="this.form.submit();">
+      <option value="obj.name ASC">COM_SPORTSMANAGEMENT_GLOBAL_NAME</option>
+      <option value="obj.name DESC">COM_SPORTSMANAGEMENT_GLOBAL_NAME</option>
+      <option value="obj.template_backend ASC">COM_SPORTSMANAGEMENT_EXT_FIELD_BACKEND</option>
+      <option value="obj.template_backend DESC">COM_SPORTSMANAGEMENT_EXT_FIELD_BACKEND</option>
+      <option value="obj.template_frontend ASC">COM_SPORTSMANAGEMENT_EXT_FIELD_FRONTEND</option>
+      <option value="obj.template_frontend DESC">COM_SPORTSMANAGEMENT_EXT_FIELD_FRONTEND</option>
+      <option value="obj.views_backend ASC">COM_SPORTSMANAGEMENT_EXT_FIELD_VIEW_BACKEND</option>
+      <option value="obj.views_backend DESC">COM_SPORTSMANAGEMENT_EXT_FIELD_VIEW_BACKEND</option>
+      <option value="obj.field_type ASC">COM_SPORTSMANAGEMENT_EXT_FIELD_FIELDTYP</option>
+      <option value="obj.field_type DESC">COM_SPORTSMANAGEMENT_EXT_FIELD_FIELDTYP</option>
+      <option value="obj.published ASC">JSTATUS</option>
+      <option value="obj.published DESC">JSTATUS</option>
+      <option value="obj.id ASC">JGRID_HEADING_ID</option>
+      <option value="obj.id DESC">JGRID_HEADING_ID</option>
+    </field>
+    <field name="limit" type="limitbox" label="JGLOBAL_LIST_LIMIT" default="25" onchange="this.form.submit();" />
+  </fields>	
+</form>

@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorListFilterState;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 
@@ -30,7 +31,8 @@ final class LeaguesModel extends SportsManagementListModel
             'obj.published_act_season', 'published_act_season',
             'obj.champions_complete', 'champions_complete',
             'obj.league_level', 'league_level',
-            'obj.published', 'published', 'state',
+            'obj.published', 'published', 'state', 'search',
+            'search_nation', 'search_agegroup', 'search_league_level', 'search_champions_complete', 'search_associations_leagues', 'search_federation',
             'obj.ordering', 'ordering',
             'obj.id', 'id',
             'st.name', 'sportstype',
@@ -42,9 +44,12 @@ final class LeaguesModel extends SportsManagementListModel
     }
 
     /**
-     * Initialise the parent list state, restore historical league filter input names when corresponding native filters are empty and persist country and federation choices without recursively triggering state initialisation.
+     * Restore native Joomla list filters and historical request aliases.
+     * Validate the selected ordering, preserve user state and reset pagination
+     * when an older filter parameter changes.
+     *
      * @param string $ordering Default ordering column.
-     * @param string $direction Default ordering direction.
+     * @param string $direction Default sort direction.
      * @return void
      */
     protected function populateState($ordering = 'obj.name', $direction = 'ASC')
@@ -52,37 +57,49 @@ final class LeaguesModel extends SportsManagementListModel
         parent::populateState($ordering, $direction);
 
         $app = $this->administratorApplication();
-        $input = $app->getInput();
+        $normalized = AdministratorListFilterState::restore(
+            $app,
+            $this->context,
+            [
+                'search' => ['filter_search'],
+                'state' => ['filter_state'],
+                'search_nation' => ['filter_search_nation'],
+                'search_agegroup' => ['filter_search_agegroup'],
+                'search_league_level' => ['filter_search_league_level'],
+                'search_champions_complete' => ['filter_search_champions_complete'],
+                'search_associations_leagues' => ['filter_search_associations_leagues'],
+                'search_federation' => ['filter_search_federation'],
+            ],
+            $this->filter_fields,
+            (string) $ordering,
+            (string) $direction,
+            (string) $this->getState('list.ordering', $ordering),
+            (string) $this->getState('list.direction', $direction)
+        );
 
-        $legacy = [
-            'search_nation' => 'filter_search_nation',
-            'search_agegroup' => 'filter_search_agegroup',
-            'search_league_level' => 'filter_search_league_level',
-            'search_champions_complete' => 'filter_search_champions_complete',
-            'search_associations_leagues' => 'filter_search_associations_leagues',
-            'search_federation' => 'filter_search_federation',
-        ];
-
-        foreach ($legacy as $stateName => $inputName) {
-            if ((string) $this->state->get('filter.' . $stateName, '') === '') {
-                $value = $input->getString($inputName, '');
-
-                if ($value !== '') {
-                    $this->setState('filter.' . $stateName, $value);
-                }
-            }
+        foreach ($normalized as $key => $value) {
+            $this->setState($key, $value);
         }
 
-        // Do not call getState() while Joomla is still inside populateState().
-        // That would trigger lazy state initialisation again on Joomla 5/6.
-        $app->setUserState(
-            'com_sportsmanagement.leaguenation',
-            (string) $this->state->get('filter.search_nation', '')
-        );
-        $app->setUserState(
-            'com_sportsmanagement.leaguefederation',
-            (string) $this->state->get('filter.search_federation', '')
-        );
+        // The dependent country and federation fields use these shared
+        // administrator selections to load their available options.
+        $app->setUserState('com_sportsmanagement.leaguenation', $normalized['filter.search_nation']);
+        $app->setUserState('com_sportsmanagement.leaguefederation', $normalized['filter.search_federation']);
+    }
+
+    /**
+     * Include the active filters in Joomla's list and query cache identity.
+     *
+     * @param string $id Optional cache identifier.
+     * @return string Filter-specific store identifier.
+     */
+    protected function getStoreId($id = '')
+    {
+        foreach (['search', 'state', 'search_nation', 'search_agegroup', 'search_league_level', 'search_champions_complete', 'search_associations_leagues', 'search_federation'] as $filter) {
+            $id .= ':' . serialize($this->getState('filter.' . $filter, ''));
+        }
+
+        return parent::getStoreId($id);
     }
 
     /**

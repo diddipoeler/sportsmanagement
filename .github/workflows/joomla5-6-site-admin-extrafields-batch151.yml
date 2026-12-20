@@ -12,6 +12,9 @@ on:
       - 'admin/views/extrafields/view.html.php'
       - 'admin/src/View/Extrafields/HtmlView.php'
       - 'admin/tmpl/extrafields/default.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - '.github/workflows/joomla5-6-site-admin-extrafields-batch151.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -24,6 +27,9 @@ on:
       - 'admin/views/extrafields/view.html.php'
       - 'admin/src/View/Extrafields/HtmlView.php'
       - 'admin/tmpl/extrafields/default.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - '.github/workflows/joomla5-6-site-admin-extrafields-batch151.yml'
 
 permissions:
@@ -78,13 +84,11 @@ jobs:
           extrafields_native=admin/src/View/Extrafields/HtmlView.php
           extrafields_layout=admin/tmpl/extrafields/default.php
 
-          grep -Fq 'SportsManagement native administrator Extrafield view could not be loaded.' "$extrafield_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewextrafield')" "$extrafield_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$extrafield_bridge"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Extrafield edit view.' "$extrafield_native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Extrafield edit layout.' "$extrafield_layout"
 
-          grep -Fq 'SportsManagement native administrator Extrafields view could not be loaded.' "$extrafields_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewextrafields')" "$extrafields_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$extrafields_bridge"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Extrafields list view.' "$extrafields_native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Extrafields list layout.' "$extrafields_layout"
 

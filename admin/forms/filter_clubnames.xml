@@ -2,14 +2,26 @@
 <form>
   <fields name="filter" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
     <field name="search" type="text" inputmode="search" label="JSEARCH_FILTER" hint="JSEARCH_FILTER" />
-    <field name="state" type="status" label="JOPTION_SELECT_PUBLISHED">
+    <field name="state" type="status" label="JOPTION_SELECT_PUBLISHED" onchange="this.form.submit();">
       <option value="">JOPTION_SELECT_PUBLISHED</option>
     </field>
-    <field name="search_nation" type="Country" label="COM_SPORTSMANAGEMENT_ADMIN_CLUB_COUNTRY">
+    <field name="search_nation" type="Country" label="COM_SPORTSMANAGEMENT_ADMIN_CLUB_COUNTRY" onchange="this.form.submit();">
       <option value="">COM_SPORTSMANAGEMENT_GLOBAL_SELECT_COUNTRY</option>
     </field>
   </fields>
-  <fields name="list">
+  <fields name="list" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
+    <field name="fullordering" type="Jsmordering" label="JGLOBAL_SORT_BY" default="obj.name ASC" onchange="this.form.submit();">
+      <option value="obj.name ASC">COM_SPORTSMANAGEMENT_GLOBAL_NAME</option>
+      <option value="obj.name DESC">COM_SPORTSMANAGEMENT_GLOBAL_NAME</option>
+      <option value="obj.name_long ASC">COM_SPORTSMANAGEMENT_GLOBAL_LONG_NAME</option>
+      <option value="obj.name_long DESC">COM_SPORTSMANAGEMENT_GLOBAL_LONG_NAME</option>
+      <option value="obj.country ASC">COM_SPORTSMANAGEMENT_ADMIN_CLUB_COUNTRY</option>
+      <option value="obj.country DESC">COM_SPORTSMANAGEMENT_ADMIN_CLUB_COUNTRY</option>
+      <option value="obj.published ASC">JSTATUS</option>
+      <option value="obj.published DESC">JSTATUS</option>
+      <option value="obj.id ASC">JGRID_HEADING_ID</option>
+      <option value="obj.id DESC">JGRID_HEADING_ID</option>
+    </field>
     <field name="limit" type="limitbox" label="JGLOBAL_LIST_LIMIT" default="25" onchange="this.form.submit();" />
   </fields>
 </form>

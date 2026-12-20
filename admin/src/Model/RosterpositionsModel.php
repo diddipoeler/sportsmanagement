@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorListFilterState;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 
@@ -29,7 +30,7 @@ final class RosterpositionsModel extends SportsManagementListModel
             'obj.short_name', 'short_name',
             'obj.country', 'country',
             'obj.players', 'players',
-            'obj.published', 'published', 'state',
+            'obj.published', 'published', 'state', 'search',
             'obj.ordering', 'ordering',
             'obj.id', 'id',
         ];
@@ -38,10 +39,11 @@ final class RosterpositionsModel extends SportsManagementListModel
     }
 
     /**
-     * Load roster-position search and publication filters.
-     * Preserves the historical filter_published request parameter
-     * for compatibility with older administrator list URLs.
-     * @param string $ordering Default roster-position sort field.
+     * Restore native Joomla list filters and historical request aliases.
+     * Validate the selected ordering, preserve user state and reset pagination
+     * when an older filter parameter changes.
+     *
+     * @param string $ordering Default ordering column.
      * @param string $direction Default sort direction.
      * @return void
      */
@@ -50,30 +52,38 @@ final class RosterpositionsModel extends SportsManagementListModel
         parent::populateState($ordering, $direction);
 
         $app = $this->administratorApplication();
-        $input = $app->getInput();
-
-        $this->setState(
-            'filter.search',
-            $app->getUserStateFromRequest($this->context . '.filter.search', 'filter_search', '', 'string')
+        $normalized = AdministratorListFilterState::restore(
+            $app,
+            $this->context,
+            [
+                'search' => ['filter_search'],
+                'state' => ['filter_state', 'filter_published'],
+            ],
+            $this->filter_fields,
+            (string) $ordering,
+            (string) $direction,
+            (string) $this->getState('list.ordering', $ordering),
+            (string) $this->getState('list.direction', $direction)
         );
 
-        $state = $app->getUserStateFromRequest(
-            $this->context . '.filter.state',
-            'filter_state',
-            '',
-            'string'
-        );
+        foreach ($normalized as $key => $value) {
+            $this->setState($key, $value);
+        }
+    }
 
-        // Preserve the legacy filter name used by older administrator links.
-        if ($state === '') {
-            $legacyState = $input->getString('filter_published', '');
-
-            if ($legacyState !== '') {
-                $state = $legacyState;
-            }
+    /**
+     * Include the active filters in Joomla's list and query cache identity.
+     *
+     * @param string $id Optional cache identifier.
+     * @return string Filter-specific store identifier.
+     */
+    protected function getStoreId($id = '')
+    {
+        foreach (['search', 'state'] as $filter) {
+            $id .= ':' . serialize($this->getState('filter.' . $filter, ''));
         }
 
-        $this->setState('filter.state', $state);
+        return parent::getStoreId($id);
     }
 
     /**

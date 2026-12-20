@@ -51,6 +51,23 @@ namespace {
             };
         }
 
+        /** Provide the document WebAssetManager required by the native list template. */
+        public function getDocument(): object {
+            return new class {
+                /** Supply a lightweight fixture for the Joomla WebAssetManager. */
+                public function getWebAssetManager(): object {
+                    return new class {
+                        /** Accept only the native multi-selection script for this test. */
+                        public function useScript(string $name): void {
+                            if ($name !== 'multiselect') {
+                                throw new \RuntimeException('Unexpected administrator script: ' . $name);
+                            }
+                        }
+                    };
+                }
+            };
+        }
+
         /** Provide an authorised user to exercise the editable country selector. */
         public function getCurrentUser(): object {
             return new class {

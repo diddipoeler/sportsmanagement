@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorListFilterState;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 
@@ -31,7 +32,7 @@ final class ExtrafieldsModel extends SportsManagementListModel
             'obj.views_backend', 'views_backend',
             'obj.fieldtyp', 'fieldtyp',
             'obj.field_type', 'field_type',
-            'obj.published', 'published', 'state',
+            'obj.published', 'published', 'state', 'search',
             'obj.ordering', 'ordering',
             'obj.id', 'id',
         ];
@@ -40,17 +41,51 @@ final class ExtrafieldsModel extends SportsManagementListModel
     }
 
     /**
-     * Load the extra-field search and publication filters.
-     * @param string $ordering Default field sort.
-     * @param string $direction Default sorting direction.
+     * Restore native Joomla list filters and historical request aliases.
+     * Validate the selected ordering, preserve user state and reset pagination
+     * when an older filter parameter changes.
+     *
+     * @param string $ordering Default ordering column.
+     * @param string $direction Default sort direction.
      * @return void
      */
     protected function populateState($ordering = 'obj.name', $direction = 'ASC')
     {
         parent::populateState($ordering, $direction);
+
         $app = $this->administratorApplication();
-        $this->setState('filter.search', $app->getUserStateFromRequest($this->context . '.filter.search', 'filter_search', '', 'string'));
-        $this->setState('filter.state', $app->getUserStateFromRequest($this->context . '.filter.state', 'filter_state', '', 'string'));
+        $normalized = AdministratorListFilterState::restore(
+            $app,
+            $this->context,
+            [
+                'search' => ['filter_search'],
+                'state' => ['filter_state'],
+            ],
+            $this->filter_fields,
+            (string) $ordering,
+            (string) $direction,
+            (string) $this->getState('list.ordering', $ordering),
+            (string) $this->getState('list.direction', $direction)
+        );
+
+        foreach ($normalized as $key => $value) {
+            $this->setState($key, $value);
+        }
+    }
+
+    /**
+     * Include the active filters in Joomla's list and query cache identity.
+     *
+     * @param string $id Optional cache identifier.
+     * @return string Filter-specific store identifier.
+     */
+    protected function getStoreId($id = '')
+    {
+        foreach (['search', 'state'] as $filter) {
+            $id .= ':' . serialize($this->getState('filter.' . $filter, ''));
+        }
+
+        return parent::getStoreId($id);
     }
 
     /**
