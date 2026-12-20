@@ -4,6 +4,10 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/forms/filter_eventtypes.xml'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/View/Eventtypes/**'
       - 'admin/src/Model/EventtypesModel.php'
       - 'admin/views/eventtypes/**'
@@ -11,6 +15,10 @@ on:
       - '.github/workflows/joomla5-6-admin-eventtypes.yml'
   pull_request:
     paths:
+      - 'admin/forms/filter_eventtypes.xml'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/View/Eventtypes/**'
       - 'admin/src/Model/EventtypesModel.php'
       - 'admin/views/eventtypes/**'
@@ -31,6 +39,7 @@ jobs:
           php -l admin/tmpl/eventtypes/default.php
       - name: Validate native event types contracts
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/eventtypes/view.html.php
           python3 - <<'PY'
           from pathlib import Path
 
@@ -55,7 +64,7 @@ jobs:
 
           assert 'extends SportsManagementListModel' in model
           assert '$this->getDatabase()' in model
-          assert 'class_alias(HtmlView::class' in legacy_view
+          assert 'LegacyAdministratorViewAliases::load(' in legacy_view
           assert "tmpl/eventtypes/default.php" in legacy_template
 
           forbidden = [

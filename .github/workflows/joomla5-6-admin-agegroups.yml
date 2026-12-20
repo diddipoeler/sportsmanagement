@@ -15,6 +15,17 @@ on:
       - 'admin/forms/filter_agegroups.xml'
       - 'admin/src/Field/JsmorderingField.php'
       - 'admin/src/Model/SportstypesModel.php'
+      - 'admin/src/Model/EventtypesModel.php'
+      - 'admin/src/Model/PositionsModel.php'
+      - 'admin/src/Model/StatisticsModel.php'
+      - 'admin/src/Service/AdministratorListFilterState.php'
+      - 'admin/forms/filter_eventtypes.xml'
+      - 'admin/forms/filter_positions.xml'
+      - 'admin/forms/filter_statistics.xml'
+      - 'admin/tmpl/eventtypes/**'
+      - 'admin/tmpl/positions/**'
+      - 'admin/tmpl/statistics/**'
+      - 'admin/src/View/Statistics/**'
       - 'admin/tmpl/sportstypes/**'
       - 'admin/forms/filter_sportstypes.xml'
       - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
@@ -37,6 +48,17 @@ on:
       - 'admin/forms/filter_agegroups.xml'
       - 'admin/src/Field/JsmorderingField.php'
       - 'admin/src/Model/SportstypesModel.php'
+      - 'admin/src/Model/EventtypesModel.php'
+      - 'admin/src/Model/PositionsModel.php'
+      - 'admin/src/Model/StatisticsModel.php'
+      - 'admin/src/Service/AdministratorListFilterState.php'
+      - 'admin/forms/filter_eventtypes.xml'
+      - 'admin/forms/filter_positions.xml'
+      - 'admin/forms/filter_statistics.xml'
+      - 'admin/tmpl/eventtypes/**'
+      - 'admin/tmpl/positions/**'
+      - 'admin/tmpl/statistics/**'
+      - 'admin/src/View/Statistics/**'
       - 'admin/tmpl/sportstypes/**'
       - 'admin/forms/filter_sportstypes.xml'
       - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
@@ -113,8 +135,31 @@ jobs:
           php -l admin/tmpl/sportstypes/default_data.php
           php -l admin/tmpl/agegroups/default_data.php
           php .github/tests/joomla56_admin_agegroups_model_options.php
+          php -l admin/src/Service/AdministratorListFilterState.php
+          php -l admin/src/Model/EventtypesModel.php
+          php -l admin/src/Model/PositionsModel.php
+          php -l admin/src/Model/StatisticsModel.php
+          php -l admin/src/View/Statistics/HtmlView.php
           php .github/tests/joomla56_admin_list_filters.php
-          python3 -c 'import xml.etree.ElementTree as ET; [ET.parse(p) for p in ("admin/forms/filter_agegroups.xml", "admin/forms/filter_sportstypes.xml")]'
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import xml.etree.ElementTree as ET
+
+          for name in ('agegroups', 'sportstypes', 'eventtypes', 'positions', 'statistics'):
+              form = ET.parse(f'admin/forms/filter_{name}.xml').getroot()
+              fields = form.find("./fields[@name='list']")
+              ordering = fields.find("./field[@name='fullordering']")
+              assert ordering is not None, f'{name}: missing native fullordering'
+              choices = {option.attrib['value'] for option in ordering.findall('option')}
+              assert ordering.attrib['default'] in choices, f'{name}: invalid default ordering'
+              layout = Path(f'admin/tmpl/{name}/default.php').read_text()
+              assert 'joomla.searchtools.default' in layout
+              assert 'name="filter_order"' not in layout, f'{name}: conflicting old ordering field'
+              rows = Path(f'admin/tmpl/{name}/default_data.php').read_text()
+              for column in re.findall(r"searchtools\.sort',\s*'[^']+',\s*'([^']+)'", rows):
+                  assert {column + ' ASC', column + ' DESC'} <= choices, (name, column)
+          PY
           grep -q "ToolbarHelper::apply('agegroups.saveshort')" "$native_view"
           grep -q "ToolbarHelper::custom('agegroups.import'" "$native_view"
           grep -q "ToolbarHelper::archiveList('agegroup.export'" "$native_view"

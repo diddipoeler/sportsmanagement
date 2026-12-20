@@ -12,29 +12,19 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Statistics;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Model\StatisticsModel;
-use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
-use Joomla\CMS\Application\CMSApplicationInterface;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 
 /** Native Joomla 5/6 administrator list view for statistic definitions. */
 final class HtmlView extends BaseHtmlView
 {
-    /**
-     * Resolve the Joomla administrator application through the component's service.
-     * Keeps backend filters and toolbar construction bound to the active Joomla 5/6 application rather than a legacy global factory.
-     * @return CMSApplicationInterface Current administrator application.
-     */
-    private static function administratorApplication(): CMSApplicationInterface
-    {
-        return SportsManagementAdministratorApplicationResolver::resolve();
-    }
-
     public array $items = [];
     public $pagination;
     public $state;
+    public $filterForm;
+    public array $activeFilters = [];
     public array $lists = [];
 
     /**
@@ -55,46 +45,21 @@ final class HtmlView extends BaseHtmlView
         $this->items = $model->getItems() ?: [];
         $this->pagination = $model->getPagination();
         $this->state = $model->getState();
-        $this->buildFilters();
+        $this->filterForm = $model->getFilterForm();
+        $this->activeFilters = $model->getActiveFilters() ?: [];
+
+        if ($errors = $model->getErrors()) {
+            Log::add(__METHOD__ . ': model reported ' . count((array) $errors) . ' errors.', Log::ERROR, 'com_sportsmanagement');
+            throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 500);
+        }
+
+        // Preserve the public list entry for existing administrator overrides.
+        if ($this->filterForm) {
+            $this->lists['sportstypes'] = $this->filterForm->getInput('sports_type', 'filter');
+        }
         $this->addToolbar();
 
         parent::display($tpl);
-    }
-
-    /**
-     * Build the sports-type dropdown used to filter statistic definitions.
-     * Obtains the native SportsTypes model through the component MVC factory, prepends a translated all-types option and restores the selected type.
-     * @return void
-     */
-    private function buildFilters(): void
-    {
-        $factory = self::administratorApplication()
-            ->bootComponent('com_sportsmanagement')
-            ->getMVCFactory();
-        $sportstypesModel = $factory->createModel('Sportstypes', 'Administrator');
-        $sportstypes = [
-            HTMLHelper::_(
-                'select.option',
-                0,
-                Text::_('COM_SPORTSMANAGEMENT_ADMIN_EVENTS_SPORTSTYPE_FILTER'),
-                'id',
-                'name'
-            ),
-        ];
-
-        if ($sportstypesModel && method_exists($sportstypesModel, 'getSportsTypes')) {
-            $sportstypes = array_merge($sportstypes, $sportstypesModel->getSportsTypes());
-        }
-
-        $this->lists['sportstypes'] = HTMLHelper::_(
-            'select.genericList',
-            $sportstypes,
-            'filter_sports_type',
-            'class="form-select" onchange="this.form.submit()"',
-            'id',
-            'name',
-            (int) $this->state->get('filter.sports_type')
-        );
     }
 
     /**

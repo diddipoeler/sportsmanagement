@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorListFilterState;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 
@@ -62,60 +63,30 @@ final class SportstypesModel extends SportsManagementListModel
     {
         parent::populateState($ordering, $direction);
 
-        $app = $this->administratorApplication();
-        $input = $app->getInput();
-        $native = $input->get('filter', [], 'array');
-        $native = is_array($native) ? $native : [];
-        $saved = $app->getUserState($this->context . '.filter', []);
-        $saved = is_array($saved) ? $saved : [];
-        $legacyChanged = false;
+        $normalized = AdministratorListFilterState::restore(
+            $this->administratorApplication(),
+            $this->context,
+            [
+                'search' => ['filter_search'],
+                'state' => ['filter_state'],
+            ],
+            $this->filter_fields,
+            (string) $ordering,
+            (string) $direction,
+            (string) $this->getState('list.ordering', $ordering),
+            (string) $this->getState('list.direction', $direction)
+        );
 
-        foreach (['search', 'state'] as $filter) {
-            $legacy = 'filter_' . $filter;
-
-            if (array_key_exists($filter, $native)) {
-                $raw = $native[$filter];
-            } elseif ($input->exists($legacy)) {
-                $raw = $input->get($legacy, '', 'raw');
-                $legacyChanged = $legacyChanged || ($saved[$filter] ?? '') !== $raw;
-            } else {
-                $raw = $saved[$filter] ?? '';
-            }
-
-            $value = is_string($raw) || is_int($raw) ? trim((string) $raw) : '';
-            $this->setState('filter.' . $filter, $value);
-            $saved[$filter] = $value;
-        }
-
-        $app->setUserState($this->context . '.filter', $saved);
-
-        if ($legacyChanged) {
-            $this->setState('list.start', 0);
-            $app->setUserState($this->context . '.list.start', 0);
-        }
-
-        // Native search tools submit list[fullordering]. Accept the historical
-        // sort fields only when the native ordering was not submitted.
-        $list = $input->get('list', [], 'array');
-
-        if (!is_array($list) || !array_key_exists('fullordering', $list)) {
-            if ($input->exists('filter_order') || $input->exists('filter_order_Dir')) {
-                $order = $input->get('filter_order', $this->getState('list.ordering', 's.name'), 'cmd');
-                $dir = strtoupper($input->get('filter_order_Dir', $this->getState('list.direction', 'ASC'), 'cmd'));
-                $order = in_array($order, $this->filter_fields, true) ? $order : 's.name';
-                $dir = $dir === 'DESC' ? 'DESC' : 'ASC';
-                $this->setState('list.ordering', $order);
-                $this->setState('list.direction', $dir);
-                $savedList = $app->getUserState($this->context . '.list', []);
-                $savedList = is_array($savedList) ? $savedList : [];
-                $savedList['fullordering'] = $order . ' ' . $dir;
-                $app->setUserState($this->context . '.list', $savedList);
-            }
+        foreach ($normalized as $key => $value) {
+            $this->setState($key, $value);
         }
     }
 
     /**
-     * Include all filters in Joomla's list/query cache identity.
+     * Include the active filters in Joomla's list and query cache identity.
+     *
+     * @param string $id Optional cache identifier.
+     * @return string Filter-specific store identifier.
      */
     protected function getStoreId($id = '')
     {

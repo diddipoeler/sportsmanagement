@@ -28,6 +28,14 @@ Die 13 nicht gleichnamig vorhandenen Frontend-Nicht-PHP-Dateien umfassen sechs h
 
 Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspiellogik schrittweise ablösen, Funktionsregressionen in weniger häufig genutzten Ansichten und individuellen Overrides prüfen und die erfolgreiche Installationsmatrix bei Änderungen erhalten. Die vollständige Strukturabdeckung erlaubt es nicht, bestehende Kompatibilitätsklassen oder kundenspezifische Dateien ohne Prüfung zu entfernen.
 
+## Native Listenfilter für Altersgruppen, Sportarten, Ereignisse, Positionen und Statistiken (20. Dezember 2026)
+
+- Die fünf Backend-Listen verwenden Joomla-Suchwerkzeuge, namespaced Formularfelder und gemeinsame Filter-/Sortierlogik im Service `AdministratorListFilterState`. Explizite native Filter (einschließlich leerer Werte und Status 0) haben Vorrang. Alte Formularparameter bleiben für individuelle Erweiterungen lesbar; die Statistikliste unterstützt weiterhin `filter_published`.
+- Die gewünschte Sortierung bleibt auch bei gleichzeitig übermittelten historischen Sortierfeldern erhalten. Änderungen historischer Filter setzen die Joomla-Paginierung (`limitstart`) zurück; alle aktiven Filter sind Bestandteil des jeweiligen Listen-Cache-Schlüssels.
+- Die Statistikliste verwendet ein natives XML-Filterformular. Ihr öffentlicher Listeneintrag für den Sportartenselektor bleibt für Overrides erhalten; die frühere manuell erzeugte Filterleiste ist im Standardlayout abgelöst.
+- Die bestehende Altersgruppenliste ist lesend; der XML-Import erfolgt ausdrücklich über den autorisierten Controller. Die PHPDoc-Beschreibungen und die Prüfungen historischer Model-/View-Aliase wurden auf die zentralen Weiterleitungen abgestimmt.
+- Die erweiterte Regression deckt fünf Model-Filter, Sortierpriorität, Cache-Identität, Paginierung und Formular-/Spaltenzuordnung ab. Ein vollständiger Browser-Funktionstest mit vorhandenen Joomla-Daten und benutzerdefinierten Overrides bleibt offen.
+
 ## Native Tippspiel-Navigation und Profilansichten (20. Dezember 2026)
 
 - Die Standardansichten, Kopfzeile und Rangliste rufen die namespaced `PredictionRouteHelper`, `PersonProfileRouteHelper` und `CountryPresentationHelper` direkt auf. Regeln, Tippabgabe, Ergebnisse, Rangliste, Gruppenranking, Mitgliedsprofil und Bearbeitung behalten die jeweils relevanten Spiel-/Projekt-/Spieltag-/Gruppen- und Datenbankparameter. Die CBE-Profilroute verwendet die numerische Mitglieds-ID.

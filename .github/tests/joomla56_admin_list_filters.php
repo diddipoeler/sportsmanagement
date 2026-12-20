@@ -1,6 +1,6 @@
 <?php
 /**
- * Test age-group and sports-type filter precedence and independent list caches.
+ * Test five native administrator list models' filter precedence and cache identity.
  * @version    5.6.0
  * @author     SportsManagement contributors
  * @copyright  Copyright (C) SportsManagement contributors
@@ -86,7 +86,15 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
             $parts = explode(' ', $list['fullordering'] ?? ($ordering . ' ' . $direction));
             $this->setState('list.ordering', $parts[0]);
             $this->setState('list.direction', $parts[1]);
-            $this->setState('list.start', 25);
+            // Joomla's compatibility layer may apply historical sort fields
+            // after reading fullordering. The component must reassert native values.
+            if ($this->app->input->exists('filter_order')) {
+                $this->setState('list.ordering', $this->app->input->get('filter_order', '', 'raw'));
+            }
+            if ($this->app->input->exists('filter_order_Dir')) {
+                $this->setState('list.direction', $this->app->input->get('filter_order_Dir', '', 'raw'));
+            }
+            $this->setState('list.start', $this->app->getUserState('test.limitstart', 25));
         }
 
         public function setState($name, $value): void
@@ -120,8 +128,15 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
 namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Model\AgegroupsModel;
     use Diddipoeler\Component\SportsManagement\Administrator\Model\SportstypesModel;
+    use Diddipoeler\Component\SportsManagement\Administrator\Model\EventtypesModel;
+    use Diddipoeler\Component\SportsManagement\Administrator\Model\PositionsModel;
+    use Diddipoeler\Component\SportsManagement\Administrator\Model\StatisticsModel;
 
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/admin/src/Service/AdministratorListFilterState.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/EventtypesModel.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/PositionsModel.php';
+    require dirname(__DIR__, 2) . '/admin/src/Model/StatisticsModel.php';
     require dirname(__DIR__, 2) . '/admin/src/Model/AgegroupsModel.php';
     require dirname(__DIR__, 2) . '/admin/src/Model/SportstypesModel.php';
 
@@ -132,12 +147,21 @@ namespace {
         }
     }
 
-    foreach ([new AgegroupsModel(), new SportstypesModel()] as $model) {
+    foreach ([new AgegroupsModel(), new SportstypesModel(), new EventtypesModel(), new PositionsModel(), new StatisticsModel()] as $model) {
         $age = $model instanceof AgegroupsModel;
-        $column = $age ? 'obj.id' : 's.id';
+        $position = $model instanceof PositionsModel;
+        $sporttypes = $model instanceof SportstypesModel;
+        $prefix = $sporttypes ? 's' : ($position ? 'po' : 'obj');
+        $column = $prefix . '.id';
         $filter = ['search' => 'native', 'state' => '0'];
+        if (!$sporttypes) {
+            $filter['sports_type'] = '2';
+        }
         if ($age) {
-            $filter += ['search_nation' => 'DEU', 'sports_type' => '2'];
+            $filter['search_nation'] = 'DEU';
+        }
+        if ($position) {
+            $filter['persontype'] = '3';
         }
 
         $model->reload([
@@ -145,7 +169,7 @@ namespace {
             'filter_search' => 'old',
             'filter_state' => '1',
             'list' => ['fullordering' => $column . ' DESC'],
-            'filter_order' => $age ? 'obj.name' : 's.name',
+            'filter_order' => $prefix . '.name',
             'filter_order_Dir' => 'ASC',
         ]);
         same('native', $model->getState('filter.search'), 'Native search wins');
@@ -157,13 +181,13 @@ namespace {
         $model->reload([]);
         same('native', $model->getState('filter.search'), 'Search survives next request');
         same('0', $model->getState('filter.state'), 'Status survives next request');
-        if ($age) {
-            same('DEU', $model->getState('filter.search_nation'), 'Nation survives next request');
-            same('2', $model->getState('filter.sports_type'), 'Sport survives next request');
-            $model->setState('filter.sports_type', '3');
+        foreach ($filter as $key => $value) {
+            same($value, $model->getState('filter.' . $key), 'Filter survives next request: ' . $key);
+            $model->setState('filter.' . $key, 'different');
             if ($filtered === $model->cacheKey()) {
-                throw new \RuntimeException('Different sports must not share a list cache key');
+                throw new \RuntimeException('Different filters must not share a list cache key: ' . $key);
             }
+            $model->setState('filter.' . $key, $value);
         }
 
         $model->reload(['filter' => array_fill_keys(array_keys($filter), ''), 'filter_search' => 'old']);
@@ -178,11 +202,25 @@ namespace {
         same('1', $model->getState('filter.state'), 'Flat legacy status still works');
         same(0, $model->getState('list.start'), 'Changed legacy filter resets pagination');
         same($column, $model->getState('list.ordering'), 'Flat legacy sort still works');
+        same(0, $model->app->getUserState('test.limitstart', -1), 'Correct Joomla pagination session key is reset');
+        $model->reload([]);
+        same($column, $model->getState('list.ordering'), 'Legacy sort survives next request');
+        same('1', $model->getState('filter.state'), 'Legacy status survives next request');
+
+        if ($model instanceof StatisticsModel) {
+            $model->reload(['filter_published' => '0']);
+            same('0', $model->getState('filter.state'), 'Historic statistics publication selector remains supported');
+            $model->reload(['filter' => ['state' => ''], 'filter_published' => '1']);
+            same('', $model->getState('filter.state'), 'Native status reset wins over historic statistics selector');
+        }
+
+        $model->reload(['list' => ['fullordering' => 'invalid SQL DESC'], 'filter_order' => $column]);
+        same($prefix . '.name', $model->getState('list.ordering'), 'Invalid native order safely falls back to default');
 
         $model->reload(['filter' => ['search' => ['malformed'], 'state' => '0']]);
         same('', $model->getState('filter.search'), 'Structured search values rejected');
         same('0', $model->getState('filter.state'), 'Other filters remain usable');
     }
 
-    echo "Agegroups and Sportstypes native/legacy filter and cache regression checks passed.\n";
+    echo "Five native administrator list models: filter, sorting, pagination and cache regression checks passed.\n";
 }

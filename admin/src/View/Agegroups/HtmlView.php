@@ -29,6 +29,13 @@ final class HtmlView extends BaseHtmlView
     public $filterForm;
     public $activeFilters = [];
 
+    /**
+     * Load the native age-group list, its pagination and Joomla filter form.
+     * Render only after the MVC model has loaded successfully.
+     *
+     * @param string|null $tpl Optional layout suffix.
+     * @return void
+     */
     public function display($tpl = null)
     {
         $model = $this->getModel();
@@ -51,6 +58,11 @@ final class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /**
+     * Register age-group actions according to the current administrator's ACL.
+     *
+     * @return void
+     */
     private function addToolbar(): void
     {
         ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_AGEGROUPS_TITLE'), 'users');

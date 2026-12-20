@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorListFilterState;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 
@@ -31,7 +32,7 @@ final class PositionsModel extends SportsManagementListModel
             'po.parent_id', 'parent_id',
             'po.sports_type_id', 'sports_type',
             'po.persontype', 'persontype',
-            'po.published', 'published', 'state',
+            'po.published', 'published', 'state', 'search',
             'po.ordering', 'ordering',
             'po.modified', 'modified',
             'po.modified_by', 'modified_by',
@@ -52,26 +53,42 @@ final class PositionsModel extends SportsManagementListModel
     {
         parent::populateState($ordering, $direction);
 
-        $input = $this->administratorApplication()->getInput();
+        $normalized = AdministratorListFilterState::restore(
+            $this->administratorApplication(),
+            $this->context,
+            [
+                'search' => ['filter_search'],
+                'state' => ['filter_state'],
+                'sports_type' => ['filter_sports_type'],
+                'persontype' => ['filter_persontype'],
+            ],
+            $this->filter_fields,
+            (string) $ordering,
+            (string) $direction,
+            (string) $this->getState('list.ordering', $ordering),
+            (string) $this->getState('list.direction', $direction)
+        );
 
-        // populateState() is still active, so use the raw state bag instead of
-        // re-entering Joomla's lazy getState() initialisation.
-        if (!(int) $this->state->get('filter.sports_type', 0)) {
-            $legacy = $input->getInt('filter_sports_type');
-
-            if ($legacy > 0) {
-                $this->setState('filter.sports_type', $legacy);
-            }
-        }
-
-        if (!(int) $this->state->get('filter.persontype', 0)) {
-            $legacy = $input->getInt('filter_persontype');
-
-            if ($legacy > 0) {
-                $this->setState('filter.persontype', $legacy);
-            }
+        foreach ($normalized as $key => $value) {
+            $this->setState($key, $value);
         }
     }
+
+    /**
+     * Include the active filters in Joomla's list and query cache identity.
+     *
+     * @param string $id Optional cache identifier.
+     * @return string Filter-specific store identifier.
+     */
+    protected function getStoreId($id = '')
+    {
+        foreach (['search', 'state', 'sports_type', 'persontype'] as $filter) {
+            $id .= ':' . serialize($this->getState('filter.' . $filter, ''));
+        }
+
+        return parent::getStoreId($id);
+    }
+
 
     /**
      * Build the filtered database query for available positions.
