@@ -3,7 +3,7 @@
  *
  * SportsManagement ein Programm zur Verwaltung für alle Sportarten
  *
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage matrix
  * @file       default_hint.php
@@ -11,17 +11,7 @@
  * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
+\defined('_JEXEC') or die;
 
-defined('_JEXEC') or die('Restricted access');
-
-use Joomla\CMS\Language\Text;
-
-?>
-<div class="<?php echo $this->divclassrow; ?> table-responsive" id="hint">
-    <table class="matrix">
-        <tr>
-            <td align="left"><br/> <?php echo Text:: _('COM_SPORTSMANAGEMENT_MATRIX_HINT'); ?>
-            </td>
-        </tr>
-    </table>
-</div>
+// Compatibility entry point: only the native layout owns the implementation.
+require JPATH_SITE . '/components/com_sportsmanagement/tmpl/matrix/default_hint.php';

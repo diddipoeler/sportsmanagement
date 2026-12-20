@@ -10,21 +10,26 @@
 
 use Joomla\CMS\Language\Text;
 
-use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Session\Session;
 
 if (!$this->project) {
     return;
 }
 
-$wikiApp = Factory::getApplication();
+$wikiApp = $this->app;
 $wikiIdentity = $wikiApp->getIdentity();
 $canPublishWiki = !empty($this->config['show_button_download_mediawiki'])
     && $wikiIdentity && !$wikiIdentity->guest
     && $wikiIdentity->authorise('core.edit', 'com_sportsmanagement');
+
+// Preparing and publishing the external wiki page is a protected POST-only operation.
+// Ordinary ranking/matrix views do not calculate the export or contact MediaWiki.
+if ($wikiApp->getInput()->post->get('insertwikipage', null, 'raw') !== null) {
+if (!$canPublishWiki || !Session::checkToken('post')) {
+    throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+}
 
 $mediawikitable = array();
 $mediawikitable[] = '{| class="wikitable sortable"';
@@ -39,8 +44,6 @@ foreach (($this->rankingPresentation['activeRanking'] ?? []) as $group => $cu_rk
 usort($cu_rk, function ($a, $b) {
     return $a->_finaltablerank <=> $b->_finaltablerank;
 });
-
-//Factory::getApplication()->enqueueMessage(__LINE__.' activeRanking: <pre>'.print_r($this->rankingPresentation['activeRanking'],true).'</pre>'   , 'message');
 foreach ($cu_rk as $ptid => $team)
 {
 $color = '';
@@ -151,18 +154,12 @@ $mediawikitable[] = '[[Kategorie:Tabellen '.$this->project->assoname.']]';
 
 $mediawikitable[] = '[[Kategorie:Tabellen '.$this->project->league_name.']]';
 $mediawikitable[] = '[[Kategorie:Tabellen Saison '.$this->project->season_name.']]';
-$mediawikitext = implode(",",$mediawikitable);
 
-if ($wikiApp->getInput()->post->get('insertwikipage', null, 'raw') !== null) {
-if (!$canPublishWiki || !Session::checkToken('post')) {
-    throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
-}
 $params = ComponentHelper::getParams('com_sportsmanagement');
 $apiUrl = $params->get('mediawikilink');
 $username = $params->get('mediawikiusername');
 $password = $params->get('mediawikipassword');      
             //echo "This is Button1 that is selected";
-//Factory::getApplication()->enqueueMessage('mediawikilink: '.$apiUrl, 'message');
 
 if ( $apiUrl && $username && $password )
 {
@@ -190,7 +187,6 @@ curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_URL, $apiUrl . '?action=query&meta=tokens&type=login&format=json');
 $response = json_decode(curl_exec($ch), true);
 $loginToken = $response['query']['tokens']['logintoken'];
-//Factory::getApplication()->enqueueMessage(__LINE__.' token: '.$loginToken, 'message');
 
 /** Login */
 curl_setopt($ch, CURLOPT_POST, true);
@@ -209,7 +205,6 @@ curl_setopt($ch, CURLOPT_POST, false);
 curl_setopt($ch, CURLOPT_URL, $apiUrl . '?action=query&meta=tokens&format=json');
 $response = json_decode(curl_exec($ch), true);
 $csrfToken = $response['query']['tokens']['csrftoken'];
-//Factory::getApplication()->enqueueMessage(__LINE__.' csrftoken: '.$csrfToken, 'message');
 
 /** Seite erstellen */
 curl_setopt($ch, CURLOPT_POST, true);
@@ -224,7 +219,6 @@ curl_setopt($ch, CURLOPT_URL, $apiUrl);
 
 $result = curl_exec($ch);
 //echo $result;
-//Factory::getApplication()->enqueueMessage('edit result: <pre>'.print_r($result,true).'</pre>', 'message');
 $result = json_decode($result, true);
 if (
     isset($result['edit']['result']) &&
@@ -233,14 +227,14 @@ if (
 //    echo "Seite erfolgreich gespeichert\n";
 //    echo "Page ID: " . $result['edit']['pageid'] . "\n";
 //    echo "Revision: " . $result['edit']['newrevid'] . "\n";
-    Factory::getApplication()->enqueueMessage(__LINE__.' Seite erfolgreich gespeichert ', 'message');
-    Factory::getApplication()->enqueueMessage(__LINE__.' Page ID: '.$result['edit']['pageid'], 'message');
-    Factory::getApplication()->enqueueMessage(__LINE__.' Revision: '.$result['edit']['newrevid'], 'message');
+    $wikiApp->enqueueMessage(__LINE__.' Seite erfolgreich gespeichert ', 'message');
+    $wikiApp->enqueueMessage(__LINE__.' Page ID: '.$result['edit']['pageid'], 'message');
+    $wikiApp->enqueueMessage(__LINE__.' Revision: '.$result['edit']['newrevid'], 'message');
 
 } else {
     //echo "Unbekannter Fehler\n";
 //    print_r($result);
-    Factory::getApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
+    $wikiApp->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
 }
 
 curl_close($ch);
@@ -252,9 +246,6 @@ curl_close($ch);
 
 
 
-if (!$this->project) {
-    return;
-}
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $sections = (int) $this->params->get('what_to_show_first', 0) === 1 ? ['matrix', 'ranking'] : ['ranking', 'matrix'];
 if (($this->rankingPresentation['hasRounds'] ?? true) === false) {

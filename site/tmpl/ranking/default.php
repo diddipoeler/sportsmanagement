@@ -11,10 +11,7 @@ defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Factory;
 
-//Factory::getApplication()->enqueueMessage(__LINE__.' project<pre>'.print_r($this->project,true).'</pre>', 'info');
-//Factory::getApplication()->enqueueMessage(__LINE__.' currentRanking<pre>'.print_r($this->currentRanking,true).'</pre>', 'info');
 
 if (!$this->project) {
     return;

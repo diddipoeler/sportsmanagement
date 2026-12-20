@@ -1,0 +1,95 @@
+name: Joomla 5/6 competition layout consolidation
+
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/views/results/tmpl/**'
+      - 'site/tmpl/results/**'
+      - 'site/views/ranking/tmpl/**'
+      - 'site/tmpl/ranking/**'
+      - 'site/views/matrix/tmpl/**'
+      - 'site/tmpl/matrix/**'
+      - 'site/views/rankingalltime/tmpl/**'
+      - 'site/tmpl/rankingalltime/**'
+      - 'site/views/rankingmatrix/tmpl/**'
+      - 'site/tmpl/rankingmatrix/**'
+      - 'site/views/eventsranking/tmpl/**'
+      - 'site/tmpl/eventsranking/**'
+      - 'site/views/statsranking/tmpl/**'
+      - 'site/tmpl/statsranking/**'
+      - 'site/views/statsrankingteams/tmpl/**'
+      - 'site/tmpl/statsrankingteams/**'
+      - 'site/views/resultsranking/tmpl/**'
+      - 'site/tmpl/resultsranking/**'
+      - 'site/views/resultsmatrix/tmpl/**'
+      - 'site/tmpl/resultsmatrix/**'
+      - 'site/src/View/Results/HtmlView.php'
+      - 'site/src/View/Ranking/HtmlView.php'
+      - 'site/src/View/Rankingmatrix/HtmlView.php'
+      - 'site/assets/js/results-editor.js'
+      - '.github/tests/joomla56_native_competition_layouts.php'
+      - '.github/scripts/test-results-editor.js'
+      - '.github/workflows/joomla56-competition-layouts.yml'
+  pull_request:
+    paths:
+      - 'site/views/results/tmpl/**'
+      - 'site/tmpl/results/**'
+      - 'site/views/ranking/tmpl/**'
+      - 'site/tmpl/ranking/**'
+      - 'site/views/matrix/tmpl/**'
+      - 'site/tmpl/matrix/**'
+      - 'site/views/rankingalltime/tmpl/**'
+      - 'site/tmpl/rankingalltime/**'
+      - 'site/views/rankingmatrix/tmpl/**'
+      - 'site/tmpl/rankingmatrix/**'
+      - 'site/views/eventsranking/tmpl/**'
+      - 'site/tmpl/eventsranking/**'
+      - 'site/views/statsranking/tmpl/**'
+      - 'site/tmpl/statsranking/**'
+      - 'site/views/statsrankingteams/tmpl/**'
+      - 'site/tmpl/statsrankingteams/**'
+      - 'site/views/resultsranking/tmpl/**'
+      - 'site/tmpl/resultsranking/**'
+      - 'site/views/resultsmatrix/tmpl/**'
+      - 'site/tmpl/resultsmatrix/**'
+      - 'site/src/View/Results/HtmlView.php'
+      - 'site/src/View/Ranking/HtmlView.php'
+      - 'site/src/View/Rankingmatrix/HtmlView.php'
+      - 'site/assets/js/results-editor.js'
+      - '.github/tests/joomla56_native_competition_layouts.php'
+      - '.github/scripts/test-results-editor.js'
+      - '.github/workflows/joomla56-competition-layouts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Lint native and compatibility layouts
+        run: |
+          for view in results ranking matrix rankingalltime rankingmatrix eventsranking statsranking statsrankingteams resultsranking resultsmatrix; do
+            find "site/views/$view/tmpl" "site/tmpl/$view" -name '*.php' -print0 | xargs -0 -n1 php -l
+          done
+          php -l site/src/View/Results/HtmlView.php
+          php -l site/src/View/Ranking/HtmlView.php
+          php -l site/src/View/Rankingmatrix/HtmlView.php
+          php -l .github/tests/joomla56_native_competition_layouts.php
+      - name: Verify native layout delegation and ranking matrix protection
+        run: php .github/tests/joomla56_native_competition_layouts.php
+      - name: Verify results editor selection
+        run: |
+          node --check site/assets/js/results-editor.js
+          node .github/scripts/test-results-editor.js

@@ -3,7 +3,7 @@
  *
  * SportsManagement ein Programm zur Verwaltung fűr alle Sportarten
  *
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage ranking
  * @file       deafult_colorlegend.php
@@ -11,30 +11,7 @@
  * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
-defined('_JEXEC') or die('Restricted access');
-?>
-<!-- colors legend START -->
-<?php
-if (!isset($this->tableconfig['show_colors_legend']))
-{
-	$this->tableconfig['show_colors_legend'] = 1;
-}
+\defined('_JEXEC') or die;
 
-
-if ($this->tableconfig['show_colors_legend'])
-{
-	?>
-    <br/>
-    <div class="<?php echo $this->divclassrow; ?> table-responsive" id="colorlegend">
-        <table class="table">
-            <tr>
-				<?php
-				sportsmanagementHelper::showColorsLegend($this->colors, $this->divisions);
-				?>
-            </tr>
-        </table>
-    </div>
-	<?php
-}
-?>
-<!-- colors legend END -->
+// Compatibility entry point: only the native layout owns the implementation.
+require JPATH_SITE . '/components/com_sportsmanagement/tmpl/ranking/default_colorlegend.php';

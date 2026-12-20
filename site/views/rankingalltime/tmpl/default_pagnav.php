@@ -3,7 +3,7 @@
  *
  * SportsManagement ein Programm zur Verwaltung für alle Sportarten
  *
- * @version    1.0.05
+ * @version    5.6.0
  * @package    Sportsmanagement
  * @subpackage rankingalltime
  * @file       default_pagenav.php
@@ -11,24 +11,7 @@
  * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
+\defined('_JEXEC') or die;
 
-defined('_JEXEC') or die('Restricted access');
-?>
-<!-- matchdays pageNav -->
-<br/>
-<table width='96%' align='center' cellpadding='0' cellspacing='0' border='0'>
-    <tr>
-        <td>
-			<?php
-			if (!empty($this->rounds))
-			{
-				$pageNavigation = "<div class='pagenav'>";
-				$pageNavigation .= sportsmanagementPagination::pagenav($this->project);
-				$pageNavigation .= "</div>";
-				echo $pageNavigation;
-			}
-			?>
-        </td>
-    </tr>
-</table>
-<!-- matchdays pageNav END -->
+// Compatibility entry point: only the native layout owns the implementation.
+require JPATH_SITE . '/components/com_sportsmanagement/tmpl/rankingalltime/default_pagnav.php';

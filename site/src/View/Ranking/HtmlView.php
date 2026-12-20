@@ -366,12 +366,16 @@ class HtmlView extends SportsManagementProjectHtmlView
         $wa = $document->getWebAssetManager();
 
         if (!empty($this->config['show_button_download_excel']) || !empty($this->config['show_button_download_mediawiki'])) {
-            $wa->registerAndUseScript(
-                'com_sportsmanagement.ranking.export',
-                'components/com_sportsmanagement/assets/js/ranking-export.js',
-                ['version' => 'auto'],
-                ['defer' => true]
-            );
+            $assetName = 'com_sportsmanagement.ranking.export';
+            if (!$wa->assetExists('script', $assetName)) {
+                $wa->registerScript(
+                    $assetName,
+                    'components/com_sportsmanagement/assets/js/ranking-export.js',
+                    ['version' => 'auto'],
+                    ['defer' => true]
+                );
+            }
+            $wa->useScript($assetName);
         }
 
         if ($this->mapTeams !== []) {

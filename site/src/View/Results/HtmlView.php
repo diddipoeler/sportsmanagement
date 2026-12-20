@@ -349,7 +349,7 @@ final class HtmlView extends SportsManagementHtmlView
     }
 
     /**
-     * Register results styles and optional modal assets with Joomla.
+     * Register results styles, editor interactions and optional modal assets with Joomla.
      * Provides the compatible image server constant and uses the Web
      * Asset Manager only for HTML documents.
      * @param bool $editLayout Whether the current layout edits results.
@@ -373,6 +373,18 @@ final class HtmlView extends SportsManagementHtmlView
         }
 
         $wa = $document->getWebAssetManager();
+        if ($editLayout) {
+            $editorAsset = 'com_sportsmanagement.results.editor';
+            if (!$wa->assetExists('script', $editorAsset)) {
+                $wa->registerScript(
+                    $editorAsset,
+                    $base . '/components/com_sportsmanagement/assets/js/results-editor.js',
+                    ['version' => 'auto'],
+                    ['defer' => true]
+                );
+            }
+            $wa->useScript($editorAsset);
+        }
         if (!empty($this->config['show_matchday_dropdown'])) {
             $wa->registerAndUseScript(
                 'com_sportsmanagement.site.selectround',

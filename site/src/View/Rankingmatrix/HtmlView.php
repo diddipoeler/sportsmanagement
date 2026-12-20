@@ -25,9 +25,16 @@ final class HtmlView extends \Diddipoeler\Component\SportsManagement\Site\View\R
                 || !empty($this->config['show_button_download_excel'])
                 || !empty($this->config['show_button_download_mediawiki']))) {
             $wa = $document->getWebAssetManager();
-            $wa->registerAndUseScript('com_sportsmanagement.ranking.export',
-                'components/com_sportsmanagement/assets/js/ranking-export.js',
-                ['version' => 'auto'], ['defer' => true]);
+            $assetName = 'com_sportsmanagement.ranking.export';
+            if (!$wa->assetExists('script', $assetName)) {
+                $wa->registerScript(
+                    $assetName,
+                    'components/com_sportsmanagement/assets/js/ranking-export.js',
+                    ['version' => 'auto'],
+                    ['defer' => true]
+                );
+            }
+            $wa->useScript($assetName);
         }
         $this->getDocument()->setTitle(Text::_('COM_SPORTSMANAGEMENT_XML_RANKING_MATRIX_LAYOUT_TITLE') . ($this->project ? ': ' . (string) $this->project->name : ''));
     }

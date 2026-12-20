@@ -61,6 +61,7 @@ $cancelUrl = Route::_('index.php?option=com_sportsmanagement&view=results'
                 action="<?php echo Route::_('index.php?option=com_sportsmanagement&task=results.saveshort'); ?>"
                 method="post"
                 id="results-edit-form"
+                data-jsm-results-editor
             >
                 <input type="hidden" name="option" value="com_sportsmanagement">
                 <input type="hidden" name="task" value="results.saveshort">
@@ -83,6 +84,7 @@ $cancelUrl = Route::_('index.php?option=com_sportsmanagement&view=results'
                                     class="form-check-input"
                                     type="checkbox"
                                     id="results-select-all"
+                                    data-jsm-results-select-all
                                     aria-label="<?php echo $this->escape(Text::_('JGLOBAL_CHECK_ALL')); ?>"
                                 >
                             </th>
@@ -135,34 +137,3 @@ $cancelUrl = Route::_('index.php?option=com_sportsmanagement&view=results'
     <?php echo $this->loadTemplate('jsminfo'); ?>
 </div>
 
-<script>
-(() => {
-    const form = document.getElementById('results-edit-form');
-    if (!form) return;
-
-    const selectAll = document.getElementById('results-select-all');
-    if (selectAll) {
-        selectAll.addEventListener('change', () => {
-            form.querySelectorAll('.result-row-selector:not(:disabled)').forEach((checkbox) => {
-                checkbox.checked = selectAll.checked;
-            });
-        });
-    }
-
-    form.addEventListener('input', (event) => {
-        const field = event.target.closest('.result-edit-field');
-        if (!field) return;
-        const row = field.closest('tr[data-match-id]');
-        const selector = row ? row.querySelector('.result-row-selector:not(:disabled)') : null;
-        if (selector) selector.checked = true;
-    });
-
-    form.addEventListener('change', (event) => {
-        const field = event.target.closest('.result-edit-field');
-        if (!field) return;
-        const row = field.closest('tr[data-match-id]');
-        const selector = row ? row.querySelector('.result-row-selector:not(:disabled)') : null;
-        if (selector) selector.checked = true;
-    });
-})();
-</script>
