@@ -30,6 +30,8 @@ use Throwable;
 final class NextmatchModel extends SportsManagementProjectModel
 {
     private int $matchId = 0;
+    private int $requestedMatchId = 0;
+    private int $requestedProjectId = 0;
     private int $projectTeamId = 0;
     private int $showPics = 0;
     private int $databaseSelector = 0;
@@ -52,6 +54,8 @@ final class NextmatchModel extends SportsManagementProjectModel
         $input = $this->siteApplication()->getInput();
         $this->matchId = max(0, $input->getInt('mid', 0));
         $this->projectTeamId = max(0, $input->getInt('ptid', 0));
+        $this->requestedMatchId = $this->matchId;
+        $this->requestedProjectId = $this->projectId;
         $this->showPics = max(0, $input->getInt('pics', 0));
         $this->databaseSelector = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
 
@@ -80,11 +84,18 @@ final class NextmatchModel extends SportsManagementProjectModel
         parent::setDatabaseSelector($selector);
         if ($selector !== $this->databaseSelector) {
             $this->databaseSelector = $selector;
+            if ($this->match !== null && $this->projectId === (int) $this->match->project_id) {
+                $this->projectId = $this->requestedProjectId;
+            }
+            $this->matchId = $this->requestedMatchId;
             $this->match = null;
             $this->teams = null;
             $this->ranking = null;
             $this->homeDivisionId = 0;
             $this->awayDivisionId = 0;
+            if ($this->projectTeamId > 0) {
+                $this->getSpecifiedMatch($this->projectId, $this->projectTeamId, $this->matchId);
+            }
         }
     }
 
@@ -109,6 +120,10 @@ final class NextmatchModel extends SportsManagementProjectModel
         if ($this->match !== null) {
             return $this->match;
         }
+
+        $this->requestedProjectId = max(0, $projectId);
+        $this->requestedMatchId = max(0, $matchId);
+        $this->projectTeamId = max(0, $projectTeamId);
 
         $db = $this->getDatabase();
         $expiryTime = max(0, (int) ($this->getTemplateConfig('nextmatch')['expiry_time'] ?? 0));

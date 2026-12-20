@@ -35,6 +35,7 @@ jobs:
 
           adapter_file='site/src/Legacy/RankingCalculationAdapter.php'
           bridge_file='site/src/Legacy/RankingLegacyHelper.php'
+          engine_file='site/src/Legacy/Ranking/JSMRanking.php'
 
           mapfile -t ranking_files < <(
             {
@@ -79,8 +80,13 @@ jobs:
             failures=1
           fi
 
-          if ! grep -Fq "class_alias(RankingLegacyHelper::class, 'sportsmanagementHelper')" "$adapter_file"; then
-            echo 'Ranking adapter must register RankingLegacyHelper as sportsmanagementHelper.'
+          if ! grep -Fq "class_alias(RankingLegacyHelper::class, 'sportsmanagementHelper')" "$engine_file"; then
+            echo 'Native ranking factory must register compatibility aliases for sport extensions.'
+            failures=1
+          fi
+
+          if ! grep -Fq 'RankingLegacyHelper::getExtensions(' "$engine_file" || ! grep -Fq 'JSMRanking::getNativeInstance(' "$adapter_file"; then
+            echo 'Native ranking must select its helper and project provider explicitly.'
             failures=1
           fi
 
