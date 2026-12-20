@@ -5,7 +5,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/globalviews/tmpl/default_show_tabs.php'
+      - 'site/tmpl/globalviews/default_show_tabs.php'
       - 'site/views/globalviews/tmpl/default_show_slider.php'
+      - 'site/tmpl/globalviews/default_show_slider.php'
       - 'site/models/ranking.php'
       - 'site/src/Model/RankingLegacyModel.php'
       - 'site/models/project.php'
@@ -18,7 +20,9 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/globalviews/tmpl/default_show_tabs.php'
+      - 'site/tmpl/globalviews/default_show_tabs.php'
       - 'site/views/globalviews/tmpl/default_show_slider.php'
+      - 'site/tmpl/globalviews/default_show_slider.php'
       - 'site/models/ranking.php'
       - 'site/src/Model/RankingLegacyModel.php'
       - 'site/models/project.php'
@@ -60,7 +64,7 @@ jobs:
             done
             grep -Fq -- '@version    5.6.0' "$file"
           done
-          for file in             site/views/globalviews/tmpl/default_show_tabs.php             site/views/globalviews/tmpl/default_show_slider.php             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php; do
+          for file in             site/tmpl/globalviews/default_show_tabs.php             site/tmpl/globalviews/default_show_slider.php             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php; do
             ! grep -Fq -- 'JVERSION' "$file"
           done
           grep -Fq -- "\\defined('_JEXEC') or die;" admin/elements/multidependsql.php

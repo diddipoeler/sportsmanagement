@@ -6,6 +6,7 @@ on:
       - joomla5-6
     paths:
       - 'site/views/predictionrules/tmpl/default_info.php'
+      - 'site/tmpl/predictionrules/default_info.php'
       - 'admin/tables/predictionadmin.php'
       - 'admin/src/Table/PredictionadminTable.php'
       - 'modules/mod_sportsmanagement_eventsranking/**/*.php'
@@ -15,6 +16,7 @@ on:
       - master
     paths:
       - 'site/views/predictionrules/tmpl/default_info.php'
+      - 'site/tmpl/predictionrules/default_info.php'
       - 'admin/tables/predictionadmin.php'
       - 'admin/src/Table/PredictionadminTable.php'
       - 'modules/mod_sportsmanagement_eventsranking/**/*.php'
@@ -60,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          site_layout='site/views/predictionrules/tmpl/default_info.php'
+          site_layout='site/tmpl/predictionrules/default_info.php'
           admin_bridge='admin/tables/predictionadmin.php'
           admin_table='admin/src/Table/PredictionadminTable.php'
           provider='modules/mod_sportsmanagement_eventsranking/services/provider.php'

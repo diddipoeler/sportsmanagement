@@ -76,4 +76,24 @@ foreach (['default_jsm_tips.php', 'default_jsm_warnings.php'] as $name) {
         throw new RuntimeException($name . ' retains an obsolete Joomla version branch.');
     }
 }
+// Invoke the protected partial directly with an anonymous or unauthorized fixture.
+define('_JEXEC', 1);
+$fixture = new class {
+    public object $actJoomlaUser;
+    public bool $canEnterTips = false;
+    public function render(string $path): string
+    {
+        ob_start();
+        require $path;
+        return ob_get_clean();
+    }
+};
+$entry = $root . '/site/tmpl/predictionentry/default_view_tippentry_do.php';
+foreach ([[0, true], [23, false]] as [$id, $allowed]) {
+    $fixture->actJoomlaUser = (object) ['id' => $id];
+    $fixture->canEnterTips = $allowed;
+    if ($fixture->render($entry) !== '') {
+        throw new RuntimeException('An unauthorized prediction entry rendered its form.');
+    }
+}
 echo "All {$count} legacy frontend PHP layouts delegate to native implementations; native presentation contracts OK.\n";

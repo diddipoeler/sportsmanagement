@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/editperson/tmpl/assignperson.php'
+      - 'site/tmpl/editperson/assignperson.php'
       - 'site/assets/js/assignperson.js'
       - 'admin/views/match/tmpl/editstats.php'
       - 'admin/assets/js/matchstats.js'
@@ -19,6 +20,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/editperson/tmpl/assignperson.php'
+      - 'site/tmpl/editperson/assignperson.php'
       - 'site/assets/js/assignperson.js'
       - 'admin/views/match/tmpl/editstats.php'
       - 'admin/assets/js/matchstats.js'
@@ -44,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/views/editperson/tmpl/assignperson.php
+            site/tmpl/editperson/assignperson.php
             admin/views/match/tmpl/editstats.php
             modules/mod_sportsmanagement_eventsranking/helper.php
           )
@@ -62,14 +64,14 @@ jobs:
           node --check site/assets/js/assignperson.js
           node --check admin/assets/js/matchstats.js
 
-          grep -Fq "'com_sportsmanagement.site.assignperson'" site/views/editperson/tmpl/assignperson.php
-          grep -Fq 'data-jsm-assign-person' site/views/editperson/tmpl/assignperson.php
+          grep -Fq "'com_sportsmanagement.site.assignperson'" site/tmpl/editperson/assignperson.php
+          grep -Fq 'data-jsm-assign-person' site/tmpl/editperson/assignperson.php
           grep -Fq "'com_sportsmanagement.admin.matchstats'" admin/views/match/tmpl/editstats.php
           grep -Fq "HTMLHelper::_('uitab.startTabSet'" admin/views/match/tmpl/editstats.php
           grep -Fq '$this->app->getInput()' admin/views/match/tmpl/editstats.php
 
           if grep -Eiq '<script[[:space:]>]|onclick[[:space:]]*=|onchange[[:space:]]*=' \
-            site/views/editperson/tmpl/assignperson.php \
+            site/tmpl/editperson/assignperson.php \
             admin/views/match/tmpl/editstats.php; then
             echo 'Popup layouts regressed to inline JavaScript.' >&2
             exit 1

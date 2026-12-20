@@ -450,8 +450,8 @@ namespace {
     check(str_contains($imageController->redirect['url'] ?? '', 'view=imagehandler'),
         'Image deletion must return to the component image selector.');
 
-    $form = file_get_contents($root . '/site/views/imagehandler/tmpl/default.php');
-    $tile = file_get_contents($root . '/site/views/imagehandler/tmpl/default_image.php');
+    $form = file_get_contents($root . '/site/tmpl/imagehandler/default.php');
+    $tile = file_get_contents($root . '/site/tmpl/imagehandler/default_image.php');
     check($form !== false && str_contains($form, 'name="type"')
         && str_contains($form, "HTMLHelper::_('form.token')"),
         'Image selector POST form must include image type and CSRF token.');

@@ -266,7 +266,7 @@ namespace {
         'Frontend upload and delete must use POST image type.');
 
     foreach ([
-        'site/views/imagehandler/tmpl/upload.php',
+        'site/tmpl/imagehandler/upload.php',
         'admin/tmpl/imagehandler/upload.php',
         'admin/tmpl/imagehandler/uploaddraganddrop.php',
     ] as $path) {

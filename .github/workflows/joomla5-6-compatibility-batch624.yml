@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/predictionentry/tmpl/default_view_tippentry_do.php'
+      - 'site/tmpl/predictionentry/default_view_tippentry_do.php'
       - 'admin/views/match/view.html.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - '.github/workflows/joomla5-6-compatibility-batch624.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/predictionentry/tmpl/default_view_tippentry_do.php'
+      - 'site/tmpl/predictionentry/default_view_tippentry_do.php'
       - 'admin/views/match/view.html.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - '.github/workflows/joomla5-6-compatibility-batch624.yml'
@@ -47,12 +49,13 @@ jobs:
             grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
           done
 
-          site_file=site/views/predictionentry/tmpl/default_view_tippentry_do.php
+          site_file=site/tmpl/predictionentry/default_view_tippentry_do.php
           if grep -Fq -- 'Factory::getUser()' "$site_file"; then
             echo 'Deprecated Factory::getUser() remains in prediction entry layout.'
             exit 1
           fi
-          grep -Fq -- 'Factory::getApplication()->getIdentity()->id == 0' "$site_file"
+          grep -Fq -- '(int) ($this->actJoomlaUser->id ?? 0) <= 0 || empty($this->canEnterTips)' "$site_file"
+          ! grep -Fq -- 'Factory::getApplication()' "$site_file"
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/match/view.html.php Match sportsmanagementViewMatch
           grep -Fq -- '$positionOptions = [HTMLHelper::_(' admin/src/View/Match/HtmlView.php

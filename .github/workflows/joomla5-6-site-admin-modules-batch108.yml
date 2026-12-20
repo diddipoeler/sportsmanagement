@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/editperson/tmpl/assignperson.php'
+      - 'site/tmpl/editperson/assignperson.php'
       - 'site/assets/js/assignperson.js'
       - 'admin/views/match/tmpl/editstats.php'
       - 'admin/assets/js/matchstats.js'
@@ -15,6 +16,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/editperson/tmpl/assignperson.php'
+      - 'site/tmpl/editperson/assignperson.php'
       - 'site/assets/js/assignperson.js'
       - 'admin/views/match/tmpl/editstats.php'
       - 'admin/assets/js/matchstats.js'
@@ -41,7 +43,7 @@ jobs:
           set -euo pipefail
 
           php_files=(
-            site/views/editperson/tmpl/assignperson.php
+            site/tmpl/editperson/assignperson.php
             admin/views/match/tmpl/editstats.php
           )
 
@@ -55,7 +57,7 @@ jobs:
           node --check site/assets/js/assignperson.js
           node --check admin/assets/js/matchstats.js
 
-          site_layout=site/views/editperson/tmpl/assignperson.php
+          site_layout=site/tmpl/editperson/assignperson.php
           site_js=site/assets/js/assignperson.js
           grep -Fq "registerAndUseScript(" "$site_layout"
           grep -Fq "'com_sportsmanagement.site.assignperson'" "$site_layout"

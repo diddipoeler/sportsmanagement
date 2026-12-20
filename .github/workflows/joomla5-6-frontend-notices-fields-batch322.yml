@@ -5,7 +5,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/globalviews/tmpl/default_jsm_tips.php'
+      - 'site/tmpl/globalviews/default_jsm_tips.php'
       - 'site/views/globalviews/tmpl/default_jsm_warnings.php'
+      - 'site/tmpl/globalviews/default_jsm_warnings.php'
       - 'site/views/results/tmpl/form.php'
       - 'admin/models/fields/playgroundlist2.php'
       - 'admin/models/fields/userfields.php'
@@ -15,7 +17,9 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/globalviews/tmpl/default_jsm_tips.php'
+      - 'site/tmpl/globalviews/default_jsm_tips.php'
       - 'site/views/globalviews/tmpl/default_jsm_warnings.php'
+      - 'site/tmpl/globalviews/default_jsm_warnings.php'
       - 'site/views/results/tmpl/form.php'
       - 'admin/models/fields/playgroundlist2.php'
       - 'admin/models/fields/userfields.php'
@@ -53,7 +57,7 @@ jobs:
             done
             grep -Fq -- '@version    5.6.0' "$file"
           done
-          for file in site/views/globalviews/tmpl/default_jsm_tips.php site/views/globalviews/tmpl/default_jsm_warnings.php; do
+          for file in site/tmpl/globalviews/default_jsm_tips.php site/tmpl/globalviews/default_jsm_warnings.php; do
             ! grep -Fq -- 'JVERSION' "$file"
             ! grep -Fq -- 'Restricted access' "$file"
           done

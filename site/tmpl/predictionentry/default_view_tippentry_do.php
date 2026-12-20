@@ -14,6 +14,11 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
+// Layouts can also be selected directly: never render an entry form without the view's authorization.
+if ((int) ($this->actJoomlaUser->id ?? 0) <= 0 || empty($this->canEnterTips)) {
+    return;
+}
+
 $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $hasEditable = false;
 foreach ($this->matches as $match) {
