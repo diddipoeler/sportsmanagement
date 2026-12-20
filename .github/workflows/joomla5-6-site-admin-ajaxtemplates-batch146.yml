@@ -8,6 +8,8 @@ on:
       - 'site/src/View/Teamstree/HtmlView.php'
       - 'site/src/View/Allprojects/HtmlView.php'
       - 'admin/views/position/view.html.php'
+      - 'admin/src/Legacy/LegacyAdminViewAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/View/Position/HtmlView.php'
       - 'admin/tmpl/position/edit.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/default.php'
@@ -20,6 +22,8 @@ on:
       - 'site/src/View/Teamstree/HtmlView.php'
       - 'site/src/View/Allprojects/HtmlView.php'
       - 'admin/views/position/view.html.php'
+      - 'admin/src/Legacy/LegacyAdminViewAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/View/Position/HtmlView.php'
       - 'admin/tmpl/position/edit.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/default.php'
@@ -78,8 +82,7 @@ jobs:
           ajax_default=modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/default.php
           ajax_select2=modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php
 
-          grep -Fq 'SportsManagement native administrator Position view could not be loaded.' "$bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewPosition')" "$bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$bridge" Position sportsmanagementViewPosition
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Position edit view.' "$native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Position edit layout.' "$layout"
 
