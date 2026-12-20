@@ -24,17 +24,12 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
     private ?array $entryConfig = null;
 
     /**
-     * Discard entry-specific caches whenever a historical caller selects a context.
+     * Discard entry-specific caches whenever the context or database is rebound.
+     * @return void
      */
-    public function setLegacyContext(
-        int $predictionGameId = 0,
-        int $predictionMemberId = 0,
-        int $projectId = 0,
-        int $roundId = 0,
-        int $databaseSelector = 0
-    ): void {
-        parent::setLegacyContext($predictionGameId, $predictionMemberId, $projectId, $roundId, $databaseSelector);
-
+    protected function clearPredictionCaches(): void
+    {
+        parent::clearPredictionCaches();
         $this->entryMember = null;
         $this->entryProject = null;
         $this->entryConfig = null;

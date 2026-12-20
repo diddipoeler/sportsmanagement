@@ -76,10 +76,32 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
         $this->predictionMemberId = max(0, $predictionMemberId);
         $this->projectId = max(0, $projectId);
         $this->roundId = max(0, $roundId);
-        $this->fromRoundId = $this->fromRoundId > 0 ? $this->fromRoundId : $this->roundId;
-        $this->toRoundId = $this->toRoundId > 0 ? $this->toRoundId : $this->roundId;
-        $this->databaseSelector = max(0, $databaseSelector);
-        $this->setDatabaseSelector($this->databaseSelector);
+        // Explicit callers must not inherit a range from another game or project.
+        $this->fromRoundId = $this->roundId;
+        $this->toRoundId = $this->roundId;
+        $this->setDatabaseSelector($databaseSelector);
+    }
+
+    /**
+     * Rebind the native prediction database and discard context-dependent data.
+     * @param int $selector Main or alternate database selector.
+     * @return void
+     */
+    public function setDatabaseSelector(int $selector): void
+    {
+        $selector = $selector === 1 ? 1 : 0;
+        parent::setDatabaseSelector($selector);
+        $this->databaseSelector = $selector;
+        $this->clearPredictionCaches();
+    }
+
+    /**
+     * Clear cached prediction records after an explicit context or database change.
+     * Child read models override this hook for their own derived data.
+     * @return void
+     */
+    protected function clearPredictionCaches(): void
+    {
     }
 
     /**

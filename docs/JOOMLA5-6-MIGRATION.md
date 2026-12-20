@@ -28,6 +28,13 @@ Die 13 nicht gleichnamig vorhandenen Frontend-Nicht-PHP-Dateien umfassen sechs h
 
 Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspiellogik schrittweise ablösen, Funktionsregressionen in weniger häufig genutzten Ansichten und individuellen Overrides prüfen und die erfolgreiche Installationsmatrix bei Änderungen erhalten. Die vollständige Strukturabdeckung erlaubt es nicht, bestehende Kompatibilitätsklassen oder kundenspezifische Dateien ohne Prüfung zu entfernen.
 
+## Native Tippspiel-Bonuspunkte und Kontextwechsel (20. Dezember 2026)
+
+- Die native Tippspielrangliste verwendet die bereits geladene, veröffentlichte Projektkonfiguration für Meister- und Final-four-Punkte statt zwei zusätzlicher Datenbankabfragen je Teilnehmer. Native und historische statische Aufrufer teilen die Bonus-Auswertung im zustandslosen `PredictionScoringService`; der historische Einzelauswahl-Rückgabevertrag bleibt erhalten.
+- Gespeicherte Team-IDs werden ohne Teilkonvertierung gelesen. Die native Rangliste berücksichtigt nur projektzugehörige Mannschaften, höchstens vier verschiedene Final-four-Tipps und keine doppelten Bonuspunkte. Vier unterschiedliche, gültige Ergebnis-IDs sind Voraussetzung für eine Final-four-Wertung. Mannschaftsdaten werden je Modellkontext wiederverwendet.
+- Explizite Spiel-, Projekt-, Runden- und Datenbankwechsel setzen abgeleitete Rundenbereiche, Eingabe-, Ranglisten-, Ergebnis- und Punkte-Caches zurück. Die vorhandenen historischen Klassennamen bleiben kompatibel.
+- Die erweiterten isolierten Regressionen prüfen gültige/ungültige Boni, Projektgrenzen, Abfragewiederverwendung und Kontextwechsel; die PHP-Matrix umfasst 8.3, 8.4 und 8.5. Die Ausführung der CI und die Darstellung in einer echten Joomla-5/6-Installation sind separat nachzuweisen. Historisch fehlerhafte gespeicherte Tipps können nach dieser Validierung weniger Bonuspunkte erhalten.
+
 ## Native ewige Tabelle (20. Dezember 2026)
 
 - Die ewige Tabelle nutzt die gemeinsame HTML-Ausgabe für Mannschaftsaktionen, Logos, Legendenfarben und Trendanzeigen. Rangfarben gelten für echte Tabellenplätze, auch bei einer geänderten Anzeigesortierung. Die Optionen für Rangzelle oder ganze Zeile und für sichtbare Vorjahresplatzierungen bleiben erhalten.

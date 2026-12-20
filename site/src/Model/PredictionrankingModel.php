@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService;
 use DateTimeImmutable;
 use DateTimeZone;
 use Joomla\CMS\Pagination\Pagination;
@@ -25,6 +26,21 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
     private ?array $rankingData = null;
     private int $limit = 0;
     private int $limitStart = 0;
+    private array $bonusTeams = [];
+
+    /**
+     * Drop ranking rows, pagination and team lookups when the context changes.
+     * @return void
+     */
+    protected function clearPredictionCaches(): void
+    {
+        parent::clearPredictionCaches();
+        $this->rankingProject = null;
+        $this->rankingData = null;
+        $this->limit = 0;
+        $this->limitStart = 0;
+        $this->bonusTeams = [];
+    }
 
     /**
      * Resolve the ranking project from permitted prediction game projects.
@@ -260,8 +276,8 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
                 $stats['totalTend'] += (int) ($normalised->prTend ?? 0);
             }
 
-            $champion = $this->getChampionTipData((int) $project->project_id, (string) ($member->champ_tipp ?? ''));
-            $final4 = $this->getFinal4TipData((int) $project->project_id, (string) ($member->final4_tipp ?? ''));
+            $champion = $this->getChampionTipData($project, (string) ($member->champ_tipp ?? ''));
+            $final4 = $this->getFinal4TipData($project, (string) ($member->final4_tipp ?? ''));
             $final4Points = array_sum(array_map(static fn(array $tip): int => (int) ($tip['points'] ?? 0), $final4));
             $showTips = $this->isProjectStarted($project) || $this->isAllowedAdmin((int) ($member->user_id ?? 0));
 
@@ -428,83 +444,80 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
     }
 
     /**
-     * Read the champion prediction and available reward for a project.
-     * Matches the selected project team in a member's saved picks
-     * and loads the project's champion-tip scoring configuration.
-     * @param int $projectId Competition project ID.
+     * Prepare the champion selection with the already-loaded game/project settings.
+     * @param object $project Published prediction project and bonus settings.
      * @param string $tip Serialized champion selection.
-     * @return array Champion tip and scoring data.
+     * @return array Champion tip, team and scoring data.
      */
-    private function getChampionTipData(int $projectId, string $tip): array
+    private function getChampionTipData(object $project, string $tip): array
     {
+        $projectId = (int) $project->project_id;
         $teamId = $this->extractTipTeamId($tip, $projectId);
-        $points = false;
-        $predictionGameId = $this->predictionGameId;
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select([$db->quoteName('league_champ'), $db->quoteName('points_tipp_champ')])
-            ->from($db->quoteName('#__sportsmanagement_prediction_project'))
-            ->where($db->quoteName('prediction_id') . ' = :championPredictionId')
-            ->where($db->quoteName('project_id') . ' = :championProjectId')
-            ->where($db->quoteName('champ') . ' = 1')
-            ->bind(':championPredictionId', $predictionGameId, ParameterType::INTEGER)
-            ->bind(':championProjectId', $projectId, ParameterType::INTEGER);
-        $db->setQuery($query, 0, 1);
-        $evaluation = $db->loadObject();
-        if ($evaluation && (int) $evaluation->league_champ > 0) {
-            $points = $teamId > 0 && $teamId === (int) $evaluation->league_champ
-                ? (int) $evaluation->points_tipp_champ
-                : 0;
+        $team = $this->getBonusTeam($projectId, $teamId);
+        if ($team === null) {
+            $teamId = 0;
         }
+
+        $settings = (int) ($project->champ ?? 0) === 1 ? $project : null;
 
         return [
             'teamId' => $teamId,
-            'team' => $teamId > 0 ? $this->getProjectTeamInfo($teamId) : null,
-            'points' => $points,
+            'team' => $team,
+            'points' => (new PredictionScoringService())->championPoints($teamId, $settings),
         ];
     }
 
     /**
-     * Load final-four tip scores and related project configuration.
-     * Compares the member's saved final-four team picks against
-     * the configured project values and point rules.
-     * @param int $projectId Competition project ID.
+     * Prepare distinct, project-owned final-four selections for the native ranking.
+     * @param object $project Published prediction project and bonus settings.
      * @param string $tips Serialized final-four selections.
-     * @return array Final-four tip points and values.
+     * @return array Final-four points and team presentation data.
      */
-    private function getFinal4TipData(int $projectId, string $tips): array
+    private function getFinal4TipData(object $project, string $tips): array
     {
-        $predictionGameId = $this->predictionGameId;
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select([$db->quoteName('league_final4'), $db->quoteName('points_tipp_final4')])
-            ->from($db->quoteName('#__sportsmanagement_prediction_project'))
-            ->where($db->quoteName('prediction_id') . ' = :final4PredictionId')
-            ->where($db->quoteName('project_id') . ' = :final4ProjectId')
-            ->where($db->quoteName('final4') . ' = 1')
-            ->bind(':final4PredictionId', $predictionGameId, ParameterType::INTEGER)
-            ->bind(':final4ProjectId', $projectId, ParameterType::INTEGER);
-        $db->setQuery($query, 0, 1);
-        $evaluation = $db->loadObject();
-        $evaluatedTeams = $evaluation && !empty($evaluation->league_final4)
-            ? array_values(array_filter(array_map('intval', explode(',', (string) $evaluation->league_final4))))
-            : [];
-        $evaluated = count($evaluatedTeams) === 4;
-        $pointsPerTeam = (int) ($evaluation->points_tipp_final4 ?? 0);
-
+        $projectId = (int) $project->project_id;
+        $scoring = new PredictionScoringService();
+        $settings = (int) ($project->final4 ?? 0) === 1 ? $project : null;
         $result = [];
-        foreach (array_filter(explode(';', $tips), static fn(string $value): bool => trim($value) !== '') as $entry) {
-            [$entryProject, $teamId] = array_pad(array_map('intval', explode(',', $entry, 2)), 2, 0);
-            if ($entryProject !== $projectId || $teamId <= 0) {
+
+        foreach (array_unique($scoring->projectTeamSelections($tips, $projectId)) as $teamId) {
+            $team = $this->getBonusTeam($projectId, $teamId);
+            if ($team === null) {
                 continue;
             }
+
             $result[] = [
                 'teamId' => $teamId,
-                'team' => $this->getProjectTeamInfo($teamId),
-                'points' => $evaluated ? (in_array($teamId, $evaluatedTeams, true) ? $pointsPerTeam : 0) : false,
+                'team' => $team,
+                'points' => $scoring->final4Points($teamId, $settings),
             ];
+
+            if (count($result) === 4) {
+                break;
+            }
         }
+
         return $result;
+    }
+
+    /**
+     * Reuse team presentation lookups within the current prediction context.
+     * @param int $projectId Competition project ID.
+     * @param int $teamId Project-team relation ID.
+     * @return object|null A team belonging to this project, or null.
+     */
+    private function getBonusTeam(int $projectId, int $teamId): ?object
+    {
+        if ($projectId <= 0 || $teamId <= 0) {
+            return null;
+        }
+
+        $key = $projectId . ':' . $teamId;
+        if (!array_key_exists($key, $this->bonusTeams)) {
+            $this->bonusTeams[$key] = $this->getProjectTeamInfoForProject($teamId, $projectId);
+        }
+
+        return $this->bonusTeams[$key];
     }
 
     /**
@@ -588,26 +601,7 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
      */
     private function extractTipTeamId(string $tips, int $projectId): int
     {
-        if ($projectId <= 0) {
-            return 0;
-        }
-
-        foreach (explode(';', $tips) as $entry) {
-            $pair = array_map('trim', explode(',', $entry, 2));
-
-            if (count($pair) !== 2) {
-                continue;
-            }
-
-            $entryProject = $this->extractId($pair[0]);
-            $teamId = $this->extractId($pair[1]);
-
-            if ($entryProject === $projectId && $teamId > 0) {
-                return $teamId;
-            }
-        }
-
-        return 0;
+        return (new PredictionScoringService())->projectTeamSelections($tips, $projectId)[0] ?? 0;
     }
 
     /**
@@ -767,20 +761,6 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
      */
     private function extractId(string $value): int
     {
-        $value = trim($value);
-
-        if (!preg_match('/^([0-9]+)(?::[^:\\s,;]+)?$/D', $value, $matches)) {
-            return 0;
-        }
-
-        $digits = ltrim($matches[1], '0');
-
-        if ($digits === '') {
-            return 0;
-        }
-
-        $id = filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return $id === false ? 0 : $id;
+        return (new PredictionScoringService())->selectionId($value);
     }
 }

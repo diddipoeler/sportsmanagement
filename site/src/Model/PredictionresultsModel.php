@@ -24,6 +24,19 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
     private int $limitStart = 0;
 
     /**
+     * Drop cached results and pagination when the prediction context changes.
+     * @return void
+     */
+    protected function clearPredictionCaches(): void
+    {
+        parent::clearPredictionCaches();
+        $this->resultsProject = null;
+        $this->resultsData = null;
+        $this->limit = 0;
+        $this->limitStart = 0;
+    }
+
+    /**
      * Return the selected prediction project identifier.
      * @return int
      */

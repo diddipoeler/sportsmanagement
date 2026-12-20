@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4']
+        php: ['8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -41,10 +41,11 @@ jobs:
           php -l site/src/Service/PredictionScoringService.php
           php -l site/src/Service/PredictionResultReceiptService.php
           php -l site/src/Model/PredictionentryModel.php
+          php -l site/src/Model/SportsManagementPredictionModel.php
           php -l site/src/Model/SportsManagementPredictionReadModel.php
           php -l site/src/Model/PredictionModel.php
           php -l site/src/Model/PredictionrankingModel.php
           php -l site/src/Model/PredictionresultsModel.php
           php -l .github/tests/joomla56_prediction_round_portability.php
-      - name: Check scoring, game and database boundaries and member batches
+      - name: Check scoring, bonus team ownership, context resets and member batches
         run: php .github/tests/joomla56_prediction_round_portability.php

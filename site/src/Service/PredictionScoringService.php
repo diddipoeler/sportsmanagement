@@ -88,6 +88,84 @@ final class PredictionScoringService
         return (int) ($rating->points_tipp ?? 0);
     }
 
+    /**
+     * Interpret a positive Joomla identifier without truncating malformed values.
+     * @param string $value Decimal ID or ID:alias.
+     * @return int Positive ID, or zero for an invalid value.
+     */
+    public function selectionId(string $value): int
+    {
+        if (!preg_match('/^([0-9]+)(?::[^:\s,;]+)?$/D', trim($value), $matches)) {
+            return 0;
+        }
+
+        $digits = ltrim($matches[1], '0');
+        $id = $digits === '' ? false : filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return $id === false ? 0 : $id;
+    }
+
+    /**
+     * Decode the historical project,team list for one project.
+     * @param string $raw Stored semicolon-separated selections.
+     * @param int $projectId Owning project.
+     * @return array<int,int> Valid team IDs in stored order, including repeated entries.
+     */
+    public function projectTeamSelections(string $raw, int $projectId): array
+    {
+        if ($projectId <= 0) {
+            return [];
+        }
+
+        $teams = [];
+        foreach (explode(';', $raw) as $entry) {
+            $pair = explode(',', $entry);
+            if (count($pair) !== 2 || $this->selectionId($pair[0]) !== $projectId) {
+                continue;
+            }
+
+            $teamId = $this->selectionId($pair[1]);
+            if ($teamId > 0) {
+                $teams[] = $teamId;
+            }
+        }
+
+        return $teams;
+    }
+
+    /**
+     * Evaluate the champion prediction with the configured awarded points.
+     * @param int $teamId Selected project team, or zero.
+     * @param object|null $settings Enabled champion evaluation, or null.
+     * @return int|false Awarded points, or false if no champion is configured.
+     */
+    public function championPoints(int $teamId, ?object $settings): int|false
+    {
+        $champion = $this->selectionId((string) ($settings->league_champ ?? ''));
+        if ($champion <= 0) {
+            return false;
+        }
+
+        return $teamId === $champion ? (int) ($settings->points_tipp_champ ?? 0) : 0;
+    }
+
+    /**
+     * Evaluate one final-four team only when four distinct teams are configured.
+     * @param int $teamId Selected project team, or zero.
+     * @param object|null $settings Enabled final-four evaluation, or null.
+     * @return int|false Awarded points, or false when evaluation is incomplete.
+     */
+    public function final4Points(int $teamId, ?object $settings): int|false
+    {
+        $teams = array_map(fn(string $value): int => $this->selectionId($value),
+            explode(',', (string) ($settings->league_final4 ?? '')));
+        if (count($teams) !== 4 || in_array(0, $teams, true) || count(array_unique($teams)) !== 4) {
+            return false;
+        }
+
+        return in_array($teamId, $teams, true) ? (int) ($settings->points_tipp_final4 ?? 0) : 0;
+    }
+
     /** Compare aggregate rows by the configured ranking criteria and then by name. */
     public function compareRows(array $a, array $b, array $config): int
     {

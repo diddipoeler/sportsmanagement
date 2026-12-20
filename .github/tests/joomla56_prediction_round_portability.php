@@ -178,6 +178,70 @@ namespace {
         $db->results = [null, null];
         expectPrediction($reader->getProjectCurrentRoundId(7) === 0, 'Project without rounds must return zero.');
     }
+    // Bonus scoring consumes the already loaded published project settings.
+    $bonusProject = (object) ['project_id' => 7, 'champ' => 1, 'final4' => 1,
+        'league_champ' => 44, 'points_tipp_champ' => 10,
+        'league_final4' => '44,45,46,47', 'points_tipp_final4' => 3];
+    $ranker = new PredictionrankingModel();
+    $ranker->setLegacyContext(4, 0, 7, 11);
+    $championMethod = new \ReflectionMethod($ranker, 'getChampionTipData');
+    $final4Method = new \ReflectionMethod($ranker, 'getFinal4TipData');
+    $db->results = [(object) ['team_id' => 21, 'alias' => 'first'],
+        (object) ['team_id' => 22, 'alias' => 'second'], null];
+    $queryCount = count($db->queries);
+    $champion = $championMethod->invoke($ranker, $bonusProject, '7,44;8,99');
+    $final4 = $final4Method->invoke($ranker, $bonusProject, '7,44;7,44;7,45junk;8,88;7,45;7,666');
+    expectPrediction($champion['teamId'] === 44 && $champion['points'] === 10
+        && array_column($final4, 'teamId') === [44, 45]
+        && array_column($final4, 'points') === [3, 3], 'Bonus scoring awarded an invalid, foreign or duplicate team.');
+    expectPrediction(count($db->queries) === $queryCount + 3, 'Bonus evaluation must not requery the prediction project for each member.');
+    foreach (array_slice($db->queries, $queryCount) as $teamQuery) {
+        expectPrediction($teamQuery->params[':projectTeamInfoProjectId'] === 7
+            && in_array('pt.project_id = :projectTeamInfoProjectId', $teamQuery->where, true), 'Bonus team lookup omitted its project boundary.');
+    }
+    $final4Method->invoke($ranker, $bonusProject, '7,44;7,45;7,666');
+    expectPrediction(count($db->queries) === $queryCount + 3, 'Repeated and missing bonus team lookups should be reused.');
+
+    $scoring = new \Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService();
+    expectPrediction($scoring->championPoints(44, $bonusProject) === 10
+        && $scoring->championPoints(45, $bonusProject) === 0
+        && $scoring->championPoints(44, null) === false
+        && $scoring->final4Points(44, (object) ['league_final4' => '44,44,45,46']) === false
+        && $scoring->final4Points(44, (object) ['league_final4' => '44junk,45,46,47']) === false,
+        'Bonus rules must distinguish incomplete evaluation from an incorrect prediction.');
+    PredictionModel::$predictionGameID = 4;
+    PredictionModel::$pjID = 7;
+    PredictionModel::$cfg_which_database = 0;
+    $db->results = [$bonusProject, $bonusProject, $bonusProject];
+    expectPrediction(PredictionModel::getChampionPoints('7,45;7,44') === 10
+        && PredictionModel::getFinal4Points('7,44;7,45') === 3
+        && PredictionModel::getChampionPoints('7,44junk') === 0, 'Historical bonus callers no longer delegate to the shared rules.');
+
+    // Reusing a model across a project/database switch must not retain old
+    // ranking data, results data, round ranges or scoped team lookups.
+    foreach ([PredictionrankingModel::class => ['rankingProject', 'rankingData'],
+        PredictionresultsModel::class => ['resultsProject', 'resultsData']] as $type => [$projectProperty, $dataProperty]) {
+        $reader = new $type();
+        $reader->setLegacyContext(4, 0, 7, 11);
+        (new \ReflectionProperty($type, $projectProperty))->setValue($reader, $bonusProject);
+        (new \ReflectionProperty($type, $dataProperty))->setValue($reader, ['old' => true]);
+        (new \ReflectionProperty($type, 'limit'))->setValue($reader, 20);
+        $reader->setLegacyContext(5, 0, 8, 41, 1);
+        expectPrediction((new \ReflectionProperty($type, $projectProperty))->getValue($reader) === null
+            && (new \ReflectionProperty($type, $dataProperty))->getValue($reader) === null
+            && (new \ReflectionProperty($type, 'limit'))->getValue($reader) === 0
+            && (new \ReflectionProperty($type, 'fromRoundId'))->getValue($reader) === 41
+            && (new \ReflectionProperty($type, 'toRoundId'))->getValue($reader) === 41
+            && $reader->getDatabaseSelector() === 1,
+            'Prediction context rebind retained old data, pagination or range.');
+        $reader->setDatabaseSelector(9);
+        expectPrediction($reader->getDatabaseSelector() === 0, 'Prediction model retained an unsupported database selector.');
+    }
+    $ranker->setDatabaseSelector(1);
+    $alternate->results[] = (object) ['team_id' => 121, 'alias' => 'alternate'];
+    $alternateChampion = $championMethod->invoke($ranker, $bonusProject, '7,44');
+    expectPrediction($alternateChampion['team']->team_id === 121, 'A direct database rebind reused a team from another connection.');
+
     // Real native and historical scoring must share rules without sharing another game's ratings.
     $project = (object) [
         'prediction_id' => 4, 'mode' => 0, 'points_tipp' => 1,

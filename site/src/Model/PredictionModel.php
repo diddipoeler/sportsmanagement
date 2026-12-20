@@ -199,53 +199,17 @@ class PredictionModel extends BaseDatabaseModel
 	 */
 	static function getChampionPoints($champ_tipp)
 	{
-		$ChampPoints = 0;
-		$resultchamp = 0;
-		$resultchamppoints = 0;
-		$sChampTeamsList = array();
-		$dChampTeamsList = array();
-		$champTeamsList = array();
-
-		$result = self::nativePredictionModel()->getPredictionChampionSettings();
-
-		if ($result)
-		{
-			if ((int) $result->league_champ === 0) {
-				return false;
-			}
-
-			$resultchamp = $result->league_champ;
-			$resultchamppoints = $result->points_tipp_champ;
+		$settings = self::nativePredictionModel()->getPredictionChampionSettings();
+		if ($settings === null) {
+			return 0;
 		}
 
-		if ($champ_tipp)
-		{
-			$sChampTeamsList = explode(';', $champ_tipp);
+		$scoring = self::scoringService();
+		$teams = $scoring->projectTeamSelections((string) $champ_tipp, (int) self::$pjID);
 
-			foreach ($sChampTeamsList AS $value)
-			{
-				$dChampTeamsList[] = explode(',', $value);
-			}
-
-			foreach ($dChampTeamsList AS $value)
-			{
-				if (isset($value[0], $value[1])) {
-					$champTeamsList[$value[0]] = $value[1];
-				}
-			}
-
-			if (
-				isset($champTeamsList[(int) self::$pjID])
-				&& $champTeamsList[(int) self::$pjID] == $resultchamp
-			)
-			{
-				$ChampPoints = $resultchamppoints;
-			}
-		}
-
-		return $ChampPoints;
+		// The historical static API uses the last stored team for a project.
+		return $scoring->championPoints($teams ? (int) end($teams) : 0, $settings);
 	}
-
 
 	/**
 	 * self::getFinal4Points()
@@ -256,61 +220,14 @@ class PredictionModel extends BaseDatabaseModel
 	 */
 	static function getFinal4Points($final4_tipp)
 	{
-		$Final4Points = 0;
-		$resultfinal4TeamsList = array();
-		$resultfinal4points = 0;
-		$sFinal4TeamsList = array();
-		$dFinal4TeamsList = array();
-		$final4TeamsList = array();
+		$settings = self::nativePredictionModel()->getPredictionFinal4Settings();
+		$scoring = self::scoringService();
+		$teams = $scoring->projectTeamSelections((string) $final4_tipp, (int) self::$pjID);
 
-		$result = self::nativePredictionModel()->getPredictionFinal4Settings();
-
-		if ($result)
-		{
-			if ((string) $result->league_final4 === '' || (string) $result->league_final4 === '0') {
-				return false;
-			}
-
-			$resultfinal4TeamsList = explode(',', (string) $result->league_final4);
-			$resultfinal4points = $result->points_tipp_final4;
-		}
-
-		if (count($resultfinal4TeamsList) != 4)
-		{
-			return false;
-		}
-
-		if ($final4_tipp)
-		{
-			$sFinal4TeamsList = explode(';', $final4_tipp);
-
-			foreach ($sFinal4TeamsList AS $value)
-			{
-				$dFinal4TeamsList[] = explode(',', $value);
-			}
-
-			foreach ($dFinal4TeamsList AS $value)
-			{
-				if (isset($value[0], $value[1])) {
-					$final4TeamsList[$value[0]] = $value[1];
-				}
-			}
-
-			if (isset($final4TeamsList[(int) self::$pjID]))
-			{
-				foreach ($resultfinal4TeamsList as $final4_team)
-				{
-					if ($final4TeamsList[(int) self::$pjID] == $final4_team)
-					{
-						$Final4Points = $resultfinal4points;
-					}
-				}
-			}
-		}
-
-		return $Final4Points;
+		// Preserve the legacy single-team return contract; the native ranking
+		// scores each distinct final-four selection independently.
+		return $scoring->final4Points($teams ? (int) end($teams) : 0, $settings);
 	}
-
 
 	/**
 	 * self::getPredictionMember()

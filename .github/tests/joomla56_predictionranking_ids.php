@@ -15,6 +15,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
 
 namespace {
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Service/PredictionScoringService.php';
     require_once dirname(__DIR__, 2) . '/site/src/Model/PredictionrankingModel.php';
 
     $type = \Diddipoeler\Component\SportsManagement\Site\Model\PredictionrankingModel::class;

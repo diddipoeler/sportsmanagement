@@ -35,6 +35,17 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
     }
 
     /**
+     * Drop cached round scoring data when the selected prediction context changes.
+     * @return void
+     */
+    protected function clearPredictionCaches(): void
+    {
+        parent::clearPredictionCaches();
+        $this->roundRatingsDatabase = null;
+        $this->roundRatingCache = [];
+    }
+
+    /**
      * Return the group-ranking setting captured from the inherited prediction model during construction.
      * @return int Group ranking setting.
      */
@@ -367,6 +378,28 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
      */
     public function getProjectTeamInfo(int $projectTeamId): ?object
     {
+        return $this->loadProjectTeamInfo($projectTeamId, 0);
+    }
+
+    /**
+     * Resolve a project-team only within the given competition project.
+     * @param int $projectTeamId Project-team identifier.
+     * @param int $projectId Owning competition project.
+     * @return object|null Matching team or null when the relation is invalid.
+     */
+    public function getProjectTeamInfoForProject(int $projectTeamId, int $projectId): ?object
+    {
+        return $projectId > 0 ? $this->loadProjectTeamInfo($projectTeamId, $projectId) : null;
+    }
+
+    /**
+     * Load the team presentation record with an optional project boundary.
+     * @param int $projectTeamId Project-team identifier.
+     * @param int $projectId Owning project, or zero for historical unscoped callers.
+     * @return object|null Team information.
+     */
+    private function loadProjectTeamInfo(int $projectTeamId, int $projectId): ?object
+    {
         if ($projectTeamId <= 0) {
             return null;
         }
@@ -390,6 +423,10 @@ abstract class SportsManagementPredictionReadModel extends SportsManagementPredi
             ->join('INNER', $db->quoteName('#__sportsmanagement_club', 'c') . ' ON ' . $db->quoteName('c.id') . ' = ' . $db->quoteName('t.club_id'))
             ->where($db->quoteName('pt.id') . ' = :projectTeamInfoId')
             ->bind(':projectTeamInfoId', $projectTeamId, ParameterType::INTEGER);
+        if ($projectId > 0) {
+            $query->where($db->quoteName('pt.project_id') . ' = :projectTeamInfoProjectId')
+                ->bind(':projectTeamInfoProjectId', $projectId, ParameterType::INTEGER);
+        }
         $db->setQuery($query, 0, 1);
 
         $team = $db->loadObject() ?: null;
