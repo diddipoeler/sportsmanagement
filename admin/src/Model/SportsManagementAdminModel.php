@@ -62,16 +62,6 @@ abstract class SportsManagementAdminModel extends AdminModel
     }
 
     /**
-     * Expose the resolved form-model database to native administrator views.
-     *
-     * @return DatabaseInterface Active model connection.
-     */
-    public function getSportsManagementDatabase(): DatabaseInterface
-    {
-        return $this->getDatabase();
-    }
-
-    /**
      * Bind the administrator form model to its selected component database.
      *
      * Uses exactly the same two supported database modes as the administrator

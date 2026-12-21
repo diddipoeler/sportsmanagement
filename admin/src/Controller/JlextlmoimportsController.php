@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextlmoimportsModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\LegacyImportZipService;
 use Joomla\Filesystem\File;
@@ -186,15 +188,6 @@ final class JlextlmoimportsController extends BaseController
      */
     private function getImportModel(): JlextlmoimportsModel
     {
-        $model = $this->app
-            ->bootComponent('com_sportsmanagement')
-            ->getMVCFactory()
-            ->createModel('Jlextlmoimports', 'Administrator', ['ignore_request' => true]);
-
-        if (!$model instanceof JlextlmoimportsModel) {
-            throw new \RuntimeException('SportsManagement LMO import model not found.', 500);
-        }
-
-        return $model;
+        return AdministratorModelFactory::create($this->app, JlextlmoimportsModel::class);
     }
 }

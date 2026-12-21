@@ -17,6 +17,7 @@ use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
+use Joomla\Database\DatabaseInterface;
 
 /** Native Joomla 5/6 administrator form model for one project team. */
 final class ProjectteamModel extends SportsManagementAdminModel
@@ -31,6 +32,16 @@ final class ProjectteamModel extends SportsManagementAdminModel
     public function getForm($data = [], $loadData = true)
     {
         return parent::getForm($data, $loadData);
+    }
+
+    /**
+     * Return the already resolved connection for project-team related reads.
+     *
+     * @return DatabaseInterface Active project-team database.
+     */
+    public function getProjectteamDatabase(): DatabaseInterface
+    {
+        return $this->getDatabase();
     }
 
     /**

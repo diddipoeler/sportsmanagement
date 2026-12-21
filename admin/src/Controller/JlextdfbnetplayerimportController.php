@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextdfbnetplayerimportModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\LegacyImportZipService;
 use Joomla\Filesystem\File;
@@ -245,15 +247,6 @@ final class JlextdfbnetplayerimportController extends BaseController
      */
     private function getImportModel(): JlextdfbnetplayerimportModel
     {
-        $model = $this->app
-            ->bootComponent('com_sportsmanagement')
-            ->getMVCFactory()
-            ->createModel('Jlextdfbnetplayerimport', 'Administrator', ['ignore_request' => true]);
-
-        if (!$model instanceof JlextdfbnetplayerimportModel) {
-            throw new \RuntimeException('SportsManagement DFB.net import model not found.', 500);
-        }
-
-        return $model;
+        return AdministratorModelFactory::create($this->app, JlextdfbnetplayerimportModel::class);
     }
 }

@@ -10,6 +10,7 @@ on:
       - 'admin/src/Model/PositioneventtypeModel.php'
       - 'admin/src/Model/PositionstatisticModel.php'
       - 'admin/src/Model/ProjectteamModel.php'
+      - 'admin/src/Model/RoundModel.php'
       - 'admin/src/View/Projectteam/HtmlView.php'
       - 'admin/src/Table/SeasonteamTable.php'
       - 'admin/src/Model/MatchLegacyModel.php'
@@ -53,6 +54,7 @@ jobs:
           php -l admin/src/Model/PositioneventtypeModel.php
           php -l admin/src/Model/PositionstatisticModel.php
           php -l admin/src/Model/ProjectteamModel.php
+          php -l admin/src/Model/RoundModel.php
           php -l admin/src/View/Projectteam/HtmlView.php
           php -l admin/src/Table/SeasonteamTable.php
           for model in Position Projectteam; do

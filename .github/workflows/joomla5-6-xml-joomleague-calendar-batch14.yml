@@ -92,13 +92,13 @@ jobs:
             fi
           done
 
-          grep -Fq "class_alias(JlxmlexportsController::class, 'sportsmanagementControllerjlxmlexports')" admin/controllers/jlxmlexports.php
-          grep -Fq "class_alias(JlxmlimportController::class, 'sportsmanagementControllerJLXMLImport')" admin/controllers/jlxmlimport.php
-          grep -Fq "class_alias(JoomleagueimportController::class, 'sportsmanagementControllerjoomleagueimport')" admin/controllers/joomleagueimport.php
-          grep -Fq "class_alias(JoomleagueimportsController::class, 'sportsmanagementControllerjoomleagueimports')" admin/controllers/joomleagueimports.php
-          grep -Fq "class_alias(JsmgcalendarController::class, 'sportsmanagementControllerjsmgcalendar')" admin/controllers/jsmgcalendar.php
-          grep -Fq "class_alias(JsmgcalendarimportController::class, 'sportsmanagementControllerjsmgcalendarImport')" admin/controllers/jsmgcalendarimport.php
-          grep -Fq "class_alias(JsmgcalendarsController::class, 'sportsmanagementControllerjsmGCalendars')" admin/controllers/jsmgcalendars.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlxmlexportsController', 'sportsmanagementControllerjlxmlexports')" admin/controllers/jlxmlexports.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlxmlimportController', 'sportsmanagementControllerJLXMLImport')" admin/controllers/jlxmlimport.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JoomleagueimportController', 'sportsmanagementControllerjoomleagueimport')" admin/controllers/joomleagueimport.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JoomleagueimportsController', 'sportsmanagementControllerjoomleagueimports')" admin/controllers/joomleagueimports.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('JsmgcalendarController', 'sportsmanagementControllerjsmgcalendar')" admin/controllers/jsmgcalendar.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JsmgcalendarimportController', 'sportsmanagementControllerjsmgcalendarImport')" admin/controllers/jsmgcalendarimport.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('JsmgcalendarsController', 'sportsmanagementControllerjsmGCalendars')" admin/controllers/jsmgcalendars.php
 
           grep -Fq 'public function export(): bool' admin/src/Controller/JlxmlexportsController.php
           grep -Fq "createModel('Jlxmlexports'" admin/src/Controller/JlxmlexportsController.php

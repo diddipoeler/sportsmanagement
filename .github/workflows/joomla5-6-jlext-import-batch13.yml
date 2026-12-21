@@ -89,13 +89,13 @@ jobs:
             fi
           done
 
-          grep -Fq "class_alias(JlextdbbimportController::class, 'sportsmanagementControllerjlextdbbimport')" admin/controllers/jlextdbbimport.php
-          grep -Fq "class_alias(JlextdfbkeyimportController::class, 'sportsmanagementControllerjlextdfbkeyimport')" admin/controllers/jlextdfbkeyimport.php
-          grep -Fq "class_alias(JlextdfbnetplayerimportController::class, 'sportsmanagementControllerjlextdfbnetplayerimport')" admin/controllers/jlextdfbnetplayerimport.php
-          grep -Fq "class_alias(JlexthandballnetController::class, 'sportsmanagementControllerjlexthandballnet')" admin/controllers/jlexthandballnet.php
-          grep -Fq "class_alias(JlextlmoimportsController::class, 'sportsmanagementControllerjlextlmoimports')" admin/controllers/jlextlmoimports.php
-          grep -Fq "class_alias(JlextprofleagimportController::class, 'sportsmanagementControllerjlextprofleagimport')" admin/controllers/jlextprofleagimport.php
-          grep -Fq "class_alias(JlextsisimportController::class, 'sportsmanagementControllerjlextsisimport')" admin/controllers/jlextsisimport.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextdbbimportController', 'sportsmanagementControllerjlextdbbimport')" admin/controllers/jlextdbbimport.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextdfbkeyimportController', 'sportsmanagementControllerjlextdfbkeyimport')" admin/controllers/jlextdfbkeyimport.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextdfbnetplayerimportController', 'sportsmanagementControllerjlextdfbnetplayerimport')" admin/controllers/jlextdfbnetplayerimport.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlexthandballnetController', 'sportsmanagementControllerjlexthandballnet')" admin/controllers/jlexthandballnet.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextlmoimportsController', 'sportsmanagementControllerjlextlmoimports')" admin/controllers/jlextlmoimports.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextprofleagimportController', 'sportsmanagementControllerjlextprofleagimport')" admin/controllers/jlextprofleagimport.php
+          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextsisimportController', 'sportsmanagementControllerjlextsisimport')" admin/controllers/jlextsisimport.php
 
           grep -Fq 'final class JlextdbbimportController extends BaseController' admin/src/Controller/JlextdbbimportController.php
           grep -Fq 'final class JlextdfbkeyimportController extends BaseController' admin/src/Controller/JlextdfbkeyimportController.php
@@ -118,11 +118,11 @@ jobs:
           grep -Fq 'LegacyImportZipService::stage(' admin/src/Controller/JlextdfbnetplayerimportController.php
           grep -Fq 'LegacyImportZipService::stage(' admin/src/Controller/JlextlmoimportsController.php
           grep -Fq 'LegacyImportZipService::stage(' admin/src/Controller/JlextprofleagimportController.php
-          grep -Fq "createModel('Jlextdbbimport'" admin/src/Controller/JlextdbbimportController.php
-          grep -Fq "createModel('Jlextdfbnetplayerimport'" admin/src/Controller/JlextdfbnetplayerimportController.php
-          grep -Fq "createModel('Jlextlmoimports'" admin/src/Controller/JlextlmoimportsController.php
-          grep -Fq "createModel('Jlextprofleagimport'" admin/src/Controller/JlextprofleagimportController.php
-          grep -Fq "createModel('Jlextsisimport'" admin/src/Controller/JlextsisimportController.php
+          grep -Fq "AdministratorModelFactory::create(\$this->app, JlextdbbimportModel::class)" admin/src/Controller/JlextdbbimportController.php
+          grep -Fq "AdministratorModelFactory::create(\$this->app, JlextdfbnetplayerimportModel::class)" admin/src/Controller/JlextdfbnetplayerimportController.php
+          grep -Fq "AdministratorModelFactory::create(\$this->app, JlextlmoimportsModel::class)" admin/src/Controller/JlextlmoimportsController.php
+          grep -Fq "AdministratorModelFactory::create(\$this->app, JlextprofleagimportModel::class)" admin/src/Controller/JlextprofleagimportController.php
+          grep -Fq "AdministratorModelFactory::create(\$this->app, JlextsisimportModel::class)" admin/src/Controller/JlextsisimportController.php
 
           php -l admin/src/Service/LegacyImportZipService.php
           php .github/tests/phpdoc_metadata.php admin/src/Service/LegacyImportZipService.php

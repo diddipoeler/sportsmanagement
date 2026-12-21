@@ -49,7 +49,7 @@ final class HtmlView extends BaseHtmlView
 
         $projectId = (int) $this->item->project_id;
         $seasonTeamId = (int) $this->item->team_id;
-        $db = $model->getSportsManagementDatabase();
+        $db = $model->getProjectteamDatabase();
         $seasonTeam = new SeasonteamTable($db, true);
         if (!$seasonTeam->load($seasonTeamId) || empty($seasonTeam->team_id)) {
             throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);

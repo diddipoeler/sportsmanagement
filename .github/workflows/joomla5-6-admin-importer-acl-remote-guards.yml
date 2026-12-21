@@ -10,6 +10,7 @@ on:
       - 'admin/src/Controller/JlextprofleagimportController.php'
       - 'admin/src/Controller/JlextsisimportController.php'
       - 'admin/src/Controller/JlxmlimportController.php'
+      - 'admin/src/Service/AdministratorModelFactory.php'
       - 'admin/src/Service/XmlImportStagingFile.php'
       - '.github/tests/joomla56_admin_importer_acl_remote_bounds.php'
       - '.github/workflows/joomla5-6-admin-importer-acl-remote-guards.yml'
@@ -22,6 +23,7 @@ on:
       - 'admin/src/Controller/JlextprofleagimportController.php'
       - 'admin/src/Controller/JlextsisimportController.php'
       - 'admin/src/Controller/JlxmlimportController.php'
+      - 'admin/src/Service/AdministratorModelFactory.php'
       - 'admin/src/Service/XmlImportStagingFile.php'
       - '.github/tests/joomla56_admin_importer_acl_remote_bounds.php'
       - '.github/workflows/joomla5-6-admin-importer-acl-remote-guards.yml'
@@ -54,6 +56,7 @@ jobs:
             admin/src/Controller/JlextprofleagimportController.php
             admin/src/Controller/JlextsisimportController.php
             admin/src/Controller/JlxmlimportController.php
+            admin/src/Service/AdministratorModelFactory.php
             admin/src/Service/XmlImportStagingFile.php
             .github/tests/joomla56_admin_importer_acl_remote_bounds.php
           )

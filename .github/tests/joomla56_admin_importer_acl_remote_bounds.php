@@ -9,6 +9,21 @@
  */
 declare(strict_types=1);
 
+namespace Joomla\CMS\Application {
+    interface CMSApplicationInterface {
+        /** Identify the active client. */
+        public function isClient(string $name): bool;
+        /** Boot the component. */
+        public function bootComponent(string $component): object;
+    }
+}
+namespace Joomla\CMS\MVC\Factory {
+    interface MVCFactoryServiceInterface {
+        /** Return the component model factory. */
+        public function getMVCFactory(): object;
+    }
+}
+namespace Joomla\CMS\MVC\Model { class BaseDatabaseModel {} }
 namespace Joomla\CMS\Language {
     class Text {
         public static function _(string $key): string { return $key; }
@@ -100,7 +115,7 @@ namespace Joomla\Filesystem {
     class Folder {}
 }
 namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
-    class ImportModelStub {
+    class ImportModelStub extends \Joomla\CMS\MVC\Model\BaseDatabaseModel {
         public int $loads = 0;
         public function getData(...$args): void { ++$this->loads; }
     }
@@ -128,6 +143,7 @@ namespace {
         @rmdir(JPATH_SITE);
     });
     $root = dirname(__DIR__, 2);
+    require_once $root . '/admin/src/Service/AdministratorModelFactory.php';
     require_once $root . '/admin/src/Service/XmlImportStagingFile.php';
     require_once $root . '/admin/src/Service/XmlImportReportFile.php';
     require_once $root . '/admin/src/Service/XmlImportReportState.php';
@@ -163,13 +179,14 @@ namespace {
         public function getString(string $name, string $default = ''): string { return $default; }
         public function set(string $name, mixed $value): void { $this->sets[$name] = $value; }
     }
-    class ImportApp {
+    class ImportApp implements \Joomla\CMS\Application\CMSApplicationInterface {
         public ImportInput $input;
         public object $identity;
         public int $stateWrites = 0;
         public array $state = [];
         public int $modelCreates = 0;
         public bool $failModelCreation = false;
+        public bool $administratorClient = true;
         public array $models = [];
         public function __construct() {
             $this->input = new ImportInput();
@@ -188,13 +205,21 @@ namespace {
         /** Read the fixture session state with a default. */
         public function getUserState(string $key, mixed $default = null): mixed { return $this->state[$key] ?? $default; }
         public function enqueueMessage(string $message, string $level): void {}
+        /** Report the active Joomla test client. */
+        public function isClient(string $name): bool { return $this->administratorClient && $name === 'administrator'; }
         public function bootComponent(string $component): object {
-            return new class($this) {
+            if ($component !== 'com_sportsmanagement') {
+                throw new \RuntimeException('Unexpected import component.');
+            }
+            return new class($this) implements \Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface {
                 public function __construct(private ImportApp $app) {}
                 public function getMVCFactory(): object {
                     return new class($this->app) {
                         public function __construct(private ImportApp $app) {}
                         public function createModel(string $name, string $prefix, array $config): object {
+                            if ($prefix !== 'Administrator' || $config !== ['ignore_request' => true]) {
+                                throw new \RuntimeException('Import model factory configuration changed.');
+                            }
                             ++$this->app->modelCreates;
                             if ($this->app->failModelCreation) {
                                 throw new \RuntimeException('Private model failure fixture');
@@ -252,6 +277,26 @@ namespace {
             || str_contains($controller->redirect['url'], 'option=com_content')) {
             throw new \RuntimeException($controllerType . ' failed allowed import/redirect routing.');
         }
+    }
+
+    // The shared factory may not load an importer for a frontend request or accept a foreign model.
+    $factory = \Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory::class;
+    $modelClass = \Diddipoeler\Component\SportsManagement\Administrator\Model\JlextdbbimportModel::class;
+    $foreignApp = new ImportApp();
+    $foreignApp->administratorClient = false;
+    try {
+        $factory::create($foreignApp, $modelClass);
+        throw new \LogicException('Import factory accepted a frontend client.');
+    } catch (\RuntimeException $error) {
+        if ($error->getCode() !== 500 || $foreignApp->modelCreates !== 0) { throw $error; }
+    }
+    $foreignApp->administratorClient = true;
+    $foreignApp->models['Jlextdbbimport'] = new \stdClass();
+    try {
+        $factory::create($foreignApp, $modelClass);
+        throw new \LogicException('Import factory accepted an unrelated model.');
+    } catch (\RuntimeException $error) {
+        if ($error->getCode() !== 500) { throw $error; }
     }
 
     $xmlApp = new ImportApp();

@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextprofleagimportModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\LegacyImportZipService;
 use Joomla\Filesystem\File;
@@ -263,15 +265,6 @@ final class JlextprofleagimportController extends BaseController
      */
     private function getImportModel(): JlextprofleagimportModel
     {
-        $model = $this->app
-            ->bootComponent('com_sportsmanagement')
-            ->getMVCFactory()
-            ->createModel('Jlextprofleagimport', 'Administrator', ['ignore_request' => true]);
-
-        if (!$model instanceof JlextprofleagimportModel) {
-            throw new \RuntimeException('SportsManagement ProfiLeague import model not found.', 500);
-        }
-
-        return $model;
+        return AdministratorModelFactory::create($this->app, JlextprofleagimportModel::class);
     }
 }

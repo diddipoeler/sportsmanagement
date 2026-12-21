@@ -201,6 +201,8 @@ namespace {
     require_once dirname(__DIR__, 2) . '/admin/src/Model/JlextindividualsportesModel.php';
     require_once dirname(__DIR__, 2) . '/admin/src/Model/PositioneventtypeModel.php';
     require_once dirname(__DIR__, 2) . '/admin/src/Model/PositionstatisticModel.php';
+    require_once dirname(__DIR__, 2) . '/admin/src/Model/RoundModel.php';
+    require_once dirname(__DIR__, 2) . '/admin/src/Model/ProjectteamModel.php';
 
     class DatabaseChoiceTestModel extends SportsManagementAdminModel {}
     class DatabaseChoiceTestListModel extends \Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementListModel {}
@@ -399,7 +401,7 @@ namespace {
         $app->input->values['cfg_which_database'] = 1;
         SportsManagementDatabaseResolver::$choices = [];
         modelChoiceAssert($form, $modelFactory::createFromFactory($factory, $type, $joomla), 'Wrong related form model instance');
-        modelChoiceAssert($joomla, $form->getSportsManagementDatabase(), 'Form write changed the already resolved local database');
+        modelChoiceAssert($joomla, $form->selectedDatabase, 'Form write changed the already resolved local database');
         modelChoiceAssert([], SportsManagementDatabaseResolver::$choices, 'Related form model repeated database selection');
         modelChoiceAssert([$name, 'Administrator', ['ignore_request' => true]], end($factory->calls), 'Form model factory options changed');
 
@@ -408,6 +410,14 @@ namespace {
         modelChoiceAssert($external, $form->selectedDatabase, 'Form write changed the already resolved external database');
         modelChoiceAssert([], SportsManagementDatabaseResolver::$choices, 'Booted factory repeated database selection');
     }
+
+    // Load the historical static RoundModel resolver alongside the native form base.
+    $round = new \Diddipoeler\Component\SportsManagement\Administrator\Model\RoundModel();
+    $round->useResolvedDatabase($joomla);
+    modelChoiceAssert($joomla, $round->selectedDatabase, 'RoundModel no longer loads with the native form base');
+    $projectteam = new \Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectteamModel();
+    $projectteam->useResolvedDatabase($external);
+    modelChoiceAssert($external, $projectteam->getProjectteamDatabase(), 'Projectteam editor lost its resolved connection');
 
     $factory->result = new DatabaseChoiceTestModel();
     try {

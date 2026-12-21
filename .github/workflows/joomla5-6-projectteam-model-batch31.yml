@@ -40,11 +40,11 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq "class_alias(ProjectteamModel::class, 'sportsmanagementModelprojectteam')" admin/models/projectteam.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('ProjectteamModel', 'sportsmanagementModelprojectteam')" admin/models/projectteam.php
           grep -Fq 'final class ProjectteamModel extends SportsManagementAdminModel' admin/src/Model/ProjectteamModel.php
           grep -Fq '$this->administratorApplication()->getInput()' admin/src/Model/ProjectteamModel.php
           grep -Fq '$app = $this->administratorApplication();' admin/src/Model/ProjectteamModel.php
-          grep -Fq 'Factory::getDate()->toSql()' admin/src/Model/ProjectteamModel.php
+          grep -Fq '(new Date(' admin/src/Model/ProjectteamModel.php
 
           if grep -En 'Factory::getApplication\(\)' admin/src/Model/ProjectteamModel.php; then
             echo 'Static application access remains in ProjectteamModel.' >&2

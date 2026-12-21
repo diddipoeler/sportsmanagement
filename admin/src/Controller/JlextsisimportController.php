@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextsisimportModel;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
@@ -63,15 +65,6 @@ final class JlextsisimportController extends BaseController
      */
     private function getImportModel(): JlextsisimportModel
     {
-        $model = $this->app
-            ->bootComponent('com_sportsmanagement')
-            ->getMVCFactory()
-            ->createModel('Jlextsisimport', 'Administrator', ['ignore_request' => true]);
-
-        if (!$model instanceof JlextsisimportModel) {
-            throw new \RuntimeException('SportsManagement SIS import model not found.', 500);
-        }
-
-        return $model;
+        return AdministratorModelFactory::create($this->app, JlextsisimportModel::class);
     }
 }

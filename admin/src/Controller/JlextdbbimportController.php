@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextdbbimportModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\LegacyImportZipService;
 use Joomla\Filesystem\File;
@@ -193,15 +195,6 @@ final class JlextdbbimportController extends BaseController
      */
     private function getImportModel(): JlextdbbimportModel
     {
-        $model = $this->app
-            ->bootComponent('com_sportsmanagement')
-            ->getMVCFactory()
-            ->createModel('Jlextdbbimport', 'Administrator', ['ignore_request' => true]);
-
-        if (!$model instanceof JlextdbbimportModel) {
-            throw new \RuntimeException('SportsManagement DBB import model not found.', 500);
-        }
-
-        return $model;
+        return AdministratorModelFactory::create($this->app, JlextdbbimportModel::class);
     }
 }

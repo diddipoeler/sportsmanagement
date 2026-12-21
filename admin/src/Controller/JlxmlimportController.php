@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Diddipoeler\Component\SportsManagement\Administrator\Service\LegacyImportZipService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportStagingFile;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlImportReportState;
@@ -274,13 +276,7 @@ final class JlxmlimportController extends BaseController
      */
     private function createImportModel(): \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel
     {
-        $model = $this->app->bootComponent('com_sportsmanagement')->getMVCFactory()
-            ->createModel('Jlxmlimport', 'Administrator', ['ignore_request' => true]);
-        if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel) {
-            throw new \RuntimeException('XML import model unavailable.', 500);
-        }
-
-        return $model;
+        return AdministratorModelFactory::create($this->app, \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel::class);
     }
 
     /**
