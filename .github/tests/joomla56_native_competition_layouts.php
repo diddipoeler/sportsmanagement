@@ -126,6 +126,22 @@ namespace {
             || str_contains($html, 'name="insertwikipage"')) {
             throw new RuntimeException('Ordinary ranking matrix rendering failed.');
         }
+        if (str_contains($html, 'Staffel-ID[')) {
+            throw new RuntimeException('Missing Staffel-ID must not produce an empty label.');
+        }
+        $fixture->project->staffel_id = 'A<&>';
+        $fixture->layouts = [];
+        $html = $fixture->render($root);
+        if (!str_contains($html, 'Staffel-ID[A&lt;&amp;&gt;]')) {
+            throw new RuntimeException('Configured Staffel-ID should be retained and escaped.');
+        }
+        unset($fixture->project->staffel_id);
+        $fixture->rankingPresentation['hasRounds'] = false;
+        $fixture->layouts = [];
+        $fixture->render($root);
+        if ($fixture->layouts !== ['projectnavigation', 'ranking']) {
+            throw new RuntimeException('Roundless competition must not render a matrix.');
+        }
         $fixture->app->postValue = '1';
         foreach ([true, false] as $guest) {
             $fixture->app->identity->guest = $guest;

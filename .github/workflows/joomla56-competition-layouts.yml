@@ -27,6 +27,9 @@ on:
       - 'site/src/View/Results/HtmlView.php'
       - 'site/src/View/Ranking/HtmlView.php'
       - 'site/src/View/Rankingmatrix/HtmlView.php'
+      - 'site/src/Service/RankingWikiExport.php'
+      - 'site/src/Service/MediaWikiPublisher.php'
+      - '.github/tests/joomla56_ranking_wiki_export.php'
       - 'site/assets/js/results-editor.js'
       - '.github/tests/joomla56_native_competition_layouts.php'
       - '.github/scripts/test-results-editor.js'
@@ -56,6 +59,9 @@ on:
       - 'site/src/View/Results/HtmlView.php'
       - 'site/src/View/Ranking/HtmlView.php'
       - 'site/src/View/Rankingmatrix/HtmlView.php'
+      - 'site/src/Service/RankingWikiExport.php'
+      - 'site/src/Service/MediaWikiPublisher.php'
+      - '.github/tests/joomla56_ranking_wiki_export.php'
       - 'site/assets/js/results-editor.js'
       - '.github/tests/joomla56_native_competition_layouts.php'
       - '.github/scripts/test-results-editor.js'
@@ -87,8 +93,13 @@ jobs:
           php -l site/src/View/Ranking/HtmlView.php
           php -l site/src/View/Rankingmatrix/HtmlView.php
           php -l .github/tests/joomla56_native_competition_layouts.php
+          php -l site/src/Service/RankingWikiExport.php
+          php -l site/src/Service/MediaWikiPublisher.php
+          php -l .github/tests/joomla56_ranking_wiki_export.php
       - name: Verify native layout delegation and ranking matrix protection
-        run: php .github/tests/joomla56_native_competition_layouts.php
+        run: |
+          php .github/tests/joomla56_native_competition_layouts.php
+          php .github/tests/joomla56_ranking_wiki_export.php
       - name: Verify results editor selection
         run: |
           node --check site/assets/js/results-editor.js
