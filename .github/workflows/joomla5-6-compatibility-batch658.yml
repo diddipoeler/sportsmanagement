@@ -60,10 +60,14 @@ jobs:
           for required in (
               "$this->jsmjinput->post->get('cid', [], 'array')",
               "$app->getInput()->post->get('cid', [], 'array')",
-              "$this->jsmapp->getInput()->post->get('cid', [], 'array')",
+              "$this->jsmapp->getInput()->post->getArray()",
           ):
               if required not in match:
                   raise SystemExit(f'Missing filtered Match cid array input: {required}')
+
+          short = Path('admin/src/Service/MatchShortSaveService.php').read_text()
+          if 'MatchShortForm::selection($post[\'cid\'] ?? [])' not in short:
+              raise SystemExit('Native short match selection is not validated')
 
           countries = Path('site/src/Helper/CountriesHelper.php').read_text()
           if 'use Joomla\\CMS\\Factory;' not in countries:

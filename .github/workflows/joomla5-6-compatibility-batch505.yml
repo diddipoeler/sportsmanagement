@@ -41,7 +41,7 @@ jobs:
           grep -Fq -- '$app->getInput()' "$file"
           grep -Fq -- '$this->jsmapp->getInput()' "$file"
           grep -Fq -- '$app->getConfig()' "$file"
-          grep -Fq -- '$this->jsmapp->getConfig()' "$file"
+          grep -Fq -- 'MatchShortSaveCoordinator::save(' "$file"
 
           if grep -Fq -- '->input' "$file"; then
             echo 'Direct application input property remains in match.php' >&2

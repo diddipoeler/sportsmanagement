@@ -53,8 +53,10 @@ jobs:
           matches = Path('admin/src/Controller/MatchesController.php').read_text()
           if 'private static function joomlaDatabase(): DatabaseInterface' not in matches:
               raise SystemExit('MatchesController Joomla DB helper is missing')
-          if 'return self::joomlaDatabase();' not in matches:
-              raise SystemExit('MatchesController fallback bypasses centralized Joomla DB access')
+          if 'return LegacyModelDatabaseHelper::resolve(self::joomlaDatabase());' not in matches:
+              raise SystemExit('MatchesController bypasses the native authorised database resolver')
+          if 'sportsmanagementHelper::getDBConnection' in matches or 'legacyMatchModel(' in matches:
+              raise SystemExit('MatchesController regressed to a legacy helper or model')
           if matches.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('MatchesController should have exactly one Joomla DB container access')
           if '\\Joomla\\CMS\\Factory::getContainer()->get(DatabaseInterface::class)' in matches:

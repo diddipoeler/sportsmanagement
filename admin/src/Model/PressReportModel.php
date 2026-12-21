@@ -30,6 +30,10 @@ final class PressReportModel
     public int $projectteamid = 0;
     public array $_success_text = [];
 
+    /**
+     * Bind the import adapter to the exact database selected by the native match model.
+     * @param MatchModel $matchModel Native match model for project data.
+     */
     public function __construct(private MatchModel $matchModel)
     {
         $this->jsmapp = SportsManagementAdministratorApplicationResolver::resolve();
@@ -37,11 +41,23 @@ final class PressReportModel
         $this->jsmdate = new Date();
     }
 
+    /**
+     * Retrieve position choices through the same native match model.
+     * @param int $positionId Optional position identifier.
+     * @param int $personType Personnel type.
+     * @param int $projectId Owning project.
+     * @return array Project position options.
+     */
     public function getProjectPositionsOptions(int $positionId, int $personType, int $projectId): array
     {
         return $this->matchModel->getProjectPositionsOptions($positionId, $personType, $projectId);
     }
 
+    /**
+     * Read event type options for the report's selected project.
+     * @param int $projectId Project identifier.
+     * @return array Event options.
+     */
     public function getEventsOptions(int $projectId): array
     {
         return $this->matchModel->getEventsOptions($projectId);

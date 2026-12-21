@@ -80,16 +80,35 @@ namespace {
             $this->query = $query;
             return $this;
         }
-        public function loadColumn(): array { return [501]; }
+        /** Return the fixture's project and participating team for scope checks. */
+        public function loadObject(): object {
+            return (object) ['project_id' => 1, 'team_id' => 20];
+        }
+        /** Return the real project position expected by each personnel type. */
+        public function loadObjectList($key = ''): array {
+            return in_array('pos.persontype = 2', $this->query?->where ?? [], true)
+                ? [3 => (object) ['id' => 3, 'position_id' => 8]]
+                : [4 => (object) ['id' => 4, 'position_id' => 7]];
+        }
+        /** Return authorised people for scope lookups and old lineup row IDs for deletion. */
+        public function loadColumn(): array {
+            $where = $this->query?->where ?? [];
+            if (in_array('sp.persontype = 1', $where, true)) { return [11]; }
+            if (in_array('sp.persontype = 2', $where, true)) { return [21]; }
+            return [501];
+        }
         public function loadResult(): int { return 0; }
-        public function execute(): void {
+        public function execute(): bool {
             $this->deleted[] = [$this->query?->table, $this->query?->where];
+            return true;
         }
-        public function insertObject(string $table, object $row): void {
+        public function insertObject(string $table, object $row): bool {
             $this->writes[] = [$table, clone $row];
+            return true;
         }
-        public function updateObject(string $table, object $row, string $key): void {
+        public function updateObject(string $table, object $row, string $key): bool {
             $this->writes[] = [$table, clone $row];
+            return true;
         }
         public function transactionStart(): void { ++$this->started; }
         public function transactionCommit(): void { ++$this->committed; }
@@ -97,13 +116,13 @@ namespace {
     }
 
     $roster = [
-        'id' => '90', 'team' => '20',
+        'id' => '90', 'team' => '20', 'project_id' => '1',
         'positions' => [4 => (object) ['posid' => 7]],
         'position4' => [0 => '11', 1 => '0'],
         'trikot_number' => [11 => '9'], 'captain' => [11 => 1],
     ];
     $staff = [
-        'id' => '90', 'team' => '20',
+        'id' => '90', 'team' => '20', 'project_id' => '1',
         'staffpositions' => [3 => (object) ['value' => 8]],
         'staffposition3' => [0 => '21'],
     ];

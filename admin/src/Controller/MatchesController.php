@@ -416,7 +416,12 @@ final class MatchesController extends SportsManagementAdminController
         }
     }
 
-    /** @return array<int,object> */
+    /**
+     * Read authoritative project positions for the requested personnel type.
+     * @param int $projectId Owning project ID.
+     * @param int $personType Player, staff or referee type.
+     * @return array<int,object> Available project positions.
+     */
     private function projectPositions(int $projectId, int $personType): array
     {
         if ($projectId <= 0) {

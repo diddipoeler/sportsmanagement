@@ -52,12 +52,14 @@ namespace {
             $this->query = $query;
             return $this;
         }
-        public function execute(): void {
+        public function execute(): bool {
             $this->actions[] = ['delete', $this->query?->table, $this->query?->where];
+            return true;
         }
-        public function insertObject(string $table, object $row): void {
+        public function insertObject(string $table, object $row): bool {
             $this->rows[] = [$table, clone $row];
             $this->actions[] = ['insert', $table];
+            return true;
         }
         public function transactionStart(): void {
             ++$this->started;
@@ -72,18 +74,20 @@ namespace {
 
     $base = [
         'match_id' => '91',
-        'cid' => ['11'],
+        'cid' => ['0'],
         'teamplayer_id' => ['11', '0'],
         'projectteam_id' => ['21', '0'],
         'stat11_2' => '7',
         'stat11_3' => '',
-        'staffcid' => ['31'],
+        'staffcid' => ['0'],
         'team_staff_id' => ['31'],
         'sprojectteam_id' => ['41'],
         'staffstat31_4' => '2',
     ];
 
     foreach ([
+        ['cid' => ['11']],
+        ['staffcid' => ['31']],
         ['match_id' => '91junk'],
         ['match_id' => [91]],
         ['match_id' => false],
@@ -139,7 +143,7 @@ namespace {
     // Placeholder player IDs (0) must remain harmless and write nothing.
     $db = new StatisticsDatabase();
     if (!(new MatchWriteService($db))->saveStatistics([
-        'match_id' => 91, 'cid' => true,
+        'match_id' => 91, 'cid' => [0],
         'teamplayer_id' => [0], 'projectteam_id' => [0],
     ]) || $db->queryCount !== 0 || $db->started !== 1
         || $db->rows !== []) {
