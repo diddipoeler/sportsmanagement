@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
@@ -561,10 +562,10 @@ final class JltournamenttreeModel extends SportsManagementProjectModel
         }
 
         if ($treeLogo === 2) {
-            $firstFlag = Uri::base() . 'images/com_sportsmanagement/database/flags/'
-                . strtolower(\JSMCountries::convertIso3to2($item->firstcountry)) . '.png';
-            $secondFlag = Uri::base() . 'images/com_sportsmanagement/database/flags/'
-                . strtolower(\JSMCountries::convertIso3to2($item->secondcountry)) . '.png';
+            $firstPath = CountriesHelper::getIso3Flag($item->firstcountry ?? null, $this->getDatabase());
+            $secondPath = CountriesHelper::getIso3Flag($item->secondcountry ?? null, $this->getDatabase());
+            $firstFlag = $firstPath === null ? '' : Uri::base() . $firstPath;
+            $secondFlag = $secondPath === null ? '' : Uri::base() . $secondPath;
 
             return '[{name: "' . $this->escapeJavascriptString($item->firstname)
                 . '", flag: "' . $this->escapeJavascriptString($firstFlag)

@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\ParameterType;
@@ -449,17 +450,15 @@ final class TournamentbracketModel extends SportsManagementProjectModel
      */
     private function buildTeamLabel(object $team): string
     {
-        $country = (string) ($team->country ?? '');
-        $flag = strtolower((string) \JSMCountries::convertIso3to2($country));
+        $flagPath = CountriesHelper::getIso3Flag($team->country ?? null, $this->getDatabase());
         $logo = (string) ($team->logo_big ?? 'images/com_sportsmanagement/database/clubs/large/placeholder_wappen_150.png');
         $name = (string) ($team->name ?? 'FREI');
 
         $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $flag = preg_match('/^[a-z]{2}$/D', $flag) ? $flag : '';
-        $flagUrl = Uri::base() . 'images/com_sportsmanagement/database/flags/' . $flag;
+        $flagMarkup = $flagPath === null ? '' : '<img src="'
+            . $escape(Uri::base() . $flagPath) . '" width="16" alt=""> ';
         $logoUrl = Uri::base() . ltrim($logo, '/');
 
-        return '<img src="' . $escape($flagUrl) . '" width="16" alt=""> <img src="'
-            . $escape($logoUrl) . '" width="16" alt=""> ' . $escape($name);
+        return $flagMarkup . '<img src="' . $escape($logoUrl) . '" width="16" alt=""> ' . $escape($name);
     }
 }

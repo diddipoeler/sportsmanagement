@@ -22,7 +22,6 @@ use XMLReader;
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Xml\SofeeXmlParser;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportRecords;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportSerializer;
-use JSMCountries;
 
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ImportRuntimeLimits;
@@ -321,7 +320,6 @@ final class JlextprofleagimportModel extends BaseDatabaseModel
 		$post    = $this->jsmjinput->post->getArray(array());
 		$country = $post['country'];
 
-		// $country = JSMCountries::convertIso2to3($teile[1]);
 
 		$app->enqueueMessage(Text::_('land ' . $country . ''), '');
 

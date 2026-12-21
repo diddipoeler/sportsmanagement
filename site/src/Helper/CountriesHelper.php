@@ -374,11 +374,12 @@ class CountriesHelper
      * validated two-letter flag path builder, returning null for unknown
      * countries or malformed imported country codes.
      * @param string $iso_code_3 Three-letter ISO country code.
+     * @param DatabaseInterface|null $database Explicit model connection; null retains legacy resolution.
      * @return string|null Local flag image path when available.
      */
-    public static function getIso3Flag($iso_code_3)
+    public static function getIso3Flag($iso_code_3, ?DatabaseInterface $database = null)
     {
-        return self::getIso2Flag(self::convertIso3to2($iso_code_3));
+        return self::getIso2Flag(self::convertIso3to2($iso_code_3, $database));
     }
 
     /**
@@ -400,16 +401,17 @@ class CountriesHelper
      * Validates the three-letter input before a bound lookup and rejects
      * malformed stored two-letter codes before returning them.
      * @param string $iso_code_3 Three-letter ISO country code.
+     * @param DatabaseInterface|null $database Explicit model connection; null retains legacy resolution.
      * @return string|null Two-letter ISO code if known.
      */
-    public static function convertIso3to2($iso_code_3)
+    public static function convertIso3to2($iso_code_3, ?DatabaseInterface $database = null)
     {
         if (!is_string($iso_code_3) || preg_match('/^[A-Za-z]{3}$/D', $iso_code_3) !== 1) {
             return null;
         }
 
         $iso_code_3 = strtoupper($iso_code_3);
-        $db = self::database();
+        $db = $database ?? self::database();
         $query = $db->createQuery()
             ->select($db->quoteName('alpha2'))
             ->from($db->quoteName('#__sportsmanagement_countries'))
