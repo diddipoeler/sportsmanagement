@@ -56,7 +56,10 @@ namespace {
     }
     $a = (object) ['cnt_matches' => 3];
     $b = (object) ['cnt_matches' => 5];
-    if (sportsmanagementModelRanking::playedCmp($a, $b) !== -2) {
+    // PHP sorting callbacks require the sign, not the numerical difference.
+    if (sportsmanagementModelRanking::playedCmp($a, $b) >= 0
+        || sportsmanagementModelRanking::playedCmp($b, $a) <= 0
+        || sportsmanagementModelRanking::playedCmp($a, $a) !== 0) {
         throw new \RuntimeException('Ranking comparator behavior changed');
     }
     if (!defined('COM_SPORTSMANAGEMENT_CFG_WHICH_DATABASE') || !defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')
