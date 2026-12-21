@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\TemplateMetadataHelper;
 
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Date\Date;
@@ -209,7 +210,7 @@ final class TemplateModel extends SportsManagementAdminModel
         $userId = $this->requireTemplateEditUserId();
         $ids = array_values(array_unique(array_filter(array_map('intval', (array) $pks))));
         $db = $this->getDatabase();
-        $userId = $userId;
+        $success = true;
 
         foreach ($ids as $id) {
             $query = $db->createQuery()
@@ -236,20 +237,23 @@ final class TemplateModel extends SportsManagementAdminModel
                     'Template settings XML not found: ' . (string) $row->template,
                     'notice'
                 );
+                $success = false;
                 continue;
             }
 
             try {
+                FormHelper::addFieldPrefix('Diddipoeler\\Component\\SportsManagement\\Administrator\\Field');
                 $formFactory = Factory::getContainer()->get(FormFactoryInterface::class);
                 $form = $formFactory->createForm((string) $row->template, ['control' => 'params']);
 
                 if (!$form->loadFile($xmlFile)) {
+                    $success = false;
                     continue;
                 }
 
-                $current = json_decode((string) $row->params, true);
-                $form->bind(is_array($current) ? $current : []);
-                $params = [];
+                $current = self::decodeTemplateParams($row->params ?? '');
+                $form->bind($current);
+                $params = $current;
 
                 foreach ($form->getFieldsets() as $fieldset) {
                     foreach ($form->getFieldset($fieldset->name) as $field) {
@@ -257,18 +261,23 @@ final class TemplateModel extends SportsManagementAdminModel
                             continue;
                         }
 
-                        $params[$field->fieldname] = $field->value;
+                        if (!array_key_exists($field->fieldname, $params)) {
+                            $params[$field->fieldname] = $field->value;
+                        }
                     }
                 }
 
                 $update = (object) [
                     'id' => $id,
-                    'params' => json_encode($params, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+                    'params' => json_encode($params, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                     'modified' => (new Date())->toSql(),
                     'modified_by' => $userId,
                 ];
-                $db->updateObject('#__sportsmanagement_template_config', $update, 'id');
+                if (!$db->updateObject('#__sportsmanagement_template_config', $update, 'id')) {
+                    $success = false;
+                }
             } catch (\Throwable $e) {
+                $success = false;
                 self::resolveAdministratorApplication()->enqueueMessage(
                     Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR_FUNCTION_FAILED', $e->getCode(), $e->getMessage()),
                     'notice'
@@ -278,7 +287,7 @@ final class TemplateModel extends SportsManagementAdminModel
 
         $this->cleanCache();
 
-        return true;
+        return $success;
     }
 
     /**
@@ -374,8 +383,14 @@ final class TemplateModel extends SportsManagementAdminModel
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_CHECKIN_USER_MISMATCH'));
             return false;
         }
-        $current = self::decodeTemplateParams($item->params ?? '');
-        $merged = array_replace(is_array($current) ? $current : [], $filtered);
+        try {
+            $current = self::decodeTemplateParams($item->params ?? '');
+        } catch (\UnexpectedValueException $e) {
+            $this->setError($e->getMessage());
+
+            return false;
+        }
+        $merged = array_replace($current, $filtered);
         $encoded = json_encode($merged, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         if ($encoded === false) {
@@ -515,12 +530,6 @@ final class TemplateModel extends SportsManagementAdminModel
      */
     private function findTemplateXml(string $template, int $projectId): ?string
     {
-        $default = JPATH_COMPONENT_SITE . '/settings/default/' . $template . '.xml';
-
-        if (is_file($default)) {
-            return $default;
-        }
-
         $extensions = [];
 
         try {
@@ -528,32 +537,11 @@ final class TemplateModel extends SportsManagementAdminModel
         } catch (\Throwable) {
         }
 
-        foreach ($extensions as $extension) {
-            $candidate = JPATH_COMPONENT_SITE . '/extensions/' . basename((string) $extension)
-                . '/settings/default/' . $template . '.xml';
-
-            if (is_file($candidate)) {
-                return $candidate;
-            }
+        if (!class_exists(TemplateMetadataHelper::class)) {
+            require_once dirname(__DIR__) . '/Helper/TemplateMetadataHelper.php';
         }
 
-        $extensionRoot = JPATH_COMPONENT_SITE . '/extensions';
-
-        if (is_dir($extensionRoot)) {
-            foreach (new \DirectoryIterator($extensionRoot) as $directory) {
-                if (!$directory->isDir() || $directory->isDot()) {
-                    continue;
-                }
-
-                $candidate = $directory->getPathname() . '/settings/default/' . $template . '.xml';
-
-                if (is_file($candidate)) {
-                    return $candidate;
-                }
-            }
-        }
-
-        return null;
+        return TemplateMetadataHelper::settingsFile(JPATH_COMPONENT_SITE, $template, $extensions);
     }
     /**
      * Require Joomla component edit rights before mutating template settings.

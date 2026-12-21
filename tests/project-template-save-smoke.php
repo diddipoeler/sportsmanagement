@@ -9,6 +9,7 @@
 namespace Joomla\CMS\Application {
     class AdministratorApplication {
         public function isClient($client) { return $client === 'administrator'; }
+        public function enqueueMessage($message, $type) {}
         public function getInput() { return new class { public function getInt($key) { return 82566; } }; }
         public function getIdentity() { return new class {
             public int $id = 17;
@@ -26,6 +27,13 @@ namespace Joomla\CMS {
                 return new class {
                     public function createForm($name, $options) { return new class {
                         public function loadFile($path) { return is_file($path); }
+                        public function bind($values) {}
+                        public function getFieldsets() { return [(object) ['name' => 'basic']]; }
+                        public function getFieldset($name) { return [
+                            (object) ['type' => 'radio', 'fieldname' => 'show_button_download_excel', 'value' => '1'],
+                            (object) ['type' => 'radio', 'fieldname' => 'new_setting', 'value' => 'default'],
+                            (object) ['type' => 'spacer', 'fieldname' => 'heading', 'value' => ''],
+                        ]; }
                         public function filter($params) { return array_intersect_key($params, array_flip(['show_button_download_pdf', 'show_button_download_excel', 'show_button_download_mediawiki'])); }
                         public function validate($params) { return !in_array('invalid', $params, true); }
                         public function getErrors() { return ['Invalid setting']; }
@@ -33,14 +41,25 @@ namespace Joomla\CMS {
                 };
             }
         }; }
-        public static function getDate() { return new class { public function toSql() { return '2026-12-12 00:00:00'; } }; }
+    }
+}
+namespace Joomla\CMS\Date {
+    class Date {
+        public function toSql() { return '2026-12-12 00:00:00'; }
+    }
+}
+namespace Joomla\CMS\Log {
+    class Log {
+        const ERROR = 3;
+        const WARNING = 4;
+        public static function add($message, $priority, $category) {}
     }
 }
 namespace Joomla\CMS\Form {
     interface FormFactoryInterface {}
     class FormHelper { public static function addFieldPrefix($prefix) {} }
 }
-namespace Joomla\CMS\Language { class Text { public static function _($key) { return $key; } } }
+namespace Joomla\CMS\Language { class Text { public static function _($key) { return $key; } public static function sprintf($key, ...$args) { return $key; } } }
 namespace Joomla\Database { class ParameterType { const INTEGER = 'int'; } }
 namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
     class SportsManagementAdminModel {
@@ -111,5 +130,49 @@ namespace {
     $db->fail = false;
     $db->ignoreWrite = true;
     $check(!$model->saveTemplateParams(82566, $expected, true), 'Unchanged database reported success');
-    echo "Template apply, save, check-in and failure paths OK.\n";
+    $db->ignoreWrite = false;
+    $ids = [82566];
+    $db->row->params = '{"show_button_download_excel":"0","extension_setting":"keep"}';
+    $check($model->update($ids), 'Template defaults update failed');
+    $check(json_decode($db->row->params, true) === [
+        'show_button_download_excel' => '0',
+        'extension_setting' => 'keep',
+        'new_setting' => 'default',
+    ], 'Template defaults update lost existing values or saved display fields');
+    $db->row->params = '{broken';
+    $writes = $db->writes;
+    $check(!$model->update($ids) && $db->writes === $writes, 'Invalid stored JSON overwritten by update');
+    $check(!$model->saveTemplateParams(82566, $expected) && $db->writes === $writes, 'Invalid stored JSON overwritten by save');
+
+    $root = sys_get_temp_dir() . '/jsm-template-' . bin2hex(random_bytes(6));
+    $core = $root . '/settings/default';
+    $active = $root . '/extensions/active/settings/default';
+    $inactive = $root . '/extensions/inactive/settings/default';
+
+    try {
+        foreach ([$core, $active, $inactive] as $directory) {
+            mkdir($directory, 0700, true);
+        }
+        foreach ([$core . '/shared.xml', $active . '/shared.xml', $active . '/addon.xml', $inactive . '/old.xml'] as $file) {
+            file_put_contents($file, '<form/>');
+        }
+        $helper = \Diddipoeler\Component\SportsManagement\Administrator\Helper\TemplateMetadataHelper::class;
+        $check($helper::settingsFiles($root, ['active', 'active']) === [
+            'shared' => $core . '/shared.xml', 'addon' => $active . '/addon.xml',
+        ], 'Checklist ignored core precedence or included inactive extension');
+        $check($helper::settingsFile($root, 'shared', ['active']) === $core . '/shared.xml', 'Wrong XML priority');
+        $check($helper::settingsFile($root, 'addon', ['active']) === $active . '/addon.xml', 'Active extension XML missing');
+        $check($helper::settingsFile($root, 'old') === $inactive . '/old.xml', 'Existing inactive extension XML missing');
+        $check($helper::settingsFile($root, '../default/shared') === null, 'Path-shaped template accepted');
+    } finally {
+        if (is_dir($root)) {
+            $entries = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+            foreach ($entries as $entry) {
+                $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
+            }
+            rmdir($root);
+        }
+    }
+
+    echo "Template XML discovery, defaults, apply, save, check-in and failure paths OK.\n";
 }

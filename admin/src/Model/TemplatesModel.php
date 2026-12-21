@@ -13,11 +13,11 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 
-use DirectoryIterator;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\TemplateMetadataHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormFactoryInterface;
+use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 
@@ -366,69 +366,58 @@ final class TemplatesModel extends SportsManagementListModel
                 $records[(string) $row->template] = (int) $row->id;
             }
 
-            $directories = [JPATH_COMPONENT_SITE . '/settings/default'];
-
-            foreach ($this->getActiveExtensions($projectId) as $extension) {
-                $directory = JPATH_COMPONENT_SITE . '/extensions/' . basename((string) $extension) . '/settings/default';
-
-                if (is_dir($directory)) {
-                    $directories[] = $directory;
-                }
+            if (!class_exists(TemplateMetadataHelper::class)) {
+                require_once dirname(__DIR__) . '/Helper/TemplateMetadataHelper.php';
             }
 
+            $files = TemplateMetadataHelper::settingsFiles(JPATH_COMPONENT_SITE, $this->getActiveExtensions($projectId));
+            FormHelper::addFieldPrefix('Diddipoeler\\Component\\SportsManagement\\Administrator\\Field');
             $formFactory = Factory::getContainer()->get(FormFactoryInterface::class);
-            $viewsPath = JPATH_COMPONENT_SITE . '/views';
 
-            foreach (array_values(array_unique($directories)) as $directory) {
-                if (!is_dir($directory)) {
+            foreach ($files as $template => $file) {
+                if ($template === 'do_tipsl' || str_starts_with(strtolower($template), 'prediction')) {
                     continue;
                 }
 
-                foreach (new DirectoryIterator($directory) as $fileInfo) {
-                    if (!$fileInfo->isFile() || strtolower($fileInfo->getExtension()) !== 'xml') {
+                $title = $this->getTemplateTitle(JPATH_COMPONENT_SITE . '/views', $template);
+                $recordId = $records[$template] ?? 0;
+
+                if ($recordId <= 0) {
+                    $form = $formFactory->createForm($template, ['control' => '']);
+
+                    if (!$form->loadFile($file)) {
                         continue;
                     }
 
-                    $template = $fileInfo->getBasename('.xml');
+                    $params = [];
 
-                    if ($template === 'do_tipsl' || str_starts_with(strtolower($template), 'prediction')) {
-                        continue;
-                    }
-
-                    $title = $this->getTemplateTitle($viewsPath, $template);
-                    $recordId = $records[$template] ?? 0;
-
-                    if ($recordId <= 0) {
-                        $form = $formFactory->createForm($template, ['control' => '']);
-
-                        if (!$form->loadFile($fileInfo->getPathname())) {
-                            continue;
-                        }
-
-                        $params = [];
-
-                        foreach ($form->getFieldsets() as $fieldset) {
-                            foreach ($form->getFieldset($fieldset->name) as $field) {
-                                $params[$field->name] = $field->value;
+                    foreach ($form->getFieldsets() as $fieldset) {
+                        foreach ($form->getFieldset($fieldset->name) as $field) {
+                            if (!in_array(strtolower((string) $field->type), ['spacer', 'jsmmessage'], true)) {
+                                $params[$field->fieldname] = $field->value;
                             }
                         }
-
-                        $record = (object) [
-                            'template' => $template,
-                            'title' => $title,
-                            'params' => json_encode($params, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-                            'project_id' => $projectId,
-                        ];
-                        $db->insertObject('#__sportsmanagement_template_config', $record, 'id');
-                        $records[$template] = (int) ($record->id ?? 0);
-                        continue;
                     }
 
                     $record = (object) [
-                        'id' => $recordId,
+                        'template' => $template,
                         'title' => $title,
+                        'params' => json_encode($params, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                        'project_id' => $projectId,
                     ];
-                    $db->updateObject('#__sportsmanagement_template_config', $record, 'id', true);
+                    if (!$db->insertObject('#__sportsmanagement_template_config', $record, 'id')) {
+                        return false;
+                    }
+                    $records[$template] = (int) ($record->id ?? 0);
+                    continue;
+                }
+
+                $record = (object) [
+                    'id' => $recordId,
+                    'title' => $title,
+                ];
+                if (!$db->updateObject('#__sportsmanagement_template_config', $record, 'id', true)) {
+                    return false;
                 }
             }
         } catch (\Throwable $e) {
