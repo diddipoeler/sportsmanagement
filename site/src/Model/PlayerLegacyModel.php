@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
@@ -50,7 +51,7 @@ final class PlayerLegacyModel extends SportsManagementProjectModel
         self::$projectid = max(0, $input->getInt('p', 0));
         self::$personid = max(0, $input->getInt('pid', 0));
         self::$teamplayerid = max(0, $input->getInt('pt', 0));
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        self::$cfg_which_database = $this->selectedDatabaseMode();
         $this->databaseSelector = self::$cfg_which_database;
 
         if (class_exists('sportsmanagementModelProject')) {
@@ -69,6 +70,8 @@ final class PlayerLegacyModel extends SportsManagementProjectModel
         $this->databaseSelector = $selector === 1 ? 1 : 0;
         self::$cfg_which_database = $this->databaseSelector;
         parent::setDatabaseSelector($this->databaseSelector);
+
+        self::$_playerhistory = self::$_playerhistorystaff = self::$_teamplayers = self::$_inproject = null;
 
         foreach ([$this->playerModel, $this->statisticsModel, $this->matchDataModel, $this->timeModel] as $model) {
             if ($model !== null) {
@@ -95,8 +98,7 @@ final class PlayerLegacyModel extends SportsManagementProjectModel
         $project_id = 0,
         $add_time = 0
     ): int|float {
-        $model = new PlayerTimeModel();
-        $model->setDatabaseSelector(self::currentDatabaseSelector());
+        $model = SiteModelFactory::create(self::frontendApplication(), PlayerTimeModel::class, self::currentDatabaseSelector());
 
         return $model->getTimePlayed(
             (int) $player_id,
@@ -180,8 +182,7 @@ final class PlayerLegacyModel extends SportsManagementProjectModel
             self::$teamplayerid = (int) $teamplayerid;
         }
 
-        $model = new PlayerModel();
-        $model->setDatabaseSelector(self::currentDatabaseSelector());
+        $model = SiteModelFactory::create(self::frontendApplication(), PlayerModel::class, self::currentDatabaseSelector());
         $result = $model->getTeamPlayer(self::$projectid, self::$personid, self::$teamplayerid);
         self::$_inproject = $result;
 
@@ -264,8 +265,7 @@ final class PlayerLegacyModel extends SportsManagementProjectModel
         $person_id = 0
     ): object {
         $selector = (int) $cfg_which_database === 1 ? 1 : self::currentDatabaseSelector();
-        $model = new PlayerTimeModel();
-        $model->setDatabaseSelector($selector);
+        $model = SiteModelFactory::create(self::frontendApplication(), PlayerTimeModel::class, $selector);
 
         return $model->getInOutStats(
             (int) $project_id,
@@ -299,8 +299,7 @@ final class PlayerLegacyModel extends SportsManagementProjectModel
     private function player(): PlayerModel
     {
         if ($this->playerModel === null) {
-            $this->playerModel = new PlayerModel();
-            $this->playerModel->setDatabaseSelector($this->databaseSelector);
+            $this->playerModel = SiteModelFactory::create($this->siteApplication(), PlayerModel::class, $this->databaseSelector);
         }
 
         return $this->playerModel;
@@ -313,8 +312,7 @@ final class PlayerLegacyModel extends SportsManagementProjectModel
     private function statistics(): PlayerStatisticsModel
     {
         if ($this->statisticsModel === null) {
-            $this->statisticsModel = new PlayerStatisticsModel();
-            $this->statisticsModel->setDatabaseSelector($this->databaseSelector);
+            $this->statisticsModel = SiteModelFactory::create($this->siteApplication(), PlayerStatisticsModel::class, $this->databaseSelector);
         }
 
         return $this->statisticsModel;
@@ -327,8 +325,7 @@ final class PlayerLegacyModel extends SportsManagementProjectModel
     private function matches(): PlayerMatchDataModel
     {
         if ($this->matchDataModel === null) {
-            $this->matchDataModel = new PlayerMatchDataModel();
-            $this->matchDataModel->setDatabaseSelector($this->databaseSelector);
+            $this->matchDataModel = SiteModelFactory::create($this->siteApplication(), PlayerMatchDataModel::class, $this->databaseSelector);
         }
 
         return $this->matchDataModel;
@@ -344,7 +341,7 @@ final class PlayerLegacyModel extends SportsManagementProjectModel
             return 1;
         }
 
-        return self::frontendApplication()->getInput()->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        return SiteModelFactory::requestDatabaseMode(self::frontendApplication());
     }
 
     /**

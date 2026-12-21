@@ -50,6 +50,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
     {
         /** @var array<int,array<int,int>> Match lists inspected by the model. */
         public static array $checks = [];
+        public static array $checkedConnections = [];
+        private ?object $writerDatabase = null;
 
         /**
          * Accept the database selector used by the tested write operation.
@@ -59,6 +61,12 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
          */
         public function setDatabaseSelector(int $databaseSelector): void
         {
+        }
+
+        /** Record the connection already selected by the native writer. */
+        public function useWriterDatabase(object $database): void
+        {
+            $this->writerDatabase = $database;
         }
 
         /**
@@ -79,7 +87,11 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
          */
         public function canEditMatches(array $ids): bool
         {
+            if ($this->writerDatabase !== SportsManagementModel::$db) {
+                throw new \RuntimeException('ACL check did not reuse the writer connection.');
+            }
             self::$checks[] = $ids;
+            self::$checkedConnections[] = $this->writerDatabase;
 
             return true;
         }
@@ -88,9 +100,26 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
     class SportsManagementModel {
         public static ?object $db = null;
         public static ?object $app = null;
+        public static int $databaseMode = 0;
+        /** Return the writer's explicit database selection, not request input. */
+        protected function selectedDatabaseMode(): int { return self::$databaseMode; }
         public function __construct($config = [], ?\Joomla\CMS\MVC\Factory\MVCFactoryInterface $factory = null) {}
         protected function siteApplication(): object { return self::$app; }
         protected function getDatabase(): object { return self::$db; }
+    }
+}
+namespace Diddipoeler\Component\SportsManagement\Site\Service {
+    final class SiteModelFactory {
+        public static array $modes = [];
+
+        /** Supply the access-model fixture and retain the explicit writer mode. */
+        public static function create(object $app, string $modelClass, int $selector): object {
+            if ($modelClass !== \Diddipoeler\Component\SportsManagement\Site\Model\ResultsAccessModel::class) {
+                throw new \RuntimeException('Wrong related model class for result ACL.');
+            }
+            self::$modes[] = $selector;
+            return new \Diddipoeler\Component\SportsManagement\Site\Model\ResultsAccessModel();
+        }
     }
 }
 namespace {
@@ -182,6 +211,7 @@ namespace {
     $app = new ApplicationStub();
     $base::$db = $db;
     $base::$app = $app;
+    $base::$databaseMode = 1; // Explicit selection differs from the request's zero.
     $model = new \Diddipoeler\Component\SportsManagement\Site\Model\ResultsEditModel();
 
     $payload = [
@@ -203,6 +233,10 @@ namespace {
     ];
     if (!$model->saveShort($payload, [101, 101])) {
         throw new \RuntimeException('Cannot save valid leg competition result.');
+    }
+    if (\Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory::$modes !== [1]
+        || \Diddipoeler\Component\SportsManagement\Site\Model\ResultsAccessModel::$checkedConnections !== [$db]) {
+        throw new \RuntimeException('Result write did not preserve the explicit database and same-connection ACL.');
     }
     if (count($db->saved) !== 1) {
         throw new \RuntimeException('Duplicate selected match ID caused duplicate database writes.');

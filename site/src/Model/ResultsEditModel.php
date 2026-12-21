@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -83,8 +84,8 @@ final class ResultsEditModel extends SportsManagementModel
             return true;
         }
 
-        $access = new ResultsAccessModel();
-        $access->setDatabaseSelector($input->getInt('cfg_which_database', 0));
+        $access = SiteModelFactory::create($app, ResultsAccessModel::class, $this->selectedDatabaseMode());
+        $access->useWriterDatabase($this->getDatabase());
         $access->setProjectId($input->getInt('p', 0));
 
         if (!$access->canEditMatches($matchIds)) {

@@ -42,6 +42,22 @@ final class TreetonodeModel extends SportsManagementProjectModel
     }
 
     /**
+     * Synchronise the native project scope and the historical tree context.
+     * A previously selected tree belongs to the old project and must be resolved again.
+     * @param int $projectId Selected tournament project.
+     * @return void
+     */
+    public function setProjectId(int $projectId): void
+    {
+        $projectId = max(0, $projectId);
+        if ($projectId !== $this->projectid) {
+            $this->treetoid = 0;
+        }
+        parent::setProjectId($projectId);
+        $this->projectid = $projectId;
+    }
+
+    /**
      * Fetch the selected tournament tree's nodes and related team information.
      *
      * Reject missing project context, resolve the project's tree when no

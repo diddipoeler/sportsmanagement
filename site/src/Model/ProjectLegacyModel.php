@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
@@ -137,26 +138,7 @@ class ProjectLegacyModel extends BaseDatabaseModel
 	 */
 	private static function nativeProjectModel($cfg_which_database = 0): NativeProjectModel
 	{
-		if (!class_exists(NativeProjectModel::class)) {
-			foreach ([
-				JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/ProjectModel.php',
-			] as $nativeFile) {
-				if (is_file($nativeFile)) {
-					require_once $nativeFile;
-				}
-			}
-		}
-
-		if (!class_exists(NativeProjectModel::class)) {
-			throw new \RuntimeException('SportsManagement native Project model could not be loaded.', 500);
-		}
-
-		$model = new NativeProjectModel();
-		$model->setDatabaseSelector((int) $cfg_which_database);
+		$model = SiteModelFactory::create(self::siteApplication(), NativeProjectModel::class, (int) $cfg_which_database);
 
 		if ((int) self::$projectid <= 0) {
 			self::$projectid = self::siteApplication()->getInput()->getInt('p', 0);
@@ -176,26 +158,7 @@ class ProjectLegacyModel extends BaseDatabaseModel
 	 */
 	private static function nativeMatchreportDataModel($cfg_which_database = 0): NativeMatchreportDataModel
 	{
-		if (!class_exists(NativeMatchreportDataModel::class)) {
-			foreach ([
-				JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/MatchreportDataModel.php',
-			] as $nativeFile) {
-				if (is_file($nativeFile)) {
-					require_once $nativeFile;
-				}
-			}
-		}
-
-		if (!class_exists(NativeMatchreportDataModel::class)) {
-			throw new \RuntimeException('SportsManagement native MatchreportData model could not be loaded.', 500);
-		}
-
-		$model = new NativeMatchreportDataModel();
-		$model->setDatabaseSelector((int) $cfg_which_database);
+		$model = SiteModelFactory::create(self::siteApplication(), NativeMatchreportDataModel::class, (int) $cfg_which_database);
 
 		if ((int) self::$projectid <= 0) {
 			self::$projectid = self::siteApplication()->getInput()->getInt('p', 0);

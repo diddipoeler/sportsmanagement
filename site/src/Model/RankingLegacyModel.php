@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking;
 use sportsmanagementHelperRoute;
 use sportsmanagementModelProject;
@@ -155,26 +156,7 @@ class RankingLegacyModel extends BaseDatabaseModel
 	 */
 	public static function setFinalStanding($current_ranking = array(),$project_type = 'SIMPLE_LEAGUE' )
 	{
-		if (!class_exists(NativeRankingModel::class)) {
-			foreach ([
-				JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/RankingModel.php',
-			] as $nativeFile) {
-				if (is_file($nativeFile)) {
-					require_once $nativeFile;
-				}
-			}
-		}
-
-		if (!class_exists(NativeRankingModel::class)) {
-			throw new \RuntimeException('SportsManagement native Ranking model could not be loaded.', 500);
-		}
-
-		$model = new NativeRankingModel();
-		$model->setDatabaseSelector((int) self::siteApplication()->getInput()->getInt('cfg_which_database', 0));
+		$model = SiteModelFactory::create(self::siteApplication(), NativeRankingModel::class);
 		$model->setFinalStanding((array) $current_ranking, (string) $project_type);
 	}
 
@@ -187,26 +169,7 @@ class RankingLegacyModel extends BaseDatabaseModel
 	 */
 	public static function getPreviousGames($cfg_which_database = 0, $sports_type_name = '')
     {
-        if (!class_exists(NativeRankingModel::class)) {
-            foreach ([
-                JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Model/RankingModel.php',
-            ] as $nativeFile) {
-                if (is_file($nativeFile)) {
-                    require_once $nativeFile;
-                }
-            }
-        }
-
-        if (!class_exists(NativeRankingModel::class)) {
-            throw new \RuntimeException('SportsManagement native Ranking model could not be loaded.', 500);
-        }
-
-        $model = new NativeRankingModel();
-        $model->setDatabaseSelector((int) $cfg_which_database);
+        $model = SiteModelFactory::create(self::siteApplication(), NativeRankingModel::class, (int) $cfg_which_database);
 
         if ((int) self::$projectid > 0) {
             $model->setProjectId((int) self::$projectid);
@@ -556,26 +519,7 @@ class RankingLegacyModel extends BaseDatabaseModel
 	 */
 	public static function _getPreviousRoundId($round_id, $cfg_which_database = 0)
     {
-        if (!class_exists(NativeRankingModel::class)) {
-            foreach ([
-                JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Model/RankingModel.php',
-            ] as $nativeFile) {
-                if (is_file($nativeFile)) {
-                    require_once $nativeFile;
-                }
-            }
-        }
-
-        if (!class_exists(NativeRankingModel::class)) {
-            throw new \RuntimeException('SportsManagement native Ranking model could not be loaded.', 500);
-        }
-
-        $model = new NativeRankingModel();
-        $model->setDatabaseSelector((int) $cfg_which_database);
+        $model = SiteModelFactory::create(self::siteApplication(), NativeRankingModel::class, (int) $cfg_which_database);
 
         if ((int) self::$projectid > 0) {
             $model->setProjectId((int) self::$projectid);
@@ -629,25 +573,8 @@ class RankingLegacyModel extends BaseDatabaseModel
 	 */
 	public function getRssFeeds($rssfeedlink, $rssitems)
     {
-        if (!class_exists(NativeRankingModel::class)) {
-            foreach ([
-                JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-                JPATH_SITE . '/components/com_sportsmanagement/src/Model/RankingModel.php',
-            ] as $nativeFile) {
-                if (is_file($nativeFile)) {
-                    require_once $nativeFile;
-                }
-            }
-        }
-
-        if (!class_exists(NativeRankingModel::class)) {
-            throw new \RuntimeException('SportsManagement native Ranking model could not be loaded.', 500);
-        }
-
-        $feeds = (new NativeRankingModel())->getRssFeeds(
+        $model = SiteModelFactory::create(self::siteApplication(), NativeRankingModel::class);
+        $feeds = $model->getRssFeeds(
             (string) $rssfeedlink,
             max(0, (int) $rssitems)
         );

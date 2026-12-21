@@ -131,6 +131,10 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
     final class RelatedFixtureModel extends SportsManagementModel {
         /** Expose the protected database mode for regression assertions. */
         public function mode(): int { return $this->selectedDatabaseMode(); }
+        /** Expose the trusted same-connection binding for a regression check. */
+        public function bindCheckedConnection(\Joomla\Database\DatabaseInterface $db): void {
+            $this->bindResolvedDatabase($db);
+        }
     }
     final class WrongFixtureModel extends SportsManagementModel {}
 }
@@ -197,6 +201,28 @@ namespace {
             check($created->getSportsManagementDatabase() === ($expected ? SportsManagementDatabaseResolver::$alternate : Factory::$database), 'Wrong explicit related database binding.');
             check($factory->calls[array_key_last($factory->calls)] === ['RelatedFixture', 'Site', ['ignore_request' => true]], 'Wrong Joomla MVC factory options.');
         }
+
+        // Compatibility callers without an explicit mode use strict raw input;
+        // related factory configuration survives except unsafe request-state loading.
+        foreach ([['0001', 1], ['1suffix', 0], [[], 0]] as [$raw, $expected]) {
+            $app->rawSelector = $raw;
+            $model = new RelatedFixtureModel();
+            $factory->result = $model;
+            $created = SiteModelFactory::create($app, RelatedFixtureModel::class, null, [
+                'ignore_request' => false, 'name' => 'fixture',
+            ]);
+            check($created->mode() === $expected, 'Implicit selector was coerced.');
+            check($factory->calls[array_key_last($factory->calls)] === [
+                'RelatedFixture', 'Site', ['ignore_request' => true, 'name' => 'fixture'],
+            ], 'Factory lost config or enabled request-state processing.');
+        }
+
+        // Reusing a writer's actual connection must not resolve a new fallback.
+        $calls = count(SportsManagementDatabaseResolver::$selectors);
+        $model->bindCheckedConnection(SportsManagementDatabaseResolver::$alternate);
+        check($model->getSportsManagementDatabase() === SportsManagementDatabaseResolver::$alternate,
+            'Same-connection binding did not retain the supplied instance.');
+        check(count(SportsManagementDatabaseResolver::$selectors) === $calls, 'Already authorised connection was resolved again.');
 
         $count = count($app->booted);
         rejected(static fn () => SiteModelFactory::create($app, 'Other\\Model', 0));

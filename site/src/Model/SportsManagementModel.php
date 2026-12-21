@@ -102,6 +102,19 @@ abstract class SportsManagementModel extends BaseDatabaseModel
     }
 
     /**
+     * Reuse an already authorised component connection for a delegated operation.
+     * This deliberately does not resolve the database again; access checks and
+     * writes must occur on the very same connection even if the external database
+     * becomes temporarily unavailable during a second resolution.
+     * @param DatabaseInterface $db Connection already selected by the owning model.
+     * @return void
+     */
+    protected function bindResolvedDatabase(DatabaseInterface $db): void
+    {
+        parent::setDatabase($db);
+    }
+
+    /**
      * Return the effective database mode for this model and its delegated reads.
      * Explicit caller selection takes precedence over the unfiltered request;
      * component-wide external access is still resolved by the database service.

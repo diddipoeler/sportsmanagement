@@ -28,14 +28,16 @@ final class SiteModelFactory
      * @template T of SportsManagementModel
      * @param CMSApplicationInterface $application Active site application.
      * @param class-string<T> $modelClass Expected namespaced site model.
-     * @param int $databaseSelector Component database mode (zero or one).
+     * @param int|null $databaseSelector Explicit component mode; null uses validated raw request.
+     * @param array $config Additional Joomla model configuration (request state ignored).
      * @return T Configured native model.
      * @throws \RuntimeException If the client, factory or model is unavailable.
      */
     public static function create(
         CMSApplicationInterface $application,
         string $modelClass,
-        int $databaseSelector
+        ?int $databaseSelector = null,
+        array $config = []
     ): SportsManagementModel {
         $namespace = 'Diddipoeler\\Component\\SportsManagement\\Site\\Model\\';
         if (!$application->isClient('site') || !str_starts_with($modelClass, $namespace)) {
@@ -55,14 +57,29 @@ final class SiteModelFactory
         $model = $component->getMVCFactory()->createModel(
             substr($shortClass, 0, -5),
             'Site',
-            ['ignore_request' => true]
+            ['ignore_request' => true] + $config
         );
         if (!$model instanceof SportsManagementModel || !$model instanceof $modelClass) {
             throw new \RuntimeException('SportsManagement related site model is unavailable.', 500);
         }
 
-        $model->setDatabaseSelector($databaseSelector === 1 ? 1 : 0);
+        $model->setDatabaseSelector($databaseSelector === null
+            ? self::requestDatabaseMode($application)
+            : ($databaseSelector === 1 ? 1 : 0));
 
         return $model;
+    }
+
+    /**
+     * Interpret the unfiltered legacy frontend database option without coercion.
+     * @param CMSApplicationInterface $application Active site application.
+     * @return int Supported database mode zero or one.
+     */
+    public static function requestDatabaseMode(CMSApplicationInterface $application): int
+    {
+        $raw = $application->getInput()->get('cfg_which_database', 0, 'raw');
+
+        return $raw === 1 || (is_string($raw) && strlen($raw) <= 64
+            && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
     }
 }

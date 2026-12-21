@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -248,8 +249,7 @@ final class PersonModel extends SportsManagementProjectModel
         }
 
         try {
-            $project = new ProjectModel();
-            $project->setDatabaseSelector($selector ?? self::$cfg_which_database);
+            $project = SiteModelFactory::create(self::frontendApplication(), ProjectModel::class, $selector ?? self::$cfg_which_database);
             $project->setProjectId($projectId);
 
             return $project->isUserProjectAdminOrEditor($userId);
@@ -460,8 +460,7 @@ final class PersonModel extends SportsManagementProjectModel
             return [];
         }
 
-        $player = new PlayerModel();
-        $player->setDatabaseSelector(self::$cfg_which_database);
+        $player = SiteModelFactory::create(self::frontendApplication(), PlayerModel::class, self::$cfg_which_database);
         $player->setProjectId(self::$projectid);
 
         return $player->getAllEvents(0, self::$personid);

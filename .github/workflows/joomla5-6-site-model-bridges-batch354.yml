@@ -66,4 +66,11 @@ jobs:
           for name in statsrankingteams person nextmatch matchreport; do
             python3 .github/tests/joomla56_legacy_bridge_contract.py "site/models/$name.php"
           done
-          grep -Fq -- 'SportsManagement native Matchreport model stack could not be loaded:' site/src/Model/MatchreportLegacyModel.php
+          report=site/src/Model/MatchreportLegacyModel.php
+          for model in MatchreportModel MatchreportDataModel MatchreportMatchDataModel; do
+            grep -Fq -- "SiteModelFactory::create(\$app, ${model}::class" "$report"
+          done
+          if grep -Eq -- 'new Matchreport[A-Za-z]*Model\(|\$nativeModelFiles' "$report"; then
+            echo 'Matchreport compatibility facade bypasses native MVC' >&2
+            exit 1
+          fi

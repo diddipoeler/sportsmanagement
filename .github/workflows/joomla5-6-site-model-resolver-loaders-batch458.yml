@@ -54,7 +54,11 @@ jobs:
           for name in stats roster hitlist; do
             python3 .github/tests/joomla56_legacy_bridge_contract.py "site/models/$name.php"
           done
-          for file in site/src/Legacy/LegacySiteModelAliases.php site/src/Model/MatchreportLegacyModel.php; do
-            grep -Fq -- 'SportsManagementDatabaseResolver.php' "$file"
-            grep -Fq -- 'SportsManagementSiteApplicationResolver.php' "$file"
-          done
+          aliases=site/src/Legacy/LegacySiteModelAliases.php
+          report=site/src/Model/MatchreportLegacyModel.php
+          grep -Fq -- 'SportsManagementDatabaseResolver.php' "$aliases"
+          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' "$aliases"
+          grep -Fq -- 'Service/SiteModelFactory.php' "$aliases"
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$report"
+          grep -Fq -- 'SiteModelFactory::create(' "$report"
+          ! grep -Fq -- 'require_once' "$report"

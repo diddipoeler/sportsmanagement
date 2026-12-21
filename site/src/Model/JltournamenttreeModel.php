@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
@@ -231,7 +232,8 @@ final class JltournamenttreeModel extends SportsManagementProjectModel
             return '';
         }
 
-        $treeModel = new TreetonodeModel();
+        $treeModel = SiteModelFactory::create($this->siteApplication(), TreetonodeModel::class, $this->selectedDatabaseMode());
+        $treeModel->setProjectId($this->projectid);
         $nodes = $treeModel->getTreetonode();
         if (!is_array($nodes) || !$nodes) {
             return '';

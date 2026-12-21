@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Throwable;
 
@@ -28,6 +29,17 @@ final class ResultsAccessModel extends SportsManagementProjectModel
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         parent::__construct($config, $factory);
+    }
+
+    /**
+     * Check edits against the exact connection already selected by the writer.
+     * The connection is supplied by trusted server-side code, not request data.
+     * @param DatabaseInterface $database Authorised writer connection.
+     * @return void
+     */
+    public function useWriterDatabase(DatabaseInterface $database): void
+    {
+        $this->bindResolvedDatabase($database);
     }
 
     /**

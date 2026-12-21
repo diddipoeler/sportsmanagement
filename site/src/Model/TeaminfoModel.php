@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking;
 
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonAgeHelper;
@@ -392,8 +393,7 @@ final class TeaminfoModel extends SportsManagementProjectModel
             return [];
         }
 
-        $projectModel = new ProjectModel();
-        $projectModel->setDatabaseSelector(self::$cfg_which_database);
+        $projectModel = SiteModelFactory::create(self::frontendApplication(), ProjectModel::class, self::$cfg_which_database);
         $projectModel->setProjectId($projectId);
         $ranking = JSMRanking::getNativeInstance($projectModel, $project, self::$cfg_which_database);
         $currentRound = self::resolveCurrentRoundId($project);

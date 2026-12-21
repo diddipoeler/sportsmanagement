@@ -152,6 +152,7 @@ final class LegacySiteModelAliases
             foreach ([
                 ...(in_array($name, ['sishandball', 'updsportsmanagement'], true) ? [] : ['Service/SportsManagementDatabaseResolver.php']),
                 'Service/SportsManagementSiteApplicationResolver.php',
+                ...(in_array($name, ['player', 'person', 'teaminfo', 'project', 'ranking', 'matchreport', 'jltournamenttree', 'rankingalltime'], true) ? ['Service/SiteModelFactory.php'] : []),
                 ...array_map(static fn (string $base): string => 'Model/' . $base . '.php', $bases),
                 ...$dependencies,
                 'Model/' . $target . '.php',

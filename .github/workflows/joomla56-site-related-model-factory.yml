@@ -20,6 +20,20 @@ on:
       - 'site/src/Model/ResultsmatrixModel.php'
       - 'site/src/Model/ResultsrankingModel.php'
       - 'site/src/Model/ResultsrankingmatrixModel.php'
+      - 'site/src/Model/PlayerLegacyModel.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
+      - 'site/src/Model/RankingLegacyModel.php'
+      - 'site/src/Model/MatchreportLegacyModel.php'
+      - 'site/src/Model/PersonModel.php'
+      - 'site/src/Model/TeaminfoModel.php'
+      - 'site/src/Model/JltournamenttreeModel.php'
+      - 'site/src/Model/TreetonodeModel.php'
+      - 'site/src/Model/ResultsModel.php'
+      - 'site/src/Model/ResultsAccessModel.php'
+      - 'site/src/Model/ResultsEditModel.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - 'site/models/results.php'
+      - '.github/tests/joomla56_results_write_integrity.php'
       - '.github/tests/joomla56_site_related_model_factory.php'
       - '.github/tests/joomla56_resultsmatrix_native_view.php'
       - '.github/workflows/joomla56-site-related-model-factory.yml'
@@ -43,6 +57,20 @@ on:
       - 'site/src/Model/ResultsmatrixModel.php'
       - 'site/src/Model/ResultsrankingModel.php'
       - 'site/src/Model/ResultsrankingmatrixModel.php'
+      - 'site/src/Model/PlayerLegacyModel.php'
+      - 'site/src/Model/ProjectLegacyModel.php'
+      - 'site/src/Model/RankingLegacyModel.php'
+      - 'site/src/Model/MatchreportLegacyModel.php'
+      - 'site/src/Model/PersonModel.php'
+      - 'site/src/Model/TeaminfoModel.php'
+      - 'site/src/Model/JltournamenttreeModel.php'
+      - 'site/src/Model/TreetonodeModel.php'
+      - 'site/src/Model/ResultsModel.php'
+      - 'site/src/Model/ResultsAccessModel.php'
+      - 'site/src/Model/ResultsEditModel.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - 'site/models/results.php'
+      - '.github/tests/joomla56_results_write_integrity.php'
       - '.github/tests/joomla56_site_related_model_factory.php'
       - '.github/tests/joomla56_resultsmatrix_native_view.php'
       - '.github/workflows/joomla56-site-related-model-factory.yml'
@@ -82,8 +110,25 @@ jobs:
           php -l site/src/Model/ResultsmatrixModel.php
           php -l site/src/Model/ResultsrankingModel.php
           php -l site/src/Model/ResultsrankingmatrixModel.php
+          php -l site/src/Model/PlayerLegacyModel.php
+          php -l site/src/Model/ProjectLegacyModel.php
+          php -l site/src/Model/RankingLegacyModel.php
+          php -l site/src/Model/MatchreportLegacyModel.php
+          php -l site/src/Model/PersonModel.php
+          php -l site/src/Model/TeaminfoModel.php
+          php -l site/src/Model/JltournamenttreeModel.php
+          php -l site/src/Model/TreetonodeModel.php
+          php -l site/src/Model/ResultsModel.php
+          php -l site/src/Model/ResultsAccessModel.php
+          php -l site/src/Model/ResultsEditModel.php
+          php -l site/src/Legacy/LegacySiteModelAliases.php
+          php -l site/models/results.php
+          php -l .github/tests/joomla56_results_write_integrity.php
           php -l .github/tests/joomla56_site_related_model_factory.php
           php .github/tests/joomla56_site_related_model_factory.php
+          php .github/tests/joomla56_results_write_integrity.php
+          php .github/tests/joomla56_site_model_legacy_adapters.php
+          php .github/tests/joomla56_ranking_native_aliases.php
           php .github/tests/joomla56_resultsmatrix_combined_data.php
           php .github/tests/joomla56_resultsmatrix_native_view.php
           php .github/tests/joomla56_resultsrankingmatrix_model_contract.php
@@ -110,6 +155,15 @@ jobs:
             site/src/Model/MatchreportModel.php
             site/src/Model/ResultsmatrixModel.php
             site/src/Model/ResultsrankingModel.php
+            site/src/Model/PlayerLegacyModel.php
+            site/src/Model/ProjectLegacyModel.php
+            site/src/Model/RankingLegacyModel.php
+            site/src/Model/MatchreportLegacyModel.php
+            site/src/Model/PersonModel.php
+            site/src/Model/TeaminfoModel.php
+            site/src/Model/JltournamenttreeModel.php
+            site/src/Model/ResultsModel.php
+            site/src/Model/ResultsEditModel.php
             site/src/Model/ResultsrankingmatrixModel.php
           )
           for file in "${views[@]}"; do
@@ -124,3 +178,4 @@ jobs:
           fi
           grep -Fq -- "bootComponent('com_sportsmanagement')" site/src/Service/SiteModelFactory.php
           grep -Fq -- 'getMVCFactory()->createModel(' site/src/Service/SiteModelFactory.php
+          grep -Fq -- '->useWriterDatabase($this->getDatabase())' site/src/Model/ResultsEditModel.php

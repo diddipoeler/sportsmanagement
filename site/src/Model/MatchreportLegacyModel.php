@@ -13,42 +13,13 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Model\MatchreportDataModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\MatchreportMatchDataModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\MatchreportModel;
-use Joomla\CMS\Application\SiteApplication;
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
-
-$nativeModelFiles = [
-    JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-    JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-    JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-    JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php',
-    JPATH_SITE . '/components/com_sportsmanagement/src/Model/MatchreportModel.php',
-    JPATH_SITE . '/components/com_sportsmanagement/src/Model/MatchreportDataModel.php',
-    JPATH_SITE . '/components/com_sportsmanagement/src/Model/MatchreportMatchDataModel.php',
-];
-
-foreach ($nativeModelFiles as $nativeModelFile) {
-    if (is_file($nativeModelFile)) {
-        require_once $nativeModelFile;
-    }
-}
-
-foreach ([
-    MatchreportModel::class,
-    MatchreportDataModel::class,
-    MatchreportMatchDataModel::class,
-] as $requiredModel) {
-    if (!class_exists($requiredModel)) {
-        throw new \RuntimeException(
-            'SportsManagement native Matchreport model stack could not be loaded: ' . $requiredModel,
-            500
-        );
-    }
-}
 
 /**
  * Compatibility shell for legacy views and third-party callers.
@@ -77,15 +48,15 @@ class MatchreportLegacyModel extends BaseDatabaseModel
     {
         parent::__construct($config + ['name' => 'matchreport'], $factory);
 
-        /** @var SiteApplication $app */
-        $app = Factory::getContainer()->get(SiteApplication::class);
+        $app = SportsManagementSiteApplicationResolver::resolve();
         $input = $app->getInput();
         $this->matchid = max(0, $input->getInt('mid', 0));
         $this->projectid = max(0, $input->getInt('p', 0));
 
-        $this->nativeModel = new MatchreportModel($config, $factory);
-        $this->dataModel = new MatchreportDataModel($config, $factory);
-        $this->matchDataModel = new MatchreportMatchDataModel($config, $factory);
+        $selector = SiteModelFactory::requestDatabaseMode($app);
+        $this->nativeModel = SiteModelFactory::create($app, MatchreportModel::class, $selector, $config);
+        $this->dataModel = SiteModelFactory::create($app, MatchreportDataModel::class, $selector, $config);
+        $this->matchDataModel = SiteModelFactory::create($app, MatchreportMatchDataModel::class, $selector, $config);
     }
 
     /**

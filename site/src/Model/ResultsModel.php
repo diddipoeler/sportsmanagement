@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\MatchTable;
 use Diddipoeler\Component\SportsManagement\Site\Pagination\JSMSportsmanagementPagination;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
@@ -64,7 +65,7 @@ final class ResultsModel extends SportsManagementListModel
         self::$order = max(0, $input->getInt('order', 0));
         self::$projectid = max(0, $input->getInt('p', 0));
         self::$layout = $input->getCmd('layout', '');
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        self::$cfg_which_database = SiteModelFactory::requestDatabaseMode($this->siteApplication());
 
         $this->setDatabaseSelector(self::$cfg_which_database);
         $this->dataModel = $this->createDataModel();
@@ -119,8 +120,7 @@ final class ResultsModel extends SportsManagementListModel
         $team = 0,
         $pagination = false
     ) {
-        $model = new ResultsDataModel();
-        $model->setDatabaseSelector((int) $cfg_which_database);
+        $model = SiteModelFactory::create(self::frontendApplication(), ResultsDataModel::class, (int) $cfg_which_database);
 
         $projectId = self::$projectid;
         if ($projectId <= 0) {
@@ -476,8 +476,7 @@ final class ResultsModel extends SportsManagementListModel
      */
     public static function getMatchRefereeTeams($match_id = 0, $cfg_which_database = 0): array
     {
-        $model = new ResultsDataModel();
-        $model->setDatabaseSelector((int) $cfg_which_database);
+        $model = SiteModelFactory::create(self::frontendApplication(), ResultsDataModel::class, (int) $cfg_which_database);
         $db = $model->getDatabase();
         $query = $db->createQuery()
             ->select([
@@ -612,8 +611,7 @@ final class ResultsModel extends SportsManagementListModel
      */
     private function createDataModel(): ResultsDataModel
     {
-        $model = new ResultsDataModel();
-        $model->setDatabaseSelector(self::$cfg_which_database);
+        $model = SiteModelFactory::create($this->siteApplication(), ResultsDataModel::class, self::$cfg_which_database);
         $model->setProjectId(self::$projectid);
         $model->setDivisionId(self::$divisionid);
         return $model;
@@ -625,8 +623,7 @@ final class ResultsModel extends SportsManagementListModel
      */
     private function createAccessModel(): ResultsAccessModel
     {
-        $model = new ResultsAccessModel();
-        $model->setDatabaseSelector(self::$cfg_which_database);
+        $model = SiteModelFactory::create($this->siteApplication(), ResultsAccessModel::class, self::$cfg_which_database);
         $model->setProjectId(self::$projectid);
         return $model;
     }
@@ -637,8 +634,7 @@ final class ResultsModel extends SportsManagementListModel
      */
     private function createEditModel(): ResultsEditModel
     {
-        $model = new ResultsEditModel();
-        $model->setDatabaseSelector(self::$cfg_which_database);
+        $model = SiteModelFactory::create($this->siteApplication(), ResultsEditModel::class, self::$cfg_which_database);
         return $model;
     }
 
