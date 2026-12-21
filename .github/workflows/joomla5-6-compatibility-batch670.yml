@@ -53,7 +53,7 @@ jobs:
           teamplayer = Path('admin/src/Model/TeamplayerModel.php').read_text()
           if 'Table::getInstance' in teamplayer:
               raise SystemExit('Legacy Table::getInstance remains in TeamplayerModel')
-          if 'new TeamplayerTable($this->getDatabase())' not in teamplayer:
+          if 'new TeamplayerTable($this->getDatabase(), true)' not in teamplayer:
               raise SystemExit('TeamplayerModel does not use the native TeamplayerTable')
           if 'use Diddipoeler\\Component\\SportsManagement\\Administrator\\Table\\TeamplayerTable;' not in teamplayer:
               raise SystemExit('TeamplayerTable import is missing')

@@ -76,8 +76,10 @@ jobs:
               raise SystemExit('Editmatch view bypasses the shared Joomla DB helper')
           if base_view.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('Shared site view should use Joomla DI exactly once')
-          if 'SportsManagementDatabaseResolver::resolve($joomlaDatabase, $selector)' not in editmatch:
-              raise SystemExit('Editmatch view must resolve its selected database')
+          if '$sportsDatabase = $this->model->getSportsManagementDatabase();' not in editmatch:
+              raise SystemExit('Editmatch view must use the bound model database')
+          if 'new EditmatchViewDataService($joomlaDatabase, $sportsDatabase)' not in editmatch:
+              raise SystemExit('Editmatch view must preserve both resolved database connections')
 
           count_rekord = Path('modules/mod_sportsmanagement_count_rekord/helper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in count_rekord:

@@ -21,6 +21,7 @@ on:
       - 'site/src/Model/ResultsrankingModel.php'
       - 'site/src/Model/ResultsrankingmatrixModel.php'
       - '.github/tests/joomla56_site_related_model_factory.php'
+      - '.github/tests/joomla56_resultsmatrix_native_view.php'
       - '.github/workflows/joomla56-site-related-model-factory.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -43,6 +44,7 @@ on:
       - 'site/src/Model/ResultsrankingModel.php'
       - 'site/src/Model/ResultsrankingmatrixModel.php'
       - '.github/tests/joomla56_site_related_model_factory.php'
+      - '.github/tests/joomla56_resultsmatrix_native_view.php'
       - '.github/workflows/joomla56-site-related-model-factory.yml'
 permissions:
   contents: read
@@ -83,6 +85,7 @@ jobs:
           php -l .github/tests/joomla56_site_related_model_factory.php
           php .github/tests/joomla56_site_related_model_factory.php
           php .github/tests/joomla56_resultsmatrix_combined_data.php
+          php .github/tests/joomla56_resultsmatrix_native_view.php
           php .github/tests/joomla56_resultsrankingmatrix_model_contract.php
           php .github/tests/joomla56_alltime_ranking_presentation.php
           php .github/tests/joomla56_clubplan_optional_data.php

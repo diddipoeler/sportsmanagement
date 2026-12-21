@@ -41,6 +41,10 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
     class SportsManagementProjectModel {
         protected int $projectId = 42;
         protected int $divisionId = 0;
+        /** Supply the isolated frontend application identity to the model factory fixture. */
+        protected function siteApplication(): object { return new \stdClass(); }
+        /** Return the selected database mode for this rendering fixture. */
+        protected function selectedDatabaseMode(): int { return 0; }
         /** @return int Current project identifier. */
         public function getProjectId(): int { return $this->projectId; }
         /** @return int Current division selection. */
@@ -74,6 +78,24 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
         }
         /** @return array<int,object> Project divisions. */
         public function getDivisions(): array { return []; }
+    }
+}
+
+namespace Diddipoeler\Component\SportsManagement\Site\Service {
+    final class SiteModelFactory {
+        public static int $calls = 0;
+
+        /**
+         * Supply the isolated matrix fixture through the native model delegation seam.
+         * The real component boot, factory typing and database routing are tested separately.
+         */
+        public static function create(object $app, string $modelClass, int $selector): object {
+            if ($modelClass !== \Diddipoeler\Component\SportsManagement\Site\Model\MatrixModel::class || $selector !== 0) {
+                throw new \RuntimeException('Unexpected related matrix model or database context.');
+            }
+            self::$calls++;
+            return new \Diddipoeler\Component\SportsManagement\Site\Model\MatrixModel();
+        }
     }
 }
 
@@ -183,6 +205,10 @@ namespace {
 
         $m = strpos($html, 'id="resultsmatrix-matrix"');
         $r = strpos($html, 'id="resultsmatrix-results"');
+
+        if (\Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory::$calls !== 1) {
+            throw new \RuntimeException('Combined matrix did not delegate to the native model factory exactly once.');
+        }
 
         if ($m === false || $r === false || $m >= $r
             || $view->roundid !== 5 || count($view->fixtures) !== 1
