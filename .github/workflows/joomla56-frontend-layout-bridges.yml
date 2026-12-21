@@ -8,6 +8,9 @@ on:
       - 'site/src/View/*/tmpl/**'
       - 'site/tmpl/**'
       - '.github/tests/joomla56_frontend_layout_bridges.php'
+      - '.github/tests/joomla56_frontend_descriptions.php'
+      - 'site/src/Helper/DescriptionPresentationHelper.php'
+      - 'site/language/*/*.com_sportsmanagement.ini'
       - '.github/workflows/joomla56-frontend-layout-bridges.yml'
   pull_request:
     paths:
@@ -15,6 +18,9 @@ on:
       - 'site/src/View/*/tmpl/**'
       - 'site/tmpl/**'
       - '.github/tests/joomla56_frontend_layout_bridges.php'
+      - '.github/tests/joomla56_frontend_descriptions.php'
+      - 'site/src/Helper/DescriptionPresentationHelper.php'
+      - 'site/language/*/*.com_sportsmanagement.ini'
       - '.github/workflows/joomla56-frontend-layout-bridges.yml'
   workflow_dispatch:
 
@@ -32,7 +38,9 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
       - name: Validate single-source layout contract
-        run: php .github/tests/joomla56_frontend_layout_bridges.php
+        run: |
+          php .github/tests/joomla56_frontend_layout_bridges.php
+          php .github/tests/joomla56_frontend_descriptions.php
       - name: Lint native and compatibility layouts
         shell: bash
         run: |
@@ -41,3 +49,5 @@ jobs:
           find site/src/View -path '*/tmpl/*.php' -print0 | xargs -0 -r -n1 php -l
           find site/tmpl -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
           php -l .github/tests/joomla56_frontend_layout_bridges.php
+          php -l .github/tests/joomla56_frontend_descriptions.php
+          php -l site/src/Helper/DescriptionPresentationHelper.php

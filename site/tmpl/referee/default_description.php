@@ -1,57 +1,20 @@
 <?php
 /**
+ * Native referee description with project-specific fallback.
  *
- * SportsManagement ein Programm zur Verwaltung für alle Sportarten
- *
- * @version    1.0.05
- * @package    Sportsmanagement
- * @subpackage referee
- * @file       default_description.php
- * @author     diddipoeler, stony, svdoldie und donclumsy (diddipoeler@gmx.de)
- * @copyright  Copyright: © 2013-2023 Fussball in Europa http://fussballineuropa.de/ All rights reserved.
+ * @version    5.6.0
+ * @author     SportsManagement contributors
+ * @copyright  Copyright (C) SportsManagement contributors
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
+\defined('_JEXEC') or die;
 
-defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Site\Helper\DescriptionPresentationHelper;
 
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\HTML\HTMLHelper;
-
-?>
-<!-- Person description START -->
-<?php
-$description = "";
-
-if ($this->referee)
-{
-	if ($this->referee->prnotes != '')
-	{
-		$description = $this->referee->prnotes;
-	}
-    elseif ($this->referee->notes != '')
-	{
-		$description = $this->referee->notes;
-	}
-}
-
-if ($description != '')
-{
-	?>
-    <h2><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_INFO'); ?></h2>
-    <div class="<?php echo $this->divclassrow; ?> table-responsive" id="referee_description">
-        <table class="table">
-            <tr>
-                <td>
-					<?php
-					$description = HTMLHelper::_('content.prepare', $description);
-					echo stripslashes($description);
-					?>
-                </td>
-            </tr>
-        </table>
-    </div>
-    <br/><br/>
-	<?php
-}
-?>
-<!-- Person description END -->
+echo DescriptionPresentationHelper::render(
+    'referee_description',
+    'COM_SPORTSMANAGEMENT_PERSON_INFO',
+    DescriptionPresentationHelper::first($this->referee->prnotes ?? null, $this->referee->notes ?? null),
+    $this->divclassrow ?? '',
+    true
+);
