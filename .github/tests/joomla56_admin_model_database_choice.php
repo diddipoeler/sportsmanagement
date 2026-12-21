@@ -100,6 +100,9 @@ namespace Joomla\CMS\MVC\Model {
             $this->selectedDatabase = $db;
             ++$this->databaseSets;
         }
+
+        /** Return the captured model connection. */
+        protected function getDatabase(): \Joomla\Database\DatabaseInterface { return $this->selectedDatabase; }
     }
 }
 
@@ -196,6 +199,8 @@ namespace {
     require_once dirname(__DIR__, 2) . '/admin/src/Service/AdministratorModelFactory.php';
     require_once dirname(__DIR__, 2) . '/admin/src/Model/TeamplayersModel.php';
     require_once dirname(__DIR__, 2) . '/admin/src/Model/JlextindividualsportesModel.php';
+    require_once dirname(__DIR__, 2) . '/admin/src/Model/PositioneventtypeModel.php';
+    require_once dirname(__DIR__, 2) . '/admin/src/Model/PositionstatisticModel.php';
 
     class DatabaseChoiceTestModel extends SportsManagementAdminModel {}
     class DatabaseChoiceTestListModel extends \Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementListModel {}
@@ -384,12 +389,38 @@ namespace {
         $app->input->values['cfg_which_database'] = 1;
     }
 
+    // Form models used by related writes must keep the caller's exact connection.
+    foreach ([
+        \Diddipoeler\Component\SportsManagement\Administrator\Model\PositioneventtypeModel::class => 'Positioneventtype',
+        \Diddipoeler\Component\SportsManagement\Administrator\Model\PositionstatisticModel::class => 'Positionstatistic',
+    ] as $type => $name) {
+        $form = new $type();
+        $factory->result = $form;
+        $app->input->values['cfg_which_database'] = 1;
+        SportsManagementDatabaseResolver::$choices = [];
+        modelChoiceAssert($form, $modelFactory::createFromFactory($factory, $type, $joomla), 'Wrong related form model instance');
+        modelChoiceAssert($joomla, $form->getSportsManagementDatabase(), 'Form write changed the already resolved local database');
+        modelChoiceAssert([], SportsManagementDatabaseResolver::$choices, 'Related form model repeated database selection');
+        modelChoiceAssert([$name, 'Administrator', ['ignore_request' => true]], end($factory->calls), 'Form model factory options changed');
+
+        $app->input->values['cfg_which_database'] = 0;
+        modelChoiceAssert($form, $modelFactory::create($app, $type, $external), 'Booted factory returned wrong form model');
+        modelChoiceAssert($external, $form->selectedDatabase, 'Form write changed the already resolved external database');
+        modelChoiceAssert([], SportsManagementDatabaseResolver::$choices, 'Booted factory repeated database selection');
+    }
+
     $factory->result = new DatabaseChoiceTestModel();
     try {
         $modelFactory::create($app, \Diddipoeler\Component\SportsManagement\Administrator\Model\TeamplayersModel::class);
         throw new \LogicException('The factory accepted an unrelated model.');
     } catch (\RuntimeException $error) {
         modelChoiceAssert(500, $error->getCode(), 'Wrong model failure status');
+    }
+    try {
+        $modelFactory::createFromFactory($factory, \Diddipoeler\Component\SportsManagement\Administrator\Model\PositioneventtypeModel::class, $joomla);
+        throw new \LogicException('The injected factory accepted an unrelated form model.');
+    } catch (\RuntimeException $error) {
+        modelChoiceAssert(500, $error->getCode(), 'Wrong injected model failure status');
     }
     $app->admin = false;
     try {

@@ -5,6 +5,13 @@ on:
     paths:
       - 'admin/src/Service/AdministratorModelFactory.php'
       - 'admin/src/Model/SportsManagementListModel.php'
+      - 'admin/src/Model/SportsManagementAdminModel.php'
+      - 'admin/src/Model/PositionModel.php'
+      - 'admin/src/Model/PositioneventtypeModel.php'
+      - 'admin/src/Model/PositionstatisticModel.php'
+      - 'admin/src/Model/ProjectteamModel.php'
+      - 'admin/src/View/Projectteam/HtmlView.php'
+      - 'admin/src/Table/SeasonteamTable.php'
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'admin/src/Model/JlextindividualsportesModel.php'
       - 'admin/src/Service/JoomLeagueConversionEngine.php'
@@ -41,6 +48,18 @@ jobs:
           set -euo pipefail
           php -l admin/src/Service/AdministratorModelFactory.php
           php -l admin/src/Model/SportsManagementListModel.php
+          php -l admin/src/Model/SportsManagementAdminModel.php
+          php -l admin/src/Model/PositionModel.php
+          php -l admin/src/Model/PositioneventtypeModel.php
+          php -l admin/src/Model/PositionstatisticModel.php
+          php -l admin/src/Model/ProjectteamModel.php
+          php -l admin/src/View/Projectteam/HtmlView.php
+          php -l admin/src/Table/SeasonteamTable.php
+          for model in Position Projectteam; do
+            grep -Fq 'AdministratorModelFactory::createFromFactory(' "admin/src/Model/${model}Model.php"
+          done
+          grep -Fq 'AdministratorModelFactory::create(' admin/src/View/Projectteam/HtmlView.php
+          grep -Fq 'new SeasonteamTable($db, true)' admin/src/View/Projectteam/HtmlView.php
           php -l admin/src/Model/MatchLegacyModel.php
           php -l admin/src/Model/JlextindividualsportesModel.php
           php -l admin/src/Service/JoomLeagueConversionEngine.php

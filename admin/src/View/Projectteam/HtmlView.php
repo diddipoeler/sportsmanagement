@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Projectteam;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtendedFormHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectteamModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\SeasonteamTable;
 use Joomla\CMS\Form\Form;
@@ -48,17 +49,12 @@ final class HtmlView extends BaseHtmlView
 
         $projectId = (int) $this->item->project_id;
         $seasonTeamId = (int) $this->item->team_id;
-        $db = $model->getTable()->getDbo();
-        $seasonTeam = new SeasonteamTable($db);
+        $db = $model->getSportsManagementDatabase();
+        $seasonTeam = new SeasonteamTable($db, true);
         if (!$seasonTeam->load($seasonTeamId) || empty($seasonTeam->team_id)) {
             throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
         }
-        $factory = $app->bootComponent('com_sportsmanagement')->getMVCFactory();
-        $teamModel = $factory->createModel('Team', 'Administrator', ['ignore_request' => true]);
-        if (!$teamModel instanceof TeamModel) {
-            throw new \RuntimeException('Team model unavailable.', 500);
-        }
-        $teamModel->useResolvedDatabase($db);
+        $teamModel = AdministratorModelFactory::create($app, TeamModel::class, $db);
         $this->project_team = $teamModel->getTeam((int) $seasonTeam->team_id, 0) ?: null;
         if (!$this->project_team) {
             throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);

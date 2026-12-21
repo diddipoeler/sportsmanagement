@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementListModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementAdminModel;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -23,13 +24,13 @@ final class AdministratorModelFactory
      * Create a related native administrator model through the installed component.
      *
      * Explicit connections belong to an already authorised operation and must not
-     * be reselected from unrelated request state. Only list models expose this
-     * exact-connection contract; other models retain their own database policy.
+     * be reselected from unrelated request state. Both native form and list
+     * models expose this exact-connection contract.
      *
      * @template T of BaseDatabaseModel
      * @param CMSApplicationInterface $application Active administrator application.
      * @param class-string<T> $modelClass Expected native administrator model class.
-     * @param DatabaseInterface|null $database Previously resolved operation database, for list models.
+     * @param DatabaseInterface|null $database Previously resolved operation database.
      * @return T Configured native model.
      * @throws \RuntimeException If the context or expected model is not available.
      */
@@ -38,8 +39,38 @@ final class AdministratorModelFactory
         string $modelClass,
         ?DatabaseInterface $database = null
     ): BaseDatabaseModel {
+        if (!$application->isClient('administrator')) {
+            throw new \RuntimeException('SportsManagement administrator model context is unavailable.', 500);
+        }
+
+        $component = $application->bootComponent('com_sportsmanagement');
+        if (!$component instanceof MVCFactoryServiceInterface) {
+            throw new \RuntimeException('SportsManagement administrator MVC factory is unavailable.', 500);
+        }
+
+        return self::createFromFactory($component->getMVCFactory(), $modelClass, $database);
+    }
+
+    /**
+     * Create a related model using an already injected Joomla MVC factory.
+     *
+     * Callers already executing a native administrator model operation can reuse
+     * their factory without booting the component again. The expected model
+     * class and optional resolved database are validated identically.
+     *
+     * @template T of BaseDatabaseModel
+     * @param object $factory Joomla MVC factory supplied by the active component or model.
+     * @param class-string<T> $modelClass Expected native administrator model class.
+     * @param DatabaseInterface|null $database Previously resolved operation database.
+     * @return T Configured native model.
+     */
+    public static function createFromFactory(
+        object $factory,
+        string $modelClass,
+        ?DatabaseInterface $database = null
+    ): BaseDatabaseModel {
         $namespace = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Model\\';
-        if (!$application->isClient('administrator') || !str_starts_with($modelClass, $namespace)) {
+        if (!str_starts_with($modelClass, $namespace)) {
             throw new \RuntimeException('SportsManagement administrator model context is unavailable.', 500);
         }
 
@@ -48,12 +79,11 @@ final class AdministratorModelFactory
             throw new \RuntimeException('Invalid SportsManagement administrator model type.', 500);
         }
 
-        $component = $application->bootComponent('com_sportsmanagement');
-        if (!$component instanceof MVCFactoryServiceInterface) {
+        if (!is_callable([$factory, 'createModel'])) {
             throw new \RuntimeException('SportsManagement administrator MVC factory is unavailable.', 500);
         }
 
-        $model = $component->getMVCFactory()->createModel(
+        $model = $factory->createModel(
             substr($shortClass, 0, -5),
             'Administrator',
             ['ignore_request' => true]
@@ -63,7 +93,7 @@ final class AdministratorModelFactory
         }
 
         if ($database !== null) {
-            if (!$model instanceof SportsManagementListModel) {
+            if (!$model instanceof SportsManagementListModel && !$model instanceof SportsManagementAdminModel) {
                 throw new \RuntimeException('The administrator model cannot bind an explicit operation database.', 500);
             }
             $model->useResolvedDatabase($database);

@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\ProjectteamTable;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
@@ -658,11 +659,7 @@ final class ProjectteamModel extends SportsManagementAdminModel
 
             $matchIds = $this->normaliseIds($matchIds);
             if ($matchIds) {
-                $model = $this->getMVCFactory()->createModel('Match', 'Administrator', ['ignore_request' => true]);
-                if (!$model instanceof MatchModel) {
-                    throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
-                }
-                $model->useResolvedDatabase($db);
+                $model = AdministratorModelFactory::createFromFactory($this->getMVCFactory(), MatchModel::class, $db);
                 if (!$model->delete($matchIds, false)) {
                     throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
                 }
@@ -847,12 +844,7 @@ final class ProjectteamModel extends SportsManagementAdminModel
                 throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
             }
 
-            $model = $this->getMVCFactory()->createModel('Team', 'Administrator', ['ignore_request' => true]);
-            if (!$model instanceof TeamModel) {
-                throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
-            }
-
-            $model->useResolvedDatabase($db);
+            $model = AdministratorModelFactory::createFromFactory($this->getMVCFactory(), TeamModel::class, $db);
             if (!empty($post['delete'])) {
                 if (!is_array($post['delete'])) {
                     throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));

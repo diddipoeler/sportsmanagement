@@ -9,6 +9,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
 use Joomla\CMS\Helper\MediaHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
@@ -310,17 +311,7 @@ final class PositionModel extends SportsManagementAdminModel
             $transactionStarted = true;
 
             if ($syncEvents) {
-                $model = $this->getMVCFactory()->createModel(
-                    'Positioneventtype',
-                    'Administrator',
-                    ['ignore_request' => true]
-                );
-
-                if (!$model instanceof PositioneventtypeModel) {
-                    throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
-                }
-
-                $model->useResolvedDatabase($db);
+                $model = AdministratorModelFactory::createFromFactory($this->getMVCFactory(), PositioneventtypeModel::class, $db);
 
                 if (!$model->store(
                     ['position_eventslist' => array_key_exists('position_eventslist', $post) ? $post['position_eventslist'] : []],
@@ -332,17 +323,7 @@ final class PositionModel extends SportsManagementAdminModel
             }
 
             if ($syncStatistics) {
-                $model = $this->getMVCFactory()->createModel(
-                    'Positionstatistic',
-                    'Administrator',
-                    ['ignore_request' => true]
-                );
-
-                if (!$model instanceof PositionstatisticModel) {
-                    throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
-                }
-
-                $model->useResolvedDatabase($db);
+                $model = AdministratorModelFactory::createFromFactory($this->getMVCFactory(), PositionstatisticModel::class, $db);
 
                 if (!$model->store(
                     ['position_statistic' => array_key_exists('position_statistic', $post) ? $post['position_statistic'] : []],
