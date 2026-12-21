@@ -14,6 +14,21 @@ namespace Joomla\CMS\Language {
         public static function _(string $key): string { return $key; }
     }
 }
+namespace Joomla\CMS\HTML {
+    class HTMLHelper {
+        public static array $prepared = [];
+
+        /** Capture native Joomla content preparation and preserve authored HTML. */
+        public static function _(string $task, string $text): string
+        {
+            if ($task !== 'content.prepare') {
+                throw new \RuntimeException('Unexpected HTML helper: ' . $task);
+            }
+            self::$prepared[] = $text;
+            return $text;
+        }
+    }
+}
 namespace Joomla\CMS\Session {
     class Session {
         public static bool $valid = false;
@@ -60,7 +75,7 @@ namespace {
         }
     }
 
-    if ($count !== 64) {
+    if ($count !== 65) {
         throw new RuntimeException('Unexpected competition layout coverage: ' . $count);
     }
 
@@ -70,6 +85,12 @@ namespace {
         || str_contains($form, '<script>') || !str_contains($view, 'assets/js/results-editor.js')
         || !str_contains($view, "if (!\$wa->assetExists('script', \$editorAsset))")) {
         throw new RuntimeException('Results editor must use the native Web Asset Manager.');
+    }
+
+    $nativeXml = file_get_contents($root . '/site/tmpl/rankingmatrix/default.xml');
+    $legacyXml = file_get_contents($root . '/site/views/rankingmatrix/tmpl/default.xml');
+    if ($nativeXml !== $legacyXml || !str_contains($nativeXml, 'name="show_projectinfo" type="radio" default="1"')) {
+        throw new RuntimeException('RankingMatrix project information menu options do not match.');
     }
 
     // No application Factory shim and no export data are provided here:
@@ -100,12 +121,32 @@ namespace {
                 public function get(string $key, mixed $default, string $filter): mixed { return $this->postValue; }
             };
             $this->params = new class {
-                public function get(string $key, mixed $default): mixed { return $default; }
+                public array $values = [];
+                public function get(string $key, mixed $default): mixed { return $this->values[$key] ?? $default; }
             };
         }
         public function loadTemplate(string $name): string {
             $this->layouts[] = $name;
+            if ($name === 'ranking') {
+                return '<div id="fixture-table">Ranking</div><div id="fixture-legend">Legend</div>';
+            }
+            if ($name === 'matrix') {
+                return '<div id="fixture-matrix">Matrix</div>';
+            }
+            if ($name === 'projectinfo') {
+                return $this->renderPartial('rankingmatrix');
+            }
             return '';
+        }
+        /** Render the actual shared partial in an isolated output buffer. */
+        public function renderPartial(string $view): string {
+            ob_start();
+            try {
+                require dirname(__DIR__, 2) . '/site/tmpl/' . $view . '/default_projectinfo.php';
+                return (string) ob_get_contents();
+            } finally {
+                ob_end_clean();
+            }
         }
         public function render(string $root): string {
             ob_start();
@@ -122,7 +163,7 @@ namespace {
     });
     try {
         $html = $fixture->render($root);
-        if (!str_contains($html, '&lt;League&gt;') || $fixture->layouts !== ['projectnavigation', 'ranking', 'matrix']
+        if (!str_contains($html, '&lt;League&gt;') || $fixture->layouts !== ['projectnavigation', 'ranking', 'projectinfo', 'matrix']
             || str_contains($html, 'name="insertwikipage"')) {
             throw new RuntimeException('Ordinary ranking matrix rendering failed.');
         }
@@ -139,9 +180,54 @@ namespace {
         $fixture->rankingPresentation['hasRounds'] = false;
         $fixture->layouts = [];
         $fixture->render($root);
-        if ($fixture->layouts !== ['projectnavigation', 'ranking']) {
+        if ($fixture->layouts !== ['projectnavigation', 'ranking', 'projectinfo']) {
             throw new RuntimeException('Roundless competition must not render a matrix.');
         }
+        if (str_contains($fixture->render($root), 'ranking-projectinfo')) {
+            throw new RuntimeException('Missing description must not display an empty information card.');
+        }
+
+        $fixture->rankingPresentation['hasRounds'] = true;
+        $fixture->project->projectinfo = '<p>Season information &amp; regulations.</p>';
+        $fixture->layouts = [];
+        $html = $fixture->render($root);
+        if (!str_contains($html, 'COM_SPORTSMANAGEMENT_RANKING_PROJECTINFO')
+            || !str_contains($html, $fixture->project->projectinfo)
+            || substr_count($html, 'ranking-projectinfo') !== 1
+            || strpos($html, 'fixture-legend') >= strpos($html, 'ranking-projectinfo')
+            || strpos($html, 'ranking-projectinfo') >= strpos($html, 'fixture-matrix')) {
+            throw new RuntimeException('Project information must appear once after the ranking legend and before the matrix.');
+        }
+        $fixture->params->values['what_to_show_first'] = 1;
+        $fixture->layouts = [];
+        $html = $fixture->render($root);
+        if ($fixture->layouts !== ['projectnavigation', 'matrix', 'ranking', 'projectinfo']
+            || strpos($html, 'fixture-legend') >= strpos($html, 'ranking-projectinfo')) {
+            throw new RuntimeException('Matrix-first ordering displaced project information.');
+        }
+        $fixture->params->values['show_projectinfo'] = 0;
+        if (str_contains($fixture->render($root), 'ranking-projectinfo')) {
+            throw new RuntimeException('Menu option failed to hide project information.');
+        }
+        $fixture->config['show_projectinfo'] = 1;
+        if (!str_contains($fixture->renderPartial('ranking'), $fixture->project->projectinfo)) {
+            throw new RuntimeException('Standalone ranking project information changed.');
+        }
+        $fixture->config['show_projectinfo'] = 0;
+        if ($fixture->renderPartial('ranking') !== '') {
+            throw new RuntimeException('Standalone ranking visibility setting changed.');
+        }
+        $fixture->params->values['show_projectinfo'] = 1;
+        foreach (['', '  ', ['invalid']] as $invalid) {
+            $fixture->project->projectinfo = $invalid;
+            if (str_contains($fixture->render($root), 'ranking-projectinfo')) {
+                throw new RuntimeException('Empty or malformed project information displayed.');
+            }
+        }
+        if (\Joomla\CMS\HTML\HTMLHelper::$prepared !== array_fill(0, 3, '<p>Season information &amp; regulations.</p>')) {
+            throw new RuntimeException('Project information must pass through Joomla content.prepare only when visible.');
+        }
+
         $fixture->app->postValue = '1';
         foreach ([true, false] as $guest) {
             $fixture->app->identity->guest = $guest;
@@ -157,5 +243,5 @@ namespace {
         restore_error_handler();
     }
 
-    echo "64 layout bridges and the protected ranking matrix rendering passed.\n";
+    echo "65 layout bridges and the protected ranking matrix rendering passed.\n";
 }

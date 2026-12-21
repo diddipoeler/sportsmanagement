@@ -99,6 +99,9 @@ if (($this->rankingPresentation['hasRounds'] ?? true) === false) {
                 <h2 class="h4"><?= $escape(Text::_('COM_SPORTSMANAGEMENT_RANKING_PAGE_TITLE')) ?></h2>
             <?php endif; ?>
             <?= $this->loadTemplate($section) ?>
+            <?php if ($section === 'ranking') : ?>
+                <?= $this->loadTemplate('projectinfo') ?>
+            <?php endif; ?>
         </section>
     <?php endforeach; ?>
 </div>
