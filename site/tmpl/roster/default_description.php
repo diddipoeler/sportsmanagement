@@ -3,8 +3,8 @@
  * Native roster description without presentation-only tables.
  *
  * @version    5.6.0
- * @author     SportsManagement contributors
- * @copyright  Copyright (C) SportsManagement contributors
+ * @author     diddipoeler
+ * @copyright  Copyright (C) diddipoeler
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 \defined('_JEXEC') or die;

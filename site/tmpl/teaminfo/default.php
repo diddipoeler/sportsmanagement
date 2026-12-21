@@ -10,6 +10,7 @@
 defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\LayoutPanelHelper;
 
 if (!is_object($this->project ?? null) || !is_object($this->team ?? null)) {
     echo '<div class="alert alert-warning" role="alert">' . htmlspecialchars(Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_ERROR'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>';
@@ -80,7 +81,7 @@ if (!is_object($this->project ?? null) || !is_object($this->team ?? null)) {
 		$this->output['COM_SPORTSMANAGEMENT_TEAMINFO_TRAINING'] = 'training';
 	}
 
-	$template = isset($this->config['show_teaminfo_tabs']) ? $this->config['show_teaminfo_tabs'] : 'no_tabs';
+	$template = LayoutPanelHelper::layout($this->config['show_teaminfo_tabs'] ?? null);
 	echo $this->loadTemplate($template);
 	echo $this->loadTemplate('jsminfo');
 	?>

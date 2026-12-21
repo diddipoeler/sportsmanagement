@@ -10,6 +10,7 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\LayoutPanelHelper;
 
 $containerClass = trim((string) ($this->divclasscontainer ?? ''));
 $config = is_array($this->config ?? null) ? $this->config : [];
@@ -32,63 +33,71 @@ if (isset($this->person)) :
         echo $this->loadTemplate('info');
 
         if (!empty($config['show_extra_fields'])) {
-            $this->output[(int) ($config['show_order_extra_fields'] ?? 0)] = [
+            $this->output[] = [
+                'order' => (int) ($config['show_order_extra_fields'] ?? 0),
                 'text' => 'COM_SPORTSMANAGEMENT_TABS_EXTRA_FIELDS',
                 'template' => 'extrafields',
             ];
         }
 
         if (!empty($config['show_extended']) && !empty($this->hasExtendedData)) {
-            $this->output[(int) ($config['show_order_extended'] ?? 0)] = [
+            $this->output[] = [
+                'order' => (int) ($config['show_order_extended'] ?? 0),
                 'text' => 'COM_SPORTSMANAGEMENT_TABS_EXTENDED',
                 'template' => 'extended',
             ];
         }
 
         if (!empty($config['show_plstatus']) && !empty($this->hasStatus)) {
-            $this->output[(int) ($config['show_order_plstatus'] ?? 0)] = [
+            $this->output[] = [
+                'order' => (int) ($config['show_order_plstatus'] ?? 0),
                 'text' => 'COM_SPORTSMANAGEMENT_PERSON_STATUS',
                 'template' => 'status',
             ];
         }
 
         if (!empty($config['show_description']) && !empty($this->hasDescription)) {
-            $this->output[(int) ($config['show_order_description'] ?? 0)] = [
+            $this->output[] = [
+                'order' => (int) ($config['show_order_description'] ?? 0),
                 'text' => 'COM_SPORTSMANAGEMENT_PERSON_INFO',
                 'template' => 'description',
             ];
         }
 
         if (!empty($config['show_gameshistory']) && !empty($this->games)) {
-            $this->output[(int) ($config['show_order_gameshistory'] ?? 0)] = [
+            $this->output[] = [
+                'order' => (int) ($config['show_order_gameshistory'] ?? 0),
                 'text' => 'COM_SPORTSMANAGEMENT_PERSON_GAMES_HISTORY',
                 'template' => 'gameshistory',
             ];
         }
 
         if (!empty($config['show_plstats'])) {
-            $this->output[(int) ($config['show_order_plstats'] ?? 0)] = [
+            $this->output[] = [
+                'order' => (int) ($config['show_order_plstats'] ?? 0),
                 'text' => 'COM_SPORTSMANAGEMENT_PERSON_PERSONAL_STATISTICS',
                 'template' => 'playerstats',
             ];
         }
 
         if (!empty($config['show_plcareer']) && !empty($this->historyPlayer)) {
-            $this->output[(int) ($config['show_order_plcareer'] ?? 0)] = [
+            $this->output[] = [
+                'order' => (int) ($config['show_order_plcareer'] ?? 0),
                 'text' => 'COM_SPORTSMANAGEMENT_PERSON_PLAYING_CAREER',
                 'template' => 'playercareer',
             ];
         }
 
         if (!empty($config['show_stcareer']) && !empty($this->historyPlayerStaff)) {
-            $this->output[(int) ($config['show_order_stcareer'] ?? 0)] = [
+            $this->output[] = [
+                'order' => (int) ($config['show_order_stcareer'] ?? 0),
                 'text' => 'COM_SPORTSMANAGEMENT_PERSON_STAFF_CAREER',
                 'template' => 'playerstaffcareer',
             ];
         }
 
-        ksort($this->output);
-        echo $this->loadTemplate($config['show_players_layout'] ?? 'no_tabs');
+        $this->output = LayoutPanelHelper::ordered($this->output);
+        echo $this->loadTemplate(LayoutPanelHelper::layout($config['show_players_layout'] ?? null));
         echo $this->loadTemplate('jsminfo');
         ?>
     </div>

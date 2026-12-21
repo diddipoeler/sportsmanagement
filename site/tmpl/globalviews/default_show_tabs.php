@@ -13,43 +13,12 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\LayoutPanelHelper;
 use Joomla\CMS\Language\Text;
 
-$view = (string) ($this->view ?? '');
-$input = $this->input ?? $this->jinput ?? null;
-if (is_object($input) && is_callable([$input, 'getCmd'])) {
-    $view = $input->getCmd('view', $view);
-}
-$output = (array) ($this->output ?? []);
-$tabs = [];
-
-foreach ($output as $key => $templateData) {
-    if ($view === 'player' && is_array($templateData)) {
-        $template = $templateData['template'] ?? '';
-        $label = $templateData['text'] ?? $key;
-        if (!is_string($template) || (!is_string($label) && !is_int($label))) {
-            continue;
-        }
-        $text = (string) $label;
-    } elseif (is_string($templateData)) {
-        $template = $templateData;
-        $text = (string) $key;
-    } else {
-        continue;
-    }
-
-    if (!preg_match('/^[a-zA-Z0-9_]+$/D', $template)) {
-        continue;
-    }
-
-    $tabs[] = [
-        'template' => $template,
-        'text' => $text,
-        'id' => 'jsm-tab-' . substr(sha1($text . '|' . $template), 0, 12),
-    ];
-}
+$tabs = LayoutPanelHelper::panels($this->output ?? [], 'jsm-tab-');
 ?>
-<div class="<?php echo htmlspecialchars((string) ($this->divclassrow ?? 'row'), ENT_QUOTES, 'UTF-8'); ?>" id="show_tabs">
+<div class="<?php echo LayoutPanelHelper::escape($this->divclassrow ?? null, 'row'); ?>" id="show_tabs">
     <?php if ($tabs) : ?>
         <ul class="nav nav-tabs" id="jsm-view-tabs" role="tablist">
             <?php foreach ($tabs as $index => $tab) : ?>
@@ -75,8 +44,8 @@ foreach ($output as $key => $templateData) {
                      role="tabpanel"
                      aria-labelledby="<?php echo htmlspecialchars($tab['id'], ENT_QUOTES, 'UTF-8'); ?>-tab"
                      tabindex="0">
-                    <div class="<?php echo htmlspecialchars((string) ($this->divclasscontainer ?? 'container-fluid'), ENT_QUOTES, 'UTF-8'); ?>">
-                        <div class="<?php echo htmlspecialchars((string) ($this->divclassrow ?? 'row'), ENT_QUOTES, 'UTF-8'); ?>">
+                    <div class="<?php echo LayoutPanelHelper::escape($this->divclasscontainer ?? null, 'container-fluid'); ?>">
+                        <div class="<?php echo LayoutPanelHelper::escape($this->divclassrow ?? null, 'row'); ?>">
                             <?php echo $this->loadTemplate($tab['template']); ?>
                         </div>
                     </div>

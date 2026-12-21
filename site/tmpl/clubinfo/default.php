@@ -12,6 +12,7 @@ defined('_JEXEC') or die('Restricted access');
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Helper\LayoutPanelHelper;
 
 if (!$this->club) {
     return;
@@ -93,7 +94,7 @@ $container = 'container';
         $this->output['COM_SPORTSMANAGEMENT_CLUBINFO_RSSFEED'] = 'rssfeed_4';
     }
 
-    $template = (string) ($this->config['show_clubinfo_tabs'] ?? 'no_tabs');
+    $template = LayoutPanelHelper::layout($this->config['show_clubinfo_tabs'] ?? null);
     echo $this->loadTemplate($template);
     echo $this->loadTemplate('jsminfo');
     ?>

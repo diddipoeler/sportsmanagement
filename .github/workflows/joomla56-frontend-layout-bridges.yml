@@ -10,6 +10,8 @@ on:
       - '.github/tests/joomla56_frontend_layout_bridges.php'
       - '.github/tests/joomla56_frontend_descriptions.php'
       - 'site/src/Helper/DescriptionPresentationHelper.php'
+      - 'site/src/Helper/LayoutPanelHelper.php'
+      - '.github/tests/joomla56_frontend_layout_panels.php'
       - 'site/language/*/*.com_sportsmanagement.ini'
       - '.github/workflows/joomla56-frontend-layout-bridges.yml'
   pull_request:
@@ -20,6 +22,8 @@ on:
       - '.github/tests/joomla56_frontend_layout_bridges.php'
       - '.github/tests/joomla56_frontend_descriptions.php'
       - 'site/src/Helper/DescriptionPresentationHelper.php'
+      - 'site/src/Helper/LayoutPanelHelper.php'
+      - '.github/tests/joomla56_frontend_layout_panels.php'
       - 'site/language/*/*.com_sportsmanagement.ini'
       - '.github/workflows/joomla56-frontend-layout-bridges.yml'
   workflow_dispatch:
@@ -41,6 +45,7 @@ jobs:
         run: |
           php .github/tests/joomla56_frontend_layout_bridges.php
           php .github/tests/joomla56_frontend_descriptions.php
+          php .github/tests/joomla56_frontend_layout_panels.php
       - name: Lint native and compatibility layouts
         shell: bash
         run: |
@@ -51,3 +56,5 @@ jobs:
           php -l .github/tests/joomla56_frontend_layout_bridges.php
           php -l .github/tests/joomla56_frontend_descriptions.php
           php -l site/src/Helper/DescriptionPresentationHelper.php
+          php -l site/src/Helper/LayoutPanelHelper.php
+          php -l .github/tests/joomla56_frontend_layout_panels.php

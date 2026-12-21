@@ -13,23 +13,16 @@
  */
 \defined('_JEXEC') or die;
 
-$columns = max(1, min(12, (int) ($this->config['extended_cols'] ?? 12)));
-$view = $this->input->getCmd('view', (string) ($this->view ?? $this->getName()));
-?>
-<div class="<?php echo htmlspecialchars((string) $this->divclassrow, ENT_QUOTES, 'UTF-8'); ?>" id="no_tabs">
-    <div class="col-<?php echo $columns; ?>">
-        <?php
-        foreach ((array) ($this->output ?? []) as $key => $templateData) {
-            if ($view === 'player' && is_array($templateData)) {
-                $template = (string) ($templateData['template'] ?? '');
-            } else {
-                $template = (string) $templateData;
-            }
+use Diddipoeler\Component\SportsManagement\Site\Helper\LayoutPanelHelper;
 
-            if ($template !== '') {
-                echo $this->loadTemplate($template);
-            }
-        }
-        ?>
+$rawColumns = $this->config['extended_cols'] ?? 12;
+$columns = is_numeric($rawColumns) ? max(1, min(12, (int) $rawColumns)) : 12;
+$panels = LayoutPanelHelper::panels($this->output ?? []);
+?>
+<div class="<?= LayoutPanelHelper::escape($this->divclassrow ?? null, 'row') ?>" id="no_tabs">
+    <div class="col-<?= $columns ?>">
+        <?php foreach ($panels as $panel) : ?>
+            <?= $this->loadTemplate($panel['template']) ?>
+        <?php endforeach; ?>
     </div>
 </div>
