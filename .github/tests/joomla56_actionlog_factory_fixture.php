@@ -9,6 +9,7 @@
  */
 namespace Joomla\CMS\MVC\Factory {
     interface MVCFactoryServiceInterface {
+        /** Expose the Joomla core component MVC factory to the helper. */
         public function getMVCFactory(): object;
     }
 
@@ -34,6 +35,7 @@ namespace Joomla\CMS\MVC\Factory {
 
 namespace Joomla\CMS\Application {
     interface CMSApplicationInterface {
+        /** Boot the named Joomla component for native model creation. */
         public function bootComponent($name): object;
     }
 

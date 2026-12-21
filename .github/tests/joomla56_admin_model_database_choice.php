@@ -18,7 +18,9 @@ namespace Joomla\Database {
 
 namespace Joomla\CMS\Application {
     interface CMSApplicationInterface {
+        /** Identify the active Joomla client for the related model factory. */
         public function isClient($name): bool;
+        /** Return the requested booted component for MVC model creation. */
         public function bootComponent($name): object;
     }
 
@@ -109,6 +111,7 @@ namespace Joomla\CMS\MVC\Model {
 
 namespace Joomla\CMS\MVC\Factory {
     interface MVCFactoryServiceInterface {
+        /** Expose the component MVC factory for native model construction. */
         public function getMVCFactory(): object;
     }
     interface MVCFactoryInterface {}
