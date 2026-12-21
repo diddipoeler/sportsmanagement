@@ -56,29 +56,28 @@ namespace Joomla\CMS\Log {
         }
     }
 }
-namespace Joomla\Http {
-    /** Controlled HTTP transport that refuses to contact the network. */
-    final class HttpFactory {
-        /**
-         * Return a transport which throws a simulated secret-bearing exception.
-         * @param array $options Joomla HTTP settings.
-         * @param array $adapters Allowed HTTP drivers.
-         * @return object Simulated HTTP transport.
-         */
-        public function getHttp(array $options = [], array $adapters = []): object {
-            return new class {
-                /**
-                 * Simulate transport failure without contacting public addresses.
-                 * @param string $url Image URL.
-                 * @param array $headers HTTP headers.
-                 * @param int $timeout Request timeout.
-                 * @return never Always throws the fixture exception.
-                 */
-                public function get(string $url, array $headers, int $timeout): never {
-                    throw new \RuntimeException('password=remote-secret SELECT hidden');
-                }
-            };
-        }
+namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
+    /**
+     * Make the simulated transport available without requiring the cURL extension.
+     * Other feature probes retain PHP's normal behaviour.
+     * @param string $name Function name being tested.
+     * @return bool Whether the function is available.
+     */
+    function function_exists(string $name): bool
+    {
+        return $name === 'curl_init' || \function_exists($name);
+    }
+
+    /**
+     * Simulate the pinned cURL transport failing before any network request.
+     * The production helper resolves unqualified curl_init() in this namespace,
+     * so no external address is contacted and the exception is deterministic.
+     * @param string $url Validated image URL.
+     * @return never Always throws the fixture transport exception.
+     */
+    function curl_init(string $url): never
+    {
+        throw new \RuntimeException('password=remote-secret SELECT hidden');
     }
 }
 namespace {
