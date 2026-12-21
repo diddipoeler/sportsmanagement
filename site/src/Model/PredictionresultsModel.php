@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService;
+
 use DateTimeImmutable;
 use DateTimeZone;
 use Joomla\CMS\Pagination\Pagination;
@@ -48,11 +50,6 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
             $projects
         )));
 
-        if ($this->projectId <= 0) {
-            $raw = (string) $this->siteApplication()->getInput()->get('pj', '', 'string');
-            $this->projectId = $this->extractId($raw);
-        }
-
         if ($this->projectId <= 0 || !in_array($this->projectId, $projectIds, true)) {
             $this->projectId = $projectIds[0] ?? 0;
         }
@@ -66,11 +63,6 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
      */
     public function getRoundId(): int
     {
-        if ($this->roundId <= 0) {
-            $raw = (string) $this->siteApplication()->getInput()->get('r', '', 'string');
-            $this->roundId = $this->extractId($raw);
-        }
-
         $projectId = $this->getProjectId();
         if ($projectId <= 0) {
             return 0;
@@ -409,7 +401,7 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
     public function getCurrentPredictionMemberNumericId(): int
     {
         $member = $this->getPredictionMember();
-        return $this->extractId((string) ($member->pmID ?? '0'));
+        return $this->extractId($member->pmID ?? 0);
     }
 
     /**
@@ -692,19 +684,7 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
      */
     private function parseIds(mixed $value): array
     {
-        $parts = is_array($value) ? $value : preg_split('/[\s,;]+/', trim((string) $value));
-        $ids = [];
-        foreach ((array) $parts as $part) {
-            if (is_array($part)) {
-                $ids = array_merge($ids, $this->parseIds($part));
-                continue;
-            }
-            $id = $this->extractId((string) $part);
-            if ($id > 0) {
-                $ids[] = $id;
-            }
-        }
-        return array_values(array_unique($ids));
+        return (new PredictionScoringService())->selectionIds($value, true);
     }
 
     /**
@@ -762,24 +742,12 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
     /**
      * Extract a positive ID from an optional Joomla-style ID:alias value.
      *
-     * @param string $value value value.
-     * @return int
+     * @param mixed $value Numeric ID or Joomla ID:alias slug.
+     * @return int Positive ID or zero.
      */
-    private function extractId(string $value): int
+    private function extractId(mixed $value): int
     {
-        if ($value === '') {
-            return 0;
-        }
-        $numericPart = trim((string) strtok($value, ':'));
-
-        if (strlen($numericPart) > 20 || preg_match('/^[0-9]+$/D', $numericPart) !== 1) {
-            return 0;
-        }
-
-        $digits = ltrim($numericPart, '0');
-        $id = $digits === '' ? false : filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return $id === false ? 0 : $id;
+        return (new PredictionScoringService())->selectionId($value);
     }
 
     /**

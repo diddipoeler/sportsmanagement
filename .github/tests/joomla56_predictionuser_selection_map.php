@@ -15,6 +15,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
 
 namespace {
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Service/PredictionScoringService.php';
     require_once dirname(__DIR__, 2) . '/site/src/Model/PredictionuserModel.php';
 
     $model = new \Diddipoeler\Component\SportsManagement\Site\Model\PredictionuserModel();
@@ -31,6 +32,10 @@ namespace {
 
     if ($multi !== [12 => [34, 45], 8 => [3]]) {
         throw new \RuntimeException('Prediction multi-team selections must keep only valid pairs.');
+    }
+
+    if ($model->selectionMap('0012:project,0042:team;12,43;7,1:bad:slug') !== [12 => 43]) {
+        throw new \RuntimeException('Editor and profile selectors do not share Joomla ID:alias validation.');
     }
 
     echo "Prediction member selection parser OK\n";

@@ -137,6 +137,7 @@ final class LegacySiteModelAliases
             };
             $dependencies = match ($name) {
                 'jsonfeed' => ['Service/GoogleCalendarReadService.php'],
+                'prediction', 'predictionentry', 'predictionranking', 'predictionresults', 'predictionuser', 'predictionusers', 'predictionrules' => ['Service/PredictionScoringService.php'],
                 'rankingalltime' => ['Model/RankingalltimeModel.php'],
                 'statsranking', 'statsrankingteams' => ['Model/SportsManagementStatsRankingModel.php'],
                 'staff', 'referee' => ['Model/PersonModel.php'],

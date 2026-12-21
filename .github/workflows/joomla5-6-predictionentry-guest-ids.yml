@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/src/Model/PredictionentryModel.php'
+      - 'site/src/Service/PredictionScoringService.php'
       - '.github/tests/joomla56_predictionentry_guest_ids.php'
       - '.github/workflows/joomla5-6-predictionentry-guest-ids.yml'
   pull_request:

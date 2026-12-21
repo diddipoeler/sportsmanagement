@@ -56,11 +56,6 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
             $projects
         )));
 
-        if ($this->projectId <= 0) {
-            $raw = (string) $this->siteApplication()->getInput()->get('pj', '', 'string');
-            $this->projectId = $this->extractId($raw);
-        }
-
         if ($this->projectId <= 0 || !in_array($this->projectId, $projectIds, true)) {
             $this->projectId = $projectIds[0] ?? 0;
         }
@@ -76,11 +71,6 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
      */
     public function getRoundId(): int
     {
-        if ($this->roundId <= 0) {
-            $raw = (string) $this->siteApplication()->getInput()->get('r', '', 'string');
-            $this->roundId = $this->extractId($raw);
-        }
-
         $projectId = $this->getProjectId();
         if ($projectId <= 0) {
             return 0;
@@ -101,11 +91,6 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
      */
     public function getFromRoundId(): int
     {
-        if ($this->fromRoundId <= 0) {
-            $raw = (string) $this->siteApplication()->getInput()->get('from', '', 'string');
-            $this->fromRoundId = $this->extractId($raw);
-        }
-
         $projectId = $this->getProjectId();
         if ($this->fromRoundId <= 0 || !$this->roundBelongsToProject($this->fromRoundId, $projectId)) {
             $this->fromRoundId = max(1, $this->getRoundId());
@@ -122,11 +107,6 @@ final class PredictionrankingModel extends SportsManagementPredictionReadModel
      */
     public function getToRoundId(): int
     {
-        if ($this->toRoundId <= 0) {
-            $raw = (string) $this->siteApplication()->getInput()->get('to', '', 'string');
-            $this->toRoundId = $this->extractId($raw);
-        }
-
         $projectId = $this->getProjectId();
         if ($this->toRoundId <= 0 || !$this->roundBelongsToProject($this->toRoundId, $projectId)) {
             $this->toRoundId = $this->getRoundId();

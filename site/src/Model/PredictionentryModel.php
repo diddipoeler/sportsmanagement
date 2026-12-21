@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService;
+
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -704,39 +706,7 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
      */
     protected function normaliseIdList(mixed $value): array
     {
-        if (is_array($value)) {
-            $values = $value;
-        } elseif (is_int($value) || is_string($value)) {
-            $values = preg_split('/[;,\s]+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-        } else {
-            return [];
-        }
-
-        $ids = [];
-        foreach ($values as $item) {
-            if (!is_int($item) && !is_string($item)) {
-                continue;
-            }
-
-            $raw = trim((string) $item);
-            if (!preg_match('/^([0-9]+)(?::[^:\s,;]+)?$/D', $raw, $match)) {
-                continue;
-            }
-
-            $digits = ltrim($match[1], '0');
-            if ($digits === '') {
-                continue;
-            }
-
-            $id = filter_var($digits, FILTER_VALIDATE_INT, [
-                'options' => ['min_range' => 1],
-            ]);
-            if ($id !== false) {
-                $ids[$id] = $id;
-            }
-        }
-
-        return array_values($ids);
+        return (new PredictionScoringService())->selectionIds($value);
     }
 
     /**
@@ -748,23 +718,7 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
      */
     protected function extractMemberId(mixed $value): int
     {
-        if (!is_int($value) && !is_string($value)) {
-            return 0;
-        }
-
-        $raw = trim((string) $value);
-        if (!preg_match('/^([0-9]+)(?::[^:\s,;]+)?$/D', $raw, $matches)) {
-            return 0;
-        }
-
-        $digits = ltrim($matches[1], '0');
-        if ($digits === '') {
-            return 0;
-        }
-
-        $id = filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return $id === false ? 0 : $id;
+        return (new PredictionScoringService())->selectionId($value);
     }
 
     /**

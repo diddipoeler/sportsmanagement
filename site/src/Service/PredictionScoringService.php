@@ -90,12 +90,13 @@ final class PredictionScoringService
 
     /**
      * Interpret a positive Joomla identifier without truncating malformed values.
-     * @param string $value Decimal ID or ID:alias.
+     * @param mixed $value Decimal ID or ID:alias, never a boolean, float or structured value.
      * @return int Positive ID, or zero for an invalid value.
      */
-    public function selectionId(string $value): int
+    public function selectionId(mixed $value): int
     {
-        if (!preg_match('/^([0-9]+)(?::[^:\s,;]+)?$/D', trim($value), $matches)) {
+        if ((!is_int($value) && !is_string($value))
+            || !preg_match('/^([0-9]+)(?::[^:\s,;]+)?$/D', trim((string) $value), $matches)) {
             return 0;
         }
 
@@ -113,24 +114,81 @@ final class PredictionScoringService
      */
     public function projectTeamSelections(string $raw, int $projectId): array
     {
-        if ($projectId <= 0) {
-            return [];
-        }
+        return $projectId > 0 ? ($this->selectionMap($raw, true)[$projectId] ?? []) : [];
+    }
 
-        $teams = [];
+    /**
+     * Decode stored project/team pairs for member profiles, editors and bonus scoring.
+     * @param string $raw Semicolon-separated project,team pairs.
+     * @param bool $multiple Retain all teams, or the latest selection for each project.
+     * @return array<int,int|array<int,int>> Valid selections grouped by project.
+     */
+    public function selectionMap(string $raw, bool $multiple = false): array
+    {
+        $result = [];
         foreach (explode(';', $raw) as $entry) {
             $pair = explode(',', $entry);
-            if (count($pair) !== 2 || $this->selectionId($pair[0]) !== $projectId) {
+            if (count($pair) !== 2) {
                 continue;
             }
 
+            $projectId = $this->selectionId($pair[0]);
             $teamId = $this->selectionId($pair[1]);
-            if ($teamId > 0) {
-                $teams[] = $teamId;
+            if ($projectId <= 0 || $teamId <= 0) {
+                continue;
+            }
+
+            if ($multiple) {
+                $result[$projectId][] = $teamId;
+            } else {
+                $result[$projectId] = $teamId;
             }
         }
 
-        return $teams;
+        return $result;
+    }
+
+    /**
+     * Read a configured ID list, keeping flat-entry and nested-results contracts distinct.
+     * @param mixed $value Configured scalar or array of selectors.
+     * @param bool $allowNested Whether nested arrays from results configuration are accepted.
+     * @param int $depth Internal depth guard for malformed recursively nested arrays.
+     * @return array<int,int> Distinct positive identifiers in their original order.
+     */
+    public function selectionIds(mixed $value, bool $allowNested = false, int $depth = 0): array
+    {
+        if ($depth > 16 || (!is_array($value) && !is_string($value) && !is_int($value))) {
+            return [];
+        }
+
+        $parts = is_array($value) ? $value : (preg_split('/[;,\s]+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        $ids = [];
+        foreach ($parts as $part) {
+            if ($allowNested && is_array($part)) {
+                foreach ($this->selectionIds($part, true, $depth + 1) as $id) {
+                    $ids[$id] = $id;
+                }
+                continue;
+            }
+
+            $id = $this->selectionId($part);
+            if ($id > 0) {
+                $ids[$id] = $id;
+            }
+        }
+
+        return array_values($ids);
+    }
+
+    /**
+     * Interpret the raw database switch exactly as the native site database binding does.
+     * @param mixed $value Unfiltered Joomla request value.
+     * @return int Supported database selector zero or one.
+     */
+    public function databaseSelector(mixed $value): int
+    {
+        return $value === 1 || (is_string($value) && strlen($value) <= 64
+            && preg_match('/^0*1$/D', $value) === 1) ? 1 : 0;
     }
 
     /**
@@ -141,7 +199,7 @@ final class PredictionScoringService
      */
     public function championPoints(int $teamId, ?object $settings): int|false
     {
-        $champion = $this->selectionId((string) ($settings->league_champ ?? ''));
+        $champion = $this->selectionId($settings->league_champ ?? null);
         if ($champion <= 0) {
             return false;
         }

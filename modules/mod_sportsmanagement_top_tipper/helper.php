@@ -14,6 +14,7 @@ use Diddipoeler\Component\SportsManagement\Site\Model\PredictionrankingModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementPredictionModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementPredictionReadModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Module\SportsManagementTopTipper\Site\Helper\TopTipperHelper;
@@ -23,6 +24,7 @@ $nativeDependencies = [
     SportsManagementDatabaseResolver::class => JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
     SportsManagementSiteApplicationResolver::class => JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
     SportsManagementModel::class => JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
+    PredictionScoringService::class => JPATH_SITE . '/components/com_sportsmanagement/src/Service/PredictionScoringService.php',
     SportsManagementPredictionModel::class => JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementPredictionModel.php',
     SportsManagementPredictionReadModel::class => JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementPredictionReadModel.php',
     PredictionrankingModel::class => JPATH_SITE . '/components/com_sportsmanagement/src/Model/PredictionrankingModel.php',
@@ -40,6 +42,7 @@ foreach ([
     SportsManagementDatabaseResolver::class,
     SportsManagementSiteApplicationResolver::class,
     SportsManagementModel::class,
+    PredictionScoringService::class,
     SportsManagementPredictionModel::class,
     SportsManagementPredictionReadModel::class,
     PredictionrankingModel::class,

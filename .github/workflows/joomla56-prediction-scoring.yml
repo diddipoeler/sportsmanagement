@@ -9,6 +9,7 @@ on:
       - 'site/src/Model/Prediction*Model.php'
       - 'site/src/Model/SportsManagementPrediction*Model.php'
       - '.github/tests/joomla56_prediction_round_portability.php'
+      - '.github/tests/joomla56_prediction_member_identity.php'
       - '.github/workflows/joomla56-prediction-scoring.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -19,6 +20,7 @@ on:
       - 'site/src/Model/Prediction*Model.php'
       - 'site/src/Model/SportsManagementPrediction*Model.php'
       - '.github/tests/joomla56_prediction_round_portability.php'
+      - '.github/tests/joomla56_prediction_member_identity.php'
       - '.github/workflows/joomla56-prediction-scoring.yml'
   workflow_dispatch:
 permissions:
@@ -46,6 +48,13 @@ jobs:
           php -l site/src/Model/PredictionModel.php
           php -l site/src/Model/PredictionrankingModel.php
           php -l site/src/Model/PredictionresultsModel.php
+          php -l site/src/Model/PredictionuserModel.php
+          php -l site/src/Model/PredictionusersModel.php
           php -l .github/tests/joomla56_prediction_round_portability.php
-      - name: Check scoring, bonus team ownership, context resets and member batches
-        run: php .github/tests/joomla56_prediction_round_portability.php
+      - name: Check native factory, strict selectors, scoring, ownership and database resets
+        run: |
+          php .github/tests/joomla56_prediction_round_portability.php
+          php .github/tests/joomla56_predictionentry_guest_ids.php
+          php .github/tests/joomla56_predictionusers_guest_ids.php
+          php .github/tests/joomla56_predictionuser_selection_map.php
+          php .github/tests/joomla56_prediction_member_identity.php

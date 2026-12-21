@@ -27,6 +27,7 @@ use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService
 use Diddipoeler\Component\SportsManagement\Site\Service\PredictionResultReceiptService;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
+use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Log\Log;
 use Diddipoeler\Component\SportsManagement\Site\Model\PredictionentryModel as NativePredictionModel;
@@ -50,40 +51,52 @@ class PredictionModel extends BaseDatabaseModel
     }
 
 	/**
-	 * Build the native Joomla 5/6 prediction model for legacy static callers.
+	 * Resolve a fresh Joomla 5/6 prediction model through the installed component MVC factory.
+	 * The global compatibility class retains its explicit context, but no longer
+	 * constructs a database model or manually includes its MVC dependencies.
+	 * @return NativePredictionModel Model with the selected game, member, project, round and database.
+	 * @throws \RuntimeException When the installed component cannot supply the native model.
 	 */
 	private static function nativePredictionModel(): NativePredictionModel
 	{
-		if (!class_exists(NativePredictionModel::class)) {
-			foreach ([
-				JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementDatabaseResolver.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Service/SportsManagementSiteApplicationResolver.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementPredictionModel.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementPredictionReadModel.php',
-				JPATH_SITE . '/components/com_sportsmanagement/src/Model/PredictionentryModel.php',
-			] as $nativeFile) {
-				if (is_file($nativeFile)) {
-					require_once $nativeFile;
-				}
-			}
+		$component = self::siteApplication()->bootComponent('com_sportsmanagement');
+		if (!$component instanceof MVCFactoryServiceInterface) {
+			throw new \RuntimeException('SportsManagement prediction MVC factory is unavailable.', 500);
 		}
 
-		if (!class_exists(NativePredictionModel::class)) {
-			throw new \RuntimeException('SportsManagement native Prediction model could not be loaded.', 500);
+		$model = $component->getMVCFactory()->createModel('Predictionentry', 'Site', ['ignore_request' => true]);
+		if (!$model instanceof NativePredictionModel) {
+			throw new \RuntimeException('SportsManagement native Prediction model is unavailable.', 500);
 		}
 
-		$model = new NativePredictionModel();
+		$selection = self::scoringService();
 		$model->setLegacyContext(
-			(int) self::$predictionGameID,
-			(int) self::$predictionMemberID,
-			(int) self::$pjID,
-			(int) self::$roundID,
-			(int) self::$cfg_which_database
+			$selection->selectionId(self::$predictionGameID),
+			$selection->selectionId(self::$predictionMemberID),
+			$selection->selectionId(self::$pjID),
+			$selection->selectionId(self::$roundID),
+			$selection->databaseSelector(self::$cfg_which_database)
 		);
 
 		return $model;
 	}
+
+    /**
+     * Report a compatibility read failure without exposing the SQL or credentials in its exception.
+     * @param \Throwable $error Internal model or database error.
+     * @param string $operation Trusted compatibility method name.
+     * @return void
+     */
+    private static function reportLegacyReadFailure(\Throwable $error, string $operation): void
+    {
+        try {
+            Log::add($operation . ' failed: ' . get_class($error), Log::ERROR, 'com_sportsmanagement');
+        } catch (\Throwable) {
+            // The public error must not depend on the logging backend.
+        }
+
+        self::siteApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
+    }
 
     /** Resolve the shared stateless rules for historical non-autoloaded entry points. */
     private static function scoringService(): PredictionScoringService
@@ -154,16 +167,17 @@ class PredictionModel extends BaseDatabaseModel
 		parent::__construct($config, $factory);
 
 		$input = self::siteApplication()->getInput();
+		$selection = self::scoringService();
 
-		self::$roundID            = $input->getInt('r', 0);
-		self::$pjID               = $input->getInt('pj', 0);
-		self::$from               = $input->getInt('from', self::$roundID);
-		self::$to                 = $input->getInt('to', self::$roundID);
-		self::$predictionGameID   = $input->getInt('prediction_id', 0);
-		self::$cfg_which_database = $input->getInt('cfg_which_database', 0);
-		self::$predictionMemberID = $input->getInt('uid', 0);
-		self::$joomlaUserID       = $input->getInt('juid', 0);
-		self::$pggroup            = $input->getInt('pggroup', 0);
+		self::$roundID            = $selection->selectionId($input->get('r', 0, 'raw'));
+		self::$pjID               = $selection->selectionId($input->get('pj', 0, 'raw'));
+		self::$from               = $selection->selectionId($input->get('from', self::$roundID, 'raw'));
+		self::$to                 = $selection->selectionId($input->get('to', self::$roundID, 'raw'));
+		self::$predictionGameID   = $selection->selectionId($input->get('prediction_id', 0, 'raw'));
+		self::$cfg_which_database = $selection->databaseSelector($input->get('cfg_which_database', 0, 'raw'));
+		self::$predictionMemberID = $selection->selectionId($input->get('uid', 0, 'raw'));
+		self::$joomlaUserID       = $selection->selectionId($input->get('juid', 0, 'raw'));
+		self::$pggroup            = $selection->selectionId($input->get('pggroup', 0, 'raw'));
 		self::$pggrouprank        = $input->getInt('pggrouprank', 0);
 		self::$isNewMember        = $input->getInt('s', 0);
 		self::$tippEntryDone      = $input->getInt('eok', 0);
@@ -265,8 +279,12 @@ class PredictionModel extends BaseDatabaseModel
 	 */
 	static function getPredictionMemberAvatar($members, $configavatar)
 	{
-		$userId = (int) $members;
-		$source = (string) $configavatar;
+		$userId = self::scoringService()->selectionId($members);
+		$source = is_string($configavatar) ? $configavatar : '';
+
+		if ($userId <= 0) {
+			return false;
+		}
 
 		if ($source === 'com_cbe15')
 		{
@@ -299,10 +317,7 @@ class PredictionModel extends BaseDatabaseModel
 		}
 		catch (\Throwable $e)
 		{
-			self::siteApplication()->enqueueMessage(
-				__METHOD__ . ' ' . __LINE__ . ' ' . $e->getMessage(),
-				'error'
-			);
+			self::reportLegacyReadFailure($e, __METHOD__);
 
 			return false;
 		}
@@ -1230,10 +1245,7 @@ class PredictionModel extends BaseDatabaseModel
 		}
 		catch (\Throwable $e)
 		{
-			self::siteApplication()->enqueueMessage(
-				__METHOD__ . ' ' . __LINE__ . ' ' . $e->getMessage(),
-				'error'
-			);
+			self::reportLegacyReadFailure($e, __METHOD__);
 
 			return false;
 		}

@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -33,6 +34,7 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
     protected int $tippEntryDone = 0;
     protected int $type = 0;
     protected int $page = 1;
+    private array $requestedSelection = [];
 
     /**
      * Initialise the prediction model from the active Joomla site request.
@@ -46,20 +48,22 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
         parent::__construct($config, $factory);
 
         $input = $this->siteApplication()->getInput();
-        $this->predictionGameId = $input->getInt('prediction_id', 0);
-        $this->predictionMemberId = $input->getInt('uid', 0);
-        $this->projectId = $input->getInt('pj', 0);
-        $this->roundId = $input->getInt('r', 0);
-        $this->fromRoundId = $input->getInt('from', $this->roundId);
-        $this->toRoundId = $input->getInt('to', $this->roundId);
-        $this->groupId = $input->getInt('pggroup', 0);
+        $selection = new PredictionScoringService();
+        $this->predictionGameId = $selection->selectionId($input->get('prediction_id', 0, 'raw'));
+        $this->predictionMemberId = $selection->selectionId($input->get('uid', 0, 'raw'));
+        $this->projectId = $selection->selectionId($input->get('pj', 0, 'raw'));
+        $this->roundId = $selection->selectionId($input->get('r', 0, 'raw'));
+        $this->fromRoundId = $selection->selectionId($input->get('from', $this->roundId, 'raw'));
+        $this->toRoundId = $selection->selectionId($input->get('to', $this->roundId, 'raw'));
+        $this->groupId = $selection->selectionId($input->get('pggroup', 0, 'raw'));
         $this->groupRank = $input->getInt('pggrouprank', 0);
-        $this->joomlaUserId = $input->getInt('juid', 0);
-        $this->databaseSelector = $input->getInt('cfg_which_database', 0);
+        $this->joomlaUserId = $selection->selectionId($input->get('juid', 0, 'raw'));
+        $this->databaseSelector = $selection->databaseSelector($input->get('cfg_which_database', 0, 'raw'));
         $this->isNewMember = $input->getInt('s', 0);
         $this->tippEntryDone = $input->getInt('eok', 0);
         $this->type = $input->getInt('type', 0);
         $this->page = max(1, $input->getInt('page', 1));
+        $this->captureRequestedSelection();
     }
 
     /**
@@ -79,6 +83,7 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
         // Explicit callers must not inherit a range from another game or project.
         $this->fromRoundId = $this->roundId;
         $this->toRoundId = $this->roundId;
+        $this->captureRequestedSelection();
         $this->setDatabaseSelector($databaseSelector);
     }
 
@@ -92,7 +97,25 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
         $selector = $selector === 1 ? 1 : 0;
         parent::setDatabaseSelector($selector);
         $this->databaseSelector = $selector;
+        foreach ($this->requestedSelection as $property => $value) {
+            $this->$property = $value;
+        }
         $this->clearPredictionCaches();
+    }
+
+    /**
+     * Remember the explicit IDs before a view resolves current project, member and round fallbacks.
+     * @return void
+     */
+    private function captureRequestedSelection(): void
+    {
+        $this->requestedSelection = [
+            'predictionMemberId' => $this->predictionMemberId,
+            'projectId' => $this->projectId,
+            'roundId' => $this->roundId,
+            'fromRoundId' => $this->fromRoundId,
+            'toRoundId' => $this->toRoundId,
+        ];
     }
 
     /**

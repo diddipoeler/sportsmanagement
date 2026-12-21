@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService;
+
 use DateTimeImmutable;
 use DateTimeZone;
 use Joomla\Database\ParameterType;
@@ -470,30 +472,7 @@ final class PredictionusersModel extends SportsManagementPredictionReadModel
      */
     private function parseMemberTeamSelections(string $raw, bool $multiple): array
     {
-        $result = [];
-
-        foreach (array_filter(array_map('trim', explode(';', $raw))) as $part) {
-            $pair = array_map('trim', explode(',', $part));
-
-            if (count($pair) !== 2) {
-                continue;
-            }
-
-            $projectId = $this->extractMemberId($pair[0]);
-            $teamId = $this->extractMemberId($pair[1]);
-
-            if ($projectId <= 0 || $teamId <= 0) {
-                continue;
-            }
-
-            if ($multiple) {
-                $result[$projectId][] = $teamId;
-            } else {
-                $result[$projectId] = $teamId;
-            }
-        }
-
-        return $result;
+        return (new PredictionScoringService())->selectionMap($raw, $multiple);
     }
 
     /**
@@ -559,23 +538,7 @@ final class PredictionusersModel extends SportsManagementPredictionReadModel
      */
     private function extractMemberId(mixed $value): int
     {
-        if (!is_int($value) && !is_string($value)) {
-            return 0;
-        }
-
-        $raw = trim((string) $value);
-        if (!preg_match('/^([0-9]+)(?::[^:\\s,;]+)?$/D', $raw, $matches)) {
-            return 0;
-        }
-
-        $digits = ltrim($matches[1], '0');
-        if ($digits === '') {
-            return 0;
-        }
-
-        $id = filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return $id === false ? 0 : $id;
+        return (new PredictionScoringService())->selectionId($value);
     }
 
     /**

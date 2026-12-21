@@ -28,6 +28,13 @@ Die 13 nicht gleichnamig vorhandenen Frontend-Nicht-PHP-Dateien umfassen sechs h
 
 Nächste Prioritäten: verbleibende Legacy-interne Aufrufe und statische Tippspiellogik schrittweise ablösen, Funktionsregressionen in weniger häufig genutzten Ansichten und individuellen Overrides prüfen und die erfolgreiche Installationsmatrix bei Änderungen erhalten. Die vollständige Strukturabdeckung erlaubt es nicht, bestehende Kompatibilitätsklassen oder kundenspezifische Dateien ohne Prüfung zu entfernen.
 
+## Native Tippspiel-MVC-Factory, Selektoren und Datenbankwechsel (21. Dezember 2026)
+
+- Die historische statische Klasse `PredictionModel` erstellt `PredictionentryModel` nur noch über die native MVCFactory des installierten Joomla-Komponentenservices. Ein fehlender oder falscher Modelltyp führt zu einem kontrollierten Fehler, nicht zu einer direkten Konstruktion mit manuell eingebundenen Modellklassen. Die alten öffentlichen Klassennamen bleiben als Kompatibilitäts-API bestehen.
+- Die Tippabgabe, Ergebnisse, Rangliste, Profilansicht und Profilbearbeitung nutzen dieselben zustandslosen ID-, Listen- und Teamzuordnungsregeln im `PredictionScoringService`. Joomla-ID:alias, führende Nullen und gültige numerische IDs bleiben verwendbar. Teilzahlen, Boolean, Fließkommazahlen und ungültige verschachtelte Werte werden nicht zu IDs umgedeutet; nur die Ergebnis-Konfiguration unterstützt weiterhin verschachtelte ID-Listen.
+- Native und historische Modelle lesen die betreffenden Request-IDs ungefiltert und validieren sie vor Verwendung. Direkte Datenbankwechsel stellen die ursprünglich ausgewählten Projekt-, Mitglieds- und Runden-IDs wieder her und verwerfen abgeleitete Caches. Zwei historische Fehlerpfade zeigen nur die allgemeine Joomla-Fehlermeldung; im Log stehen Methoden- und Fehlerklassennamen ohne private SQL-Details.
+- Die Tests prüfen auch die native Factory (einschließlich fehlerhafter oder fehlender Rückgabe), die Kompatibilitätsaliase, die Selektoren und Datenbankwechsel unter PHP 8.3–8.5. Die bisherigen Kompatibilitätswege bleiben installiert; vollständige Funktionstests aller Zusatz-Erweiterungen und Overrides bleiben erforderlich.
+
 ## Native Tippspiel-Bonuspunkte und Kontextwechsel (20. Dezember 2026)
 
 - Die native Tippspielrangliste verwendet die bereits geladene, veröffentlichte Projektkonfiguration für Meister- und Final-four-Punkte statt zwei zusätzlicher Datenbankabfragen je Teilnehmer. Native und historische statische Aufrufer teilen die Bonus-Auswertung im zustandslosen `PredictionScoringService`; der historische Einzelauswahl-Rückgabevertrag bleibt erhalten.

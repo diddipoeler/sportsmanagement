@@ -19,7 +19,37 @@ namespace Joomla\Database {
     final class ParameterType { public const INTEGER = 1; }
 }
 namespace Joomla\CMS\MVC\Model {
-    class BaseDatabaseModel {}
+    class BaseDatabaseModel {
+        /** Mimic Joomla's optional model options and MVC factory constructor. */
+        public function __construct($config = [], $factory = null) {}
+    }
+}
+namespace Joomla\CMS\Application {
+    interface CMSApplicationInterface {}
+}
+namespace Joomla\CMS\MVC\Factory {
+    interface MVCFactoryServiceInterface {
+        public function getMVCFactory(): object;
+    }
+}
+namespace Joomla\CMS\Log {
+    final class Log {
+        public const ERROR = 3;
+        public static array $messages = [];
+
+        /** Record sanitised diagnostics emitted by the compatibility facade. */
+        public static function add(string $message, int $level, string $category): void {
+            self::$messages[] = $message;
+        }
+    }
+}
+namespace Diddipoeler\Component\SportsManagement\Site\Service {
+    final class SportsManagementSiteApplicationResolver {
+        /** Resolve the isolated Joomla application used by native and historical callers. */
+        public static function resolve(): \PredictionApplicationFixture {
+            return \PredictionApplicationFixture::$instance;
+        }
+    }
 }
 namespace Diddipoeler\Component\SportsManagement\Site\Model {
     /** Isolated constructor and database seam for real prediction models. */
@@ -28,13 +58,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
         private int $selector = 0;
         public function __construct($config = [], $factory = null) {}
         protected function siteApplication(): object {
-            return new class {
-                public function getInput(): object {
-                    return new class {
-                        public function getInt(string $name, int $default = 0): int { return $default; }
-                    };
-                }
-            };
+            return \PredictionApplicationFixture::$instance;
         }
         public function setDatabaseSelector(int $selector): void { $this->selector = $selector; }
         public function getDatabase(): object { return self::$connections[$this->selector]; }
@@ -54,6 +78,77 @@ namespace {
     foreach (['SportsManagementPredictionModel', 'SportsManagementPredictionReadModel', 'PredictionentryModel', 'PredictionModel', 'PredictionrankingModel', 'PredictionresultsModel'] as $name) {
         require_once $root . '/site/src/Model/' . $name . '.php';
     }
+    /**
+     * Joomla input seam which preserves raw values instead of applying an integer filter.
+     */
+    final class PredictionInputFixture {
+        public array $values = [];
+
+        /** Return the requested raw selector or its default. */
+        public function get(string $name, mixed $default = null, string $filter = 'raw'): mixed {
+            return $this->values[$name] ?? $default;
+        }
+
+        /** Read non-identifier display controls using the legacy integer semantics. */
+        public function getInt(string $name, int $default = 0): int {
+            return (int) ($this->values[$name] ?? $default);
+        }
+    }
+
+    /** Assertion seam for the installed component's native MVC factory. */
+    final class PredictionFactoryFixture {
+        public array $requests = [];
+        public bool $missing = false;
+
+        /** Create the selected native model and record the Joomla factory arguments. */
+        public function createModel(string $name, string $client, array $config): ?object {
+            $this->requests[] = [$name, $client, $config];
+            return $this->missing ? null : new PredictionentryModel();
+        }
+    }
+
+    /** Minimal installed Joomla component with the standard MVC factory contract. */
+    final class PredictionComponentFixture implements \Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface {
+        /** Preserve the factory supplied by the test application. */
+        public function __construct(private PredictionFactoryFixture $factory) {}
+
+        /** Return the native model factory for this installed component. */
+        public function getMVCFactory(): object { return $this->factory; }
+    }
+
+    /** Provide the site application seam for static compatibility and native models. */
+    final class PredictionApplicationFixture implements \Joomla\CMS\Application\CMSApplicationInterface {
+        public static self $instance;
+        public PredictionInputFixture $input;
+        public PredictionFactoryFixture $factory;
+        public bool $missingComponent = false;
+        public array $messages = [];
+
+        /** Create an isolated input and MVC factory. */
+        public function __construct() {
+            $this->input = new PredictionInputFixture();
+            $this->factory = new PredictionFactoryFixture();
+        }
+
+        /** Return the current request input without losing raw values. */
+        public function getInput(): PredictionInputFixture { return $this->input; }
+
+        /** Resolve the installed SportsManagement component, never an arbitrary component. */
+        public function bootComponent(string $component): object {
+            if ($component !== 'com_sportsmanagement') {
+                throw new \RuntimeException('Unexpected component boot.');
+            }
+            return $this->missingComponent ? new \stdClass() : new PredictionComponentFixture($this->factory);
+        }
+
+        /** Capture generic error messages exposed to frontend callers. */
+        public function enqueueMessage(string $message, string $type): void {
+            $this->messages[] = [$message, $type];
+        }
+    }
+
+    PredictionApplicationFixture::$instance = new PredictionApplicationFixture();
+
     /** Query recorder rejecting database-specific slug expressions. */
     final class PredictionQueryFixture {
         public array $selects = [], $params = [], $orders = [], $joins = [], $filters = [], $where = [];
@@ -121,6 +216,66 @@ namespace {
     expectPrediction($model->resolveLegacyRoundSlug(7, 12) === null && end($db->queries)->selects === ['id'], 'Existing round with zero round code must remain selected.');
     $db->results = [null, null, null];
     expectPrediction($model->resolveLegacyRoundSlug(7, 99) === null, 'Project without rounds returned a reference.');
+
+    // Native model construction and the compatibility facade share strict raw request IDs.
+    $app = PredictionApplicationFixture::$instance;
+    $app->input->values = [
+        'prediction_id' => '4junk', 'uid' => true, 'pj' => '007:project',
+        'r' => '11:bad:slug', 'from' => '0012:round', 'to' => [13],
+        'juid' => 3.5, 'cfg_which_database' => '1:external',
+    ];
+    $rawReader = new class extends \Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementPredictionModel {};
+    expectPrediction($rawReader->getPredictionGameId() === 0 && $rawReader->getPredictionMemberId() === 0
+        && $rawReader->getProjectId() === 7 && $rawReader->getRoundId() === 0
+        && $rawReader->getFromRoundId() === 12 && $rawReader->getToRoundId() === 0
+        && $rawReader->getJoomlaUserId() === 0 && $rawReader->getDatabaseSelector() === 0,
+        'Native prediction construction partially converted malformed request identifiers.');
+    new PredictionModel();
+    expectPrediction(PredictionModel::$predictionGameID === 0 && PredictionModel::$predictionMemberID === 0
+        && PredictionModel::$pjID === 7 && PredictionModel::$roundID === 0
+        && PredictionModel::$from === 12 && PredictionModel::$to === 0
+        && PredictionModel::$joomlaUserID === 0 && PredictionModel::$cfg_which_database === 0,
+        'Historical prediction constructor disagrees with native request validation.');
+    $app->input->values = [];
+
+    $nativeFactory = new \ReflectionMethod(PredictionModel::class, 'nativePredictionModel');
+    PredictionModel::$predictionGameID = '004:game';
+    PredictionModel::$predictionMemberID = '17:member';
+    PredictionModel::$pjID = '7:project';
+    PredictionModel::$roundID = '11:round';
+    PredictionModel::$cfg_which_database = '01';
+    $created = $nativeFactory->invoke(null);
+    expectPrediction($created instanceof PredictionentryModel
+        && $created->getPredictionGameId() === 4 && $created->getPredictionMemberId() === 17
+        && $created->getDatabaseSelector() === 1
+        && end($app->factory->requests) === ['Predictionentry', 'Site', ['ignore_request' => true]],
+        'Historical prediction did not delegate to the native Joomla MVC factory with explicit context.');
+    $app->factory->missing = true;
+    try {
+        $nativeFactory->invoke(null);
+        throw new \LogicException('A missing factory model must not trigger direct construction.');
+    } catch (\RuntimeException $error) {
+        expectPrediction($error->getMessage() === 'SportsManagement native Prediction model is unavailable.', 'Unexpected native factory error.');
+    }
+    $app->missingComponent = true;
+    try {
+        $nativeFactory->invoke(null);
+        throw new \LogicException('A missing component factory must fail closed.');
+    } catch (\RuntimeException $error) {
+        expectPrediction($error->getMessage() === 'SportsManagement prediction MVC factory is unavailable.', 'Unexpected component factory error.');
+    }
+    $app->missingComponent = false;
+    // The historical avatar error return is retained, but diagnostics stay private.
+    expectPrediction(PredictionModel::getPredictionMemberAvatar(17, 'prediction') === false
+        && end($app->messages) === ['JERROR_AN_ERROR_HAS_OCCURRED', 'error']
+        && count(\Joomla\CMS\Log\Log::$messages) === 1,
+        'Legacy avatar factory failures escaped the generic frontend error boundary.');
+    $app->factory->missing = false;
+    PredictionModel::$predictionGameID = 0;
+    PredictionModel::$predictionMemberID = 0;
+    PredictionModel::$pjID = 0;
+    PredictionModel::$roundID = 0;
+    PredictionModel::$cfg_which_database = 0;
 
     // Historical static callers must refresh when project, ordering, filter or database changes.
     $db->results[] = [(object) ['id' => 11, 'alias' => 'one', 'text' => 'First']];
@@ -237,7 +392,24 @@ namespace {
         $reader->setDatabaseSelector(9);
         expectPrediction($reader->getDatabaseSelector() === 0, 'Prediction model retained an unsupported database selector.');
     }
+    // A direct rebind restores the requested IDs rather than carrying a fallback
+    // resolved against the previously selected database into the new connection.
+    $ranker->setLegacyContext(4, 17, 7, 11);
+    $baseType = \Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementPredictionModel::class;
+    foreach (['predictionMemberId' => 88, 'projectId' => 9, 'roundId' => 91,
+        'fromRoundId' => 90, 'toRoundId' => 99] as $property => $value) {
+        (new \ReflectionProperty($baseType, $property))->setValue($ranker, $value);
+    }
     $ranker->setDatabaseSelector(1);
+    foreach (['predictionMemberId' => 17, 'projectId' => 7, 'roundId' => 11,
+        'fromRoundId' => 11, 'toRoundId' => 11] as $property => $value) {
+        expectPrediction((new \ReflectionProperty($baseType, $property))->getValue($ranker) === $value,
+            'Direct database rebind retained a previously resolved ' . $property . '.');
+    }
+    $resultsReader = new PredictionresultsModel();
+    $parseResultIds = new \ReflectionMethod($resultsReader, 'parseIds');
+    expectPrediction($parseResultIds->invoke($resultsReader, ['7:round', true, 3.5, ['008', '12:bad:slug', '9junk', '7']]) === [7, 8],
+        'Results ID filters must share strict validation while retaining nested configurations.');
     $alternate->results[] = (object) ['team_id' => 121, 'alias' => 'alternate'];
     $alternateChampion = $championMethod->invoke($ranker, $bonusProject, '7,44');
     expectPrediction($alternateChampion['team']->team_id === 121, 'A direct database rebind reused a team from another connection.');

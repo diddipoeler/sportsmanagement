@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/src/Model/PredictionuserModel.php'
+      - 'site/src/Service/PredictionScoringService.php'
       - '.github/tests/joomla56_predictionuser_selection_map.php'
       - '.github/workflows/joomla5-6-predictionuser-selections.yml'
   pull_request:
