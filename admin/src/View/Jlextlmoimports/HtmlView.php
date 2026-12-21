@@ -38,6 +38,10 @@ final class HtmlView extends BaseHtmlView
     public array $templates = [];
     public string $request_url = '';
 
+    /**
+     * Initialise Joomla's view and register the shared administrator layouts.
+     * @param array $config Joomla view configuration.
+     */
     public function __construct($config = [])
     {
         parent::__construct($config);
@@ -45,6 +49,11 @@ final class HtmlView extends BaseHtmlView
         $this->addTemplatePath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/listheader');
     }
 
+    /**
+     * Prepare the import form and toolbar before rendering its selected layout.
+     * @param string|null $tpl Optional template name.
+     * @return void
+     */
     public function display($tpl = null)
     {
         $this->init();
@@ -53,6 +62,10 @@ final class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /**
+     * Load country, age-group and project-template options for the LMO import form.
+     * @return void
+     */
     public function init(): void
     {
         $app = self::administratorApplication();
@@ -96,6 +109,10 @@ final class HtmlView extends BaseHtmlView
         $this->templates = $xmlImportModel->getTemplateList() ?: [];
     }
 
+    /**
+     * Register navigation and expose preferences only to component administrators.
+     * @return void
+     */
     protected function addToolbar(): void
     {
         ToolbarHelper::back('JPREV', 'index.php?option=com_sportsmanagement&view=extensions');
@@ -105,6 +122,11 @@ final class HtmlView extends BaseHtmlView
             ToolbarHelper::preferences('com_sportsmanagement');
         }
     }
+    /**
+     * Resolve the administrator application from Joomla's container and verify its client.
+     * @return AdministratorApplication Active backend application.
+     * @throws \RuntimeException If the active client is not the administrator.
+     */
     private static function administratorApplication(): AdministratorApplication
     {
         /** @var AdministratorApplication $app */
