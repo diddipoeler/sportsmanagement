@@ -11,6 +11,8 @@
  */
 declare(strict_types=1);
 
+namespace { require_once __DIR__ . '/site_factory_boundary_fixture.php'; }
+
 namespace Joomla\CMS\MVC\Controller {
     class BaseController
     {
@@ -38,7 +40,7 @@ namespace Joomla\Database {
 }
 
 namespace Diddipoeler\Component\SportsManagement\Site\Model {
-    class ResultsAccessModel
+    class ResultsAccessModel extends SportsManagementModel
     {
         public static int $project = 0;
         public static int $database = 0;
@@ -87,6 +89,11 @@ namespace {
         public function getInt(string $name, int $default = 0): int
         {
             return (int) ($this->values[$name] ?? $default);
+        }
+        /** Supply unfiltered submitted data to the real controller. */
+        public function get(string $name, mixed $default = null, string $filter = 'raw'): mixed
+        {
+            return $this->values[$name] ?? $default;
         }
     }
 
@@ -152,10 +159,12 @@ namespace {
     }
     \class_alias(FactoryStub::class, 'Joomla\CMS\Factory');
 
+    require_once $root . '/site/src/Service/SiteModelFactory.php';
     require_once $root . '/site/src/Controller/MatchesController.php';
 
     FactoryStub::$database = $database;
     $controller = new \Diddipoeler\Component\SportsManagement\Site\Controller\MatchesController();
+    $controller->app = new \SportsManagement\Tests\SiteFactoryApplication();
     $controller->input = (object) ['post' => new InputBag(['p' => 9, 'matchid' => 71, 'cfg_which_database' => 1])];
 
     $scope = new \ReflectionMethod($controller, 'assertMatchScope');
@@ -182,10 +191,18 @@ namespace {
     $controller->input->post->values['p'] = 0;
     $assertDenied(71);
     $controller->input->post->values['p'] = 9;
-    $controller->input->post->values['cfg_which_database'] = -9;
-    $scope->invoke($controller, 71);
-    if ($access::$database !== 0) {
-        throw new \RuntimeException('Negative POST database selector was not normalised.');
+    $calls = count(\SportsManagement\Tests\SiteFactoryFixture::$calls);
+    foreach ([-9, '1junk', [], true] as $invalid) {
+        $controller->input->post->values['cfg_which_database'] = $invalid;
+        try {
+            $scope->invoke($controller, 71);
+            throw new \LogicException('Invalid POST database selector was accepted.');
+        } catch (\InvalidArgumentException $error) {
+            if ($error->getCode() !== 400) { throw $error; }
+        }
+    }
+    if (count(\SportsManagement\Tests\SiteFactoryFixture::$calls) !== $calls) {
+        throw new \RuntimeException('Invalid database selector reached the related model factory.');
     }
     $controller->input->post->values['cfg_which_database'] = 1;
     $access::$allowed = false;

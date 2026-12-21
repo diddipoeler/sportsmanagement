@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Controller;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\ResultsAccessModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchMutationService;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Joomla\CMS\Factory;
@@ -267,8 +268,7 @@ final class MatchesController extends BaseController
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        $access = new ResultsAccessModel();
-        $access->setDatabaseSelector($this->postDatabaseSelector());
+        $access = SiteModelFactory::create($this->app, ResultsAccessModel::class, $this->postDatabaseSelector());
         $access->setProjectId($projectId);
 
         if (!$access->canEditMatches([$matchId])) {

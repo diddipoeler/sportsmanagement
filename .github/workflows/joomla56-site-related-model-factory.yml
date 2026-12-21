@@ -4,7 +4,15 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/src/Service/SiteModelFactory.php'
-      - 'site/src/View/SportsManagementHtmlView.php'
+      - 'site/src/View/**'
+      - 'site/src/Controller/**'
+      - 'site/src/Model/**'
+      - '.github/tests/site_factory_boundary_fixture.php'
+      - '.github/scripts/test-match-assignment.php'
+      - '.github/tests/joomla56_editmatch_ajax_project_scope.php'
+      - '.github/tests/joomla56_direct_match_acl.php'
+      - '.github/tests/joomla56_editmatch_authorized_database.php'
+      - '.github/tests/joomla56_prediction_round_portability.php'
       - 'site/src/View/Clubplan/HtmlView.php'
       - 'site/src/View/Clubinfo/HtmlView.php'
       - 'site/src/View/Player/HtmlView.php'
@@ -44,7 +52,15 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/src/Service/SiteModelFactory.php'
-      - 'site/src/View/SportsManagementHtmlView.php'
+      - 'site/src/View/**'
+      - 'site/src/Controller/**'
+      - 'site/src/Model/**'
+      - '.github/tests/site_factory_boundary_fixture.php'
+      - '.github/scripts/test-match-assignment.php'
+      - '.github/tests/joomla56_editmatch_ajax_project_scope.php'
+      - '.github/tests/joomla56_direct_match_acl.php'
+      - '.github/tests/joomla56_editmatch_authorized_database.php'
+      - '.github/tests/joomla56_prediction_round_portability.php'
       - 'site/src/View/Clubplan/HtmlView.php'
       - 'site/src/View/Clubinfo/HtmlView.php'
       - 'site/src/View/Player/HtmlView.php'
@@ -100,6 +116,14 @@ jobs:
         run: |
           set -euo pipefail
           php -l site/src/Service/SiteModelFactory.php
+          for file in site/src/Controller/{Matches,Editmatch}Controller.php site/src/Model/PredictionModel.php site/src/View/Playground/HtmlView.php site/src/View/Matchreport/MatchReportPresentationTrait.php .github/tests/site_factory_boundary_fixture.php; do
+            php -l "$file"
+          done
+          php .github/tests/joomla56_editmatch_ajax_project_scope.php
+          php .github/tests/joomla56_direct_match_acl.php
+          php .github/tests/joomla56_editmatch_authorized_database.php
+          php .github/scripts/test-match-assignment.php
+          php .github/tests/joomla56_prediction_round_portability.php
           php -l site/src/View/SportsManagementHtmlView.php
           php -l site/src/View/Clubplan/HtmlView.php
           php -l site/src/View/Clubinfo/HtmlView.php
@@ -189,7 +213,12 @@ jobs:
           grep -Fq -- 'getMVCFactory()->createModel(' site/src/Service/SiteModelFactory.php
           grep -Fq -- '->useWriterDatabase($this->getDatabase())' site/src/Model/ResultsEditModel.php
           grep -Fq -- 'SiteModelFactory::create(' site/src/View/Ical/RawView.php
-          if grep -R -En --include='*.php' -- 'new [A-Za-z][A-Za-z0-9]*Model\(' site/src/Model site/src/View; then
-            echo 'Direct secondary model construction remains in native frontend Model or View classes.' >&2
+          grep -Fq -- 'SiteModelFactory::create(' site/src/Controller/MatchesController.php
+          grep -Fq -- 'SiteModelFactory::create(' site/src/Controller/EditmatchController.php
+          grep -Fq -- 'SiteModelFactory::create(' site/src/Model/PredictionModel.php
+          grep -Fq -- 'SiteModelFactory::create(' site/src/View/Matchreport/MatchReportPresentationTrait.php
+          grep -Fq -- '->createRelatedSiteModel(' site/src/View/Playground/HtmlView.php
+          if grep -R -En --include='*.php' -- '(new[[:space:]]+[[:alnum:]_\\]*Model[[:space:]]*\(|->createModel[[:space:]]*\()' site/src/Controller site/src/Model site/src/View; then
+            echo 'Direct secondary model construction remains in native frontend Controller, Model or View classes.' >&2
             exit 1
           fi

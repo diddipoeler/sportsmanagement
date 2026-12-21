@@ -27,7 +27,7 @@ use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService
 use Diddipoeler\Component\SportsManagement\Site\Service\PredictionResultReceiptService;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
-use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Log\Log;
 use Diddipoeler\Component\SportsManagement\Site\Model\PredictionentryModel as NativePredictionModel;
@@ -59,23 +59,15 @@ class PredictionModel extends BaseDatabaseModel
 	 */
 	private static function nativePredictionModel(): NativePredictionModel
 	{
-		$component = self::siteApplication()->bootComponent('com_sportsmanagement');
-		if (!$component instanceof MVCFactoryServiceInterface) {
-			throw new \RuntimeException('SportsManagement prediction MVC factory is unavailable.', 500);
-		}
-
-		$model = $component->getMVCFactory()->createModel('Predictionentry', 'Site', ['ignore_request' => true]);
-		if (!$model instanceof NativePredictionModel) {
-			throw new \RuntimeException('SportsManagement native Prediction model is unavailable.', 500);
-		}
-
 		$selection = self::scoringService();
+		$database = $selection->databaseSelector(self::$cfg_which_database);
+		$model = SiteModelFactory::create(self::siteApplication(), NativePredictionModel::class, $database);
 		$model->setLegacyContext(
 			$selection->selectionId(self::$predictionGameID),
 			$selection->selectionId(self::$predictionMemberID),
 			$selection->selectionId(self::$pjID),
 			$selection->selectionId(self::$roundID),
-			$selection->databaseSelector(self::$cfg_which_database)
+			$database
 		);
 
 		return $model;

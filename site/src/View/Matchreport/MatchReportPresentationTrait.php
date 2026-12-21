@@ -14,6 +14,9 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchPictureResolver;
+use Diddipoeler\Component\SportsManagement\Site\Model\PlayerModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
@@ -503,7 +506,8 @@ trait MatchReportPresentationTrait
     }
 
     private array $matchAssignmentCache = [];
-    private ?\Diddipoeler\Component\SportsManagement\Site\Model\PlayerModel $matchAssignmentModel = null;
+    /** @var array<int, PlayerModel> Related lookup models, isolated by database mode. */
+    private array $matchAssignmentModels = [];
 
     /** Read exact player assignments for individual and doubles results, cached per report. */
     public function getMatchTeamPlayer(int $teamPlayerId): array
@@ -518,9 +522,10 @@ trait MatchReportPresentationTrait
             && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
         $key = $database . ':' . $projectId . ':' . $teamPlayerId;
         if (!array_key_exists($key, $this->matchAssignmentCache)) {
-            $this->matchAssignmentModel ??= new \Diddipoeler\Component\SportsManagement\Site\Model\PlayerModel();
-            $this->matchAssignmentModel->setDatabaseSelector($database);
-            $this->matchAssignmentCache[$key] = $this->matchAssignmentModel->getExactTeamPlayer($projectId, $teamPlayerId);
+            $model = $this->matchAssignmentModels[$database] ??= SiteModelFactory::create(
+                SportsManagementSiteApplicationResolver::resolve(), PlayerModel::class, $database
+            );
+            $this->matchAssignmentCache[$key] = $model->getExactTeamPlayer($projectId, $teamPlayerId);
         }
         return $this->matchAssignmentCache[$key];
     }

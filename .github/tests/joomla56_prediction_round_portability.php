@@ -73,6 +73,7 @@ namespace {
 
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
+    require_once $root . '/site/src/Service/SiteModelFactory.php';
     require_once $root . '/site/src/Service/PredictionScoringService.php';
     require_once $root . '/site/src/Service/PredictionResultReceiptService.php';
     foreach (['SportsManagementPredictionModel', 'SportsManagementPredictionReadModel', 'PredictionentryModel', 'PredictionModel', 'PredictionrankingModel', 'PredictionresultsModel'] as $name) {
@@ -132,6 +133,9 @@ namespace {
 
         /** Return the current request input without losing raw values. */
         public function getInput(): PredictionInputFixture { return $this->input; }
+
+        /** Identify the fixture as the Joomla frontend application. */
+        public function isClient($name): bool { return $name === 'site'; }
 
         /** Resolve the installed SportsManagement component, never an arbitrary component. */
         public function bootComponent(string $component): object {
@@ -255,14 +259,14 @@ namespace {
         $nativeFactory->invoke(null);
         throw new \LogicException('A missing factory model must not trigger direct construction.');
     } catch (\RuntimeException $error) {
-        expectPrediction($error->getMessage() === 'SportsManagement native Prediction model is unavailable.', 'Unexpected native factory error.');
+        expectPrediction($error->getMessage() === 'SportsManagement related site model is unavailable.', 'Unexpected native factory error.');
     }
     $app->missingComponent = true;
     try {
         $nativeFactory->invoke(null);
         throw new \LogicException('A missing component factory must fail closed.');
     } catch (\RuntimeException $error) {
-        expectPrediction($error->getMessage() === 'SportsManagement prediction MVC factory is unavailable.', 'Unexpected component factory error.');
+        expectPrediction($error->getMessage() === 'SportsManagement site MVC factory is unavailable.', 'Unexpected component factory error.');
     }
     $app->missingComponent = false;
     // The historical avatar error return is retained, but diagnostics stay private.

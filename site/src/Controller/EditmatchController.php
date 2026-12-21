@@ -14,6 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Controller;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchWriteService;
 use Diddipoeler\Component\SportsManagement\Site\Model\EditmatchModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\ResultsAccessModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -308,8 +309,7 @@ final class EditmatchController extends FormController
 
         $selector = (int) $raw;
 
-        $accessModel = new ResultsAccessModel();
-        $accessModel->setDatabaseSelector($selector);
+        $accessModel = SiteModelFactory::create($this->app, ResultsAccessModel::class, $selector);
         $accessModel->setProjectId($projectId);
 
         if (!$accessModel->canEditMatches([$matchId])) {

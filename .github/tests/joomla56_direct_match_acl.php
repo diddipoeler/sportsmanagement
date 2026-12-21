@@ -9,6 +9,8 @@
  */
 declare(strict_types=1);
 
+namespace { require_once __DIR__ . '/site_factory_boundary_fixture.php'; }
+
 namespace Joomla\CMS\Language {
     class Text
     {
@@ -116,7 +118,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     }
 }
 namespace Diddipoeler\Component\SportsManagement\Site\Model {
-    class ResultsAccessModel
+    class ResultsAccessModel extends SportsManagementModel
     {
         public static bool $allowed = false;
         public static array $requests = [];
@@ -127,10 +129,20 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
             self::$requests['matches'] = $ids;
             return self::$allowed;
         }
+        /** Expose the exact alternate database authorised by the test. */
+        public function getSportsManagementDatabase(): \Joomla\Database\DatabaseInterface
+        {
+            return $GLOBALS['alternateDb'];
+        }
     }
     class EditmatchModel
     {
         public int $writes = 0;
+        /** Verify that the authorised connection is retained by the writer. */
+        public function useAuthorizedDatabase(\Joomla\Database\DatabaseInterface $db): void
+        {
+            if ($db !== $GLOBALS['alternateDb']) { throw new \RuntimeException('Write database differs from ACL database.'); }
+        }
         public function savestats(array $post): bool { $this->writes++; return true; }
         public function updateReferees(array $post): bool { $this->writes++; return true; }
         public function updateRosterBillard(array $post): bool { $this->writes++; return true; }
@@ -146,6 +158,7 @@ namespace {
     \define('_JEXEC', 1);
     unset($_SERVER['HTTP_REFERER']);
     $root = dirname(__DIR__, 2);
+    require_once $root . '/site/src/Service/SiteModelFactory.php';
     require_once $root . '/site/src/Controller/EditmatchController.php';
 
     class InputStub
@@ -168,13 +181,15 @@ namespace {
             return (int) ($this->fields[$key] ?? $default);
         }
     }
-    class AppStub
+    class AppStub implements \Joomla\CMS\Application\CMSApplicationInterface
     {
+        use \SportsManagement\Tests\SiteFactoryApplicationTrait;
         public function __construct(private InputStub $input) {}
         public function getUserState(string $key, int $fallback = 0): int { return $fallback; }
         public function getIdentity(): object { return (object) ['id' => 7]; }
     }
 
+    $GLOBALS['alternateDb'] = new \Diddipoeler\Component\SportsManagement\Site\Controller\TestDatabase();
     $input = new InputStub();
     $model = new \Diddipoeler\Component\SportsManagement\Site\Model\EditmatchModel();
     $app = new AppStub($input);

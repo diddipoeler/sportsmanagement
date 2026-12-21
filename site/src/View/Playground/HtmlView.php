@@ -86,14 +86,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
             throw new \RuntimeException('Playground view requires PlaygroundModel.', 500);
         }
 
-        $factory = $this->app
-            ->bootComponent('com_sportsmanagement')
-            ->getMVCFactory();
-        $teamsModel = $factory->createModel('Teams', 'Site', ['ignore_request' => true]);
-
-        if (!$teamsModel instanceof TeamsModel) {
-            throw new \RuntimeException('Playground view requires TeamsModel.', 500);
-        }
+        $teamsModel = $this->createRelatedSiteModel(TeamsModel::class, $this->databaseSelector);
 
         $playgroundId = max(0, $this->input->getInt('pgid', PlaygroundModel::$playgroundid));
         $projectId = max(0, $this->input->getInt('p', PlaygroundModel::$projectid));

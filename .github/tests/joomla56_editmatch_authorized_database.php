@@ -9,6 +9,8 @@
  */
 declare(strict_types=1);
 
+namespace { require_once __DIR__ . '/site_factory_boundary_fixture.php'; }
+
 namespace Joomla\Database { interface DatabaseInterface {} }
 namespace Joomla\CMS\Language {
     class Text {
@@ -37,7 +39,7 @@ namespace Joomla\CMS\MVC\Controller {
     }
 }
 namespace Diddipoeler\Component\SportsManagement\Site\Model {
-    class ResultsAccessModel {
+    class ResultsAccessModel extends SportsManagementModel {
         public static int $checks = 0;
         public static bool $allow = true;
         public static int $lastSelector = -1;
@@ -71,11 +73,12 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
 }
 namespace {
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/site/src/Service/SiteModelFactory.php';
     require dirname(__DIR__, 2) . '/site/src/Controller/EditmatchController.php';
     $GLOBALS['defaultDb'] = new class implements \Joomla\Database\DatabaseInterface {};
     $GLOBALS['externalDb'] = new class implements \Joomla\Database\DatabaseInterface {};
     $controller = new \Diddipoeler\Component\SportsManagement\Site\Controller\EditmatchController();
-    $controller->app = new \stdClass();
+    $controller->app = new \SportsManagement\Tests\SiteFactoryApplication();
     $controller->input = new class {
         /** Supply a conflicting GET database selector. @param string $key Input name. @param mixed $default Fallback. @param string $filter Filter. @return int Request value. */
         public function get(string $key, mixed $default, string $filter): int { return 0; }

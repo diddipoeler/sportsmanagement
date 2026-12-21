@@ -6,8 +6,9 @@
  * @copyright  Copyright (C) SportsManagement contributors
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
+namespace { require_once __DIR__ . '/../tests/site_factory_boundary_fixture.php'; }
 namespace Diddipoeler\Component\SportsManagement\Site\Model {
-    final class PlayerModel {
+    final class PlayerModel extends SportsManagementModel {
         public static array $calls = [];
         private int $database = 0;
         /** Record the database selector for the next exact lookup. */
@@ -19,8 +20,16 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
         }
     }
 }
+namespace Diddipoeler\Component\SportsManagement\Site\Service {
+    final class SportsManagementSiteApplicationResolver {
+        public static function resolve(): \SportsManagement\Tests\SiteFactoryApplication {
+            return new \SportsManagement\Tests\SiteFactoryApplication();
+        }
+    }
+}
 namespace {
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/site/src/Service/SiteModelFactory.php';
     require dirname(__DIR__, 2) . '/site/src/View/Matchreport/MatchReportPresentationTrait.php';
     $view = new class {
         use \Diddipoeler\Component\SportsManagement\Site\View\Matchreport\MatchReportPresentationTrait;
@@ -45,6 +54,13 @@ namespace {
     $view->getMatchTeamPlayer(7);
     if (\Diddipoeler\Component\SportsManagement\Site\Model\PlayerModel::$calls !== [[1,4,7],[1,4,8],[0,4,7],[0,5,7]]) {
         throw new RuntimeException('Cache or database isolation failed.');
+    }
+    $view->input->database = '1';
+    $view->project->id = 4;
+    $view->getMatchTeamPlayer(7);
+    if (count(\SportsManagement\Tests\SiteFactoryFixture::$calls) !== 2
+        || count(\Diddipoeler\Component\SportsManagement\Site\Model\PlayerModel::$calls) !== 4) {
+        throw new RuntimeException('Related report model or assignment cache was not reused per database mode.');
     }
     echo "Match assignment cache regression passed.\n";
 }
