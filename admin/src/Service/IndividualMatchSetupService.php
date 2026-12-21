@@ -39,6 +39,7 @@ final class IndividualMatchSetupService
      * @param int $roundId Owning round identifier.
      * @param int $projectTeam1Id Home project-team identifier.
      * @param int $projectTeam2Id Away project-team identifier.
+     * @param bool $manageTransaction Whether to own the transaction.
      * @return bool False for invalid fixture IDs, true after setup or for other sports.
      */
     public function ensureMatchSlots(
@@ -46,7 +47,8 @@ final class IndividualMatchSetupService
         int $matchId,
         int $roundId,
         int $projectTeam1Id,
-        int $projectTeam2Id
+        int $projectTeam2Id,
+        bool $manageTransaction = true
     ): bool {
         if ($matchId <= 0 || $roundId <= 0) {
             return false;
@@ -65,7 +67,7 @@ final class IndividualMatchSetupService
             return true;
         }
 
-        return $this->transaction(function () use ($targets, $matchId, $roundId, $projectTeam1Id, $projectTeam2Id): bool {
+        $write = function () use ($targets, $matchId, $roundId, $projectTeam1Id, $projectTeam2Id): bool {
             foreach ($targets as $matchType => $target) {
                 $current = $this->countSlots($matchId, $matchType);
                 for ($index = $current; $index < $target; $index++) {
@@ -81,12 +83,15 @@ final class IndividualMatchSetupService
                         'summary' => '',
                         'preview' => '',
                     ];
-                    $this->db->insertObject('#__sportsmanagement_match_single', $row);
+                    if ($this->db->insertObject('#__sportsmanagement_match_single', $row) === false) {
+                        throw new \RuntimeException('Individual match slot insertion failed.');
+                    }
                 }
             }
 
             return true;
-        });
+        };
+        return $manageTransaction ? $this->transaction($write) : $write();
     }
 
     /**

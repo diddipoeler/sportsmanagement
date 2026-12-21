@@ -20,12 +20,17 @@ final class PressReportImportService
         return new \Diddipoeler\Component\SportsManagement\Administrator\Model\PressReportModel($matchModel);
     }
 
-    /** Load the fixed historical import model for retained compatibility callers. */
+    /**
+     * Preserve the historical import entry point using the native match model.
+     * @return \Diddipoeler\Component\SportsManagement\Administrator\Model\PressReportModel Native report adapter.
+     */
     public static function legacyImportModel(): object
     {
-        \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap::bootForView('match');
-        require_once dirname(__DIR__, 2) . '/models/match.php';
-        return new \sportsmanagementModelMatch(['ignore_request' => true]);
+        $match = AdministratorModelFactory::create(
+            SportsManagementAdministratorApplicationResolver::resolve(),
+            \Diddipoeler\Component\SportsManagement\Administrator\Model\MatchModel::class
+        );
+        return self::importModel($match);
     }
 
     /**

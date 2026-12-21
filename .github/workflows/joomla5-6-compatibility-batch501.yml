@@ -40,16 +40,13 @@ jobs:
           grep -Fq -- '@version    5.6.0' "$file"
           grep -Fq -- 'use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectModel;' "$file"
           grep -Fq -- 'use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamplayersModel;' "$file"
-          grep -Fq -- 'use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextindividualsportesModel;' "$file"
           grep -Fq -- 'ProjectModel::getProject(' "$file"
-          grep -Fq -- 'AdministratorModelFactory::create(self::administratorApplication(), TeamplayersModel::class, $db)' "$file"
-          grep -Fq -- 'AdministratorModelFactory::create(self::administratorApplication(), JlextindividualsportesModel::class, $db)' "$file"
+          grep -Fq -- 'MatchShortSaveCoordinator::save(' "$file"
           grep -Fq -- 'AdministratorModelFactory::create(self::administratorApplication(), TeamplayersModel::class, self::sportsManagementDatabase())' "$file"
           if grep -Fq -e 'new TeamplayersModel(' -e 'new JlextindividualsportesModel(' "$file"; then
             echo 'Direct model construction regressed in legacy match editing.' >&2
             exit 1
           fi
-          grep -Fq -- 'self::getProjectPositionsOptions(' "$file"
 
           if grep -Fq -- 'BaseDatabaseModel::getInstance' "$file"; then
             echo 'Legacy BaseDatabaseModel::getInstance() remains in match.php' >&2

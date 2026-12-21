@@ -380,9 +380,10 @@ final class MatchWriteService
      * Checks the submitted referee positions, deletes unselected assignments, updates retained rows and inserts new rows, returning only successfully added referees.
      *
      * @param array $post Submitted match ID, referee positions and selected project referee IDs.
+     * @param bool $manageTransaction Whether to own the transaction or join the match-list transaction.
      * @return array{success:bool,added:array<int,array{project_referee_id:int,project_position_id:int}>} Update result and newly added assignments.
      */
-    public function updateReferees(array $post): array
+    public function updateReferees(array $post, bool $manageTransaction = true): array
     {
         $matchId = self::validPositiveId($post['id'] ?? null);
         $positions = $post['positions'] ?? [];
@@ -406,7 +407,7 @@ final class MatchWriteService
         }
 
         $added = [];
-        $success = $this->transaction(function () use ($matchId, $selected, &$added): void {
+        $write = function () use ($matchId, $selected, &$added): void {
             $selectedIds = array_values(array_unique(array_column($selected, 'project_referee_id')));
             $query = $this->db->createQuery()
                 ->delete($this->db->quoteName('#__sportsmanagement_match_referee'))
@@ -414,7 +415,9 @@ final class MatchWriteService
             if ($selectedIds) {
                 $query->where($this->db->quoteName('project_referee_id') . ' NOT IN (' . implode(',', array_map('intval', $selectedIds)) . ')');
             }
-            $this->db->setQuery($query)->execute();
+            if ($this->db->setQuery($query)->execute() === false) {
+                throw new \RuntimeException('Referee assignment delete failed.');
+            }
 
             foreach ($selected as $assignment) {
                 if ($assignment['project_position_id'] <= 0) {
@@ -435,7 +438,9 @@ final class MatchWriteService
                         'project_position_id' => (int) $assignment['project_position_id'],
                         'ordering' => (int) $assignment['ordering'],
                     ];
-                    $this->db->updateObject('#__sportsmanagement_match_referee', $row, 'id');
+                    if ($this->db->updateObject('#__sportsmanagement_match_referee', $row, 'id') === false) {
+                        throw new \RuntimeException('Referee assignment update failed.');
+                    }
                     continue;
                 }
 
@@ -445,13 +450,21 @@ final class MatchWriteService
                     'project_position_id' => (int) $assignment['project_position_id'],
                     'ordering' => (int) $assignment['ordering'],
                 ];
-                $this->db->insertObject('#__sportsmanagement_match_referee', $row);
+                if ($this->db->insertObject('#__sportsmanagement_match_referee', $row) === false) {
+                    throw new \RuntimeException('Referee assignment insert failed.');
+                }
                 $added[] = [
                     'project_referee_id' => (int) $assignment['project_referee_id'],
                     'project_position_id' => (int) $assignment['project_position_id'],
                 ];
             }
-        });
+        };
+        if ($manageTransaction) {
+            $success = $this->transaction($write);
+        } else {
+            $write();
+            $success = true;
+        }
 
         return ['success' => $success, 'added' => $success ? $added : []];
     }

@@ -74,6 +74,15 @@ final class MatchModel extends SportsManagementAdminModel
     }
 
     /**
+     * Expose the exact database selected for related match-report services.
+     * @return \Joomla\Database\DatabaseInterface Selected SportsManagement connection.
+     */
+    public function getSportsManagementDatabase(): \Joomla\Database\DatabaseInterface
+    {
+        return $this->getDatabase();
+    }
+
+    /**
      * Load a match with its project, round and home/away team context.
      * Joins the fixture to round and team records for the native
      * match editing and related data services.

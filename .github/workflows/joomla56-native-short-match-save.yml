@@ -1,0 +1,50 @@
+name: Joomla 5/6 native short match save
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'admin/src/Service/MatchShortForm.php'
+      - 'admin/src/Service/MatchShortSaveService.php'
+      - 'admin/src/Service/MatchShortSaveCoordinator.php'
+      - 'admin/src/Service/MatchWriteService.php'
+      - 'admin/src/Service/IndividualMatchSetupService.php'
+      - 'admin/src/Controller/MatchesController.php'
+      - 'admin/src/Model/PressReportModel.php'
+      - 'admin/src/Service/PressReportImportService.php'
+      - 'admin/src/Model/MatchLegacyModel.php'
+      - 'admin/src/Model/MatchModel.php'
+      - '.github/tests/joomla56_native_match_short_save.php'
+      - '.github/workflows/joomla56-native-short-match-save.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  project-scoped-save:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite
+          coverage: none
+      - name: Validate PHP and execute native match-save regression
+        run: |
+          php -l admin/src/Service/MatchShortForm.php
+          php -l admin/src/Service/MatchShortSaveService.php
+          php -l admin/src/Service/MatchShortSaveCoordinator.php
+          php -l admin/src/Service/MatchWriteService.php
+          php -l admin/src/Service/IndividualMatchSetupService.php
+          php -l admin/src/Controller/MatchesController.php
+          php -l admin/src/Model/PressReportModel.php
+          php -l admin/src/Service/PressReportImportService.php
+          php -l admin/src/Model/MatchLegacyModel.php
+          php -l admin/src/Model/MatchModel.php
+          php -l .github/tests/joomla56_native_match_short_save.php
+          php .github/tests/joomla56_native_match_short_save.php

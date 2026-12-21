@@ -14,6 +14,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\MatchRefereeNotificationService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\MatchTimelineWriteService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\MatchWriteService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\MatchShortSaveCoordinator;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -348,10 +350,10 @@ final class MatchesController extends SportsManagementAdminController
     }
 
     /**
-     * Run the historical short match editor including date-change side effects.
+     * Run the native short match editor including date-change side effects.
      *
      * Requires Joomla's component edit permission and POST session token
-     * before calling the transitional legacy match model.
+     * before calling the project-scoped native save service.
      *
      * @return void
      */
@@ -359,7 +361,7 @@ final class MatchesController extends SportsManagementAdminController
     {
         $this->assertWritePermission();
 
-        $this->legacyMatchModel()->saveshort();
+        MatchShortSaveCoordinator::save($this->database(), $this->app, $this->app->getInput()->post->getArray());
         $this->redirectToList();
     }
 
@@ -553,31 +555,12 @@ final class MatchesController extends SportsManagementAdminController
 
     /**
      * Resolve the selected SportsManagement match database connection.
-     * Tries the legacy component resolver and falls back to Joomla's
-     * default connection when the selected connection is unavailable.
+     * Uses the shared authorised database resolver without loading a legacy helper.
      * @return DatabaseInterface Effective component database.
      */
     private function database(): DatabaseInterface
     {
-        if (!class_exists('sportsmanagementHelper', false)) {
-            require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
-        }
-
-        $app = $this->app;
-        $selector = $app->getInput()->getInt(
-            'cfg_which_database',
-            (int) $app->getUserState('com_sportsmanagement.cfg_which_database', 0)
-        );
-
-        try {
-            $db = \sportsmanagementHelper::getDBConnection(true, $selector);
-            if ($db instanceof DatabaseInterface) {
-                return $db;
-            }
-        } catch (\Throwable) {
-        }
-
-        return self::joomlaDatabase();
+        return LegacyModelDatabaseHelper::resolve(self::joomlaDatabase());
     }
 
     /**
@@ -596,18 +579,4 @@ final class MatchesController extends SportsManagementAdminController
         return $database;
     }
 
-    /**
-     * Instantiate the compatibility match model for inline saves.
-     * @return object Loaded historical match editor model.
-     */
-    private function legacyMatchModel(): object
-    {
-        if (!class_exists('JSMModelAdmin', false)) {
-            require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/libraries/sportsmanagement/model.php';
-        }
-        if (!class_exists('sportsmanagementModelMatch', false)) {
-            require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/match.php';
-        }
-        return new \sportsmanagementModelMatch();
-    }
 }

@@ -33,7 +33,7 @@ final class PressReportModel
     public function __construct(private MatchModel $matchModel)
     {
         $this->jsmapp = SportsManagementAdministratorApplicationResolver::resolve();
-        $this->jsmdb = $matchModel->getDatabase();
+        $this->jsmdb = $matchModel->getSportsManagementDatabase();
         $this->jsmdate = new Date();
     }
 
