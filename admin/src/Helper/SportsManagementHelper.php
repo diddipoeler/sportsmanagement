@@ -25,7 +25,9 @@ use \PhpThumbFactory;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\ExtensionDirectoryRegistry;
-use \sportsmanagementModelProject;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RankingLegendHelper;
+use Diddipoeler\Component\SportsManagement\Site\Legacy\RankingProjectFacade;
+use Diddipoeler\Component\SportsManagement\Site\Model\ProjectLegacyModel;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportRecords;
@@ -2416,66 +2418,27 @@ var <?php echo $placeholder; ?> = new Array;
 	 * @return void
 	 */
 	public static function showColorsLegend($colors, $divisions = null)
-	{
-		$jinput  = self::administratorApplication()->getInput();
-		$favshow = $jinput->getString('func', '');
+    {
+        $input = self::presentationApplication()->getInput();
+        $project = null;
 
-		if (($favshow != 'showCurve') && (sportsmanagementModelProject::$_project->fav_team))
-		{
-			$fav = array('color' => sportsmanagementModelProject::$_project->fav_team_color, 'description' => Text::_('COM_SPORTSMANAGEMENT_RANKING_FAVTEAM'));
-			array_push($colors, $fav);
-		}
+        // Only read an already-active compatibility project; do not initialise
+        // a second legacy project model when rendering a native ranking.
+        $legacy = 'sportsmanagementModelProject';
+        if (class_exists($legacy, false)) {
+            $project = $legacy::$_project ?? null;
+        } elseif (class_exists(RankingProjectFacade::class, false)) {
+            $project = RankingProjectFacade::$_project;
+        } elseif (class_exists(ProjectLegacyModel::class, false)) {
+            $project = ProjectLegacyModel::$_project;
+        }
 
-		if (!$divisions)
-		{
-			foreach ($colors as $color)
-			{
-				if (trim($color['description']) != '')
-				{
-					echo '<td align="center" style="background-color:' . $color['color'] . ';"><b>' . $color['description'] . '</b>&nbsp;</td>';
-				}
-			}
-		}
+        if (!class_exists(RankingLegendHelper::class)) {
+            require_once JPATH_SITE . '/components/com_sportsmanagement/src/Helper/RankingLegendHelper.php';
+        }
 
-		foreach ($divisions as $division)
-		{
-			if (isset($division->rankingparams))
-			{
-				echo '<tr>';
-				echo '<td align="center" style=""><b>' . $division->name . '</b>&nbsp;</td>';
-				$jRegistry = new Registry;
-	
-				$jRegistry->loadString($division->rankingparams);
-	
-				$configvalues = $jRegistry->toArray();
-				$colors       = array();
-	
-				if (isset($configvalues['rankingparams']))
-				{
-					for ($a = 1; $a <= sizeof($configvalues['rankingparams']); $a++)
-					{
-						$colors[] = implode(",", $configvalues['rankingparams'][$a]);
-					}
-				}
-	
-				$configvalues = implode(";", $colors);
-				$colors       = sportsmanagementModelProject::getColors($configvalues, sportsmanagementModelProject::$cfg_which_database);
-	
-				foreach ($colors as $color)
-				{
-					if (trim($color['description']) != '')
-					{
-						// Echo '<tr>';
-						echo '<td align="center" style="background-color:' . $color['color'] . ';"><b>' . $color['description'] . '</b>&nbsp;</td>';
-	
-						// Echo '</tr>';
-					}
-				}
-	
-				echo '</tr>';
-			}
-		}
-	}
+        echo RankingLegendHelper::render($colors, $divisions, $project, $input->getString('func', '') !== 'showCurve');
+    }
 
 	/**
 	 * Format a person's display name using the configured legacy name order.

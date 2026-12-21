@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 use Joomla\CMS\Feed\FeedFactory;
 use Joomla\CMS\Language\Text;
+use Diddipoeler\Component\SportsManagement\Site\Service\RankingColorRules;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
@@ -424,32 +425,11 @@ final class RankingModel extends SportsManagementProjectModel
     /** Preserve the legacy ranking color configuration structure. */
     public function parseColors(string $configColors = ''): array
     {
-        $colors = [[
-            'from' => '',
-            'to' => '',
-            'color' => '',
-            'description' => '',
-        ]];
-
-        if (trim($configColors) === '') {
-            return $colors;
+        if (!class_exists(RankingColorRules::class)) {
+            require_once dirname(__DIR__) . '/Service/RankingColorRules.php';
         }
 
-        foreach (explode(';', $configColors) as $index => $entry) {
-            $parts = explode(',', $entry);
-            if (count($parts) !== 4) {
-                break;
-            }
-
-            $colors[$index] = [
-                'from' => $parts[0],
-                'to' => $parts[1],
-                'color' => $parts[2],
-                'description' => $parts[3],
-            ];
-        }
-
-        return $colors;
+        return RankingColorRules::legacy($configColors);
     }
 
     /**

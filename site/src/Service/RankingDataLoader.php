@@ -597,17 +597,10 @@ final class RankingDataLoader
      */
     private function parseColors(mixed $config): array
     {
-        if (!is_string($config) || trim($config) === '') {
-            return [];
+        if (!class_exists(RankingColorRules::class)) {
+            require_once __DIR__ . '/RankingColorRules.php';
         }
 
-        $colors = [];
-        foreach (array_filter(array_map('trim', explode(';', $config))) as $item) {
-            $parts = array_map('trim', explode(',', $item, 4));
-            if (count($parts) === 4) {
-                $colors[] = ['from' => $parts[0], 'to' => $parts[1], 'color' => $parts[2], 'description' => $parts[3]];
-            }
-        }
-        return $colors;
+        return RankingColorRules::parse($config);
     }
 }

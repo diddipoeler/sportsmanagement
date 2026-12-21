@@ -16,6 +16,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking;
 use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RankingPresentationHelper;
 use sportsmanagementModelProject;
 use sportsmanagementModelRounds;
 use Joomla\CMS\Router\Route;
@@ -411,104 +412,20 @@ class RankingLegacyModel extends BaseDatabaseModel
 	 * @return
 	 */
 	public static function _sortRanking(&$ranking)
-	{
-		$app       = self::siteApplication();
-		$jinput    = $app->getInput();
-		$order     = $jinput->getCmd('order', '');
-		$order_dir = strtoupper($jinput->getCmd('dir', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+    {
+        if (!is_array($ranking)) {
+            return false;
+        }
 
+        $input = self::siteApplication()->getInput();
+        $ranking = RankingPresentationHelper::sortLegacy(
+            $ranking,
+            $input->getCmd('order', ''),
+            $input->getCmd('dir', 'ASC')
+        );
 
-		switch ($order)
-		{
-			case 'played':
-				uasort($ranking, array(__CLASS__, "playedCmp"));
-				break;
-			case 'name':
-				uasort($ranking, array(__CLASS__, "teamNameCmp"));
-				break;
-			case 'rank':
-				break;
-			case 'won':
-				uasort($ranking, array(__CLASS__, "wonCmp"));
-				break;
-			case 'draw':
-				uasort($ranking, array(__CLASS__, "drawCmp"));
-				break;
-			case 'loss':
-				uasort($ranking, array(__CLASS__, "lossCmp"));
-				break;
-			case 'wot':
-				uasort($ranking, array(__CLASS__, "wotCmp"));
-				break;
-			case 'wso':
-				uasort($ranking, array(__CLASS__, "wsoCmp"));
-				break;
-			case 'lot':
-				uasort($ranking, array(__CLASS__, "lotCmp"));
-				break;
-			case 'lso':
-				uasort($ranking, array(__CLASS__, "lsoCmp"));
-				break;
-			case 'winpct':
-				uasort($ranking, array(__CLASS__, "winpctCmp"));
-				break;
-			case 'quot':
-				uasort($ranking, array(__CLASS__, "quotCmp"));
-				break;
-			case 'goalsp':
-				uasort($ranking, array(__CLASS__, "goalspCmp"));
-				break;
-			case 'goalsfor':
-				uasort($ranking, array(__CLASS__, "goalsforCmp"));
-				break;
-			case 'goalsagainst':
-				uasort($ranking, array(__CLASS__, "goalsagainstCmp"));
-				break;
-			case 'legsdiff':
-				uasort($ranking, array(__CLASS__, "legsdiffCmp"));
-				break;
-			case 'legsratio':
-				uasort($ranking, array(__CLASS__, "legsratioCmp"));
-				break;
-			case 'diff':
-				uasort($ranking, array(__CLASS__, "diffCmp"));
-				break;
-			case 'points':
-				uasort($ranking, array(__CLASS__, "pointsCmp"));
-				break;
-
-			case 'penaltypoints':
-				uasort($ranking, array(__CLASS__, "penaltypointsCmp"));
-				break;
-
-			case 'start':
-				uasort($ranking, array(__CLASS__, "startCmp"));
-				break;
-			case 'bonus':
-				uasort($ranking, array(__CLASS__, "bonusCmp"));
-				break;
-			case 'negpoints':
-				uasort($ranking, array(__CLASS__, "negpointsCmp"));
-				break;
-			case 'pointsratio':
-				uasort($ranking, array(__CLASS__, "pointsratioCmp"));
-				break;
-
-			default:
-				if (method_exists(__CLASS__, $order . 'Cmp'))
-				{
-					uasort($ranking, array(__CLASS__, $order . 'Cmp'));
-				}
-				break;
-		}
-
-		if ($order_dir == 'DESC')
-		{
-			$ranking = array_reverse($ranking, true);
-		}
-
-		return true;
-	}
+        return true;
+    }
 
 	/**
 	 * sportsmanagementModelRanking::_getPreviousRoundId()
@@ -583,333 +500,256 @@ class RankingLegacyModel extends BaseDatabaseModel
     }
 
 	/**
-	 * sportsmanagementModelRanking::playedCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native played statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function playedCmp(&$a, &$b)
-	{
-		$res = $a->cnt_matches - $b->cnt_matches;
-		return $res;
-	}
+	public static function playedCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'played');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::teamNameCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native teamName statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function teamNameCmp(&$a, &$b)
-	{
-		return strcasecmp($a->_name, $b->_name);
-	}
+	public static function teamNameCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'name');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::wonCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native won statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function wonCmp(&$a, &$b)
-	{
-		$res = $a->cnt_won - $b->cnt_won;
-		return $res;
-	}
+	public static function wonCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'won');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::drawCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native draw statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function drawCmp(&$a, &$b)
-	{
-		$res = ($a->cnt_draw - $b->cnt_draw);
-		return $res;
-	}
+	public static function drawCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'draw');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::lossCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native loss statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function lossCmp(&$a, &$b)
-	{
-		$res = ($a->cnt_lost - $b->cnt_lost);
-		return $res;
-	}
+	public static function lossCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'loss');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::wotCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native wot statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function wotCmp(&$a, &$b)
-	{
-		$res = $a->cnt_wot - $b->cnt_wot;
-		return $res;
-	}
+	public static function wotCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'wot');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::wsoCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native wso statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function wsoCmp(&$a, &$b)
-	{
-		$res = $a->cnt_wso - $b->cnt_wso;
-		return $res;
-	}
+	public static function wsoCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'wso');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::lotCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native lot statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function lotCmp(&$a, &$b)
-	{
-		$res = $a->cnt_lot - $b->cnt_lot;
-		return $res;
-	}
+	public static function lotCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'lot');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::lsoCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native lso statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function lsoCmp(&$a, &$b)
-	{
-		$res = $a->cnt_lso - $b->cnt_lso;
-		return $res;
-	}
+	public static function lsoCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'lso');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::winpctCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native winpct statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function winpctCmp(&$a, &$b)
-	{
-		$matchesA = $a->cnt_won + $a->cnt_lost + $a->cnt_draw;
-		$matchesB = $b->cnt_won + $b->cnt_lost + $b->cnt_draw;
-		$pct_a = $matchesA > 0 ? $a->cnt_won / $matchesA : 0;
-		$pct_b = $matchesB > 0 ? $b->cnt_won / $matchesB : 0;
-		$res   = ($pct_a < $pct_b);
-
-		return $res;
-	}
+	public static function winpctCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'winpct');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::quotCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native quot statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function quotCmp(&$a, &$b)
-	{
-		$matchesA = $a->cnt_won + $a->cnt_lost + $a->cnt_draw;
-		$matchesB = $b->cnt_won + $b->cnt_lost + $b->cnt_draw;
-		$pct_a = $matchesA > 0 ? $a->cnt_won / $matchesA : 0;
-		$pct_b = $matchesB > 0 ? $b->cnt_won / $matchesB : 0;
-		$res   = ($pct_a < $pct_b);
-		return $res;
-	}
+	public static function quotCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'quot');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::goalspCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native goalsp statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function goalspCmp(&$a, &$b)
-	{
-		$res = ($a->sum_team1_result - $b->sum_team1_result);
-		return $res;
-	}
+	public static function goalspCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'goalsp');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::goalsforCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native goalsfor statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function goalsforCmp(&$a, &$b)
-	{
-		$res = ($a->sum_team1_result - $b->sum_team1_result);
-		return $res;
-	}
+	public static function goalsforCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'goalsfor');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::goalsagainstCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native goalsagainst statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function goalsagainstCmp(&$a, &$b)
-	{
-		$res = ($a->sum_team2_result - $b->sum_team2_result);
-		return $res;
-	}
+	public static function goalsagainstCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'goalsagainst');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::legsdiffCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native legsdiff statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function legsdiffCmp(&$a, &$b)
-	{
-		$res = ($a->diff_team_legs - $b->diff_team_legs);
-		return $res;
-	}
+	public static function legsdiffCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'legsdiff');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::legsratioCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native legsratio statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function legsratioCmp(&$a, &$b)
-	{
-		$res = ($a->legsRatio - $b->legsRatio);
-		return $res;
-	}
+	public static function legsratioCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'legsratio');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::diffCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native diff statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function diffCmp(&$a, &$b)
-	{
-		$res = ($a->diff_team_results - $b->diff_team_results);
-		return $res;
-	}
+	public static function diffCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'diff');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::pointsCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native points statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function pointsCmp(&$a, &$b)
-	{
-		$res = ($a->getPoints() - $b->getPoints());
-		return $res;
-	}
+	public static function pointsCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'points');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::startCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native start statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function startCmp(&$a, &$b)
-	{
-	$res = ($a->team->start_points * $b->team->start_points);
-	return $res;
-	}
+	public static function startCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'start');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::bonusCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native bonus statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function bonusCmp(&$a, &$b)
-	{
-		$res = ($a->bonus_points - $b->bonus_points);
-		return $res;
-	}
+	public static function bonusCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'bonus');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::penaltypointsCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native penaltypoints statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function penaltypointsCmp(&$a, &$b)
-	{
-		$res = ($a->penalty_points - $b->penalty_points);
-		return $res;
-	}
+	public static function penaltypointsCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'penaltypoints');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::negpointsCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native negpoints statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function negpointsCmp(&$a, &$b)
-	{
-		$res = ($a->neg_points - $b->neg_points);
-		return $res;
-	}
+	public static function negpointsCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'negpoints');
+    }
 
 	/**
-	 * sportsmanagementModelRanking::pointsratioCmp()
-	 *
-	 * @param   mixed  $a
-	 * @param   mixed  $b
-	 *
-	 * @return
+	 * Compare two ranking rows using the native pointsratio statistic comparator.
+	 * @param mixed $a First ranking row.
+	 * @param mixed $b Second ranking row.
+	 * @return int Three-way comparison result.
 	 */
-	public static function pointsratioCmp(&$a, &$b)
-	{
-		$res = ($a->pointsRatio - $b->pointsRatio);
-		return $res;
-	}
+	public static function pointsratioCmp($a, $b): int
+    {
+        return RankingPresentationHelper::compareLegacy($a, $b, 'pointsratio');
+    }
 
 }

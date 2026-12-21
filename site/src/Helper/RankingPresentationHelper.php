@@ -77,6 +77,84 @@ final class RankingPresentationHelper
     }
 
     /**
+     * Sort historic ranking rows for a template without changing computed ranks.
+     * Preserve keyed rows, the original rank order and the old reverse-order
+     * convention, while using PHP 8-compatible three-way comparator results.
+     *
+     * @param array $ranking Legacy ranking rows.
+     * @param string $order Historical sort column identifier.
+     * @param string $direction ASC or DESC.
+     * @return array Sorted rows retaining their original keys.
+     */
+    public static function sortLegacy(array $ranking, string $order, string $direction): array
+    {
+        $order = strtolower($order);
+        if (in_array($order, [
+            'played', 'name', 'teamname', 'won', 'draw', 'loss', 'wot', 'wso', 'lot', 'lso',
+            'winpct', 'quot', 'goalsp', 'goalsfor', 'goalsagainst', 'legsdiff', 'legsratio',
+            'diff', 'points', 'start', 'bonus', 'penaltypoints', 'negpoints', 'pointsratio',
+        ], true)) {
+            uasort($ranking, static fn ($a, $b): int => self::compareLegacy($a, $b, $order));
+        }
+
+        return strtoupper($direction) === 'DESC' ? array_reverse($ranking, true) : $ranking;
+    }
+
+    /**
+     * Compare two legacy rows using the same statistic mapping as native ranking displays.
+     * Retain case-insensitive historical name order, recognise old quotient aliases
+     * and ensure fractional values return an integer comparison rather than subtraction.
+     *
+     * @param mixed $a First ranking row.
+     * @param mixed $b Second ranking row.
+     * @param string $order Historical comparator key.
+     * @return int Three-way sort comparison.
+     */
+    public static function compareLegacy(mixed $a, mixed $b, string $order): int
+    {
+        if (!is_object($a) || !is_object($b)) {
+            return (int) is_object($b) <=> (int) is_object($a);
+        }
+
+        $order = match ($order) {
+            'teamname' => 'name',
+            'quot' => 'winpct',
+            default => $order,
+        };
+        $left = self::sortValue($a, $order, []);
+        $right = self::sortValue($b, $order, []);
+
+        if ($order === 'name') {
+            return strcasecmp(is_scalar($left) ? (string) $left : '', is_scalar($right) ? (string) $right : '') <=> 0;
+        }
+
+        return self::finiteNumber($left) <=> self::finiteNumber($right);
+    }
+
+    /**
+     * Normalize a numeric statistic to a finite comparison value.
+     * @param mixed $value Ranking stat or malformed optional extension value.
+     * @return float Finite value, or zero when absent.
+     */
+    private static function finiteNumber(mixed $value): float
+    {
+        return is_numeric($value) && is_finite((float) $value) ? (float) $value : 0.0;
+    }
+
+    /**
+     * Calculate a win percentage when an old row does not expose winPct().
+     * @param object $team Ranking row with win, draw and loss counts.
+     * @return float Win percentage in the same units as the native calculator.
+     */
+    private static function fallbackWinPct(object $team): float
+    {
+        $wins = self::finiteNumber($team->cnt_won ?? 0);
+        $matches = $wins + self::finiteNumber($team->cnt_draw ?? 0) + self::finiteNumber($team->cnt_lost ?? 0);
+
+        return $matches > 0 ? $wins / $matches * 100 : 0.0;
+    }
+
+    /**
      * Render a ranked team's configured statistic as display text.
      * Handles supported column codes, score pairs and optional model values.
      * @param object $team Ranking calculation row.
@@ -251,18 +329,18 @@ final class RankingPresentationHelper
             'wso' => $team->cnt_wso ?? 0,
             'lot' => $team->cnt_lot ?? 0,
             'lso' => $team->cnt_lso ?? 0,
-            'winpct' => self::call($team, 'winPct'),
+            'winpct' => self::call($team, 'winPct', self::fallbackWinPct($team)),
             'goalsfor', 'goalsp' => $team->sum_team1_result ?? 0,
             'goalsagainst' => $team->sum_team2_result ?? 0,
             'legsdiff' => $team->diff_team_legs ?? 0,
-            'legsratio' => self::call($team, 'legsRatio'),
+            'legsratio' => self::call($team, 'legsRatio', $team->legsRatio ?? 0),
             'diff' => $team->diff_team_results ?? 0,
             'points' => self::call($team, 'getPoints', $team->sum_points ?? 0),
             'penaltypoints' => $team->penalty_points ?? 0,
-            'start' => $team->_startpoints ?? 0,
+            'start' => $team->_startpoints ?? $team->team->start_points ?? 0,
             'bonus' => $team->bonus_points ?? 0,
             'negpoints' => $team->neg_points ?? 0,
-            'pointsratio' => self::call($team, 'pointsRatio'),
+            'pointsratio' => self::call($team, 'pointsRatio', $team->pointsRatio ?? 0),
             default => $team->{$order} ?? 0,
         };
     }
@@ -276,7 +354,7 @@ final class RankingPresentationHelper
      */
     private static function call(object $object, string $method, mixed $fallback = 0): mixed
     {
-        return method_exists($object, $method) ? $object->{$method}() : $fallback;
+        return is_callable([$object, $method]) ? $object->{$method}() : $fallback;
     }
 
     /**

@@ -139,6 +139,8 @@ final class LegacySiteModelAliases
                 'jsonfeed' => ['Service/GoogleCalendarReadService.php'],
                 'prediction', 'predictionentry', 'predictionranking', 'predictionresults', 'predictionuser', 'predictionusers', 'predictionrules' => ['Service/PredictionScoringService.php'],
                 'rankingalltime' => ['Model/RankingalltimeModel.php'],
+                'ranking' => ['Helper/RankingPresentationHelper.php'],
+                'project' => ['Service/RankingColorRules.php'],
                 'statsranking', 'statsrankingteams' => ['Model/SportsManagementStatsRankingModel.php'],
                 'staff', 'referee' => ['Model/PersonModel.php'],
                 'tournamentbracket' => ['Model/TournamentbracketResultNormalizer.php', 'Helper/CountriesHelper.php'],

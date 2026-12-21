@@ -14,6 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
+use Diddipoeler\Component\SportsManagement\Site\Service\RankingColorRules;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
@@ -356,39 +357,12 @@ class ProjectLegacyModel extends BaseDatabaseModel
 	 */
 	public static function getColors($configcolors = '', $cfg_which_database = 0)
 	{
-		// $s=substr($configcolors,0,-1);
-		$s    = $configcolors;
-		$arr1 = array();
+        if (!class_exists(RankingColorRules::class)) {
+            require_once dirname(__DIR__) . '/Service/RankingColorRules.php';
+        }
 
-		if (trim($s) != "")
-		{
-			$arr1 = explode(";", $s);
-		}
-
-		$colors = array();
-
-		$colors[0]["from"]        = "";
-		$colors[0]["to"]          = "";
-		$colors[0]["color"]       = "";
-		$colors[0]["description"] = "";
-
-		for ($i = 0; $i < count($arr1); $i++)
-		{
-			$arr2 = explode(",", $arr1[$i]);
-
-			if (count($arr2) != 4)
-			{
-				break;
-			}
-
-			$colors[$i]["from"]        = $arr2[0];
-			$colors[$i]["to"]          = $arr2[1];
-			$colors[$i]["color"]       = $arr2[2];
-			$colors[$i]["description"] = $arr2[3];
-		}
-
-		return $colors;
-	}
+        return RankingColorRules::legacy($configcolors);
+    }
 
 	/**
 	 * Find a division in the current project's division list.
