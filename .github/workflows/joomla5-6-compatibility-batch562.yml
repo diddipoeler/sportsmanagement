@@ -46,9 +46,12 @@ jobs:
 
           grep -Fq -- 'protected $jsmapp;' "$file"
           grep -Fq -- 'protected $jsmjinput;' "$file"
-          grep -Fq -- 'new TeamplayersModel();' "$file"
-          grep -Fq -- 'new DatabasetoolModel();' "$file"
-          grep -Fq -- '$mdl->setDatabase($dbjsm);' "$file"
+          grep -Fq -- 'AdministratorModelFactory::create($this->jsmapp, TeamplayersModel::class, $dbjsm)' "$file"
+          grep -Fq -- 'AdministratorModelFactory::create($this->jsmapp, DatabasetoolModel::class)' "$file"
+          if grep -Fq -e 'new TeamplayersModel(' -e 'new DatabasetoolModel(' "$file"; then
+            echo 'Conversion engine regressed to direct MVC model construction.' >&2
+            exit 1
+          fi
           if grep -Fq -e 'models/teamplayers.php' -e 'models/databasetool.php' "$file"; then
             echo 'Native conversion engine depends on a legacy model loader.' >&2
             exit 1

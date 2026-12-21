@@ -38,7 +38,7 @@ jobs:
             grep -Eq '@author[[:space:]]+diddipoeler' "$file"
             grep -Eq '@copyright[[:space:]]+Copyright \(C\) diddipoeler' "$file"
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
-            grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' "$file"
+            grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()' "$file"
           done
 
           if grep -En 'Factory::getApplication\(\)|Factory::getDocument\(\)|Factory::getUser\(\)' "${php_files[@]}"; then
@@ -55,3 +55,6 @@ jobs:
           grep -Fq 'SportsManagementDatabaseResolver' admin/src/Model/SportsManagementListModel.php
           grep -Fq 'getSportsManagementDatabase()' admin/src/Model/SportsManagementListModel.php
           grep -Fq 'stateReadInProgress' admin/src/Model/SportsManagementListModel.php
+          grep -Fq 'public function useResolvedDatabase(DatabaseInterface $db): void' admin/src/Model/SportsManagementListModel.php
+          php -l admin/src/Service/SportsManagementAdministratorApplicationResolver.php
+          grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/Service/SportsManagementAdministratorApplicationResolver.php

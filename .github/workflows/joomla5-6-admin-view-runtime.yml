@@ -60,8 +60,13 @@ jobs:
             exit 1
           fi
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;' "$individual_model"
-          grep -Fq '(new SportsManagementDatabaseResolver())->resolve(' "$individual_model"
+          grep -Fq 'extends SportsManagementListModel' "$individual_model"
+          grep -Fq 'SportsManagementDatabaseResolver' admin/src/Model/SportsManagementListModel.php
+          grep -Fq '(new SportsManagementDatabaseResolver())->resolve(' admin/src/Model/SportsManagementListModel.php
+          if grep -Fq -- '$config['"'"'dbo'"'"']' "$individual_model"; then
+            echo 'Individual-sport model regressed to a legacy dbo constructor option.' >&2
+            exit 1
+          fi
 
           if grep -E 'sportsmanagementHelper|getDBConnection\(|require_once JPATH_ADMINISTRATOR' "$individual_model"; then
             echo 'Individual-sport model regressed to the legacy database helper.' >&2
