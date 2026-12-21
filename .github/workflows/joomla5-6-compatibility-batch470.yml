@@ -49,13 +49,16 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          test "$(grep -Fc -- 'SportsManagementDatabaseResolver.php' site/src/Model/RankingLegacyModel.php)" -ge 4
-          test "$(grep -Fc -- 'SportsManagementSiteApplicationResolver.php' site/src/Model/RankingLegacyModel.php)" -ge 5
-          grep -Fq -- 'throw new \RuntimeException' site/src/Model/RankingLegacyModel.php
-
-          test "$(grep -Fc -- 'SportsManagementDatabaseResolver.php' site/src/Model/ProjectLegacyModel.php)" -ge 2
-          test "$(grep -Fc -- 'SportsManagementSiteApplicationResolver.php' site/src/Model/ProjectLegacyModel.php)" -ge 3
-          grep -Fq -- 'throw new \RuntimeException' site/src/Model/ProjectLegacyModel.php
+          ranking=site/src/Model/RankingLegacyModel.php
+          project=site/src/Model/ProjectLegacyModel.php
+          test "$(grep -Fc -- 'SiteModelFactory::create(' "$ranking")" -eq 4
+          test "$(grep -Fc -- 'SiteModelFactory::create(' "$project")" -eq 2
+          for file in "$ranking" "$project"; do
+            grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
+            grep -Fq -- 'throw new \RuntimeException' "$file"
+            ! grep -Fq -- 'SportsManagementDatabaseResolver.php' "$file"
+            ! grep -Eq -- 'new Native[A-Za-z]+Model\(' "$file"
+          done
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/club.php ClubModel sportsmanagementModelclub
           grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php

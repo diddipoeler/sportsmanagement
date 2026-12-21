@@ -30,6 +30,20 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
             return $GLOBALS['contactApp'];
         }
     }
+    final class SiteModelFactory {
+        /** Supply native project/player test doubles through the related model seam. */
+        public static function create(object $app, string $modelClass, int $selector): object {
+            if (!in_array($modelClass, [
+                \Diddipoeler\Component\SportsManagement\Site\Model\ProjectModel::class,
+                \Diddipoeler\Component\SportsManagement\Site\Model\PlayerModel::class,
+            ], true)) {
+                throw new \RuntimeException('Unexpected contact model class.');
+            }
+            $model = new $modelClass();
+            $model->setDatabaseSelector($selector);
+            return $model;
+        }
+    }
     class SportsManagementDatabaseResolver {
         public static function resolve($db, int $selector): \Joomla\Database\DatabaseInterface {
             return $GLOBALS['contactDatabases'][$selector];

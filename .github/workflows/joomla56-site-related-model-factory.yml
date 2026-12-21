@@ -34,6 +34,9 @@ on:
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/results.php'
       - '.github/tests/joomla56_results_write_integrity.php'
+      - 'site/src/View/Ical/RawView.php'
+      - '.github/tests/joomla56-compat-continuation-ical.php'
+      - '.github/tests/joomla56_person_native_contact.php'
       - '.github/tests/joomla56_site_related_model_factory.php'
       - '.github/tests/joomla56_resultsmatrix_native_view.php'
       - '.github/workflows/joomla56-site-related-model-factory.yml'
@@ -71,6 +74,9 @@ on:
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/results.php'
       - '.github/tests/joomla56_results_write_integrity.php'
+      - 'site/src/View/Ical/RawView.php'
+      - '.github/tests/joomla56-compat-continuation-ical.php'
+      - '.github/tests/joomla56_person_native_contact.php'
       - '.github/tests/joomla56_site_related_model_factory.php'
       - '.github/tests/joomla56_resultsmatrix_native_view.php'
       - '.github/workflows/joomla56-site-related-model-factory.yml'
@@ -125,6 +131,9 @@ jobs:
           php -l site/models/results.php
           php -l .github/tests/joomla56_results_write_integrity.php
           php -l .github/tests/joomla56_site_related_model_factory.php
+          php -l site/src/View/Ical/RawView.php
+          php .github/tests/joomla56-compat-continuation-ical.php
+          php .github/tests/joomla56_person_native_contact.php
           php .github/tests/joomla56_site_related_model_factory.php
           php .github/tests/joomla56_results_write_integrity.php
           php .github/tests/joomla56_site_model_legacy_adapters.php
@@ -179,3 +188,8 @@ jobs:
           grep -Fq -- "bootComponent('com_sportsmanagement')" site/src/Service/SiteModelFactory.php
           grep -Fq -- 'getMVCFactory()->createModel(' site/src/Service/SiteModelFactory.php
           grep -Fq -- '->useWriterDatabase($this->getDatabase())' site/src/Model/ResultsEditModel.php
+          grep -Fq -- 'SiteModelFactory::create(' site/src/View/Ical/RawView.php
+          if grep -R -En --include='*.php' -- 'new [A-Za-z][A-Za-z0-9]*Model\(' site/src/Model site/src/View; then
+            echo 'Direct secondary model construction remains in native frontend Model or View classes.' >&2
+            exit 1
+          fi

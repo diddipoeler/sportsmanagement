@@ -35,6 +35,12 @@ namespace Joomla\Database {
     interface DatabaseInterface {}
     class ParameterType { public const INTEGER = 'integer'; }
 }
+namespace Joomla\CMS\Uri {
+    final class Uri {
+        /** Provide the local installation media root for the ticker query fixture. */
+        public static function root(): string { return 'https://example.test/'; }
+    }
+}
 namespace Joomla\Registry {
     class Registry {
         public function __construct(private array $values = []) {}
@@ -220,7 +226,9 @@ namespace {
     }
     $ticker->getData(new \Joomla\Registry\Registry(['p' => '0012:club']), $app, $db);
     if ($db->queries !== 1 || $resolver::$calls !== 1
-        || ($db->lastQuery->binds[':projectId'] ?? null) !== 12) {
+        || ($db->lastQuery->binds[':projectId'] ?? null) !== 12
+        || $ticker->getResolvedPictureServer() !== 'https://example.test/'
+        || \Joomla\CMS\Log\Log::$messages !== []) {
         throw new \RuntimeException('Valid project slug not bound to ticker query.');
     }
 

@@ -43,5 +43,7 @@ jobs:
             done
             grep -Fq -- '@version    5.6.0' "$file"
           done
-          grep -Fq -- 'is_file($nativeModelFile)' site/src/Model/MatchreportLegacyModel.php
+          report=site/src/Model/MatchreportLegacyModel.php
+          test "$(grep -Fc -- 'SiteModelFactory::create(' "$report")" -eq 3
+          ! grep -Fq -- 'require_once' "$report"
           ! grep -Fq -- 'Restricted access' site/libraries/sportsmanagement/controller.php

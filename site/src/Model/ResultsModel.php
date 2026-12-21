@@ -638,7 +638,13 @@ final class ResultsModel extends SportsManagementListModel
         return $model;
     }
 
-    /** @return array<int,int> */
+    /**
+     * Resolve Joomla article references for the supplied match IDs.
+     * Optionally restrict mapped content to the configured category.
+     * @param array $matchIds Selected match IDs.
+     * @param int $categoryId Optional Joomla content category.
+     * @return array<int,int> Match-to-content ID mapping.
+     */
     private function getContentIds(array $matchIds, int $categoryId = 0): array
     {
         $matchIds = array_values(array_unique(array_filter(array_map('intval', $matchIds))));

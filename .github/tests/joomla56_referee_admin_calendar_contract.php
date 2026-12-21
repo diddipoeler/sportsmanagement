@@ -44,7 +44,12 @@ namespace Joomla\CMS\MVC\Controller {
         public function getModel($name = '', $prefix = '', $config = [])
         {
             $this->modelCalls++;
-            return $name === 'Editmatch' ? $this->editor : null;
+            return match ($name) {
+                'Editmatch' => $this->editor,
+                'ResultsAccess' => new \Diddipoeler\Component\SportsManagement\Site\Model\ResultsAccessModel(),
+                'ResultsEdit' => new \Diddipoeler\Component\SportsManagement\Site\Model\ResultsEditModel(),
+                default => null,
+            };
         }
         public function setRedirect(string $url, string $message = '', string $type = 'message'): void
         {

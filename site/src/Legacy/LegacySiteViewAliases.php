@@ -91,19 +91,24 @@ final class LegacySiteViewAliases
             if (($format === 'Html' || $format === 'Pdf') && in_array($view, self::PROJECT_VIEWS, true)) {
                 $files = [
                     'Service/SportsManagementSiteApplicationResolver.php',
+                    'Service/SiteModelFactory.php',
                     'View/SportsManagementHtmlView.php',
                     'View/SportsManagementProjectHtmlView.php',
                 ];
             } elseif ($format === 'Html' && in_array($view, ['Billardlivegames', 'Predictionuser', 'Globalviews'], true)) {
                 $files = [
                     'Service/SportsManagementSiteApplicationResolver.php',
+                    'Service/SiteModelFactory.php',
                     'View/SportsManagementHtmlView.php',
                 ];
                 if ($view === 'Predictionuser') {
                     $files[] = 'View/SportsManagementPredictionHtmlView.php';
                 }
-            } elseif ($view === 'Ical' && $format === 'Html') {
+            } elseif ($view === 'Ical' && in_array($format, ['Html', 'Raw'], true)) {
                 $files[] = 'Service/SportsManagementSiteApplicationResolver.php';
+                if ($format === 'Raw') {
+                    $files[] = 'Service/SiteModelFactory.php';
+                }
             } elseif ($view === 'Jsonfeed' && $format === 'Html') {
                 $files[] = 'Service/SportsManagementSiteApplicationResolver.php';
                 $files[] = 'View/Jsonfeed/RawView.php';

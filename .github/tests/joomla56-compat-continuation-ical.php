@@ -68,6 +68,31 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
     }
 }
 
+namespace Diddipoeler\Component\SportsManagement\Site\Service {
+    final class SportsManagementSiteApplicationResolver {
+        /** Provide an isolated frontend application identity. */
+        public static function resolve(): object { return new \stdClass(); }
+    }
+
+    final class SiteModelFactory {
+        public static array $calls = [];
+        /** Simulate the tested Joomla MVC/service boundary and validate its database. */
+        public static function create(object $app, string $modelClass, ?int $selector = null): object {
+            self::$calls[] = [$modelClass, $selector];
+            $database = \Joomla\CMS\Factory::$service;
+            if (!$database instanceof \Joomla\Database\DatabaseInterface) {
+                throw new \RuntimeException('SportsManagement iCal event database service is unavailable.', 500);
+            }
+            if ($modelClass !== \Diddipoeler\Component\SportsManagement\Site\Model\EventModel::class) {
+                throw new \RuntimeException('Unexpected iCal model type.');
+            }
+            $model = new \Diddipoeler\Component\SportsManagement\Site\Model\EventModel();
+            $model->setDatabase($database);
+            return $model;
+        }
+    }
+}
+
 namespace {
     define('_JEXEC', 1);
     require_once dirname(__DIR__, 2) . '/site/src/View/Ical/RawView.php';
@@ -80,6 +105,12 @@ namespace {
         || !$view->attachedModel instanceof \Diddipoeler\Component\SportsManagement\Site\Model\EventModel
         || $view->attachedModel->database !== \Joomla\CMS\Factory::$service) {
         throw new \RuntimeException('iCal raw view lost its validated EventModel database binding.');
+    }
+
+    if (\Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory::$calls !== [
+        [\Diddipoeler\Component\SportsManagement\Site\Model\EventModel::class, null],
+    ]) {
+        throw new \RuntimeException('iCal did not delegate to the native model factory with implicit database mode.');
     }
 
     \Joomla\CMS\Factory::$service = new \stdClass();
