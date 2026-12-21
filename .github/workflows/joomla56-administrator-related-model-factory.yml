@@ -55,7 +55,7 @@ jobs:
           php .github/tests/joomla56_club_history_log_navigation_regression.php
           php .github/tests/joomla56_match_outcome_actionlog_toptipper.php
           php .github/tests/joomla56_results_actionlog_randomplayer_safety.php
-          php .github/tests/joomla56_teamplayers_pdo_roster.php
+          # The native PDO roster runs in its dedicated MariaDB service workflow.
           php .github/tests/joomla56_legacy_match_save_without_global_helper.php
           php .github/tests/joomla56_individual_match_scope.php
           php .github/tests/joomla56_individual_match_admin_ids.php
