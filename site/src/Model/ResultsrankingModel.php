@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CombinedRankingPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\MatrixPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Legacy\RankingCalculationAdapter;
@@ -42,13 +43,24 @@ class ResultsrankingModel extends SportsManagementProjectModel
         self::$divisionid = $this->divisionId;
         self::$roundid = max(0, $input->getInt('r', 0));
         self::$projectid = $this->projectId;
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        self::$cfg_which_database = $this->selectedDatabaseMode();
         self::$show_ranking_reiter = $input->getInt('show_ranking_reiter', 0) === 1 ? 1 : 0;
 
         if (class_exists('sportsmanagementModelProject')) {
             \sportsmanagementModelProject::$projectid = self::$projectid;
             \sportsmanagementModelProject::$cfg_which_database = self::$cfg_which_database;
         }
+    }
+
+    /**
+     * Keep the legacy adapter's database context aligned with explicitly rebound native models.
+     * @param int $selector Selected component database mode.
+     * @return void
+     */
+    public function setDatabaseSelector(int $selector): void
+    {
+        parent::setDatabaseSelector($selector);
+        self::$cfg_which_database = $this->selectedDatabaseMode();
     }
 
 
@@ -93,7 +105,11 @@ class ResultsrankingModel extends SportsManagementProjectModel
             return $empty;
         }
 
-        $rankingModel ??= new RankingModel();
+        $rankingModel ??= SiteModelFactory::create(
+            $this->siteApplication(),
+            RankingModel::class,
+            $this->selectedDatabaseMode()
+        );
         $rankingModel->setProjectId($projectId);
         $allowedRounds = [];
         foreach ($rankingModel->getRounds('ASC', false) as $round) {
@@ -112,7 +128,11 @@ class ResultsrankingModel extends SportsManagementProjectModel
                 ? $current : (int) array_key_last($allowedRounds);
         }
 
-        $matrixModel ??= new MatrixModel();
+        $matrixModel ??= SiteModelFactory::create(
+            $this->siteApplication(),
+            MatrixModel::class,
+            $this->selectedDatabaseMode()
+        );
         $matrixModel->setProjectId($projectId);
         $divisionId = max(0, $this->getDivisionId());
 

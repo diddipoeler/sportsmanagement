@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
@@ -36,7 +37,7 @@ final class PlayerStatisticsModel extends SportsManagementProjectModel
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         parent::__construct($config, $factory);
-        $this->databaseSelector = $this->siteApplication()->getInput()->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        $this->databaseSelector = $this->selectedDatabaseMode();
     }
 
     /**
@@ -274,8 +275,11 @@ final class PlayerStatisticsModel extends SportsManagementProjectModel
     private function player(): PlayerModel
     {
         if ($this->playerModel === null) {
-            $this->playerModel = new PlayerModel();
-            $this->playerModel->setDatabaseSelector($this->databaseSelector);
+            $this->playerModel = SiteModelFactory::create(
+                $this->siteApplication(),
+                PlayerModel::class,
+                $this->databaseSelector
+            );
         }
 
         return $this->playerModel;

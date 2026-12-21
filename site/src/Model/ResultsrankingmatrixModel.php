@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 /**
  * Share one project-bound ranking calculation and independently scoped match panels.
  *
@@ -60,7 +61,11 @@ class ResultsrankingmatrixModel extends ResultsrankingModel
             return $empty;
         }
 
-        $matrixModel ??= new MatrixModel();
+        $matrixModel ??= SiteModelFactory::create(
+            $this->siteApplication(),
+            MatrixModel::class,
+            $this->selectedDatabaseMode()
+        );
         $data = parent::getCombinedData($project, $config, $rankingModel, $matrixModel);
 
         // The results panel uses the resolved current matchday. The matrix

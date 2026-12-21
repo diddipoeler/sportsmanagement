@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
@@ -46,7 +47,7 @@ final class MatchreportModel extends SportsManagementProjectModel
 
         $input = $this->siteApplication()->getInput();
         $this->matchId = max(0, $input->getInt('mid', 0));
-        $this->databaseSelector = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        $this->databaseSelector = $this->selectedDatabaseMode();
     }
 
     /**
@@ -65,6 +66,23 @@ final class MatchreportModel extends SportsManagementProjectModel
     public function getDatabaseSelector(): int
     {
         return $this->databaseSelector;
+    }
+
+    /**
+     * Rebind the report and discard cached data belonging to the former database.
+     * @param int $selector Selected component database mode.
+     * @return void
+     */
+    public function setDatabaseSelector(int $selector): void
+    {
+        parent::setDatabaseSelector($selector);
+        $this->databaseSelector = $this->selectedDatabaseMode();
+        $this->match = null;
+        $this->playersEvents = null;
+        $this->playersBasicStats = null;
+        $this->staffBasicStats = null;
+        $this->dataModel = null;
+        $this->matchDataModel = null;
     }
 
     /**
@@ -787,8 +805,11 @@ final class MatchreportModel extends SportsManagementProjectModel
     private function dataModel(): MatchreportDataModel
     {
         if (!$this->dataModel instanceof MatchreportDataModel) {
-            $this->dataModel = new MatchreportDataModel();
-            $this->dataModel->setDatabaseSelector($this->databaseSelector);
+            $this->dataModel = SiteModelFactory::create(
+                $this->siteApplication(),
+                MatchreportDataModel::class,
+                $this->databaseSelector
+            );
         }
 
         return $this->dataModel;
@@ -801,8 +822,11 @@ final class MatchreportModel extends SportsManagementProjectModel
     private function matchDataModel(): MatchreportMatchDataModel
     {
         if (!$this->matchDataModel instanceof MatchreportMatchDataModel) {
-            $this->matchDataModel = new MatchreportMatchDataModel();
-            $this->matchDataModel->setDatabaseSelector($this->databaseSelector);
+            $this->matchDataModel = SiteModelFactory::create(
+                $this->siteApplication(),
+                MatchreportMatchDataModel::class,
+                $this->databaseSelector
+            );
         }
 
         return $this->matchDataModel;

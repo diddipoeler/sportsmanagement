@@ -284,8 +284,7 @@ final class HtmlView extends SportsManagementHtmlView
             $this->matches
         )));
 
-        $viewData = new ResultsViewDataModel();
-        $viewData->setDatabaseSelector($this->cfg_which_database);
+        $viewData = $this->createRelatedSiteModel(ResultsViewDataModel::class, $this->cfg_which_database);
         $viewData->setProjectId((int) $this->project->id);
 
         if (!empty($this->config['show_events'])) {

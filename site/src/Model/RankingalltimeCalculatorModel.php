@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRankingTeamClass;
 
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
@@ -614,19 +615,16 @@ final class RankingalltimeCalculatorModel extends SportsManagementModel
     }
 
     /**
-     * Load the native all-time ranking reader when necessary and initialise a new instance with the requested database selector for delegated reads.
+     * Create the native all-time ranking reader through the component MVC factory, preserving explicit database selection for delegated reads.
      * @return RankingalltimeModel Configured ranking reader.
      */
     private function reader(): RankingalltimeModel
     {
-        if (!class_exists(RankingalltimeModel::class)) {
-            require_once JPATH_SITE . '/components/com_sportsmanagement/src/Model/RankingalltimeModel.php';
-        }
-
-        $reader = new RankingalltimeModel();
-        $reader->setDatabaseSelector($this->siteApplication()->getInput()->getInt('cfg_which_database', 0));
-
-        return $reader;
+        return SiteModelFactory::create(
+            $this->siteApplication(),
+            RankingalltimeModel::class,
+            $this->selectedDatabaseMode()
+        );
     }
 
     /**

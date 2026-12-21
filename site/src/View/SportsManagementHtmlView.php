@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\View;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
@@ -75,6 +77,18 @@ abstract class SportsManagementHtmlView extends HtmlView
         $raw = $this->input->get('cfg_which_database', 0, 'raw');
         $this->databaseSelector = $raw === 1 || (is_string($raw) && strlen($raw) <= 64
             && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
+    }
+
+    /**
+     * Create a related frontend model with the same Joomla MVC and database context.
+     * @template T of SportsManagementModel
+     * @param class-string<T> $modelClass Expected native site model.
+     * @param int $selector Validated database mode of the calling view.
+     * @return T Configured related model.
+     */
+    protected function createRelatedSiteModel(string $modelClass, int $selector): SportsManagementModel
+    {
+        return SiteModelFactory::create($this->app, $modelClass, $selector);
     }
 
     /**

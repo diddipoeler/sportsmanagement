@@ -98,14 +98,24 @@ abstract class SportsManagementModel extends BaseDatabaseModel
      */
     public function setDatabase(DatabaseInterface $db): void
     {
-        $selector = $this->databaseSelectorOverride;
+        parent::setDatabase(SportsManagementDatabaseResolver::resolve($db, $this->selectedDatabaseMode()));
+    }
 
-        if ($selector === null) {
-            $raw = $this->siteApplication()->getInput()->get('cfg_which_database', 0, 'raw');
-            $selector = self::requestDatabaseSelector($raw);
+    /**
+     * Return the effective database mode for this model and its delegated reads.
+     * Explicit caller selection takes precedence over the unfiltered request;
+     * component-wide external access is still resolved by the database service.
+     * @return int Supported database mode zero or one.
+     */
+    protected function selectedDatabaseMode(): int
+    {
+        if ($this->databaseSelectorOverride !== null) {
+            return $this->databaseSelectorOverride;
         }
 
-        parent::setDatabase(SportsManagementDatabaseResolver::resolve($db, $selector));
+        $raw = $this->siteApplication()->getInput()->get('cfg_which_database', 0, 'raw');
+
+        return self::requestDatabaseSelector($raw);
     }
 
     /**

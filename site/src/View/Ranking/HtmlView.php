@@ -344,8 +344,7 @@ class HtmlView extends SportsManagementProjectHtmlView
         }
 
         $this->mapconfig = $model->getTemplateConfig('map');
-        $mapModel = new RankingMapModel();
-        $mapModel->setDatabaseSelector($this->cfg_which_database);
+        $mapModel = $this->createRelatedSiteModel(RankingMapModel::class, $this->cfg_which_database);
         $mapModel->setProjectId((int) ($this->project->id ?? 0));
         $this->mapTeams = $mapModel->getTeams();
     }

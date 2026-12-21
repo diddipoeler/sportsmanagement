@@ -74,12 +74,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $databaseSelector = $this->databaseSelector === 1 ? 1 : 0;
         $playerModel->setDatabaseSelector($databaseSelector);
 
-        $playerMatchDataModel = new PlayerMatchDataModel();
-        $playerMatchDataModel->setDatabaseSelector($databaseSelector);
-        $playerStatisticsModel = new PlayerStatisticsModel();
-        $playerStatisticsModel->setDatabaseSelector($databaseSelector);
-        $playerTimeModel = new PlayerTimeModel();
-        $playerTimeModel->setDatabaseSelector($databaseSelector);
+        $playerMatchDataModel = $this->createRelatedSiteModel(PlayerMatchDataModel::class, $databaseSelector);
+        $playerStatisticsModel = $this->createRelatedSiteModel(PlayerStatisticsModel::class, $databaseSelector);
+        $playerTimeModel = $this->createRelatedSiteModel(PlayerTimeModel::class, $databaseSelector);
 
         $nativeProject = $playerModel->getProject();
         if ($nativeProject) {

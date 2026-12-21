@@ -102,8 +102,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $databaseSelector = $this->input->getInt('cfg_which_database', 0);
         $dataModel->setDatabaseSelector($databaseSelector);
 
-        $calculator = new RankingalltimeCalculatorModel();
-        $calculator->setDatabaseSelector($databaseSelector);
+        $calculator = $this->createRelatedSiteModel(RankingalltimeCalculatorModel::class, $databaseSelector);
 
         $document = $this->getDocument();
 

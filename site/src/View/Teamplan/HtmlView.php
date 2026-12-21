@@ -148,8 +148,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
             $this->matches = $model->getMatches($matchConfig);
 
             if (!empty($this->config['show_referee'])) {
-                $viewDataModel = new TeamplanViewDataModel();
-                $viewDataModel->setDatabaseSelector($this->databaseSelector);
+                $viewDataModel = $this->createRelatedSiteModel(TeamplanViewDataModel::class, $this->databaseSelector);
                 $this->attachReferees($viewDataModel);
             }
 

@@ -1,0 +1,68 @@
+<?php
+/**
+ * Native factory boundary for related SportsManagement frontend models.
+ *
+ * @version    5.6.0
+ * @author     diddipoeler, SportsManagement contributors
+ * @copyright  Copyright (C) SportsManagement contributors
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+namespace Diddipoeler\Component\SportsManagement\Site\Service;
+
+\defined('_JEXEC') or die;
+
+use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementModel;
+use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
+
+final class SiteModelFactory
+{
+    /**
+     * Create a related native site model through the installed component's MVC factory.
+     *
+     * Model class names come from internal callers, not request parameters.
+     * The expected type is checked before the explicit database mode is applied.
+     * This preserves Joomla's factory injection and the component's authorised
+     * database routing without loading legacy model files or constructors.
+     *
+     * @template T of SportsManagementModel
+     * @param CMSApplicationInterface $application Active site application.
+     * @param class-string<T> $modelClass Expected namespaced site model.
+     * @param int $databaseSelector Component database mode (zero or one).
+     * @return T Configured native model.
+     * @throws \RuntimeException If the client, factory or model is unavailable.
+     */
+    public static function create(
+        CMSApplicationInterface $application,
+        string $modelClass,
+        int $databaseSelector
+    ): SportsManagementModel {
+        $namespace = 'Diddipoeler\\Component\\SportsManagement\\Site\\Model\\';
+        if (!$application->isClient('site') || !str_starts_with($modelClass, $namespace)) {
+            throw new \RuntimeException('SportsManagement site model context is unavailable.', 500);
+        }
+
+        $shortClass = substr($modelClass, strlen($namespace));
+        if (preg_match('/^[A-Za-z][A-Za-z0-9]*Model$/D', $shortClass) !== 1) {
+            throw new \RuntimeException('Invalid SportsManagement site model type.', 500);
+        }
+
+        $component = $application->bootComponent('com_sportsmanagement');
+        if (!$component instanceof MVCFactoryServiceInterface) {
+            throw new \RuntimeException('SportsManagement site MVC factory is unavailable.', 500);
+        }
+
+        $model = $component->getMVCFactory()->createModel(
+            substr($shortClass, 0, -5),
+            'Site',
+            ['ignore_request' => true]
+        );
+        if (!$model instanceof SportsManagementModel || !$model instanceof $modelClass) {
+            throw new \RuntimeException('SportsManagement related site model is unavailable.', 500);
+        }
+
+        $model->setDatabaseSelector($databaseSelector === 1 ? 1 : 0);
+
+        return $model;
+    }
+}

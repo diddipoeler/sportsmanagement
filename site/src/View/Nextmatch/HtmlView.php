@@ -110,10 +110,8 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $model->setDatabaseSelector($databaseSelector);
         $this->match ??= $model->getMatch();
 
-        $viewDataModel = new NextmatchViewDataModel();
-        $viewDataModel->setDatabaseSelector($databaseSelector);
-        $playgroundModel = new PlaygroundModel();
-        $playgroundModel->setDatabaseSelector($databaseSelector);
+        $viewDataModel = $this->createRelatedSiteModel(NextmatchViewDataModel::class, $databaseSelector);
+        $playgroundModel = $this->createRelatedSiteModel(PlaygroundModel::class, $databaseSelector);
 
         $document = $this->getDocument();
 

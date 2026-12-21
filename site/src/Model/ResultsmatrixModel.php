@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 /**
  * Reuse project-scoped matrix data for the historical combined results view.
  *
@@ -48,7 +49,11 @@ final class ResultsmatrixModel extends SportsManagementProjectModel
             return $empty;
         }
 
-        $matrix ??= new MatrixModel();
+        $matrix ??= SiteModelFactory::create(
+            $this->siteApplication(),
+            MatrixModel::class,
+            $this->selectedDatabaseMode()
+        );
         $matrix->setProjectId($projectId);
         $divisionId = max(0, $this->getDivisionId());
 

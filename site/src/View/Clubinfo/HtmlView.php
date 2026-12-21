@@ -140,8 +140,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $this->mapconfig = ['map_kmlfile' => 0];
 
         $database = $model->getSportsManagementDatabase();
-        $viewDataModel = new ClubinfoViewDataModel();
-        $viewDataModel->setDatabaseSelector($this->databaseSelector);
+        $viewDataModel = $this->createRelatedSiteModel(ClubinfoViewDataModel::class, $this->databaseSelector);
         $this->checkextrafields = ExtraFieldsReadHelper::hasFields($database, $viewName);
 
         $this->club = $viewDataModel->getClubById($clubId, true);
@@ -232,8 +231,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $this->modid = $clubId;
 
         if (!empty($this->config['show_fusion'])) {
-            $historyModel = new ClubHistoryViewDataModel();
-            $historyModel->setDatabaseSelector($this->databaseSelector);
+            $historyModel = $this->createRelatedSiteModel(ClubHistoryViewDataModel::class, $this->databaseSelector);
             $relations = $historyModel->getRelations();
             $treeMode = (int) ($this->config['show_bootstrap_tree'] ?? 0);
 

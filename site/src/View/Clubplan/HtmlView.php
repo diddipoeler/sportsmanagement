@@ -206,8 +206,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
             }
         }
 
-        $viewDataModel = new ClubplanViewDataModel();
-        $viewDataModel->setDatabaseSelector($this->databaseSelector);
+        $viewDataModel = $this->createRelatedSiteModel(ClubplanViewDataModel::class, $this->databaseSelector);
         $this->favoriteSettings = $viewDataModel->getFavoriteSettings(array_values($projectIds));
 
         if (!empty($this->config['show_referee'])) {
