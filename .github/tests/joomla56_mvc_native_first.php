@@ -38,13 +38,23 @@ namespace Joomla\CMS\MVC\Factory {
         }
     }
 }
-namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
-    final class SportsManagementHelper {
+namespace Joomla\CMS {
+    final class Factory {
         public static int $requests = 0;
-        /** Return the actual matching extension plus deliberately malformed entries. */
-        public static function getExtensions(): array {
-            self::$requests++;
-            return ['valid-extension', ['nested'], '../outside', 'missing'];
+        /** Return the active Joomla application with an installed extension view. */
+        public static function getApplication(): \Joomla\CMS\Application\CMSApplicationInterface {
+            return new class implements \Joomla\CMS\Application\CMSApplicationInterface {
+                /** Supply the current view selection without a legacy helper. */
+                public function getInput(): object {
+                    return new class {
+                        /** Return the requested installed extension identifier. */
+                        public function getCmd(string $name, string $default = ''): string {
+                            ++Factory::$requests;
+                            return $name === 'view' ? 'valid-extension' : $default;
+                        }
+                    };
+                }
+            };
         }
     }
 }
@@ -65,7 +75,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Nativefirst {
     final class HtmlView {}
 }
 namespace {
-    use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+    use Joomla\CMS\Factory;
     use Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap as AdminBootstrap;
     use Diddipoeler\Component\SportsManagement\Site\Legacy\LegacyBootstrap as SiteBootstrap;
     use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementMVCFactory;
@@ -118,6 +128,7 @@ namespace {
 
     // A native registry must not force a global alias into the request.
     require dirname(__DIR__, 2) . '/site/src/Legacy/LegacySiteControllerAliases.php';
+    require dirname(__DIR__, 2) . '/site/src/Service/ExtensionDirectoryRegistry.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/SportsManagementMVCFactory.php';
     $factory = new SportsManagementMVCFactory();
     $app = new class implements \Joomla\CMS\Application\CMSApplicationInterface {};
@@ -155,7 +166,7 @@ namespace {
             expectMvc($result !== null && ($result->config['template_path'] ?? null) === $expected,
                 'Wrong template path for ' . $prefix . '/' . $name);
         }
-        expectMvc(SportsManagementHelper::$requests > 0 && !class_exists('sportsmanagementHelper', false),
+        expectMvc(Factory::$requests > 0 && !class_exists('sportsmanagementHelper', false),
             'Native extension registry unexpectedly loaded the global helper.');
 
         expectMvc($factory->createModel('legacytest', 'admin') instanceof \sportsmanagementModelLegacytest,

@@ -12,7 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\ExtensionDirectoryRegistry;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementAdminModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ImagehandlerModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel;
@@ -457,9 +457,8 @@ final class SportsManagementMVCFactory extends MVCFactory
      * Enumerate approved component and extension roots for legacy MVC loading.
      *
      * Always includes the fixed client component root. For the administrator,
-     * it loads the legacy extension registry and adds existing extension admin
-     * folders only when their names are actual strings matching the directory
-     * whitelist; malformed records cannot trigger PHP 8 conversion warnings.
+     * it uses the shared native extension directory registry for the current
+     * view and adds only existing administrator extension directories.
      *
      * @param string $prefix Normalised Site or Administrator prefix.
      * @return array<string> Unique directories eligible for legacy MVC lookup.
@@ -478,46 +477,16 @@ final class SportsManagementMVCFactory extends MVCFactory
             return $paths;
         }
 
+        $root = JPATH_SITE . '/components/com_sportsmanagement/extensions';
         try {
-            // Prefer the PSR-4 helper. Keep the historical alias only for installed
-            // extensions and older manually loaded component entry points.
-            if (class_exists(SportsManagementHelper::class)) {
-                $extensions = SportsManagementHelper::getExtensions();
-            } else {
-                if (!class_exists('sportsmanagementHelper')) {
-                    $helperFile = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php';
-                    if (is_file($helperFile)) {
-                        require_once $helperFile;
-                    }
-                }
-                if (!class_exists('sportsmanagementHelper')) {
-                    return $paths;
-                }
-                $extensions = \sportsmanagementHelper::getExtensions();
-            }
+            $view = self::joomlaApplication()->getInput()->getCmd('view', '');
+            $extensions = ExtensionDirectoryRegistry::forView($view, $root);
+
+            return array_merge($paths, ExtensionDirectoryRegistry::administratorPaths($extensions, $root));
         } catch (\Throwable) {
+            // Optional compatibility directories must never block native loading.
             return $paths;
         }
-
-        foreach ((array) $extensions as $extensionName) {
-            // Invalid extension registry values must not trigger PHP 8's
-            // array-to-string warnings or object conversion failures.
-            if (!is_string($extensionName)
-                || preg_match('/^[A-Za-z0-9_-]+$/D', $extensionName) !== 1) {
-                continue;
-            }
-
-            $extensionPath = JPATH_SITE
-                . '/components/com_sportsmanagement/extensions/'
-                . $extensionName
-                . '/admin';
-
-            if (is_dir($extensionPath)) {
-                $paths[] = $extensionPath;
-            }
-        }
-
-        return array_values(array_unique($paths));
     }
 
     /**

@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\ExtensionDirectoryRegistry;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Factory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
@@ -75,13 +76,11 @@ final class RankingLegacyHelper
     public static function getExtensions($projectId = 0): array
     {
         $view = self::siteApplication()->getInput()->getCmd('view', '');
-        if ($view === '' || preg_match('/^[A-Za-z0-9_-]+$/', $view) !== 1) {
-            return [];
+        if (!class_exists(ExtensionDirectoryRegistry::class)) {
+            require_once dirname(__DIR__) . '/Service/ExtensionDirectoryRegistry.php';
         }
 
-        $directory = JPATH_SITE . '/components/com_sportsmanagement/extensions/' . $view;
-
-        return is_dir($directory) ? [$view] : [];
+        return ExtensionDirectoryRegistry::forView($view, JPATH_SITE . '/components/com_sportsmanagement/extensions');
     }
 
     /**

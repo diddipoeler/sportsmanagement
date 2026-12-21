@@ -4,6 +4,8 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/src/Service/SportsManagementMVCFactory.php'
+      - 'site/src/Service/ExtensionDirectoryRegistry.php'
+      - 'site/src/Legacy/RankingLegacyHelper.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'admin/src/Legacy/LegacyBootstrap.php'
@@ -16,6 +18,8 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/src/Service/SportsManagementMVCFactory.php'
+      - 'site/src/Service/ExtensionDirectoryRegistry.php'
+      - 'site/src/Legacy/RankingLegacyHelper.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'admin/src/Legacy/LegacyBootstrap.php'
@@ -33,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4']
+        php: ['8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -43,6 +47,9 @@ jobs:
       - name: Validate native and compatibility dispatch
         run: |
           php -l admin/src/Service/SportsManagementMVCFactory.php
+          php -l site/src/Service/ExtensionDirectoryRegistry.php
+          php -l site/src/Legacy/RankingLegacyHelper.php
+          php -l admin/src/Helper/SportsManagementHelper.php
           php -l site/src/Legacy/LegacySiteControllerAliases.php
           php -l .github/tests/joomla56_mvc_native_first.php
           php .github/tests/joomla56_mvc_native_first.php

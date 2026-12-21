@@ -22,11 +22,10 @@ use \DateTime;
 use \DateTimeZone;
 use \DateInterval;
 use \PhpThumbFactory;
-use \JSMCountries;
-use \JString;
-use \sportsmanagementHelperRoute;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\ExtensionDirectoryRegistry;
 use \sportsmanagementModelProject;
-use \sportsmanagementModelcpanel;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportRecords;
@@ -1765,12 +1764,11 @@ var <?php echo $placeholder; ?> = new Array;
     public static function getExtensions()
     {
         $view = self::presentationApplication()->getInput()->getCmd('view', '');
-        $root = JPATH_SITE . '/components/com_sportsmanagement/extensions';
-        if (!is_string($view) || !preg_match('/^[a-zA-Z0-9_-]+$/D', $view) || !is_dir($root)) {
-            return [];
+        if (!class_exists(ExtensionDirectoryRegistry::class)) {
+            require_once JPATH_SITE . '/components/com_sportsmanagement/src/Service/ExtensionDirectoryRegistry.php';
         }
 
-        return is_dir($root . '/' . $view) ? [$view] : [];
+        return ExtensionDirectoryRegistry::forView($view, JPATH_SITE . '/components/com_sportsmanagement/extensions');
     }
 
 	/**
@@ -1989,9 +1987,6 @@ var <?php echo $placeholder; ?> = new Array;
 	 */
 	public static function showTeamIcons(&$team, &$config, $cfg_which_database = 0, $s = 0)
 	{
-		$app    = self::administratorApplication();
-		$jinput = $app->getInput();
-		$option = $jinput->getCmd('option');
         $default_width = 20;
 
 		if (!isset($team->projectteamid))
@@ -2008,7 +2003,7 @@ var <?php echo $placeholder; ?> = new Array;
 		$projectSlug   = (isset($team->project_slug) ? $team->project_slug : $team->project_id);
 		$output        = '<ul class="list-inline">';
 
-		if ($config['show_team_link'])
+		if (($config['show_team_link'] ?? false))
 		{
 			$routeparameter                       = array();
 			$routeparameter['cfg_which_database'] = $cfg_which_database;
@@ -2016,7 +2011,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$routeparameter['p']                  = $projectSlug;
 			$routeparameter['tid']                = $teamSlug;
 			$routeparameter['ptid']               = $projectteamid;
-			$link    = sportsmanagementHelperRoute::getSportsmanagementRoute('roster', $routeparameter);
+			$link    = RouteHelper::getSportsmanagementRoute('roster', $routeparameter);
 			$title   = Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_ROSTER_LINK') . '&nbsp;' . $teamname;
 			//$picture = 'media/com_sportsmanagement/jl_images/team_icon.png';
             $picture = 'media/com_sportsmanagement/jl_images/user_32x32.png';
@@ -2026,14 +2021,14 @@ var <?php echo $placeholder; ?> = new Array;
 			$output  .= '</li>';
 		}
         
-        if ($config['show_alltime_team_link'])
+        if (($config['show_alltime_team_link'] ?? false))
 		{
 			$routeparameter                       = array();
 			$routeparameter['cfg_which_database'] = $cfg_which_database;
 			$routeparameter['s']                  = $s;
 			$routeparameter['p']                  = $projectSlug;
 			$routeparameter['tid']                = $teamSlug;
-			$link    = sportsmanagementHelperRoute::getSportsmanagementRoute('rosteralltime', $routeparameter);
+			$link    = RouteHelper::getSportsmanagementRoute('rosteralltime', $routeparameter);
 			$title   = Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_ALLTIME_ROSTER_LINK') . '&nbsp;' . $teamname;
 			$picture = 'media/com_sportsmanagement/jl_images/team_icon.png';
 			$desc    = self::getPictureThumb($picture, $title, 0, 0, 4);
@@ -2042,7 +2037,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$output  .= '</li>';
 		}
 
-		if (((!isset($team_plan)) || ($teamid != $team_plan->id)) && ($config['show_plan_link']))
+		if (((!isset($team_plan)) || ($teamid != $team_plan->id)) && (($config['show_plan_link'] ?? false)))
 		{
 			$routeparameter                       = array();
 			$routeparameter['cfg_which_database'] = $cfg_which_database;
@@ -2052,7 +2047,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$routeparameter['division']           = $division_slug;
 			$routeparameter['mode']               = 0;
 			$routeparameter['ptid']               = $projectteamid;
-			$link                                 = sportsmanagementHelperRoute::getSportsmanagementRoute('teamplan', $routeparameter);
+			$link                                 = RouteHelper::getSportsmanagementRoute('teamplan', $routeparameter);
 			$title                                = Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_TEAMPLAN_LINK') . '&nbsp;' . $teamname;
 			//$picture                              = 'media/com_sportsmanagement/jl_images/calendar_icon.gif';
             $picture                              = 'media/com_sportsmanagement/jl_images/cal_32x32.png';
@@ -2062,7 +2057,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$output                               .= '</li>';
 		}
 
-		if ($config['show_curve_link'])
+		if (($config['show_curve_link'] ?? false))
 		{
 			$routeparameter                       = array();
 			$routeparameter['cfg_which_database'] = $cfg_which_database;
@@ -2071,7 +2066,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$routeparameter['tid1']               = $teamSlug;
 			$routeparameter['tid2']               = 0;
 			$routeparameter['division']           = $division_slug;
-			$link    = sportsmanagementHelperRoute::getSportsmanagementRoute('curve', $routeparameter);
+			$link    = RouteHelper::getSportsmanagementRoute('curve', $routeparameter);
 			$title   = Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_CURVE_LINK') . '&nbsp;' . $teamname;
 			//$picture = 'media/com_sportsmanagement/jl_images/curve_icon.gif';
             $picture = 'media/com_sportsmanagement/jl_images/line_graph_32x32.png';
@@ -2081,7 +2076,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$output  .= '</li>';
 		}
 
-		if ($config['show_teaminfo_link'])
+		if (($config['show_teaminfo_link'] ?? false))
 		{
 			$routeparameter                       = array();
 			$routeparameter['cfg_which_database'] = $cfg_which_database;
@@ -2090,7 +2085,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$routeparameter['tid']                = $teamSlug;
 			$routeparameter['ptid']               = $projectteamid;
 
-			$link    = sportsmanagementHelperRoute::getSportsmanagementRoute('teaminfo', $routeparameter);
+			$link    = RouteHelper::getSportsmanagementRoute('teaminfo', $routeparameter);
 			$title   = Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_TEAMINFO_LINK') . '&nbsp;' . $teamname;
 			//$picture = 'media/com_sportsmanagement/jl_images/teaminfo_icon.png';
             $picture = 'media/com_sportsmanagement/jl_images/workflow_32x32.png';
@@ -2100,7 +2095,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$output  .= '</li>';
 		}
 
-		if ($config['show_club_link'])
+		if (($config['show_club_link'] ?? false))
 		{
 			$routeparameter                       = array();
 			$routeparameter['cfg_which_database'] = $cfg_which_database;
@@ -2109,7 +2104,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$routeparameter['cid']                = $clubSlug;
 			$routeparameter['task']               = null;
 
-			$link    = sportsmanagementHelperRoute::getSportsmanagementRoute('clubinfo', $routeparameter);
+			$link    = RouteHelper::getSportsmanagementRoute('clubinfo', $routeparameter);
 			$title   = Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_CLUBINFO_LINK') . '&nbsp;' . $teamname;
 			//$picture = 'media/com_sportsmanagement/jl_images/mail.gif';
             $picture = 'media/com_sportsmanagement/jl_images/mail_32x32.png';
@@ -2119,7 +2114,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$output  .= '</li>';
 		}
 
-		if ($config['show_teamstats_link'])
+		if (($config['show_teamstats_link'] ?? false))
 		{
 			$routeparameter                       = array();
 			$routeparameter['cfg_which_database'] = $cfg_which_database;
@@ -2127,7 +2122,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$routeparameter['p']                  = $projectSlug;
 			$routeparameter['tid']                = $teamSlug;
 
-			$link    = sportsmanagementHelperRoute::getSportsmanagementRoute('teamstats', $routeparameter);
+			$link    = RouteHelper::getSportsmanagementRoute('teamstats', $routeparameter);
 			$title   = Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_TEAMSTATS_LINK') . '&nbsp;' . $teamname;
 			//$picture = 'media/com_sportsmanagement/jl_images/teamstats_icon.png';
             $picture = 'media/com_sportsmanagement/jl_images/line_chart_32x32.png';
@@ -2137,7 +2132,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$output  .= '</li>';
 		}
 
-		if ($config['show_clubplan_link'])
+		if (($config['show_clubplan_link'] ?? false))
 		{
 			$routeparameter                       = array();
 			$routeparameter['cfg_which_database'] = $cfg_which_database;
@@ -2146,7 +2141,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$routeparameter['p']                  = $projectSlug;
 			$routeparameter['task']               = null;
 
-			$link    = sportsmanagementHelperRoute::getSportsmanagementRoute('clubplan', $routeparameter);
+			$link    = RouteHelper::getSportsmanagementRoute('clubplan', $routeparameter);
 			$title   = Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_CLUBPLAN_LINK') . '&nbsp;' . $teamname;
 			//$picture = 'media/com_sportsmanagement/jl_images/clubplan_icon.png';
             $picture = 'media/com_sportsmanagement/jl_images/clock_32x32.png';
@@ -2156,7 +2151,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$output  .= '</li>';
 		}
 
-		if ($config['show_rivals_link'])
+		if (($config['show_rivals_link'] ?? false))
 		{
 			$routeparameter                       = array();
 			$routeparameter['cfg_which_database'] = $cfg_which_database;
@@ -2164,7 +2159,7 @@ var <?php echo $placeholder; ?> = new Array;
 			$routeparameter['p']                  = $projectSlug;
 			$routeparameter['tid']                = $teamSlug;
 
-			$link    = sportsmanagementHelperRoute::getSportsmanagementRoute('rivals', $routeparameter);
+			$link    = RouteHelper::getSportsmanagementRoute('rivals', $routeparameter);
 			$title   = Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_RIVALS_LINK') . '&nbsp;' . $teamname;
 			//$picture = 'media/com_sportsmanagement/jl_images/rivals.png';
             $picture = 'media/com_sportsmanagement/jl_images/calculator_32x32.png';
@@ -2408,7 +2403,7 @@ var <?php echo $placeholder; ?> = new Array;
 		}
 		elseif (($type == 2) && (isset($team->country)))
 		{
-			echo JSMCountries::getCountryFlag($team->country);
+			echo CountriesHelper::getCountryFlag($team->country);
 		}
 	}
 
@@ -3411,7 +3406,7 @@ var <?php echo $placeholder; ?> = new Array;
 
 				if (!empty($matches) && isset($matches[2]))
 				{
-					$url = JString::trim($matches[2]);
+					$url = trim($matches[2]);
 					curl_setopt($ch, CURLOPT_URL, $url);
 					curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 					curl_setopt($ch, CURLOPT_HEADER, true);
