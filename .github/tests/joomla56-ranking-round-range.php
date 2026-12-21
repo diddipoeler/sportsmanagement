@@ -95,10 +95,9 @@ namespace {
         /**
          * Create an in-memory fluent query for round lookup.
          *
-         * @param bool $new Whether the Joomla query is new.
          * @return SmRoundQuery Test query instance.
          */
-        public function getQuery(bool $new = true): SmRoundQuery
+        public function createQuery(): SmRoundQuery
         {
             return new SmRoundQuery();
         }

@@ -14,6 +14,7 @@ on:
       - 'site/src/Helper/RankingLegendHelper.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - '.github/tests/joomla56_ranking_color_sort.php'
+      - '.github/tests/joomla56-ranking-round-range.php'
       - '.github/workflows/joomla56-ranking-color-sort.yml'
   pull_request:
     branches: [joomla5-6]
