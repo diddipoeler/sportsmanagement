@@ -11,6 +11,15 @@ on:
       - 'site/src/Model/JlxmlexportsModel.php'
       - 'admin/src/Service/XmlImportIdentifier.php'
       - 'admin/src/Service/XmlExportSerializer.php'
+      - 'admin/src/Service/XmlExportRecords.php'
+      - 'admin/src/Helper/SportsManagementHelper.php'
+      - 'admin/src/Helper/SportsManagementDatabaseResolver.php'
+      - 'admin/src/Model/JlextdbbimportModel.php'
+      - 'admin/src/Model/JlextdfbnetplayerimportModel.php'
+      - 'admin/src/Model/JlextlmoimportsModel.php'
+      - 'admin/src/Model/JlextprofleagimportModel.php'
+      - 'admin/src/Model/JlextsisimportModel.php'
+      - '.github/tests/joomla56_xml_conversion_records.php'
       - 'admin/src/Service/XmlExportReferenceValidator.php'
       - 'admin/src/Service/XmlProjectExportService.php'
       - '.github/tests/joomla56_xml_export_core.php'
@@ -25,6 +34,15 @@ on:
       - 'site/src/Model/JlxmlexportsModel.php'
       - 'admin/src/Service/XmlImportIdentifier.php'
       - 'admin/src/Service/XmlExportSerializer.php'
+      - 'admin/src/Service/XmlExportRecords.php'
+      - 'admin/src/Helper/SportsManagementHelper.php'
+      - 'admin/src/Helper/SportsManagementDatabaseResolver.php'
+      - 'admin/src/Model/JlextdbbimportModel.php'
+      - 'admin/src/Model/JlextdfbnetplayerimportModel.php'
+      - 'admin/src/Model/JlextlmoimportsModel.php'
+      - 'admin/src/Model/JlextprofleagimportModel.php'
+      - 'admin/src/Model/JlextsisimportModel.php'
+      - '.github/tests/joomla56_xml_conversion_records.php'
       - 'admin/src/Service/XmlExportReferenceValidator.php'
       - 'admin/src/Service/XmlProjectExportService.php'
       - '.github/tests/joomla56_xml_export_core.php'
@@ -59,11 +77,20 @@ jobs:
           php -l admin/src/Service/XmlExportReferenceValidator.php
           php -l admin/src/Service/XmlProjectExportService.php
           php -l .github/tests/joomla56_xml_export_core.php
+          php -l admin/src/Service/XmlExportRecords.php
+          php -l .github/tests/joomla56_xml_conversion_records.php
+          php -l admin/src/Model/JlextdbbimportModel.php
+          php -l admin/src/Model/JlextdfbnetplayerimportModel.php
+          php -l admin/src/Model/JlextlmoimportsModel.php
+          php -l admin/src/Model/JlextprofleagimportModel.php
+          php -l admin/src/Model/JlextsisimportModel.php
       - name: Export regression
         run: php -d error_reporting=-1 .github/tests/joomla56_xml_export_core.php
+      - name: Native converter records regression
+        run: php -d error_reporting=-1 .github/tests/joomla56_xml_conversion_records.php
       - name: Administrator export access regression
         run: php -d error_reporting=-1 .github/tests/joomla56_admin_xml_export_access.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/models/jlxmlexports.php admin/src/Model/JlxmlexportsModel.php admin/src/Model/XmlExportModelTrait.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php admin/src/Service/XmlExportSerializer.php admin/src/Service/XmlExportReferenceValidator.php admin/src/Service/XmlProjectExportService.php .github/tests/joomla56_xml_export_core.php
-          php .github/scripts/check-php-function-docs.php admin/models/jlxmlexports.php admin/src/Model/JlxmlexportsModel.php admin/src/Model/XmlExportModelTrait.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php admin/src/Service/XmlExportSerializer.php admin/src/Service/XmlExportReferenceValidator.php admin/src/Service/XmlProjectExportService.php .github/tests/joomla56_xml_export_core.php
+          php .github/scripts/check-php-headers.php admin/models/jlxmlexports.php admin/src/Model/JlxmlexportsModel.php admin/src/Model/XmlExportModelTrait.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php admin/src/Service/XmlExportSerializer.php admin/src/Service/XmlExportRecords.php admin/src/Service/XmlExportReferenceValidator.php admin/src/Service/XmlProjectExportService.php .github/tests/joomla56_xml_export_core.php
+          php .github/scripts/check-php-function-docs.php admin/models/jlxmlexports.php admin/src/Model/JlxmlexportsModel.php admin/src/Model/XmlExportModelTrait.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php admin/src/Service/XmlExportSerializer.php admin/src/Service/XmlExportRecords.php admin/src/Service/XmlExportReferenceValidator.php admin/src/Service/XmlProjectExportService.php .github/tests/joomla56_xml_export_core.php

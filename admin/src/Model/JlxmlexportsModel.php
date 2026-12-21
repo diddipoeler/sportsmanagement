@@ -13,7 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -59,7 +59,7 @@ class JlxmlexportsModel extends BaseDatabaseModel
         $this->user = $this->app->getIdentity();
         $this->jinput = $this->app->getInput();
         $this->option = $this->jinput->getCmd('option', 'com_sportsmanagement');
-        $this->jsmdb = SportsManagementHelper::getDBConnection();
+        $this->jsmdb = (new SportsManagementDatabaseResolver())->resolve(null, $this->exportMetadataDatabase);
         $this->setDatabase($this->jsmdb);
         $this->query = $this->jsmdb->createQuery();
     }

@@ -116,7 +116,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
             $fallback = clone $rowclub;
             $fallback->club_name = (string) ($rowclub->club_name ?? '');
             $fallback->name = $fallback->club_name;
-            $fallback->clublink = \sportsmanagementHelperRoute::getClubInfoRoute(
+            $fallback->clublink = \Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper::getClubInfoRoute(
                 $rowclub->project_slug ?? $model->getProjectId(),
                 $rowclub->club_slug ?? $clubId,
                 null,

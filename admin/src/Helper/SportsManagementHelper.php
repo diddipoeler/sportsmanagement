@@ -29,6 +29,8 @@ use \sportsmanagementModelProject;
 use \sportsmanagementModelcpanel;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportRecords;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportSerializer;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Version;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -3952,46 +3954,21 @@ var <?php echo $placeholder; ?> = new Array;
 	/**
 	 * Serialise SportsManagement export records as legacy XML fragments.
 	 *
-	 * Iterates record fields, leaves out internal keys and null values, and
-	 * passes text through stripInvalidXml() before surrounding nonempty
-	 * records with their historical XML element and CDATA structure.
-	 * An empty input produces false instead of an XML fragment.
+	 * Delegates to the native serializer for valid field names, XML-safe
+	 * attributes and CDATA text. Retains the historical false empty sentinel.
 	 *
 	 * Add data to the xml
 	 *
 	 * @param   array  $data  data what we want to add in the xml
 	 *
 	 * @access private
-	 * @return void
+	 * @return string|false
 	 * @since  1.5.0a
 	 *
 	 */
 	public static function _addToXml($data)
 	{
-		if (is_array($data) && count($data) > 0)
-		{
-			$object = $data[0]['object'];
-			$output = '';
-
-			foreach ($data as $name => $value)
-			{
-				$output .= "<record object=\"" . self::stripInvalidXml($object) . "\">\n";
-
-				foreach ($value as $key => $data)
-				{
-					if (!is_null($data) && !(substr($key, 0, 1) == "_") && $key != "object")
-					{
-						$output .= "  <$key><![CDATA[" . self::stripInvalidXml(trim($data)) . "]]></$key>\n";
-					}
-				}
-
-				$output .= "</record>\n";
-			}
-
-			return $output;
-		}
-
-		return false;
+		return is_array($data) && $data !== [] ? XmlExportSerializer::serialize($data) : false;
 	}
 
 	/**
@@ -4051,16 +4028,7 @@ var <?php echo $placeholder; ?> = new Array;
 	 */
 	public static function _setSportsManagementVersion()
 	{
-		$exportRoutine              = '2010-09-23 15:00:00';
-		$result[0]['exportRoutine'] = $exportRoutine;
-		$result[0]['exportDate']    = date('Y-m-d');
-		$result[0]['exportTime']    = date('H:i:s');
-
-		$result[0]['exportSystem'] = Factory::getContainer()->get(Registry::class)->get('sitename');
-
-		$result[0]['object'] = 'SportsManagementVersion';
-
-		return $result;
+		return XmlExportRecords::version();
 	}
 
 	/**
@@ -4072,16 +4040,7 @@ var <?php echo $placeholder; ?> = new Array;
 	 */
 	public static function _setLeagueData($league)
 	{
-
-		if ($league)
-		{
-			$result[]            = ArrayHelper::fromObject($league);
-			$result[0]['object'] = 'League';
-
-			return $result;
-		}
-
-		return false;
+		return XmlExportRecords::single($league, 'League');
 	}
 
 	/**
@@ -4093,15 +4052,7 @@ var <?php echo $placeholder; ?> = new Array;
 	 */
 	public static function _setProjectData($project)
 	{
-		if ($project)
-		{
-			$result[]            = ArrayHelper::fromObject($project);
-			$result[0]['object'] = 'SportsManagement';
-
-			return $result;
-		}
-
-		return false;
+		return XmlExportRecords::single($project, 'SportsManagement');
 	}
 
 	/**
@@ -4113,15 +4064,7 @@ var <?php echo $placeholder; ?> = new Array;
 	 */
 	public static function _setSeasonData($season)
 	{
-		if ($season)
-		{
-			$result[]            = ArrayHelper::fromObject($season);
-			$result[0]['object'] = 'Season';
-
-			return $result;
-		}
-
-		return false;
+		return XmlExportRecords::single($season, 'Season');
 	}
 
 	/**
@@ -4133,16 +4076,7 @@ var <?php echo $placeholder; ?> = new Array;
 	 */
 	public static function _setSportsType($sportstype)
 	{
-
-		if ($sportstype)
-		{
-			$result[]            = ArrayHelper::fromObject($sportstype);
-			$result[0]['object'] = 'SportsType';
-
-			return $result;
-		}
-
-		return false;
+		return XmlExportRecords::single($sportstype, 'SportsType');
 	}
 
 	/**
@@ -4155,19 +4089,7 @@ var <?php echo $placeholder; ?> = new Array;
 	 */
 	public static function _setXMLData($data, $object)
 	{
-		if ($data)
-		{
-			foreach ($data as $row)
-			{
-				$result[] = ArrayHelper::fromObject($row);
-			}
-
-			$result[0]['object'] = $object;
-
-			return $result;
-		}
-
-		return false;
+		return XmlExportRecords::multiple($data, (string) $object);
 	}
 
 	/**

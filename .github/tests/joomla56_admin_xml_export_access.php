@@ -60,9 +60,10 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     }
 }
 namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
-    class SportsManagementHelper {
+    class SportsManagementDatabaseResolver {
         public static ?\ExportDb $db = null;
-        public static function getDBConnection(): \Joomla\Database\DatabaseInterface {
+        public function resolve(mixed $selector = null, ?\Joomla\Database\DatabaseInterface $fallback = null): \Joomla\Database\DatabaseInterface {
+            if ($selector !== null || !$fallback instanceof \ExportDb) { throw new \RuntimeException('Expected component selection with injected metadata database.'); }
             return self::$db ??= new \ExportDb();
         }
     }
@@ -139,7 +140,7 @@ namespace {
     $app->model = new ExportAccessModel();
     $legacy = new \sportsmanagementModelJLXMLExports();
     $metadata = (new \ReflectionProperty(\Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlexportsModel::class, 'exportMetadataDatabase'))->getValue($app->model);
-    if (!$metadata instanceof ExportDb || $metadata === $app->model->getDatabase() || $app->model->getDatabase() !== \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper::$db) {
+    if (!$metadata instanceof ExportDb || $metadata === $app->model->getDatabase() || $app->model->getDatabase() !== \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver::$db) {
         throw new \RuntimeException('Native model did not preserve the separate local metadata connection.');
     }
     $controller = new \Diddipoeler\Component\SportsManagement\Administrator\Controller\JlxmlexportsController();

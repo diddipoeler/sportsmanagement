@@ -15,7 +15,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking;
-use sportsmanagementHelperRoute;
+use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use sportsmanagementModelProject;
 use sportsmanagementModelRounds;
 use Joomla\CMS\Router\Route;
@@ -215,7 +215,7 @@ class RankingLegacyModel extends BaseDatabaseModel
 			$routeparameter['cfg_which_database'] = $cfg_which_database;
 			$routeparameter['s']                  = $s;
 			$routeparameter['p']                  = self::$projectid;
-			$url                                  = sportsmanagementHelperRoute::getSportsmanagementRoute('ranking', $routeparameter);
+			$url                                  = RouteHelper::getSportsmanagementRoute('ranking', $routeparameter);
 
 			$tableconfig = sportsmanagementModelProject::getTemplateConfig("ranking", $cfg_which_database, __METHOD__);
 

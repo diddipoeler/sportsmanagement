@@ -78,14 +78,28 @@ foreach ([
         throw new RuntimeException('Native helper consumer regressed: ' . $file);
     }
 }
-// Internal models and templates must resolve the native helper without its legacy alias.
+// Native import/export models use dedicated services instead of the monolithic helper.
 foreach ([
     'admin/src/Model/JlextdbbimportModel.php',
     'admin/src/Model/JlextdfbnetplayerimportModel.php',
     'admin/src/Model/JlextlmoimportsModel.php',
     'admin/src/Model/JlextprofleagimportModel.php',
     'admin/src/Model/JlextsisimportModel.php',
-    'admin/src/Model/JlxmlexportsModel.php',
+] as $file) {
+    $source = file_get_contents(dirname(__DIR__, 2) . '/' . $file);
+    if (!str_contains($source, 'Service\\XmlExportRecords;')
+        || !str_contains($source, 'Service\\XmlExportSerializer;')
+        || str_contains($source, 'SportsManagementHelper::')) {
+        throw new RuntimeException('Native XML conversion regressed: ' . $file);
+    }
+}
+$adminExport = file_get_contents(JPATH_ADMINISTRATOR . '/src/Model/JlxmlexportsModel.php');
+if (!str_contains($adminExport, 'Helper\\SportsManagementDatabaseResolver;')
+    || str_contains($adminExport, 'SportsManagementHelper::')) {
+    throw new RuntimeException('Administrator export database resolver regressed.');
+}
+// Templates must resolve the native helper without its legacy alias.
+foreach ([
     'admin/tmpl/cpanel/default.php',
     'admin/tmpl/cpanel/default_3.php',
     'admin/tmpl/cpanel/default_4.php',

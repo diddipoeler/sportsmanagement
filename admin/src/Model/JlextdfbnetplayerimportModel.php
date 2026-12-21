@@ -18,7 +18,8 @@ use stdClass;
 use RuntimeException;
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalParser as ical;
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalRecurrenceParser as icaljsm;
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportRecords;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportSerializer;
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ImportRuntimeLimits;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
@@ -1046,96 +1047,96 @@ $projectname = $events[$a]->description;
 			// open the project
 			$output .= "<project>\n";
 			// set the version of SportsManagement
-			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setSportsManagementVersion());
+			$output .= XmlExportSerializer::serialize(XmlExportRecords::version());
 			// set the project datas
 			if (isset($this->_datas['project']))
 			{
 				$app->enqueueMessage(Text::_('project Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setProjectData($this->_datas['project']));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::single($this->_datas['project'], 'SportsManagement'));
 			}
 			// set league data of project
 			if (isset($this->_datas['league']))
 			{
 				$app->enqueueMessage(Text::_('league Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setLeagueData($this->_datas['league']));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::single($this->_datas['league'], 'League'));
 			}
 			// set season data of project
 			if (isset($this->_datas['season']))
 			{
 				$app->enqueueMessage(Text::_('season Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setSeasonData($this->_datas['season']));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::single($this->_datas['season'], 'Season'));
 			}
 			// set the rounds data
 			if (isset($this->_datas['round']))
 			{
 				$app->enqueueMessage(Text::_('round Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['round'], 'Round'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['round'], 'Round'));
 			}
 			// set the teams data
 			if (isset($this->_datas['team']))
 			{
 				$app->enqueueMessage(Text::_('team Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['team'], 'JL_Team'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['team'], 'JL_Team'));
 			}
 			// set the clubs data
 			if (isset($this->_datas['club']))
 			{
 				$app->enqueueMessage(Text::_('club Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['club'], 'Club'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['club'], 'Club'));
 			}
 			// set the matches data
 			if (isset($this->_datas['match']))
 			{
 				$app->enqueueMessage(Text::_('match Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['match'], 'Match'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['match'], 'Match'));
 			}
 			// set the positions data
 			if (isset($this->_datas['position']))
 			{
 				$app->enqueueMessage(Text::_('position Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['position'], 'Position'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['position'], 'Position'));
 			}
 			// set the positions parent data
 			if (isset($this->_datas['parentposition']))
 			{
 				$app->enqueueMessage(Text::_('parentposition Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['parentposition'], 'ParentPosition'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['parentposition'], 'ParentPosition'));
 			}
 			// set position data of project
 			if (isset($this->_datas['projectposition']))
 			{
 				$app->enqueueMessage(Text::_('projectposition Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['projectposition'], 'ProjectPosition'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['projectposition'], 'ProjectPosition'));
 			}
 			// set the matchreferee data
 			if (isset($this->_datas['matchreferee']))
 			{
 				$app->enqueueMessage(Text::_('matchreferee Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['matchreferee'], 'MatchReferee'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['matchreferee'], 'MatchReferee'));
 			}
 			// set the person data
 			if (isset($this->_datas['person']))
 			{
 				$app->enqueueMessage(Text::_('person Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['person'], 'Person'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['person'], 'Person'));
 			}
 			// set the projectreferee data
 			if (isset($this->_datas['projectreferee']))
 			{
 				$app->enqueueMessage(Text::_('projectreferee Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['projectreferee'], 'ProjectReferee'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['projectreferee'], 'ProjectReferee'));
 			}
 			// set the projectteam data
 			if (isset($this->_datas['projectteam']))
 			{
 				$app->enqueueMessage(Text::_('projectteam Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['projectteam'], 'ProjectTeam'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['projectteam'], 'ProjectTeam'));
 			}
 			// set playground data of project
 			if (isset($this->_datas['playground']))
 			{
 				$app->enqueueMessage(Text::_('playground Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['playground'], 'Playground'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['playground'], 'Playground'));
 			}
 
 			// close the project
@@ -2337,12 +2338,12 @@ $projectname = $events[$a]->description;
 			// open the project
 			$output .= "<project>\n";
 			// set the version of SportsManagement
-			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setSportsManagementVersion());
+			$output .= XmlExportSerializer::serialize(XmlExportRecords::version());
 			// set the person data
 			if (isset($this->_datas['person']))
 			{
 				$app->enqueueMessage(Text::_('Personen Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['person'], 'Person'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['person'], 'Person'));
 			}
 			// close the project
 			$output .= '</project>';
@@ -2361,111 +2362,111 @@ $projectname = $events[$a]->description;
 			// open the project
 			$output .= "<project>\n";
 			// set the version of SportsManagement
-			$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setSportsManagementVersion());
+			$output .= XmlExportSerializer::serialize(XmlExportRecords::version());
 			// set the project datas
 			if (isset($this->_datas['project']))
 			{
 				$app->enqueueMessage(Text::_('Projekt Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setProjectData($this->_datas['project']));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::single($this->_datas['project'], 'SportsManagement'));
 			}
 
 			// set the rounds sportstype
 			if (isset($this->_datas['sportstype']))
 			{
 				$app->enqueueMessage(Text::_('Sportstype Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setSportsType($this->_datas['sportstype']));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::single($this->_datas['sportstype'], 'SportsType'));
 			}
 
 			// set league data of project
 			if (isset($this->_datas['league']))
 			{
 				$app->enqueueMessage(Text::_('Liga Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setLeagueData($this->_datas['league']));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::single($this->_datas['league'], 'League'));
 			}
 			// set season data of project
 			if (isset($this->_datas['season']))
 			{
 				$app->enqueueMessage(Text::_('Saison Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setSeasonData($this->_datas['season']));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::single($this->_datas['season'], 'Season'));
 			}
 			// set the rounds data
 			if (isset($this->_datas['round']))
 			{
 				$app->enqueueMessage(Text::_('Round Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['round'], 'Round'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['round'], 'Round'));
 			}
 			// set the teams data
 			if (isset($this->_datas['team']))
 			{
 				$app->enqueueMessage(Text::_('Team Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['team'], 'JL_Team'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['team'], 'JL_Team'));
 			}
 			// set the clubs data
 			if (isset($this->_datas['club']))
 			{
 				$app->enqueueMessage(Text::_('Club Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['club'], 'Club'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['club'], 'Club'));
 			}
 			// set the matches data
 			if (isset($this->_datas['match']))
 			{
 				$app->enqueueMessage(Text::_('Match Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['match'], 'Match'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['match'], 'Match'));
 			}
 			// set the positions data
 			if (isset($this->_datas['position']))
 			{
 				// von mir
 				$app->enqueueMessage(Text::_('position Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['position'], 'Position'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['position'], 'Position'));
 			}
 			// set the positions parent data
 			if (isset($this->_datas['parentposition']))
 			{
 				// von mir
 				$app->enqueueMessage(Text::_('parentposition Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['parentposition'], 'ParentPosition'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['parentposition'], 'ParentPosition'));
 			}
 			// set position data of project
 			if (isset($this->_datas['projectposition']))
 			{
 				// von mir
 				$app->enqueueMessage(Text::_('projectposition Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['projectposition'], 'ProjectPosition'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['projectposition'], 'ProjectPosition'));
 			}
 			// set the matchreferee data
 			if (isset($this->_datas['matchreferee']))
 			{
 				// von mir
 				$app->enqueueMessage(Text::_('matchreferee Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['matchreferee'], 'MatchReferee'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['matchreferee'], 'MatchReferee'));
 			}
 			// set the person data
 			if (isset($this->_datas['person']))
 			{
 				// von mir
 				$app->enqueueMessage(Text::_('person Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['person'], 'Person'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['person'], 'Person'));
 			}
 			// set the projectreferee data
 			if (isset($this->_datas['projectreferee']))
 			{
 				// von mir
 				$app->enqueueMessage(Text::_('projectreferee Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['projectreferee'], 'ProjectReferee'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['projectreferee'], 'ProjectReferee'));
 			}
 			// set the projectteam data
 			if (isset($this->_datas['projectteam']))
 			{
 				$app->enqueueMessage(Text::_('projectteam Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['projectteam'], 'ProjectTeam'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['projectteam'], 'ProjectTeam'));
 			}
 			// set playground data of project
 			if (isset($this->_datas['playground']))
 			{
 				// von mir
 				$app->enqueueMessage(Text::_('playground Daten ' . 'generiert'), '');
-				$output .= SportsManagementHelper::_addToXml(SportsManagementHelper::_setXMLData($this->_datas['playground'], 'Playground'));
+				$output .= XmlExportSerializer::serialize(XmlExportRecords::multiple($this->_datas['playground'], 'Playground'));
 			}
 
 			// close the project
