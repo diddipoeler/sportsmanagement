@@ -11,6 +11,10 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Joomleagueim
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Model\AgegroupsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\SportstypesModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Diddipoeler\Component\SportsManagement\Administrator\Model\JoomleagueimportsModel;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Component\ComponentHelper;
@@ -62,7 +66,7 @@ final class HtmlView extends BaseHtmlView
         $this->request_url = Uri::getInstance()->toString();
         $this->success = $app->getUserState('com_sportsmanagement.jl_table_import_success', []);
 
-        $sportsTypes = $this->createAdminModel('Sportstypes')->getSportsTypes();
+        $sportsTypes = AdministratorModelFactory::create($app, SportstypesModel::class)->getSportsTypes();
         $this->sportstypeOptions = array_merge(
             [HTMLHelper::_('select.option', 0, Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_SPORTSTYPE_FILTER'))],
             array_map(
@@ -74,7 +78,7 @@ final class HtmlView extends BaseHtmlView
         if ($layout === 'infofield') {
             $this->agegroupOptions = array_merge(
                 [HTMLHelper::_('select.option', 0, Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_AGEGROUP'))],
-                $this->createAdminModel('Agegroups')->getAgeGroups()
+                AdministratorModelFactory::create($app, AgegroupsModel::class)->getAgeGroups()
             );
             $this->get_info_fields = $model->get_info_fields() ?: [];
         } elseif ($this->jl_table_import_step === '0') {
@@ -122,27 +126,6 @@ final class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
-    /**
-     * Create an administrator lookup model using the component MVC factory.
-     * Ignore request state so lookup models do not reuse the import filters.
-     *
-     * @param string $name Native model name.
-     * @return object Resolved administrator model.
-     * @throws \RuntimeException If the requested model is unavailable.
-     */
-    private function createAdminModel(string $name): object
-    {
-        $model = self::administratorApplication()
-            ->bootComponent('com_sportsmanagement')
-            ->getMVCFactory()
-            ->createModel($name, 'Administrator', ['ignore_request' => true]);
-
-        if ($model === null) {
-            throw new \RuntimeException('SportsManagement model not found: ' . $name, 500);
-        }
-
-        return $model;
-    }
     /**
      * Obtain the administrator application from Joomla's DI container.
      * Ensure that the active client is the administrator before using its state.

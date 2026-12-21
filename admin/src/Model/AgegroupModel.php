@@ -12,6 +12,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Language\Text;
@@ -54,19 +56,11 @@ class AgegroupModel extends SportsManagementAdminModel
      */
     public function importAgeGroupFile(): void
     {
-        $factory = $this->getMVCFactory();
-        $databaseTool = $factory->createModel(
-            'Databasetool',
-            'Administrator',
-            ['ignore_request' => true]
-        );
-        $cpanelTool = $factory->createModel(
-            'Cpanel',
-            'Administrator',
-            ['ignore_request' => true]
-        );
-
-        if (!$databaseTool instanceof DatabasetoolModel || !$cpanelTool instanceof CpanelModel) {
+        try {
+            $factory = $this->getMVCFactory();
+            $databaseTool = AdministratorModelFactory::createFromFactory($factory, DatabasetoolModel::class);
+            $cpanelTool = AdministratorModelFactory::createFromFactory($factory, CpanelModel::class);
+        } catch (\RuntimeException $error) {
             $this->administratorApplication()->enqueueMessage(
                 Text::_('JLIB_APPLICATION_ERROR_MODEL_CREATE'),
                 'error'
@@ -99,15 +93,7 @@ class AgegroupModel extends SportsManagementAdminModel
             return Text::_('JERROR_AN_ERROR_HAS_OCCURRED');
         }
 
-        $tool = $this->getMVCFactory()->createModel(
-            'Databasetool',
-            'Administrator',
-            ['ignore_request' => true]
-        );
-
-        if (!$tool instanceof DatabasetoolModel) {
-            throw new \RuntimeException('SportsManagement age-group import model could not be loaded.', 500);
-        }
+        $tool = AdministratorModelFactory::createFromFactory($this->getMVCFactory(), DatabasetoolModel::class);
 
         // Database tool messages contain legacy HTML; render only safe text.
         return htmlspecialchars(

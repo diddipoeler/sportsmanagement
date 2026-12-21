@@ -63,9 +63,9 @@ jobs:
           ! grep -Fq -- 'getQuery(true)' admin/src/Model/JlextsisimportModel.php
           grep -Fq -- 'new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser' admin/src/Model/JlextdbbimportModel.php
           grep -Fq -- 'new \Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser' admin/src/Model/JlextdfbnetplayerimportModel.php
-          grep -Fq -- "->createModel(\$name, 'Administrator', ['ignore_request' => true])" admin/src/Model/JlextdfbnetplayerimportModel.php
-          grep -Fq -- "\$this->createImportModel('Match')" admin/src/Model/JlextdfbnetplayerimportModel.php
-          grep -Fq -- "\$this->createImportModel('Seasons')" admin/src/Model/JlextdfbnetplayerimportModel.php
+          grep -Fq -- 'AdministratorModelFactory::create(' admin/src/Model/JlextdfbnetplayerimportModel.php
+          grep -Fq -- 'MatchModel::class, $this->getDatabase()' admin/src/Model/JlextdfbnetplayerimportModel.php
+          grep -Fq -- 'SeasonsModel::class, $this->getDatabase()' admin/src/Model/JlextdfbnetplayerimportModel.php
           if grep -Fq -e 'BaseDatabaseModel::getInstance' -e '$this->_db' -e "models/seasons.php" -e "'/seasons.php'" admin/src/Model/JlextdfbnetplayerimportModel.php; then
             echo 'DFB.net importer regressed to legacy MVC or database access' >&2
             exit 1

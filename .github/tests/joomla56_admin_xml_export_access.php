@@ -11,6 +11,13 @@ declare(strict_types=1);
 
 namespace Joomla\CMS\MVC\Factory {
     interface MVCFactoryInterface {}
+    interface MVCFactoryServiceInterface { public function getMVCFactory(): object; }
+}
+namespace Joomla\CMS\Application {
+    interface CMSApplicationInterface {
+        public function isClient($name): bool;
+        public function bootComponent(string $component): object;
+    }
 }
 namespace Joomla\Database {
     interface DatabaseInterface {}
@@ -74,7 +81,7 @@ namespace {
     class ExportDb implements \Joomla\Database\DatabaseInterface {
         public function createQuery(): object { return new \stdClass(); }
     }
-    class ExportApp {
+    class ExportApp implements \Joomla\CMS\Application\CMSApplicationInterface {
         public object $identity;
         public object $input;
         public int $modelLoads = 0;
@@ -100,13 +107,18 @@ namespace {
         }
         public function getIdentity(): object { return $this->identity; }
         public function getInput(): object { return $this->input; }
+        public function isClient($name): bool { return $name === 'administrator'; }
         public function bootComponent(string $component): object {
-            return new class($this) {
+            if ($component !== 'com_sportsmanagement') { throw new \RuntimeException('Unexpected component.'); }
+            return new class($this) implements \Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface {
                 public function __construct(private ExportApp $app) {}
                 public function getMVCFactory(): object {
                     return new class($this->app) {
                         public function __construct(private ExportApp $app) {}
                         public function createModel(string $name, string $section, array $options): object {
+                            if ([$name, $section, $options] !== ['Jlxmlexports', 'Administrator', ['ignore_request' => true]]) {
+                                throw new \RuntimeException('XML export model creation options changed.');
+                            }
                             ++$this->app->modelLoads;
                             return $this->app->model;
                         }
@@ -133,6 +145,7 @@ namespace {
             return true;
         }
     }
+    require_once $root . '/admin/src/Service/AdministratorModelFactory.php';
     require_once $root . '/admin/src/Controller/JlxmlexportsController.php';
 
     $app = new ExportApp();
@@ -181,6 +194,19 @@ namespace {
     }
 
     $app->input->pid = '7';
+    $validModel = $app->model;
+    $app->model = new \Joomla\CMS\MVC\Model\BaseDatabaseModel();
+    try {
+        $controller->export();
+        throw new \LogicException('Unrelated export model was accepted.');
+    } catch (\RuntimeException $error) {
+        if ($error->getCode() !== 500) { throw $error; }
+    }
+    if ($controller->redirect !== null || $validModel->exports !== 0) {
+        throw new \RuntimeException('Wrong model caused an export or redirect.');
+    }
+    $app->model = $validModel;
+    $app->modelLoads = 0;
     if ($controller->export() !== true || $app->modelLoads !== 1
         || $app->model->exports !== 1
         || !str_contains((string) $controller->redirect['url'], 'pid=7')) {

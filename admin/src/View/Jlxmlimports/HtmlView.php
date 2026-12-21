@@ -11,6 +11,20 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Jlxmlimports
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Model\AgegroupsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\ClubsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\EventtypesModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\LeaguesModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\PlayersModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\PlaygroundsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\PositionsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\SeasonsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\SportstypesModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\StatisticsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use DateTimeZone;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\CountryOptionsHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
@@ -112,7 +126,7 @@ final class HtmlView extends BaseHtmlView
         $this->option = $input->getCmd('option', 'com_sportsmanagement');
         $this->filter_season = $input->getInt('filter_season', 0);
 
-        $model = $this->createAdminModel('Jlxmlimport');
+        $model = AdministratorModelFactory::create($app, JlxmlimportModel::class);
         $document = $this->getDocument();
         if ($document instanceof HtmlDocument) {
             $document->getWebAssetManager()->registerAndUseScript(
@@ -153,7 +167,7 @@ final class HtmlView extends BaseHtmlView
         $agegroupOptions = [
             HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_AGEGROUP')),
         ];
-        $agegroups = $this->createAdminModel('Agegroups')->getAgeGroups('', 0);
+        $agegroups = AdministratorModelFactory::create($app, AgegroupsModel::class)->getAgeGroups('', 0);
         if ($agegroups) {
             $agegroupOptions = array_merge($agegroupOptions, $agegroups);
         }
@@ -170,7 +184,7 @@ final class HtmlView extends BaseHtmlView
         $seasonOptions = [
             HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SEASON_SELECT')),
         ];
-        $seasons = $this->createAdminModel('Seasons')->getSeasons(true);
+        $seasons = AdministratorModelFactory::create($app, SeasonsModel::class)->getSeasons(true);
         $seasonOptions = array_merge($seasonOptions, $seasons ?: []);
         $this->seasons = HTMLHelper::_(
             'select.genericlist',
@@ -209,7 +223,7 @@ final class HtmlView extends BaseHtmlView
         }
         $input = $app->getInput();
         $post = $input->post->getArray();
-        $model = $this->createAdminModel('Jlxmlimport');
+        $model = AdministratorModelFactory::create($app, JlxmlimportModel::class);
         $data = $model->getData($post);
         if (!XmlImportStagingFile::matchesForm($app, $token)) {
             throw new \RuntimeException(Text::_('COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_STALE_FORM'), 409);
@@ -235,9 +249,9 @@ final class HtmlView extends BaseHtmlView
         $this->countries = CountryOptionsHelper::getOptions((new SportsManagementDatabaseResolver())->resolve());
         $this->xml = $data;
 
-        $this->leagues = $this->createAdminModel('Leagues')->getLeagues();
-        $this->seasons = $this->createAdminModel('Seasons')->getSeasons();
-        $this->sportstypes = $this->createAdminModel('Sportstypes')->getSportsTypes();
+        $this->leagues = AdministratorModelFactory::create($app, LeaguesModel::class)->getLeagues();
+        $this->seasons = AdministratorModelFactory::create($app, SeasonsModel::class)->getSeasons();
+        $this->sportstypes = AdministratorModelFactory::create($app, SportstypesModel::class)->getSportsTypes();
         $this->admins = $model->getUserList(false);
         $this->editors = $model->getUserList(false);
         $this->templates = $model->getTemplateList();
@@ -246,15 +260,15 @@ final class HtmlView extends BaseHtmlView
             $this->templates ?: []
         );
 
-        $this->teams = $this->createAdminModel('Teams')->getTeamListSelect();
-        $this->clubs = $this->createAdminModel('Clubs')->getClubListSelect();
-        $this->events = $this->createAdminModel('Eventtypes')->getEventList();
-        $positionsModel = $this->createAdminModel('Positions');
+        $this->teams = AdministratorModelFactory::create($app, TeamsModel::class)->getTeamListSelect();
+        $this->clubs = AdministratorModelFactory::create($app, ClubsModel::class)->getClubListSelect();
+        $this->events = AdministratorModelFactory::create($app, EventtypesModel::class)->getEventList();
+        $positionsModel = AdministratorModelFactory::create($app, PositionsModel::class);
         $this->positions = $positionsModel->getPositionListSelect();
         $this->parentpositions = $positionsModel->getParentsPositions();
-        $this->playgrounds = $this->createAdminModel('Playgrounds')->getPlaygroundListSelect();
-        $this->persons = $this->createAdminModel('Players')->getPersonListSelect();
-        $this->statistics = $this->createAdminModel('Statistics')->getStatisticListSelect();
+        $this->playgrounds = AdministratorModelFactory::create($app, PlaygroundsModel::class)->getPlaygroundListSelect();
+        $this->persons = AdministratorModelFactory::create($app, PlayersModel::class)->getPersonListSelect();
+        $this->statistics = AdministratorModelFactory::create($app, StatisticsModel::class)->getStatisticListSelect();
         $this->OldCountries = $model->getCountryByOldid();
         $this->import_version = (string) $model->import_version;
         $this->show_debug_info = ComponentHelper::getParams($this->option)->get('show_debug_info', 0);
@@ -262,7 +276,7 @@ final class HtmlView extends BaseHtmlView
         $agegroupOptions = [
             HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_AGEGROUP')),
         ];
-        $agegroups = $this->createAdminModel('Agegroups')->getAgeGroups('', 0);
+        $agegroups = AdministratorModelFactory::create($app, AgegroupsModel::class)->getAgeGroups('', 0);
         if ($agegroups) {
             $agegroupOptions = array_merge($agegroupOptions, $agegroups);
             $this->search_agegroup = $agegroups;
@@ -367,7 +381,7 @@ final class HtmlView extends BaseHtmlView
         if (!$app->getIdentity()?->authorise('core.admin', 'com_sportsmanagement')) {
             throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
-        $model = $this->createAdminModel('Jlxmlimport');
+        $model = AdministratorModelFactory::create($app, JlxmlimportModel::class);
         $lists = [];
 
         $this->request_url = Uri::getInstance()->toString();
@@ -404,7 +418,7 @@ final class HtmlView extends BaseHtmlView
                 );
                 break;
             case '8':
-                $this->statistics = $this->createAdminModel('Statistics')->getStatisticListSelect();
+                $this->statistics = AdministratorModelFactory::create($app, StatisticsModel::class)->getStatisticListSelect();
                 $lists['statistics'] = $this->selectionList(
                     $this->statistics,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_STATISTIC',
@@ -413,7 +427,7 @@ final class HtmlView extends BaseHtmlView
                 );
                 break;
             case '7':
-                $this->parentpositions = $this->createAdminModel('Positions')->getParentsPositions();
+                $this->parentpositions = AdministratorModelFactory::create($app, PositionsModel::class)->getParentsPositions();
                 $lists['parentpositions'] = $this->selectionList(
                     $this->parentpositions,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_PARENT_POSITION',
@@ -422,7 +436,7 @@ final class HtmlView extends BaseHtmlView
                 );
                 break;
             case '6':
-                $this->positions = $this->createAdminModel('Positions')->getPositionListSelect();
+                $this->positions = AdministratorModelFactory::create($app, PositionsModel::class)->getPositionListSelect();
                 $lists['positions'] = $this->selectionList(
                     $this->positions,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_POSITION',
@@ -431,7 +445,7 @@ final class HtmlView extends BaseHtmlView
                 );
                 break;
             case '5':
-                $this->events = $this->createAdminModel('Eventtypes')->getEventList();
+                $this->events = AdministratorModelFactory::create($app, EventtypesModel::class)->getEventList();
                 $lists['events'] = $this->selectionList(
                     $this->events,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_EVENT',
@@ -440,7 +454,7 @@ final class HtmlView extends BaseHtmlView
                 );
                 break;
             case '4':
-                $this->playgrounds = $this->createAdminModel('Playgrounds')->getPlaygroundListSelect();
+                $this->playgrounds = AdministratorModelFactory::create($app, PlaygroundsModel::class)->getPlaygroundListSelect();
                 $lists['playgrounds'] = $this->selectionList(
                     $this->playgrounds,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_PLAYGROUND',
@@ -449,7 +463,7 @@ final class HtmlView extends BaseHtmlView
                 );
                 break;
             case '3':
-                $this->persons = $this->createAdminModel('Players')->getPersonListSelect();
+                $this->persons = AdministratorModelFactory::create($app, PlayersModel::class)->getPersonListSelect();
                 $lists['persons'] = $this->selectionList(
                     $this->persons,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_PERSON',
@@ -458,7 +472,7 @@ final class HtmlView extends BaseHtmlView
                 );
                 break;
             case '2':
-                $this->clubs = $this->createAdminModel('Clubs')->getClubListSelect();
+                $this->clubs = AdministratorModelFactory::create($app, ClubsModel::class)->getClubListSelect();
                 $lists['clubs'] = $this->selectionList(
                     $this->clubs,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_CLUB',
@@ -468,8 +482,8 @@ final class HtmlView extends BaseHtmlView
                 break;
             case '1':
             default:
-                $this->teams = $this->createAdminModel('Teams')->getTeamListSelect();
-                $this->clubs = $this->createAdminModel('Clubs')->getClubListSelect();
+                $this->teams = AdministratorModelFactory::create($app, TeamsModel::class)->getTeamListSelect();
+                $this->clubs = AdministratorModelFactory::create($app, ClubsModel::class)->getClubListSelect();
                 $lists['teams'] = $this->selectionList(
                     $this->teams,
                     'COM_SPORTSMANAGEMENT_ADMIN_XML_IMPORT_SELECT_TEAM',
@@ -534,26 +548,6 @@ final class HtmlView extends BaseHtmlView
         return $default;
     }
 
-    /**
-     * Boot the SportsManagement component and create an administrator model using its MVC factory with the requested configuration.
-     * @param string $name Model name.
-     * @param array $config Model configuration.
-     * @return object Created model.
-     * @throws RuntimeException If the model cannot be created.
-     */
-    private function createAdminModel(string $name, array $config = []): object
-    {
-        $model = self::administratorApplication()
-            ->bootComponent('com_sportsmanagement')
-            ->getMVCFactory()
-            ->createModel($name, 'Administrator', $config);
-
-        if ($model === null) {
-            throw new RuntimeException('SportsManagement model not found: ' . $name, 500);
-        }
-
-        return $model;
-    }
     /**
      * Resolve the administrator application through the shared client-aware service.
      * @return AdministratorApplication Active administrator application.

@@ -101,7 +101,7 @@ jobs:
           grep -Fq "LegacyControllerAliases::loadAdminBridge('JsmgcalendarsController', 'sportsmanagementControllerjsmGCalendars')" admin/controllers/jsmgcalendars.php
 
           grep -Fq 'public function export(): bool' admin/src/Controller/JlxmlexportsController.php
-          grep -Fq "createModel('Jlxmlexports'" admin/src/Controller/JlxmlexportsController.php
+          grep -Fq 'AdministratorModelFactory::create($this->app, JlxmlexportsModel::class)' admin/src/Controller/JlxmlexportsController.php
           grep -Fq 'public function save()' admin/src/Controller/JlxmlimportController.php
           grep -Fq 'private function downloadRemoteImport' admin/src/Controller/JlxmlimportController.php
           grep -Fq 'LegacyImportZipService::stage(' admin/src/Controller/JlxmlimportController.php

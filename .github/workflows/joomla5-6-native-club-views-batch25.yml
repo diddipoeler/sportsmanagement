@@ -53,10 +53,10 @@ jobs:
           fi
 
           grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Club/HtmlView.php
-          grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Clubs/HtmlView.php
-          grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Clubname/HtmlView.php
+          grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/View/Clubs/HtmlView.php
+          grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/View/Clubname/HtmlView.php
 
           grep -Fq 'SportsManagementDatabaseResolver' admin/src/View/Club/HtmlView.php
           grep -Fq 'registerAndUseScript(' admin/src/View/Club/HtmlView.php
-          grep -Fq "createModel('Club', 'Administrator')" admin/src/View/Clubs/HtmlView.php
+          grep -Fq 'AdministratorModelFactory::create($app, ClubModel::class, $db)' admin/src/View/Clubs/HtmlView.php
           grep -Fq 'ClubnamesModel' admin/src/View/Clubnames/HtmlView.php

@@ -11,6 +11,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Jlextdfbnetp
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Model\SeasonsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Component\ComponentHelper;
@@ -119,14 +122,7 @@ final class HtmlView extends BaseHtmlView
     private function buildFilters(): array
     {
         $app = self::administratorApplication();
-        $seasonsModel = $app
-            ->bootComponent('com_sportsmanagement')
-            ->getMVCFactory()
-            ->createModel('Seasons', 'Administrator', ['ignore_request' => true]);
-
-        if (!is_object($seasonsModel) || !method_exists($seasonsModel, 'getSeasons')) {
-            throw new \RuntimeException('SportsManagement Seasons model is unavailable.', 500);
-        }
+        $seasonsModel = AdministratorModelFactory::create($app, SeasonsModel::class);
 
         $seasons = [
             HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_SEASON_FILTER'), 'id', 'name'),

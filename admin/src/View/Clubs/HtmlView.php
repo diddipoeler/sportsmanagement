@@ -14,6 +14,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Clubs;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Model\ClubModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\CountryOptionsHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ClubsModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextassociationsModel;
@@ -86,10 +89,10 @@ final class HtmlView extends BaseHtmlView
         }
 
         $app = self::administratorApplication();
-        $factory = $app->bootComponent('com_sportsmanagement')->getMVCFactory();
-        $this->modelclub = $factory->createModel('Club', 'Administrator');
-        $this->table = new ClubTable($model->getSportsManagementDatabase());
-        $this->lists = $this->buildFilterLists($factory, $model);
+        $db = $model->getSportsManagementDatabase();
+        $this->modelclub = AdministratorModelFactory::create($app, ClubModel::class, $db);
+        $this->table = new ClubTable($db);
+        $this->lists = $this->buildFilterLists($app, $model);
         $this->countryPresentation = CountryOptionsHelper::getListPresentation($model->getSportsManagementDatabase());
 
         $this->addToolbar();
@@ -101,18 +104,18 @@ final class HtmlView extends BaseHtmlView
      * Creates selector options via namespaced Joomla MVC models, keeps
      * the current list-state choices and returns HTML controls used by
      * the frontend-compatible administrator template.
-     * @param mixed $factory Active Joomla MVCFactory.
+     * @param CMSApplicationInterface $app Active administrator application.
      * @param ClubsModel $model Club list model supplying filters and database.
      * @return array<string,mixed> Prepared filter widget collection.
      */
-    private function buildFilterLists($factory, ClubsModel $model): array
+    private function buildFilterLists(CMSApplicationInterface $app, ClubsModel $model): array
     {
         $lists = [];
         $seasonOptions = [
             HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_SEASON_FILTER'), 'id', 'name'),
         ];
-        $seasonsModel = $factory->createModel('Seasons', 'Administrator');
-        $this->season = $seasonsModel instanceof SeasonsModel ? $seasonsModel->getSeasons() : [];
+        $seasonsModel = AdministratorModelFactory::create($app, SeasonsModel::class, $model->getSportsManagementDatabase());
+        $this->season = $seasonsModel->getSeasons();
         $seasonOptions = array_merge($seasonOptions, $this->season);
         $lists['seasons'] = '<joomla-field-fancy-select search-placeholder="' 
             . htmlspecialchars(Text::_('JGLOBAL_TYPE_OR_SELECT_SOME_OPTIONS'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
@@ -151,10 +154,11 @@ final class HtmlView extends BaseHtmlView
         ) . '</joomla-field-fancy-select>';
 
         if ($this->state->get('filter.search_nation')) {
-            $associationsModel = $factory->createModel('Jlextassociations', 'Administrator');
-            if ($associationsModel instanceof JlextassociationsModel) {
-                $this->association = $associationsModel->getAssociations();
-            }
+            $associationsModel = AdministratorModelFactory::create(
+                $app, JlextassociationsModel::class, $model->getSportsManagementDatabase()
+            );
+            $associationsModel->setState('filter.search_nation', $this->state->get('filter.search_nation'));
+            $this->association = $associationsModel->getAssociations();
         }
 
         $associationOptions = [

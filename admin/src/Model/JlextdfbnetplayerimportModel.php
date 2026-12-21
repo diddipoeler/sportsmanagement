@@ -13,9 +13,10 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap;
 use stdClass;
-use RuntimeException;
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalParser as ical;
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalRecurrenceParser as icaljsm;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportRecords;
@@ -84,23 +85,6 @@ final class JlextdfbnetplayerimportModel extends BaseDatabaseModel
 
 		$option = SportsManagementAdministratorApplicationResolver::resolve()->getInput()->getCmd('option');
 		$this->debug_info = (bool) ComponentHelper::getParams($option)->get('show_debug_info', 0);
-	}
-
-	/**
-	 * Resolve a native administrator model using the component MVC factory.
-	 * Preserve the importer's database connection for all related queries.
-	 */
-	private function createImportModel(string $name): BaseDatabaseModel
-	{
-		$model = SportsManagementAdministratorApplicationResolver::resolve()
-			->bootComponent('com_sportsmanagement')->getMVCFactory()
-			->createModel($name, 'Administrator', ['ignore_request' => true]);
-		if (!$model instanceof BaseDatabaseModel)
-		{
-			throw new RuntimeException('SportsManagement import model unavailable: ' . $name);
-		}
-		$model->setDatabase($this->getDatabase());
-		return $model;
 	}
 
 	/**
@@ -243,7 +227,9 @@ $post = SportsManagementAdministratorApplicationResolver::resolve()->getInput()-
 
 			foreach ($updatedata as $row)
 			{
-				$mdl     = $this->createImportModel('Match');
+				$mdl     = AdministratorModelFactory::create(
+					SportsManagementAdministratorApplicationResolver::resolve(), MatchModel::class, $this->getDatabase()
+				);
 				$p_match = $mdl->getTable();
 
 
@@ -643,7 +629,9 @@ $projectname = $events[$a]->description;
 
 						$temp                   = new stdClass();
 		    $temp->id = $season_id;
-		    $mdl          = $this->createImportModel('Seasons');
+		    $mdl          = AdministratorModelFactory::create(
+				SportsManagementAdministratorApplicationResolver::resolve(), SeasonsModel::class, $this->getDatabase()
+			);
 				$temp->name = $mdl->getSeasonName($season_id);
 						//$temp->name             = '';
 						$this->_datas['season'] = $temp;

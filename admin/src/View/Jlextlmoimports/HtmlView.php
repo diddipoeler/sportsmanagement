@@ -11,6 +11,10 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Jlextlmoimpo
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Model\AgegroupsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlimportModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\CountryOptionsHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Component\ComponentHelper;
@@ -75,16 +79,8 @@ final class HtmlView extends BaseHtmlView
             HTMLHelper::_('select.option', '0', Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_AGEGROUP')),
         ];
 
-        $mvcFactory = $app->bootComponent('com_sportsmanagement')->getMVCFactory();
-        $agegroupsModel = $mvcFactory->createModel('Agegroups', 'Administrator', ['ignore_request' => true]);
-
-        if ($agegroupsModel && method_exists($agegroupsModel, 'getAgeGroups')) {
-            $agegroups = $agegroupsModel->getAgeGroups('', 0);
-
-            if ($agegroups) {
-                $agegroupOptions = array_merge($agegroupOptions, $agegroups);
-            }
-        }
+        $agegroupsModel = AdministratorModelFactory::create($app, AgegroupsModel::class);
+        $agegroupOptions = array_merge($agegroupOptions, $agegroupsModel->getAgeGroups('', false));
 
         $this->agegroup = HTMLHelper::_(
             'select.genericlist',
@@ -96,10 +92,8 @@ final class HtmlView extends BaseHtmlView
             0
         );
 
-        $xmlImportModel = $mvcFactory->createModel('Jlxmlimport', 'Administrator', ['ignore_request' => true]);
-        $this->templates = $xmlImportModel && method_exists($xmlImportModel, 'getTemplateList')
-            ? ($xmlImportModel->getTemplateList() ?: [])
-            : [];
+        $xmlImportModel = AdministratorModelFactory::create($app, JlxmlimportModel::class);
+        $this->templates = $xmlImportModel->getTemplateList() ?: [];
     }
 
     protected function addToolbar(): void

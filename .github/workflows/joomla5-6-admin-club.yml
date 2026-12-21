@@ -108,14 +108,13 @@ jobs:
           # The Club table remains extensible for legacy Joomla integrations.
           grep -q 'class ClubTable extends SportsManagementTable' "$table"
           grep -q 'OutputFilter::stringURLSafe' "$table"
-          grep -q "class_alias(ClubTable::class, 'sportsmanagementTableClub')" "$bridge"
+          grep -Fq "LegacyTableAliases::loadBridge('ClubTable', 'sportsmanagementTableClub')" "$bridge"
 
-          grep -Fq "bootComponent('com_sportsmanagement')->getMVCFactory()" "$view"
-          grep -Fq "createModel('Club', 'Administrator')" "$view"
-          grep -Fq "createModel('Seasons', 'Administrator')" "$view"
-          grep -Fq "createModel('Jlextassociations', 'Administrator')" "$view"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewClubs')" "$legacyview"
-          grep -Fq 'new ClubTable($model->getSportsManagementDatabase())' "$view"
+          grep -Fq 'AdministratorModelFactory::create($app, ClubModel::class, $db)' "$view"
+          grep -Fq 'AdministratorModelFactory::create($app, SeasonsModel::class, $model->getSportsManagementDatabase())' "$view"
+          grep -Fq 'JlextassociationsModel::class, $model->getSportsManagementDatabase()' "$view"
+          grep -Fq "LegacyAdministratorViewAliases::load('Clubs', 'sportsmanagementViewClubs')" "$legacyview"
+          grep -Fq 'new ClubTable($db)' "$view"
           grep -Fq "'select.genericlist'," "$view"
 
           if grep -E -- 'Joomla\\CMS\\Filesystem\\|mkdir\(|file_put_contents\(' "$model"; then

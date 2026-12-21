@@ -11,6 +11,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlexportsModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
@@ -22,8 +25,7 @@ final class JlxmlexportsController extends BaseController
      * Export data for the explicitly selected SportsManagement project.
      *
      * Requires component management permission, rejects missing or malformed
-     * positive project IDs, loads the administrator export model and verifies
-     * its exportData() method before writing the download response. Returns
+     * positive project IDs, loads the typed administrator export model before writing the download response. Returns
      * administrators to the selected project export view afterwards.
      *
      * @return bool True after the export model completes successfully.
@@ -59,10 +61,6 @@ final class JlxmlexportsController extends BaseController
 
         $model = $this->getExportModel();
 
-        if (!method_exists($model, 'exportData')) {
-            throw new \RuntimeException('SportsManagement XML export model has no exportData() method.', 500);
-        }
-
         $model->exportData();
 
         $this->setRedirect(
@@ -81,20 +79,11 @@ final class JlxmlexportsController extends BaseController
      * Resolves the model through the component's native MVC factory using
      * the administrator namespace and request-independent model loading.
      *
-     * @return object XML export model provided by Joomla MVC.
+     * @return JlxmlexportsModel XML export model provided by Joomla MVC.
      * @throws \RuntimeException If Joomla cannot resolve the export model.
      */
-    private function getExportModel(): object
+    private function getExportModel(): JlxmlexportsModel
     {
-        $model = $this->app
-            ->bootComponent('com_sportsmanagement')
-            ->getMVCFactory()
-            ->createModel('Jlxmlexports', 'Administrator', ['ignore_request' => true]);
-
-        if (!is_object($model)) {
-            throw new \RuntimeException('SportsManagement XML export model not found.', 500);
-        }
-
-        return $model;
+        return AdministratorModelFactory::create($this->app, JlxmlexportsModel::class);
     }
 }

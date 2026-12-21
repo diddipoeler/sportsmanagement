@@ -4,7 +4,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/src/Service/AdministratorModelFactory.php'
-      - 'admin/src/Model/SportsManagementListModel.php'
+      - 'admin/src/Controller/**'
+      - 'admin/src/Model/**'
+      - 'admin/src/View/**'
       - 'admin/src/Model/SportsManagementAdminModel.php'
       - 'admin/src/Model/PositionModel.php'
       - 'admin/src/Model/PositioneventtypeModel.php'
@@ -48,6 +50,19 @@ jobs:
         run: |
           set -euo pipefail
           php -l admin/src/Service/AdministratorModelFactory.php
+          # Native related models use the shared factory; Joomla's normal
+          # controller getModel() and component factory implementation remain.
+          if grep -R -nE --include='*.php' -- '->createModel[[:space:]]*\(' admin/src/Controller admin/src/Model admin/src/View; then
+            echo 'Direct related-model creation bypasses AdministratorModelFactory.' >&2
+            exit 1
+          fi
+          for file in admin/src/Controller/JlxmlexportsController.php admin/src/Model/AgegroupModel.php admin/src/Model/JlextdfbnetplayerimportModel.php admin/src/View/{Clubs,Jlextlmoimports,Jlextdfbnetplayerimport,Jlxmlimports,Joomleagueimports}/HtmlView.php; do
+            php -l "$file"
+            grep -Fq 'AdministratorModelFactory::create' "$file"
+          done
+          grep -Fq "setState('filter.search_nation', \$this->state->get('filter.search_nation'))" admin/src/View/Clubs/HtmlView.php
+          grep -Fq 'MatchModel::class, $this->getDatabase()' admin/src/Model/JlextdfbnetplayerimportModel.php
+          grep -Fq 'SeasonsModel::class, $this->getDatabase()' admin/src/Model/JlextdfbnetplayerimportModel.php
           php -l admin/src/Model/SportsManagementListModel.php
           php -l admin/src/Model/SportsManagementAdminModel.php
           php -l admin/src/Model/PositionModel.php
