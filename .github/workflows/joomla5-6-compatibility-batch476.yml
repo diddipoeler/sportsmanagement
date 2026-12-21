@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/src/Model/PredictionModel.php'
+      - 'site/src/Service/SiteModelFactory.php'
       - 'site/models/prediction.php'
       - 'site/models/predictionrules.php'
       - 'site/models/sishandball.php'
@@ -14,6 +15,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/src/Model/PredictionModel.php'
+      - 'site/src/Service/SiteModelFactory.php'
       - 'site/models/prediction.php'
       - 'site/models/predictionrules.php'
       - 'site/models/sishandball.php'
@@ -51,9 +53,15 @@ jobs:
 
           prediction=site/src/Model/PredictionModel.php
           grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$prediction"
-          grep -Fq -- "bootComponent('com_sportsmanagement')" "$prediction"
-          grep -Fq -- 'instanceof MVCFactoryServiceInterface' "$prediction"
-          grep -Fq -- "getMVCFactory()->createModel('Predictionentry', 'Site', ['ignore_request' => true])" "$prediction"
+          grep -Fq -- 'SiteModelFactory::create(self::siteApplication(), NativePredictionModel::class, $database)' "$prediction"
+          grep -Fq -- '$model->setLegacyContext(' "$prediction"
+          factory=site/src/Service/SiteModelFactory.php
+          php -l "$factory"
+          grep -Fq -- "bootComponent('com_sportsmanagement')" "$factory"
+          grep -Fq -- 'instanceof MVCFactoryServiceInterface' "$factory"
+          grep -Fq -- 'getMVCFactory()->createModel(' "$factory"
+          grep -Fq -- "['ignore_request' => true]" "$factory"
+          grep -Fq -- 'instanceof $modelClass' "$factory"
           if grep -E -- 'new NativePredictionModel|require(_once)?[^;]*PredictionentryModel\.php' "$prediction"; then
             echo 'Prediction facade bypasses the Joomla MVC factory' >&2
             exit 1

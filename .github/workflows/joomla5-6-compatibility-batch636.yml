@@ -63,8 +63,14 @@ jobs:
           controller = Path('site/src/Controller/EditmatchController.php').read_text()
           if 'private function joomlaDatabase(): DatabaseInterface' not in controller:
               raise SystemExit('EditmatchController Joomla database helper is missing')
-          if 'SportsManagementDatabaseResolver::resolve(' not in controller or '$this->joomlaDatabase()' not in controller:
-              raise SystemExit('EditmatchController does not use centralized Joomla DB fallback')
+          for contract in (
+              'SiteModelFactory::create($this->app, ResultsAccessModel::class, $selector)',
+              '$accessModel->getSportsManagementDatabase()',
+              '$database === $this->joomlaDatabase()',
+              '$model->useAuthorizedDatabase($database)',
+          ):
+              if contract not in controller:
+                  raise SystemExit('EditmatchController does not preserve the authorised database connection: ' + contract)
 
           helper = Path('modules/mod_sportsmanagement_teamplayers/helper.php').read_text()
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in helper:
