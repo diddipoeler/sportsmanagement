@@ -11,7 +11,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\Component\Actionlogs\Administrator\Model\ActionlogModel;
 
@@ -31,6 +33,27 @@ final class ActionLogHelper
     private static function administratorApplication(): CMSApplicationInterface
     {
         return SportsManagementAdministratorApplicationResolver::resolve();
+    }
+
+    /**
+     * Create Joomla's own action-log model using the core component factory.
+     * The core model keeps Joomla's database, not the selected sports database.
+     * @param CMSApplicationInterface $app Active Joomla administrator application.
+     * @return ActionlogModel Native action-log model.
+     */
+    public static function createLogModel(CMSApplicationInterface $app): ActionlogModel
+    {
+        $component = $app->bootComponent('com_actionlogs');
+        if (!$component instanceof MVCFactoryServiceInterface) {
+            throw new \RuntimeException('Joomla Action Logs MVC factory is unavailable.', 500);
+        }
+
+        $model = $component->getMVCFactory()->createModel('Actionlog', 'Administrator', ['ignore_request' => true]);
+        if (!$model instanceof ActionlogModel) {
+            throw new \RuntimeException('Joomla Action Logs model is unavailable.', 500);
+        }
+
+        return $model;
     }
 
     /**
@@ -101,7 +124,7 @@ final class ActionLogHelper
             'accountlink' => 'index.php?option=com_users&task=user.edit&id=' . $userId,
         ];
 
-        (new ActionlogModel())->addLog(
+        self::createLogModel(self::administratorApplication())->addLog(
             [$message],
             Text::_('COM_SPORTSMANAGEMENT_TRANSACTION_LINK'),
             'com_sportsmanagement.' . $view,

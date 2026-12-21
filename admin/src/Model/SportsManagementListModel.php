@@ -109,6 +109,17 @@ abstract class SportsManagementListModel extends ListModel
     }
 
     /**
+     * Retain an already resolved connection for a related operation.
+     * The caller has selected the database; do not resolve request preferences again.
+     * @param DatabaseInterface $db Exact database associated with the operation.
+     * @return void
+     */
+    public function useResolvedDatabase(DatabaseInterface $db): void
+    {
+        parent::setDatabase($db);
+    }
+
+    /**
      * Validate the raw request or persisted database preference before resolution.
      * Accepts integers zero and one and bounded zero-padded decimal strings;
      * rejects structured, signed and partially numeric input without coercion.

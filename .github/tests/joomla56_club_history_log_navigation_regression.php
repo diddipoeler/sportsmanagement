@@ -98,6 +98,8 @@ namespace {
     define('_JEXEC', 1);
 
     require dirname(__DIR__, 2) . '/site/src/Helper/ClubHistoryPresentationHelper.php';
+    require_once __DIR__ . '/joomla56_actionlog_factory_fixture.php';
+    require_once dirname(__DIR__, 2) . '/admin/src/Service/SportsManagementAdministratorApplicationResolver.php';
     require dirname(__DIR__, 2) . '/admin/src/Helper/ActionLogHelper.php';
     require dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php';
 

@@ -11,21 +11,16 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchSetupService;
-use Joomla\CMS\Application\AdministratorApplication;
-use Joomla\CMS\Factory;
 use Joomla\Filesystem\Folder;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
-use Joomla\CMS\MVC\Model\ListModel;
-use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
 /** Joomla 5/6 list model for individual-sport match rows. */
-final class JlextindividualsportesModel extends ListModel
+final class JlextindividualsportesModel extends SportsManagementListModel
 {
     /**
-     * Initialise list filters and the SportsManagement database connection.
+     * Initialise list filters; Joomla's MVC factory supplies the database.
      * @param array $config Joomla model configuration.
      * @param MVCFactoryInterface|null $factory Optional Joomla MVC factory.
      * @return void
@@ -33,7 +28,6 @@ final class JlextindividualsportesModel extends ListModel
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         $config['filter_fields'] = $config['filter_fields'] ?? ['mc.id', 'id'];
-        $config['dbo'] = $config['dbo'] ?? self::resolveDatabase();
         parent::__construct($config, $factory);
     }
 
@@ -57,7 +51,11 @@ final class JlextindividualsportesModel extends ListModel
         );
     }
 
-    /** @return array<int,object>|false */
+    /**
+     * Read the project teams for an individual-sport match.
+     * @param int $projectId Selected project ID.
+     * @return array<int,object>|false Matching rows.
+     */
     public function getProjectTeams(int $projectId): array|false
     {
         $db = $this->getDatabase();
@@ -79,7 +77,11 @@ final class JlextindividualsportesModel extends ListModel
         return $rows ?: false;
     }
 
-    /** @return array<int,object> */
+    /**
+     * Build team options for the current project and optional division.
+     * @param int $divisionId Division ID or zero for all divisions.
+     * @return array<int,object> Matching rows.
+     */
     public function getProjectTeamsOptions(int $divisionId = 0): array
     {
         $app = $this->administratorApplication();
@@ -114,7 +116,11 @@ final class JlextindividualsportesModel extends ListModel
         return $db->loadObjectList() ?: [];
     }
 
-    /** @return array<int,object> */
+    /**
+     * Read individual match rows belonging to the requested round.
+     * @param int $roundId Selected round ID.
+     * @return array<int,object> Matching rows.
+     */
     public function getMatchesByRound(int $roundId): array
     {
         $db = $this->getDatabase();
@@ -127,7 +133,12 @@ final class JlextindividualsportesModel extends ListModel
         return $db->loadObjectList() ?: [];
     }
 
-    /** @return array<int,object> */
+    /**
+     * Read player options for the selected project team.
+     * @param int $projectTeamId Selected project-team ID.
+     * @param int $projectId Selected project ID.
+     * @return array<int,object> Matching rows.
+     */
     public function getPlayer(int $projectTeamId, int $projectId): array
     {
         $app = $this->administratorApplication();
@@ -261,38 +272,4 @@ final class JlextindividualsportesModel extends ListModel
         return $query;
     }
 
-    /** Public database contract for the administrator view service. */
-    public function getSportsManagementDatabase(): DatabaseInterface
-    {
-        return $this->getDatabase();
-    }
-
-    /**
-     * Resolve the Joomla backend application from its dependency container.
-     * @return AdministratorApplication Current backend application.
-     */
-    private function administratorApplication(): AdministratorApplication
-    {
-        return Factory::getContainer()->get(AdministratorApplication::class);
-    }
-
-    /**
-     * Resolve the selected component database for individual-sport lists.
-     * @return DatabaseInterface Selected SportsManagement database connection.
-     */
-    private static function resolveDatabase(): DatabaseInterface
-    {
-        $container = Factory::getContainer();
-        /** @var AdministratorApplication $app */
-        $app = $container->get(AdministratorApplication::class);
-        $selector = $app->getInput()->getInt(
-            'cfg_which_database',
-            (int) $app->getUserState('com_sportsmanagement.cfg_which_database', 0)
-        );
-
-        return (new SportsManagementDatabaseResolver())->resolve(
-            $selector,
-            $container->get(DatabaseInterface::class)
-        );
-    }
 }

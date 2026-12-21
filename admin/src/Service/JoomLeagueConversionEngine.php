@@ -3576,12 +3576,7 @@ $this->jsmapp->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR
 			$query->join('INNER', '#__sportsmanagement_season_team_id as st ON st.id = pt.team_id ');
 			$dbjsm->setQuery($query);
 			$result  = $dbjsm->loadObjectList();
-			if (!class_exists(TeamplayersModel::class)) {
-				throw new \RuntimeException('SportsManagement native Teamplayers model could not be loaded.', 500);
-			}
-
-			$mdl     = new TeamplayersModel();
-			$mdl->setDatabase($dbjsm);
+			$mdl = AdministratorModelFactory::create($this->jsmapp, TeamplayersModel::class, $dbjsm);
 			$zaehler = 1;
 
 			foreach ($result as $row)
@@ -3610,11 +3605,7 @@ $this->jsmapp->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_DATABASE_ERROR
 		{
 			$my_text = '';
 			/** zum schluss werden noch die bilderpfade umgesetzt */
-			if (!class_exists(DatabasetoolModel::class)) {
-				throw new \RuntimeException('SportsManagement native Databasetool model could not be loaded.', 500);
-			}
-
-			$mdl = new DatabasetoolModel();
+			$mdl = AdministratorModelFactory::create($this->jsmapp, DatabasetoolModel::class);
 
 			$mdl->setNewPicturePath();
 			$my_text .= '<span style="color:' . self::$storeSuccessColor . '"<strong>Bilderpfade angepasst !</strong>' . '</span>';

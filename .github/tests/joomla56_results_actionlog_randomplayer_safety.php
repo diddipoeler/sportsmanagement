@@ -53,6 +53,8 @@ namespace {
     \define('_JEXEC', 1);
     $root = \dirname(__DIR__, 2);
     require_once $root . '/site/src/Helper/ResultsLegacyProjectCompatibility.php';
+    require_once __DIR__ . '/joomla56_actionlog_factory_fixture.php';
+    require_once $root . '/admin/src/Service/SportsManagementAdministratorApplicationResolver.php';
     require_once $root . '/admin/src/Helper/ActionLogHelper.php';
 
     $facade = \Diddipoeler\Component\SportsManagement\Site\Helper\ResultsLegacyProjectCompatibility::class;

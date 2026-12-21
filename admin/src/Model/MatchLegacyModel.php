@@ -37,6 +37,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Model\Jlextindividualsp
 use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamplayersModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\PressReportImportService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\Utilities\ArrayHelper;
 use Joomla\CMS\Factory;
@@ -1911,8 +1912,8 @@ $match_single_free = array();
 $match_single_player = array();
 
 $db = self::sportsManagementDatabase();
-$mdlteamplayers = new TeamplayersModel(['dbo' => $db]);
-$mdljlextindividualsportes = new JlextindividualsportesModel(['dbo' => $db]);
+$mdlteamplayers = AdministratorModelFactory::create(self::administratorApplication(), TeamplayersModel::class, $db);
+$mdljlextindividualsportes = AdministratorModelFactory::create(self::administratorApplication(), JlextindividualsportesModel::class, $db);
 
 $project = ProjectModel::getProject($post['project_id']);
 $rid = $post['rid'];
@@ -2049,7 +2050,7 @@ break;
 
 		if ($project->fav_team)
 		{
-			$teamplayersModel = new TeamplayersModel(['dbo' => self::sportsManagementDatabase()]);
+			$teamplayersModel = AdministratorModelFactory::create(self::administratorApplication(), TeamplayersModel::class, self::sportsManagementDatabase());
 			$teamplayer = $teamplayersModel->getProjectTeamplayers($project->fav_team, $project->season_id);
 		}
 

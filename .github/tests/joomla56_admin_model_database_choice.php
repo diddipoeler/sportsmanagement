@@ -17,8 +17,27 @@ namespace Joomla\Database {
 }
 
 namespace Joomla\CMS\Application {
-    class AdministratorApplication
+    interface CMSApplicationInterface {
+        public function isClient($name): bool;
+        public function bootComponent($name): object;
+    }
+
+    class AdministratorApplication implements CMSApplicationInterface
     {
+        public bool $admin = true;
+        public object $component;
+
+        /** Return the fixture client type. */
+        public function isClient($name): bool { return $this->admin && $name === 'administrator'; }
+
+        /** Boot the installed component requested by the related-model factory. */
+        public function bootComponent($name): object {
+            if ($name !== 'com_sportsmanagement') {
+                throw new \RuntimeException('Unexpected component name.');
+            }
+            return $this->component;
+        }
+
         public mixed $state = 0;
 
         /**
@@ -54,7 +73,7 @@ namespace Joomla\CMS\Application {
 }
 
 namespace Joomla\CMS\MVC\Model {
-    class AdminModel
+    class BaseDatabaseModel
     {
         public ?\Joomla\Database\DatabaseInterface $selectedDatabase = null;
         public int $databaseSets = 0;
@@ -84,7 +103,29 @@ namespace Joomla\CMS\MVC\Model {
 
 namespace Joomla\CMS\MVC\Model {
     /** Reuse the database capture fixture for administrator list models. */
-    class ListModel extends AdminModel {}
+    class AdminModel extends BaseDatabaseModel {}
+    class ListModel extends BaseDatabaseModel {}
+}
+
+namespace Joomla\CMS\MVC\Factory {
+    interface MVCFactoryServiceInterface {
+        public function getMVCFactory(): object;
+    }
+    interface MVCFactoryInterface {}
+
+    final class AdministratorFactoryFixture implements MVCFactoryServiceInterface {
+        public ?object $result = null;
+        public array $calls = [];
+
+        /** Return the isolated MVC factory. */
+        public function getMVCFactory(): object { return $this; }
+
+        /** Record model creation options and return the configured fixture. */
+        public function createModel($name, $prefix, array $config): ?object {
+            $this->calls[] = [$name, $prefix, $config];
+            return $this->result;
+        }
+    }
 }
 
 namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
@@ -148,6 +189,10 @@ namespace {
     require_once dirname(__DIR__, 2) . '/admin/src/Model/SportsManagementAdminModel.php';
 
     require_once dirname(__DIR__, 2) . '/admin/src/Model/SportsManagementListModel.php';
+
+    require_once dirname(__DIR__, 2) . '/admin/src/Service/AdministratorModelFactory.php';
+    require_once dirname(__DIR__, 2) . '/admin/src/Model/TeamplayersModel.php';
+    require_once dirname(__DIR__, 2) . '/admin/src/Model/JlextindividualsportesModel.php';
 
     class DatabaseChoiceTestModel extends SportsManagementAdminModel {}
     class DatabaseChoiceTestListModel extends \Diddipoeler\Component\SportsManagement\Administrator\Model\SportsManagementListModel {}
@@ -310,5 +355,46 @@ namespace {
             $list->selectedDatabase, 'List model selected the wrong database');
     }
 
-    echo "Joomla 5/6 administrator model database mode checks: OK\n";
+    $app = new AdministratorApplication(new DatabaseChoiceTestInput(['cfg_which_database' => 1]));
+    SportsManagementAdministratorApplicationResolver::$application = $app;
+    $factory = new \Joomla\CMS\MVC\Factory\AdministratorFactoryFixture();
+    $app->component = $factory;
+    $modelFactory = \Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory::class;
+
+    foreach ([
+        \Diddipoeler\Component\SportsManagement\Administrator\Model\TeamplayersModel::class => 'Teamplayers',
+        \Diddipoeler\Component\SportsManagement\Administrator\Model\JlextindividualsportesModel::class => 'Jlextindividualsportes',
+    ] as $type => $name) {
+        $list = new $type();
+        $factory->result = $list;
+        $list->setDatabase($joomla);
+        modelChoiceAssert($external, $list->selectedDatabase, 'Initial external connection not selected');
+        SportsManagementDatabaseResolver::$choices = [];
+        modelChoiceAssert($list, $modelFactory::create($app, $type, $joomla), 'Wrong native model instance');
+        modelChoiceAssert($joomla, $list->selectedDatabase, 'Explicit local operation connection replaced by external preference');
+        modelChoiceAssert([], SportsManagementDatabaseResolver::$choices, 'An already resolved connection must not be resolved twice');
+        modelChoiceAssert([$name, 'Administrator', ['ignore_request' => true]], end($factory->calls), 'Incorrect administrator factory options');
+
+        $app->input->values['cfg_which_database'] = 0;
+        $modelFactory::create($app, $type, $external);
+        modelChoiceAssert($external, $list->selectedDatabase, 'Explicit external operation connection replaced by local preference');
+        $app->input->values['cfg_which_database'] = 1;
+    }
+
+    $factory->result = new DatabaseChoiceTestModel();
+    try {
+        $modelFactory::create($app, \Diddipoeler\Component\SportsManagement\Administrator\Model\TeamplayersModel::class);
+        throw new \LogicException('The factory accepted an unrelated model.');
+    } catch (\RuntimeException $error) {
+        modelChoiceAssert(500, $error->getCode(), 'Wrong model failure status');
+    }
+    $app->admin = false;
+    try {
+        $modelFactory::create($app, \Diddipoeler\Component\SportsManagement\Administrator\Model\TeamplayersModel::class);
+        throw new \LogicException('The factory accepted a non-administrator context.');
+    } catch (\RuntimeException $error) {
+        modelChoiceAssert(500, $error->getCode(), 'Wrong client failure status');
+    }
+
+    echo "Joomla 5/6 administrator model database mode and related-model factory checks: OK\n";
 }

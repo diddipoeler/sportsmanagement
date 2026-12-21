@@ -50,7 +50,6 @@ use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\File;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Log\Log;
-use Joomla\Component\Actionlogs\Administrator\Model\ActionlogModel;
 use Joomla\CMS\Form\Form;
 use Joomla\Database\DatabaseFactory;
 use Joomla\Database\DatabaseInterface;
@@ -343,8 +342,8 @@ public static function getMatchReferees($match_id = 0, $cfg_which_database = 0)
 		$messageLanguageKey = Text::_('COM_SPORTSMANAGEMENT_TRANSACTION_LINK');
 		$context = $extension.'.'.$con_type;
 		
-// Use the Joomla 5/6 Action Logs administrator model directly.
-		$fmodel = new ActionlogModel();
+// Use the Joomla core component MVC factory for action logging.
+		$fmodel = ActionLogHelper::createLogModel(self::administratorApplication());
 		//$model->addLog($messages, strtoupper($messageLanguageKey), $context, $userId);
 	    try{
 		$fmodel->addLog($messages, $messageLanguageKey, $context, $user->id);
