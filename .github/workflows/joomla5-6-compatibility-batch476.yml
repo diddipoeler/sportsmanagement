@@ -49,9 +49,15 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/src/Model/PredictionModel.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/src/Model/PredictionModel.php
-          grep -Fq -- 'SportsManagementPredictionReadModel.php' site/src/Model/PredictionModel.php
+          prediction=site/src/Model/PredictionModel.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$prediction"
+          grep -Fq -- "bootComponent('com_sportsmanagement')" "$prediction"
+          grep -Fq -- 'instanceof MVCFactoryServiceInterface' "$prediction"
+          grep -Fq -- "getMVCFactory()->createModel('Predictionentry', 'Site', ['ignore_request' => true])" "$prediction"
+          if grep -E -- 'new NativePredictionModel|require(_once)?[^;]*PredictionentryModel\.php' "$prediction"; then
+            echo 'Prediction facade bypasses the Joomla MVC factory' >&2
+            exit 1
+          fi
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionrules.php PredictionrulesModel sportsmanagementModelPredictionRules
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/sishandball.php SishandballModel sportsmanagementModelSishandball
