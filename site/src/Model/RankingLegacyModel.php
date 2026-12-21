@@ -417,12 +417,11 @@ class RankingLegacyModel extends BaseDatabaseModel
             return false;
         }
 
-        $input = self::siteApplication()->getInput();
-        $ranking = RankingPresentationHelper::sortLegacy(
-            $ranking,
-            $input->getCmd('order', ''),
-            $input->getCmd('dir', 'ASC')
-        );
+        $app = self::siteApplication();
+        $jinput = $app->getInput();
+        $order = $jinput->getCmd('order', '');
+        $direction = strtoupper($jinput->getCmd('dir', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        $ranking = RankingPresentationHelper::sortLegacy($ranking, $order, $direction);
 
         return true;
     }

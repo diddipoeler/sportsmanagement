@@ -48,6 +48,48 @@ namespace Joomla\Component\Actionlogs\Administrator\Model {
     }
 }
 
+namespace Joomla\CMS\Application {
+    interface CMSApplicationInterface {}
+}
+
+namespace Joomla\CMS\MVC\Factory {
+    interface MVCFactoryServiceInterface {}
+}
+
+namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
+    /** Isolated active administrator and Action Logs MVC factory for this fixture. */
+    final class SportsManagementAdministratorApplicationResolver
+    {
+        /** Resolve the synthetic administrator application without accessing Joomla state. */
+        public static function resolve(): \Joomla\CMS\Application\CMSApplicationInterface
+        {
+            return new class implements \Joomla\CMS\Application\CMSApplicationInterface {
+                /** Boot the expected core action logs component in the isolated fixture. */
+                public function bootComponent(string $name): object
+                {
+                    if ($name !== 'com_actionlogs') {
+                        throw new \RuntimeException('Expected Joomla Action Logs component.');
+                    }
+                    return new class implements \Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface {
+                        /** Return the fixture model factory for the core component. */
+                        public function getMVCFactory(): object { return $this; }
+
+                        /** Create the core model without using a sports database. */
+                        public function createModel(string $name, string $client, array $options): object
+                        {
+                            if ($name !== 'Actionlog' || $client !== 'Administrator'
+                                || ($options['ignore_request'] ?? false) !== true) {
+                                throw new \RuntimeException('Invalid native Action Logs factory call.');
+                            }
+                            return new \Joomla\Component\Actionlogs\Administrator\Model\ActionlogModel();
+                        }
+                    };
+                }
+            };
+        }
+    }
+}
+
 namespace {
     \defined('_JEXEC') || \define('_JEXEC', 1);
 
