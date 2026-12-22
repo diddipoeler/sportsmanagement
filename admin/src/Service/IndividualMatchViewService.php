@@ -137,6 +137,31 @@ final class IndividualMatchViewService
     }
 
     /**
+     * Load individual games with the exact historical game number in a fixture.
+     * @param int $matchId Parent fixture ID.
+     * @param string $number Stored game number.
+     * @return array<int,object> Matching individual game records.
+     */
+    public function getSingleMatchesByNumber(int $matchId, string $number): array
+    {
+        if ($matchId <= 0) {
+            return [];
+        }
+
+        $db = $this->db;
+        $query = $db->createQuery()
+            ->select($db->quoteName('ms') . '.*')
+            ->from($db->quoteName('#__sportsmanagement_match_single', 'ms'))
+            ->where($db->quoteName('ms.match_id') . ' = :matchId')
+            ->where($db->quoteName('ms.match_number') . ' = :matchNumber')
+            ->order($db->quoteName('ms.id') . ' ASC')
+            ->bind(':matchId', $matchId, ParameterType::INTEGER)
+            ->bind(':matchNumber', $number, ParameterType::STRING);
+
+        return $db->setQuery($query)->loadObjectList() ?: [];
+    }
+
+    /**
      * Retrieve eligible season players for a project team.
      * Delegates roster filtering to the dedicated native read service instead of duplicating joins in the view facade.
      *

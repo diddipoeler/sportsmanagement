@@ -8,6 +8,9 @@ on:
       - 'site/tmpl/editmatch/editlineup.php'
       - 'admin/src/Service/MatchWriteService.php'
       - 'admin/src/Service/IndividualMatchRosterReadService.php'
+      - 'admin/src/Service/IndividualMatchAdminService.php'
+      - 'admin/src/Service/IndividualMatchViewService.php'
+      - '.github/tests/joomla56_billiards_country_events_scope.php'
       - '.github/tests/joomla56_frontend_lineup_service.php'
       - '.github/tests/joomla56_direct_match_acl.php'
       - '.github/workflows/joomla56-frontend-lineup-service.yml'
@@ -34,11 +37,16 @@ jobs:
           php -l site/src/Controller/EditmatchController.php
           php -l site/src/Model/EditmatchModel.php
           php -l admin/src/Service/MatchWriteService.php
+          php -l admin/src/Service/IndividualMatchAdminService.php
+          php -l admin/src/Service/IndividualMatchViewService.php
+          php -l .github/tests/joomla56_billiards_country_events_scope.php
           php -l .github/tests/joomla56_frontend_lineup_service.php
           php -l site/tmpl/editmatch/editlineup.php
           php -l site/tmpl/editmatch/editstats.php
           php -l site/tmpl/editmatch/editreferees.php
       - name: Native fixture and atomic frontend lineup
         run: php .github/tests/joomla56_frontend_lineup_service.php
+      - name: Compatibility model scoped reads and writes
+        run: php .github/tests/joomla56_billiards_country_events_scope.php
       - name: Frontend POST and fixture ACL
         run: php .github/tests/joomla56_direct_match_acl.php

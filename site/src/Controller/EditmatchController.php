@@ -314,7 +314,7 @@ final class EditmatchController extends FormController
 
         $post = $input->post->getArray();
         $matchId = self::positiveInputId($post[$matchField] ?? ($fallbackField !== null ? ($post[$fallbackField] ?? 0) : 0));
-        $projectId = self::positiveInputId($post['project_id'] ?? $post['p'] ?? $input->getInt('p', 0));
+        $projectId = self::positiveInputId($post['project_id'] ?? $post['p'] ?? $input->get('p', 0, 'raw'));
         $mode = SiteModelFactory::validateDatabaseMode(
             array_key_exists('cfg_which_database', $post) ? $post['cfg_which_database'] : $input->get('cfg_which_database', 0, 'raw')
         );
@@ -361,7 +361,7 @@ final class EditmatchController extends FormController
      */
     private function assertMatchWriteAccess(array $post, int $matchId): DatabaseInterface
     {
-        $projectId = self::positiveInputId($post['project_id'] ?? $post['p'] ?? $this->input->getInt('p', 0));
+        $projectId = self::positiveInputId($post['project_id'] ?? $post['p'] ?? $this->input->get('p', 0, 'raw'));
 
         if ($matchId <= 0 || $projectId <= 0) {
             throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 400);

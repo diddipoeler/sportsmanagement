@@ -72,6 +72,84 @@ final class IndividualMatchAdminService
     }
 
     /**
+     * Insert one historical numbered pairing for an already authorised project.
+     *
+     * The fixture supplies the stored teams, round and date; submitted teams
+     * only confirm that context. The same parent lock as the native edit and
+     * generation services prevents duplicate or conflicting numbered games.
+     * @param array $data Project, match, player, team and numbered game context.
+     * @param int $modifiedBy Authenticated user.
+     * @param string $modified SQL timestamp.
+     * @return bool Whether the requested pairing exists or was inserted.
+     */
+    public function insertNumberedMatch(array $data, int $modifiedBy, string $modified): bool
+    {
+        $projectId = self::positiveId($data['project_id'] ?? null);
+        $matchId = self::positiveId($data['match_id'] ?? null);
+        $number = self::positiveId($data['match_number'] ?? null);
+        $home = self::positiveId($data['teamplayer1_id'] ?? null);
+        $away = self::positiveId($data['teamplayer2_id'] ?? null);
+        $homeTeam = self::positiveId($data['projectteam1_id'] ?? null);
+        $awayTeam = self::positiveId($data['projectteam2_id'] ?? null);
+
+        if (!$projectId || !$matchId || !$number || !$home || !$away
+            || !$homeTeam || !$awayTeam || $home === $away || $homeTeam === $awayTeam || $modifiedBy <= 0) {
+            return false;
+        }
+
+        $fixture = $this->fixture($data);
+        if (!$fixture || $homeTeam !== (int) $fixture->projectteam1_id
+            || $awayTeam !== (int) $fixture->projectteam2_id) {
+            return false;
+        }
+
+        return $this->transaction(function () use ($fixture, $projectId, $matchId, $number, $home, $away, $homeTeam, $awayTeam, $modifiedBy, $modified): bool {
+            $this->lockFixture($fixture);
+            $roster = new IndividualMatchRosterReadService($this->db);
+            $homeRoster = $roster->registeredPlayerIds($projectId, (int) $fixture->season_id, $homeTeam);
+            $awayRoster = $roster->registeredPlayerIds($projectId, (int) $fixture->season_id, $awayTeam);
+            if (!isset($homeRoster[$home], $awayRoster[$away])) {
+                return false;
+            }
+
+            $existing = (new IndividualMatchViewService($this->db))->getSingleMatches($matchId);
+            $same = 0;
+            foreach ($existing as $game) {
+                if (self::positiveId($game->match_number ?? null) !== $number) {
+                    continue;
+                }
+                if ((int) $game->projectteam1_id !== $homeTeam || (int) $game->projectteam2_id !== $awayTeam
+                    || (int) $game->teamplayer1_id !== $home || (int) $game->teamplayer2_id !== $away) {
+                    return false;
+                }
+                ++$same;
+            }
+            if ($same > 0) {
+                return $same === 1;
+            }
+
+            $row = (object) [
+                'match_id' => $matchId,
+                'match_number' => (string) $number,
+                'round_id' => (int) $fixture->round_id,
+                'match_date' => (string) ($fixture->match_date ?? ''),
+                'projectteam1_id' => $homeTeam,
+                'projectteam2_id' => $awayTeam,
+                'teamplayer1_id' => $home,
+                'teamplayer2_id' => $away,
+                'published' => 1,
+                'modified' => $modified,
+                'modified_by' => $modifiedBy,
+            ];
+            if (!$this->db->insertObject('#__sportsmanagement_match_single', $row)) {
+                throw new \RuntimeException('Numbered individual match insertion failed.');
+            }
+
+            return true;
+        });
+    }
+
+    /**
      * Generate verified pairings as one atomic batch.
      * Validates aligned arrays, fixture scope and both eligible team rosters before inserting;
      * skips existing combinations and rolls back all new games on a database failure.

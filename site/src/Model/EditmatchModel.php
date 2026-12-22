@@ -12,7 +12,9 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Table\MatchTable;
-use Diddipoeler\Component\SportsManagement\Site\Service\MatchWriteService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchViewService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\MatchWriteService;
 use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
@@ -91,14 +93,17 @@ final class EditmatchModel extends AdminModel
     }
 
     /**
-     * Insert an individual match pairing with its parent match, home and away project teams and players, adding the current identity and UTC modification timestamp.
+     * Compatibility entry point for a verified numbered individual pairing.
+     * Built-in layouts no longer write while rendering. Callers must have bound
+     * the fixture's authorised connection and provide the active project context.
      * @param mixed $match_id Parent match identifier.
-     * @param mixed $match_numer Individual match number.
+     * @param mixed $match_numer Positive individual game number.
      * @param mixed $valuehometeamplayer_id Home player identifier.
      * @param mixed $valueawayteamplayer_id Away player identifier.
      * @param mixed $valuehomeprojectteam_id Home project-team identifier.
      * @param mixed $valueawayprojectteam_id Away project-team identifier.
-     * @return bool Whether insertion succeeded.
+     * @param mixed $projectId Optional explicit project; otherwise current request project.
+     * @return bool Whether insertion or an identical existing pairing succeeded.
      */
     public function insertSingleMatchData(
         $match_id = 0,
@@ -106,29 +111,27 @@ final class EditmatchModel extends AdminModel
         $valuehometeamplayer_id = 0,
         $valueawayteamplayer_id = 0,
         $valuehomeprojectteam_id = 0,
-        $valueawayprojectteam_id = 0
+        $valueawayprojectteam_id = 0,
+        $projectId = null
     ): bool {
-        $app = $this->siteApplication();
-        $identity = $app->getIdentity();
-        $row = (object) [
-            'match_id' => (int) $match_id,
-            'match_number' => (string) $match_numer,
-            'projectteam1_id' => (int) $valuehomeprojectteam_id,
-            'projectteam2_id' => (int) $valueawayprojectteam_id,
-            'teamplayer1_id' => (int) $valuehometeamplayer_id,
-            'teamplayer2_id' => (int) $valueawayteamplayer_id,
-            'published' => 1,
-            'modified' => (new Date('now', new \DateTimeZone('UTC')))->toSql(),
-            'modified_by' => (int) $identity->id,
-        ];
+        if ($this->authorizedDatabase === null) {
+            return false;
+        }
 
         try {
-            $this->database()->insertObject('#__sportsmanagement_match_single', $row);
-            return true;
+            $app = $this->siteApplication();
+            $projectId ??= $app->getInput()->get('p', 0, 'raw');
+            return (new IndividualMatchAdminService($this->authorizedDatabase))->insertNumberedMatch([
+                'project_id' => $projectId,
+                'match_id' => $match_id,
+                'match_number' => $match_numer,
+                'projectteam1_id' => $valuehomeprojectteam_id,
+                'projectteam2_id' => $valueawayprojectteam_id,
+                'teamplayer1_id' => $valuehometeamplayer_id,
+                'teamplayer2_id' => $valueawayteamplayer_id,
+            ], (int) $app->getIdentity()->id, (new Date('now', new \DateTimeZone('UTC')))->toSql());
         } catch (\Throwable $e) {
-            Log::add(__METHOD__ . ' failed (' . get_class($e) . ').', Log::ERROR, 'jsmerror');
-            $app->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
-            return false;
+            return $this->reportWriteFailure($e);
         }
     }
 
@@ -140,18 +143,11 @@ final class EditmatchModel extends AdminModel
      */
     public function getSingleMatchData($match_id = 0, $match_number = ''): array
     {
-        $matchId = (int) $match_id;
-        $matchNumber = (string) $match_number;
-        $db = $this->database();
-        $query = $db->createQuery()
-            ->select($db->quoteName('m') . '.*')
-            ->from($db->quoteName('#__sportsmanagement_match_single', 'm'))
-            ->where($db->quoteName('m.match_id') . ' = :singleMatchId')
-            ->where($db->quoteName('m.match_number') . ' = :singleMatchNumber')
-            ->bind(':singleMatchId', $matchId, ParameterType::INTEGER)
-            ->bind(':singleMatchNumber', $matchNumber, ParameterType::STRING);
-        $db->setQuery($query);
-        return $db->loadObjectList() ?: [];
+        $matchId = self::positiveId($match_id);
+        if ($matchId <= 0 || (!is_int($match_number) && !is_string($match_number))) {
+            return [];
+        }
+        return (new IndividualMatchViewService($this->database()))->getSingleMatchesByNumber($matchId, (string) $match_number);
     }
 
     /**
@@ -161,15 +157,8 @@ final class EditmatchModel extends AdminModel
      */
     public function getSingleMatchDatas($match_id = 0): array
     {
-        $matchId = (int) $match_id;
-        $db = $this->database();
-        $query = $db->createQuery()
-            ->select($db->quoteName('m') . '.*')
-            ->from($db->quoteName('#__sportsmanagement_match_single', 'm'))
-            ->where($db->quoteName('m.match_id') . ' = :singleMatchesMatchId')
-            ->bind(':singleMatchesMatchId', $matchId, ParameterType::INTEGER);
-        $db->setQuery($query);
-        return $db->loadObjectList() ?: [];
+        $matchId = self::positiveId($match_id);
+        return $matchId > 0 ? (new IndividualMatchViewService($this->database()))->getSingleMatches($matchId) : [];
     }
 
     /**

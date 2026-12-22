@@ -34,6 +34,11 @@ namespace Joomla\CMS\Log {
 namespace Joomla\CMS\Language {
     class Text { public static function _(string $key): string { return $key; } }
 }
+namespace Joomla\CMS {
+    class Factory {
+        public static function getDate(): \Joomla\CMS\Date\Date { return new \Joomla\CMS\Date\Date(); }
+    }
+}
 namespace Joomla\CMS\Date {
     class Date {
         public function __construct(mixed ...$params) {}
@@ -92,6 +97,10 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
 namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
+    require_once $root . '/admin/src/Service/IndividualMatchRosterReadService.php';
+    require_once $root . '/admin/src/Service/IndividualMatchViewService.php';
+    require_once $root . '/admin/src/Service/IndividualMatchAdminService.php';
+    require_once $root . '/admin/src/Service/MatchWriteService.php';
     require_once $root . '/site/src/Model/EditmatchModel.php';
     require_once $root . '/admin/src/Model/TeamplayerModel.php';
     require_once $root . '/modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php';
@@ -99,10 +108,12 @@ namespace {
     class MatchQueryStub {
         public string $table = '';
         public array $binds = [];
+        public array $conditions = [];
+        public array $joins = [];
         public function select(string|array $columns): self { return $this; }
         public function from(string $table): self { $this->table = $table; return $this; }
-        public function join(string $type, string $sql): self { return $this; }
-        public function where(string $condition): self { return $this; }
+        public function join(string $type, string $sql): self { $this->joins[] = $sql; return $this; }
+        public function where(string $condition): self { $this->conditions[] = $condition; return $this; }
         public function order(string $ordering): self { return $this; }
         public function bind(string $key, mixed $value, mixed $type): self {
             $this->binds[$key] = $value;
@@ -114,32 +125,106 @@ namespace {
         public int $writes = 0;
         public bool $validMatchProject = false;
         public bool $failsPositions = false;
-        public ?MatchQueryStub $last = null;
+        public bool $failsInsert = false;
+        public bool $active = false;
+        public bool $locked = false;
+        public int $rollbacks = 0;
+        public mixed $last = null;
         public array $rows = [];
+        public array $singles = [];
+        private array $snapshot = [];
         public function createQuery(): MatchQueryStub { return new MatchQueryStub(); }
         public function quoteName(string $field, ?string $alias = null): string {
             return $field . ($alias === null ? '' : ' AS ' . $alias);
         }
-        public function setQuery(MatchQueryStub $query, int $offset = 0, int $limit = 0): self {
+        public function setQuery(MatchQueryStub|string $query, int $offset = 0, int $limit = 0): self {
             $this->last = $query;
             ++$this->queries;
             return $this;
         }
+        public function loadObject(): ?object {
+            $q = $this->last;
+            if ($q->table === '#__sportsmanagement_project AS p') {
+                return $q->binds === [':projectId' => 3] ? (object) ['season_id' => 6] : null;
+            }
+            if ($q->table !== '#__sportsmanagement_match AS m'
+                || !in_array('r.project_id = :projectId', $q->conditions, true)) {
+                throw new \RuntimeException('Unscoped fixture query.');
+            }
+            $expected = [':matchId' => 31, ':projectId' => 3];
+            if (isset($q->binds[':teamId'])) {
+                $expected[':teamId'] = 10;
+            }
+            return $this->validMatchProject && $q->binds === $expected
+                ? (object) ['id' => 31, 'round_id' => 4, 'projectteam1_id' => 10, 'projectteam2_id' => 20,
+                    'season_id' => 6, 'sport_name' => 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD',
+                    'match_date' => '2026-10-14 08:00:00'] : null;
+        }
         public function loadResult(): int {
-            return $this->validMatchProject ? 1 : 0;
+            if (!$this->active || $this->last !== 'SELECT id FROM #__sportsmanagement_match WHERE id = 31 AND round_id = 4 AND projectteam1_id = 10 AND projectteam2_id = 20 FOR UPDATE') {
+                throw new \RuntimeException('Incorrect fixture lock.');
+            }
+            $this->locked = true;
+            return 31;
         }
         public function loadObjectList(): array {
-            if ($this->failsPositions) {
-                throw new \RuntimeException('PRIVATE PROJECT SQL DETAILS');
+            $q = $this->last;
+            if ($q->table !== '#__sportsmanagement_match_single AS ms' && (!$this->active || !$this->locked)) {
+                throw new \RuntimeException('Lineup read outside parent transaction.');
             }
-            return [(object) [
-                'name' => 'COM_SPORTSMANAGEMENT_GOLF_BILLARD_P_PLAYER',
-                'id' => 34,
-            ]];
+            if ($q->table === '#__sportsmanagement_season_team_person_id AS tp') {
+                if (($q->binds[':projectId'] ?? 0) !== 3 || ($q->binds[':seasonId'] ?? 0) !== 6) {
+                    throw new \RuntimeException('Unscoped roster read.');
+                }
+                $ids = match ($q->binds[':projectTeamId'] ?? 0) {
+                    10 => [7, 9], 20 => [8, 11], default => [],
+                };
+                return array_map(static fn ($id) => (object) ['id' => $id], $ids);
+            }
+            if ($q->table === '#__sportsmanagement_project_position AS ppos') {
+                if ($this->failsPositions) {
+                    throw new \RuntimeException('PRIVATE PROJECT SQL DETAILS');
+                }
+                return [(object) ['name' => 'COM_SPORTSMANAGEMENT_GOLF_BILLARD_P_PLAYER', 'id' => 34]];
+            }
+            if ($q->table === '#__sportsmanagement_match_single AS ms' && ($q->binds[':matchId'] ?? 0) === 31) {
+                if (isset($q->binds[':matchNumber'])) {
+                    return array_values(array_filter($this->singles, static fn ($row) => $row->match_number === $q->binds[':matchNumber']));
+                }
+                return $this->singles;
+            }
+            if ($q->table === '#__sportsmanagement_match_player AS mp'
+                && $q->binds === [':matchId' => 31, ':teamId' => 10]) {
+                return $this->rows;
+            }
+            throw new \RuntimeException('Unexpected fixture lookup.');
         }
-        public function insertObject(string $table, object $row): void {
+        public function insertObject(string $table, object $row): bool {
+            if (!$this->active || !$this->locked || $row->modified_by !== 5) {
+                throw new \RuntimeException('Invalid write connection or actor.');
+            }
+            if ($this->failsInsert) {
+                return false;
+            }
             ++$this->writes;
-            $this->rows[] = $row;
+            if ($table === '#__sportsmanagement_match_single') {
+                $this->singles[] = $row;
+            } elseif ($table === '#__sportsmanagement_match_player') {
+                $this->rows[] = $row;
+            } else {
+                throw new \RuntimeException('Unexpected table.');
+            }
+            return true;
+        }
+        public function transactionStart(): void {
+            $this->snapshot = [$this->rows, $this->singles];
+            $this->active = true;
+        }
+        public function transactionCommit(): void { $this->active = $this->locked = false; }
+        public function transactionRollback(): void {
+            [$this->rows, $this->singles] = $this->snapshot;
+            ++$this->rollbacks;
+            $this->active = $this->locked = false;
         }
     }
     $app = new class implements \Joomla\CMS\Application\CMSApplicationInterface {
@@ -161,29 +246,30 @@ namespace {
         ['id' => '31garbage', 'project_id' => 3],
         ['id' => 31, 'project_id' => '3garbage'],
         ['id' => 31, 'project_id' => '9999999999999999999999'],
+        ['id' => 31, 'project_id' => 3, 'team' => '10bad'],
         ['id' => 31, 'project_id' => 3, 'roster' => ['one']],
         ['id' => 31, 'project_id' => 3, 'roster' => ['1' => '5bad']],
         ['id' => 31, 'project_id' => 3, 'roster' => [1 => true]],
         ['id' => 31, 'project_id' => 3, 'rosterc' => ['31garbage']],
         ['id' => 31, 'project_id' => 3, 'roster' => '5'],
     ] as $invalid) {
-        if ($match->updateRosterBillard($invalid) !== false
+        if ($match->updateRosterBillard($invalid + ['team' => 10]) !== false
             || $db->queries !== 0 || $db->writes !== 0) {
             throw new \RuntimeException('Malformed billiards selection reached database.');
         }
     }
 
-    if ($match->updateRosterBillard(['id' => 31, 'project_id' => 3, 'roster' => [1 => '7']]) !== false
+    $context = ['id' => 31, 'project_id' => 3, 'team' => 10];
+    if ($match->updateRosterBillard($context + ['roster' => [1 => '7']]) !== false
         || $db->queries !== 1 || $db->writes !== 0
-        || ($db->last->binds[':billardMatchId'] ?? null) !== 31
-        || ($db->last->binds[':billardProjectId'] ?? null) !== 3) {
-        throw new \RuntimeException('Billards roster was not scoped to match project.');
+        || $db->last->binds !== [':matchId' => 31, ':projectId' => 3, ':teamId' => 10]) {
+        throw new \RuntimeException('Billards roster was not scoped to match project and team.');
     }
 
     $db->validMatchProject = true;
     $db->failsPositions = true;
-    if ($match->updateRosterBillard(['id' => 31, 'project_id' => 3, 'roster' => [1 => 7]]) !== false
-        || $db->writes !== 0
+    if ($match->updateRosterBillard($context + ['roster' => [1 => 7]]) !== false
+        || $db->writes !== 0 || $db->rollbacks !== 1
         || end($app->messages)[0] !== 'JERROR_AN_ERROR_HAS_OCCURRED'
         || !str_contains(end(\Joomla\CMS\Log\Log::$entries), 'RuntimeException')
         || str_contains(end(\Joomla\CMS\Log\Log::$entries), 'PRIVATE PROJECT SQL')) {
@@ -192,7 +278,7 @@ namespace {
 
     $db->failsPositions = false;
     if ($match->updateRosterBillard([
-        'id' => '0031', 'project_id' => '3',
+        'id' => '0031', 'project_id' => '3', 'team' => '10',
         'roster' => [1 => '007', 2 => '0'],
     ]) !== true || $db->writes !== 1
         || $db->rows[0]->match_id !== 31
@@ -200,6 +286,49 @@ namespace {
         || $db->rows[0]->project_position_id !== 34
         || $db->rows[0]->ordering !== 1) {
         throw new \RuntimeException('Valid scoped billiards roster did not persist correctly.');
+    }
+    if (!$match->updateRosterBillard($context + ['roster' => [1 => 7]]) || $db->writes !== 1
+        || $match->updateRosterBillard($context + ['roster' => [1 => 9]])) {
+        throw new \RuntimeException('Repeated or conflicting lineup selection changed saved slot.');
+    }
+
+    // The historical model method may no longer directly insert unchecked games.
+    $before = $db->queries;
+    if ($match->insertSingleMatchData(31, 1, 7, 8, 10, 20, 3) || $db->queries !== $before) {
+        throw new \RuntimeException('Compatibility writer used an unauthorised database.');
+    }
+    $match->useAuthorizedDatabase($db);
+    foreach ([
+        ['31bad', 1, 7, 8, 10, 20, 3],
+        [31, '1bad', 7, 8, 10, 20, 3],
+        [31, 1, 7, 8, 10, 20, 4],
+        [31, 1, 7, 8, 20, 10, 3],
+        [31, 1, 8, 7, 10, 20, 3],
+    ] as $arguments) {
+        if ($match->insertSingleMatchData(...$arguments) || $db->singles) {
+            throw new \RuntimeException('Invalid numbered pairing reached persistence.');
+        }
+    }
+    if (!$match->insertSingleMatchData(31, '0001', 7, 8, 10, 20, 3)
+        || !$match->insertSingleMatchData(31, 1, 7, 8, 10, 20, 3)
+        || $match->insertSingleMatchData(31, 1, 9, 8, 10, 20, 3)
+        || count($db->singles) !== 1 || $db->singles[0]->match_number !== '1'
+        || $db->singles[0]->round_id !== 4 || $db->singles[0]->modified_by !== 5) {
+        throw new \RuntimeException('Numbered pairing lost stored context or idempotency.');
+    }
+    $db->failsInsert = true;
+    $rollbacks = $db->rollbacks;
+    if ($match->insertSingleMatchData(31, 2, 9, 11, 10, 20, 3)
+        || count($db->singles) !== 1 || $db->rollbacks !== $rollbacks + 1
+        || end($app->messages)[0] !== 'JERROR_AN_ERROR_HAS_OCCURRED') {
+        throw new \RuntimeException('Numbered pairing driver failure did not roll back.');
+    }
+    $db->failsInsert = false;
+    $before = $db->queries;
+    if ($match->getSingleMatchDatas('31bad') !== [] || $match->getSingleMatchData(31, []) !== []
+        || $db->queries !== $before || count($match->getSingleMatchDatas(31)) !== 1
+        || count($match->getSingleMatchData(31, '1')) !== 1 || $match->getSingleMatchData(31, '2') !== []) {
+        throw new \RuntimeException('Compatibility reads lost native match-number scoping.');
     }
 
     class CountryDbStub implements \Joomla\Database\DatabaseInterface {

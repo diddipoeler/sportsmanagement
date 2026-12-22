@@ -185,14 +185,22 @@ final class MatchWriteService
      *
      * @param mixed $value Candidate ID from an incoming form.
      * @param bool $allowZero Whether the unassigned identifier zero is allowed.
+     * @param bool $allowPadding Whether the historical numbered editor accepts zero-padded decimal IDs.
      * @return int|null Parsed identifier, or null if invalid.
      */
-    private static function validPositiveId(mixed $value, bool $allowZero = false): ?int
+    private static function validPositiveId(mixed $value, bool $allowZero = false, bool $allowPadding = false): ?int
     {
         $minimum = $allowZero ? 0 : 1;
 
         if (is_int($value)) {
             return $value >= $minimum ? $value : null;
+        }
+        if ($allowPadding && is_string($value)) {
+            $value = trim($value);
+            if (ctype_digit($value)) {
+                $value = ltrim($value, '0');
+                $value = $value === '' ? '0' : $value;
+            }
         }
         if (!is_string($value)
             || !preg_match($allowZero ? '/^(?:0|[1-9][0-9]*)$/D' : '/^[1-9][0-9]*$/D', $value)) {
@@ -235,9 +243,9 @@ final class MatchWriteService
      */
     public function saveBillardRoster(array $post): bool
     {
-        $matchId = self::validPositiveId($post['id'] ?? null);
-        $projectId = self::validPositiveId($post['project_id'] ?? null);
-        $teamId = self::validPositiveId($post['team'] ?? null);
+        $matchId = self::validPositiveId($post['id'] ?? null, false, true);
+        $projectId = self::validPositiveId($post['project_id'] ?? null, false, true);
+        $teamId = self::validPositiveId($post['team'] ?? null, false, true);
         if ($matchId === null || $projectId === null || $teamId === null) {
             return false;
         }
@@ -254,14 +262,17 @@ final class MatchWriteService
                 return false;
             }
             foreach ($entries as $key => $raw) {
-                $slot = $group['slot'] ?? self::validPositiveId($key);
+                $slot = $group['slot'] ?? self::validPositiveId($key, false, true);
                 if ($slot === null || ($group['slot'] === null && ($slot < 1 || $slot > 5))) {
                     return false;
                 }
-                if ($raw === '' || $raw === null || $raw === 0 || $raw === '0') {
+                if ($raw === '' || $raw === null) {
                     continue;
                 }
-                $player = self::validPositiveId($raw);
+                $player = self::validPositiveId($raw, true, true);
+                if ($player === 0) {
+                    continue;
+                }
                 if ($player === null || isset($selected[$slot]) || isset($players[$player])) {
                     return false;
                 }

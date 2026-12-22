@@ -180,6 +180,11 @@ namespace {
                 }
             };
         }
+        public array $query = [];
+        public function get(string $key, mixed $default = null, string $format = ''): mixed
+        {
+            return $this->fields[$key] ?? $this->query[$key] ?? $default;
+        }
         public function getInt(string $key, int $default = 0): int
         {
             return (int) ($this->fields[$key] ?? $default);
@@ -282,6 +287,20 @@ namespace {
         }
     }
 
+    // Query-only legacy project selectors must be validated before Joomla's integer filter.
+    unset($input->fields['p'], $input->fields['project_id']);
+    $input->query['p'] = '17garbage';
+    foreach ($actions as $action) {
+        try {
+            $controller->{$action}();
+            throw new \RuntimeException($action . ' accepted malformed query-only project');
+        } catch (\RuntimeException $e) {
+            if ($e->getCode() !== 400) {
+                throw $e;
+            }
+        }
+    }
+    $input->query = [];
     $input->fields['p'] = $input->fields['project_id'] = 17;
     foreach ($actions as $action) {
         $controller->{$action}();
