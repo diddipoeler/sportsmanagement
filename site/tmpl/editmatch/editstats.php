@@ -13,7 +13,6 @@
 
 defined('_JEXEC') or die('Restricted access');
 
-use Diddipoeler\Component\SportsManagement\Site\Model\EditmatchModel;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
@@ -48,9 +47,10 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
         <input type="hidden" name="close" id="close" value="0">
         <input type="hidden" name="task" value="">
         <input type="hidden" name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>">
-        <input type="hidden" name="p" value="<?php echo (int) EditmatchModel::$projectid; ?>">
-        <input type="hidden" name="r" value="<?php echo (int) EditmatchModel::$roundid; ?>">
-        <input type="hidden" name="s" value="<?php echo (int) EditmatchModel::$seasonid; ?>">
+        <input type="hidden" name="project_id" value="<?php echo (int) $this->project_id; ?>">
+        <input type="hidden" name="p" value="<?php echo (int) $this->project_id; ?>">
+        <input type="hidden" name="r" value="<?php echo (int) ($this->roundws->id ?? 0); ?>">
+        <input type="hidden" name="s" value="<?php echo (int) ($this->project->season_id ?? 0); ?>">
         <input type="hidden" name="id" value="<?php echo (int) $this->match->id; ?>">
         <input type="hidden" name="match_id" value="<?php echo (int) $this->match->id; ?>">
         <input type="hidden" name="boxchecked" value="0">

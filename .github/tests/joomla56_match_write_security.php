@@ -28,11 +28,16 @@ foreach ([
     'saveIndividualShort',
 ] as $method) {
     $pattern = '~function\s+' . preg_quote($method, '~')
-        . '\(\):\s*void\s*\{\s*\$this->checkToken\(\);~';
+        . '\(\):\s*void\s*\{\s*\[\$post,\s*\$database\]\s*=\s*\$this->authorizedPost\(~';
 
     if (preg_match($pattern, $siteSource) !== 1) {
         throw new RuntimeException('Missing POST token validation in editmatch::' . $method);
     }
+}
+
+if (!preg_match('~function\s+authorizedPost\([^)]*\):\s*array\s*\{\s*\$input\s*=\s*\$this->input;\s*if\s*\(\$input->getMethod\(\)\s*!==\s*\'POST\'\s*\|\|\s*!\$this->checkToken\(\'post\',\s*false\)\)~', $siteSource)
+    || !str_contains($siteSource, '$this->assertMatchWriteAccess($post, $matchId)')) {
+    throw new RuntimeException('Shared frontend match write context is missing the explicit POST/token/ACL check.');
 }
 
 foreach ([

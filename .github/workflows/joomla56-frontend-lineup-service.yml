@@ -1,0 +1,44 @@
+name: Joomla 5/6 native frontend lineup transactions
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/Controller/EditmatchController.php'
+      - 'site/src/Model/EditmatchModel.php'
+      - 'site/tmpl/editmatch/editlineup.php'
+      - 'admin/src/Service/MatchWriteService.php'
+      - 'admin/src/Service/IndividualMatchRosterReadService.php'
+      - '.github/tests/joomla56_frontend_lineup_service.php'
+      - '.github/tests/joomla56_direct_match_acl.php'
+      - '.github/workflows/joomla56-frontend-lineup-service.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: PHP syntax
+        run: |
+          php -l site/src/Controller/EditmatchController.php
+          php -l site/src/Model/EditmatchModel.php
+          php -l admin/src/Service/MatchWriteService.php
+          php -l .github/tests/joomla56_frontend_lineup_service.php
+          php -l site/tmpl/editmatch/editlineup.php
+          php -l site/tmpl/editmatch/editstats.php
+          php -l site/tmpl/editmatch/editreferees.php
+      - name: Native fixture and atomic frontend lineup
+        run: php .github/tests/joomla56_frontend_lineup_service.php
+      - name: Frontend POST and fixture ACL
+        run: php .github/tests/joomla56_direct_match_acl.php

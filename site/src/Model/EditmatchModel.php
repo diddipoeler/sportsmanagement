@@ -194,9 +194,8 @@ final class EditmatchModel extends AdminModel
     public function updateReferees($data): bool
     {
         $data = (array) $data;
-        $data['positions'] = $this->getProjectPositionOptions((int) ($data['project_id'] ?? 0), 3);
-
         try {
+            $data['positions'] = $this->getProjectPositionOptions((int) ($data['project_id'] ?? 0), 3);
             $result = $this->writeService()->updateReferees($data);
             if (!$result['success']) {
                 return false;
@@ -217,9 +216,8 @@ final class EditmatchModel extends AdminModel
     public function updateStaff($data): bool
     {
         $data = (array) $data;
-        $data['staffpositions'] = $this->getProjectPositionOptions((int) ($data['project_id'] ?? 0), 2);
-
         try {
+            $data['staffpositions'] = $this->getProjectPositionOptions((int) ($data['project_id'] ?? 0), 2);
             return $this->writeService()->updateStaff($data);
         } catch (\Throwable $e) {
             return $this->reportWriteFailure($e);
@@ -234,9 +232,8 @@ final class EditmatchModel extends AdminModel
     public function updateRoster($data): bool
     {
         $data = (array) $data;
-        $data['positions'] = $this->getProjectPositionOptions((int) ($data['project_id'] ?? 0), 1);
-
         try {
+            $data['positions'] = $this->getProjectPositionOptions((int) ($data['project_id'] ?? 0), 1);
             return $this->writeService()->updateRoster($data);
         } catch (\Throwable $e) {
             return $this->reportWriteFailure($e);
@@ -244,8 +241,30 @@ final class EditmatchModel extends AdminModel
     }
 
     /**
-     * Persist billiards roster entries only for an existing match in the
-     * requested project, rejecting malformed IDs before inserting anything.
+     * Save starting players and staff atomically using authoritative project positions.
+     * Both sections share the native service transaction and authorised database.
+     * @param array $data Submitted player and staff selection.
+     * @return bool Whether the complete lineup was saved.
+     */
+    public function saveLineup(array $data): bool
+    {
+        try {
+            $projectId = self::positiveId($data['project_id'] ?? null);
+            if ($projectId <= 0) {
+                return false;
+            }
+            $data['positions'] = $this->getProjectPositionOptions($projectId, 1);
+            $data['staffpositions'] = $this->getProjectPositionOptions($projectId, 2);
+            return $this->writeService()->saveLineup($data);
+        } catch (\Throwable $e) {
+            return $this->reportWriteFailure($e);
+        }
+    }
+
+    /**
+     * Delegate Golf/Billard numbered roster additions to the shared scoped service.
+     * @param mixed $data Submitted fixture, team and unoccupied player slots.
+     * @return bool Whether every selected addition was saved.
      */
     public function updateRosterBillard($data): bool
     {
@@ -253,101 +272,8 @@ final class EditmatchModel extends AdminModel
             return false;
         }
 
-        $matchId = self::positiveId($data['id'] ?? null);
-        $projectId = self::positiveId($data['project_id'] ?? self::$projectid);
-
-        if ($matchId <= 0 || $projectId <= 0) {
-            return false;
-        }
-
-        $groups = [
-            ['key' => 'roster', 'name' => 'COM_SPORTSMANAGEMENT_GOLF_BILLARD_P_PLAYER', 'fixed' => null],
-            ['key' => 'rosterc', 'name' => 'COM_SPORTSMANAGEMENT_GOLF_BILLARD_P_CAPTAIN', 'fixed' => 100],
-            ['key' => 'rosterr', 'name' => 'COM_SPORTSMANAGEMENT_GOLF_BILLARD_P_RESERVE', 'fixed' => 50],
-        ];
-        $roster = [];
-
-        foreach ($groups as $group) {
-            $selected = $data[$group['key']] ?? [];
-
-            if (!is_array($selected)) {
-                return false;
-            }
-
-            foreach ($selected as $ordering => $player) {
-                // Zero is the legacy "not selected" placeholder.
-                if ($player === null || $player === '' || $player === 0 || $player === '0') {
-                    continue;
-                }
-
-                $playerId = self::positiveId($player);
-
-                if ($playerId <= 0) {
-                    return false;
-                }
-
-                if ($group['fixed'] === null
-                    && (!is_int($ordering) && !is_string($ordering)
-                        || !ctype_digit((string) $ordering))) {
-                    return false;
-                }
-
-                $roster[] = [
-                    'player_id' => $playerId,
-                    'position' => $group['name'],
-                    'ordering' => $group['fixed'] ?? (int) $ordering,
-                ];
-            }
-        }
-
         try {
-            $db = $this->database();
-            $query = $db->createQuery()
-                ->select('COUNT(*)')
-                ->from($db->quoteName('#__sportsmanagement_match', 'm'))
-                ->join(
-                    'INNER',
-                    $db->quoteName('#__sportsmanagement_round', 'r')
-                    . ' ON ' . $db->quoteName('r.id') . ' = ' . $db->quoteName('m.round_id')
-                )
-                ->where($db->quoteName('m.id') . ' = :billardMatchId')
-                ->where($db->quoteName('r.project_id') . ' = :billardProjectId')
-                ->bind(':billardMatchId', $matchId, ParameterType::INTEGER)
-                ->bind(':billardProjectId', $projectId, ParameterType::INTEGER);
-            $db->setQuery($query, 0, 1);
-
-            if ((int) $db->loadResult() !== 1) {
-                return false;
-            }
-
-            $positions = [];
-
-            foreach ($this->getProjectPositions($projectId) as $position) {
-                $positions[(string) $position->name] = (int) $position->id;
-            }
-
-            // Resolve every selected role before the first write.
-            foreach ($roster as &$item) {
-                $item['position_id'] = $positions[$item['position']] ?? 0;
-
-                if ($item['position_id'] <= 0) {
-                    return false;
-                }
-            }
-            unset($item);
-
-            foreach ($roster as $item) {
-                if (!$this->insertMatchPlayer(
-                    $matchId,
-                    $item['player_id'],
-                    $item['position_id'],
-                    $item['ordering']
-                )) {
-                    return false;
-                }
-            }
-
-            return true;
+            return $this->writeService()->saveBillardRoster($data);
         } catch (\Throwable $e) {
             return $this->reportWriteFailure($e);
         }
@@ -518,63 +444,6 @@ final class EditmatchModel extends AdminModel
     }
 
     /**
-     * Insert a match roster row for a player and project position, preserving ordering as the shirt number and recording the current user's modification metadata.
-     * @param int $matchId Match identifier.
-     * @param int $teamPlayerId Player assignment identifier.
-     * @param int $positionId Project position identifier.
-     * @param int $ordering Roster order and shirt number.
-     * @return bool Whether insertion succeeded.
-     */
-    private function insertMatchPlayer(int $matchId, int $teamPlayerId, int $positionId, int $ordering): bool
-    {
-        $app = $this->siteApplication();
-        $identity = $app->getIdentity();
-        $row = (object) [
-            'match_id' => $matchId,
-            'teamplayer_id' => $teamPlayerId,
-            'project_position_id' => $positionId,
-            'ordering' => $ordering,
-            'trikot_number' => $ordering,
-            'modified' => (new Date('now', new \DateTimeZone('UTC')))->toSql(),
-            'modified_by' => (int) $identity->id,
-        ];
-
-        try {
-            $this->database()->insertObject('#__sportsmanagement_match_player', $row);
-            return true;
-        } catch (\Throwable $e) {
-            Log::add(__METHOD__ . ' failed (' . get_class($e) . ').', Log::ERROR, 'jsmerror');
-            $app->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
-            return false;
-        }
-    }
-
-    /**
-     * Load the positions assigned to a project in the configured position order.
-     * Includes both the position identifier and the project-specific assignment
-     * identifier needed when persisting match rosters.
-     * @param int $projectId Project identifier.
-     * @return array<int,object> Project position records.
-     */
-    private function getProjectPositions(int $projectId): array
-    {
-        $db = $this->database();
-        $query = $db->createQuery()
-            ->select([
-                $db->quoteName('pos.id'),
-                $db->quoteName('pos.name'),
-                $db->quoteName('ppos.id', 'pposid'),
-            ])
-            ->from($db->quoteName('#__sportsmanagement_project_position', 'ppos'))
-            ->join('INNER', $db->quoteName('#__sportsmanagement_position', 'pos') . ' ON ' . $db->quoteName('pos.id') . ' = ' . $db->quoteName('ppos.position_id'))
-            ->where($db->quoteName('ppos.project_id') . ' = :projectPositionsProjectId')
-            ->order($db->quoteName('pos.ordering') . ' ASC')
-            ->bind(':projectPositionsProjectId', $projectId, ParameterType::INTEGER);
-        $db->setQuery($query);
-        return $db->loadObjectList() ?: [];
-    }
-
-    /**
      * Retrieve project position options for a specific person type.
      * Returns records keyed by the project-position ID with the option label
      * and underlying position identifier for roster and assignment updates.
@@ -613,7 +482,7 @@ final class EditmatchModel extends AdminModel
      */
     private function writeService(): MatchWriteService
     {
-        return new MatchWriteService($this->database());
+        return new MatchWriteService($this->database(), $this->siteApplication());
     }
 
     /**

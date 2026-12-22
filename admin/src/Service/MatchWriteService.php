@@ -14,6 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 
 /**
  * Transactional match roster/statistic/referee writes shared by administrator and site clients.
@@ -24,12 +25,13 @@ final class MatchWriteService
 
     /**
      * Create the administrator match-write service with its Joomla database dependency.
-     * Stores the connection used for transactional player, staff, referee and statistics updates.
+     * Stores the connection and optional active Joomla client used for transactional player, staff, referee and statistics updates.
      *
      * @param DatabaseInterface $db Joomla database driver.
+     * @param CMSApplicationInterface|null $application Active site or administrator application.
      * @return void
      */
-    public function __construct(private DatabaseInterface $db)
+    public function __construct(private DatabaseInterface $db, private ?CMSApplicationInterface $application = null)
     {
     }
 
@@ -219,6 +221,154 @@ final class MatchWriteService
                 }
             });
         } catch (\DomainException $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Fill unoccupied Golf/Billard lineup slots for one verified fixture team.
+     * Existing assignments displayed as read-only by the editor are retained.
+     * A repeated POST is a no-op; invalid players, occupied conflicting slots
+     * and failed inserts leave the entire roster unchanged.
+     * @param array $post Submitted fixture, team and numbered lineup slots.
+     * @return bool Whether all submitted additions succeeded.
+     */
+    public function saveBillardRoster(array $post): bool
+    {
+        $matchId = self::validPositiveId($post['id'] ?? null);
+        $projectId = self::validPositiveId($post['project_id'] ?? null);
+        $teamId = self::validPositiveId($post['team'] ?? null);
+        if ($matchId === null || $projectId === null || $teamId === null) {
+            return false;
+        }
+
+        $groups = [
+            'roster' => ['name' => 'COM_SPORTSMANAGEMENT_GOLF_BILLARD_P_PLAYER', 'slot' => null],
+            'rosterc' => ['name' => 'COM_SPORTSMANAGEMENT_GOLF_BILLARD_P_CAPTAIN', 'slot' => 100],
+            'rosterr' => ['name' => 'COM_SPORTSMANAGEMENT_GOLF_BILLARD_P_RESERVE', 'slot' => 50],
+        ];
+        $selected = $players = [];
+        foreach ($groups as $field => $group) {
+            $entries = $post[$field] ?? [];
+            if (!is_array($entries) || count($entries) > ($group['slot'] === null ? 5 : 1)) {
+                return false;
+            }
+            foreach ($entries as $key => $raw) {
+                $slot = $group['slot'] ?? self::validPositiveId($key);
+                if ($slot === null || ($group['slot'] === null && ($slot < 1 || $slot > 5))) {
+                    return false;
+                }
+                if ($raw === '' || $raw === null || $raw === 0 || $raw === '0') {
+                    continue;
+                }
+                $player = self::validPositiveId($raw);
+                if ($player === null || isset($selected[$slot]) || isset($players[$player])) {
+                    return false;
+                }
+                $selected[$slot] = ['player' => $player, 'role' => $group['name']];
+                $players[$player] = true;
+            }
+        }
+
+        $db = $this->db;
+        $query = $db->createQuery()
+            ->select(['m.id', 'm.round_id', 'm.projectteam1_id', 'm.projectteam2_id', 'p.season_id', 'st.name AS sport_name'])
+            ->from($db->quoteName('#__sportsmanagement_match', 'm'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_round', 'r') . ' ON r.id = m.round_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project', 'p') . ' ON p.id = r.project_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_sports_type', 'st') . ' ON st.id = p.sports_type_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt') . ' ON pt.project_id = r.project_id AND (pt.id = m.projectteam1_id OR pt.id = m.projectteam2_id)')
+            ->where('m.id = :matchId')->where('r.project_id = :projectId')->where('pt.id = :teamId')
+            ->bind(':matchId', $matchId, ParameterType::INTEGER)
+            ->bind(':projectId', $projectId, ParameterType::INTEGER)
+            ->bind(':teamId', $teamId, ParameterType::INTEGER);
+        $fixture = $db->setQuery($query, 0, 1)->loadObject();
+        if (!$fixture || ($fixture->sport_name ?? '') !== 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD') {
+            return false;
+        }
+        if (!$selected) {
+            return true;
+        }
+
+        try {
+            return $this->transaction(function () use ($db, $fixture, $matchId, $projectId, $teamId, $selected, $players): void {
+                $lock = 'SELECT ' . $db->quoteName('id') . ' FROM ' . $db->quoteName('#__sportsmanagement_match')
+                    . ' WHERE ' . $db->quoteName('id') . ' = ' . $matchId
+                    . ' AND ' . $db->quoteName('round_id') . ' = ' . (int) $fixture->round_id
+                    . ' AND ' . $db->quoteName('projectteam1_id') . ' = ' . (int) $fixture->projectteam1_id
+                    . ' AND ' . $db->quoteName('projectteam2_id') . ' = ' . (int) $fixture->projectteam2_id . ' FOR UPDATE';
+                if ((int) $db->setQuery($lock)->loadResult() !== $matchId) {
+                    throw new \RuntimeException('Billiards fixture changed before writing.');
+                }
+
+                $registered = (new IndividualMatchRosterReadService($db))->registeredPlayerIds($projectId, (int) $fixture->season_id, $teamId);
+                if (array_diff_key($players, $registered)) {
+                    throw new \DomainException('Foreign billiards player.');
+                }
+
+                $query = $db->createQuery()
+                    ->select(['pos.id', 'pos.name'])
+                    ->from($db->quoteName('#__sportsmanagement_project_position', 'ppos'))
+                    ->join('INNER', $db->quoteName('#__sportsmanagement_position', 'pos') . ' ON pos.id = ppos.position_id')
+                    ->where('ppos.project_id = :projectId')
+                    ->bind(':projectId', $projectId, ParameterType::INTEGER);
+                $positions = [];
+                foreach ($db->setQuery($query)->loadObjectList() ?: [] as $position) {
+                    $positions[(string) $position->name] = (int) $position->id;
+                }
+                $query = $db->createQuery()
+                    ->select(['mp.teamplayer_id', 'mp.project_position_id', 'mp.trikot_number'])
+                    ->from($db->quoteName('#__sportsmanagement_match_player', 'mp'))
+                    ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_person_id', 'sp') . ' ON sp.id = mp.teamplayer_id')
+                    ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON st.team_id = sp.team_id AND st.season_id = sp.season_id')
+                    ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt') . ' ON pt.team_id = st.id')
+                    ->where('mp.match_id = :matchId')->where('pt.id = :teamId')
+                    ->bind(':matchId', $matchId, ParameterType::INTEGER)
+                    ->bind(':teamId', $teamId, ParameterType::INTEGER);
+                $occupied = $assigned = [];
+                foreach ($db->setQuery($query)->loadObjectList() ?: [] as $row) {
+                    $slot = (int) $row->trikot_number;
+                    $player = (int) $row->teamplayer_id;
+                    $occupied[$slot][] = [$player, (int) $row->project_position_id];
+                    $assigned[$player] = true;
+                }
+
+                $pending = [];
+                foreach ($selected as $slot => $item) {
+                    $position = $positions[$item['role']] ?? 0;
+                    $player = $item['player'];
+                    if ($position <= 0) {
+                        throw new \DomainException('Missing billiards project position.');
+                    }
+                    if (isset($occupied[$slot])) {
+                        if ($occupied[$slot] === [[$player, $position]]) {
+                            continue;
+                        }
+                        throw new \DomainException('Billiards lineup slot already occupied.');
+                    }
+                    if (isset($assigned[$player])) {
+                        throw new \DomainException('Billiards player already assigned.');
+                    }
+                    $pending[] = [$slot, $player, $position];
+                }
+
+                if (!$pending) {
+                    return;
+                }
+                [$modified, $modifiedBy] = $this->auditData();
+                foreach ($pending as [$slot, $player, $position]) {
+                    $row = (object) [
+                        'match_id' => $matchId, 'teamplayer_id' => $player,
+                        'project_position_id' => $position, 'came_in' => self::MATCH_ROSTER_STARTER,
+                        'ordering' => $slot, 'trikot_number' => $slot,
+                        'modified' => $modified, 'modified_by' => $modifiedBy,
+                    ];
+                    if (!$db->insertObject('#__sportsmanagement_match_player', $row)) {
+                        throw new \RuntimeException('Billiards lineup insertion failed.');
+                    }
+                }
+            });
+        } catch (\DomainException) {
             return false;
         }
     }
@@ -687,14 +837,14 @@ final class MatchWriteService
     }
 
     /**
-     * Read the administrator user ID and current SQL timestamp for persisted edits.
+     * Read the active client user ID and current SQL timestamp for persisted edits.
      * Captures the modifying identity once so all rows in a transaction receive consistent audit fields.
      *
      * @return array{0:string,1:int} Modification time and user identifier.
      */
     private function auditData(): array
     {
-        $app = self::administratorApplication();
+        $app = $this->application ?? self::administratorApplication();
         return [Factory::getDate()->toSql(), (int) $app->getIdentity()->id];
     }
 

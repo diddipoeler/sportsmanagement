@@ -77,11 +77,12 @@ namespace Joomla\CMS\MVC\Controller {
             $this->app = $app;
             $this->input = $input;
         }
-        public function checkToken(): void
+        public function checkToken(string $method = 'post', bool $redirect = true): bool
         {
-            if (!$this->validToken) {
-                throw new \RuntimeException('JINVALID_TOKEN', 403);
+            if ($method !== 'post' || $redirect !== false) {
+                throw new \LogicException('The frontend write must use non-redirecting POST token validation.');
             }
+            return $this->validToken;
         }
         public function getModel($name = ''): mixed
         {
@@ -148,6 +149,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
         public function updateRosterBillard(array $post): bool { $this->writes++; return true; }
         public function updateRoster(array $post): bool { $this->writes++; return true; }
         public function updateStaff(array $post): bool { $this->writes++; return true; }
+        public function saveLineup(array $post): bool { $this->writes += 2; return true; }
         public function updItem(array $post): bool { $this->writes++; return true; }
     }
 }
@@ -164,6 +166,8 @@ namespace {
     class InputStub
     {
         public array $fields = [];
+        public string $method = 'POST';
+        public function getMethod(): string { return $this->method; }
         public object $post;
         public function __construct()
         {
@@ -204,9 +208,19 @@ namespace {
     $input->fields = [
         'id' => 81, 'match_id' => 81, 'matchid' => 81,
         'p' => 17, 'project_id' => 17, 'cfg_which_database' => 1,
-        'cid' => [81],
+        'cid' => [81], 'team' => 51,
     ];
 
+    $input->method = 'GET';
+    foreach ($actions as $action) {
+        try {
+            $controller->{$action}();
+            throw new \LogicException($action . ' accepted GET');
+        } catch (\RuntimeException $e) {
+            if ($e->getCode() !== 403) { throw $e; }
+        }
+    }
+    $input->method = 'POST';
     foreach ($actions as $action) {
         $controller->validToken = false;
         try {
@@ -271,6 +285,12 @@ namespace {
     $input->fields['p'] = $input->fields['project_id'] = 17;
     foreach ($actions as $action) {
         $controller->{$action}();
+        $url = $controller->redirect['url'];
+        if (!str_contains($url, 'p=17&matchid=81&cfg_which_database=1')
+            || (in_array($action, ['saveroster', 'saverosterbillard'], true) && !str_contains($url, 'layout=editlineup'))
+            || (in_array($action, ['saveroster', 'saverosterbillard'], true) && !str_contains($url, '&team=51'))) {
+            throw new \RuntimeException($action . ' lost canonical fixture context on redirect.');
+        }
     }
     if ($model->writes !== 6 || $write::$calls !== 2) {
         throw new \RuntimeException('Authorized match editors reached ' . $model->writes . ' model writes and ' . $write::$calls . ' individual writes; expected 6 and 2. Log: ' . implode(' | ', \Joomla\CMS\Log\Log::$entries));

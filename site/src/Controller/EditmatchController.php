@@ -108,16 +108,13 @@ final class EditmatchController extends FormController
      */
     public function savestats(): void
     {
-        $this->checkToken();
-
-        $post = $this->input->post->getArray();
-        $database = $this->assertMatchWriteAccess($post, self::positiveInputId($post['match_id'] ?? $post['id'] ?? 0));
+        [$post, $database] = $this->authorizedPost('match_id', 'id');
         $saved = $this->editMatchModel($database)->savestats($post);
         $message = Text::_($saved
             ? 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_UPDATE_STATS'
             : 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_ERROR_UPDATE_STATS');
 
-        $this->setRedirect($this->returnUrl(), $message, $saved ? 'message' : 'error');
+        $this->setRedirect($this->editorUrl($post, 'editstats'), $message, $saved ? 'message' : 'error');
     }
 
     /**
@@ -143,16 +140,13 @@ final class EditmatchController extends FormController
      */
     public function saveReferees(): void
     {
-        $this->checkToken();
-
-        $post = $this->input->post->getArray();
-        $database = $this->assertMatchWriteAccess($post, self::positiveInputId($post['id'] ?? 0));
+        [$post, $database] = $this->authorizedPost('id');
         $saved = $this->editMatchModel($database)->updateReferees($post);
         $message = Text::_($saved
             ? 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED_MR_REFEREES'
             : 'COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED_MR_REFEREES_ERROR');
 
-        $this->setRedirect($this->returnUrl(), $message, $saved ? 'message' : 'error');
+        $this->setRedirect($this->editorUrl($post, 'editreferees'), $message, $saved ? 'message' : 'error');
     }
 
     /**
@@ -164,38 +158,29 @@ final class EditmatchController extends FormController
      */
     public function saverosterbillard(): void
     {
-        $this->checkToken();
-
-        $post = $this->input->post->getArray();
-        $database = $this->assertMatchWriteAccess($post, self::positiveInputId($post['id'] ?? 0));
+        [$post, $database] = $this->authorizedPost('id');
         $saved = $this->editMatchModel($database)->updateRosterBillard($post);
         $message = $saved
             ? Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED')
             : Text::_('JERROR_AN_ERROR_HAS_OCCURRED');
 
-        $this->setRedirect($this->returnUrl(), $message, $saved ? 'message' : 'error');
+        $this->setRedirect($this->editorUrl($post, 'editlineup'), $message, $saved ? 'message' : 'error');
     }
 
     /**
      * Save player and staff rosters for the selected match.
      *
-     * Checks the session token and permissions, invokes both roster operations and reports whether both succeeded.
+     * Checks the session token and permissions, then saves player and staff rosters in one transaction.
      *
      * @return void
      */
     public function saveroster(): void
     {
-        $this->checkToken();
-
-        $post = $this->input->post->getArray();
-        $database = $this->assertMatchWriteAccess($post, self::positiveInputId($post['id'] ?? 0));
-        $model = $this->editMatchModel($database);
-        $playersSaved = $model->updateRoster($post);
-        $staffSaved = $model->updateStaff($post);
-        $saved = $playersSaved && $staffSaved;
+        [$post, $database] = $this->authorizedPost('id');
+        $saved = $this->editMatchModel($database)->saveLineup($post);
 
         $this->setRedirect(
-            $this->returnUrl(),
+            $this->editorUrl($post, 'editlineup'),
             $saved ? Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED') : Text::_('JERROR_AN_ERROR_HAS_OCCURRED'),
             $saved ? 'message' : 'error'
         );
@@ -210,13 +195,9 @@ final class EditmatchController extends FormController
      */
     public function saveshort(): void
     {
-        $this->checkToken();
-
+        [$post, $database] = $this->authorizedPost('matchid');
         $app = $this->app;
-        $post = $this->input->post->getArray();
-        $matchId = self::positiveInputId($post['matchid'] ?? 0);
-
-        $database = $this->assertMatchWriteAccess($post, $matchId);
+        $matchId = $post['match_id'];
 
         $data = [
             'id' => $matchId,
@@ -255,7 +236,7 @@ final class EditmatchController extends FormController
             ? sprintf(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_SAVED'), $matchId)
             : Text::_('JERROR_AN_ERROR_HAS_OCCURRED');
 
-        $this->setRedirect($this->returnUrl(), $message, $saved ? 'message' : 'error');
+        $this->setRedirect($this->editorUrl($post, 'edit'), $message, $saved ? 'message' : 'error');
     }
 
     /**
@@ -288,28 +269,13 @@ final class EditmatchController extends FormController
      */
     private function saveIndividualShort(): void
     {
-        $input = $this->input;
-        if ($input->getMethod() !== 'POST' || !$this->checkToken('post', false)) {
-            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
-        }
-
+        [$post, $database] = $this->authorizedPost('match_id');
         $app = $this->app;
-        $post = $input->post->getArray();
-        $matchId = self::positiveInputId($post['match_id'] ?? 0);
-        $projectId = self::positiveInputId($post['project_id'] ?? $post['p'] ?? $input->getInt('p', 0));
-        $mode = SiteModelFactory::validateDatabaseMode($post['cfg_which_database'] ?? $input->get('cfg_which_database', 0, 'raw'));
-        $ids = $input->post->get('cid', [], 'raw');
-        if ($projectId <= 0 || $matchId <= 0 || $mode === null || !is_array($ids) || count($ids) > 500) {
+        $ids = $this->input->post->get('cid', [], 'raw');
+        if (!is_array($ids) || count($ids) > 500) {
             throw new \InvalidArgumentException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 400);
         }
-
-        // Use the identical validated context for authorization, persistence and redirect.
-        $post['project_id'] = $projectId;
-        $post['match_id'] = $matchId;
-        $post['cfg_which_database'] = $mode;
-        $database = $this->assertMatchWriteAccess($post, $matchId);
-        $target = 'index.php?option=com_sportsmanagement&view=editmatch&layout=edit&tmpl=component'
-            . '&p=' . $projectId . '&matchid=' . $matchId . '&cfg_which_database=' . $mode;
+        $target = $this->editorUrl($post, 'edit');
 
         try {
             $saved = $this->individualMatchWriteService($database)->saveShort(
@@ -328,6 +294,57 @@ final class EditmatchController extends FormController
             $saved ? Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED') : Text::_('JERROR_AN_ERROR_HAS_OCCURRED'),
             $saved ? 'message' : 'error'
         );
+    }
+
+    /**
+     * Authorize a frontend match mutation and normalize its shared form context.
+     * Enforces POST and a non-redirecting token check before resolving the
+     * project and selected database. Every supported legacy match ID field
+     * is set to the authorized fixture, not to an independently posted value.
+     * @param string $matchField Action's primary fixture ID field.
+     * @param string|null $fallbackField Optional historical fixture ID field.
+     * @return array{0:array,1:DatabaseInterface} Canonical form and authorized database.
+     */
+    private function authorizedPost(string $matchField, ?string $fallbackField = null): array
+    {
+        $input = $this->input;
+        if ($input->getMethod() !== 'POST' || !$this->checkToken('post', false)) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+        }
+
+        $post = $input->post->getArray();
+        $matchId = self::positiveInputId($post[$matchField] ?? ($fallbackField !== null ? ($post[$fallbackField] ?? 0) : 0));
+        $projectId = self::positiveInputId($post['project_id'] ?? $post['p'] ?? $input->getInt('p', 0));
+        $mode = SiteModelFactory::validateDatabaseMode(
+            array_key_exists('cfg_which_database', $post) ? $post['cfg_which_database'] : $input->get('cfg_which_database', 0, 'raw')
+        );
+        if ($projectId <= 0 || $matchId <= 0 || $mode === null) {
+            throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 400);
+        }
+
+        $post['project_id'] = $post['p'] = $projectId;
+        $post['id'] = $post['match_id'] = $post['matchid'] = $matchId;
+        $post['cfg_which_database'] = $mode;
+        return [$post, $this->assertMatchWriteAccess($post, $matchId)];
+    }
+
+    /**
+     * Return to the authorized native layout without depending on the Referer.
+     * @param array $post Verified fixture and database context.
+     * @param string $layout Native editor layout.
+     * @return string Canonical component route.
+     */
+    private function editorUrl(array $post, string $layout): string
+    {
+        $target = 'index.php?option=com_sportsmanagement&view=editmatch&layout=' . $layout . '&tmpl=component'
+            . '&p=' . $post['project_id'] . '&matchid=' . $post['match_id'] . '&cfg_which_database=' . $post['cfg_which_database'];
+        if ($layout === 'editlineup') {
+            $teamId = self::positiveInputId($post['team'] ?? 0);
+            if ($teamId > 0) {
+                $target .= '&team=' . $teamId;
+            }
+        }
+        return $target;
     }
 
     /**
