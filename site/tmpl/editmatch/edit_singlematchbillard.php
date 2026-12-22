@@ -20,52 +20,33 @@ $matchId = (int) $this->match->id;
 $startersHome = $this->lists['homeplayer'] ?? [];
 $startersAway = $this->lists['awayplayer'] ?? [];
 
-/** Ensure the five default Golf/Billard single matches exist. */
-for ($matchNumber = 1; $matchNumber <= 5; $matchNumber++) :
-    $singleMatchExists = $this->model->getSingleMatchData($matchId, $matchNumber);
-    ?>
-    <div class="row">
-        <?php if ($singleMatchExists) : ?>
-            <div class="text-bg-primary p-3">Spiel <?php echo $matchNumber; ?> vorhanden</div>
-        <?php else : ?>
-            <div class="text-bg-danger p-3">Spiel <?php echo $matchNumber; ?> nicht vorhanden</div>
-            <?php
-            foreach ($startersHome as $homePlayer) {
-                if ((int) ($homePlayer->trikot_number ?? 0) !== $matchNumber) {
-                    continue;
-                }
-
-                foreach ($startersAway as $awayPlayer) {
-                    if ((int) ($awayPlayer->trikot_number ?? 0) !== $matchNumber) {
-                        continue;
-                    }
-
-                    $created = $this->model->insertSingleMatchData(
-                        $matchId,
-                        $matchNumber,
-                        (int) $homePlayer->teamplayer_id,
-                        (int) $awayPlayer->teamplayer_id,
-                        (int) $homePlayer->projectteam_id,
-                        (int) $awayPlayer->projectteam_id
-                    );
-                    ?>
-                    <div class="<?php echo $created ? 'text-bg-success' : 'text-bg-danger'; ?> p-3">
-                        <?php echo $created
-                            ? 'Spiel ' . $matchNumber . ' angelegt'
-                            : 'Fehler beim Anlegen des Spiels ' . $matchNumber; ?>
-                    </div>
-                    <?php
-                }
-            }
-            ?>
-        <?php endif; ?>
+// Read-only rendering: the native view has already loaded the stored games.
+$existingNumbers = [];
+foreach ($this->singlematches as $game) {
+    $number = (string) ($game->match_number ?? '');
+    if (preg_match('/^0*[1-5]$/D', $number) === 1) {
+        $existingNumbers[(int) $number] = true;
+    }
+}
+$missingNumbers = array_values(array_diff(range(1, 5), array_keys($existingNumbers)));
+?>
+<?php if ($missingNumbers !== []) : ?>
+    <div class="alert alert-info">
+        <p><?php echo $escape(Text::sprintf('COM_SPORTSMANAGEMENT_GOLF_SINGLE_SETUP_MISSING', implode(', ', $missingNumbers))); ?></p>
+        <form action="<?php echo $escape($this->request_url); ?>" method="post">
+            <input type="hidden" name="option" value="com_sportsmanagement">
+            <input type="hidden" name="task" value="editmatch.preparegolfbillardmatches">
+            <input type="hidden" name="project_id" value="<?php echo (int) $this->project->id; ?>">
+            <input type="hidden" name="match_id" value="<?php echo $matchId; ?>">
+            <input type="hidden" name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>">
+            <?php echo HTMLHelper::_('form.token'); ?>
+            <button type="submit" class="btn btn-primary">
+                <?php echo $escape(Text::_('COM_SPORTSMANAGEMENT_GOLF_SINGLE_SETUP_BUTTON')); ?>
+            </button>
+        </form>
     </div>
-<?php endfor; ?>
-
+<?php endif; ?>
 <?php
-$this->singlematches = $this->model->getSingleMatchDatas($matchId);
-$this->pagination->total = count($this->singlematches);
-
 $canChange = Factory::getApplication()->getIdentity()->authorise('core.edit.state', 'com_sportsmanagement');
 $matchTypeOptions = [
     HTMLHelper::_('select.option', 'SINGLE', Text::_('COM_SPORTSMANAGEMENT_PERSON_SINGLE')),

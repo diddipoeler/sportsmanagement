@@ -49,22 +49,113 @@ final class IndividualMatchGolfSetupService
         int $userId,
         string $modified
     ): bool {
-        if ($matchId <= 0 || $roundId <= 0 || $homeTeamId <= 0 || $awayTeamId <= 0) {
+        if ($matchId <= 0 || $roundId <= 0 || $homeTeamId <= 0 || $awayTeamId <= 0 || $homeTeamId === $awayTeamId) {
             return false;
         }
 
-        if ($this->hasSingles($matchId)) {
-            return true;
+        // Preserve the administrator's historical initial-setup-only behaviour.
+        $this->createSingles($matchId, $roundId, $homeTeamId, $awayTeamId, $userId, $modified, true);
+
+        return true;
+    }
+
+    /**
+     * Fill missing numbered Golf/Billard singles for a verified project fixture.
+     * Resolve sport, round and both project teams from trusted persistence, never
+     * from posted participant or team identifiers. Existing games are not changed.
+     *
+     * @param int $projectId Authorised project identifier.
+     * @param int $matchId Authorised parent match identifier.
+     * @param int $userId Authenticated editor.
+     * @param string $modified UTC SQL modification timestamp.
+     * @return int Number of newly inserted games.
+     */
+    public function ensureProjectSingles(int $projectId, int $matchId, int $userId, string $modified): int
+    {
+        if ($projectId <= 0 || $matchId <= 0 || $userId <= 0) {
+            throw new \InvalidArgumentException('Invalid individual match setup context.');
         }
 
-        $home = $this->startersByShirtNumber($homeTeamId, $matchId);
-        $away = $this->startersByShirtNumber($awayTeamId, $matchId);
+        $db = $this->db;
+        $query = $db->createQuery()
+            ->select(['m.id', 'm.round_id', 'm.projectteam1_id', 'm.projectteam2_id', 'st.name AS sport_name'])
+            ->from($db->quoteName('#__sportsmanagement_match', 'm'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_round', 'r') . ' ON r.id = m.round_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project', 'p') . ' ON p.id = r.project_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_sports_type', 'st') . ' ON st.id = p.sports_type_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt1') . ' ON pt1.id = m.projectteam1_id AND pt1.project_id = p.id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt2') . ' ON pt2.id = m.projectteam2_id AND pt2.project_id = p.id')
+            ->where('m.id = :matchId')
+            ->where('p.id = :projectId')
+            ->bind(':matchId', $matchId, ParameterType::INTEGER)
+            ->bind(':projectId', $projectId, ParameterType::INTEGER);
+        $match = $db->setQuery($query, 0, 1)->loadObject();
+
+        if (!$match || (int) $match->id !== $matchId
+            || $match->sport_name !== 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD'
+            || (int) $match->round_id <= 0 || (int) $match->projectteam1_id <= 0
+            || (int) $match->projectteam2_id <= 0 || (int) $match->projectteam1_id === (int) $match->projectteam2_id) {
+            throw new \RuntimeException('Fixture is not a valid Golf/Billard match.');
+        }
+
+        return $this->createSingles(
+            $matchId, (int) $match->round_id, (int) $match->projectteam1_id,
+            (int) $match->projectteam2_id, $userId, $modified, false
+        );
+    }
+
+    /**
+     * Create only eligible numbered games under the same fixture transaction.
+     * Serialises this setup on the parent fixture row on transactional engines
+     * such as the supported MySQL/MariaDB InnoDB installation.
+     * @param int $matchId Parent fixture.
+     * @param int $roundId Actual round.
+     * @param int $homeTeamId Actual home project team.
+     * @param int $awayTeamId Actual away project team.
+     * @param int $userId Editor.
+     * @param string $modified UTC SQL modification time.
+     * @param bool $onlyEmpty Preserve initial-only administrator behaviour.
+     * @return int Number of inserted games.
+     */
+    private function createSingles(
+        int $matchId, int $roundId, int $homeTeamId, int $awayTeamId,
+        int $userId, string $modified, bool $onlyEmpty
+    ): int {
         $db = $this->db;
         $db->transactionStart();
 
         try {
+            // Fixed SQL lock clause, quoted identifiers and validated integer IDs.
+            // Joomla's portable query builder has no MySQL FOR UPDATE method.
+            $lock = 'SELECT ' . $db->quoteName('id') . ' FROM ' . $db->quoteName('#__sportsmanagement_match')
+                . ' WHERE ' . $db->quoteName('id') . ' = ' . $matchId
+                . ' AND ' . $db->quoteName('round_id') . ' = ' . $roundId
+                . ' AND ' . $db->quoteName('projectteam1_id') . ' = ' . $homeTeamId
+                . ' AND ' . $db->quoteName('projectteam2_id') . ' = ' . $awayTeamId . ' FOR UPDATE';
+            if ((int) $db->setQuery($lock)->loadResult() !== $matchId) {
+                throw new \RuntimeException('Individual match context changed before setup.');
+            }
+
+            $existing = $this->existingGames($matchId);
+            if ($onlyEmpty && $existing !== []) {
+                $db->transactionCommit();
+                return 0;
+            }
+
+            $occupied = [];
+            foreach ($existing as $game) {
+                $number = (string) ($game->match_number ?? '');
+                if (preg_match('/^0*[1-5]$/D', $number) === 1) {
+                    $occupied[(int) $number] = true;
+                }
+            }
+
+            $home = $this->startersByShirtNumber($homeTeamId, $matchId);
+            $away = $this->startersByShirtNumber($awayTeamId, $matchId);
+            $created = 0;
             for ($number = 1; $number <= 5; $number++) {
-                if (!isset($home[$number], $away[$number])) {
+                if (isset($occupied[$number]) || !isset($home[$number], $away[$number])
+                    || $home[$number] === $away[$number]) {
                     continue;
                 }
 
@@ -72,6 +163,9 @@ final class IndividualMatchGolfSetupService
                     'match_id' => $matchId,
                     'round_id' => $roundId,
                     'match_number' => (string) $number,
+                    'match_type' => 'SINGLE',
+                    'summary' => '',
+                    'preview' => '',
                     'projectteam1_id' => $homeTeamId,
                     'projectteam2_id' => $awayTeamId,
                     'teamplayer1_id' => $home[$number],
@@ -81,37 +175,40 @@ final class IndividualMatchGolfSetupService
                     'modified_by' => $userId,
                 ];
                 if (!$db->insertObject('#__sportsmanagement_match_single', $row)) {
-                    throw new \RuntimeException('Unable to create individual golf match ' . $number . '.');
+                    throw new \RuntimeException('Unable to create individual golf match.');
                 }
+                ++$created;
             }
 
             $db->transactionCommit();
 
-            return true;
+            return $created;
         } catch (\Throwable $e) {
-            $db->transactionRollback();
+            try {
+                $db->transactionRollback();
+            } catch (\Throwable) {
+                // Preserve the original failure for the caller's private logging.
+            }
 
             throw $e;
         }
     }
 
     /**
-     * Check whether a parent fixture already has individual games.
-     * Uses a bound match identifier when counting existing single-match rows so repeated setup does not create duplicate games.
-     *
+     * Return existing game numbers for the locked parent match.
      * @param int $matchId Parent fixture identifier.
-     * @return bool True when at least one single-match row already exists.
+     * @return array<int,object> Existing individual game numbers.
      */
-    private function hasSingles(int $matchId): bool
+    private function existingGames(int $matchId): array
     {
         $db = $this->db;
         $query = $db->createQuery()
-            ->select('COUNT(*)')
+            ->select($db->quoteName('match_number'))
             ->from($db->quoteName('#__sportsmanagement_match_single'))
             ->where($db->quoteName('match_id') . ' = :matchId')
             ->bind(':matchId', $matchId, ParameterType::INTEGER);
 
-        return (int) $db->setQuery($query)->loadResult() > 0;
+        return $db->setQuery($query)->loadObjectList() ?: [];
     }
 
     /**
@@ -144,9 +241,19 @@ final class IndividualMatchGolfSetupService
         $result = [];
 
         foreach ($rows as $row) {
-            $result[(int) $row->trikot_number] = (int) $row->teamplayer_id;
+            $number = (int) $row->trikot_number;
+            $player = (int) $row->teamplayer_id;
+            if ($number < 1 || $number > 5 || $player <= 0) {
+                continue;
+            }
+            // Ambiguous shirt numbers must never silently select a different player.
+            if (array_key_exists($number, $result) && $result[$number] !== $player) {
+                $result[$number] = null;
+            } else {
+                $result[$number] = $player;
+            }
         }
 
-        return $result;
+        return array_filter($result, static fn (?int $player): bool => $player !== null);
     }
 }

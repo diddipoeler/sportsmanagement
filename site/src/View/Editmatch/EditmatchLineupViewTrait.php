@@ -29,6 +29,9 @@ trait EditmatchLineupViewTrait
     public array $substitutions = [];
     public array $starters = [];
 
+    /**
+     * Prepare lineup options, assigned staff and substitutions for the selected match team.
+     */
     private function prepareLineupLayout(EditmatchViewDataService $viewService): void
     {
         if (!$this->match) {
@@ -268,6 +271,9 @@ trait EditmatchLineupViewTrait
         ]);
     }
 
+    /**
+     * Format a roster participant name for display in the lineup selection.
+     */
     private function lineupPersonName(object $person): string
     {
         return PersonNameFormatter::format(
@@ -279,6 +285,9 @@ trait EditmatchLineupViewTrait
         );
     }
 
+    /**
+     * Create the lineup reader using the same authorised database as the fixture.
+     */
     private function lineupViewDataService(): EditmatchLineupViewDataService
     {
         return new EditmatchLineupViewDataService($this->model->getSportsManagementDatabase());

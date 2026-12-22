@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Controller;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchWriteService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchGolfSetupService;
 use Diddipoeler\Component\SportsManagement\Site\Model\EditmatchModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\ResultsAccessModel;
 use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
@@ -27,6 +28,41 @@ use Joomla\Registry\Registry;
 /** Joomla 5/6 frontend controller for match editing actions. */
 final class EditmatchController extends FormController
 {
+    /**
+     * Explicitly create missing numbered Golf/Billard singles for an authorised fixture.
+     * The POST token and fixture ACL are verified before the shared native service
+     * resolves teams and participants from the same database. No GET or submitted
+     * player IDs can trigger or determine the insert.
+     * @return void
+     */
+    public function preparegolfbillardmatches(): void
+    {
+        if ($this->input->getMethod() !== 'POST' || !$this->checkToken('post', false)) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+        }
+        $post = $this->input->post->getArray();
+        $projectId = self::positiveInputId($post['project_id'] ?? 0);
+        $matchId = self::positiveInputId($post['match_id'] ?? 0);
+        $mode = SiteModelFactory::validateDatabaseMode($post['cfg_which_database'] ?? null);
+        if ($projectId <= 0 || $matchId <= 0 || $mode === null) {
+            throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 400);
+        }
+
+        $database = $this->assertMatchWriteAccess($post, $matchId);
+        $target = 'index.php?option=com_sportsmanagement&view=editmatch&layout=edit&tmpl=component'
+            . '&p=' . $projectId . '&matchid=' . $matchId . '&cfg_which_database=' . $mode;
+
+        try {
+            $count = (new IndividualMatchGolfSetupService($database))->ensureProjectSingles(
+                $projectId, $matchId, (int) $this->app->getIdentity()->id, $this->nowSql()
+            );
+            $this->setRedirect($target, Text::sprintf('COM_SPORTSMANAGEMENT_GOLF_SINGLE_SETUP_RESULT', $count));
+        } catch (\Throwable $e) {
+            Log::add(__METHOD__ . ' failed (' . get_class($e) . ').', Log::ERROR, 'jsmerror');
+            $this->setRedirect($target, Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
+        }
+    }
+
     /**
      * Save short-form individual match edits through the shared write handler.
      *

@@ -203,7 +203,8 @@ namespace {
     $failure = new \ReflectionMethod($site, 'reportWriteFailure');
     if ($failure->invoke($site, new \RuntimeException('PRIVATE SQL PASSWORD')) !== false
         || $app->messages[0][0] !== 'JERROR_AN_ERROR_HAS_OCCURRED'
-        || !str_contains(end(\Joomla\CMS\Log\Log::$messages), 'PRIVATE SQL PASSWORD')) {
+        || !str_contains(end(\Joomla\CMS\Log\Log::$messages), 'RuntimeException')
+        || str_contains(end(\Joomla\CMS\Log\Log::$messages), 'PRIVATE SQL PASSWORD')) {
         throw new \RuntimeException('Match database failure leaked private details.');
     }
 

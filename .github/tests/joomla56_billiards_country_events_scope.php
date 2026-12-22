@@ -185,7 +185,8 @@ namespace {
     if ($match->updateRosterBillard(['id' => 31, 'project_id' => 3, 'roster' => [1 => 7]]) !== false
         || $db->writes !== 0
         || end($app->messages)[0] !== 'JERROR_AN_ERROR_HAS_OCCURRED'
-        || !str_contains(end(\Joomla\CMS\Log\Log::$entries), 'PRIVATE PROJECT SQL')) {
+        || !str_contains(end(\Joomla\CMS\Log\Log::$entries), 'RuntimeException')
+        || str_contains(end(\Joomla\CMS\Log\Log::$entries), 'PRIVATE PROJECT SQL')) {
         throw new \RuntimeException('Project positions database failure leaked or inserted rows.');
     }
 

@@ -29,6 +29,9 @@ trait EditmatchEventViewTrait
     public int $default_name_format = 14;
     public string $default_name_dropdown_list_order = 'lastname';
 
+    /**
+     * Prepare editable event and commentary options for the authorised match context.
+     */
     private function prepareEventLayout(EditmatchViewDataService $viewService): void
     {
         if (!$this->match) {
@@ -138,7 +141,10 @@ trait EditmatchEventViewTrait
         ]);
     }
 
-    /** @param array<int|string,object> $roster */
+    /**
+     * Format the authorised roster into selectable event participants.
+     * @param array<int|string,object> $roster Player records.
+     */
     private function personOptions(array $roster): array
     {
         $options = [];
@@ -166,6 +172,9 @@ trait EditmatchEventViewTrait
         return $options;
     }
 
+    /**
+     * Create the event reader with the exact authorised edit model database.
+     */
     private function eventViewDataService(): EditmatchEventViewDataService
     {
         return new EditmatchEventViewDataService($this->model->getSportsManagementDatabase());

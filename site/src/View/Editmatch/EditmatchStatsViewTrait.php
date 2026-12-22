@@ -29,6 +29,9 @@ trait EditmatchStatsViewTrait
     public array $homeRoster = [];
     public array $awayRoster = [];
 
+    /**
+     * Prepare team members and statistic values for the authorised match editor.
+     */
     private function prepareStatsLayout(EditmatchViewDataService $viewService): void
     {
         if (!$this->match) {
@@ -68,6 +71,9 @@ trait EditmatchStatsViewTrait
         );
     }
 
+    /**
+     * Create the statistic input reader on the exact authorised match connection.
+     */
     private function statsViewDataService(): EditmatchStatsViewDataService
     {
         return new EditmatchStatsViewDataService($this->model->getSportsManagementDatabase());

@@ -37,6 +37,7 @@ final class Dispatcher extends ComponentDispatcher
         'editmatch.apply',
         'editmatch.save',
         'editmatch.applyshortsinglematch',
+        'editmatch.preparegolfbillardmatches',
         'editmatch.saveshortsinglematch',
         'editmatch.deletesinglematch',
         'editmatch.savestats',

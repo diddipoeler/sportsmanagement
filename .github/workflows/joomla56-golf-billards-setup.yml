@@ -1,0 +1,52 @@
+name: Joomla 5/6 native Golf/Billard setup
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'admin/src/Service/IndividualMatchGolfSetupService.php'
+      - 'site/src/Controller/EditmatchController.php'
+      - 'site/src/Dispatcher/Dispatcher.php'
+      - 'site/tmpl/editmatch/edit_singlematchbillard.php'
+      - 'site/language/**'
+      - '.github/tests/joomla56_golf_billards_setup.php'
+      - '.github/workflows/joomla56-golf-billards-setup.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+    paths:
+      - 'admin/src/Service/IndividualMatchGolfSetupService.php'
+      - 'site/src/Controller/EditmatchController.php'
+      - 'site/src/Dispatcher/Dispatcher.php'
+      - 'site/tmpl/editmatch/edit_singlematchbillard.php'
+      - 'site/language/**'
+      - '.github/tests/joomla56_golf_billards_setup.php'
+      - '.github/workflows/joomla56-golf-billards-setup.yml'
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Validate explicit fixture setup and read-only template
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -l admin/src/Service/IndividualMatchGolfSetupService.php
+          php -l site/src/Controller/EditmatchController.php
+          php -l site/src/Dispatcher/Dispatcher.php
+          php -l site/tmpl/editmatch/edit_singlematchbillard.php
+          php .github/tests/joomla56_golf_billards_setup.php
+          php .github/tests/joomla56_editmatch_authorized_database.php
+          grep -Fq -- "'editmatch.preparegolfbillardmatches'" site/src/Dispatcher/Dispatcher.php
+          grep -Fq -- 'value="editmatch.preparegolfbillardmatches"' site/tmpl/editmatch/edit_singlematchbillard.php
+          grep -Fq -- "HTMLHelper::_('form.token')" site/tmpl/editmatch/edit_singlematchbillard.php
+          if grep -Eq 'insertSingleMatchData|getSingleMatchData|insertObject|transactionStart' site/tmpl/editmatch/edit_singlematchbillard.php; then
+            exit 1
+          fi
