@@ -49,7 +49,7 @@ abstract class SportsManagementStatsRankingModel extends SportsManagementProject
         static::$projectid = $this->projectId;
         static::$divisionid = $this->divisionId;
         static::$teamid = $input->getInt('tid', 0);
-        static::$cfg_which_database = $input->getInt('cfg_which_database', 0);
+        static::$cfg_which_database = $this->selectedDatabaseMode();
 
         $this->setStatid($input->get('sid', 0, 'raw'));
         $templateConfig = $this->getTemplateConfig($this->statsTemplate);

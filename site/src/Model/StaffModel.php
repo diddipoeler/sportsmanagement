@@ -40,7 +40,7 @@ final class StaffModel extends SportsManagementProjectModel
         self::$personid = $input->getInt('pid', 0);
         self::$teamplayerid = $input->getInt('pt', 0);
         self::$teamid = $input->getInt('tid', 0);
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0);
+        self::$cfg_which_database = $this->selectedDatabaseMode();
         self::$_history = null;
         self::$_inproject = null;
 

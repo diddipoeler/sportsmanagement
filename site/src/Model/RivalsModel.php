@@ -38,7 +38,7 @@ final class RivalsModel extends SportsManagementProjectModel
         parent::__construct($config, $factory);
 
         $input = $this->siteApplication()->getInput();
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        self::$cfg_which_database = $this->selectedDatabaseMode();
         $this->projectid = $this->projectId;
         $this->teamid = max(0, $input->getInt('tid', 0));
         $this->team = $this->loadTeam();

@@ -54,7 +54,7 @@ final class RosteralltimeModel extends SportsManagementProjectModel
         self::$projectid = $this->projectId;
         self::$teamid = max(0, $input->getInt('tid', 0));
         self::$projectteamid = max(0, $input->getInt('ttid', 0));
-        self::$cfg_which_database = max(0, $input->getInt('cfg_which_database', 0));
+        self::$cfg_which_database = $this->selectedDatabaseMode();
         self::$_tips = [];
         self::$_warnings = [];
         self::$_notes = [];

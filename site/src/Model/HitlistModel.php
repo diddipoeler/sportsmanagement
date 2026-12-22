@@ -41,7 +41,7 @@ final class HitlistModel extends SportsManagementModel
 
         $input = $this->siteApplication()->getInput();
         self::$projectid = $input->getInt('p', 0);
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0);
+        self::$cfg_which_database = $this->selectedDatabaseMode();
 
         if (class_exists('sportsmanagementModelProject')) {
             \sportsmanagementModelProject::$projectid = self::$projectid;

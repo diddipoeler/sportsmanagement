@@ -50,7 +50,7 @@ final class TeaminfoModel extends SportsManagementProjectModel
         self::$projectid = $this->getProjectId();
         self::$projectteamid = max(0, $input->getInt('ptid', 0));
         self::$teamid = max(0, $input->getInt('tid', 0));
-        self::$cfg_which_database = max(0, $input->getInt('cfg_which_database', 0));
+        self::$cfg_which_database = $this->selectedDatabaseMode();
         self::$database = $this->getDatabase();
     }
 

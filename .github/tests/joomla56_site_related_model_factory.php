@@ -38,6 +38,13 @@ namespace Joomla\CMS\Application {
             return new class($this->rawSelector) {
                 /** Store the current unfiltered request value. */
                 public function __construct(private mixed $raw) {}
+                /** Provide unrelated integer request defaults, but forbid coercing the database mode. */
+                public function getInt($name, $default = 0): int {
+                    if ($name === 'cfg_which_database') {
+                        throw new \RuntimeException('Database selector passed through integer input.');
+                    }
+                    return $default;
+                }
                 /** Return the stored value without integer coercion. */
                 public function get($name, $default, $filter): mixed {
                     if ($name !== 'cfg_which_database' || $filter !== 'raw') {
@@ -71,6 +78,8 @@ namespace Joomla\CMS {
 namespace Joomla\CMS\MVC\Model {
     abstract class BaseDatabaseModel {
         private \Joomla\Database\DatabaseInterface $db;
+        /** Accept Joomla's constructor options in native project subclasses. */
+        public function __construct($config = [], $factory = null) {}
         /** Record the actual database bound by the native JSM base model. */
         public function setDatabase(\Joomla\Database\DatabaseInterface $db): void { $this->db = $db; }
         /** Expose the stored database to the native model. */
@@ -125,6 +134,10 @@ namespace {
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/site/src/Model/SportsManagementModel.php';
     require dirname(__DIR__, 2) . '/site/src/Service/SiteModelFactory.php';
+    require dirname(__DIR__, 2) . '/site/src/Model/SportsManagementProjectModel.php';
+    foreach (['Hitlist', 'Clubs', 'Matrix', 'Ical', 'Referees', 'Scoresheet', 'Stats', 'Teams', 'Playground', 'Nextmatch'] as $name) {
+        require dirname(__DIR__, 2) . '/site/src/Model/' . $name . 'Model.php';
+    }
 }
 
 namespace Diddipoeler\Component\SportsManagement\Site\Model {
@@ -189,6 +202,32 @@ namespace {
             check($model->mode() === $expected, 'Malformed request database mode.');
             check($model->getSportsManagementDatabase() === ($expected ? SportsManagementDatabaseResolver::$alternate : Factory::$database), 'Wrong resolved database instance.');
         }
+
+        // Native constructors must initialise their retained presentation/legacy
+        // fields with the same mode as the actual database binding.
+        foreach ([[1, 1], ['0001', 1], ['1suffix', 0], [[], 0], [true, 0], [1.0, 0], [2, 0]] as [$raw, $expected]) {
+            $app->rawSelector = $raw;
+            foreach (['Hitlist', 'Clubs', 'Matrix', 'Ical', 'Referees', 'Scoresheet', 'Stats', 'Teams', 'Playground', 'Nextmatch'] as $name) {
+                $class = 'Diddipoeler\\Component\\SportsManagement\\Site\\Model\\' . $name . 'Model';
+                $native = new $class();
+                $native->setDatabase(Factory::$database);
+                $mode = $name === 'Nextmatch' ? $native->getDatabaseSelector() : $class::$cfg_which_database;
+                check($mode === $expected, $name . ' constructor coerced the raw database option.');
+                check($native->getSportsManagementDatabase() === ($expected ? SportsManagementDatabaseResolver::$alternate : Factory::$database),
+                    $name . ' selected different presentation and database modes.');
+            }
+        }
+
+        // A re-bound scoresheet must reuse the connection already selected by the instance,
+        // not resolve a new one using the stale public static compatibility mirror.
+        $app->rawSelector = 0;
+        $scoresheet = new \Diddipoeler\Component\SportsManagement\Site\Model\ScoresheetModel();
+        $scoresheet->setDatabaseSelector(1);
+        $callsBeforeRead = count(SportsManagementDatabaseResolver::$selectors);
+        $dbForRead = (new \ReflectionMethod($scoresheet, 'database'))->invoke($scoresheet, 1);
+        check($dbForRead === SportsManagementDatabaseResolver::$alternate
+            && count(SportsManagementDatabaseResolver::$selectors) === $callsBeforeRead,
+            'Scoresheet did not reuse the rebound database instance.');
 
         // Explicit caller selection wins over conflicting request state in both directions.
         foreach ([[0, 1], [1, 0], [1, 8]] as [$raw, $selector]) {

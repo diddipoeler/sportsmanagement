@@ -68,7 +68,7 @@ final class CurveModel extends SportsManagementProjectModel
         $this->curveDivisionId = $this->divisionId;
         $this->selectedTeamId1 = max(0, $input->getInt('tid1', 0));
         $this->selectedTeamId2 = max(0, $input->getInt('tid2', 0));
-        $this->databaseSelector = max(0, $input->getInt('cfg_which_database', 0));
+        $this->databaseSelector = $this->selectedDatabaseMode();
         $this->requestSeasonId = max(0, $input->getInt('s', 0));
         $this->both = max(0, $input->getInt('both', 0));
 

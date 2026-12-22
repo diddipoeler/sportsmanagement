@@ -57,7 +57,7 @@ final class NextmatchModel extends SportsManagementProjectModel
         $this->requestedMatchId = $this->matchId;
         $this->requestedProjectId = $this->projectId;
         $this->showPics = max(0, $input->getInt('pics', 0));
-        $this->databaseSelector = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        $this->databaseSelector = $this->selectedDatabaseMode();
 
         if ($this->projectTeamId > 0) {
             $this->getSpecifiedMatch($this->projectId, $this->projectTeamId, $this->matchId);

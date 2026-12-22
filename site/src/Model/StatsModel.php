@@ -36,10 +36,9 @@ final class StatsModel extends SportsManagementProjectModel
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         parent::__construct($config, $factory);
-        $input = $this->siteApplication()->getInput();
         self::$projectid = $this->projectId;
         self::$divisionid = $this->divisionId;
-        self::$cfg_which_database = max(0, $input->getInt('cfg_which_database', 0));
+        self::$cfg_which_database = $this->selectedDatabaseMode();
     }
 
     /**
@@ -334,7 +333,7 @@ final class StatsModel extends SportsManagementProjectModel
             'layout' => 'chartdata',
             'p' => self::$projectid,
             'division' => self::$divisionid,
-            'cfg_which_database' => self::$cfg_which_database,
+            'cfg_which_database' => $this->selectedDatabaseMode(),
         ]);
 
         return str_replace('&', '%26', $url);

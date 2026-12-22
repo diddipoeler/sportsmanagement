@@ -36,7 +36,7 @@ final class RefereeModel extends SportsManagementProjectModel
         $input = $this->siteApplication()->getInput();
         self::$projectid = $this->projectId;
         self::$personid = $input->getInt('pid', 0);
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0);
+        self::$cfg_which_database = $this->selectedDatabaseMode();
 
         PersonModel::$projectid = self::$projectid;
         PersonModel::$personid = self::$personid;

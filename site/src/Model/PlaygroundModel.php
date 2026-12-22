@@ -47,7 +47,7 @@ final class PlaygroundModel extends SportsManagementProjectModel
         $input = $this->siteApplication()->getInput();
         self::$projectid = $this->projectId;
         self::$playgroundid = $input->getInt('pgid', 0);
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        self::$cfg_which_database = $this->selectedDatabaseMode();
 
         if (class_exists('sportsmanagementModelProject')) {
             \sportsmanagementModelProject::$projectid = self::$projectid;

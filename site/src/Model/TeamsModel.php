@@ -42,10 +42,9 @@ final class TeamsModel extends SportsManagementProjectModel
     {
         parent::__construct($config, $factory);
 
-        $input = $this->siteApplication()->getInput();
         self::$projectid = $this->projectId;
         self::$divisionid = $this->divisionId;
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0);
+        self::$cfg_which_database = $this->selectedDatabaseMode();
 
         if (class_exists('sportsmanagementModelProject')) {
             \sportsmanagementModelProject::$projectid = self::$projectid;

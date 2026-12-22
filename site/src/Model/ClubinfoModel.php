@@ -64,7 +64,7 @@ final class ClubinfoModel extends SportsManagementProjectModel
         $input = $this->siteApplication()->getInput();
         self::$projectid = $this->getProjectId();
         self::$clubid = max(0, $input->getInt('cid', 0));
-        self::$cfg_which_database = max(0, $input->getInt('cfg_which_database', 0));
+        self::$cfg_which_database = $this->selectedDatabaseMode();
         self::$database = $this->getDatabase();
 
         if (self::$projectid <= 0) {

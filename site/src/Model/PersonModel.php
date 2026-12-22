@@ -48,7 +48,7 @@ final class PersonModel extends SportsManagementProjectModel
         $input = $this->siteApplication()->getInput();
         self::$projectid = $this->projectId;
         self::$personid = $input->getInt('pid', 0);
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0);
+        self::$cfg_which_database = $this->selectedDatabaseMode();
         $this->teamplayerid = $input->getInt('pt', 0);
 
         self::$jsmdb = $this->getDatabase();
@@ -460,7 +460,7 @@ final class PersonModel extends SportsManagementProjectModel
             return [];
         }
 
-        $player = SiteModelFactory::create(self::frontendApplication(), PlayerModel::class, self::$cfg_which_database);
+        $player = SiteModelFactory::create(self::frontendApplication(), PlayerModel::class, $this->selectedDatabaseMode());
         $player->setProjectId(self::$projectid);
 
         return $player->getAllEvents(0, self::$personid);

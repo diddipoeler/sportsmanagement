@@ -39,6 +39,9 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
     class SportsManagementProjectModel {
         protected int $projectId = 0;
         protected int $divisionId = 0;
+
+        /** Return the fixture's already validated local database mode. */
+        protected function selectedDatabaseMode(): int { return 0; }
         public object $testApp;
 
         public function __construct($config = [], ?\Joomla\CMS\MVC\Factory\MVCFactoryInterface $factory = null)

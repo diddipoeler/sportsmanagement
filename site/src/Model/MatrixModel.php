@@ -39,7 +39,7 @@ final class MatrixModel extends SportsManagementProjectModel
         self::$divisionid = $this->divisionId;
         self::$roundid = max(0, $input->getInt('r', 0));
         self::$projectid = $this->projectId;
-        self::$cfg_which_database = max(0, $input->getInt('cfg_which_database', 0));
+        self::$cfg_which_database = $this->selectedDatabaseMode();
 
         if (class_exists('sportsmanagementModelProject')) {
             \sportsmanagementModelProject::$projectid = self::$projectid;

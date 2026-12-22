@@ -35,7 +35,7 @@ final class ScoresheetModel extends SportsManagementProjectModel
 
         $input = $this->siteApplication()->getInput();
         self::$matchid = $input->getInt('mid', 0);
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0);
+        self::$cfg_which_database = $this->selectedDatabaseMode();
         self::$projectid = $this->projectId;
 
         if (class_exists('sportsmanagementModelProject')) {
@@ -181,7 +181,7 @@ final class ScoresheetModel extends SportsManagementProjectModel
      */
     private function database(int $selector): DatabaseInterface
     {
-        if ($selector === self::$cfg_which_database) {
+        if ($selector === $this->selectedDatabaseMode()) {
             return $this->getDatabase();
         }
 

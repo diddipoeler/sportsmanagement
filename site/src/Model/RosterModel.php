@@ -47,7 +47,7 @@ final class RosterModel extends SportsManagementProjectModel
         self::$projectid = $this->projectId;
         self::$teamid = $input->getInt('tid', 0);
         self::$projectteamid = $input->getInt('ptid', 0);
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0);
+        self::$cfg_which_database = $this->selectedDatabaseMode();
         self::$projectteam = null;
         self::$team = null;
         self::$_players = [];

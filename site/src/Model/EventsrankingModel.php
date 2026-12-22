@@ -48,7 +48,7 @@ final class EventsrankingModel extends SportsManagementProjectModel
         self::$teamid = $input->getInt('tid', 0);
         self::$matchid = $input->getInt('mid', 0);
         self::$eventid = implode(',', self::normaliseIds($input->get('evid', 0, 'raw')));
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0);
+        self::$cfg_which_database = $this->selectedDatabaseMode();
 
         $configValues = $this->getTemplateConfig('eventsranking');
         $defaultLimit = self::normaliseIds(self::$eventid)

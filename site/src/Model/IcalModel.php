@@ -65,7 +65,7 @@ final class IcalModel extends SportsManagementProjectModel
         $input = $this->siteApplication()->getInput();
         self::$projectid = $this->projectId;
         self::$divisionid = $this->divisionId;
-        self::$cfg_which_database = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        self::$cfg_which_database = $this->selectedDatabaseMode();
         self::$teamid = $input->getInt('tid', 0);
         self::$projectteamid = $input->getInt('ptid', 0);
 
@@ -157,7 +157,7 @@ final class IcalModel extends SportsManagementProjectModel
         $app = $this->siteApplication();
 
         try {
-            if ($databaseSelector === self::$cfg_which_database) {
+            if ($databaseSelector === $this->selectedDatabaseMode()) {
                 $db = $this->getDatabase();
             } else {
                 $db = SportsManagementDatabaseResolver::resolve(

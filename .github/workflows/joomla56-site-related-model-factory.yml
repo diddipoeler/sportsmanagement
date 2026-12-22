@@ -134,6 +134,13 @@ jobs:
           php -l site/src/View/Teamplan/HtmlView.php
           php -l site/src/View/Results/HtmlView.php
           php -l site/src/Model/SportsManagementModel.php
+          for file in site/src/Model/ClubinfoModel.php site/src/Model/ClubsModel.php site/src/Model/CurveModel.php site/src/Model/EventsrankingModel.php site/src/Model/HitlistModel.php site/src/Model/IcalModel.php site/src/Model/MatrixModel.php site/src/Model/NextmatchModel.php site/src/Model/PersonModel.php site/src/Model/PlaygroundModel.php site/src/Model/RefereeModel.php site/src/Model/RefereesModel.php site/src/Model/RivalsModel.php site/src/Model/RosterModel.php site/src/Model/RosteralltimeModel.php site/src/Model/ScoresheetModel.php site/src/Model/SportsManagementStatsRankingModel.php site/src/Model/StaffModel.php site/src/Model/StatsModel.php site/src/Model/TeaminfoModel.php site/src/Model/TeamsModel.php site/src/Model/TeamstatsModel.php; do
+            php -l "$file"
+            if grep -Eq '(cfg_which_database|databaseSelector) = (max\(0, )?\$input->getInt' "$file"; then
+              echo "Filtered database selector returned: $file" >&2
+              exit 1
+            fi
+          done
           php -l site/src/Model/PlayerStatisticsModel.php
           php -l site/src/Model/RankingalltimeCalculatorModel.php
           php -l site/src/Model/MatchreportModel.php
