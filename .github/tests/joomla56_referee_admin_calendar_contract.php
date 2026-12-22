@@ -163,6 +163,7 @@ namespace Joomla\CMS\Log {
 namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
+    require_once $root . '/site/src/Service/SiteModelFactory.php';
     require_once $root . '/site/src/Controller/ResultsController.php';
 
     class InputStub

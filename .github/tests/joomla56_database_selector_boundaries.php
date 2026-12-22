@@ -12,6 +12,10 @@
  */
 declare(strict_types=1);
 
+namespace Joomla\CMS\Application {
+    interface CMSApplicationInterface {}
+}
+
 namespace Joomla\Database {
     interface DatabaseInterface {}
 
@@ -150,8 +154,18 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     }
 }
 
+namespace Diddipoeler\Component\SportsManagement\Site\Service {
+    final class SportsManagementSiteApplicationResolver {
+        public static object $application;
+        /** Supply the current frontend request for shared presentation helpers. */
+        public static function resolve(): object { return self::$application; }
+    }
+}
+
 namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
+    use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+    use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
     use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver as AdminResolver;
     use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
     use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver as SiteResolver;
@@ -167,6 +181,7 @@ namespace {
     $root = dirname(__DIR__, 2);
     require_once $root . '/site/src/Service/SportsManagementDatabaseResolver.php';
     require_once $root . '/admin/src/Helper/SportsManagementDatabaseResolver.php';
+    require_once $root . '/admin/src/Helper/SportsManagementHelper.php';
     require_once $root . '/admin/src/Helper/LegacyModelDatabaseHelper.php';
     require_once $root . '/modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php';
 
@@ -193,7 +208,7 @@ namespace {
         }
     }
 
-    final class SelectorTestApp
+    final class SelectorTestApp implements \Joomla\CMS\Application\CMSApplicationInterface
     {
         /**
          * Bind request and stored user settings to a fake admin application.
@@ -327,6 +342,9 @@ namespace {
         {
             return $this->result;
         }
+
+        /** Return the favourite-team settings for a valid presentation query. */
+        public function loadObject(): object { return (object) ['fav_team' => '24']; }
     }
 
     /**
@@ -439,6 +457,41 @@ namespace {
     if (Log::$messages === []
         || str_contains(implode("\n", Log::$messages), 'sensitive-sql-password-must-not-leak')) {
         throw new \RuntimeException('Module leaked private database diagnostics');
+    }
+
+    // The historical global helper must use exactly the same connection policy.
+    $db->failQuery = false;
+    foreach (['false', [], ['1'], ' 1'] as $setting) {
+        ComponentHelper::$params = new Registry(['cfg_which_database' => $setting, 'jsm_server_user' => 5]);
+        DatabaseFactory::$attempts = 0;
+        selectorAssertSame($db, SportsManagementHelper::getDBConnection(), 'Legacy helper invalid global setting');
+        selectorAssertSame(0, DatabaseFactory::$attempts, 'Legacy helper attempted an invalid external setting');
+    }
+    ComponentHelper::$params = new Registry(['cfg_which_database' => 0, 'jsm_server_user' => 5]);
+    SportsManagementHelper::$_jsm_db = new SelectorTestDatabase();
+    foreach (['1junk', true, ['1'], ' 1', 2, null] as $invalid) {
+        DatabaseFactory::$attempts = 0;
+        selectorAssertSame($db, SportsManagementHelper::getDBConnection(true, $invalid), 'Legacy helper invalid raw mode');
+        selectorAssertSame(0, DatabaseFactory::$attempts, 'Legacy helper coerced a mode into external access');
+        selectorAssertSame('', SportsManagementHelper::$_jsm_db, 'Unapproved driver remained exposed');
+    }
+    DatabaseFactory::$attempts = 0;
+    Log::$messages = [];
+    selectorAssertSame($db, SportsManagementHelper::getDBConnection(true, '0001'), 'Native resolver fallback');
+    selectorAssertSame(1, DatabaseFactory::$attempts, 'Legacy helper missed an explicit alternate mode');
+    if (str_contains(implode("\n", Log::$messages), 'private-password-should-not-leak')) {
+        throw new \RuntimeException('Legacy database helper exposed the native driver exception.');
+    }
+
+    // Shared presentation must resolve the site client and read the raw mode.
+    define('JPATH_SITE', $root . '/site');
+    define('JPATH_BASE', JPATH_SITE);
+    SportsManagementSiteApplicationResolver::$application = new SelectorTestApp($request);
+    foreach ([['1junk', 0], ['0001', 1]] as [$raw, $attempts]) {
+        $request->values = ['cfg_which_database' => $raw];
+        DatabaseFactory::$attempts = 0;
+        selectorAssertSame('24', SportsManagementHelper::getProjectFavTeams(7)->fav_team, 'Favourite-team site presentation');
+        selectorAssertSame($attempts, DatabaseFactory::$attempts, 'Favourite-team database selector changed');
     }
 
     echo "Joomla 5/6 site/admin/module database selector boundaries passed.\n";

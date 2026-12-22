@@ -16,8 +16,6 @@ use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\AdminModel;
-use Joomla\CMS\MVC\Model\BaseDatabaseModel;
-use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Table\Table;
@@ -31,6 +29,10 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatab
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ActionLogHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsSaveHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\PositioneventtypeModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\PositionstatisticModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
 
 use Exception;
 use InvalidArgumentException;
@@ -1443,13 +1445,14 @@ $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' jsmjinput id '.$
 					{
 						if ($data['id'])
 						{
-							$mdl = $this->jsmapp->bootComponent('com_sportsmanagement')->getMVCFactory()
-                                ->createModel('Positioneventtype', 'Administrator', ['ignore_request' => true]);
-                            if (!$mdl instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\PositioneventtypeModel) {
+							try {
+                                $mdl = AdministratorModelFactory::create(
+                                    $this->jsmapp, PositioneventtypeModel::class, $this->jsmdb
+                                );
+                            } catch (\RuntimeException $exception) {
                                 $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
                                 return false;
                             }
-                            $mdl->useResolvedDatabase($this->jsmdb);
                             if (!$mdl->store($post, $data['id'])) {
                                 $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
                                 return false;
@@ -1462,13 +1465,14 @@ $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' jsmjinput id '.$
 					{
 						if ($data['id'])
 						{
-							$mdl = $this->jsmapp->bootComponent('com_sportsmanagement')->getMVCFactory()
-                                ->createModel('Positionstatistic', 'Administrator', ['ignore_request' => true]);
-                            if (!$mdl instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\PositionstatisticModel) {
+							try {
+                                $mdl = AdministratorModelFactory::create(
+                                    $this->jsmapp, PositionstatisticModel::class, $this->jsmdb
+                                );
+                            } catch (\RuntimeException $exception) {
                                 $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
                                 return false;
                             }
-                            $mdl->useResolvedDatabase($this->jsmdb);
                             if (!$mdl->store($post, $data['id'])) {
                                 $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
                                 return false;
@@ -2243,12 +2247,7 @@ $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' jsmjinput id '.$
         }
 
         try {
-            $model = $this->jsmapp->bootComponent('com_sportsmanagement')
-                ->getMVCFactory()->createModel('Team', 'Administrator', ['ignore_request' => true]);
-            if (!$model instanceof \Diddipoeler\Component\SportsManagement\Administrator\Model\TeamModel) {
-                throw new \RuntimeException('Native team model unavailable.');
-            }
-            $model->useResolvedDatabase($this->jsmdb);
+            $model = AdministratorModelFactory::create($this->jsmapp, TeamModel::class, $this->jsmdb);
 
             if (!empty($post['delete']) && (!is_array($post['delete'])
                 || !$model->DeleteTrainigData(reset($post['delete']), $teamId))) {

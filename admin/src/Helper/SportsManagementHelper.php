@@ -52,9 +52,7 @@ use Joomla\Registry\Registry;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\File;
 use Joomla\CMS\Table\Table;
-use Joomla\CMS\Log\Log;
 use Joomla\CMS\Form\Form;
-use Joomla\Database\DatabaseFactory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 //BaseDatabaseModel::addIncludePath(JPATH_ADMINISTRATOR . '/components/com_actionlogs/models', 'ActionlogsModel');
@@ -639,116 +637,32 @@ var <?php echo $placeholder; ?> = new Array;
 	}
 
 	/**
-	 * self::getDBConnection()
-	 *
-	 * @return
+	 * Resolve the authorised database through the native component resolver.
+	 * @param mixed $request Historical compatibility argument (unused).
+	 * @param mixed $value Raw primary/external database selector.
+	 * @return DatabaseInterface Resolved authorised database connection.
 	 */
 	public static function getDBConnection($request = false, $value = false)
 	{
-		/** @var DatabaseInterface $joomlaDatabase */
-		$joomlaDatabase = self::joomlaDatabase();
-		$params = ComponentHelper::getParams('com_sportsmanagement');
+        $joomlaDatabase = self::joomlaDatabase();
 
-		if (!(bool) $params->get('cfg_which_database', 0) && (int) $value !== 1)
-		{
-			return $joomlaDatabase;
-		}
+        // The global compatibility entry point can also be loaded directly
+        // before Joomla's component namespace registration has completed.
+        if (!class_exists(SportsManagementDatabaseResolver::class)) {
+            require_once __DIR__ . '/SportsManagementDatabaseResolver.php';
+        }
 
-		try
-		{
-			$driver = strtolower(trim((string) $params->get('jsm_dbtype', '')));
-			$driver = match ($driver)
-			{
-				'postgresql' => 'pgsql',
-				'' => 'mysqli',
-				default => $driver,
-			};
+        // Accept complete decimal mode values only; never let a string with
+        // a numeric prefix request an unrelated database connection.
+        $selector = $value === 1 || (is_string($value) && strlen($value) <= 64
+            && preg_match('/^0*1$/D', $value) === 1) ? 1 : 0;
+        $database = (new SportsManagementDatabaseResolver())->resolve($selector, $joomlaDatabase);
 
-			$factory = new DatabaseFactory;
-			self::$_jsm_db = $factory->getDriver(
-				$driver,
-				array(
-					'host' => (string) $params->get('jsm_host', ''),
-					'user' => (string) $params->get('jsm_user', ''),
-					'password' => (string) $params->get('jsm_password', ''),
-					'database' => (string) $params->get('jsm_db', ''),
-					'prefix' => (string) $params->get('jsm_dbprefix', ''),
-					'select' => true,
-				)
-			);
+        // Only expose an authorised external driver to historical callers.
+        self::$_jsm_db = $database !== $joomlaDatabase ? $database : '';
 
-			$userId = (int) $params->get('jsm_server_user', 0);
-
-			if ($userId <= 0)
-			{
-				return $joomlaDatabase;
-			}
-
-			$db = self::$_jsm_db;
-			$profilePattern = 'jsmprofile.%';
-			$query = $db->createQuery()
-				->select(array(
-					$db->quoteName('profile_key'),
-					$db->quoteName('profile_value'),
-				))
-				->from($db->quoteName('#__user_profiles'))
-				->where($db->quoteName('user_id') . ' = :jsmServerUser')
-				->where($db->quoteName('profile_key') . ' LIKE :jsmProfilePattern')
-				->bind(':jsmServerUser', $userId, ParameterType::INTEGER)
-				->bind(':jsmProfilePattern', $profilePattern, ParameterType::STRING);
-
-			$db->setQuery($query);
-			$profiles = $db->loadAssocList('profile_key') ?: array();
-			$profileValue = static function (string $key) use ($profiles): string
-			{
-				return trim((string) ($profiles[$key]['profile_value'] ?? ''));
-			};
-
-			if (!(bool) $profileValue('jsmprofile.databaseaccess'))
-			{
-				return $joomlaDatabase;
-			}
-
-			$expectedSerial = (string) $params->get('jsm_user_serialnumber', '');
-			$actualSerial = $profileValue('jsmprofile.serialnumber');
-
-			if (!hash_equals($expectedSerial, $actualSerial))
-			{
-				return $joomlaDatabase;
-			}
-
-			$accessFrom = $profileValue('jsmprofile.access_from');
-			$accessTo = $profileValue('jsmprofile.access_to');
-
-			if ($accessFrom === '' || $accessTo === '')
-			{
-				return $joomlaDatabase;
-			}
-
-			$timestampFrom = self::getTimestamp($accessFrom);
-			$timestampTo = self::getTimestamp($accessTo);
-			$timestampNow = self::getTimestamp();
-
-			if (
-				is_int($timestampFrom)
-				&& is_int($timestampTo)
-				&& is_int($timestampNow)
-				&& $timestampNow >= $timestampFrom
-				&& $timestampNow <= $timestampTo
-			)
-			{
-				return self::$_jsm_db;
-			}
-		}
-		catch (\Throwable $e)
-		{
-			Log::add(Text::_($e->getMessage()), Log::ERROR, 'jsmerror');
-			Log::add(Text::_((string) $e->getCode()), Log::ERROR, 'jsmerror');
-		}
-
-		return $joomlaDatabase;
+        return $database;
 	}
-
 
 	/**
 	 * self::getTimestamp()
@@ -1956,7 +1870,7 @@ var <?php echo $placeholder; ?> = new Array;
 			return false;
 		}
 
-		$databaseSelector = self::administratorApplication()->getInput()->getInt('cfg_which_database', 0);
+		$databaseSelector = self::presentationApplication()->getInput()->get('cfg_which_database', 0, 'raw');
 		$db = self::getDBConnection(true, $databaseSelector);
 		$query = $db->createQuery()
 			->select(array(

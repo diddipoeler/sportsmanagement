@@ -6,12 +6,16 @@ on:
     paths:
       - 'admin/helpers/sportsmanagement.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
+      - 'admin/src/Helper/SportsManagementDatabaseResolver.php'
+      - '.github/tests/joomla56_database_selector_boundaries.php'
       - '.github/workflows/joomla5-6-admin-helper-database-apis-batch388.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/helpers/sportsmanagement.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
+      - 'admin/src/Helper/SportsManagementDatabaseResolver.php'
+      - '.github/tests/joomla56_database_selector_boundaries.php'
       - '.github/workflows/joomla5-6-admin-helper-database-apis-batch388.yml'
 
 permissions:
@@ -38,7 +42,10 @@ jobs:
           done
           grep -Fq -- '@version    5.6.0' "$file"
           grep -Fq -- 'DatabaseInterface::class' "$file"
-          grep -Fq -- 'new DatabaseFactory' "$file"
+          grep -Fq -- '(new SportsManagementDatabaseResolver())->resolve(' "$file"
+          ! grep -Fq -- 'new DatabaseFactory' "$file"
+          grep -Fq -- 'new DatabaseFactory' admin/src/Helper/SportsManagementDatabaseResolver.php
+          php .github/tests/joomla56_database_selector_boundaries.php
           grep -Fq -- 'ParameterType::INTEGER' "$file"
           ! grep -Fq -- 'JDatabaseDriver::' "$file"
           ! grep -Fq -- 'JDatabase::' "$file"

@@ -14,9 +14,13 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Legacy;
 
 defined('_JEXEC') or die();
 use Joomla\CMS\Application\AdministratorApplication;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\ProjectModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\PlayerModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Model\TeamModel;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
+use Diddipoeler\Component\SportsManagement\Administrator\Table\SeasonteamTable;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Layout\FileLayout;
-use Joomla\CMS\Table\Table;
 use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Language\Text;
@@ -26,7 +30,6 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Form\Form;
-use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Exception;
 use Joomla\CMS\HTML\Helpers\Sidebar;
 use sportsmanagementHelper;
@@ -89,6 +92,28 @@ class sportsmanagementView extends BaseHtmlView
     public $jsmstartzeit = 0;
 	public $jsmendzeit = 0;
 	public $jsmseitenaufbau = 0;
+
+    /**
+     * Read a season-team and its team on the same native model connection.
+     * @param int $seasonTeamId Selected season-team identifier.
+     * @return object|null Team data, or null when the relation is missing.
+     */
+    private function projectTeamForPresentation(int $seasonTeamId): ?object
+    {
+        if ($seasonTeamId <= 0) {
+            return null;
+        }
+
+        $model = AdministratorModelFactory::create($this->app, TeamModel::class);
+        $table = new SeasonteamTable($model->getDatabase(), true);
+        if (!$table->load($seasonTeamId) || (int) ($table->team_id ?? 0) <= 0) {
+            return null;
+        }
+
+        $team = $model->getTeam($table->team_id, 0);
+
+        return is_object($team) ? $team : null;
+    }
 
 	/**
 	 * Prepare the administrator view, register shared assets and configure
@@ -335,8 +360,7 @@ img.car {
 	$this->jsmmessage     = '';
 	$this->jsmmessagetype = 'notice';
 
-	$mdlProject               = BaseDatabaseModel::getInstance('Project', 'sportsmanagementModel');
-	$this->templateConfig = $mdlProject->getTemplateConfig($this->project_id, 'backend_' . $this->getName());
+	$this->templateConfig = ProjectModel::getTemplateConfig($this->project_id, 'backend_' . $this->getName());
 
 
 		switch ($this->view)
@@ -550,9 +574,10 @@ $this->app->setUserState('com_sportsmanagement.itemname', Text::_($this->item->n
 break;
 case 'teamplayer':
 case 'projectreferee':
-$mdlPerson = BaseDatabaseModel::getInstance("player", "sportsmanagementModel");
+$mdlPerson = AdministratorModelFactory::create($this->app, PlayerModel::class);
 $project_person = $mdlPerson->getPerson($this->item->person_id);
-$this->app->setUserState('com_sportsmanagement.itemname', $project_person->lastname . ' - ' . $project_person->firstname);
+$this->app->setUserState('com_sportsmanagement.itemname', is_object($project_person)
+    ? ($project_person->lastname ?? '') . ' - ' . ($project_person->firstname ?? '') : '');
 break;
 case 'player':
 $this->app->setUserState('com_sportsmanagement.itemname', $this->item->lastname.' '.$this->item->firstname);
@@ -562,12 +587,8 @@ $this->app->setUserState('com_sportsmanagement.itemname', $this->item->author);
 break;
 
 case 'projectteam':
-$team_id = $this->item->team_id;
-$season_team = Table::getInstance('seasonteam', 'sportsmanagementTable');
-$season_team->load($team_id);
-$mdlTeam = BaseDatabaseModel::getInstance('Team', 'sportsmanagementModel');
-$this->project_team = $mdlTeam->getTeam($season_team->team_id, 0);
-$this->app->setUserState('com_sportsmanagement.itemname', $this->project_team->name);
+$this->project_team = $this->projectTeamForPresentation((int) $this->item->team_id);
+$this->app->setUserState('com_sportsmanagement.itemname', $this->project_team->name ?? '');
 
 break;
 }

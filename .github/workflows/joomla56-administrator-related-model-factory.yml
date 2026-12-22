@@ -20,6 +20,9 @@ on:
       - 'admin/src/Service/JoomLeagueConversionEngine.php'
       - 'admin/src/Helper/ActionLogHelper.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
+      - 'admin/src/Legacy/JSMModelAdmin.php'
+      - 'admin/src/Legacy/sportsmanagementView.php'
+      - '.github/tests/joomla56_legacy_admin_factory_boundary.php'
       - '.github/tests/joomla56_actionlog_factory_fixture.php'
       - '.github/tests/joomla56_club_history_log_navigation_regression.php'
       - '.github/tests/joomla56_match_outcome_actionlog_toptipper.php'
@@ -82,6 +85,13 @@ jobs:
           php -l admin/src/Service/JoomLeagueConversionEngine.php
           php -l admin/src/Helper/ActionLogHelper.php
           php -l admin/src/Helper/SportsManagementHelper.php
+          php -l admin/src/Legacy/JSMModelAdmin.php
+          php -l admin/src/Legacy/sportsmanagementView.php
+          if grep -En -- 'BaseDatabaseModel::getInstance|->createModel[[:space:]]*\(' admin/src/Legacy/JSMModelAdmin.php admin/src/Legacy/sportsmanagementView.php; then
+            echo 'Legacy administrator adapter bypasses native related-model factory.' >&2
+            exit 1
+          fi
+          php .github/tests/joomla56_legacy_admin_factory_boundary.php
           php -l .github/tests/joomla56_actionlog_factory_fixture.php
           php -l .github/tests/joomla56_club_history_log_navigation_regression.php
           php -l .github/tests/joomla56_match_outcome_actionlog_toptipper.php
