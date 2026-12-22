@@ -20,8 +20,8 @@ final class SportsManagementSiteApplicationResolver
      * Return a validated Joomla site application from dependency injection.
      *
      * Prevents administrator or missing application services from being used
-     * to handle SportsManagement frontend requests and removes reliance on
-     * the legacy static Joomla application factory. Container failures are
+     * to handle SportsManagement frontend requests. Uses the concrete site
+     * application service instead of the global application accessor. Container failures are
      * converted into a predictable runtime exception, retaining the cause.
      *
      * @return SiteApplication Active Joomla frontend application.
@@ -29,7 +29,7 @@ final class SportsManagementSiteApplicationResolver
      */
     public static function resolve(): SiteApplication
     {
-        // Use Joomla's application service instead of the removed legacy Factory::getApplication() API.
+        // Use Joomla's application service so frontend-only callers cannot resolve the wrong client.
         try {
             $app = Factory::getContainer()->get(SiteApplication::class);
         } catch (\Throwable $exception) {

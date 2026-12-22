@@ -13,6 +13,31 @@ namespace Joomla\CMS\Application {
 }
 namespace Joomla\Database {
     interface DatabaseInterface {}
+    class ParameterType { public const INTEGER = 'integer'; }
+}
+namespace Joomla\CMS\Language {
+    class Text {
+        public static function _(string $key): string { return $key; }
+    }
+}
+namespace Joomla\CMS\HTML {
+    class HTMLHelper {
+        public static function link(string $url, string $label): string {
+            return '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">' . $label . '</a>';
+        }
+    }
+}
+namespace Diddipoeler\Component\SportsManagement\Site\Helper {
+    class RouteHelper {
+        public static function getSportsmanagementRoute(string $view, array $parameters): string {
+            return $view . '?' . http_build_query($parameters);
+        }
+    }
+    class SiteRouteHelper {
+        public static function view(string $view, array $parameters): string {
+            return 'native-' . $view . '?' . http_build_query($parameters);
+        }
+    }
 }
 namespace Joomla\CMS\Component {
     class ComponentHelper
@@ -52,12 +77,25 @@ namespace Joomla\CMS {
     }
 }
 namespace Diddipoeler\Component\SportsManagement\Site\Service {
+    class SportsManagementDatabaseResolver
+    {
+        public static array $modes = [];
+        /** Record the requested mode and simulate the two authorised connections. */
+        public static function resolve(\Joomla\Database\DatabaseInterface $database, int $mode): \Joomla\Database\DatabaseInterface
+        {
+            self::$modes[] = $mode;
+            return $mode === 1 ? new \PresentationDatabase('alternate') : $database;
+        }
+    }
     class SportsManagementSiteApplicationResolver
     {
+        public static mixed $project = '37:fixture';
+        public static mixed $mode = 0;
         /** Supply only the site request needed by the native presentation helper. */
         public static function resolve(): \Joomla\CMS\Application\CMSApplicationInterface
         {
             return new class implements \Joomla\CMS\Application\CMSApplicationInterface {
+                public function isClient(string $client): bool { return $client === 'site'; }
                 /** Return a frontend request with a selected project. */
                 public function getInput(): object
                 {
@@ -65,12 +103,20 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
                         /** Return the raw request default. */
                         public function get(string $key, mixed $default, string $filter): mixed
                         {
-                            return $default;
+                            if ($filter !== 'raw') { throw new \RuntimeException('Expected raw request input.'); }
+                            return match ($key) {
+                                'p' => SportsManagementSiteApplicationResolver::$project,
+                                'cfg_which_database' => SportsManagementSiteApplicationResolver::$mode,
+                                default => $default,
+                            };
                         }
-                        /** Return the seeded project ID and all other defaults. */
+                        /** Reject integer-filtered project or database selections. */
                         public function getInt(string $key, int $default = 0): int
                         {
-                            return $key === 'p' ? 37 : $default;
+                            if (in_array($key, ['p', 'cfg_which_database'], true)) {
+                                throw new \RuntimeException('Presentation input was coerced.');
+                            }
+                            return $default;
                         }
                     };
                 }
@@ -112,12 +158,18 @@ namespace {
     final class PresentationQuery
     {
         public string $table = '';
+        public array $bindings = [];
+        public array $conditions = [];
 
         /** Record the table selected by the native matchday title query. */
         public function __call(string $method, array $arguments): self
         {
             if ($method === 'from') {
-                $this->table = $arguments[0];
+                $this->table = explode(' ', $arguments[0], 2)[0];
+            } elseif ($method === 'bind') {
+                $this->bindings[$arguments[0]] = $arguments[1];
+            } elseif ($method === 'where') {
+                $this->conditions[] = $arguments[0];
             }
             return $this;
         }
@@ -126,28 +178,47 @@ namespace {
     final class PresentationDatabase implements \Joomla\Database\DatabaseInterface
     {
         public static bool $roundExists = true;
+        public static array $reads = [];
+        public function __construct(private string $source = 'primary') {}
         private PresentationQuery $query;
 
         /** Provide the fluent query recorder expected by the native helper. */
         public function createQuery(): PresentationQuery { return new PresentationQuery(); }
 
         /** Retain the query for the requested fixture read. */
-        public function setQuery(PresentationQuery $query): void { $this->query = $query; }
+        public function quoteName(string $name, ?string $alias = null): string {
+            return $alias === null ? $name : $name . ' ' . $alias;
+        }
+        public function setQuery(PresentationQuery $query, int $offset = 0, int $limit = 0): void {
+            $this->query = $query;
+            self::$reads[] = [$query->table, $query->bindings, $this->source, $query->conditions];
+        }
 
         /** Return a project or round and support a stale round selection. */
         public function loadObject(): ?object
         {
-            if ($this->query->table === '#__sportsmanagement_round') {
-                return self::$roundExists ? (object) ['id' => 82, 'name' => 'Round 82'] : null;
-            }
-            return (object) ['id' => 37, 'project_slug' => '37:fixture'];
+            $id = $this->query->bindings[':presentationId'] ?? 0;
+            $project = $this->query->bindings[':presentationProject'] ?? 0;
+            return match ($this->query->table) {
+                '#__sportsmanagement_round' => self::$roundExists && $id === 82 && $project === 37
+                    ? (object) ['id' => 82, 'alias' => 'round-82', 'name' => 'Round 82'] : null,
+                '#__sportsmanagement_division' => $id === 7 && $project === 37
+                    ? (object) ['id' => 7, 'alias' => 'division', 'name' => 'A & B', 'shortname' => 'AB'] : null,
+                '#__sportsmanagement_project_team' => $id === 21 && $project === 37
+                    ? (object) ['project_playground' => $this->source === 'alternate' ? 9 : 0, 'club_playground' => 10] : null,
+                '#__sportsmanagement_playground' => in_array($id, [9, 10], true)
+                    ? (object) ['id' => $id, 'alias' => 'venue-' . $id, 'name' => '<Venue ' . $id . '>', 'short_name' => 'V', 'address' => "O'Neil", 'zipcode' => '37', 'city' => 'City'] : null,
+                default => $id === 37 ? (object) ['id' => 37, 'alias' => 'fixture'] : null,
+            };
         }
     }
 
     $root = dirname(__DIR__, 2);
     require $root . '/admin/src/Helper/SportsManagementHelper.php';
     require $root . '/site/src/Service/SiteModelFactory.php';
+    require $root . '/site/src/Service/MatchPresentationReader.php';
     require $root . '/site/src/Helper/HtmlPresentationHelper.php';
+    require $root . '/site/src/Legacy/TeamplanHtmlFacade.php';
     require $root . '/admin/src/View/Statistic/HtmlView.php';
 
     if (defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO') || class_exists('sportsmanagementHelper', false)) {
@@ -174,6 +245,64 @@ namespace {
     HtmlPresentationHelper::showMatchdaysTitle('Results', 99, $config);
     if (ob_get_clean() !== 'Results - ') {
         throw new RuntimeException('Stale round must not raise a null-property warning.');
+    }
+
+    $resolver = \Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver::class;
+    $legacy = \Diddipoeler\Component\SportsManagement\Site\Legacy\TeamplanHtmlFacade::class;
+    $reader = \Diddipoeler\Component\SportsManagement\Site\Service\MatchPresentationReader::class;
+    foreach (['7junk', '7:bad<script>', true, [], str_repeat('9', 40)] as $invalid) {
+        if ($reader::id($invalid, true) !== 0) { throw new RuntimeException('Malformed presentation key accepted.'); }
+    }
+    if ($reader::id('0007:', true) !== 7 || $reader::id('7:division', true) !== 7) {
+        throw new RuntimeException('Valid historical division routes changed.');
+    }
+
+    $home = (object) ['id' => 1];
+    $guest = (object) ['id' => 2];
+    $divisionConfig = ['switch_home_guest' => 1, 'show_division_name' => 'name', 'show_division_link' => 0];
+    $resolver::$mode = '0001';
+    if (HtmlPresentationHelper::showDivisonRemark($home, $guest, $divisionConfig, '7:division') !== 'A &amp; B'
+        || $home->id !== 1 || $guest->id !== 2 || $home->division_id !== 7 || $guest->division_id !== 7
+        || end(PresentationDatabase::$reads)[2] !== 'alternate') {
+        throw new RuntimeException('Division presentation lost its team identities, label or authorised database.');
+    }
+    $resolver::$project = '99:other';
+    if (HtmlPresentationHelper::showDivisonRemark($home, $guest, $divisionConfig, 7) !== '&nbsp;'
+        || $home->division_id !== 0) {
+        throw new RuntimeException('Foreign project division was displayed.');
+    }
+    $count = count(PresentationDatabase::$reads);
+    if (HtmlPresentationHelper::showDivisonRemark($home, $guest, $divisionConfig, '7junk') !== '&nbsp;'
+        || count(PresentationDatabase::$reads) !== $count) {
+        throw new RuntimeException('Malformed division triggered a lookup.');
+    }
+    $legacy::$project = (object) ['id' => 37, 'slug' => '37:fixture', 'round_slug' => '82:round-82'];
+    $divisionConfig['show_division_link'] = 1;
+    if (!str_contains($legacy::showDivisonRemark($home, $guest, $divisionConfig, '7:division'), 'native-ranking?')
+        || $home->division_id !== 7) {
+        throw new RuntimeException('Legacy team-plan facade did not preserve its explicit project.');
+    }
+
+    foreach ([['0001', 9, 'alternate'], ['1junk', 10, 'primary']] as [$raw, $venueId, $source]) {
+        $resolver::$mode = $raw;
+        $game = (object) ['project_id' => 37, 'project_slug' => '37:fixture', 'projectteam1_id' => 21,
+            'playground_id' => 0, 'playground_slug' => '99:stale'];
+        ob_start();
+        $legacy::showMatchPlayground($game, ['show_playground' => 1, 'show_playground_name' => 'name']);
+        $html = ob_get_clean();
+        if ($game->playground_id !== $venueId
+            || !str_contains($html, 'pgid=' . $venueId . '%3Avenue-' . $venueId)
+            || !str_contains($html, '&lt;Venue ' . $venueId . '&gt;')
+            || str_contains($html, '<Venue') || end(PresentationDatabase::$reads)[2] !== $source) {
+            throw new RuntimeException('Venue fallback leaked a stale source, route or unsafe name.');
+        }
+    }
+    $before = count(PresentationDatabase::$reads);
+    $game->playground_id = '9junk';
+    ob_start();
+    HtmlPresentationHelper::showMatchPlayground($game, ['show_playground' => 1]);
+    if (ob_get_clean() !== '' || count(PresentationDatabase::$reads) !== $before) {
+        throw new RuntimeException('Invalid explicit venue triggered a fallback.');
     }
 
     $decode = new ReflectionMethod(StatisticView::class, 'decodeStatisticParameters');

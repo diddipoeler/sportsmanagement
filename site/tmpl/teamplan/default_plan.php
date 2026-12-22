@@ -464,7 +464,14 @@ if (!empty($this->matches))
 					{
 						?>
                         <td id="teamplan-spielgruppe">
-							<?php echo HtmlPresentationHelper::showDivisonRemark($hometeam, $guestteam, $this->config, $match->division_slug); ?>
+							<?php echo HtmlPresentationHelper::showDivisonRemark(
+                                $hometeam, $guestteam, $this->config, $match->division_slug ?? 0,
+                                (object) [
+                                    'id' => $match->project_id ?? null,
+                                    'slug' => $match->project_slug ?? null,
+                                    'round_slug' => $match->round_slug ?? null,
+                                ]
+                            ); ?>
                         </td>
 						<?php
 					}

@@ -12,16 +12,11 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
-use Joomla\CMS\Application\CMSApplicationInterface;
+use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Factory;
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
-use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Database\DatabaseInterface;
 
 /**
  * Narrow Joomla 5/6 presentation facade for the historical teamplan templates.
@@ -33,15 +28,6 @@ use Joomla\Database\DatabaseInterface;
  */
 final class TeamplanHtmlFacade
 {
-    /**
-     * Return the active Joomla application for the historical teamplan route context.
-     * @return CMSApplicationInterface Active Joomla application.
-     */
-    private static function siteApplication(): CMSApplicationInterface
-    {
-        return SportsManagementSiteApplicationResolver::resolve();
-    }
-
     public static $project = null;
     public static array $teams = [];
 
@@ -313,7 +299,7 @@ final class TeamplanHtmlFacade
     }
 
     /**
-     * Apply the requested home-away display order, update both team objects with the selected division metadata or clear it, then render one or two division labels according to the configuration.
+     * Delegate the project-scoped division label to native match presentation.
      * @param mixed $hometeam Home team passed by reference.
      * @param mixed $guestteam Away team passed by reference.
      * @param array $config Division display options passed by reference.
@@ -322,133 +308,22 @@ final class TeamplanHtmlFacade
      */
     public static function showDivisonRemark(&$hometeam, &$guestteam, &$config, $divisionId = 0): string
     {
-        $output = '';
-        if (!empty($config['switch_home_guest'])) {
-            $tmp = $hometeam;
-            $hometeam = $guestteam;
-            $guestteam = $tmp;
-        }
-
-        $divisionId = (int) $divisionId;
-        if ($divisionId > 0) {
-            $db = self::database();
-            $query = $db->getQuery(true)
-                ->select([$db->quoteName('id'), $db->quoteName('alias'), $db->quoteName('name'), $db->quoteName('shortname')])
-                ->from($db->quoteName('#__sportsmanagement_division'))
-                ->where($db->quoteName('id') . ' = ' . $divisionId);
-            $db->setQuery($query, 0, 1);
-            $division = $db->loadObject();
-
-            foreach ([$hometeam, $guestteam] as $team) {
-                $team->division_id = $divisionId;
-                $team->division_slug = $division ? $division->id . ':' . $division->alias : $divisionId . ':';
-                $team->division_name = (string) ($division->name ?? '');
-                $team->division_shortname = (string) ($division->shortname ?? '');
-            }
-        } else {
-            foreach ([$hometeam, $guestteam] as $team) {
-                $team->division_id = 0;
-                $team->division_slug = '0:';
-                $team->division_name = '';
-                $team->division_shortname = '';
-            }
-        }
-
-        if ((int) ($hometeam->division_id ?? 0) <= 0 || (int) ($guestteam->division_id ?? 0) <= 0) {
-            return '&nbsp;';
-        }
-
-        $config['spacer'] = $config['spacer'] ?? '/';
-        $nameType = 'division_' . ($config['show_division_name'] ?? 'name');
-        $output .= self::divisionLabel($hometeam, $nameType, $config);
-        if ((int) $hometeam->division_id !== (int) $guestteam->division_id) {
-            $output .= $config['spacer'] . self::divisionLabel($guestteam, $nameType, $config);
-        }
-
-        return $output;
+        return HtmlPresentationHelper::showDivisonRemark(
+            $hometeam, $guestteam, $config, $divisionId, is_object(self::$project) ? self::$project : null, true
+        );
     }
 
     /**
-     * Resolve the match venue from the match record, home team or club default and cache the fallback on the team object. Emit the configured venue link or alternative-venue warning directly.
+     * Delegate venue selection and output to the native presentation helper without a mutable shared team cache.
      * @param mixed $game Match record passed by reference.
      * @param array $config Venue display options.
      * @return string Empty string; output is emitted directly.
      */
     public static function showMatchPlayground(&$game, $config = []): string
     {
-        $projectTeamId = (int) ($game->projectteam1_id ?? 0);
-        if (!isset(self::$teams[$projectTeamId])) {
-            self::$teams[$projectTeamId] = (object) ['standard_playground' => 0, 'club_id' => 0];
-        }
-        $team = self::$teams[$projectTeamId];
-
-        if (empty($config['show_playground']) && empty($config['show_playground_alert'])) {
-            return '';
-        }
-        if (!property_exists($game, 'playground_id')) {
-            return '';
-        }
-
-        $db = self::database();
-        if (empty($game->playground_id)) {
-            $game->playground_id = (int) ($team->standard_playground ?? 0);
-        }
-        if (empty($game->playground_id) && !empty($team->club_id)) {
-            $query = $db->getQuery(true)
-                ->select($db->quoteName('standard_playground'))
-                ->from($db->quoteName('#__sportsmanagement_club'))
-                ->where($db->quoteName('id') . ' = ' . (int) $team->club_id);
-            $db->setQuery($query, 0, 1);
-            $game->playground_id = (int) $db->loadResult();
-            $team->standard_playground = $game->playground_id;
-        }
-
-        if (empty($config['show_playground']) && !empty($config['show_playground_alert'])
-            && (int) ($team->standard_playground ?? 0) === (int) $game->playground_id) {
-            echo '-';
-            return '';
-        }
-
-        $boldStart = '';
-        $boldEnd = '';
-        $toolTipTitle = Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_MATCH');
-        $alert = '';
-        if ((int) ($team->standard_playground ?? 0) !== (int) $game->playground_id) {
-            if ((int) ($config['show_playground_alert'] ?? 0) === 1) {
-                $boldStart = '<b style="color:red; ">';
-                $boldEnd = '</b>';
-                $toolTipTitle = Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_NEWS');
-            } elseif ((int) ($config['show_playground_alert'] ?? 0) === 2) {
-                $alert = '<b style="color:red; ">' . Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_NEWS') . ':</b> ';
-            }
-        }
-
-        $query = $db->getQuery(true)
-            ->select('*')
-            ->from($db->quoteName('#__sportsmanagement_playground'))
-            ->where($db->quoteName('id') . ' = ' . (int) $game->playground_id);
-        $db->setQuery($query, 0, 1);
-        $playground = $db->loadObject() ?: (object) ['id' => 0, 'alias' => '', 'name' => '', 'short_name' => '', 'address' => '', 'zipcode' => '', 'city' => ''];
-        $toolTipText = (string) ($playground->name ?? '') . '&lt;br /&gt;'
-            . (string) ($playground->address ?? '') . '&lt;br /&gt;'
-            . (string) ($playground->zipcode ?? '') . ' ' . (string) ($playground->city ?? '') . '&lt;br /&gt;';
-        $input = self::siteApplication()->getInput();
-        $slug = (string) ($game->playground_slug ?? '');
-        if ($slug === '' && !empty($playground->id)) {
-            $slug = $playground->id . ':' . ($playground->alias ?? '');
-        }
-        $link = SiteRouteHelper::view('playground', [
-            'cfg_which_database' => SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw')),
-            's' => $input->getInt('s', 0),
-            'p' => (string) ($game->project_slug ?? ''),
-            'pgid' => $slug,
-        ]);
-        $name = (($config['show_playground_name'] ?? 'name') === 'name') ? $playground->name : $playground->short_name;
-        $html = '<span class="hasTip" title="' . $toolTipTitle . ' :: ' . $toolTipText . '">'
-            . $alert . HTMLHelper::link($link, $boldStart . $name . $boldEnd) . ' </span>';
-        echo $html;
-
-        return '';
+        return (string) HtmlPresentationHelper::showMatchPlayground(
+            $game, $config, is_object(self::$project) ? self::$project : null, true
+        );
     }
 
     /**
@@ -562,43 +437,5 @@ final class TeamplanHtmlFacade
             . '&nbsp;(' . Text::_((string) ($substitution->out_position ?? '')) . ')<br />'
             . $imgIn . '&nbsp;' . \sportsmanagementHelper::formatName(null, $substitution->firstname ?? '', $substitution->nickname ?? '', $substitution->lastname ?? '', $format)
             . '&nbsp;(' . Text::_((string) ($substitution->in_position ?? '')) . ')<br /><br /></li>';
-    }
-
-    /**
-     * Read the selected division name property and optionally link it to the project ranking using the current request database, season and project context.
-     * @param object $team Team division metadata.
-     * @param string $nameType Division label property.
-     * @param array $config Division link options.
-     * @return string Division label or link markup.
-     */
-    private static function divisionLabel(object $team, string $nameType, array $config): string
-    {
-        $label = (string) ($team->{$nameType} ?? '');
-        if (empty($config['show_division_link'])) {
-            return $label;
-        }
-        $input = self::siteApplication()->getInput();
-        $project = self::$project;
-        $link = SiteRouteHelper::view('ranking', [
-            'cfg_which_database' => SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw')),
-            's' => $input->getInt('s', 0),
-            'p' => (string) ($project->slug ?? ''),
-            'type' => 0,
-            'r' => (string) ($project->round_slug ?? ''),
-            'from' => 0,
-            'to' => 0,
-            'division' => (string) ($team->division_slug ?? ''),
-        ]);
-
-        return HTMLHelper::link($link, $label);
-    }
-
-    /**
-     * Retrieve the primary Joomla database service from the dependency injection container for venue and division lookups.
-     * @return DatabaseInterface Joomla database connection.
-     */
-    private static function database(): DatabaseInterface
-    {
-        return Factory::getContainer()->get(DatabaseInterface::class);
     }
 }

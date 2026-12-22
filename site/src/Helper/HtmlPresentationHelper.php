@@ -14,15 +14,13 @@ namespace Diddipoeler\Component\SportsManagement\Site\Helper;
 \defined('_JEXEC') or die;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
-use \stdClass;
-use \Exception;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
-use Joomla\CMS\Table\Table;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchPresentationReader;
 use Joomla\CMS\Component\ComponentHelper;
 
 /**
@@ -43,6 +41,62 @@ class HtmlPresentationHelper
     private static function siteApplication(): CMSApplicationInterface
     {
         return SportsManagementSiteApplicationResolver::resolve();
+    }
+
+    /**
+     * Resolve the project from the raw route, or a provided legacy context when absent.
+     * @param CMSApplicationInterface $app Active site request.
+     * @param object|null $context Explicit project context from a legacy caller.
+     * @return int Valid project ID, or zero for invalid input.
+     */
+    private static function presentationProjectId(CMSApplicationInterface $app, ?object $context = null): int
+    {
+        if ($context !== null && ($context->id ?? $context->slug ?? null) !== null) {
+            return MatchPresentationReader::id($context->id ?? $context->slug, true);
+        }
+        $raw = $app->getInput()->get('p', null, 'raw');
+        if ($raw === null && is_object(self::$project)) {
+            $raw = self::$project->id ?? null;
+        }
+
+        return MatchPresentationReader::id($raw, true);
+    }
+
+    /**
+     * Preserve a valid matching project route alias, otherwise use the numeric ID.
+     * @param int $projectId Active project ID.
+     * @param mixed $preferred Optional known project route.
+     * @return string Valid project route reference.
+     */
+    private static function presentationProjectSlug(int $projectId, mixed $preferred = null): string
+    {
+        $slug = $preferred ?? (is_object(self::$project) ? self::$project->slug ?? null : null);
+        return $projectId > 0 && MatchPresentationReader::id($slug, true) === $projectId
+            ? (string) $slug : MatchPresentationReader::slug($projectId, null);
+    }
+
+    /**
+     * Escape optional database presentation fields for HTML output.
+     * @param mixed $value Stored text or optional scalar value.
+     * @return string HTML-safe text.
+     */
+    private static function presentationText(mixed $value): string
+    {
+        return is_string($value) || is_int($value)
+            ? htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '';
+    }
+
+    /**
+     * Preserve the route strategy of native and historical presentation callers.
+     * @param string $view Target component view.
+     * @param array $parameters Validated route parameters.
+     * @param bool $native True for callers already using the native route helper.
+     * @return string Routed component URL.
+     */
+    private static function presentationRoute(string $view, array $parameters, bool $native): string
+    {
+        return $native ? SiteRouteHelper::view($view, $parameters)
+            : RouteHelper::getSportsmanagementRoute($view, $parameters);
     }
 
 	static $roundid = 0;
@@ -528,96 +582,57 @@ class HtmlPresentationHelper
 	 * @param   mixed    $hometeam
 	 * @param   mixed    $guestteam
 	 * @param   mixed    $config
-	 * @param   integer  $division_id
-	 *
-	 * @return
+	 * @param   mixed    $division_id Division ID or route slug.
+     * @param   object|null $projectContext Explicit match project context.
+     * @param   bool $nativeRouting Use the native route helper.
+	 * @return string
 	 */
-	public static function showDivisonRemark(&$hometeam, &$guestteam, &$config, $division_id = 0)
+	public static function showDivisonRemark(&$hometeam, &$guestteam, &$config, $division_id = 0, ?object $projectContext = null, bool $nativeRouting = false)
 	{
-		$app = self::siteApplication();
+        $app = self::siteApplication();
+        $projectId = self::presentationProjectId($app, $projectContext);
+        $divisionId = MatchPresentationReader::id($division_id, true);
+        $division = $projectId > 0 && $divisionId > 0
+            ? MatchPresentationReader::forApplication($app)->division($projectId, $divisionId) : null;
 
-		$output = '';
+        // Both teams represent the same match division. Never swap references
+        // or assign a foreign/missing division to the existing team records.
+        foreach ([$hometeam, $guestteam] as $team) {
+            $team->division_id = $division ? $divisionId : 0;
+            $team->division_slug = $division ? MatchPresentationReader::slug($divisionId, $division->alias ?? null) : '0:';
+            $team->division_name = $division->name ?? '';
+            $team->division_shortname = $division->shortname ?? '';
+        }
+        if (!$division) {
+            return '&nbsp;';
+        }
 
-		if ($config['switch_home_guest']) {
-			$tmpteam = & $hometeam;
-			$hometeam = & $guestteam;
-			$guestteam = & $tmpteam;
-		}
+        $config['spacer'] = $config['spacer'] ?? '/';
+        $label = self::presentationText(
+            ($config['show_division_name'] ?? 'name') === 'shortname'
+                ? $hometeam->division_shortname : $hometeam->division_name
+        );
 
-		/** die gruppen aus der spielpaarung setzen */
-		$division = Table::getInstance('division', 'sportsmanagementTable');
+        if (empty($config['show_division_link'])) {
+            return $label;
+        }
 
-		if ($division_id) {
-			$division->load((int) $division_id);
-			$hometeam->division_id = $division_id;
-			$hometeam->division_slug = $division->id . ':' . $division->alias;
-			$hometeam->division_name = $division->name;
-			$hometeam->division_shortname = $division->shortname;
-			$guestteam->division_id = $division_id;
-			$guestteam->division_slug = $division->id . ':' . $division->alias;
-			$guestteam->division_name = $division->name;
-			$guestteam->division_shortname = $division->shortname;
-		} else {
-			$hometeam->division_id = $division_id;
-			$hometeam->division_slug = $division_id . ':' . '';
-			$hometeam->division_name = '';
-			$hometeam->division_shortname = '';
-			$guestteam->division_id = $division_id;
-			$guestteam->division_slug = $division_id . ':' . '';
-			$guestteam->division_name = '';
-			$guestteam->division_shortname = '';
-		}
+        $projectSlug = self::presentationProjectSlug($projectId, $projectContext->slug ?? null);
+        $context = $projectContext ?? self::$project;
+        $roundSlug = is_object($context) && MatchPresentationReader::id($context->id ?? $context->slug ?? null, true) === $projectId
+            ? $context->round_slug ?? 0 : 0;
+        $link = self::presentationRoute('ranking', [
+            'cfg_which_database' => SiteModelFactory::requestDatabaseMode($app),
+            's' => $app->getInput()->getInt('s', 0),
+            'p' => $projectSlug,
+            'type' => 0,
+            'r' => MatchPresentationReader::id($roundSlug, true) > 0 ? $roundSlug : 0,
+            'from' => 0,
+            'to' => 0,
+            'division' => $hometeam->division_slug,
+        ], $nativeRouting);
 
-
-		if ((isset($hometeam) && $hometeam->division_id > 0) && (isset($guestteam) && $guestteam->division_id > 0)) {
-			if (!isset($config['spacer'])) {
-				$config['spacer'] = '/';
-			}
-
-			$nametype = 'division_' . $config['show_division_name'];
-
-			if ($config['show_division_link']) {
-				$routeparameter = array();
-				$routeparameter['cfg_which_database'] = SiteModelFactory::requestDatabaseMode(self::siteApplication());
-				$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
-				$routeparameter['p'] = self::$project->slug;
-				$routeparameter['type'] = 0;
-				$routeparameter['r'] = self::$project->round_slug;
-				$routeparameter['from'] = 0;
-				$routeparameter['to'] = 0;
-				$routeparameter['division'] = $hometeam->division_slug;
-				$link = RouteHelper::getSportsmanagementRoute('ranking', $routeparameter);
-
-				$output .= HTMLHelper::link($link, $hometeam->$nametype);
-			} else {
-				$output .= $hometeam->$nametype;
-			}
-
-			if ($hometeam->division_id != $guestteam->division_id) {
-				$output .= $config['spacer'];
-
-				if ($config['show_division_link']) {
-					$routeparameter = array();
-					$routeparameter['cfg_which_database'] = SiteModelFactory::requestDatabaseMode(self::siteApplication());
-					$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
-					$routeparameter['p'] = self::$project->slug;
-					$routeparameter['type'] = 0;
-					$routeparameter['r'] = self::$project->round_slug;
-					$routeparameter['from'] = 0;
-					$routeparameter['to'] = 0;
-					$routeparameter['division'] = $guestteam->division_slug;
-					$link = RouteHelper::getSportsmanagementRoute('ranking', $routeparameter);
-
-					$output .= HTMLHelper::link($link, $guestteam->$nametype);
-				} else {
-					$output .= $guestteam->$nametype;
-				}
-			}
-		} else {
-			$output .= '&nbsp;';
-		}
-
-		return $output;
+        return HTMLHelper::link($link, $label);
 	}
 
 	/**
@@ -632,103 +647,67 @@ class HtmlPresentationHelper
 	 */
 	public static function showMatchdaysTitle($title, $current_round, &$config, $mode = 0)
 	{
-		$app = self::siteApplication();
-		$cfg_which_database = SiteModelFactory::requestDatabaseMode(self::siteApplication());
+        $app = self::siteApplication();
+        $projectId = self::presentationProjectId($app);
+        $roundId = MatchPresentationReader::id($current_round, true);
+        echo ($title != '') ? $title . ' - ' : $title;
 
-		// Get a db connection.
-		$db = SportsManagementHelper::getDBConnection(true, $cfg_which_database);
-		$query = $db->createQuery();
+        if ($roundId > 0) {
+            if ($projectId <= 0) {
+                return;
+            }
 
-		$projectid = self::siteApplication()->getInput()->getInt('p', 0);
+            $reader = MatchPresentationReader::forApplication($app);
+            $round = $reader->round($projectId, $roundId);
+            if (!$round) {
+                return;
+            }
 
-		// $thisproject = Table::getInstance('Project','sportsmanagementTable');
-		// $thisproject->load($projectid);
+            $roundName = self::presentationText($round->name ?? '');
+            if (($config['type_section_heading'] ?? 0) == 1 && $roundName !== '') {
+                if ($mode == 1) {
+                    $project = $reader->project($projectId);
+                    $link = RouteHelper::getSportsmanagementRoute('ranking', [
+                        'cfg_which_database' => SiteModelFactory::requestDatabaseMode($app),
+                        's' => $app->getInput()->getInt('s', 0),
+                        'p' => MatchPresentationReader::slug($projectId, $project->alias ?? null),
+                        'type' => 0,
+                        'r' => MatchPresentationReader::slug($roundId, $round->alias ?? null),
+                        'from' => 0,
+                        'to' => 0,
+                        'division' => 0,
+                    ]);
+                    echo HTMLHelper::link($link, $roundName);
+                } else {
+                    echo $roundName;
+                }
+            } else {
+                echo ' - ' . $roundId . '. ' . Text::_('COM_SPORTSMANAGEMENT_RESULTS_MATCHDAY') . '&nbsp;';
+            }
 
-		$query->clear();
+            if (($config['show_rounds_dates'] ?? 0) == 1) {
+                $first = $round->round_date_first ?? '';
+                $last = $round->round_date_last ?? '';
+                $dates = [];
+                if (is_string($first) && $first !== '' && !str_contains($first, '0000-00-00')) {
+                    $dates[] = HTMLHelper::date($first, 'COM_SPORTSMANAGEMENT_GLOBAL_CALENDAR_DATE');
+                }
+                if (is_string($last) && $last !== '' && $last !== $first && !str_contains($last, '0000-00-00')) {
+                    $dates[] = HTMLHelper::date($last, 'COM_SPORTSMANAGEMENT_GLOBAL_CALENDAR_DATE');
+                }
+                echo $dates !== [] ? ' (' . implode(' - ', $dates) . ')' : '';
+            }
+        }
 
-		$query->select('*');
-		$query->select('CONCAT_WS( \':\', id, alias ) AS project_slug');
-
-		// From table
-		$query->from('#__sportsmanagement_project');
-
-		// Where
-		$query->where('id = ' . $projectid);
-		$db->setQuery($query);
-		$thisproject = $db->loadObject();
-
-		echo ($title != '') ? $title . ' - ' : $title;
-
-		if ((int) $current_round > 0) {
-			// $thisround = Table::getInstance('Round','sportsmanagementTable');
-			// $thisround->load($current_round);
-
-			$query->clear();
-
-			$query->select('*');
-			$query->select('CONCAT_WS( \':\', id, alias ) AS round_slug');
-
-			// From table
-			$query->from('#__sportsmanagement_round');
-
-			// Where
-			$query->where('id = ' . (int) $current_round);
-			$db->setQuery($query);
-			$thisround = $db->loadObject();
-
-			if (!$thisround) {
-				return;
-			}
-
-			if (($config['type_section_heading'] ?? 0) == 1 && $thisround->name != '') {
-				if ($mode == 1) {
-					$routeparameter = array();
-					$routeparameter['cfg_which_database'] = SiteModelFactory::requestDatabaseMode(self::siteApplication());
-					$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
-					$routeparameter['p'] = $thisproject->project_slug;
-					$routeparameter['type'] = 0;
-					$routeparameter['r'] = $thisround->round_slug;
-					$routeparameter['from'] = 0;
-					$routeparameter['to'] = 0;
-					$routeparameter['division'] = 0;
-					$link = RouteHelper::getSportsmanagementRoute('ranking', $routeparameter);
-
-					echo HTMLHelper::link($link, $thisround->name);
-				} else {
-					echo $thisround->name;
-				}
-			} elseif ($thisround->id > 0) {
-				echo ' - ' . $thisround->id . '. ' . Text::_('COM_SPORTSMANAGEMENT_RESULTS_MATCHDAY') . '&nbsp;';
-			}
-
-			if (($config['show_rounds_dates'] ?? 0) == 1) {
-				echo " (";
-
-				if (!strstr($thisround->round_date_first, "0000-00-00")) {
-					echo HTMLHelper::date($thisround->round_date_first, 'COM_SPORTSMANAGEMENT_GLOBAL_CALENDAR_DATE');
-				}
-
-				if (
-					($thisround->round_date_last != $thisround->round_date_first)
-					&& (!strstr($thisround->round_date_last, "0000-00-00"))
-				) {
-					echo " - " . HTMLHelper::date($thisround->round_date_last, 'COM_SPORTSMANAGEMENT_GLOBAL_CALENDAR_DATE');
-				}
-
-				echo ")";
-			}
-		}
-
-		// Native views need not load the legacy bootstrap or its constants.
-		$showDebug = \defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')
-			? (bool) \constant('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')
-			: (bool) ComponentHelper::getParams('com_sportsmanagement')->get('show_debug_info', 0);
-		if ($showDebug) {
-			SportsManagementHelper::setDebugInfoText(
-				__METHOD__, __FUNCTION__, __CLASS__, __LINE__,
-				'Project ' . $projectid . ', round ' . (int) $current_round
-			);
-		}
+        $showDebug = \defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')
+            ? (bool) \constant('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO')
+            : (bool) ComponentHelper::getParams('com_sportsmanagement')->get('show_debug_info', 0);
+        if ($showDebug) {
+            SportsManagementHelper::setDebugInfoText(
+                __METHOD__, __FUNCTION__, __CLASS__, __LINE__,
+                'Project ' . $projectId . ', round ' . $roundId
+            );
+        }
 	}
 
 	/**
@@ -768,134 +747,72 @@ class HtmlPresentationHelper
 	 *
 	 * @param   mixed  $game
 	 * @param   mixed  $config
-	 *
-	 * @return
+     * @param object|null $projectContext Explicit project context.
+     * @param bool $nativeRouting Use the native route helper.
+	 * @return mixed
 	 */
-	public static function showMatchPlayground(&$game, $config = array())
+	public static function showMatchPlayground(&$game, $config = array(), ?object $projectContext = null, bool $nativeRouting = false)
 	{
-		$cfg_which_database = SiteModelFactory::requestDatabaseMode(self::siteApplication());
+        $show = !empty($config['show_playground']);
+        $alert = (int) ($config['show_playground_alert'] ?? 0);
+        if ((!$show && !$alert) || !isset($game->playground_id)) {
+            return;
+        }
 
-		// Get a db connection.
-		$db = SportsManagementHelper::getDBConnection(true, $cfg_which_database);
-		$query = $db->createQuery();
+        $app = self::siteApplication();
+        $rawProject = $game->project_id ?? $game->project_slug ?? null;
+        $projectId = $rawProject === null
+            ? self::presentationProjectId($app, $projectContext) : MatchPresentationReader::id($rawProject, true);
+        $teamId = MatchPresentationReader::id($game->projectteam1_id ?? null);
+        $playgroundId = MatchPresentationReader::id($game->playground_id);
+        if (!$playgroundId && $game->playground_id !== 0 && $game->playground_id !== ''
+            && !(is_string($game->playground_id) && preg_match('/^0{1,64}$/D', $game->playground_id))) {
+            return '';
+        }
+        $reader = MatchPresentationReader::forApplication($app);
 
-		if (!isset(self::$teams[$game->projectteam1_id])) {
-			self::$teams[$game->projectteam1_id] = new stdClass;
-			self::$teams[$game->projectteam1_id]->standard_playground = 0;
-		}
+        // Query the project-owned assignment only when a fallback or venue
+        // change indicator is required, never a cross-database static cache.
+        $standard = (!$playgroundId || $alert) ? $reader->standardPlayground($projectId, $teamId) : 0;
+        if ($playgroundId <= 0) {
+            $playgroundId = $standard;
+            $game->playground_id = $playgroundId;
+        }
 
-		if (($config['show_playground'] || $config['show_playground_alert']) && isset($game->playground_id)) {
-			if (empty($game->playground_id)) {
-				$game->playground_id = self::$teams[$game->projectteam1_id]->standard_playground;
-			}
+        if (!$show && $standard === $playgroundId) {
+            echo '-';
+            return '';
+        }
+        $venue = $reader->playground($playgroundId);
+        if (!$venue) {
+            return '';
+        }
 
-			if (empty($game->playground_id)) {
-				// $cinfo =& Table::getInstance('Club','Table');
-				// $cinfo->load($this->teams[$game->projectteam1_id]->club_id);
+        $changed = $standard > 0 && $standard !== $playgroundId;
+        $title = Text::_($changed && $alert === 1
+            ? 'COM_SPORTSMANAGEMENT_PLAYGROUND_NEWS' : 'COM_SPORTSMANAGEMENT_PLAYGROUND_MATCH');
+        $tip = implode('<br />', [
+            self::presentationText($venue->name ?? ''),
+            self::presentationText($venue->address ?? ''),
+            trim(self::presentationText($venue->zipcode ?? '') . ' ' . self::presentationText($venue->city ?? '')),
+        ]);
+        $label = self::presentationText(($config['show_playground_name'] ?? 'name') === 'name'
+            ? ($venue->name ?? '') : ($venue->short_name ?? ''));
+        if ($changed && $alert === 1) {
+            $label = '<b style="color:red; ">' . $label . '</b>';
+        }
+        $prefix = $changed && $alert === 2
+            ? '<b style="color:red; ">' . self::presentationText(Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_NEWS')) . ':</b> ' : '';
+        $projectSlug = self::presentationProjectSlug($projectId, $game->project_slug ?? $projectContext->slug ?? null);
+        $link = self::presentationRoute('playground', [
+            'cfg_which_database' => SiteModelFactory::requestDatabaseMode($app),
+            's' => $app->getInput()->getInt('s', 0),
+            'p' => $projectSlug,
+            'pgid' => MatchPresentationReader::slug($playgroundId, $venue->alias ?? null),
+        ], $nativeRouting);
 
-				$query->clear();
-
-				$query->select('*');
-
-				// From table
-				$query->from('#__sportsmanagement_club');
-
-				// Where
-				$query->where('id = ' . self::$teams[$game->projectteam1_id]->club_id);
-
-				try {
-					$db->setQuery($query);
-					$cinfo = $db->loadObject();
-
-					$game->playground_id = $cinfo->standard_playground;
-					self::$teams[$game->projectteam1_id]->standard_playground = $cinfo->standard_playground;
-				} catch (Exception $e) {
-					// Keine fehlermeldung ausgeben
-					// self::siteApplication()->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' '.$e->getMessage()), 'error');
-				}
-			}
-
-			if (!$config['show_playground'] && $config['show_playground_alert']) {
-				if (self::$teams[$game->projectteam1_id]->standard_playground == $game->playground_id) {
-					echo '-';
-
-					return '';
-				}
-			}
-
-			$boldStart = '';
-			$boldEnd = '';
-			$toolTipTitle = Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_MATCH');
-			$toolTipText = '';
-			$show_playground_alert = '';
-			$playgroundID = self::$teams[$game->projectteam1_id]->standard_playground;
-
-			if (self::$teams[$game->projectteam1_id]->standard_playground != $game->playground_id) {
-				// Check alert config
-				switch ($config['show_playground_alert']) {
-					case 1: // Show_playground_alert should be shown as Tooltip
-						$boldStart = '<b style="color:red; ">';
-						$boldEnd = '</b>';
-						$toolTipTitle = Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_NEWS');
-						break;
-
-					case 2: // Show_playground_alert should be shown as text in front of location
-						$show_playground_alert = '<b style="color:red; ">' . Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_NEWS') . ':</b> ';
-						break;
-					default:
-						break;
-				}
-
-				$playgroundID = self::$teams[$game->projectteam1_id]->standard_playground;
-			}
-
-			// $pginfo =& Table::getInstance('Playground','sportsmanagementTable');
-			// $pginfo->load($game->playground_id);
-
-			$query->clear();
-
-			$query->select('*');
-
-			// From table
-			$query->from('#__sportsmanagement_playground');
-
-			// Where
-			$query->where('id = ' . $game->playground_id);
-
-			try {
-				$db->setQuery($query);
-				$pginfo = $db->loadObject();
-			} catch (Exception $e) {
-				// Keine fehlermeldung ausgeben
-				// self::siteApplication()->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' '.$e->getMessage()), 'error');
-			}
-
-			if ($pginfo) {
-				$toolTipText .= $pginfo->name . '&lt;br /&gt;';
-				$toolTipText .= $pginfo->address . '&lt;br /&gt;';
-				$toolTipText .= $pginfo->zipcode . ' ' . $pginfo->city . '&lt;br /&gt;';
-			} else {
-				// Create an object for the record we are going to update.
-				$pginfo = new stdClass;
-
-				// Must be a valid primary key value.
-				$pginfo->name = '';
-				$pginfo->short_name = '';
-			}
-
-			$routeparameter = array();
-			$routeparameter['cfg_which_database'] = SiteModelFactory::requestDatabaseMode(self::siteApplication());
-			$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
-			$routeparameter['p'] = $game->project_slug;
-			$routeparameter['pgid'] = $game->playground_slug;
-			$link = RouteHelper::getSportsmanagementRoute('playground', $routeparameter);
-
-			$playgroundName = ($config['show_playground_name'] == 'name') ? $pginfo->name : $pginfo->short_name; ?>
-			<span class='hasTip' title='<?php echo $toolTipTitle; ?> :: <?php echo $toolTipText; ?>'>
-				<?php echo $show_playground_alert . HTMLHelper::link($link, $boldStart . $playgroundName . $boldEnd); ?> </span>
-
-		<?php
-		}
+        echo '<span class="hasTip" title="' . self::presentationText($title . ' :: ' . $tip) . '">'
+            . $prefix . HTMLHelper::link($link, $label) . '</span>';
 	}
 
 	/**
