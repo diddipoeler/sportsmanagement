@@ -15,13 +15,10 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Editmatch;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonNameFormatter;
 use Diddipoeler\Component\SportsManagement\Site\Service\EditmatchEventViewDataService;
 use Diddipoeler\Component\SportsManagement\Site\Service\EditmatchViewDataService;
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
-use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Database\DatabaseInterface;
 
 trait EditmatchEventViewTrait
 {
@@ -117,10 +114,7 @@ trait EditmatchEventViewTrait
             'baseAjaxUrl' => Uri::root() . 'index.php?option=com_sportsmanagement',
             'matchId' => $matchId,
             'projectId' => $this->project_id,
-            'databaseSelector' => $this->input->getInt(
-                'cfg_which_database',
-                (int) $this->app->getUserState('com_sportsmanagement.cfg_which_database', 0)
-            ),
+            'databaseSelector' => $this->databaseSelector,
             'useEventTime' => $this->useeventtime,
             'doubleEvents' => $this->doubleevents,
             'projectTime' => $this->eventsprojecttime,
@@ -174,19 +168,6 @@ trait EditmatchEventViewTrait
 
     private function eventViewDataService(): EditmatchEventViewDataService
     {
-        /** @var DatabaseInterface $joomlaDatabase */
-        $joomlaDatabase = Factory::getContainer()->get(DatabaseInterface::class);
-        $selector = $this->input->getInt(
-            'cfg_which_database',
-            (int) $this->app->getUserState('com_sportsmanagement.cfg_which_database', 0)
-        );
-        $selectedSportsDatabase = SportsManagementDatabaseResolver::resolve($joomlaDatabase, $selector);
-        $componentSportsDatabase = SportsManagementDatabaseResolver::resolve($joomlaDatabase, 0);
-
-        return new EditmatchEventViewDataService(
-            $joomlaDatabase,
-            $selectedSportsDatabase,
-            $componentSportsDatabase
-        );
+        return new EditmatchEventViewDataService($this->model->getSportsManagementDatabase());
     }
 }

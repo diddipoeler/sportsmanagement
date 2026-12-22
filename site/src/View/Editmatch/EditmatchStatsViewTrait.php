@@ -14,11 +14,9 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Editmatch;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\EditmatchStatsViewDataService;
 use Diddipoeler\Component\SportsManagement\Site\Service\EditmatchViewDataService;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Database\DatabaseInterface;
 
 trait EditmatchStatsViewTrait
 {
@@ -72,9 +70,6 @@ trait EditmatchStatsViewTrait
 
     private function statsViewDataService(): EditmatchStatsViewDataService
     {
-        /** @var DatabaseInterface $database */
-        $database = Factory::getContainer()->get(DatabaseInterface::class);
-
-        return new EditmatchStatsViewDataService($database);
+        return new EditmatchStatsViewDataService($this->model->getSportsManagementDatabase());
     }
 }

@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Table\MatchTable;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchWriteService;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -52,6 +53,7 @@ final class EditmatchModel extends AdminModel
     protected int $_id = 0;
     protected $_data = null;
 
+    private int $databaseSelector = 0;
     private ?DatabaseInterface $injectedDatabase = null;
     private ?DatabaseInterface $authorizedDatabase = null;
     private ?DatabaseInterface $resolvedDatabase = null;
@@ -82,9 +84,8 @@ final class EditmatchModel extends AdminModel
         self::$order = $input->getInt('order', 0);
         self::$projectid = $input->getInt('p', 0);
         self::$oldlayout = $input->getCmd('oldlayout', '');
-        $raw = $input->get('cfg_which_database', 0, 'raw');
-        self::$cfg_which_database = $raw === 1 || (is_string($raw) && strlen($raw) <= 64
-            && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
+        $this->databaseSelector = SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw'));
+        self::$cfg_which_database = $this->databaseSelector;
         self::$roundid = $input->getInt('r', 0);
         self::$seasonid = $input->getInt('s', 0);
     }
@@ -763,7 +764,7 @@ final class EditmatchModel extends AdminModel
 
         return $this->resolvedDatabase = SportsManagementDatabaseResolver::resolve(
             $joomlaDatabase,
-            (int) self::$cfg_which_database
+            $this->databaseSelector
         );
     }
 

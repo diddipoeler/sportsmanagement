@@ -420,7 +420,7 @@ if ($matchDate === '') {
             </table>
 
             <input type="hidden" name="option" value="com_sportsmanagement">
-            <input type="hidden" name="cfg_which_database" value="<?php echo Factory::getApplication()->getInput()->getInt('cfg_which_database', 0); ?>">
+            <input type="hidden" name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>">
             <input type="hidden" name="match_date" value="<?php echo $escape($matchDate); ?>">
             <input type="hidden" name="act" id="short_act" value="">
             <input type="hidden" name="boxchecked" value="0">

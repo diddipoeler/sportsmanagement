@@ -12,6 +12,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Editmatch;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\EditmatchModel;
+use Diddipoeler\Component\SportsManagement\Site\Model\ResultsAccessModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Service\EditmatchViewDataService;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementHtmlView;
 use Joomla\CMS\Document\HtmlDocument;
@@ -101,6 +103,7 @@ final class HtmlView extends SportsManagementHtmlView
         }
 
         $this->model = $model;
+        $this->authorizeMatchContext($model);
         $service = $this->viewDataService();
         $this->prepareNativeContext($model, $service);
 
@@ -120,6 +123,59 @@ final class HtmlView extends SportsManagementHtmlView
     }
 
     /**
+     * Authorise the requested fixture on the model's exact database before reading
+     * any edit data or rendering a form. Reject invalid or unavailable external modes
+     * rather than displaying a different database's record with the same identifier.
+     * @param EditmatchModel $model Native frontend editor model.
+     * @return void
+     */
+    private function authorizeMatchContext(EditmatchModel $model): void
+    {
+        $mode = SiteModelFactory::validateDatabaseMode($this->input->get('cfg_which_database', 0, 'raw'));
+        $projectId = self::positiveContextId($this->input->get('p', 0, 'raw'));
+        $matchId = self::positiveContextId($this->input->get('matchid', 0, 'raw'));
+
+        if ($mode === null || $projectId === 0 || $matchId === 0) {
+            throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 400);
+        }
+
+        $database = $model->getSportsManagementDatabase();
+        if ($mode === 1 && $database === self::joomlaDatabase()) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $access = SiteModelFactory::create($this->app, ResultsAccessModel::class, $mode);
+        $access->useWriterDatabase($database);
+        $access->setProjectId($projectId);
+        if (!$access->canEditMatches([$matchId])) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $model->useAuthorizedDatabase($database);
+        $this->databaseSelector = $mode;
+        $this->project_id = $projectId;
+    }
+
+    /**
+     * Accept only positive numeric request identifiers within PHP's integer range.
+     * Leading zeroes remain compatible with historical links.
+     * @param mixed $raw Unfiltered request value.
+     * @return int Positive ID, or zero when invalid.
+     */
+    private static function positiveContextId(mixed $raw): int
+    {
+        if (is_int($raw)) {
+            return max(0, $raw);
+        }
+        if (!is_string($raw) || strlen($raw) > 64 || preg_match('/^[0-9]+$/D', $raw) !== 1) {
+            return 0;
+        }
+        $digits = ltrim($raw, '0');
+        $id = filter_var($digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        return $id === false ? 0 : $id;
+    }
+
+    /**
      * Load the selected project, its timing configuration and the match data. Store project and season context in user state, initialise the match forms and resolve the round and request URL for the edit layout.
      * @param EditmatchModel $model Native match model.
      * @param EditmatchViewDataService $service Match view data service.
@@ -128,7 +184,6 @@ final class HtmlView extends SportsManagementHtmlView
      */
     private function prepareNativeContext(EditmatchModel $model, EditmatchViewDataService $service): void
     {
-        $this->project_id = $this->input->getInt('p', 0);
         $project = $service->getProjectContext($this->project_id);
 
         if (!$project) {
@@ -157,7 +212,7 @@ final class HtmlView extends SportsManagementHtmlView
         $this->form = $model->getForm();
         $this->extended = $this->buildExtendedForm((string) ($this->match->extended ?? ''));
 
-        $roundId = $this->input->getInt('r', (int) ($this->match->round_id ?? 0));
+        $roundId = (int) ($this->match->round_id ?? 0);
         $this->roundws = $service->getRound($roundId);
         $this->request_url = $this->uri->toString();
         $this->pagination = (object) ['total' => 0];
@@ -433,9 +488,6 @@ final class HtmlView extends SportsManagementHtmlView
      */
     private function viewDataService(): EditmatchViewDataService
     {
-        $joomlaDatabase = self::joomlaDatabase();
-        $sportsDatabase = $this->model->getSportsManagementDatabase();
-
-        return new EditmatchViewDataService($joomlaDatabase, $sportsDatabase);
+        return new EditmatchViewDataService($this->model->getSportsManagementDatabase());
     }
 }

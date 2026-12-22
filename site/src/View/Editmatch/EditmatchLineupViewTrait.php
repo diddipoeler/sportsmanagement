@@ -15,12 +15,10 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Editmatch;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonNameFormatter;
 use Diddipoeler\Component\SportsManagement\Site\Service\EditmatchLineupViewDataService;
 use Diddipoeler\Component\SportsManagement\Site\Service\EditmatchViewDataService;
-use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Database\DatabaseInterface;
 
 trait EditmatchLineupViewTrait
 {
@@ -44,7 +42,7 @@ trait EditmatchLineupViewTrait
 
         $teams = $lineupService->getMatchTeams($matchId);
 
-        if (!$teams || $this->tid <= 0) {
+        if (!$teams || $this->tid <= 0 || !in_array($this->tid, [(int) $teams->projectteam1_id, (int) $teams->projectteam2_id], true)) {
             throw new \RuntimeException('SportsManagement lineup team is unavailable.', 404);
         }
 
@@ -283,9 +281,6 @@ trait EditmatchLineupViewTrait
 
     private function lineupViewDataService(): EditmatchLineupViewDataService
     {
-        /** @var DatabaseInterface $database */
-        $database = Factory::getContainer()->get(DatabaseInterface::class);
-
-        return new EditmatchLineupViewDataService($database);
+        return new EditmatchLineupViewDataService($this->model->getSportsManagementDatabase());
     }
 }

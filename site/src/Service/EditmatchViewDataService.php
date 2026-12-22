@@ -17,23 +17,21 @@ use Joomla\Database\ParameterType;
 /**
  * Native Joomla 5/6 read service for the frontend edit-match view.
  *
- * The historical edit view mixed the component-selected SportsManagement DB
- * for project context with Joomla's default DB for administrator Match reads.
- * Both are injected explicitly so the migration preserves that behaviour.
+ * All data belongs to the same effective, access-checked match database.
+ * The optional historical second argument is accepted as the selected connection.
  */
 final class EditmatchViewDataService
 {
+    private readonly DatabaseInterface $database;
+
     /**
-     * Receive the two database connections required by historical match reads.
-     * Keeps the project context and default Joomla relation queries separate
-     * while avoiding any direct dependency on legacy administrator models.
-     * @param DatabaseInterface $joomlaDatabase Default Joomla connection.
-     * @param DatabaseInterface $sportsDatabase Selected SportsManagement connection.
+     * Receive the authorised match database for all project and relation reads.
+     * @param DatabaseInterface $joomlaDatabase Effective connection for native callers.
+     * @param DatabaseInterface|null $sportsDatabase Legacy selected connection, if supplied.
      */
-    public function __construct(
-        private readonly DatabaseInterface $joomlaDatabase,
-        private readonly DatabaseInterface $sportsDatabase
-    ) {
+    public function __construct(DatabaseInterface $joomlaDatabase, ?DatabaseInterface $sportsDatabase = null)
+    {
+        $this->database = $sportsDatabase ?? $joomlaDatabase;
     }
 
     /**
@@ -49,7 +47,7 @@ final class EditmatchViewDataService
             return null;
         }
 
-        $db = $this->sportsDatabase;
+        $db = $this->database;
         $query = $db->createQuery()
             ->select([
                 'p.*',
@@ -105,7 +103,7 @@ final class EditmatchViewDataService
             return null;
         }
 
-        $db = $this->sportsDatabase;
+        $db = $this->database;
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('id'),
@@ -125,7 +123,7 @@ final class EditmatchViewDataService
     /**
      * List published matches from the requested project for relation selection.
      * Excludes valid existing relation IDs and orders matches by date and team.
-     * Uses the historical default Joomla database connection.
+     * Uses the same authorised connection as the match record.
      * @param int $projectId Positive project identifier.
      * @param array $excludeMatchIds Existing match IDs to omit.
      * @return array<int,object> Native editor selection records.
@@ -136,9 +134,7 @@ final class EditmatchViewDataService
             return [];
         }
 
-        // Preserve sportsmanagementModelMatch::getMatchRelationsOptions(): it
-        // explicitly used Joomla's default DB rather than getDBConnection().
-        $db = $this->joomlaDatabase;
+        $db = $this->database;
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('m.id', 'value'),
@@ -186,7 +182,7 @@ final class EditmatchViewDataService
             return [];
         }
 
-        $db = $this->joomlaDatabase;
+        $db = $this->database;
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('mp.teamplayer_id', 'tpid'),
@@ -252,7 +248,7 @@ final class EditmatchViewDataService
             return [];
         }
 
-        $db = $this->joomlaDatabase;
+        $db = $this->database;
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('ppos.id', 'value'),
@@ -285,7 +281,7 @@ final class EditmatchViewDataService
             return [];
         }
 
-        $db = $this->joomlaDatabase;
+        $db = $this->database;
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('pref.id', 'value'),
@@ -334,7 +330,7 @@ final class EditmatchViewDataService
             return [];
         }
 
-        $db = $this->joomlaDatabase;
+        $db = $this->database;
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('pref.id', 'value'),

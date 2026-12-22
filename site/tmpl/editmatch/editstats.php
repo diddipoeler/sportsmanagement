@@ -47,6 +47,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
         <input type="hidden" name="view" value="">
         <input type="hidden" name="close" id="close" value="0">
         <input type="hidden" name="task" value="">
+        <input type="hidden" name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>">
         <input type="hidden" name="p" value="<?php echo (int) EditmatchModel::$projectid; ?>">
         <input type="hidden" name="r" value="<?php echo (int) EditmatchModel::$roundid; ?>">
         <input type="hidden" name="s" value="<?php echo (int) EditmatchModel::$seasonid; ?>">

@@ -19,7 +19,7 @@ final class EditmatchLineupViewDataService
 {
     /**
      * Initialise the frontend match-lineup read service.
-     * Uses Joomla's selected database driver to read team, player, substitution and staff data required by the frontend match editor.
+     * Uses the authorised match connection to read team, player, substitution and staff data required by the frontend match editor.
      *
      * @param DatabaseInterface $db Joomla database driver.
      * @return void

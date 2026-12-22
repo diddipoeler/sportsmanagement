@@ -72,7 +72,7 @@ $isGolfBillard = (string) ($this->project->sport_type_name ?? '') === 'COM_SPORT
         <input type="hidden" name="r" value="<?php echo (int) EditmatchModel::$roundid; ?>">
         <input type="hidden" name="s" value="<?php echo (int) EditmatchModel::$seasonid; ?>">
         <input type="hidden" name="division" value="<?php echo (int) EditmatchModel::$divisionid; ?>">
-        <input type="hidden" name="cfg_which_database" value="<?php echo (int) EditmatchModel::$cfg_which_database; ?>">
+        <input type="hidden" name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>">
         <input type="hidden" name="close" id="close" value="0">
         <input type="hidden" name="id" value="<?php echo (int) ($this->match->id ?? 0); ?>">
         <input type="hidden" name="changes_check" value="0" id="changes_check">

@@ -18,20 +18,19 @@ use Joomla\Database\ParameterType;
 /** Native read service for the frontend editmatch event/commentary layout. */
 final class EditmatchEventViewDataService
 {
+    private readonly DatabaseInterface $database;
+
     /**
-     * Create the frontend event and commentary view reader with explicit database scopes.
-     * Separates Joomla's default database, the configured external sports database for commentary and the component sports database for match events.
-     *
-     * @param DatabaseInterface $joomlaDatabase Joomla's primary database connection.
-     * @param DatabaseInterface $selectedSportsDatabase Selected sports connection for commentary.
-     * @param DatabaseInterface $componentSportsDatabase Connection selected for component match events.
-     * @return void
+     * All event, commentary and team reads use the authorised match connection.
+     * The old arguments remain accepted for callers migrating from split data sources;
+     * when provided, the explicit selected connection is authoritative.
+     * @param DatabaseInterface $joomlaDatabase Effective connection for native callers.
+     * @param DatabaseInterface|null $selectedSportsDatabase Historical selected connection.
+     * @param DatabaseInterface|null $componentSportsDatabase Historical component connection (no longer used).
      */
-    public function __construct(
-        private readonly DatabaseInterface $joomlaDatabase,
-        private readonly DatabaseInterface $selectedSportsDatabase,
-        private readonly DatabaseInterface $componentSportsDatabase
-    ) {
+    public function __construct(DatabaseInterface $joomlaDatabase, ?DatabaseInterface $selectedSportsDatabase = null, ?DatabaseInterface $componentSportsDatabase = null)
+    {
+        $this->database = $selectedSportsDatabase ?? $joomlaDatabase;
     }
 
     /**
@@ -47,7 +46,7 @@ final class EditmatchEventViewDataService
             return null;
         }
 
-        $db = $this->joomlaDatabase;
+        $db = $this->database;
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('m.projectteam1_id'),
@@ -82,7 +81,7 @@ final class EditmatchEventViewDataService
             return [];
         }
 
-        $db = $this->joomlaDatabase;
+        $db = $this->database;
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('et.id', 'value'),
@@ -115,7 +114,7 @@ final class EditmatchEventViewDataService
 
     /**
      * Read a fixture's commentary in reverse event-time order.
-     * Queries the explicitly selected sports database with a bound match ID, preserving the legacy external-database selection policy.
+     * Queries the authorised match connection with a bound match ID.
      *
      * @param int $matchId Fixture whose commentary is requested.
      * @return array<int,object> Commentary entries ordered by newest first.
@@ -126,8 +125,7 @@ final class EditmatchEventViewDataService
             return [];
         }
 
-        // The historical method explicitly respected the selected external DB.
-        $db = $this->selectedSportsDatabase;
+        $db = $this->database;
         $query = $db->createQuery()
             ->select('*')
             ->from($db->quoteName('#__sportsmanagement_match_commentary'))
@@ -141,7 +139,7 @@ final class EditmatchEventViewDataService
 
     /**
      * Read match events with team names and associated player details.
-     * Uses the component sports database and bound match identifier, enriches event rows with participant names and sorts by increasing event time.
+     * Uses the authorised match database and bound match identifier, enriches event rows with participant names and sorts by increasing event time.
      *
      * @param int $matchId Fixture whose scored and disciplinary events are requested.
      * @return array<int,object> Match events with formatted player names.
@@ -152,9 +150,7 @@ final class EditmatchEventViewDataService
             return [];
         }
 
-        // sportsmanagementModelMatch::getMatchEvents() used getDBConnection()
-        // without an explicit request selector, so preserve component DB policy.
-        $db = $this->componentSportsDatabase;
+        $db = $this->database;
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('me') . '.*',

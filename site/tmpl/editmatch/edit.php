@@ -73,7 +73,7 @@ $assets->registerAndUseScript(
     <input type="hidden" name="layout" value="edit">
     <input type="hidden" name="oldlayout" value="<?php echo $escape(EditmatchModel::$oldlayout); ?>">
     <input type="hidden" name="tmpl" value="component">
-    <input type="hidden" name="cfg_which_database" value="<?php echo (int) EditmatchModel::$cfg_which_database; ?>">
+    <input type="hidden" name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>">
     <input type="hidden" name="s" value="<?php echo (int) EditmatchModel::$seasonid; ?>">
     <input type="hidden" name="p" value="<?php echo (int) EditmatchModel::$projectid; ?>">
     <input type="hidden" name="r" value="<?php echo (int) EditmatchModel::$roundid; ?>">

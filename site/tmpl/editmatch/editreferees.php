@@ -120,7 +120,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
         <input type="hidden" name="r" value="<?php echo (int) EditmatchModel::$roundid; ?>">
         <input type="hidden" name="s" value="<?php echo (int) EditmatchModel::$seasonid; ?>">
         <input type="hidden" name="division" value="<?php echo (int) EditmatchModel::$divisionid; ?>">
-        <input type="hidden" name="cfg_which_database" value="<?php echo (int) EditmatchModel::$cfg_which_database; ?>">
+        <input type="hidden" name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>">
         <input type="hidden" name="positionscount" value="<?php echo count($this->positions); ?>" id="positioncount">
         <?php echo HTMLHelper::_('form.token'); ?>
     </form>

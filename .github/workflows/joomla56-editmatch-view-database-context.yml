@@ -1,0 +1,53 @@
+name: Joomla 5/6 native match editor database context
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/View/Editmatch/**'
+      - 'site/src/Service/Editmatch*ViewDataService.php'
+      - 'site/src/Service/SiteModelFactory.php'
+      - 'site/src/Model/EditmatchModel.php'
+      - 'site/src/Model/ResultsAccessModel.php'
+      - 'site/tmpl/editmatch/**'
+      - '.github/tests/joomla56_editmatch_view_database_context.php'
+      - '.github/workflows/joomla56-editmatch-view-database-context.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+    paths:
+      - 'site/src/View/Editmatch/**'
+      - 'site/src/Service/Editmatch*ViewDataService.php'
+      - 'site/src/Service/SiteModelFactory.php'
+      - 'site/src/Model/EditmatchModel.php'
+      - 'site/src/Model/ResultsAccessModel.php'
+      - 'site/tmpl/editmatch/**'
+      - '.github/tests/joomla56_editmatch_view_database_context.php'
+      - '.github/workflows/joomla56-editmatch-view-database-context.yml'
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Validate authorised edit context and template database continuity
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in site/src/View/Editmatch/*.php site/src/Service/Editmatch*ViewDataService.php site/src/Model/EditmatchModel.php site/tmpl/editmatch/*.php; do
+            php -l "$file"
+          done
+          php .github/tests/joomla56_editmatch_view_database_context.php
+          php .github/tests/joomla56_editmatch_lineup_exclusions.php
+          if grep -REn -- "getInt[[:space:]]*\\(['\"]cfg_which_database['\"]" site/src/View/Editmatch site/tmpl/editmatch; then
+            exit 1
+          fi
+          for file in edit editlineup editreferees editstats edit_singlematchbillard; do
+            grep -Fq -- 'name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>"' "site/tmpl/editmatch/$file.php"
+          done

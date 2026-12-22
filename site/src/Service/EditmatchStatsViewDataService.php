@@ -17,15 +17,13 @@ use Joomla\Database\ParameterType;
 /**
  * Native Joomla 5/6 read service for the edit-match statistics layout.
  *
- * All legacy methods used by initEditStats() read from Joomla's default DB;
- * keep that behaviour explicit here rather than routing through the old
- * administrator Match model.
+ * Receives the authorised match database from the native edit view.
  */
 final class EditmatchStatsViewDataService
 {
     /**
      * Create the native frontend edit-match statistics read service.
-     * Retains the Joomla default database connection used by the legacy editor's team and statistic queries.
+     * Uses the same authorised connection as the match model for team and statistic queries.
      *
      * @param DatabaseInterface $db Joomla database driver for the edit-match editor.
      * @return void
