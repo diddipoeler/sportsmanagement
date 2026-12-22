@@ -66,8 +66,10 @@ jobs:
               raise SystemExit('Legacy HTML helper application helper is missing')
           if 'Factory::getApplication()' in html or html.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('Native HTML helper must use the centralized site application resolver')
-          if html.count('self::siteApplication()') < 20:
-              raise SystemExit('Legacy HTML helper still bypasses centralized Joomla application access')
+          if 'self::siteApplication()' not in html or 'MatchPresentationReader::forApplication($app)' not in html:
+              raise SystemExit('Native HTML helper must use centralized application and match presentation services')
+          if any(call in html for call in ('Factory::getContainer()', 'Table::getInstance(', '->getQuery(', '->createQuery(')):
+              raise SystemExit('Native HTML helper bypasses the presentation reader')
 
           livescore = Path('modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in livescore:

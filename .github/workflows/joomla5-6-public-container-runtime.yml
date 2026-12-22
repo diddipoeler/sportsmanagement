@@ -74,12 +74,49 @@ jobs:
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_eventsranking"
 
           # Frontend compatibility facades must use the validated site service.
-          for facade in RankingLegacyHelper RankingProjectFacade TeamplanHtmlFacade TeamplanCommentsFacade; do
+          for facade in RankingLegacyHelper RankingProjectFacade TeamplanCommentsFacade TeamplanPresentationFacade; do
             file="site/src/Legacy/${facade}.php"
             php -l "$file"
             grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$file"
             if grep -Fq 'Factory::getApplication()' "$file"; then
               echo "Legacy frontend application access remains in $file" >&2
+              exit 1
+            fi
+          done
+
+          # The historical HTML facade has no application or database dependency;
+          # it delegates division and venue presentation to the validated native helper.
+          teamplan_html=site/src/Legacy/TeamplanHtmlFacade.php
+          native_html=site/src/Helper/HtmlPresentationHelper.php
+          match_reader=site/src/Service/MatchPresentationReader.php
+          php -l "$teamplan_html"
+          php -l "$native_html"
+          php -l "$match_reader"
+          grep -Fq 'HtmlPresentationHelper::showDivisonRemark(' "$teamplan_html"
+          grep -Fq 'HtmlPresentationHelper::showMatchPlayground(' "$teamplan_html"
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$native_html"
+          grep -Fq 'MatchPresentationReader::forApplication($app)' "$native_html"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$match_reader"
+          grep -Fq 'MatchPresentationReader::forApplication(' site/src/Legacy/TeamplanPresentationFacade.php
+          if grep -En 'Factory::get(Application|Container)\(\)|->(getQuery|createQuery)\(' "$teamplan_html" "$native_html" site/src/Legacy/TeamplanPresentationFacade.php; then
+            echo 'Teamplan presentation bypasses the native reader.' >&2
+            exit 1
+          fi
+
+          # Fresh SQL queries in the migrated native helpers and Finder plugin
+          # must use the modern database API. URI::getQuery(true) is unrelated.
+          query_files=(
+            site/src/Legacy/TeamplanCountriesFacade.php
+            site/src/Legacy/TeamplanCommentsFacade.php
+            site/src/Legacy/TeamplanHelperFacade.php
+            site/src/Service/NextmatchRankingCalculator.php
+            plugins/jsm_search/src/Extension/Sportsmanagement.php
+          )
+          for file in "${query_files[@]}"; do
+            php -l "$file"
+            grep -Fq -- '$db->createQuery()' "$file"
+            if grep -Fq -- '$db->getQuery(true)' "$file"; then
+              echo "Legacy database query creation remains in $file" >&2
               exit 1
             fi
           done

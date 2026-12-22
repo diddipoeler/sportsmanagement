@@ -85,7 +85,7 @@ final class TeamplanCountriesFacade
         }
 
         $db = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select([
                 $db->quoteName('alpha2'),
                 $db->quoteName('alpha3'),

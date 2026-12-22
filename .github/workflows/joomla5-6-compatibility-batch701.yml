@@ -59,12 +59,11 @@ jobs:
               raise SystemExit('Project view should have exactly one Joomla DB container access')
 
           teamplan = Path('site/src/Legacy/TeamplanHtmlFacade.php').read_text()
-          if 'private static function siteApplication(): CMSApplicationInterface' not in teamplan:
-              raise SystemExit('Teamplan legacy site application helper is missing')
-          if teamplan.count('SportsManagementSiteApplicationResolver::resolve()') != 1 or 'Factory::getApplication()' in teamplan:
-              raise SystemExit('Teamplan legacy facade should use the validated Joomla site application resolver only in its helper')
-          if teamplan.count('self::siteApplication()->getInput()') != 2:
-              raise SystemExit('Teamplan legacy facade still bypasses centralized application access')
+          for call in ('HtmlPresentationHelper::showDivisonRemark(', 'HtmlPresentationHelper::showMatchPlayground('):
+              if call not in teamplan:
+                  raise SystemExit('Teamplan presentation must delegate to the native helper: ' + call)
+          if any(call in teamplan for call in ('Factory::getApplication()', 'Factory::getContainer()', '->getQuery(', '->createQuery(')):
+              raise SystemExit('Teamplan legacy facade bypasses native presentation')
 
           ranking = Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in ranking:

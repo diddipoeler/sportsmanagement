@@ -121,7 +121,7 @@ final class TeamplanCommentsFacade
         $matchAway = preg_replace('|<[^>]*>|', '', (string) ($guestteam->name ?? '')) ?? '';
         $categoryId = (int) ($project->sb_catid ?? 0);
         $db = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select([$db->quoteName('id'), $db->quoteName('posts')])
             ->from($db->quoteName('#__kunena_topics'))
             ->where($db->quoteName('category_id') . ' = ' . $categoryId)
@@ -257,7 +257,7 @@ final class TeamplanCommentsFacade
     private function findKunenaItemId(): int
     {
         $db = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('id'))
             ->from($db->quoteName('#__menu'))
             ->where($db->quoteName('link') . ' LIKE ' . $db->quote('index.php?option=com_kunena&view=home%'));

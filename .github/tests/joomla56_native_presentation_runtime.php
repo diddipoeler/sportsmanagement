@@ -219,6 +219,7 @@ namespace {
     require $root . '/site/src/Service/MatchPresentationReader.php';
     require $root . '/site/src/Helper/HtmlPresentationHelper.php';
     require $root . '/site/src/Legacy/TeamplanHtmlFacade.php';
+    require $root . '/site/src/Legacy/TeamplanPresentationFacade.php';
     require $root . '/admin/src/View/Statistic/HtmlView.php';
 
     if (defined('COM_SPORTSMANAGEMENT_SHOW_DEBUG_INFO') || class_exists('sportsmanagementHelper', false)) {
@@ -303,6 +304,55 @@ namespace {
     HtmlPresentationHelper::showMatchPlayground($game, ['show_playground' => 1]);
     if (ob_get_clean() !== '' || count(PresentationDatabase::$reads) !== $before) {
         throw new RuntimeException('Invalid explicit venue triggered a fallback.');
+    }
+
+    // The second historical team-plan surface keeps explicit view context
+    // and team-label formatting, but must share the authorised native reads.
+    $teamplan = \Diddipoeler\Component\SportsManagement\Site\Legacy\TeamplanPresentationFacade::class;
+    $teamplan::$project = (object) ['id' => 37, 'slug' => '37:fixture', 'round_slug' => '82:round-82'];
+    $teamplan::$seasonId = 5;
+    $teamplan::$databaseSelector = 1;
+    $resolver::$mode = 0;
+    $divisionConfig['show_division_link'] = 1;
+    $html = $teamplan::showDivisonRemark($home, $guest, $divisionConfig, 7);
+    if (!str_contains($html, 'A &amp; B') || !str_contains($html, 'cfg_which_database=1')
+        || !str_contains($html, 's=5') || end(PresentationDatabase::$reads)[2] !== 'alternate') {
+        throw new RuntimeException('Teamplan division ignored the authorised explicit view context.');
+    }
+    $teamplan::$project = (object) ['id' => 99, 'slug' => '99:other'];
+    if ($teamplan::showDivisonRemark($home, $guest, $divisionConfig, 7) !== '&nbsp;') {
+        throw new RuntimeException('Teamplan displayed a division from another project.');
+    }
+    $teamplan::$project = (object) ['id' => 37, 'slug' => '37:fixture'];
+    $before = count(PresentationDatabase::$reads);
+    if ($teamplan::showDivisonRemark($home, $guest, $divisionConfig, '7junk') !== '&nbsp;'
+        || count(PresentationDatabase::$reads) !== $before) {
+        throw new RuntimeException('Teamplan looked up a malformed division identifier.');
+    }
+    // Existing division labels are still rendered when no explicit division was selected.
+    if (!str_contains($teamplan::showDivisonRemark($home, $guest, $divisionConfig, 0), 'A &amp; B')) {
+        throw new RuntimeException('Teamplan lost preloaded division labels.');
+    }
+    $teamplan::$teams = [21 => (object) ['standard_playground' => 99, 'club_id' => 99]];
+    foreach ([[1, 9, 'alternate'], [0, 10, 'primary']] as [$mode, $venueId, $source]) {
+        $teamplan::$databaseSelector = $mode;
+        $game = (object) ['project_id' => 37, 'project_slug' => '37:fixture', 'projectteam1_id' => 21,
+            'playground_id' => '0', 'playground_slug' => '99:stale'];
+        ob_start();
+        $teamplan::showMatchPlayground($game, ['show_playground' => 1, 'show_playground_name' => 'name']);
+        $html = ob_get_clean();
+        if (!str_contains($html, 'pgid=' . $venueId . '%3Avenue-' . $venueId)
+            || !str_contains($html, '&lt;Venue ' . $venueId . '&gt;')
+            || str_contains($html, '99%3Astale') || end(PresentationDatabase::$reads)[2] !== $source) {
+            throw new RuntimeException('Teamplan reused a stale venue or ignored the selected connection.');
+        }
+    }
+    $before = count(PresentationDatabase::$reads);
+    $game->playground_id = '9junk';
+    ob_start();
+    $teamplan::showMatchPlayground($game, ['show_playground' => 1]);
+    if (ob_get_clean() !== '-' || count(PresentationDatabase::$reads) !== $before) {
+        throw new RuntimeException('Teamplan queried an invalid explicit venue.');
     }
 
     $decode = new ReflectionMethod(StatisticView::class, 'decodeStatisticParameters');

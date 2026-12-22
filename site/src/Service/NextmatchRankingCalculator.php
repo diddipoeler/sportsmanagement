@@ -99,7 +99,7 @@ final class NextmatchRankingCalculator
             return [];
         }
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('id'))
             ->from($db->quoteName('#__sportsmanagement_division'))
             ->where($db->quoteName('project_id') . ' = :projectId')
@@ -134,7 +134,7 @@ final class NextmatchRankingCalculator
         int $divisionId,
         array $divisionIds
     ): array {
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select([
                 $db->quoteName('pt.id', 'ptid'),
                 $db->quoteName('pt.is_in_score'),
@@ -215,7 +215,7 @@ final class NextmatchRankingCalculator
         int $projectId,
         int $divisionId
     ): array {
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select([
                 $db->quoteName('pt.id', 'ptid'),
                 $db->quoteName('pt.is_in_score'),
@@ -363,7 +363,7 @@ final class NextmatchRankingCalculator
             return PHP_INT_MAX;
         }
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('roundcode'))
             ->from($db->quoteName('#__sportsmanagement_round'))
             ->where($db->quoteName('id') . ' = :roundId')
@@ -392,7 +392,7 @@ final class NextmatchRankingCalculator
         int $roundCode,
         int $divisionId
     ): array {
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select([
                 $db->quoteName('m.id'),
                 $db->quoteName('m.projectteam1_id'),

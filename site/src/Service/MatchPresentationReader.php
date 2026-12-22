@@ -23,16 +23,17 @@ final class MatchPresentationReader
     /**
      * Resolve the native frontend connection with a validated database mode.
      * @param CMSApplicationInterface $app Active site request.
+     * @param int|null $databaseMode Explicit mode from a native view, or null for the validated request.
      * @return self Reader bound to the authorised connection.
      */
-    public static function forApplication(CMSApplicationInterface $app): self
+    public static function forApplication(CMSApplicationInterface $app, ?int $databaseMode = null): self
     {
         if (!$app->isClient('site')) {
             throw new \RuntimeException('SportsManagement match presentation requires the active site application.', 500);
         }
         $database = Factory::getContainer()->get(DatabaseInterface::class);
         return new self(SportsManagementDatabaseResolver::resolve(
-            $database, SiteModelFactory::requestDatabaseMode($app)
+            $database, $databaseMode === null ? SiteModelFactory::requestDatabaseMode($app) : ($databaseMode === 1 ? 1 : 0)
         ));
     }
 

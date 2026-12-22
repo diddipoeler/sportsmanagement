@@ -126,7 +126,7 @@ final class Sportsmanagement extends Adapter implements SubscriberInterface
     public function onFinderGarbageCollection()
     {
         $db = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName(['link_id', 'url']))
             ->from($db->quoteName('#__finder_links'))
             ->where($db->quoteName('type_id') . ' = ' . (int) $this->type_id)
@@ -251,7 +251,7 @@ final class Sportsmanagement extends Adapter implements SubscriberInterface
         }
 
         $db = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('link_id'))
             ->from($db->quoteName('#__finder_links'))
             ->where($db->quoteName('type_id') . ' = ' . (int) $this->type_id)
@@ -280,7 +280,7 @@ final class Sportsmanagement extends Adapter implements SubscriberInterface
     private function getEntityCount(string $entity): int
     {
         $db = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         switch ($entity) {
             case 'club':
@@ -402,7 +402,7 @@ final class Sportsmanagement extends Adapter implements SubscriberInterface
     private function getEntityQuery(string $entity): ?QueryInterface
     {
         $db = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         switch ($entity) {
             case 'club':

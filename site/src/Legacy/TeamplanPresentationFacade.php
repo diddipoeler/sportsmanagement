@@ -17,10 +17,10 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\MatchResultHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\MatchTimeHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
-use Joomla\CMS\Factory;
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchPresentationReader;
+use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\Database\DatabaseInterface;
 
 /**
  * Temporary global-call surface for the historical team-plan layouts.
@@ -34,9 +34,6 @@ final class TeamplanPresentationFacade
     public static array $teams = [];
     public static int $databaseSelector = 0;
     public static int $seasonId = 0;
-
-    /** @var array<int, object|null> */
-    private static array $playgroundCache = [];
 
     /**
      * Delegate match events and substitutions to the native presentation helper when a match object is available.
@@ -163,17 +160,21 @@ final class TeamplanPresentationFacade
             [$home, $away] = [$away, $home];
         }
 
-        $explicitDivisionId = self::normaliseId($divisionId);
+        $explicitDivisionId = MatchPresentationReader::id($divisionId, true);
         if ($explicitDivisionId > 0) {
-            $division = self::loadDivision($explicitDivisionId);
-            if ($division) {
-                foreach ([$home, $away] as $team) {
-                    $team->division_id = $explicitDivisionId;
-                    $team->division_slug = $division->id . ':' . $division->alias;
-                    $team->division_name = (string) $division->name;
-                    $team->division_shortname = (string) $division->shortname;
-                }
+            $projectId = MatchPresentationReader::id(self::$project->id ?? self::$project->slug ?? null, true);
+            $division = self::reader()->division($projectId, $explicitDivisionId);
+            if (!$division) {
+                return '&nbsp;';
             }
+            foreach ([$home, $away] as $team) {
+                $team->division_id = $explicitDivisionId;
+                $team->division_slug = MatchPresentationReader::slug($explicitDivisionId, $division->alias ?? null);
+                $team->division_name = (string) ($division->name ?? '');
+                $team->division_shortname = (string) ($division->shortname ?? '');
+            }
+        } elseif (!in_array($divisionId, [0, '0', '0:', '', null], true)) {
+            return '&nbsp;';
         }
 
         if ((int) ($home->division_id ?? 0) <= 0 || (int) ($away->division_id ?? 0) <= 0) {
@@ -203,16 +204,23 @@ final class TeamplanPresentationFacade
             return '';
         }
 
-        $projectTeamId = (int) ($game->projectteam1_id ?? 0);
-        $team = self::$teams[$projectTeamId] ?? null;
-        $standardPlayground = (int) ($team->standard_playground ?? 0);
-        $playgroundId = (int) ($game->playground_id ?? 0);
+        $projectId = MatchPresentationReader::id(
+            $game->project_id ?? $game->project_slug ?? self::$project->id ?? self::$project->slug ?? null, true
+        );
+        $projectTeamId = MatchPresentationReader::id($game->projectteam1_id ?? null);
+        $rawPlayground = $game->playground_id ?? 0;
+        $playgroundId = MatchPresentationReader::id($rawPlayground);
+        if (!$playgroundId && !in_array($rawPlayground, [0, '', null], true)
+            && !(is_string($rawPlayground) && preg_match('/^0{1,64}$/D', $rawPlayground))) {
+            echo '-';
+            return '';
+        }
 
+        $reader = self::reader();
+        $standardPlayground = (!$playgroundId || !empty($config['show_playground_alert']))
+            ? $reader->standardPlayground($projectId, $projectTeamId) : 0;
         if ($playgroundId <= 0) {
             $playgroundId = $standardPlayground;
-        }
-        if ($playgroundId <= 0 && !empty($team->club_id)) {
-            $playgroundId = self::loadClubStandardPlayground((int) $team->club_id);
         }
         if ($playgroundId <= 0) {
             echo '-';
@@ -225,7 +233,7 @@ final class TeamplanPresentationFacade
             return '';
         }
 
-        $playground = self::loadPlayground($playgroundId);
+        $playground = $reader->playground($playgroundId);
         if (!$playground) {
             echo '-';
             return '';
@@ -245,14 +253,14 @@ final class TeamplanPresentationFacade
                 . ':</strong> ' . $label;
         }
 
-        $slug = (string) ($game->playground_slug ?? '');
-        if ($slug === '') {
-            $slug = (int) $playground->id . ':' . (string) ($playground->alias ?? '');
-        }
+        $slug = MatchPresentationReader::slug($playgroundId, $playground->alias ?? null);
+        $preferredProject = $game->project_slug ?? self::$project->slug ?? null;
+        $projectSlug = $projectId > 0 && MatchPresentationReader::id($preferredProject, true) === $projectId
+            ? (string) $preferredProject : MatchPresentationReader::slug($projectId, null);
         $link = SiteRouteHelper::view('playground', [
             'cfg_which_database' => self::$databaseSelector,
             's' => self::$seasonId,
-            'p' => (string) ($game->project_slug ?? self::$project->slug ?? ''),
+            'p' => $projectSlug,
             'pgid' => $slug,
         ]);
         $title = trim(
@@ -306,86 +314,13 @@ final class TeamplanPresentationFacade
     }
 
     /**
-     * Fetch the identifier, alias and display names for the requested division.
-     * @param int $divisionId Division identifier.
-     * @return object|null Division record or null.
+     * Resolve the authorised connection using the explicit teamplan view mode.
+     * @return MatchPresentationReader Shared native presentation reader.
      */
-    private static function loadDivision(int $divisionId): ?object
+    private static function reader(): MatchPresentationReader
     {
-        $db = self::database();
-        $query = $db->getQuery(true)
-            ->select([
-                $db->quoteName('id'),
-                $db->quoteName('alias'),
-                $db->quoteName('name'),
-                $db->quoteName('shortname'),
-            ])
-            ->from($db->quoteName('#__sportsmanagement_division'))
-            ->where($db->quoteName('id') . ' = ' . $divisionId);
-        $db->setQuery($query, 0, 1);
-
-        return $db->loadObject() ?: null;
-    }
-
-    /**
-     * Read the default venue identifier assigned to the club.
-     * @param int $clubId Club identifier.
-     * @return int Venue identifier or zero.
-     */
-    private static function loadClubStandardPlayground(int $clubId): int
-    {
-        $db = self::database();
-        $query = $db->getQuery(true)
-            ->select($db->quoteName('standard_playground'))
-            ->from($db->quoteName('#__sportsmanagement_club'))
-            ->where($db->quoteName('id') . ' = ' . $clubId);
-        $db->setQuery($query, 0, 1);
-
-        return (int) $db->loadResult();
-    }
-
-    /**
-     * Load and cache venue metadata by identifier for subsequent teamplan rows.
-     * @param int $playgroundId Venue identifier.
-     * @return object|null Venue record or null.
-     */
-    private static function loadPlayground(int $playgroundId): ?object
-    {
-        if (array_key_exists($playgroundId, self::$playgroundCache)) {
-            return self::$playgroundCache[$playgroundId];
-        }
-
-        $db = self::database();
-        $query = $db->getQuery(true)
-            ->select('*')
-            ->from($db->quoteName('#__sportsmanagement_playground'))
-            ->where($db->quoteName('id') . ' = ' . $playgroundId);
-        $db->setQuery($query, 0, 1);
-        self::$playgroundCache[$playgroundId] = $db->loadObject() ?: null;
-
-        return self::$playgroundCache[$playgroundId];
-    }
-
-    /**
-     * Extract the numeric prefix from a legacy ID:alias slug and clamp negative integer conversions to zero.
-     * @param mixed $value Legacy identifier or slug.
-     * @return int Nonnegative converted identifier.
-     */
-    private static function normaliseId(mixed $value): int
-    {
-        if (is_string($value) && str_contains($value, ':')) {
-            $value = strstr($value, ':', true);
-        }
-
-        return max(0, (int) $value);
-    }
-
-    /**
-     * Return the primary Joomla database service for compatibility venue and division queries.
-     * @return DatabaseInterface Joomla database connection.
-     */
-    private static function database(): DatabaseInterface
-    {
-        return Factory::getContainer()->get(DatabaseInterface::class);
+        return MatchPresentationReader::forApplication(
+            SportsManagementSiteApplicationResolver::resolve(), self::$databaseSelector
+        );
     }
 }

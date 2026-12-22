@@ -210,6 +210,7 @@ jobs:
           php .github/tests/joomla56_country_database_failure_recovery.php
           php .github/tests/joomla56_country_flag_safe_rendering.php
           php -l site/src/Service/MatchPresentationReader.php
+          php -l site/src/Legacy/TeamplanPresentationFacade.php
           php .github/tests/joomla56_native_presentation_runtime.php
           php .github/tests/joomla56_ranking_native_context.php
           php .github/tests/joomla56_prediction_controller_database_modes.php
@@ -267,7 +268,7 @@ jobs:
           grep -Fq -- 'SiteModelFactory::create(' site/src/View/Matchreport/MatchReportPresentationTrait.php
           grep -Fq -- '->createRelatedSiteModel(' site/src/View/Playground/HtmlView.php
           grep -Fq -- 'SiteModelFactory::create(' site/src/Helper/RoundPaginationHelper.php
-          if grep -En -- 'Table::getInstance\(|SportsManagementHelper::getDBConnection\(|->(createQuery|getQuery)\(' site/src/Helper/HtmlPresentationHelper.php site/src/Legacy/TeamplanHtmlFacade.php; then
+          if grep -En -- 'Table::getInstance\(|SportsManagementHelper::getDBConnection\(|->(createQuery|getQuery)\(' site/src/Helper/HtmlPresentationHelper.php site/src/Legacy/TeamplanHtmlFacade.php site/src/Legacy/TeamplanPresentationFacade.php; then
             echo 'Match presentation bypasses its native read service.' >&2
             exit 1
           fi

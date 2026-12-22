@@ -195,7 +195,7 @@ final class TeamplanHelperFacade
         }
 
         $db = self::database();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select([
                 $db->quoteName('fav_team'),
                 $db->quoteName('fav_team_text_bold'),
