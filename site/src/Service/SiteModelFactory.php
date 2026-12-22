@@ -87,7 +87,22 @@ final class SiteModelFactory
      */
     public static function normalizeDatabaseMode(mixed $raw): int
     {
-        return $raw === 1 || (is_string($raw) && strlen($raw) <= 64
-            && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
+        return self::validateDatabaseMode($raw) ?? 0;
+    }
+
+    /**
+     * Validate an explicit database choice without falling back to another source.
+     * @param mixed $raw Raw request or configuration value.
+     * @return int|null Validated primary or alternate mode, or null for invalid input.
+     */
+    public static function validateDatabaseMode(mixed $raw): ?int
+    {
+        if (is_int($raw)) {
+            return $raw === 0 || $raw === 1 ? $raw : null;
+        }
+
+        return is_string($raw) && strlen($raw) <= 64
+            && preg_match('/^0*([01])$/D', $raw, $matches) === 1
+            ? (int) $matches[1] : null;
     }
 }

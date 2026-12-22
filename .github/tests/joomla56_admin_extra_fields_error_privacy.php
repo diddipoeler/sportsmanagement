@@ -41,7 +41,7 @@ namespace Joomla\CMS\Log {
     }
 }
 
-namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
+namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     final class SportsManagementAdministratorApplicationResolver
     {
         public static object $app;
@@ -52,6 +52,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
         }
     }
 
+}
+
+namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
     final class SportsManagementDatabaseResolver
     {
         public static bool $throwOnResolve = true;
@@ -80,7 +83,7 @@ namespace {
         }
     };
 
-    \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementAdministratorApplicationResolver::$app = $app;
+    \Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver::$app = $app;
     $helper = new \Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsReadHelper();
 
     // Early validation must not trigger database resolution or UI messages.

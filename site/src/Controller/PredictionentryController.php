@@ -15,6 +15,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\PredictionentryModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\PredictionmembershipModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\PredictiontipModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Controller\BaseController;
@@ -181,7 +182,7 @@ final class PredictionentryController extends BaseController
             $model->getProjectId(),
             $model->getGroupId(),
             $model->getRoundId(),
-            $input->getInt('cfg_which_database', 0),
+            SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw')),
             $extra
         );
     }

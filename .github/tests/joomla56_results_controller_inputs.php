@@ -118,6 +118,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
 
 namespace {
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Service/SiteModelFactory.php';
     require_once dirname(__DIR__, 2) . '/site/src/Controller/ResultsController.php';
 
     use Diddipoeler\Component\SportsManagement\Site\Controller\ResultsController;
@@ -128,6 +129,11 @@ namespace {
 
     $input = new class {
         public object $post;
+        public mixed $rawMode = 0;
+        public function get(string $key, mixed $default, string $filter): mixed {
+            if ($key !== 'cfg_which_database' || $filter !== 'raw') { throw new \RuntimeException('Expected raw mode.'); }
+            return $this->rawMode;
+        }
         public function __construct()
         {
             $this->post = new class {
@@ -177,6 +183,9 @@ namespace {
         ['project_id' => '71bad'],
         ['cfg_which_database' => [0]],
         ['cfg_which_database' => '1garbage'],
+        ['cfg_which_database' => null],
+        ['cfg_which_database' => 2],
+        ['cfg_which_database' => true],
     ] as $tamper) {
         $input->post->data = array_replace($goodRefereePost, $tamper);
         $beforeChecks = count(ResultsAccessModel::$checks);
@@ -219,6 +228,28 @@ namespace {
         || ResultsEditModel::$writes[0][2] !== [11, 12]) {
         throw new \RuntimeException('Valid compact result submission was rejected.');
     }
+
+    // A missing POST mode must use the raw request, never Joomla's integer filter.
+    $input->post->data = ['p' => '71'];
+    $input->post->selection = ['11'];
+    $beforeChecks = count(ResultsAccessModel::$checks);
+    $beforeWrites = count(ResultsEditModel::$writes);
+    foreach (['1junk', 2, null, true, ['1']] as $raw) {
+        $input->rawMode = $raw;
+        $controller->saveshort();
+        if (count(ResultsAccessModel::$checks) !== $beforeChecks
+            || count(ResultsEditModel::$writes) !== $beforeWrites) {
+            throw new \RuntimeException('Malformed request fallback reached the writer.');
+        }
+    }
+    $input->rawMode = '0001';
+    $controller->saveshort();
+    if (end(ResultsAccessModel::$checks) !== [1, 71, [11]]
+        || end(ResultsEditModel::$writes)[0] !== 1
+        || SiteRouteHelper::$lastParameters['cfg_which_database'] !== '1') {
+        throw new \RuntimeException('Valid alternate request mode was not retained in the write and redirect.');
+    }
+    $input->rawMode = 0;
 
     $input->post->data = [
         'id' => [11], 'project_id' => 71,

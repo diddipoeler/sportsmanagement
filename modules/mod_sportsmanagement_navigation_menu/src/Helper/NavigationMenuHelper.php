@@ -559,7 +559,9 @@ class NavigationMenuHelper
 
         $input = $this->app->getInput();
         $base = [
-            'cfg_which_database' => $input->getInt('cfg_which_database', (int) $this->params->get('cfg_which_database', 0)),
+            'cfg_which_database' => self::databaseSelector(
+                $input->get('cfg_which_database', $this->params->get('cfg_which_database', 0), 'raw')
+            ) ?? 0,
             's' => $input->getInt('s', 0),
             'p' => $this->projectId,
         ];

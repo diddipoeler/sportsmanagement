@@ -62,8 +62,10 @@ jobs:
               raise SystemExit('Round pagination site application helper is missing')
           if pagination.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('Round pagination should resolve the site application only in its helper')
-          if pagination.count('self::siteApplication()') != 3:
-              raise SystemExit('Round pagination should reuse centralized site application access three times')
+          if pagination.count('self::siteApplication()') != 4:
+              raise SystemExit('Round pagination should reuse centralized site application access for input and model dispatch')
+          if 'SiteModelFactory::create(self::siteApplication(), ResultsDataModel::class, $databaseSelector)' not in pagination:
+              raise SystemExit('Round pagination must construct its related model through the native MVC factory')
 
           new_project = Path('modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in new_project:

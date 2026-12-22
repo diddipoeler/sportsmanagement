@@ -15,6 +15,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\ResultsAccessModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\ResultsEditModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\EditmatchModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Session\Session;
@@ -40,10 +41,7 @@ final class ResultsController extends BaseController
         $redirect = $this->buildResultsRedirect($post, $layout);
         $matchId = self::validatedId($post['id'] ?? null);
         $projectId = self::validatedId($post['project_id'] ?? $post['p'] ?? null);
-        $databaseSelector = self::validatedId(
-            $post['cfg_which_database'] ?? $input->getInt('cfg_which_database', 0),
-            true
-        );
+        $databaseSelector = $this->validatedDatabaseMode($post);
 
         if ($matchId === null || $projectId === null || $databaseSelector === null) {
             $this->setRedirect($redirect, Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
@@ -110,10 +108,7 @@ final class ResultsController extends BaseController
             ? $post['layout'] : $input->getCmd('layout', 'form');
         $selection = $input->post->get('cid', [], 'array');
         $matchIds = is_array($selection) ? self::validMatchIds($selection) : [];
-        $databaseSelector = self::validatedId(
-            $post['cfg_which_database'] ?? $input->getInt('cfg_which_database', 0),
-            true
-        );
+        $databaseSelector = $this->validatedDatabaseMode($post);
         $projectId = self::validatedId($post['p'] ?? $input->getInt('p', 0));
 
         if ($matchIds === [] || $projectId === null || $databaseSelector === null) {
@@ -143,6 +138,20 @@ final class ResultsController extends BaseController
         }
 
         $this->setRedirect($this->buildResultsRedirect($post, $layout));
+    }
+
+    /**
+     * Validate the explicit POST mode, or a raw request fallback when absent.
+     * @param array $post Submitted fields, before route sanitisation.
+     * @return int|null Supported database mode, or null to reject the write.
+     */
+    private function validatedDatabaseMode(array $post): ?int
+    {
+        $raw = array_key_exists('cfg_which_database', $post)
+            ? $post['cfg_which_database']
+            : $this->input->get('cfg_which_database', 0, 'raw');
+
+        return SiteModelFactory::validateDatabaseMode($raw);
     }
 
     /**
@@ -259,15 +268,17 @@ final class ResultsController extends BaseController
             $layout = 'form';
         }
 
+        $databaseSelector = $this->validatedDatabaseMode($post);
+
         // Only forward scalar route values, never raw POST arrays/objects.
-        foreach (['cfg_which_database', 's', 'p', 'r', 'division', 'mode', 'order'] as $key) {
+        foreach (['s', 'p', 'r', 'division', 'mode', 'order'] as $key) {
             if (!is_string($post[$key] ?? null) && !is_int($post[$key] ?? null)) {
                 $post[$key] = '';
             }
         }
 
         return SiteRouteHelper::view('results', [
-            'cfg_which_database' => (string) ($post['cfg_which_database'] ?? ''),
+            'cfg_which_database' => $databaseSelector === null ? '' : (string) $databaseSelector,
             's' => (string) ($post['s'] ?? ''),
             'p' => (string) ($post['p'] ?? ''),
             'r' => (string) ($post['r'] ?? ''),

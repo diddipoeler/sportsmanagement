@@ -13,6 +13,14 @@ namespace Joomla\CMS\Application {
     interface CMSApplicationInterface {}
 }
 
+namespace Diddipoeler\Component\SportsManagement\Site\Helper {
+    class SiteRouteHelper {
+        public static function view(string $view, array $parameters): string {
+            return $view . '?' . http_build_query($parameters);
+        }
+    }
+}
+
 namespace Joomla\Database {
     interface DatabaseInterface {}
 }
@@ -82,7 +90,21 @@ namespace {
         }
     }
 
-    $app = new class implements \Joomla\CMS\Application\CMSApplicationInterface {};
+    $input = new class {
+        public mixed $rawMode = 0;
+        public function get(string $key, mixed $default, string $filter): mixed {
+            if ($key !== 'cfg_which_database' || $filter !== 'raw') { throw new \RuntimeException('Expected raw mode.'); }
+            return $this->rawMode;
+        }
+        public function getInt(string $key, int $default = 0): int {
+            if ($key === 'cfg_which_database') { throw new \RuntimeException('Filtered route mode.'); }
+            return $default;
+        }
+    };
+    $app = new class($input) implements \Joomla\CMS\Application\CMSApplicationInterface {
+        public function __construct(private object $input) {}
+        public function getInput(): object { return $this->input; }
+    };
     $db = new class implements \Joomla\Database\DatabaseInterface {};
     $helper = new $class(null, $app, $db);
 
@@ -98,6 +120,16 @@ namespace {
 
         if ($helper->getData($params, $app, $db) !== [] || $resolver::$selections !== []) {
             throw new \RuntimeException('Malformed navigation config resolved a database connection.');
+        }
+    }
+
+    $projectId = new \ReflectionProperty($class, 'projectId');
+    $projectId->setValue($helper, 7);
+    foreach ([['0001', 1], ['1junk', 0], [2, 0], [['1'], 0], [true, 0]] as [$raw, $expected]) {
+        $input->rawMode = $raw;
+        $url = $helper->getLink('ranking');
+        if (!is_string($url) || !str_contains($url, 'cfg_which_database=' . $expected . '&')) {
+            throw new \RuntimeException('Navigation route did not validate the raw database mode.');
         }
     }
 

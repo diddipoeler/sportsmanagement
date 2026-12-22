@@ -14,6 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Controller;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\PredictionpointsModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\PredictionresultsModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Session\Session;
@@ -127,7 +128,7 @@ final class PredictionresultsController extends BaseController
             $model->getProjectId(),
             $model->getPredictionMemberId(),
             $model->getGroupId(),
-            $input->getInt('cfg_which_database', 0)
+            SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw'))
         );
     }
 }

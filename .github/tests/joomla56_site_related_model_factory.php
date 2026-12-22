@@ -201,11 +201,15 @@ namespace {
             $model->setDatabase(Factory::$database);
             check($model->mode() === $expected, 'Malformed request database mode.');
             check(SiteModelFactory::normalizeDatabaseMode($raw) === $expected, 'Shared presentation database mode diverged from model mode.');
+            check(SiteModelFactory::validateDatabaseMode($raw) === ($expected === 1 ? 1 : null), 'Explicit mode validation accepted malformed input.');
             check($model->getSportsManagementDatabase() === ($expected ? SportsManagementDatabaseResolver::$alternate : Factory::$database), 'Wrong resolved database instance.');
         }
 
         // Native constructors must initialise their retained presentation/legacy
         // fields with the same mode as the actual database binding.
+        foreach ([0, '0', '0000'] as $raw) {
+            check(SiteModelFactory::validateDatabaseMode($raw) === 0, 'Valid explicit primary mode was rejected.');
+        }
         foreach ([[1, 1], ['0001', 1], ['1suffix', 0], [[], 0], [true, 0], [1.0, 0], [2, 0]] as [$raw, $expected]) {
             $app->rawSelector = $raw;
             foreach (['Hitlist', 'Clubs', 'Matrix', 'Ical', 'Referees', 'Scoresheet', 'Stats', 'Teams', 'Playground', 'Nextmatch'] as $name) {

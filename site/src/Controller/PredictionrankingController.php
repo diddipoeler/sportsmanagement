@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Controller;
 
 use Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\PredictionrankingModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Session\Session;
@@ -47,7 +48,7 @@ final class PredictionrankingController extends BaseController
             $model->getRankingType(),
             $model->getFromRoundId(),
             $model->getToRoundId(),
-            $this->input->getInt('cfg_which_database', 0)
+            SiteModelFactory::normalizeDatabaseMode($this->input->get('cfg_which_database', 0, 'raw'))
         ));
     }
 }

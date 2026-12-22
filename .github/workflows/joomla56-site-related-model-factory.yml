@@ -12,6 +12,11 @@ on:
       - '.github/tests/joomla56_country_flag_safe_rendering.php'
       - '.github/tests/joomla56_native_presentation_runtime.php'
       - '.github/tests/joomla56_ranking_native_context.php'
+      - '.github/tests/joomla56_prediction_controller_database_modes.php'
+      - '.github/tests/joomla56_results_controller_inputs.php'
+      - '.github/tests/joomla56_results_mvc_models.php'
+      - '.github/tests/joomla56_navigation_database_selector.php'
+      - 'modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php'
       - 'site/src/View/**'
       - 'site/src/Controller/**'
       - 'site/src/Model/**'
@@ -69,6 +74,11 @@ on:
       - '.github/tests/joomla56_country_flag_safe_rendering.php'
       - '.github/tests/joomla56_native_presentation_runtime.php'
       - '.github/tests/joomla56_ranking_native_context.php'
+      - '.github/tests/joomla56_prediction_controller_database_modes.php'
+      - '.github/tests/joomla56_results_controller_inputs.php'
+      - '.github/tests/joomla56_results_mvc_models.php'
+      - '.github/tests/joomla56_navigation_database_selector.php'
+      - 'modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php'
       - 'site/src/View/**'
       - 'site/src/Controller/**'
       - 'site/src/Model/**'
@@ -201,6 +211,10 @@ jobs:
           php .github/tests/joomla56_country_flag_safe_rendering.php
           php .github/tests/joomla56_native_presentation_runtime.php
           php .github/tests/joomla56_ranking_native_context.php
+          php .github/tests/joomla56_prediction_controller_database_modes.php
+          php .github/tests/joomla56_results_controller_inputs.php
+          php .github/tests/joomla56_results_mvc_models.php
+          php .github/tests/joomla56_navigation_database_selector.php
       - name: Require MVC factory delegation at all migrated call sites
         shell: bash
         run: |

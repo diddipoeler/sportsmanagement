@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/helpers/sportsmanagement.php'
+      - 'admin/src/Helper/SportsManagementHelper.php'
       - 'site/src/Helper/ResultsLegacyHtmlCompatibility.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch698.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/helpers/sportsmanagement.php'
+      - 'admin/src/Helper/SportsManagementHelper.php'
       - 'site/src/Helper/ResultsLegacyHtmlCompatibility.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch698.yml'
@@ -36,6 +38,7 @@ jobs:
 
           files=(
             admin/helpers/sportsmanagement.php
+            admin/src/Helper/SportsManagementHelper.php
             site/src/Helper/ResultsLegacyHtmlCompatibility.php
             modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php
           )
@@ -50,7 +53,10 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          admin = Path('admin/helpers/sportsmanagement.php').read_text()
+          admin_wrapper = Path('admin/helpers/sportsmanagement.php').read_text()
+          if 'class_alias(SportsManagementHelper::class,' not in admin_wrapper:
+              raise SystemExit('Historical administrator helper must delegate to the native helper')
+          admin = Path('admin/src/Helper/SportsManagementHelper.php').read_text()
           if 'private static function joomlaDatabase(): DatabaseInterface' not in admin:
               raise SystemExit('Legacy administrator Joomla DB helper is missing')
           if admin.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
