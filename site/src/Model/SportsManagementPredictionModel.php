@@ -1374,9 +1374,12 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
     }
 
     /**
-     * Return published round betting rules and the first published match date per round.
+     * Return published betting rules and the first published, non-cancelled match per round.
+     * @param int $predictionId Prediction game identifier.
+     * @param int $projectId Optional selected project; zero keeps the game-wide legacy result.
+     * @return array Rules indexed by round identifier.
      */
-    public function getPredictionRoundBettingRules(int $predictionId): array
+    public function getPredictionRoundBettingRules(int $predictionId, int $projectId = 0): array
     {
         if ($predictionId <= 0) {
             return [];
@@ -1395,7 +1398,9 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
                 'LEFT',
                 $db->quoteName('#__sportsmanagement_match', 'm')
                 . ' ON ' . $db->quoteName('m.round_id') . ' = ' . $db->quoteName('ptr.round_id')
+                . ' AND ' . $db->quoteName('m.project_id') . ' = ' . $db->quoteName('ptr.project_id')
                 . ' AND ' . $db->quoteName('m.published') . ' = ' . (int) $published
+                . ' AND (' . $db->quoteName('m.cancel') . ' IS NULL OR ' . $db->quoteName('m.cancel') . ' = 0)'
             )
             ->where($db->quoteName('ptr.prediction_id') . ' = :bettingRulesPredictionId')
             ->where($db->quoteName('ptr.published') . ' = :bettingRulesPublished')
@@ -1405,6 +1410,11 @@ abstract class SportsManagementPredictionModel extends SportsManagementModel
                 $db->quoteName('ptr.round_id'),
                 $db->quoteName('ptr.rien_ne_va_plus'),
             ]);
+
+        if ($projectId > 0) {
+            $query->where($db->quoteName('ptr.project_id') . ' = :bettingRulesProjectId')
+                ->bind(':bettingRulesProjectId', $projectId, ParameterType::INTEGER);
+        }
 
         $db->setQuery($query);
 

@@ -15,7 +15,7 @@
 namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
-use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScheduleService;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\Registry\Registry;
@@ -346,10 +346,8 @@ class PredictionModel extends BaseDatabaseModel
 	 */
 	static function isProjectStarted($predictionProject)
 	{
-		$startDate                 = $predictionProject->start_date . " " . $predictionProject->start_time;
-		$thisTimeDate              = SportsManagementHelper::getTimestamp(date("Y-m-d H:i:s"), 1, $predictionProject->timezone);
-		$competitionStartTimeDate  = SportsManagementHelper::getTimestamp($startDate, 1, $predictionProject->timezone);
-		return (($thisTimeDate > $competitionStartTimeDate));
+		$start = is_object($predictionProject) ? PredictionScheduleService::projectStart($predictionProject) : null;
+		return $start !== null && time() > $start->getTimestamp();
 	}
 
 	/**
@@ -369,7 +367,8 @@ class PredictionModel extends BaseDatabaseModel
 			return false;
 		}
 
-		$result = self::nativePredictionModel()->getPredictionRoundBettingRules($predictionId);
+		$projectId = self::scoringService()->selectionId($predictionProject->project_id ?? self::$pjID);
+		$result = self::nativePredictionModel()->getPredictionRoundBettingRules($predictionId, $projectId);
 
 		if (!$result)
 		{
@@ -378,37 +377,14 @@ class PredictionModel extends BaseDatabaseModel
 
 		foreach ($result as $r)
 		{
-			switch ($r->rien_ne_va_plus)
-			{
-				case 'FIRSTMATCH_OF_TIPPGAME':
-					$result[$r->round_id]->latestTimeToBet = SportsManagementHelper::getTimestamp(
-						$predictionProject->start_date . ' ' . $predictionProject->start_time,
-						1,
-						$timezone
-					);
-					break;
+			$deadline = match ($r->rien_ne_va_plus ?? '') {
+				'FIRSTMATCH_OF_TIPPGAME' => PredictionScheduleService::projectStart($predictionProject, $timezone),
+				'FIRSTMATCH_OF_TIPPROUND' => PredictionScheduleService::parse($r->first_match_date ?? null, $timezone),
+				default => null,
+			};
 
-				case 'FIRSTMATCH_OF_TIPPROUND':
-					$firstMatchDate = (string) ($r->first_match_date ?? '');
-
-					if ($firstMatchDate !== '')
-					{
-						$firstMatchTimestamp = strtotime($firstMatchDate);
-
-						if ($firstMatchTimestamp !== false)
-						{
-							$result[$r->round_id]->latestTimeToBet = SportsManagementHelper::getTimestamp(
-								date('Y-m-d', $firstMatchTimestamp),
-								1,
-								$timezone
-							);
-						}
-					}
-					break;
-
-				case 'BEGIN_OF_MATCH':
-				default:
-					break;
+			if ($deadline !== null) {
+				$result[$r->round_id]->latestTimeToBet = $deadline->getTimestamp();
 			}
 		}
 

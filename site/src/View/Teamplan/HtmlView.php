@@ -147,6 +147,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
 
             if (!empty($this->config['show_referee'])) {
                 $viewDataModel = $this->createRelatedSiteModel(TeamplanViewDataModel::class, $this->databaseSelector);
+                $viewDataModel->setProjectId((int) $this->project->id);
                 $this->attachReferees($viewDataModel);
             }
 

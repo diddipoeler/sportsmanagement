@@ -50,7 +50,48 @@ final class CountryPresentationHelper
      */
     public static function flag(string $countryCode, string $attributes = ''): string
     {
+        return self::renderFlag($countryCode, self::country($countryCode), $attributes);
+    }
+
+    /**
+     * Resolve the historical flag, raw picture or map path through the native country reader.
+     * Missing countries return empty output; raw paths retain their stored relative form
+     * only after the same validation used for the rendered image.
+     * @param mixed $countryCode Country or FIFA identifier.
+     * @param mixed $attributes Optional historical image attributes.
+     * @param mixed $picture Request the stored picture path.
+     * @param mixed $flagMap Request the stored map image path.
+     * @return string Safe markup, validated stored path or empty text.
+     */
+    public static function legacyFlag(mixed $countryCode, mixed $attributes = '', mixed $picture = false, mixed $flagMap = false): string
+    {
+        if (!is_string($countryCode)) {
+            return '';
+        }
+
+        $countryCode = strtoupper(trim($countryCode));
         $country = self::country($countryCode);
+        if ($country === null) {
+            return '';
+        }
+
+        if ($picture || $flagMap) {
+            $path = $picture ? ($country->picture ?? null) : ($country->flag_maps ?? null);
+            return is_string($path) && self::safeFlagSource($path) !== '' ? $path : '';
+        }
+
+        return self::renderFlag($countryCode, $country, is_string($attributes) ? $attributes : '');
+    }
+
+    /**
+     * Build the shared CSS or image markup from an optional country record.
+     * @param string $countryCode Validated or historical country identifier.
+     * @param object|null $country Selected country record, if available.
+     * @param string $attributes Optional image attributes to allowlist.
+     * @return string Safe country flag markup.
+     */
+    private static function renderFlag(string $countryCode, ?object $country, string $attributes): string
+    {
         $params = ComponentHelper::getParams('com_sportsmanagement');
         $rawName = $country->name ?? null;
         $countryName = is_string($rawName) && trim($rawName) !== '' ? Text::_($rawName) : '';
@@ -417,6 +458,7 @@ final class CountryPresentationHelper
                     $db->quoteName('alpha3'),
                     $db->quoteName('name'),
                     $db->quoteName('picture'),
+                    $db->quoteName('flag_maps'),
                 ])
                 ->from($db->quoteName('#__sportsmanagement_countries'))
                 ->where(

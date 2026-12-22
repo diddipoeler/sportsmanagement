@@ -165,6 +165,7 @@ namespace {
     define('_JEXEC', 1);
     require_once dirname(__DIR__, 2) . '/site/src/Service/SiteModelFactory.php';
     require_once dirname(__DIR__, 2) . '/site/src/Helper/CountryPresentationHelper.php';
+    require_once dirname(__DIR__, 2) . '/site/src/Legacy/TeamplanCountriesFacade.php';
 
     /**
      * Fluent database query fixture for country selector data.
@@ -555,6 +556,25 @@ namespace {
 
     if ($image !== '') {
         throw new \RuntimeException('Invalid flag CSS country code was rendered.');
+    }
+
+    $facade = \Diddipoeler\Component\SportsManagement\Site\Legacy\TeamplanCountriesFacade::class;
+    \Joomla\CMS\Component\ComponentHelper::$css = 0;
+    $cache->setValue(null, [
+        '0:DEU' => (object) ['name' => 'Germany', 'alpha2' => 'de', 'picture' => 'images/de.png', 'flag_maps' => 'images/map.png'],
+        '0:BAD' => (object) ['name' => 'Unsafe', 'alpha2' => '', 'picture' => '../private.png', 'flag_maps' => 'javascript:alert(1)'],
+        '0:NUL' => null,
+    ]);
+    $compat = $facade::getCountryFlag(' deu ', 'width="20" onerror="alert(1)"');
+    if ($compat !== $class::flag('DEU', 'width="20" onerror="alert(1)"')
+        || str_contains($compat, 'onerror')
+        || $facade::getCountryFlag('DEU', '', true) !== 'images/de.png'
+        || $facade::getCountryFlag('DEU', '', false, true) !== 'images/map.png'
+        || $facade::getCountryFlag('BAD', '', true) !== ''
+        || $facade::getCountryFlag('BAD', '', false, true) !== ''
+        || $facade::getCountryFlag('NUL') !== ''
+        || $facade::getCountryFlag([]) !== '') {
+        throw new \RuntimeException('Historical Teamplan flag API bypassed native safety or lost its raw path options.');
     }
 
     echo "Joomla 5/6 country flag path and HTML safety passed.\n";

@@ -75,6 +75,7 @@ namespace {
     $root = dirname(__DIR__, 2);
     require_once $root . '/site/src/Service/SiteModelFactory.php';
     require_once $root . '/site/src/Service/PredictionScoringService.php';
+    require_once $root . '/site/src/Service/PredictionScheduleService.php';
     require_once $root . '/site/src/Service/PredictionResultReceiptService.php';
     foreach (['SportsManagementPredictionModel', 'SportsManagementPredictionReadModel', 'PredictionentryModel', 'PredictionModel', 'PredictionrankingModel', 'PredictionresultsModel'] as $name) {
         require_once $root . '/site/src/Model/' . $name . '.php';
@@ -588,6 +589,40 @@ namespace {
         && str_contains($mail, 'Away &amp; team') && str_contains($mail, '2:1')
         && str_contains($mail, '<p>Help</p>') && str_contains($mail, 'TOTAL_POINTS_COUNT:5') && str_contains($mail, 'PERCENT_HOME_WIN:100:2'),
         'Receipt lost its results, scores or HTML escaping.');
+
+    $schedule = \Diddipoeler\Component\SportsManagement\Site\Service\PredictionScheduleService::class;
+    $instant = $schedule::parse('2030-07-01 20:15:00', 'Europe/Berlin');
+    expectPrediction($instant !== null && $instant->setTimezone(new \DateTimeZone('UTC'))->format('H:i') === '18:15',
+        'Prediction dates must use the configured local timezone.');
+    expectPrediction($schedule::closeBefore($instant, 90)?->getTimestamp() === $instant->getTimestamp() - 90,
+        'Prediction closing interval changed.');
+    foreach (['tomorrow', '2029-02-29 12:00:00', '0000-00-00 00:00:00', '2030-03-31 02:30:00', [], null] as $invalidDate) {
+        expectPrediction($schedule::parse($invalidDate, 'Europe/Berlin') === null, 'Malformed prediction date accepted.');
+    }
+    expectPrediction($schedule::parse('2030-01-01', 'bad zone')?->format('T') === 'UTC',
+        'Invalid configured timezone must fall back to UTC.');
+    expectPrediction(PredictionModel::isProjectStarted((object) ['start_date' => '2000-01-01', 'start_time' => '00:00:00', 'timezone' => 'UTC']),
+        'Legacy prediction timing still requires an administrator application.');
+
+    $closingModel = new PredictionresultsModel();
+    $closingModel->setLegacyContext(4, 17, 7, 11);
+    $closingProject = (object) ['project_id' => 7, 'start_date' => '2030-07-01', 'start_time' => '20:15:00', 'timezone' => 'Europe/Berlin'];
+    $db->results[] = [
+        11 => (object) ['round_id' => 11, 'rien_ne_va_plus' => 'FIRSTMATCH_OF_TIPPROUND', 'first_match_date' => '2030-07-01 20:15:00'],
+        12 => (object) ['round_id' => 12, 'rien_ne_va_plus' => 'FIRSTMATCH_OF_TIPPROUND', 'first_match_date' => '0000-00-00 00:00:00'],
+    ];
+    $closing = (new \ReflectionMethod(PredictionresultsModel::class, 'getRoundClosingTimes'))->invoke($closingModel, $closingProject);
+    $query = end($db->queries);
+    expectPrediction($query->params[':bettingRulesProjectId'] === 7
+        && str_contains($query->joins[0], 'm.project_id = ptr.project_id') && str_contains($query->joins[0], 'm.cancel')
+        && $closing[11]->latestTimeToBet === $instant->getTimestamp() && $closing[12]->latestTimeToBet === null,
+        'Native prediction deadlines mixed projects, cancellations or malformed times.');
+    $visibility = new \ReflectionMethod(PredictionresultsModel::class, 'mayShowTip');
+    $hiddenTip = (object) ['matchRoundId' => 12, 'match_date' => '2000-01-01 00:00:00',
+        'homeResult' => null, 'awayResult' => null, 'homeDecision' => null, 'awayDecision' => null];
+    expectPrediction(!$visibility->invoke($closingModel, $hiddenTip, 17, 9, $closingProject, $closing)
+        && $visibility->invoke($closingModel, $hiddenTip, 17, 17, $closingProject, $closing),
+        'An invalid fixed prediction deadline disclosed another member’s tip or hid the owner’s tip.');
 
     expectPrediction(!$db->results && !$alternate->results, 'Not all regression read fixtures were consumed.');
     echo "Joomla 5/6 prediction round portability passed.\n";

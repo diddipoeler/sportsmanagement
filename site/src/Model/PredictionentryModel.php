@@ -13,7 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService;
 
-use DateInterval;
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScheduleService;
 use DateTimeImmutable;
 use DateTimeZone;
 use Joomla\CMS\Language\Text;
@@ -784,28 +784,25 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
      */
     private function getMatchDeadline(object $match, object $project, array $config): ?DateTimeImmutable
     {
-        $baseDate = (string) ($match->match_date ?? '');
-        if ($baseDate === '' || $baseDate === '0000-00-00 00:00:00') {
+        $timezone = $project->timezone ?? 'UTC';
+        $date = PredictionScheduleService::parse($match->match_date ?? null, $timezone);
+        if ($date === null) {
             return null;
         }
 
-        $rule = $this->getRoundDeadlineRule((int) ($match->round_id ?? 0), (int) ($project->project_id ?? 0));
+        $roundId = (int) ($match->round_id ?? 0);
+        $projectId = (int) ($project->project_id ?? 0);
+        $rule = $this->getRoundDeadlineRule($roundId, $projectId);
         if ($rule === 'FIRSTMATCH_OF_TIPPGAME') {
-            $baseDate = trim((string) ($project->start_date ?? '') . ' ' . (string) ($project->start_time ?? '00:00:00'));
+            $date = PredictionScheduleService::projectStart($project);
         } elseif ($rule === 'FIRSTMATCH_OF_TIPPROUND') {
-            $firstMatch = $this->getFirstRoundMatchDate((int) ($match->round_id ?? 0));
+            $firstMatch = $this->getFirstRoundMatchDate($roundId, $projectId);
             if ($firstMatch !== '') {
-                $baseDate = $firstMatch;
+                $date = PredictionScheduleService::parse($firstMatch, $timezone);
             }
         }
 
-        try {
-            $deadline = new DateTimeImmutable($baseDate, $this->projectTimezone($project));
-            $seconds = max(0, (int) ($config['closing_time'] ?? 0));
-            return $seconds > 0 ? $deadline->sub(new DateInterval('PT' . $seconds . 'S')) : $deadline;
-        } catch (\Throwable) {
-            return null;
-        }
+        return PredictionScheduleService::closeBefore($date, max(0, (int) ($config['closing_time'] ?? 0)));
     }
 
     /**
@@ -842,11 +839,12 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
      * Uses a bound round ID and SQL MIN() to establish the closing
      * deadline when predictions close at the first match of the round.
      * @param int $roundId Selected match round identifier.
+     * @param int $projectId Project owning the round.
      * @return string Earliest scheduled match date or empty string.
      */
-    private function getFirstRoundMatchDate(int $roundId): string
+    private function getFirstRoundMatchDate(int $roundId, int $projectId): string
     {
-        if ($roundId <= 0) {
+        if ($roundId <= 0 || $projectId <= 0) {
             return '';
         }
         $db = $this->getDatabase();
@@ -854,9 +852,11 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
             ->select('MIN(' . $db->quoteName('match_date') . ')')
             ->from($db->quoteName('#__sportsmanagement_match'))
             ->where($db->quoteName('round_id') . ' = :firstRoundMatchId')
+            ->where($db->quoteName('project_id') . ' = :firstRoundProjectId')
             ->where($db->quoteName('published') . ' = 1')
             ->where('(' . $db->quoteName('cancel') . ' IS NULL OR ' . $db->quoteName('cancel') . ' = 0)')
-            ->bind(':firstRoundMatchId', $roundId, ParameterType::INTEGER);
+            ->bind(':firstRoundMatchId', $roundId, ParameterType::INTEGER)
+            ->bind(':firstRoundProjectId', $projectId, ParameterType::INTEGER);
         $db->setQuery($query);
         return (string) ($db->loadResult() ?: '');
     }
@@ -870,11 +870,7 @@ class PredictionentryModel extends SportsManagementPredictionReadModel
      */
     private function projectTimezone(object $project): DateTimeZone
     {
-        try {
-            return new DateTimeZone((string) ($project->timezone ?? 'UTC'));
-        } catch (\Throwable) {
-            return new DateTimeZone('UTC');
-        }
+        return PredictionScheduleService::timezone($project->timezone ?? 'UTC');
     }
 
     /**

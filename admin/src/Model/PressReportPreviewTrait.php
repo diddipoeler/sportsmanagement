@@ -81,7 +81,7 @@ trait PressReportPreviewTrait
 		$app    = $this->jsmapp;
 		$option = $app->getInput()->getCmd('option');
 		$db     = $this->jsmdb;
-		$query  = $db->getQuery(true);
+		$query  = $db->createQuery();
 
 		$csv_player_count = 40;
 		$find_csv = '';

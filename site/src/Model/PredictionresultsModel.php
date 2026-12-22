@@ -13,8 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScoringService;
 
-use DateTimeImmutable;
-use DateTimeZone;
+use Diddipoeler\Component\SportsManagement\Site\Service\PredictionScheduleService;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\Database\ParameterType;
 
@@ -435,49 +434,26 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
      */
     private function getRoundClosingTimes(object $project): array
     {
-        if ($this->predictionGameId <= 0) {
+        $projectId = (int) ($project->project_id ?? 0);
+        if ($this->predictionGameId <= 0 || $projectId <= 0) {
             return [];
         }
 
-        $db = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select([$db->quoteName('round_id'), $db->quoteName('rien_ne_va_plus')])
-            ->from($db->quoteName('#__sportsmanagement_prediction_tippround'))
-            ->where($db->quoteName('prediction_id') . ' = :closingPredictionId')
-            ->where($db->quoteName('published') . ' = 1')
-            ->bind(':closingPredictionId', $this->predictionGameId, ParameterType::INTEGER);
-        $db->setQuery($query);
-        $settings = $db->loadObjectList('round_id') ?: [];
-        $timezone = (string) ($project->timezone ?? 'UTC');
+        $settings = $this->getPredictionRoundBettingRules($this->predictionGameId, $projectId);
+        $timezone = $project->timezone ?? 'UTC';
 
         foreach ($settings as $roundId => $setting) {
-            $latest = null;
-            switch ((string) ($setting->rien_ne_va_plus ?? '')) {
-                case 'FIRSTMATCH_OF_TIPPGAME':
-                    $latest = $this->toTimestamp(
-                        trim((string) ($project->start_date ?? '') . ' ' . (string) ($project->start_time ?? '00:00:00')),
-                        $timezone
-                    );
-                    break;
+            $deadline = match ((string) ($setting->rien_ne_va_plus ?? '')) {
+                'FIRSTMATCH_OF_TIPPGAME' => PredictionScheduleService::projectStart($project),
+                'FIRSTMATCH_OF_TIPPROUND' => PredictionScheduleService::parse($setting->first_match_date ?? null, $timezone),
+                default => null,
+            };
 
-                case 'FIRSTMATCH_OF_TIPPROUND':
-                    $closingRoundId = (int) $roundId;
-                    $roundQuery = $db->createQuery()
-                        ->select('MIN(' . $db->quoteName('match_date') . ')')
-                        ->from($db->quoteName('#__sportsmanagement_match'))
-                        ->where($db->quoteName('round_id') . ' = :closingRoundId')
-                        ->where($db->quoteName('published') . ' = 1')
-                        ->bind(':closingRoundId', $closingRoundId, ParameterType::INTEGER);
-                    $db->setQuery($roundQuery);
-                    $firstMatch = (string) $db->loadResult();
-                    if ($firstMatch !== '') {
-                        $latest = $this->toTimestamp($firstMatch, $timezone);
-                    }
-                    break;
-            }
-
-            if ($latest !== null) {
-                $settings[$roundId]->latestTimeToBet = $latest;
+            if ($deadline !== null) {
+                $settings[$roundId]->latestTimeToBet = $deadline->getTimestamp();
+            } elseif (in_array($setting->rien_ne_va_plus ?? '', ['FIRSTMATCH_OF_TIPPGAME', 'FIRSTMATCH_OF_TIPPROUND'], true)) {
+                // Incomplete fixed deadlines must not disclose another user's tip.
+                $settings[$roundId]->latestTimeToBet = null;
             }
         }
 
@@ -503,17 +479,17 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
             return true;
         }
 
-        $timezone = (string) ($project->timezone ?? 'UTC');
-        $latest = $this->toTimestamp((string) ($row->match_date ?? ''), $timezone);
+        $timezone = $project->timezone ?? 'UTC';
+        $latest = $this->toTimestamp($row->match_date ?? null, $timezone);
         $roundId = (int) ($row->matchRoundId ?? 0);
-        if (isset($closingTimes[$roundId]->latestTimeToBet)) {
-            $latest = (int) $closingTimes[$roundId]->latestTimeToBet;
+        if (isset($closingTimes[$roundId]) && property_exists($closingTimes[$roundId], 'latestTimeToBet')) {
+            $latest = $closingTimes[$roundId]->latestTimeToBet;
         }
         if ($latest === null) {
             return false;
         }
 
-        return $this->nowTimestamp($timezone) >= $latest;
+        return time() >= $latest;
     }
 
     /**
@@ -753,39 +729,13 @@ class PredictionresultsModel extends SportsManagementPredictionReadModel
     /**
      * Parse a date and timezone into a Unix timestamp.
      *
-     * @param string $dateTime dateTime value.
-     * @param string $timezoneName timezoneName value.
+     * @param mixed $dateTime Stored date or datetime.
+     * @param mixed $timezoneName Stored project timezone.
      * @return int|null
      */
-    private function toTimestamp(string $dateTime, string $timezoneName): ?int
+    private function toTimestamp(mixed $dateTime, mixed $timezoneName): ?int
     {
-        if (trim($dateTime) === '') {
-            return null;
-        }
-        try {
-            $timezone = new DateTimeZone($timezoneName ?: 'UTC');
-            return (new DateTimeImmutable($dateTime, $timezone))->getTimestamp();
-        } catch (\Throwable) {
-            try {
-                return (new DateTimeImmutable($dateTime, new DateTimeZone('UTC')))->getTimestamp();
-            } catch (\Throwable) {
-                return null;
-            }
-        }
+        return PredictionScheduleService::parse($dateTime, $timezoneName)?->getTimestamp();
     }
 
-    /**
-     * Return the current timestamp with timezone fallback.
-     *
-     * @param string $timezoneName timezoneName value.
-     * @return int
-     */
-    private function nowTimestamp(string $timezoneName): int
-    {
-        try {
-            return (new DateTimeImmutable('now', new DateTimeZone($timezoneName ?: 'UTC')))->getTimestamp();
-        } catch (\Throwable) {
-            return time();
-        }
-    }
 }

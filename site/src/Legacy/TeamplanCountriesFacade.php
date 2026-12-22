@@ -12,92 +12,24 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Factory;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\Uri\Uri;
-use Joomla\Database\DatabaseInterface;
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 
 /**
- * Narrow country/flag facade for the historical teamplan templates.
+ * Compatibility entry point for historical teamplan country flag calls.
+ * All country reads and rendering now use the native presentation helper.
  */
 final class TeamplanCountriesFacade
 {
-    /** @var array<string, object|null> */
-    private static array $countryCache = [];
-
+    /**
+     * Delegate the legacy country flag, picture or map request to the native renderer.
+     * @param mixed $countryCode Country or FIFA identifier.
+     * @param mixed $attributes Optional legacy image attributes.
+     * @param mixed $picture Request the stored flag image path.
+     * @param mixed $flagMap Request the stored map image path.
+     * @return string Escaped flag markup or a validated stored image path.
+     */
     public static function getCountryFlag($countryCode, $attributes = '', $picture = false, $flagMap = false): string
     {
-        $countryCode = strtoupper(trim((string) $countryCode));
-        if ($countryCode === '') {
-            return '';
-        }
-
-        $country = self::getCountry($countryCode);
-        if (!$country) {
-            return '';
-        }
-
-        $picturePath = (string) ($country->picture ?? '');
-
-        if ($picture) {
-            return $picturePath;
-        }
-        if ($flagMap) {
-            return (string) ($country->flag_maps ?? '');
-        }
-
-        $params = ComponentHelper::getParams('com_sportsmanagement');
-        $iso2 = strtolower((string) ($country->alpha2 ?? ''));
-        $src = $iso2 !== ''
-            ? 'images/com_sportsmanagement/database/flags/' . $iso2 . '.png'
-            : $picturePath;
-
-        if ($src === '') {
-            $src = (string) $params->get('ph_flags', '');
-        }
-
-        if (!(bool) $params->get('cfg_flags_css', 0)) {
-            if ($src === '') {
-                return '';
-            }
-
-            $name = htmlspecialchars(Text::_((string) ($country->name ?? '')), ENT_QUOTES, 'UTF-8');
-            return '<img src="' . htmlspecialchars(Uri::root() . $src, ENT_QUOTES, 'UTF-8')
-                . '" alt="' . $name . '" title="' . $name . '" '
-                . (string) $attributes . ' />';
-        }
-
-        $cssCode = match ($countryCode) {
-            'WAL' => 'gb-wls',
-            'SCO' => 'gb-sct',
-            'GBR' => 'gb-eng',
-            default => $iso2,
-        };
-
-        return $cssCode !== '' ? '<span class="fi fi-' . strtolower($cssCode) . '"></span>' : '';
-    }
-
-    private static function getCountry(string $countryCode): ?object
-    {
-        if (array_key_exists($countryCode, self::$countryCache)) {
-            return self::$countryCache[$countryCode];
-        }
-
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->createQuery()
-            ->select([
-                $db->quoteName('alpha2'),
-                $db->quoteName('alpha3'),
-                $db->quoteName('name'),
-                $db->quoteName('picture'),
-                $db->quoteName('flag_maps'),
-            ])
-            ->from($db->quoteName('#__sportsmanagement_countries'))
-            ->where($db->quoteName('alpha3') . ' = ' . $db->quote($countryCode));
-        $db->setQuery($query, 0, 1);
-        self::$countryCache[$countryCode] = $db->loadObject() ?: null;
-
-        return self::$countryCache[$countryCode];
+        return CountryPresentationHelper::legacyFlag($countryCode, $attributes, $picture, $flagMap);
     }
 }

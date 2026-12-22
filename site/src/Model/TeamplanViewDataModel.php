@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\MatchPresentationReader;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 use Throwable;
@@ -37,14 +38,21 @@ final class TeamplanViewDataModel extends SportsManagementProjectModel
     }
 
     /**
-     * @param array<int, int> $matchIds
-     * @return array<int, array<int, object>>
+     * Load ordered referee assignments for distinct matches in the selected project.
+     * @param array<int, int> $matchIds Match identifiers from the view.
+     * @param bool $teamsAsReferees Whether teams rather than persons act as referees.
+     * @return array<int, array<int, object>> Assignments indexed by match identifier.
      */
     public function getMatchReferees(array $matchIds, bool $teamsAsReferees): array
     {
+        $projectId = $this->getProjectId();
+        if ($projectId <= 0) {
+            return [];
+        }
+
         $ids = [];
         foreach ($matchIds as $value) {
-            $id = (int) $value;
+            $id = MatchPresentationReader::id($value);
             if ($id > 0) {
                 $ids[$id] = $id;
             }
@@ -55,7 +63,7 @@ final class TeamplanViewDataModel extends SportsManagementProjectModel
         }
 
         $db = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         if ($teamsAsReferees) {
             $query
@@ -136,7 +144,15 @@ final class TeamplanViewDataModel extends SportsManagementProjectModel
                 ->where('COALESCE(' . $db->quoteName('ref.published') . ', 1) = 1');
         }
 
+        $matchAlias = $teamsAsReferees ? 'mr' : 'link';
         $query
+            ->join(
+                'INNER',
+                $db->quoteName('#__sportsmanagement_match', 'm')
+                . ' ON ' . $db->quoteName('m.id') . ' = ' . $db->quoteName($matchAlias . '.match_id')
+            )
+            ->where($db->quoteName('m.project_id') . ' = :refereeProjectId')
+            ->bind(':refereeProjectId', $projectId, ParameterType::INTEGER)
             ->whereIn(
                 $db->quoteName($teamsAsReferees ? 'mr.match_id' : 'link.match_id'),
                 array_values($ids),
@@ -158,7 +174,7 @@ final class TeamplanViewDataModel extends SportsManagementProjectModel
         $result = [];
         foreach ($rows as $row) {
             $matchId = (int) ($row->match_id ?? 0);
-            if ($matchId > 0) {
+            if (isset($ids[$matchId])) {
                 $result[$matchId][] = $row;
             }
         }

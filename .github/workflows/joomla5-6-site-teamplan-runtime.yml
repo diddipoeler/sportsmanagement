@@ -7,6 +7,9 @@ on:
       - 'site/src/View/SportsManagementProjectHtmlView.php'
       - 'site/src/View/Teamplan/**'
       - 'site/src/Helper/TeamplanTeamPresentationHelper.php'
+      - 'site/src/Model/TeamplanViewDataModel.php'
+      - 'site/src/Service/MatchPresentationReader.php'
+      - '.github/tests/joomla56_teamplan_referee_scope.php'
       - 'site/tmpl/teamplan/default.php'
       - 'site/tmpl/teamplan/default_matches_native.php'
       - 'site/assets/js/teamplan-actions.js'
@@ -17,6 +20,9 @@ on:
       - 'site/src/View/SportsManagementProjectHtmlView.php'
       - 'site/src/View/Teamplan/**'
       - 'site/src/Helper/TeamplanTeamPresentationHelper.php'
+      - 'site/src/Model/TeamplanViewDataModel.php'
+      - 'site/src/Service/MatchPresentationReader.php'
+      - '.github/tests/joomla56_teamplan_referee_scope.php'
       - 'site/tmpl/teamplan/default.php'
       - 'site/tmpl/teamplan/default_matches_native.php'
       - 'site/assets/js/teamplan-actions.js'
@@ -36,6 +42,8 @@ jobs:
           php -l site/src/View/SportsManagementProjectHtmlView.php
           php -l site/src/View/Teamplan/HtmlView.php
           php -l site/src/Helper/TeamplanTeamPresentationHelper.php
+          php -l site/src/Model/TeamplanViewDataModel.php
+          php .github/tests/joomla56_teamplan_referee_scope.php
           php -l site/tmpl/teamplan/default.php
           php -l site/tmpl/teamplan/default_matches_native.php
           node --check site/assets/js/teamplan-actions.js

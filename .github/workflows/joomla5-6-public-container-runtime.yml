@@ -106,10 +106,11 @@ jobs:
           # Fresh SQL queries in the migrated native helpers and Finder plugin
           # must use the modern database API. URI::getQuery(true) is unrelated.
           query_files=(
-            site/src/Legacy/TeamplanCountriesFacade.php
             site/src/Legacy/TeamplanCommentsFacade.php
             site/src/Legacy/TeamplanHelperFacade.php
             site/src/Service/NextmatchRankingCalculator.php
+            site/src/Model/TeamplanViewDataModel.php
+            admin/src/Model/PressReportPreviewTrait.php
             plugins/jsm_search/src/Extension/Sportsmanagement.php
           )
           for file in "${query_files[@]}"; do
@@ -120,6 +121,20 @@ jobs:
               exit 1
             fi
           done
+
+          # Country facade is now a passive adapter, not an independent DB reader.
+          php -l site/src/Legacy/TeamplanCountriesFacade.php
+          grep -Fq 'CountryPresentationHelper::legacyFlag(' site/src/Legacy/TeamplanCountriesFacade.php
+          if grep -En -- 'Factory::|->(getQuery|createQuery)\(' site/src/Legacy/TeamplanCountriesFacade.php; then
+            echo 'Teamplan country facade bypasses native country presentation.' >&2
+            exit 1
+          fi
+
+          # All native component sources have now been audited for this API.
+          if grep -R -n --include='*.php' -E -- '->getQuery[[:space:]]*\([[:space:]]*true[[:space:]]*\)' admin/src site/src; then
+            echo 'A native component file still uses legacy fresh query creation.' >&2
+            exit 1
+          fi
 
           runtime_roots=(admin/src site/src modules)
 
