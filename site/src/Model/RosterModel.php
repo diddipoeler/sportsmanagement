@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Statistic\StatisticFactory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -571,13 +572,6 @@ final class RosterModel extends SportsManagementProjectModel
         if (self::$projectid <= 0) {
             return [];
         }
-        if (!class_exists('SMStatistic')) {
-            $baseFile = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/statistics/base.php';
-            if (!is_file($baseFile)) {
-                return [];
-            }
-            require_once $baseFile;
-        }
 
         $db = self::database();
         $query = $db->createQuery()
@@ -608,7 +602,7 @@ final class RosterModel extends SportsManagementProjectModel
         $stats = [];
         foreach ($rows as $row) {
             try {
-                $stat = \SMStatistic::getInstance((string) $row->class);
+                $stat = StatisticFactory::create($row->class, $db);
                 if (!$stat) {
                     continue;
                 }

@@ -4,18 +4,24 @@ on:
   push:
     branches: [joomla5-6]
     paths:
-      - 'admin/statistics/base.php'
-      - 'admin/statistics/basic.php'
-      - 'admin/statistics/pergame.php'
-      - 'admin/statistics/sumstats.php'
+      - 'admin/statistics/**'
+      - 'admin/src/Statistic/**'
+      - 'admin/src/Model/Match*Model.php'
+      - 'site/src/Model/PlayerStatisticsModel.php'
+      - 'site/src/Model/RosterModel.php'
+      - 'site/src/Model/SportsManagementProjectModel.php'
+      - '.github/tests/joomla56_statistic_native_runtime.php'
       - '.github/workflows/joomla5-6-admin-statistics-runtime-batch455.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
-      - 'admin/statistics/base.php'
-      - 'admin/statistics/basic.php'
-      - 'admin/statistics/pergame.php'
-      - 'admin/statistics/sumstats.php'
+      - 'admin/statistics/**'
+      - 'admin/src/Statistic/**'
+      - 'admin/src/Model/Match*Model.php'
+      - 'site/src/Model/PlayerStatisticsModel.php'
+      - 'site/src/Model/RosterModel.php'
+      - 'site/src/Model/SportsManagementProjectModel.php'
+      - '.github/tests/joomla56_statistic_native_runtime.php'
       - '.github/workflows/joomla5-6-admin-statistics-runtime-batch455.yml'
 
 permissions:
@@ -24,35 +30,38 @@ permissions:
 jobs:
   compatibility:
     runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php }}
           coverage: none
-      - name: Validate administrator statistics runtime
+      - name: Validate statistics compatibility entry points and native runtime
         shell: bash
         run: |
           set -euo pipefail
-          files=(
-            admin/statistics/base.php
-            admin/statistics/basic.php
-            admin/statistics/pergame.php
-            admin/statistics/sumstats.php
-          )
-          for file in "${files[@]}"; do
+          for file in admin/statistics/*.php admin/src/Statistic/*.php; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            ! grep -Fq -- 'Factory::getApplication' "$file"
             ! grep -Fq -- 'JLoader::import' "$file"
+            ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' "$file"
+            ! grep -Fq -- '->getQuery(true)' "$file"
             ! grep -Fq -- 'Restricted access' "$file"
           done
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver::resolve()' admin/statistics/base.php
-          grep -Fq -- 'function application()' admin/statistics/base.php
-          for file in admin/statistics/basic.php admin/statistics/pergame.php admin/statistics/sumstats.php; do
-            grep -Fq -- 'is_file($baseStatistic)' "$file"
-            grep -Fq -- 'SMStatistic::application()' "$file" || true
+          for file in admin/statistics/*.php; do
+            grep -Fq -- 'class_alias(' "$file"
+            ! grep -Fq -- 'Factory::getApplication' "$file"
           done
+          grep -Fq -- 'Factory::getApplication()' admin/src/Statistic/StatisticRuntime.php
+          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' admin/src/Statistic/StatisticRuntime.php
+          for file in admin/src/Model/MatchModel.php admin/src/Model/MatchLegacyModel.php site/src/Model/PlayerStatisticsModel.php site/src/Model/RosterModel.php site/src/Model/SportsManagementProjectModel.php; do
+            grep -Fq -- 'StatisticFactory::create(' "$file"
+            ! grep -Fq -- 'statistics/base.php' "$file"
+          done
+          php .github/tests/joomla56_statistic_native_runtime.php

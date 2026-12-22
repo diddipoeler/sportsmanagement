@@ -24,7 +24,7 @@ use Google_Service_Calendar_Event;
 use Google_Service_Calendar_EventDateTime;
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\JSMModelAdmin;
 use RuntimeException;
-use SMStatistic;
+use Diddipoeler\Component\SportsManagement\Administrator\Statistic\StatisticFactory;
 use stdClass;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
@@ -787,7 +787,6 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 		$db    = self::joomlaDatabase();
 		$query = $db->createQuery();
 
-		require_once JPATH_COMPONENT_ADMINISTRATOR . '/statistics/base.php';
 
 		$query->select('stat.id,stat.name,stat.short,stat.class,stat.icon,stat.calculated,ppos.position_id AS posid');
 		$query->from('#__sportsmanagement_statistic AS stat ');
@@ -803,7 +802,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 
 		foreach ($res as $k => $row)
 		{
-			$stat = SMStatistic::getInstance($row->class);
+			$stat = StatisticFactory::create($row->class, $db);
 			$stat->bind($row);
 			$stat->set('position_id', $row->posid);
 			$stats[] = $stat;

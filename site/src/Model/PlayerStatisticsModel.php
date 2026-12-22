@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Statistic\StatisticFactory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
@@ -209,7 +210,7 @@ final class PlayerStatisticsModel extends SportsManagementProjectModel
      */
     public function getCareerStats(int $personId, int $sportsTypeId = 0): array
     {
-        if ($personId <= 0 || !$this->loadStatisticBase()) {
+        if ($personId <= 0) {
             return [];
         }
 
@@ -253,7 +254,7 @@ final class PlayerStatisticsModel extends SportsManagementProjectModel
         $stats = [];
         foreach ($rows as $row) {
             try {
-                $statistic = \SMStatistic::getInstance((string) $row->class);
+                $statistic = StatisticFactory::create($row->class, $db);
                 if (!$statistic) {
                     continue;
                 }
@@ -283,25 +284,6 @@ final class PlayerStatisticsModel extends SportsManagementProjectModel
         }
 
         return $this->playerModel;
-    }
-
-    /**
-     * Load the legacy base class used by career statistics.
-     * @return bool Whether the statistic base class is available.
-     */
-    private function loadStatisticBase(): bool
-    {
-        if (class_exists('SMStatistic')) {
-            return true;
-        }
-
-        $file = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/statistics/base.php';
-        if (!is_file($file)) {
-            return false;
-        }
-
-        require_once $file;
-        return class_exists('SMStatistic');
     }
 
     /**

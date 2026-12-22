@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Statistic\StatisticFactory;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\MatchTable;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
@@ -729,7 +730,6 @@ final class MatchModel extends SportsManagementAdminModel
         if ($projectId <= 0) {
             return [];
         }
-        require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/statistics/base.php';
         $db = $this->getDatabase();
         $query = $db->createQuery()
             ->select([
@@ -757,7 +757,7 @@ final class MatchModel extends SportsManagementAdminModel
             if (isset($stats[$key])) {
                 continue;
             }
-            $stat = \SMStatistic::getInstance($row->class);
+            $stat = StatisticFactory::create($row->class, $db);
             $stat->bind($row);
             $stat->set('position_id', $row->posid);
             $stats[$key] = $stat;

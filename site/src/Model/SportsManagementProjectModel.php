@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Statistic\StatisticFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
@@ -472,13 +473,6 @@ abstract class SportsManagementProjectModel extends SportsManagementModel
             return [];
         }
 
-        if (!class_exists('SMStatistic')) {
-            $baseFile = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/statistics/base.php';
-            if (!is_file($baseFile)) {
-                return [];
-            }
-            require_once $baseFile;
-        }
 
         $statIds = [];
         foreach ((array) $statId as $value) {
@@ -533,7 +527,7 @@ abstract class SportsManagementProjectModel extends SportsManagementModel
 
         foreach ($rows as $row) {
             try {
-                $stat = \SMStatistic::getInstance((string) $row->class);
+                $stat = StatisticFactory::create($row->class, $db);
                 if (!$stat) {
                     continue;
                 }
