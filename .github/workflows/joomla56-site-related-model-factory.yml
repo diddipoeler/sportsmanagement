@@ -3,7 +3,15 @@ on:
   push:
     branches: [joomla5-6]
     paths:
-      - 'site/src/Service/SiteModelFactory.php'
+      - 'site/src/Service/**'
+      - 'site/src/Helper/**'
+      - 'site/src/Legacy/**'
+      - 'site/src/Dispatcher/**'
+      - '.github/tests/joomla56_round_navigation_slugs.php'
+      - '.github/tests/joomla56_country_database_failure_recovery.php'
+      - '.github/tests/joomla56_country_flag_safe_rendering.php'
+      - '.github/tests/joomla56_native_presentation_runtime.php'
+      - '.github/tests/joomla56_ranking_native_context.php'
       - 'site/src/View/**'
       - 'site/src/Controller/**'
       - 'site/src/Model/**'
@@ -52,7 +60,15 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
-      - 'site/src/Service/SiteModelFactory.php'
+      - 'site/src/Service/**'
+      - 'site/src/Helper/**'
+      - 'site/src/Legacy/**'
+      - 'site/src/Dispatcher/**'
+      - '.github/tests/joomla56_round_navigation_slugs.php'
+      - '.github/tests/joomla56_country_database_failure_recovery.php'
+      - '.github/tests/joomla56_country_flag_safe_rendering.php'
+      - '.github/tests/joomla56_native_presentation_runtime.php'
+      - '.github/tests/joomla56_ranking_native_context.php'
       - 'site/src/View/**'
       - 'site/src/Controller/**'
       - 'site/src/Model/**'
@@ -180,6 +196,11 @@ jobs:
           php .github/tests/joomla56_alltime_ranking_presentation.php
           php .github/tests/joomla56_clubplan_optional_data.php
           php .github/tests/joomla56_clubinfo_visit_counter.php
+          php .github/tests/joomla56_round_navigation_slugs.php
+          php .github/tests/joomla56_country_database_failure_recovery.php
+          php .github/tests/joomla56_country_flag_safe_rendering.php
+          php .github/tests/joomla56_native_presentation_runtime.php
+          php .github/tests/joomla56_ranking_native_context.php
       - name: Require MVC factory delegation at all migrated call sites
         shell: bash
         run: |
@@ -230,11 +251,12 @@ jobs:
           grep -Fq -- 'SiteModelFactory::create(' site/src/Model/PredictionModel.php
           grep -Fq -- 'SiteModelFactory::create(' site/src/View/Matchreport/MatchReportPresentationTrait.php
           grep -Fq -- '->createRelatedSiteModel(' site/src/View/Playground/HtmlView.php
-          if grep -R -En --include='*.php' -- '(new[[:space:]]+[[:alnum:]_\\]*Model[[:space:]]*\(|->createModel[[:space:]]*\()' site/src/Controller site/src/Model site/src/View; then
-            echo 'Direct secondary model construction remains in native frontend Controller, Model or View classes.' >&2
+          grep -Fq -- 'SiteModelFactory::create(' site/src/Helper/RoundPaginationHelper.php
+          if grep -R -En --include='*.php' --exclude='SiteModelFactory.php' -- '(new[[:space:]]+[[:alnum:]_\\]*Model[[:space:]]*\(|->createModel[[:space:]]*\()' site/src/Controller site/src/Model site/src/View site/src/Helper site/src/Legacy site/src/Dispatcher site/src/Service; then
+            echo 'Direct secondary model construction remains in native frontend classes outside SiteModelFactory.' >&2
             exit 1
           fi
-          if grep -R -En --include='*.php' -- "getInt[[:space:]]*\(['\"]cfg_which_database['\"]" site/src/Model site/src/View; then
-            echo 'Filtered database-mode request remains in native frontend models or views.' >&2
+          if grep -R -En --include='*.php' -- "getInt[[:space:]]*\(['\"]cfg_which_database['\"]" site/src/Controller site/src/Model site/src/View site/src/Helper site/src/Legacy site/src/Dispatcher site/src/Service; then
+            echo 'Filtered database-mode request remains in native frontend classes.' >&2
             exit 1
           fi

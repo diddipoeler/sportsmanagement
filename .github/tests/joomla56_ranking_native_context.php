@@ -9,9 +9,12 @@
 declare(strict_types=1);
 
 namespace Joomla\CMS\Application {
-    class SiteApplication {
+    interface CMSApplicationInterface {}
+    class SiteApplication implements CMSApplicationInterface {
+        public static mixed $rawSelector = '0001';
         public function getInput(): object {
             return new class {
+                public function get(string $name, mixed $default, string $filter): mixed { return $name === 'cfg_which_database' && $filter === 'raw' ? SiteApplication::$rawSelector : $default; }
                 public function getInt(string $name, int $default = 0): int { return $name === 'cfg_which_database' ? 1 : $default; }
                 public function getCmd(string $name, string $default = ''): string { return $default; }
                 public function getString(string $name, string $default = ''): string { return $default; }
@@ -60,6 +63,7 @@ namespace {
     }
 
     $root = dirname(__DIR__, 2);
+    require $root . '/site/src/Service/SiteModelFactory.php';
     require $root . '/site/src/Legacy/RankingProjectFacade.php';
     require $root . '/site/src/Legacy/Ranking/JSMRanking.php';
 
@@ -70,6 +74,15 @@ namespace {
             || RankingProjectFacade::$cfg_which_database !== $selector
             || sportsmanagementModelProject::$calls !== []) {
             throw new \RuntimeException('Native ranking fell back to the old global class or request database.');
+        }
+    }
+
+    foreach (['1junk' => 0, '0001' => 1] as $raw => $expected) {
+        \Joomla\CMS\Application\SiteApplication::$rawSelector = $raw;
+        $implicitModel = new SportsManagementProjectModel($expected);
+        RankingProjectFacade::setModel($implicitModel);
+        if (!RankingProjectFacade::isBoundTo($implicitModel, $expected)) {
+            throw new \RuntimeException('Implicit ranking database selector was not normalized.');
         }
     }
 

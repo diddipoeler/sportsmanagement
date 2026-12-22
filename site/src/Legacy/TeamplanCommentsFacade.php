@@ -16,6 +16,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -211,7 +212,7 @@ final class TeamplanCommentsFacade
     {
         $input = SportsManagementSiteApplicationResolver::resolve()->getInput();
         $parameters = [
-            'cfg_which_database' => $input->getInt('cfg_which_database', 0),
+            'cfg_which_database' => SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw')),
             's' => $input->getInt('s', 0),
             'p' => (string) ($project->slug ?? ''),
             'mid' => (int) ($match->id ?? 0),

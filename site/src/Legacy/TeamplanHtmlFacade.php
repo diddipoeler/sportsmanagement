@@ -17,6 +17,7 @@ use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
@@ -437,7 +438,7 @@ final class TeamplanHtmlFacade
             $slug = $playground->id . ':' . ($playground->alias ?? '');
         }
         $link = SiteRouteHelper::view('playground', [
-            'cfg_which_database' => $input->getInt('cfg_which_database', 0),
+            'cfg_which_database' => SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw')),
             's' => $input->getInt('s', 0),
             'p' => (string) ($game->project_slug ?? ''),
             'pgid' => $slug,
@@ -579,7 +580,7 @@ final class TeamplanHtmlFacade
         $input = self::siteApplication()->getInput();
         $project = self::$project;
         $link = SiteRouteHelper::view('ranking', [
-            'cfg_which_database' => $input->getInt('cfg_which_database', 0),
+            'cfg_which_database' => SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw')),
             's' => $input->getInt('s', 0),
             'p' => (string) ($project->slug ?? ''),
             'type' => 0,

@@ -14,6 +14,10 @@ namespace Joomla\CMS\Application {
     interface CMSApplicationInterface {}
 }
 
+namespace Joomla\CMS\MVC\Factory {
+    interface MVCFactoryServiceInterface { public function getMVCFactory(): object; }
+}
+
 namespace Joomla\CMS\Language {
     final class Text
     {
@@ -91,14 +95,18 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
 }
 
 namespace Diddipoeler\Component\SportsManagement\Site\Model {
-    final class ResultsDataModel
+    abstract class SportsManagementModel { abstract public function setDatabaseSelector(int $value): void; }
+    final class ResultsDataModel extends SportsManagementModel
     {
         public static array $rounds = [];
         public static array $options = [];
         public static int $optionReads = 0;
 
-        public function setDatabaseSelector(int $value): void {}
-        public function setProjectId(int $value): void {}
+        public static int $factoryCalls = 0;
+        public static array $bindings = [];
+        private int $selector = 0;
+        public function setDatabaseSelector(int $value): void { $this->selector = $value; }
+        public function setProjectId(int $value): void { self::$bindings[] = [$this->selector, $value]; }
         public function getRounds(string $order, bool $includePublished): array
         {
             return self::$rounds;
@@ -113,6 +121,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model {
 
 namespace {
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Service/SiteModelFactory.php';
     require_once dirname(__DIR__, 2) . '/site/src/Helper/RoundPaginationHelper.php';
 
     $helper = \Diddipoeler\Component\SportsManagement\Site\Helper\RoundPaginationHelper::class;
@@ -187,6 +196,23 @@ namespace {
     $app = new class($input) implements \Joomla\CMS\Application\CMSApplicationInterface {
         public function __construct(private object $input) {}
         public function getInput(): object { return $this->input; }
+        public function isClient(string $name): bool { return $name === 'site'; }
+        public function bootComponent(string $name): object {
+            if ($name !== 'com_sportsmanagement') { throw new \RuntimeException('Unexpected component'); }
+            return new class implements \Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface {
+                public function getMVCFactory(): object {
+                    return new class {
+                        public function createModel(string $name, string $prefix, array $config): object {
+                            if ([$name, $prefix, $config] !== ['ResultsData', 'Site', ['ignore_request' => true]]) {
+                                throw new \RuntimeException('Unexpected navigation MVC model configuration.');
+                            }
+                            ++\Diddipoeler\Component\SportsManagement\Site\Model\ResultsDataModel::$factoryCalls;
+                            return new \Diddipoeler\Component\SportsManagement\Site\Model\ResultsDataModel();
+                        }
+                    };
+                }
+            };
+        }
     };
     \Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver::$app = $app;
 
@@ -206,6 +232,19 @@ namespace {
         || !str_contains($helper::$nextlink, 'r=7%3Afinal')
         || $helper::$prevlink !== '') {
         throw new \RuntimeException('First round navigation includes invalid links.');
+    }
+
+    if ($model::$factoryCalls !== 1 || $model::$bindings !== [[0, 11]]) {
+        throw new \RuntimeException('Navigation bypassed the native MVC factory or lost its project binding.');
+    }
+    $helper::pagenav($project, '0001');
+    if ($model::$factoryCalls !== 2 || end($model::$bindings) !== [1, 11]) {
+        throw new \RuntimeException('Navigation lost the alternate database binding.');
+    }
+    $beforeInvalid = $model::$factoryCalls;
+    $helper::pagenav($project, '1junk');
+    if ($model::$factoryCalls !== $beforeInvalid) {
+        throw new \RuntimeException('Invalid selector booted a navigation model.');
     }
 
     // Project aliases from imported data must correspond to the selected

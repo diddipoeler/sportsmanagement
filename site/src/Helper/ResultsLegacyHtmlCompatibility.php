@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Helper;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -199,7 +200,7 @@ final class ResultsLegacyHtmlCompatibility
             $game,
             $homeTeam,
             (array) $config,
-            $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0,
+            SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw')),
             (int) ($project->season_id ?? $input->getInt('s', 0)),
             $project
         );
@@ -271,7 +272,7 @@ final class ResultsLegacyHtmlCompatibility
             $homeTeam,
             $guestTeam,
             (array) $config,
-            $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0,
+            SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw')),
             $seasonId,
             $project
         );
@@ -305,7 +306,7 @@ final class ResultsLegacyHtmlCompatibility
                         $input = $app->getInput();
                         $project = is_object(self::$project) ? self::$project : null;
                         $link = SiteRouteHelper::view('ranking', [
-                            'cfg_which_database' => $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0,
+                            'cfg_which_database' => SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw')),
                             's' => (int) ($project->season_id ?? $input->getInt('s', 0)),
                             'p' => (string) ($project->slug ?? $input->getInt('p', 0)),
                             'type' => 0,

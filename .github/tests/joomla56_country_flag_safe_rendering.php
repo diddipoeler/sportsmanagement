@@ -133,17 +133,23 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
             return new class {
                 /**
                  * Expose a lightweight Joomla input fixture for database selection.
-                 * @return object Input object with an integer getter.
+                 * @return object Input object with raw and integer getters.
                  */
                 public function getInput(): object
                 {
                     return new class {
                         /**
-                         * Supply the configured default for a Joomla request integer.
+                         * Supply the configured default for a raw Joomla request value.
                          * @param string $key Requested input field.
-                         * @param int $default Default input value.
-                         * @return int The supplied default.
+                         * @param mixed $default Default input value.
+                         * @param string $filter Request filter.
+                         * @return mixed The supplied default.
                          */
+                        public function get(string $key, mixed $default, string $filter): mixed
+                        {
+                            return $default;
+                        }
+                        /** Return the default for an unrelated integer input. */
                         public function getInt(string $key, int $default = 0): int
                         {
                             return $default;
@@ -157,6 +163,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
 
 namespace {
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Service/SiteModelFactory.php';
     require_once dirname(__DIR__, 2) . '/site/src/Helper/CountryPresentationHelper.php';
 
     /**

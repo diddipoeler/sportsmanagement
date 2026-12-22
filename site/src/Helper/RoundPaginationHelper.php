@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Helper;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\ResultsDataModel;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -536,9 +537,8 @@ final class RoundPaginationHelper
     /**
      * Create a native results model scoped to the requested project.
      *
-     * Loads the model dependencies when Joomla's legacy class loader has
-     * not registered them, then applies the selected database and project ID
-     * before the caller requests round records.
+     * Uses the installed component's typed MVC factory with the validated
+     * database mode and explicitly sets the project before reading rounds.
      *
      * @param object $project Project record supplying the numeric ID.
      * @param int $databaseSelector SportsManagement database configuration.
@@ -546,14 +546,7 @@ final class RoundPaginationHelper
      */
     private static function createResultsDataModel($project, int $databaseSelector): ResultsDataModel
     {
-        if (!class_exists(ResultsDataModel::class)) {
-            require_once JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementModel.php';
-            require_once JPATH_SITE . '/components/com_sportsmanagement/src/Model/SportsManagementProjectModel.php';
-            require_once JPATH_SITE . '/components/com_sportsmanagement/src/Model/ResultsDataModel.php';
-        }
-
-        $model = new ResultsDataModel();
-        $model->setDatabaseSelector($databaseSelector);
+        $model = SiteModelFactory::create(self::siteApplication(), ResultsDataModel::class, $databaseSelector);
         $model->setProjectId(self::positiveProjectId($project->id ?? null));
         return $model;
     }

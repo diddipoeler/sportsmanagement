@@ -67,12 +67,18 @@ namespace Joomla\CMS\HTML {
 namespace Diddipoeler\Component\SportsManagement\Site\Service {
     final class SportsManagementSiteApplicationResolver
     {
+        public static mixed $rawSelector = 0;
         public static function resolve(): object
         {
             return new class {
                 public function getInput(): object
                 {
                     return new class {
+                        public function get(string $key, mixed $default, string $filter): mixed
+                        {
+                            return $key === 'cfg_which_database' && $filter === 'raw'
+                                ? SportsManagementSiteApplicationResolver::$rawSelector : $default;
+                        }
                         public function getInt(string $key, int $default = 0): int
                         {
                             return $default;
@@ -85,10 +91,12 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
 
     final class SportsManagementDatabaseResolver
     {
+        public static array $selectors = [];
         public static function resolve(
             \Joomla\Database\DatabaseInterface $fallbackDatabase,
             int $selector
         ): \Joomla\Database\DatabaseInterface {
+            self::$selectors[] = $selector;
             return $fallbackDatabase;
         }
     }
@@ -96,6 +104,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
 
 namespace {
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Service/SiteModelFactory.php';
     require_once dirname(__DIR__, 2) . '/site/src/Helper/CountryPresentationHelper.php';
 
     final class CountryQuery
@@ -170,6 +179,19 @@ namespace {
         || $options[0]->value !== 'FRA'
         || $options[1]->value !== 'DEU') {
         throw new \RuntimeException('Healthy country options have regressed.');
+    }
+
+    $resolver = \Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver::class;
+    $databaseResolver = \Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver::class;
+    $before = $db->attempts;
+    $resolver::$rawSelector = '1junk';
+    if ($helper::name('FRA') !== 'France' || $db->attempts !== $before) {
+        throw new \RuntimeException('Malformed database selector bypassed the default country cache.');
+    }
+    $resolver::$rawSelector = '0001';
+    if ($helper::name('FRA') !== 'France' || $db->attempts !== $before + 1
+        || end($databaseResolver::$selectors) !== 1) {
+        throw new \RuntimeException('Alternate country database cache was not separated.');
     }
 
     echo "Country database recovery and options passed.\n";

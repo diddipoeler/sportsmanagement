@@ -62,6 +62,11 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
                 public function getInput(): object
                 {
                     return new class {
+                        /** Return the raw request default. */
+                        public function get(string $key, mixed $default, string $filter): mixed
+                        {
+                            return $default;
+                        }
                         /** Return the seeded project ID and all other defaults. */
                         public function getInt(string $key, int $default = 0): int
                         {
@@ -141,6 +146,7 @@ namespace {
 
     $root = dirname(__DIR__, 2);
     require $root . '/admin/src/Helper/SportsManagementHelper.php';
+    require $root . '/site/src/Service/SiteModelFactory.php';
     require $root . '/site/src/Helper/HtmlPresentationHelper.php';
     require $root . '/admin/src/View/Statistic/HtmlView.php';
 

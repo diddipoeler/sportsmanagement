@@ -21,6 +21,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Component\ComponentHelper;
 
@@ -577,7 +578,7 @@ class HtmlPresentationHelper
 
 			if ($config['show_division_link']) {
 				$routeparameter = array();
-				$routeparameter['cfg_which_database'] = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
+				$routeparameter['cfg_which_database'] = SiteModelFactory::requestDatabaseMode(self::siteApplication());
 				$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
 				$routeparameter['p'] = self::$project->slug;
 				$routeparameter['type'] = 0;
@@ -597,7 +598,7 @@ class HtmlPresentationHelper
 
 				if ($config['show_division_link']) {
 					$routeparameter = array();
-					$routeparameter['cfg_which_database'] = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
+					$routeparameter['cfg_which_database'] = SiteModelFactory::requestDatabaseMode(self::siteApplication());
 					$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
 					$routeparameter['p'] = self::$project->slug;
 					$routeparameter['type'] = 0;
@@ -632,7 +633,7 @@ class HtmlPresentationHelper
 	public static function showMatchdaysTitle($title, $current_round, &$config, $mode = 0)
 	{
 		$app = self::siteApplication();
-		$cfg_which_database = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
+		$cfg_which_database = SiteModelFactory::requestDatabaseMode(self::siteApplication());
 
 		// Get a db connection.
 		$db = SportsManagementHelper::getDBConnection(true, $cfg_which_database);
@@ -682,7 +683,7 @@ class HtmlPresentationHelper
 			if (($config['type_section_heading'] ?? 0) == 1 && $thisround->name != '') {
 				if ($mode == 1) {
 					$routeparameter = array();
-					$routeparameter['cfg_which_database'] = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
+					$routeparameter['cfg_which_database'] = SiteModelFactory::requestDatabaseMode(self::siteApplication());
 					$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
 					$routeparameter['p'] = $thisproject->project_slug;
 					$routeparameter['type'] = 0;
@@ -772,7 +773,7 @@ class HtmlPresentationHelper
 	 */
 	public static function showMatchPlayground(&$game, $config = array())
 	{
-		$cfg_which_database = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
+		$cfg_which_database = SiteModelFactory::requestDatabaseMode(self::siteApplication());
 
 		// Get a db connection.
 		$db = SportsManagementHelper::getDBConnection(true, $cfg_which_database);
@@ -883,7 +884,7 @@ class HtmlPresentationHelper
 			}
 
 			$routeparameter = array();
-			$routeparameter['cfg_which_database'] = self::siteApplication()->getInput()->getInt('cfg_which_database', 0);
+			$routeparameter['cfg_which_database'] = SiteModelFactory::requestDatabaseMode(self::siteApplication());
 			$routeparameter['s'] = self::siteApplication()->getInput()->getInt('s', 0);
 			$routeparameter['p'] = $game->project_slug;
 			$routeparameter['pgid'] = $game->playground_slug;

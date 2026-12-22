@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Helper;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
@@ -309,7 +310,7 @@ final class ResultsLegacyViewCompatibility
         $app = SportsManagementSiteApplicationResolver::resolve();
         $input = $app->getInput();
         $link = SiteRouteHelper::view('matchreport', [
-            'cfg_which_database' => $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0,
+            'cfg_which_database' => SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw')),
             's' => $input->getInt('s', 0),
             'p' => (int) ($game->project_id ?? 0),
             'mid' => (int) ($game->id ?? 0),

@@ -16,6 +16,7 @@ use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementProjectMod
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Joomla\CMS\Factory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
 
@@ -57,7 +58,7 @@ final class RankingProjectFacade
     public static function setModel(SportsManagementProjectModel $model, ?int $databaseSelector = null): void
     {
         self::$model = $model;
-        $databaseSelector ??= SportsManagementSiteApplicationResolver::resolve()->getInput()->getInt('cfg_which_database', 0);
+        $databaseSelector ??= SiteModelFactory::requestDatabaseMode(SportsManagementSiteApplicationResolver::resolve());
         self::$modelDatabaseSelector = $databaseSelector === 1 ? 1 : 0;
         self::$cfg_which_database = self::$modelDatabaseSelector;
         self::$projectid = $model->getProjectId();

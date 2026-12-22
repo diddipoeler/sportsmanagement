@@ -17,6 +17,7 @@ use Diddipoeler\Component\SportsManagement\Site\Legacy\RankingLegacyHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementProjectModel;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -898,8 +899,7 @@ In that case, $data wont be affected
 	public static function getProjectTeamsDivision($division_id = 0,$project_team_id = 0)
 	{
 	$app = self::siteApplication();
-	$jinput = $app->getInput();
-	$db = self::database($jinput->getInt('cfg_which_database', 0));
+	$db = self::database(SiteModelFactory::requestDatabaseMode($app));
 	$query = $db->createQuery();
 	$query->select('*');
 	$query->from('#__sportsmanagement_project_team_division');
