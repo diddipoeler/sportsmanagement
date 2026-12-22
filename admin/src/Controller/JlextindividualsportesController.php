@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminRequestService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchGolfSetupService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchSetupService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchViewService;
@@ -109,11 +110,14 @@ final class JlextindividualsportesController extends SportsManagementAdminContro
                 (int) $app->getIdentity()->id,
                 Factory::getDate()->toSql()
             );
-            $message = 'Wir haben ' . $inserted . ' Spiele eingefügt!<br />'
-                . 'Wir konnten ' . $failed . ' Spiele nicht einfügen!';
+            $message = Text::sprintf('COM_SPORTSMANAGEMENT_INDIVIDUAL_GENERATED', $inserted, $failed);
+            if ($failed > 0) {
+                $this->setRedirect($this->editorUrl($post), $message, 'warning');
+                return;
+            }
         } catch (\Throwable $e) {
             $message = $this->writeFailure($e);
-            $this->setRedirect('index.php?option=com_sportsmanagement&view=close&tmpl=component', $message, 'error');
+            $this->setRedirect($this->editorUrl($post), $message, 'error');
             return;
         }
 
@@ -168,7 +172,7 @@ final class JlextindividualsportesController extends SportsManagementAdminContro
         $ids = $this->selectedIds();
 
         try {
-            $saved = $this->adminService()->deleteSingles($ids);
+            $saved = $this->adminService()->deleteSingles($ids, $post);
             $message = $saved
                 ? Text::sprintf('COM_SPORTSMANAGEMENT_N_ITEMS_DELETED', count($ids))
                 : Text::_('JERROR_AN_ERROR_HAS_OCCURRED');
@@ -208,7 +212,7 @@ final class JlextindividualsportesController extends SportsManagementAdminContro
         }
 
         $this->setRedirect(
-            $close ? 'index.php?option=com_sportsmanagement&view=close&tmpl=component' : $this->editorUrl($post),
+            $close && $type !== 'error' ? 'index.php?option=com_sportsmanagement&view=close&tmpl=component' : $this->editorUrl($post),
             $message,
             $type
         );
@@ -227,7 +231,7 @@ final class JlextindividualsportesController extends SportsManagementAdminContro
         $ids = $this->selectedIds();
 
         try {
-            $saved = $this->adminService()->setPublished($ids, $state);
+            $saved = $this->adminService()->setPublished($ids, $state, $post);
             $message = $saved
                 ? Text::sprintf(
                     $state ? 'COM_SPORTSMANAGEMENT_N_ITEMS_PUBLISHED' : 'COM_SPORTSMANAGEMENT_N_ITEMS_UNPUBLISHED',
@@ -244,16 +248,12 @@ final class JlextindividualsportesController extends SportsManagementAdminContro
     }
 
     /**
-     * Read the posted individual-match form and resolve the project and round identifiers from the submitted values, falling back to the administrator session.
-     * @return array Submitted data with project and round context.
+     * Read the posted individual-match form with validated project, fixture and database context via the shared native service.
+     * @return array Submitted data with canonical project, match and database context.
      */
     private function requestData(): array
     {
-        $app = $this->app;
-        $post = $app->getInput()->post->getArray();
-        $post['project_id'] = (int) ($post['project_id'] ?? $app->getUserState('com_sportsmanagement.pid', 0));
-        $post['round_id'] = (int) ($post['round_id'] ?? $app->getUserState('com_sportsmanagement.rid', 0));
-        return $post;
+        return IndividualMatchAdminRequestService::read($this->app);
     }
 
     /**
@@ -263,7 +263,7 @@ final class JlextindividualsportesController extends SportsManagementAdminContro
      */
     private function selectedIds(): array
     {
-        $raw = $this->app->getInput()->post->get('cid', [], 'array');
+        $raw = $this->app->getInput()->post->get('cid', [], 'raw');
 
         if (!is_array($raw) || count($raw) > 500) {
             throw new \UnexpectedValueException('Invalid individual-match selection.', 400);
@@ -307,14 +307,7 @@ final class JlextindividualsportesController extends SportsManagementAdminContro
      */
     private function editorUrl(array $post): string
     {
-        return 'index.php?option=com_sportsmanagement&view=jlextindividualsportes&tmpl=component'
-            . '&pid=' . (int) ($post['project_id'] ?? 0)
-            . (in_array($post['cfg_which_database'] ?? null, [0, 1, '0', '1'], true)
-                ? '&cfg_which_database=' . (int) $post['cfg_which_database'] : '')
-            . '&rid=' . (int) ($post['round_id'] ?? 0)
-            . '&id=' . (int) ($post['match_id'] ?? 0)
-            . '&team1=' . (int) ($post['projectteam1_id'] ?? 0)
-            . '&team2=' . (int) ($post['projectteam2_id'] ?? 0);
+        return IndividualMatchAdminRequestService::editorUrl($post);
     }
 
     /**
@@ -341,7 +334,7 @@ final class JlextindividualsportesController extends SportsManagementAdminContro
      * Shares the native Joomla 5/6 database bridge with the singular
      * individual-match controller. Rejects malformed request or session
      * selectors before connection resolution and preserves the central
-     * external database entitlement and fallback contract.
+     * external database entitlement contract while refusing unsafe primary fallback.
      *
      * @return DatabaseInterface Effective database connection.
      * @throws \InvalidArgumentException For malformed database selectors.
@@ -349,7 +342,7 @@ final class JlextindividualsportesController extends SportsManagementAdminContro
      */
     private function database(): DatabaseInterface
     {
-        return LegacyModelDatabaseHelper::resolve();
+        return IndividualMatchAdminRequestService::requireSelectedDatabase(LegacyModelDatabaseHelper::resolve());
     }
 
     /**

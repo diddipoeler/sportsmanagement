@@ -11,6 +11,8 @@ on:
       - 'admin/src/Dispatcher/Dispatcher.php'
       - 'admin/tmpl/jlextindividualsportes/**'
       - '.github/tests/joomla56_admin_individual_setup.php'
+      - '.github/tests/joomla56_admin_individual_mutations.php'
+      - 'admin/src/Model/JlextindividualsportModel.php'
       - '.github/workflows/joomla56-admin-individual-setup.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -43,5 +45,11 @@ jobs:
           php -l admin/tmpl/jlextindividualsportes/default_generate.php
           php -l admin/tmpl/jlextindividualsportes/default_matrix.php
           php -l .github/tests/joomla56_admin_individual_setup.php
+          php -l .github/tests/joomla56_admin_individual_mutations.php
+          php -l admin/src/Service/IndividualMatchAdminService.php
+          php -l admin/src/Service/IndividualMatchAdminRequestService.php
+          php -l admin/src/Model/JlextindividualsportModel.php
       - name: Explicit preparation and fixture integrity
         run: php .github/tests/joomla56_admin_individual_setup.php
+      - name: Fixture and participant integrity for administrator mutations
+        run: php .github/tests/joomla56_admin_individual_mutations.php

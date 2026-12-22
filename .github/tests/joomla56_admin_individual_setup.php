@@ -63,6 +63,7 @@ namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
     foreach (['Service/IndividualMatchViewService.php', 'Service/IndividualMatchSetupService.php',
+        'Service/IndividualMatchAdminRequestService.php', 'Service/IndividualMatchAdminService.php',
         'Controller/SportsManagementAdminController.php', 'Controller/JlextindividualsportesController.php'] as $file) {
         require_once $root . '/admin/src/' . $file;
     }

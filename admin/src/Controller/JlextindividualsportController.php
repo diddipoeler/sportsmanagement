@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminRequestService;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
@@ -24,7 +25,7 @@ final class JlextindividualsportController extends SportsManagementAdminControll
      * Create an individual sport match using the native administrator service.
      *
      * Requires a valid Joomla form token and component create permission,
-     * obtains the selected project and round from the form or Joomla user state and
+     * obtains the validated project, match and database context and
      * sends the form values to the match service. Reports the result and
      * returns to the individual match editing popup. Service failures use a
      * translated error message and log only the exception class.
@@ -33,15 +34,10 @@ final class JlextindividualsportController extends SportsManagementAdminControll
      */
     public function addmatch(): void
     {
-        $this->checkToken();
-
         // This legacy add-match task bypasses Joomla's standard save routine.
         $this->assertWritePermission('core.create');
 
-        $app = $this->app;
-        $post = $app->getInput()->post->getArray();
-        $post['project_id'] = (int) ($post['project_id'] ?? $app->getUserState('com_sportsmanagement.pid', 0));
-        $post['round_id'] = (int) ($post['round_id'] ?? $app->getUserState('com_sportsmanagement.rid', 0));
+        $post = IndividualMatchAdminRequestService::read($this->app);
 
         try {
             $saved = $this->adminService()->addMatch($post);
@@ -61,22 +57,15 @@ final class JlextindividualsportController extends SportsManagementAdminControll
     /**
      * Build the return URL for the individual match editing popup.
      *
-     * Converts submitted match, round and team identifiers to integers
-     * before including them in the component view route.
+     * Uses the validated project, fixture and database mode; the view
+     * resolves the other identifiers from persistence.
      *
      * @param array $post Posted individual match selection fields.
      * @return string URL for the individual sport editor.
      */
     private function editorUrl(array $post): string
     {
-        return 'index.php?option=com_sportsmanagement&view=jlextindividualsportes&tmpl=component'
-            . '&pid=' . (int) ($post['project_id'] ?? 0)
-            . (in_array($post['cfg_which_database'] ?? null, [0, 1, '0', '1'], true)
-                ? '&cfg_which_database=' . (int) $post['cfg_which_database'] : '')
-            . '&rid=' . (int) ($post['round_id'] ?? 0)
-            . '&id=' . (int) ($post['match_id'] ?? 0)
-            . '&team1=' . (int) ($post['projectteam1_id'] ?? 0)
-            . '&team2=' . (int) ($post['projectteam2_id'] ?? 0);
+        return IndividualMatchAdminRequestService::editorUrl($post);
     }
 
     /**
@@ -97,7 +86,7 @@ final class JlextindividualsportController extends SportsManagementAdminControll
      *
      * Uses the shared namespaced Joomla 5/6 database bridge to validate the
      * raw request or session selector before opening a connection. Retains
-     * the central resolver's external-storage entitlement checks without
+     * the central resolver's external-storage entitlement checks and rejects unsafe fallback without
      * loading the obsolete global SportsManagement helper.
      *
      * @return DatabaseInterface Effective Joomla database connection.
@@ -106,6 +95,6 @@ final class JlextindividualsportController extends SportsManagementAdminControll
      */
     private function database(): DatabaseInterface
     {
-        return LegacyModelDatabaseHelper::resolve();
+        return IndividualMatchAdminRequestService::requireSelectedDatabase(LegacyModelDatabaseHelper::resolve());
     }
 }

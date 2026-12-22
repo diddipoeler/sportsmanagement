@@ -29,137 +29,276 @@ final class IndividualMatchAdminService
     }
 
     /**
-     * Insert one individual match from the submitted administrator form.
-     * Requires valid parent match and round identifiers, maps the player and team references and sends the row through Joomla's insertObject() API.
-     *
-     * @param array $data Individual match form values.
-     * @return bool Whether Joomla inserted the record.
+     * Insert a matrix pairing for a verified fixture and its eligible team rosters.
+     * Existing pairs are successful no-ops; fixture context and date come from persistence.
+     * @param array $data Submitted project, fixture and player identifiers.
+     * @return bool Whether creation or an existing pairing succeeded.
      */
     public function addMatch(array $data): bool
     {
-        $matchId = (int) ($data['match_id'] ?? 0);
-        $roundId = (int) ($data['round_id'] ?? 0);
-        if ($matchId <= 0 || $roundId <= 0) {
+        $fixture = $this->fixture($data);
+        $home = self::positiveId($data['teamplayer1_id'] ?? null);
+        $away = self::positiveId($data['teamplayer2_id'] ?? null);
+
+        if (!$fixture || !$home || !$away || $home === $away) {
             return false;
         }
 
-        $row = (object) [
-            'match_date' => (string) ($data['match_date'] ?? ''),
-            'projectteam1_id' => (int) ($data['projectteam1_id'] ?? 0),
-            'projectteam2_id' => (int) ($data['projectteam2_id'] ?? 0),
-            'match_id' => $matchId,
-            'teamplayer1_id' => (int) ($data['teamplayer1_id'] ?? 0),
-            'teamplayer2_id' => (int) ($data['teamplayer2_id'] ?? 0),
-            'published' => (int) ($data['published'] ?? 1),
-            'round_id' => $roundId,
-        ];
-
-        return (bool) $this->db->insertObject('#__sportsmanagement_match_single', $row);
-    }
-
-    /**
-     * Create missing individual games for the supplied home and away players.
-     * Pairs the submitted player lists, skips combinations already in the database and reports inserted and failed records without aborting the entire batch on one insertion error.
-     *
-     * @param array $data Submitted pairings, match/round IDs and team references.
-     * @param int $modifiedBy Administrator identifier stored with generated games.
-     * @param string $modified Timestamp stored with generated games.
-     * @return array{0:int,1:int} Counts of inserted and failed single matches.
-     */
-    public function generateSingles(array $data, int $modifiedBy, string $modified): array
-    {
-        $homePlayers = array_values((array) ($data['teamplayer1_id'] ?? []));
-        $awayPlayers = array_values((array) ($data['teamplayer2_id'] ?? []));
-        $matchTypes = array_values((array) ($data['match_type'] ?? []));
-        $roundId = (int) ($data['round_id'] ?? 0);
-        $matchId = (int) ($data['match_id'] ?? 0);
-        $projectTeam1Id = (int) ($data['projectteam1_id'] ?? 0);
-        $projectTeam2Id = (int) ($data['projectteam2_id'] ?? 0);
-
-        if ($roundId <= 0 || $matchId <= 0 || !$homePlayers) {
-            return [0, 0];
-        }
-
-        $inserted = 0;
-        $failed = 0;
-
-        foreach ($homePlayers as $index => $homePlayer) {
-            $homePlayerId = (int) $homePlayer;
-            $awayPlayerId = (int) ($awayPlayers[$index] ?? 0);
-            if ($this->singleExists($roundId, $matchId, $projectTeam1Id, $projectTeam2Id, $homePlayerId, $awayPlayerId)) {
-                continue;
+        return $this->transaction(function () use ($fixture, $home, $away): bool {
+            $this->lockFixture($fixture);
+            [$homeRoster, $awayRoster] = $this->rosters($fixture);
+            if (!isset($homeRoster[$home], $awayRoster[$away])) {
+                return false;
+            }
+            if ($this->pairExists($fixture, $home, $away)) {
+                return true;
             }
 
             $row = (object) [
-                'projectteam1_id' => $projectTeam1Id,
-                'projectteam2_id' => $projectTeam2Id,
-                'match_id' => $matchId,
-                'teamplayer1_id' => $homePlayerId,
-                'teamplayer2_id' => $awayPlayerId,
+                'match_date' => (string) ($fixture->match_date ?? ''),
+                'projectteam1_id' => (int) $fixture->projectteam1_id,
+                'projectteam2_id' => (int) $fixture->projectteam2_id,
+                'match_id' => (int) $fixture->id,
+                'teamplayer1_id' => $home,
+                'teamplayer2_id' => $away,
                 'published' => 1,
-                'match_type' => (string) ($matchTypes[$index] ?? ''),
-                'round_id' => $roundId,
-                'modified' => $modified,
-                'modified_by' => $modifiedBy,
+                'round_id' => (int) $fixture->round_id,
             ];
-
-            try {
-                $this->db->insertObject('#__sportsmanagement_match_single', $row);
-                $inserted++;
-            } catch (\Throwable) {
-                $failed++;
+            if (!$this->db->insertObject('#__sportsmanagement_match_single', $row)) {
+                throw new \RuntimeException('Individual match insertion failed.');
             }
-        }
-
-        return [$inserted, $failed];
-    }
-
-    /**
-     * Publish or unpublish only the explicitly selected individual games.
-     * Validates and deduplicates selected IDs before building the Joomla update query, then applies it inside a database transaction.
-     *
-     * @param array $ids Selected single-match identifiers from the administrator form.
-     * @param int $state New publication state; zero unpublishes.
-     * @return bool False for an empty selection, true after a successful transaction.
-     */
-    public function setPublished(array $ids, int $state): bool
-    {
-        $ids = $this->normaliseIds($ids);
-        if (!$ids) {
-            return false;
-        }
-
-        return $this->transaction(function () use ($ids, $state): bool {
-            $query = $this->db->createQuery()
-                ->update($this->db->quoteName('#__sportsmanagement_match_single'))
-                ->set($this->db->quoteName('published') . ' = ' . ($state ? 1 : 0))
-                ->where($this->db->quoteName('id') . ' IN (' . implode(',', $ids) . ')');
-            $this->db->setQuery($query)->execute();
             return true;
         });
     }
 
     /**
-     * Delete only the explicitly selected individual-match records.
-     * Normalises the record IDs to safe positive integers and removes those rows atomically using Joomla's query builder.
-     *
-     * @param array $ids Selected single-match record identifiers.
-     * @return bool False for empty selections, true after successful deletion.
+     * Generate verified pairings as one atomic batch.
+     * Validates aligned arrays, fixture scope and both eligible team rosters before inserting;
+     * skips existing combinations and rolls back all new games on a database failure.
+     * @param array $data Submitted fixture and pairing arrays.
+     * @param int $modifiedBy Authenticated administrator.
+     * @param string $modified SQL timestamp.
+     * @return array{0:int,1:int} Inserted and rejected counts.
      */
-    public function deleteSingles(array $ids): bool
+    public function generateSingles(array $data, int $modifiedBy, string $modified): array
     {
-        $ids = $this->normaliseIds($ids);
-        if (!$ids) {
+        $home = $data['teamplayer1_id'] ?? [];
+        $away = $data['teamplayer2_id'] ?? [];
+        $types = $data['match_type'] ?? [];
+        if (!is_array($home) || !is_array($away) || !is_array($types) || count($home) > 500
+            || array_keys($home) !== array_keys($away) || array_keys($home) !== array_keys($types)) {
+            throw new \InvalidArgumentException('Invalid individual match pairings.', 400);
+        }
+
+        if (!$home) {
+            return [0, 0];
+        }
+
+        $fixture = $this->fixture($data);
+        if (!$fixture || $modifiedBy <= 0) {
+            return [0, count($home)];
+        }
+
+        return $this->transaction(function () use ($fixture, $home, $away, $types, $modifiedBy, $modified): array {
+            $this->lockFixture($fixture);
+            [$homeRoster, $awayRoster] = $this->rosters($fixture);
+            $pairs = [];
+            foreach ($home as $index => $value) {
+                $homeId = self::positiveId($value);
+                $awayId = self::positiveId($away[$index]);
+                $type = $types[$index];
+                if (!$homeId || !$awayId || $homeId === $awayId
+                    || !isset($homeRoster[$homeId], $awayRoster[$awayId])
+                    || !in_array($type, ['SINGLE', 'DOUBLE'], true)) {
+                    // Reject the whole submitted pairing card, never silently shift player arrays.
+                    return [0, count($home)];
+                }
+                $pairs[] = [$homeId, $awayId, $type];
+            }
+
+            $inserted = 0;
+            foreach ($pairs as [$homeId, $awayId, $type]) {
+                if ($this->pairExists($fixture, $homeId, $awayId)) {
+                    continue;
+                }
+
+                $row = (object) [
+                    'projectteam1_id' => (int) $fixture->projectteam1_id,
+                    'projectteam2_id' => (int) $fixture->projectteam2_id,
+                    'match_id' => (int) $fixture->id,
+                    'teamplayer1_id' => $homeId,
+                    'teamplayer2_id' => $awayId,
+                    'published' => 1,
+                    'match_type' => $type,
+                    'round_id' => (int) $fixture->round_id,
+                    'modified' => $modified,
+                    'modified_by' => $modifiedBy,
+                ];
+                if (!$this->db->insertObject('#__sportsmanagement_match_single', $row)) {
+                    throw new \RuntimeException('Individual match insertion failed.');
+                }
+                ++$inserted;
+            }
+
+            return [$inserted, 0];
+        });
+    }
+
+    /**
+     * Change publication state within the verified parent fixture only.
+     * @param array $ids Selected individual-game IDs.
+     * @param int $state Publication state.
+     * @param array $context Parent project and match context.
+     * @return bool Whether the scoped selection was updated.
+     */
+    public function setPublished(array $ids, int $state, array $context = []): bool
+    {
+        return $this->mutateSelection($ids, $context, $state ? 1 : 0);
+    }
+
+    /**
+     * Delete a complete verified selection within one fixture transaction.
+     * @param array $ids Selected individual-game IDs.
+     * @param array $context Parent project and match context.
+     * @return bool Whether the scoped selection was deleted.
+     */
+    public function deleteSingles(array $ids, array $context = []): bool
+    {
+        return $this->mutateSelection($ids, $context, null);
+    }
+
+    /**
+     * Load the fixture and season from trusted persistence.
+     * @param array $context Submitted parent identifiers.
+     * @return object|null Verified fixture with season, or null.
+     */
+    private function fixture(array $context): ?object
+    {
+        $projectId = self::positiveId($context['project_id'] ?? null);
+        $matchId = self::positiveId($context['match_id'] ?? null);
+        if (!$projectId || !$matchId) {
+            return null;
+        }
+        $reader = new IndividualMatchViewService($this->db);
+        $fixture = $reader->getFixture($projectId, $matchId);
+        $project = $reader->getProject($projectId);
+        if (!$fixture || !$project) {
+            return null;
+        }
+        $fixture->season_id = (int) ($project->season_id ?? 0);
+        return $fixture;
+    }
+
+    /**
+     * Serialize changes to individual rows belonging to one parent match.
+     * @param object $fixture Verified fixture.
+     * @return void
+     */
+    private function lockFixture(object $fixture): void
+    {
+        $db = $this->db;
+        $lock = 'SELECT ' . $db->quoteName('id') . ' FROM ' . $db->quoteName('#__sportsmanagement_match')
+            . ' WHERE ' . $db->quoteName('id') . ' = ' . (int) $fixture->id
+            . ' AND ' . $db->quoteName('round_id') . ' = ' . (int) $fixture->round_id
+            . ' AND ' . $db->quoteName('projectteam1_id') . ' = ' . (int) $fixture->projectteam1_id
+            . ' AND ' . $db->quoteName('projectteam2_id') . ' = ' . (int) $fixture->projectteam2_id . ' FOR UPDATE';
+        if ((int) $db->setQuery($lock)->loadResult() !== (int) $fixture->id) {
+            throw new \RuntimeException('Individual match context changed before writing.');
+        }
+    }
+
+    /**
+     * Index eligible player registrations for both fixture teams.
+     * @param object $fixture Verified fixture and season.
+     * @return array{0:array<int,bool>,1:array<int,bool>} Player ID sets.
+     */
+    private function rosters(object $fixture): array
+    {
+        $reader = new IndividualMatchRosterReadService($this->db);
+        $home = $reader->getProjectTeamPlayers((int) $fixture->season_id, (int) $fixture->projectteam1_id);
+        $away = $reader->getProjectTeamPlayers((int) $fixture->season_id, (int) $fixture->projectteam2_id);
+        $first = $second = [];
+        foreach ($home as $player) {
+            $first[(int) $player->season_team_person_id] = true;
+        }
+        foreach ($away as $player) {
+            $second[(int) $player->season_team_person_id] = true;
+        }
+        return [$first, $second];
+    }
+
+    /**
+     * Check a pairing using the trusted fixture identifiers.
+     * @param object $fixture Verified parent fixture.
+     * @param int $home Eligible home player.
+     * @param int $away Eligible away player.
+     * @return bool Whether the pair is already present.
+     */
+    private function pairExists(object $fixture, int $home, int $away): bool
+    {
+        return $this->singleExists((int) $fixture->round_id, (int) $fixture->id,
+            (int) $fixture->projectteam1_id, (int) $fixture->projectteam2_id, $home, $away);
+    }
+
+    /**
+     * Verify every selected child before updating or deleting any of them.
+     * @param array $ids Raw individual-game selection.
+     * @param array $context Parent identifiers.
+     * @param int|null $state New publication state, or null for deletion.
+     * @return bool Whether the complete selection was processed.
+     */
+    private function mutateSelection(array $ids, array $context, ?int $state): bool
+    {
+        if (count($ids) > 500 || !($ids = $this->normaliseIds($ids))) {
+            return false;
+        }
+        $fixture = $this->fixture($context);
+        if (!$fixture) {
             return false;
         }
 
-        return $this->transaction(function () use ($ids): bool {
-            $query = $this->db->createQuery()
-                ->delete($this->db->quoteName('#__sportsmanagement_match_single'))
-                ->where($this->db->quoteName('id') . ' IN (' . implode(',', $ids) . ')');
-            $this->db->setQuery($query)->execute();
+        return $this->transaction(function () use ($fixture, $ids, $state): bool {
+            $this->lockFixture($fixture);
+            $db = $this->db;
+            $matchId = (int) $fixture->id;
+            $idCondition = $db->quoteName('id') . ' IN (' . implode(',', $ids) . ')';
+            $scope = $db->quoteName('match_id') . ' = :parentMatchId';
+            $count = $db->createQuery()
+                ->select('COUNT(DISTINCT ' . $db->quoteName('id') . ')')
+                ->from($db->quoteName('#__sportsmanagement_match_single'))
+                ->where($idCondition)->where($scope)
+                ->bind(':parentMatchId', $matchId, ParameterType::INTEGER);
+            if ((int) $db->setQuery($count)->loadResult() !== count($ids)) {
+                return false;
+            }
+
+            $query = $db->createQuery();
+            if ($state === null) {
+                $query->delete($db->quoteName('#__sportsmanagement_match_single'));
+            } else {
+                $query->update($db->quoteName('#__sportsmanagement_match_single'))
+                    ->set($db->quoteName('published') . ' = ' . $state);
+            }
+            $query->where($idCondition)->where($scope)
+                ->bind(':parentMatchId', $matchId, ParameterType::INTEGER);
+            if ($db->setQuery($query)->execute() === false) {
+                throw new \RuntimeException('Individual match selection update failed.');
+            }
             return true;
         });
+    }
+
+    /**
+     * Parse positive identifiers without coercing booleans, arrays or overflowing numbers.
+     * @param mixed $value Submitted identifier.
+     * @return int Positive ID, or zero.
+     */
+    public static function positiveId(mixed $value): int
+    {
+        if ((!is_int($value) && !is_string($value)) || !preg_match('/^[0-9]+$/D', (string) $value)) {
+            return 0;
+        }
+        return (int) filter_var(ltrim((string) $value, '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     }
 
     /**

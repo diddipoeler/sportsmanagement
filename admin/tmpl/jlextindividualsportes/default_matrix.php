@@ -19,7 +19,7 @@ $homePlayers = $this->getHomePlayer;
 $awayPlayers = $this->getAwayPlayer;
 $existingPairs = [];
 
-foreach ($this->matches as $match) {
+foreach ($this->singlematches as $match) {
     $existingPairs[(int) $match->teamplayer1_id . ':' . (int) $match->teamplayer2_id] = true;
 }
 ?>
@@ -34,8 +34,8 @@ foreach ($this->matches as $match) {
         <legend>
             <?php echo Text::sprintf(
                 'COM_SPORTSMANAGEMENT_ADMIN_SINGLE_MATCHES_TITLE',
-                '<i>' . $this->roundws->name . '</i>',
-                '<i>' . $this->projectws->name . '</i>'
+                '<i>' . $this->escape($this->roundws->name) . '</i>',
+                '<i>' . $this->escape($this->projectws->name) . '</i>'
             ); ?>
         </legend>
 
@@ -69,6 +69,7 @@ foreach ($this->matches as $match) {
                                 $homeId = (int) $homePlayer->value;
                                 $awayId = (int) $awayPlayer->value;
                                 $exists = isset($existingPairs[$homeId . ':' . $awayId]);
+                                $canCreate = $this->canSetup && $homeId > 0 && $awayId > 0 && $homeId !== $awayId;
                                 $cellClass = $exists ? 'jsm-matrix-existing' : 'jsm-matrix-available';
                                 ?>
                                 <td
@@ -77,12 +78,14 @@ foreach ($this->matches as $match) {
                                 >
                                     <input
                                         type="radio"
-                                        name="match_<?php echo $homeId . $awayId; ?>"
+                                        name="match_<?php echo $homeId . '_' . $awayId; ?>"
                                         <?php echo $exists ? 'checked' : ''; ?>
-                                        <?php if (!$exists) : ?>
+                                        <?php if (!$exists && $canCreate) : ?>
                                             data-jsm-action="save-match"
                                             data-home-player="<?php echo $homeId; ?>"
                                             data-away-player="<?php echo $awayId; ?>"
+                                        <?php else : ?>
+                                            disabled
                                         <?php endif; ?>
                                     >
                                 </td>
@@ -95,7 +98,7 @@ foreach ($this->matches as $match) {
     </fieldset>
 
     <?php $matchDate = $this->roundws->round_date_first . ' ' . $this->projectws->start_time; ?>
-    <input type="hidden" name="match_date" value="<?php echo $matchDate; ?>">
+    <input type="hidden" name="match_date" value="<?php echo $this->escape($matchDate); ?>">
     <input type="hidden" name="projectteam1_id" value="<?php echo $this->projectteam1_id; ?>">
     <input type="hidden" name="projectteam2_id" value="<?php echo $this->projectteam2_id; ?>">
     <input type="hidden" name="match_id" value="<?php echo $this->match_id; ?>">

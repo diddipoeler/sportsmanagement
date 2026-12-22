@@ -70,7 +70,7 @@ final class IndividualMatchViewService
 
         $db = $this->db;
         $query = $db->createQuery()
-            ->select(['m.id', 'm.round_id', 'm.projectteam1_id', 'm.projectteam2_id'])
+            ->select(['m.id', 'm.round_id', 'm.projectteam1_id', 'm.projectteam2_id', 'm.match_date'])
             ->from($db->quoteName('#__sportsmanagement_match', 'm'))
             ->join('INNER', $db->quoteName('#__sportsmanagement_round', 'r') . ' ON r.id = m.round_id')
             ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt1') . ' ON pt1.id = m.projectteam1_id AND pt1.project_id = r.project_id')

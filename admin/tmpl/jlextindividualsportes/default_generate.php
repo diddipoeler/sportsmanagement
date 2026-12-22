@@ -13,6 +13,14 @@ defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
+
+// This layout is rendered directly rather than as a child of default.php.
+$this->getDocument()->getWebAssetManager()->registerAndUseScript(
+    'com_sportsmanagement.individualsport-admin',
+    Uri::root(true) . '/administrator/components/com_sportsmanagement/assets/js/individualsport-admin.js',
+    [], ['defer' => true], ['core']
+);
 
 $homeById = [];
 foreach ($this->homeplayers as $player) {
@@ -39,7 +47,7 @@ foreach ($this->awayplayers as $player) {
     <form action="<?php echo htmlspecialchars($this->request_url, ENT_QUOTES, 'UTF-8'); ?>" method="post" name="adminForm" id="adminForm">
         <fieldset>
             <div class="fltlft">
-                <button type="button" data-jsm-action="submit-task" data-task="jlextindividualsportes.generatematchsingles">
+                <button type="button" class="btn btn-success" data-jsm-action="submit-task" data-task="jlextindividualsportes.generatematchsingles" <?php echo $this->canSetup ? '' : 'disabled'; ?>>
                     <?php echo Text::_('JAPPLY'); ?>
                 </button>
             </div>
@@ -53,27 +61,30 @@ foreach ($this->awayplayers as $player) {
                     $awayId = (int) $item->teamplayer2_id;
                     $home = $homeById[$homeId] ?? null;
                     $away = $awayById[$awayId] ?? null;
+                    if (!$home || !$away || $homeId <= 0 || $awayId <= 0 || $homeId === $awayId) {
+                        continue;
+                    }
                     $matchType = ($item->teamplayer1_position === 'Double' || $item->teamplayer2_position === 'Double') ? 'DOUBLE' : 'SINGLE';
                     ?>
                     <tr>
                         <td>
                             <input type="hidden" name="match_type[]" value="<?php echo $matchType; ?>">
-                            <?php echo $item->teamplayer1_position; ?>
+                            <?php echo $this->escape($item->teamplayer1_position); ?>
                         </td>
-                        <td><?php echo $item->teamplayer2_position; ?></td>
+                        <td><?php echo $this->escape($item->teamplayer2_position); ?></td>
                         <?php if ($home) : ?>
                             <td>
                                 <input type="hidden" name="teamplayer1_id[]" value="<?php echo $homeId; ?>">
-                                <?php echo $home->lastname; ?>
+                                <?php echo $this->escape($home->lastname); ?>
                             </td>
-                            <td><?php echo $home->firstname; ?></td>
+                            <td><?php echo $this->escape($home->firstname); ?></td>
                         <?php endif; ?>
                         <?php if ($away) : ?>
                             <td>
                                 <input type="hidden" name="teamplayer2_id[]" value="<?php echo $awayId; ?>">
-                                <?php echo $away->lastname; ?>
+                                <?php echo $this->escape($away->lastname); ?>
                             </td>
-                            <td><?php echo $away->firstname; ?></td>
+                            <td><?php echo $this->escape($away->firstname); ?></td>
                         <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>

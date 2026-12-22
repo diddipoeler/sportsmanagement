@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminRequestService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchWriteService;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\MatchSingleTable;
 use Joomla\CMS\Date\Date;
@@ -42,9 +43,11 @@ final class JlextindividualsportModel extends SportsManagementAdminModel
     public function generatematchsingles(): array
     {
         $app = $this->administratorApplication();
-        return (new IndividualMatchAdminService($this->getDatabase()))->generateSingles(
-            $app->getInput()->post->getArray(),
-            $this->requireImportIdentityId($app),
+        $identityId = $this->requireImportIdentityId($app, 'core.create');
+        $post = IndividualMatchAdminRequestService::read($app);
+        return (new IndividualMatchAdminService($this->writeDatabase()))->generateSingles(
+            $post,
+            $identityId,
             (new Date())->toSql()
         );
     }
@@ -62,7 +65,10 @@ final class JlextindividualsportModel extends SportsManagementAdminModel
             throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        return (new IndividualMatchAdminService($this->getDatabase()))->addMatch($post);
+        $app = $this->administratorApplication();
+        $post = $post ? IndividualMatchAdminRequestService::normalise($post, $app)
+            : IndividualMatchAdminRequestService::read($app);
+        return (new IndividualMatchAdminService($this->writeDatabase()))->addMatch($post);
     }
 
     /**
@@ -73,12 +79,17 @@ final class JlextindividualsportModel extends SportsManagementAdminModel
     public function saveshort(): bool
     {
         $app = $this->administratorApplication();
-        $input = $app->getInput();
-        $ids = (array) $input->post->get('cid', [], 'array');
-        return (new IndividualMatchWriteService($this->getDatabase()))->saveShort(
-            $input->post->getArray(),
+        $identityId = $this->requireImportIdentityId($app);
+        $post = IndividualMatchAdminRequestService::read($app);
+        $rawIds = $app->getInput()->post->get('cid', [], 'raw');
+        if (!is_array($rawIds) || count($rawIds) > 500) {
+            return false;
+        }
+        $ids = array_values(array_filter(array_map([IndividualMatchAdminService::class, 'positiveId'], $rawIds)));
+        return (new IndividualMatchWriteService($this->writeDatabase()))->saveShort(
+            $post,
             $ids,
-            $this->requireImportIdentityId($app),
+            $identityId,
             (new Date())->toSql()
         );
     }
@@ -96,7 +107,8 @@ final class JlextindividualsportModel extends SportsManagementAdminModel
             throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        return (new IndividualMatchAdminService($this->getDatabase()))->deleteSingles((array) $pks);
+        $post = IndividualMatchAdminRequestService::read($this->administratorApplication());
+        return (new IndividualMatchAdminService($this->writeDatabase()))->deleteSingles((array) $pks, $post);
     }
 
     /**
@@ -154,19 +166,29 @@ final class JlextindividualsportModel extends SportsManagementAdminModel
      * Require component edit access for individual match writes.
      *
      * @param mixed $app Active Joomla administrator application.
+     * @param string $action Required component permission.
      * @return int ID of the administrator authorised to edit matches.
      * @throws \RuntimeException If authentication or component edit access is absent.
      */
-    private function requireImportIdentityId($app): int
+    private function requireImportIdentityId($app, string $action = 'core.edit'): int
     {
         $identity = $app->getIdentity();
 
         if ($identity === null || (int) ($identity->id ?? 0) <= 0
-            || !$identity->authorise('core.edit', 'com_sportsmanagement')) {
+            || !$identity->authorise($action, 'com_sportsmanagement')) {
             throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
         return (int) $identity->id;
+    }
+
+    /**
+     * Guard the model's selected database against external-to-primary fallback.
+     * @return DatabaseInterface Checked database assigned to the native model.
+     */
+    private function writeDatabase(): DatabaseInterface
+    {
+        return IndividualMatchAdminRequestService::requireSelectedDatabase($this->getDatabase());
     }
 
     /**
