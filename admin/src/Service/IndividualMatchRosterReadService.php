@@ -64,6 +64,46 @@ final class IndividualMatchRosterReadService
     }
 
     /**
+     * Resolve registered player IDs for a project's actual team and season.
+     *
+     * Unlike the active dropdown, this includes unpublished historical players
+     * so stored individual results can still be corrected without losing their
+     * original assignment.
+     * @param int $projectId Owning project.
+     * @param int $seasonId Project season.
+     * @param int $projectTeamId Selected fixture team.
+     * @return array<int,bool> Registered season-team-person IDs.
+     */
+    public function registeredPlayerIds(int $projectId, int $seasonId, int $projectTeamId): array
+    {
+        if ($projectId <= 0 || $seasonId <= 0 || $projectTeamId <= 0) {
+            return [];
+        }
+
+        $db = $this->db;
+        $query = $db->createQuery()
+            ->select($db->quoteName('tp.id'))
+            ->from($db->quoteName('#__sportsmanagement_season_team_person_id', 'tp'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON st.team_id = tp.team_id AND st.season_id = tp.season_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt') . ' ON pt.team_id = st.id')
+            ->where('pt.project_id = :projectId')
+            ->where('pt.id = :projectTeamId')
+            ->where('tp.season_id = :seasonId')
+            ->where('tp.persontype = 1')
+            ->bind(':projectId', $projectId, ParameterType::INTEGER)
+            ->bind(':projectTeamId', $projectTeamId, ParameterType::INTEGER)
+            ->bind(':seasonId', $seasonId, ParameterType::INTEGER);
+        $ids = [];
+        foreach ($db->setQuery($query)->loadObjectList() ?: [] as $row) {
+            $id = (int) $row->id;
+            if ($id > 0) {
+                $ids[$id] = true;
+            }
+        }
+        return $ids;
+    }
+
+    /**
      * Find selectable team members while excluding previously selected roster IDs.
      * Restricts the people query to project, team, season and person type, joins optional project positions and excludes only validated positive person identifiers.
      *

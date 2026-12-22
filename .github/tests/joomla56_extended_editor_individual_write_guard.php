@@ -29,12 +29,15 @@ namespace Joomla\CMS\Application {
         public function __construct() {
             $this->identity = new class {
                 public array $granted = [];
+                public int $id = 77;
                 public function authorise(string $action, string $asset): bool {
                     return $asset === 'com_sportsmanagement' && in_array($action, $this->granted, true);
                 }
             };
             $this->input = new class($this) {
                 public object $post;
+                public string $method = 'POST';
+                public function getMethod(): string { return $this->method; }
                 public function __construct(private AdministratorApplication $app) {
                     $this->post = new class($app) {
                         public function __construct(private AdministratorApplication $app) {}
@@ -178,6 +181,7 @@ namespace Joomla\CMS\Log {
 namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
     final class SportsManagementDatabaseResolver {
         public static array $selectors = [];
+        public static ?\Joomla\Database\DatabaseInterface $external = null;
         /**
          * Record validated database selection and return the fixture driver.
          * @param mixed $selector Validated component database choice.
@@ -186,7 +190,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
          */
         public function resolve(mixed $selector, \Joomla\Database\DatabaseInterface $fallback): \Joomla\Database\DatabaseInterface {
             self::$selectors[] = $selector;
-            return $fallback;
+            return $selector === 1 && self::$external !== null ? self::$external : $fallback;
         }
     }
 }
@@ -200,6 +204,10 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     class IndividualMatchAdminService {
         public static array $events = [];
         public function __construct(\Joomla\Database\DatabaseInterface $db) {}
+        public static function positiveId(mixed $value): int {
+            if ((!is_int($value) && !is_string($value)) || !preg_match('/^[0-9]+$/D', (string) $value)) { return 0; }
+            return (int) filter_var(ltrim((string) $value, '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        }
         public function addMatch(array $post): bool {
             self::$events[] = ['add', $post];
             return true;
@@ -208,12 +216,12 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
             self::$events[] = ['generate', $post];
             return [1, 0];
         }
-        public function deleteSingles(array $ids): bool {
-            self::$events[] = ['delete', $ids];
+        public function deleteSingles(array $ids, array $context = []): bool {
+            self::$events[] = ['delete', $ids, $context['project_id'], $context['match_id'], $context['cfg_which_database']];
             return true;
         }
-        public function setPublished(array $ids, int $state): bool {
-            self::$events[] = ['publish', $ids, $state];
+        public function setPublished(array $ids, int $state, array $context = []): bool {
+            self::$events[] = ['publish', $ids, $state, $context['project_id'], $context['match_id'], $context['cfg_which_database']];
             return true;
         }
     }
@@ -251,6 +259,7 @@ namespace {
 
     $root = dirname(__DIR__, 2);
     require_once $root . '/admin/src/Helper/LegacyModelDatabaseHelper.php';
+    require_once $root . '/admin/src/Service/IndividualMatchAdminRequestService.php';
     require_once $root . '/admin/src/Controller/SportsManagementAdminController.php';
     require_once $root . '/admin/src/Controller/JlextindividualsportController.php';
     require_once $root . '/admin/src/Controller/JlextindividualsportesController.php';
@@ -332,7 +341,7 @@ namespace {
     $list = new \Diddipoeler\Component\SportsManagement\Administrator\Controller\JlextindividualsportesController();
     $individual->setTestApp($app);
     $list->setTestApp($app);
-    $app->post = ['match_id' => 4, 'round_id' => 9, 'cid' => ['12', '12bad', '14', '12', '0', '9999999999999999999999']];
+    $app->post = ['project_id' => 8, 'match_id' => 4, 'round_id' => 9, 'cid' => ['12', '12bad', '14', '12', '0', '9999999999999999999999']];
     $writes = \Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminService::$events;
     $app->identity->granted = [];
     foreach ([
@@ -367,14 +376,28 @@ namespace {
     }
     \Joomla\CMS\Session\Session::$valid = true;
     $app->post['cfg_which_database'] = '1bad';
-    $individual->addmatch();
-    $list->generatematchsingles();
+    foreach ([static fn() => $individual->addmatch(), static fn() => $list->generatematchsingles()] as $action) {
+        try {
+            $action();
+            throw new \LogicException('Malformed database selector accepted.');
+        } catch (\InvalidArgumentException $expected) {
+            if ($expected->getCode() !== 400) { throw $expected; }
+        }
+    }
     if (\Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminService::$events !== $writes
-        || \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver::$selectors !== []
-        || $individual->redirect['type'] !== 'error' || $list->redirect['type'] !== 'error') {
+        || \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver::$selectors !== []) {
         throw new \RuntimeException('Malformed database selector reached an individual-match write.');
     }
     $app->post['cfg_which_database'] = '0001';
+    // Explicit external mode must never write the primary fallback connection.
+    $individual->addmatch();
+    if ($individual->redirect['type'] !== 'error'
+        || \Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminService::$events !== $writes) {
+        throw new \RuntimeException('External fallback allowed an individual-match write.');
+    }
+    \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver::$selectors = [];
+    \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver::$external =
+        new class implements \Joomla\Database\DatabaseInterface {};
     $individual->addmatch();
     $list->generatematchsingles();
     $list->saveshort();
@@ -385,9 +408,9 @@ namespace {
     if (count($events) !== 5
         || $events[0][0] !== 'add'
         || $events[1][0] !== 'generate'
-        || $events[2] !== ['publish', [12, 14], 1]
-        || $events[3] !== ['publish', [12, 14], 0]
-        || $events[4] !== ['delete', [12, 14]]) {
+        || $events[2] !== ['publish', [12, 14], 1, 8, 4, 1]
+        || $events[3] !== ['publish', [12, 14], 0, 8, 4, 1]
+        || $events[4] !== ['delete', [12, 14], 8, 4, 1]) {
         throw new \RuntimeException('Authorized individual-match operation or canonical IDs failed.');
     }
     if (\Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDatabaseResolver::$selectors !== array_fill(0, 6, 1)) {

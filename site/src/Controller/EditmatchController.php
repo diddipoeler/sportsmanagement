@@ -288,13 +288,28 @@ final class EditmatchController extends FormController
      */
     private function saveIndividualShort(): void
     {
-        $this->checkToken();
+        $input = $this->input;
+        if ($input->getMethod() !== 'POST' || !$this->checkToken('post', false)) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+        }
 
         $app = $this->app;
-        $input = $this->input;
         $post = $input->post->getArray();
-        $ids = (array) $input->post->get('cid', [], 'array');
-        $database = $this->assertMatchWriteAccess($post, self::positiveInputId($post['match_id'] ?? 0));
+        $matchId = self::positiveInputId($post['match_id'] ?? 0);
+        $projectId = self::positiveInputId($post['project_id'] ?? $post['p'] ?? $input->getInt('p', 0));
+        $mode = SiteModelFactory::validateDatabaseMode($post['cfg_which_database'] ?? $input->get('cfg_which_database', 0, 'raw'));
+        $ids = $input->post->get('cid', [], 'raw');
+        if ($projectId <= 0 || $matchId <= 0 || $mode === null || !is_array($ids) || count($ids) > 500) {
+            throw new \InvalidArgumentException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 400);
+        }
+
+        // Use the identical validated context for authorization, persistence and redirect.
+        $post['project_id'] = $projectId;
+        $post['match_id'] = $matchId;
+        $post['cfg_which_database'] = $mode;
+        $database = $this->assertMatchWriteAccess($post, $matchId);
+        $target = 'index.php?option=com_sportsmanagement&view=editmatch&layout=edit&tmpl=component'
+            . '&p=' . $projectId . '&matchid=' . $matchId . '&cfg_which_database=' . $mode;
 
         try {
             $saved = $this->individualMatchWriteService($database)->saveShort(
@@ -309,7 +324,7 @@ final class EditmatchController extends FormController
         }
 
         $this->setRedirect(
-            $this->returnUrl(),
+            $target,
             $saved ? Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED') : Text::_('JERROR_AN_ERROR_HAS_OCCURRED'),
             $saved ? 'message' : 'error'
         );

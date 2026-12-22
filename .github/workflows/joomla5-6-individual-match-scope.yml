@@ -4,6 +4,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/src/Service/IndividualMatchWriteService.php'
+      - 'admin/src/Service/IndividualMatchRosterReadService.php'
       - 'admin/src/Service/IndividualMatchGolfSetupService.php'
       - 'admin/src/Service/IndividualMatchAdminService.php'
       - '.github/tests/joomla56_individual_match_admin_ids.php'
@@ -31,6 +32,7 @@ jobs:
       - name: PHP syntax
         run: |
           php -l admin/src/Service/IndividualMatchWriteService.php
+          php -l admin/src/Service/IndividualMatchRosterReadService.php
           php -l admin/src/Service/IndividualMatchGolfSetupService.php
           php -l admin/src/Service/IndividualMatchAdminService.php
           php -l .github/tests/joomla56_individual_match_admin_ids.php

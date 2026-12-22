@@ -42,19 +42,22 @@ final class IndividualMatchWriteService
      */
     public function saveShort(array $post, array $ids, int $modifiedBy, string $modified): bool
     {
-        $ids = array_values(array_unique(array_filter(
-            array_map('intval', $ids),
-            static fn (int $id): bool => $id > 0
-        )));
-        $matchId = (int) ($post['match_id'] ?? 0);
-        $projectId = (int) ($post['project_id'] ?? 0);
+        $selectionCount = count($ids);
+        if ($selectionCount > 500) {
+            return false;
+        }
+        $ids = array_values(array_unique(array_filter(array_map(
+            static fn (mixed $id): int => self::membershipId($id) ?? 0, $ids
+        ))));
+        $matchId = self::membershipId($post['match_id'] ?? null) ?? 0;
+        $projectId = self::membershipId($post['project_id'] ?? null) ?? 0;
 
-        if ($matchId <= 0 || $projectId <= 0) {
+        if ($matchId <= 0 || $projectId <= 0 || $modifiedBy <= 0) {
             return false;
         }
         if (!$ids) {
-            // Legacy saveshort() silently did nothing when no single-match rows were selected.
-            return true;
+            // A genuinely empty selection is still the historical no-op.
+            return $selectionCount === 0;
         }
 
         // A valid parent match ID is not sufficient: cid[] contains IDs from
@@ -80,7 +83,16 @@ final class IndividualMatchWriteService
             return false;
         }
 
-        return $this->transaction(function () use ($sportName, $project, $post, $ids, $matchId, $modifiedBy, $modified): bool {
+        return $this->transaction(function () use ($sportName, $project, $match, $post, $ids, $matchId, $projectId, $modifiedBy, $modified): bool {
+            $this->lockFixture($matchId, $match);
+            // Revalidate after acquiring the same fixture lock used by setup and CRUD.
+            if (!$this->allSingleMatchesBelongToMatch($ids, $matchId)) {
+                return false;
+            }
+            $post = $this->validatedResultFields($post, $ids, $matchId, $projectId, (int) ($project->season_id ?? 0), $match, $sportName);
+            if ($post === null) {
+                return false;
+            }
             return match ($sportName) {
                 self::SPORT_GOLF_BILLARD => $this->saveGolfBillard($post, $ids, $matchId, $modifiedBy, $modified),
                 self::SPORT_SMALL_BORE => $this->saveSmallBore($post, $ids, $matchId, (int) $project->sports_type_id, $modifiedBy, $modified),
@@ -99,6 +111,173 @@ final class IndividualMatchWriteService
                 default => true,
             };
         });
+    }
+
+    /**
+     * Serialize result editing against other native individual-game mutations.
+     * @param int $matchId Verified fixture.
+     * @param object $match Persisted round and project-team references.
+     * @return void
+     */
+    private function lockFixture(int $matchId, object $match): void
+    {
+        $db = $this->db;
+        $lock = 'SELECT ' . $db->quoteName('id') . ' FROM ' . $db->quoteName('#__sportsmanagement_match')
+            . ' WHERE ' . $db->quoteName('id') . ' = ' . $matchId
+            . ' AND ' . $db->quoteName('round_id') . ' = ' . (int) $match->round_id
+            . ' AND ' . $db->quoteName('projectteam1_id') . ' = ' . (int) $match->projectteam1_id
+            . ' AND ' . $db->quoteName('projectteam2_id') . ' = ' . (int) $match->projectteam2_id . ' FOR UPDATE';
+        if ((int) $db->setQuery($lock)->loadResult() !== $matchId) {
+            throw new \RuntimeException('Individual match context changed before writing.');
+        }
+    }
+
+    /**
+     * Validate every edited player assignment and result field before the first write.
+     * Preserve omitted player and game metadata from the stored child record
+     * and accept zero as the historical empty player slot. Registered players
+     * must belong to the correct team and project season, including archived
+     * registrations. Split-score arrays must retain their pairing order.
+     * @param array $post Submitted individual-result fields.
+     * @param array $ids Selected child IDs.
+     * @param int $matchId Verified fixture.
+     * @param int $projectId Verified project.
+     * @param int $seasonId Project season.
+     * @param object $match Persisted team context.
+     * @param string $sportName Stored sport name.
+     * @return array|null Validated fields, or null on invalid input.
+     */
+    private function validatedResultFields(array $post, array $ids, int $matchId, int $projectId, int $seasonId, object $match, string $sportName): ?array
+    {
+        $fields = match ($sportName) {
+            self::SPORT_SMALL_BORE => [1 => ['teamplayer1_id'], 2 => []],
+            self::SPORT_GOLF_BILLARD => [1 => ['teamplayer1_id'], 2 => ['teamplayer2_id']],
+            self::SPORT_TENNIS, self::SPORT_TABLE_TENNIS => [
+                1 => ['teamplayer1_id', 'double_team1_player1', 'double_team1_player2'],
+                2 => ['teamplayer2_id', 'double_team2_player1', 'double_team2_player2'],
+            ],
+            default => [],
+        };
+        if (!$fields) {
+            return $post;
+        }
+
+        $stored = [];
+        foreach ($this->singleMatches($matchId) as $row) {
+            $stored[(int) $row->id] = $row;
+        }
+
+        $needed = [1 => [], 2 => []];
+        foreach ($ids as $id) {
+            if (!isset($stored[$id])) {
+                return null;
+            }
+            foreach ($fields as $side => $names) {
+                foreach ($names as $name) {
+                    $key = $name . $id;
+                    $value = array_key_exists($key, $post) ? $post[$key] : ($stored[$id]->$name ?? 0);
+                    $player = self::membershipId($value);
+                    if ($player === null) {
+                        return null;
+                    }
+                    $post[$key] = $player;
+                    if ($player > 0) {
+                        $needed[$side][$player] = true;
+                    }
+                }
+            }
+
+            foreach (['match_number', 'match_type'] as $name) {
+                $key = $name . $id;
+                $value = $post[$key] ?? ($stored[$id]->$name ?? '');
+                if (!is_string($value) && !is_int($value)) {
+                    return null;
+                }
+                $post[$key] = (string) $value;
+            }
+
+            foreach (['team1_result', 'team2_result', 'crowd'] as $name) {
+                $key = $name . $id;
+                if (array_key_exists($key, $post) && !self::validScore($post[$key])) {
+                    return null;
+                }
+            }
+            $home = $post['team1_result_split' . $id] ?? [];
+            $away = $post['team2_result_split' . $id] ?? [];
+            if (!is_array($home) || !is_array($away) || count($home) > 500
+                || array_keys($home) !== array_keys($away)) {
+                return null;
+            }
+            foreach (array_merge(array_values($home), array_values($away)) as $score) {
+                if (!self::validScore($score)) {
+                    return null;
+                }
+            }
+        }
+
+        foreach ($needed as $side => $players) {
+            if (!$players) {
+                continue;
+            }
+            $teamId = $side === 1 ? (int) $match->projectteam1_id : (int) $match->projectteam2_id;
+            $registered = (new IndividualMatchRosterReadService($this->db))->registeredPlayerIds($projectId, $seasonId, $teamId);
+            if (array_diff_key($players, $registered)) {
+                return null;
+            }
+        }
+        return $post;
+    }
+
+    /**
+     * Parse a nonnegative membership or fixture identifier without implicit casts.
+     * An empty input represents an unassigned player; other malformed input is invalid.
+     * @param mixed $value Raw value from the form or persisted record.
+     * @return int|null Parsed identifier, or null for malformed input.
+     */
+    private static function membershipId(mixed $value): ?int
+    {
+        if ($value === '' || $value === null) {
+            return 0;
+        }
+        if ((!is_int($value) && !is_string($value)) || !preg_match('/^[0-9]+$/D', (string) $value)) {
+            return null;
+        }
+        $digits = ltrim((string) $value, '0');
+        $id = filter_var($digits === '' ? '0' : $digits, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        return $id === false ? null : $id;
+    }
+
+    /**
+     * Accept integer score parts and the historical blank-field convention.
+     * Rejects structured values and overflowing numeric strings before scoring.
+     * @param mixed $value Score field.
+     * @return bool Whether the value is a representable integer or a blank.
+     */
+    private static function validScore(mixed $value): bool
+    {
+        if ($value === '') {
+            return true;
+        }
+        if ((!is_int($value) && !is_string($value)) || !preg_match('/^-?[0-9]+$/D', (string) $value)) {
+            return false;
+        }
+        $raw = (string) $value;
+        $digits = ltrim(ltrim($raw, '-'), '0');
+        $number = ($digits !== '' && str_starts_with($raw, '-') ? '-' : '') . ($digits === '' ? '0' : $digits);
+        return filter_var($number, FILTER_VALIDATE_INT, ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]]) !== false;
+    }
+
+    /**
+     * Update a record through Joomla's native database service and reject false driver results.
+     * @param string $table Target table.
+     * @param object $row Record with primary key.
+     * @return void
+     */
+    private function updateRow(string $table, object $row): void
+    {
+        if ($this->db->updateObject($table, $row, 'id', true) === false) {
+            throw new \RuntimeException('Individual match record update failed.');
+        }
     }
 
     /**
@@ -140,7 +319,7 @@ final class IndividualMatchWriteService
                 'team1_result_split' => implode(';', $homeSplit),
                 'team2_result_split' => implode(';', $awaySplit),
             ];
-            $this->db->updateObject('#__sportsmanagement_match_single', $row, 'id', true);
+            $this->updateRow('#__sportsmanagement_match_single', $row);
         }
 
         $rows = $this->singleMatches($matchId);
@@ -152,7 +331,7 @@ final class IndividualMatchWriteService
         }
 
         $summary = (object) ['id' => $matchId, 'team1_result' => $home, 'team2_result' => $away];
-        $this->db->updateObject('#__sportsmanagement_match', $summary, 'id', true);
+        $this->updateRow('#__sportsmanagement_match', $summary);
 
         return true;
     }
@@ -178,8 +357,6 @@ final class IndividualMatchWriteService
     ): bool {
         $eventTypeId = $this->firstEventTypeId($sportTypeId);
         $projectTeamId = (int) ($post['projectteam1_id'] ?? 0);
-        $ringTotal = 0;
-
         foreach ($ids as $id) {
             $teamPlayerId = (int) ($post['teamplayer1_id' . $id] ?? 0);
             $home = (int) ($post['team1_result' . $id] ?? 0);
@@ -193,14 +370,16 @@ final class IndividualMatchWriteService
                 'modified' => $modified,
                 'modified_by' => $modifiedBy,
             ];
-            $this->db->updateObject('#__sportsmanagement_match_single', $row, 'id', true);
-            $ringTotal += $home;
-
+            $this->updateRow('#__sportsmanagement_match_single', $row);
             if ($eventTypeId > 0 && $teamPlayerId > 0 && $projectTeamId > 0) {
                 $this->upsertScoreEvent($matchId, $projectTeamId, $teamPlayerId, $eventTypeId, $home);
             }
         }
 
+        $ringTotal = 0;
+        foreach ($this->singleMatches($matchId) as $row) {
+            $ringTotal += (int) ($row->team1_result ?? 0);
+        }
         $summary = (object) [
             'id' => $matchId,
             'team1_result' => $ringTotal,
@@ -208,7 +387,7 @@ final class IndividualMatchWriteService
             'modified' => $modified,
             'modified_by' => $modifiedBy,
         ];
-        $this->db->updateObject('#__sportsmanagement_match', $summary, 'id', true);
+        $this->updateRow('#__sportsmanagement_match', $summary);
 
         return true;
     }
@@ -288,7 +467,7 @@ final class IndividualMatchWriteService
                 'modified_by' => $modifiedBy,
             ];
             $this->applyRatingColumns($row, $homeResult, $awayResult, $normal, $anormal);
-            $this->db->updateObject('#__sportsmanagement_match_single', $row, 'id', true);
+            $this->updateRow('#__sportsmanagement_match_single', $row);
 
             if ($homeResult !== $awayResult) {
                 $homeWon = $homeResult > $awayResult;
@@ -303,7 +482,7 @@ final class IndividualMatchWriteService
 
         $summary = $this->aggregateRacketResults($this->singleMatches($matchId), $useTieBreak, $gameParts);
         $summary->id = $matchId;
-        $this->db->updateObject('#__sportsmanagement_match', $summary, 'id', true);
+        $this->updateRow('#__sportsmanagement_match', $summary);
 
         return true;
     }
@@ -507,9 +686,12 @@ final class IndividualMatchWriteService
         $query = $this->db->createQuery()
             ->delete($this->db->quoteName('#__sportsmanagement_match_event'))
             ->where($this->db->quoteName('match_id') . ' = ' . $matchId)
+            ->where($this->db->quoteName('projectteam_id') . ' = ' . $projectTeamId)
             ->where($this->db->quoteName('teamplayer_id') . ' = ' . $teamPlayerId)
             ->where($this->db->quoteName('event_type_id') . ' = ' . $currentId);
-        $this->db->setQuery($query)->execute();
+        if ($this->db->setQuery($query)->execute() === false) {
+            throw new \RuntimeException('Individual match event update failed.');
+        }
 
         $event = (object) [
             'match_id' => $matchId,
@@ -518,12 +700,14 @@ final class IndividualMatchWriteService
             'event_type_id' => $currentId,
             'event_sum' => 1,
         ];
-        $this->db->insertObject('#__sportsmanagement_match_event', $event);
+        if ($this->db->insertObject('#__sportsmanagement_match_event', $event) === false) {
+            throw new \RuntimeException('Individual match event insertion failed.');
+        }
     }
 
     /**
-     * Add a sports result event only if the identical event does not exist.
-     * Queries match, project team, player and event type before inserting a new event row, preserving legacy idempotent behaviour.
+     * Insert or refresh a scoped sports result event for the stored score.
+     * Queries match, project team, player and event type before inserting or updating the existing event value.
      * @param int $matchId Parent match identifier.
      * @param int $projectTeamId Project-team identifier.
      * @param int $teamPlayerId Player assignment identifier.
@@ -542,7 +726,19 @@ final class IndividualMatchWriteService
             ->where($this->db->quoteName('event_type_id') . ' = ' . $eventTypeId);
         $this->db->setQuery($query, 0, 1);
 
-        if ((int) $this->db->loadResult() > 0) {
+        $existingId = (int) $this->db->loadResult();
+        if ($existingId > 0) {
+            $update = $this->db->createQuery()
+                ->update($this->db->quoteName('#__sportsmanagement_match_event'))
+                ->set($this->db->quoteName('event_sum') . ' = ' . $value)
+                ->where($this->db->quoteName('id') . ' = ' . $existingId)
+                ->where($this->db->quoteName('match_id') . ' = ' . $matchId)
+                ->where($this->db->quoteName('projectteam_id') . ' = ' . $projectTeamId)
+                ->where($this->db->quoteName('teamplayer_id') . ' = ' . $teamPlayerId)
+                ->where($this->db->quoteName('event_type_id') . ' = ' . $eventTypeId);
+            if ($this->db->setQuery($update)->execute() === false) {
+                throw new \RuntimeException('Individual match score event update failed.');
+            }
             return;
         }
 
@@ -553,7 +749,9 @@ final class IndividualMatchWriteService
             'event_type_id' => $eventTypeId,
             'event_sum' => $value,
         ];
-        $this->db->insertObject('#__sportsmanagement_match_event', $event);
+        if ($this->db->insertObject('#__sportsmanagement_match_event', $event) === false) {
+            throw new \RuntimeException('Individual match event insertion failed.');
+        }
     }
 
     /**
@@ -570,6 +768,7 @@ final class IndividualMatchWriteService
     {
         $query = $this->db->createQuery()
             ->select([
+                $this->db->quoteName('m.round_id'),
                 $this->db->quoteName('m.projectteam1_id'),
                 $this->db->quoteName('m.projectteam2_id'),
             ])
@@ -620,6 +819,7 @@ final class IndividualMatchWriteService
     {
         $query = $this->db->createQuery()
             ->select([
+                $this->db->quoteName('season_id'),
                 $this->db->quoteName('use_tie_break'),
                 $this->db->quoteName('game_parts'),
                 $this->db->quoteName('sports_type_id'),

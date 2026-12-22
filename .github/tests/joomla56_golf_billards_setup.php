@@ -59,6 +59,16 @@ namespace Joomla\Database {
     interface DatabaseInterface {}
     class ParameterType { public const INTEGER = 'integer'; }
 }
+namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
+    class IndividualMatchWriteService {
+        public static array $calls = [];
+        public function __construct(private \Joomla\Database\DatabaseInterface $db) {}
+        public function saveShort(array $post, array $ids, int $userId, string $date): bool {
+            self::$calls[] = [$this->db, $post, $ids, $userId, $date];
+            return true;
+        }
+    }
+}
 namespace Diddipoeler\Component\SportsManagement\Site\Model {
     class SportsManagementModel {
         public int $selector = -1;
@@ -172,6 +182,7 @@ namespace {
                 public array $data = ['project_id' => '07', 'match_id' => '041', 'cfg_which_database' => '0001',
                     'projectteam1_id' => 666, 'teamplayer1_id' => 999];
                 public function getArray() { return $this->data; }
+                public function get($key, $default, $filter) { return $this->data[$key] ?? $default; }
             };
         }
         public function getMethod() { return $this->method; }
@@ -252,5 +263,38 @@ namespace {
     $external->failWrite = false;
     check($service->ensureSingles(41, 6, 10, 20, 77, '2026-12-22 12:00:00') && count($external->rows) === 1,
         'Historical administrator initial-only contract changed');
-    echo "Native Golf/Billard setup, access, repeat and rollback OK.\n";
+    // The short-form result actions use the same explicit frontend POST and
+    // selected database contract; only the writer is a stub in this route test.
+    $input->post->data['cid'] = ['12', '14'];
+    $input->method = 'GET';
+    try {
+        $ctl->applyshortsinglematch();
+        throw new \LogicException('GET result save accepted');
+    } catch (\RuntimeException $error) { check($error->getCode() === 403, 'Wrong result GET failure'); }
+    $input->method = 'POST';
+    $ctl->token = false;
+    try {
+        $ctl->saveshortsinglematch();
+        throw new \LogicException('Invalid result token accepted');
+    } catch (\RuntimeException $error) { check($error->getCode() === 403, 'Wrong result token failure'); }
+    $ctl->token = true;
+    $access->allow = false;
+    try {
+        $ctl->saveshortsinglematch();
+        throw new \LogicException('Denied fixture result write accepted');
+    } catch (\RuntimeException $error) { check($error->getCode() === 403, 'Wrong result permission failure'); }
+    $access->allow = true;
+    $input->post->data['cid'] = '12';
+    try {
+        $ctl->saveshortsinglematch();
+        throw new \LogicException('Scalar game selection accepted');
+    } catch (\InvalidArgumentException $expected) { check($expected->getCode() === 400, 'Wrong selection failure'); }
+    $input->post->data['cid'] = ['12', '14'];
+    $ctl->saveshortsinglematch();
+    $calls = \Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchWriteService::$calls;
+    check(count($calls) === 1 && $calls[0][0] === $external && $calls[0][1]['project_id'] === 7
+        && $calls[0][1]['match_id'] === 41 && $calls[0][1]['cfg_which_database'] === 1
+        && $calls[0][2] === ['12', '14'] && $calls[0][3] === 77, 'Frontend result save lost verified context');
+    check(str_contains($ctl->redirect[0], 'p=7&matchid=41&cfg_which_database=1'), 'Result redirect lost fixture/database context');
+    echo "Native Golf/Billard setup and short result actions: access, repeat and rollback OK.\n";
 }

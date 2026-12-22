@@ -24,6 +24,9 @@ namespace {
         public array $conditions = [];
         public array $ids = [];
         public array $bindings = [];
+        public string $setting = '';
+        public function update(string $table): self { $this->table = $table; return $this; }
+        public function set(string $setting): self { $this->setting = $setting; return $this; }
         public function select(string|array $columns): self {
             $this->columns = (array) $columns;
             return $this;
@@ -52,17 +55,24 @@ namespace {
     }
     class DbStub implements \Joomla\Database\DatabaseInterface {
         public array $singleMatches = [
-            101 => ['match_id' => 50, 'team1_result' => 0, 'team2_result' => 0],
-            102 => ['match_id' => 50, 'team1_result' => 0, 'team2_result' => 0],
-            201 => ['match_id' => 60, 'team1_result' => 0, 'team2_result' => 0],
+            101 => ['id' => 101, 'match_id' => 50, 'team1_result' => 0, 'team2_result' => 0],
+            102 => ['id' => 102, 'match_id' => 50, 'team1_result' => 0, 'team2_result' => 0],
+            201 => ['id' => 201, 'match_id' => 60, 'team1_result' => 0, 'team2_result' => 0],
         ];
         public array $matches = [
-            50 => ['project' => 8, 'projectteam1_id' => 401, 'projectteam2_id' => 402],
-            60 => ['project' => 9, 'projectteam1_id' => 601, 'projectteam2_id' => 602],
+            50 => ['round_id' => 5, 'project' => 8, 'projectteam1_id' => 401, 'projectteam2_id' => 402],
+            60 => ['round_id' => 6, 'project' => 9, 'projectteam1_id' => 601, 'projectteam2_id' => 602],
         ];
         public array $golfRows = [];
         public ?string $golfFailure = null;
         private array $golfSnapshot = [];
+        private array $singleSnapshot = [];
+        public string $sport = 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD';
+        public ?int $failUpdateId = null;
+        public bool $failAfterLock = false;
+        public int $resultLocks = 0;
+        public int $scoreEventId = 0;
+        public int $scoreEventValue = 0;
         public int $updateCalls = 0;
         public int $transactions = 0;
         public int $commits = 0;
@@ -90,16 +100,22 @@ namespace {
                 return (object) $this->matches[$matchId];
             }
             if ($q->table === '#__sportsmanagement_project') {
-                return (object) ['sports_type_id' => 3, 'use_tie_break' => false, 'game_parts' => 3];
+                return (object) ['season_id' => 13, 'sports_type_id' => 3, 'use_tie_break' => false, 'game_parts' => 3];
             }
             return null;
         }
         public function loadResult(): mixed {
             $q = $this->query;
             if (is_string($q)) {
-                if ($q !== 'SELECT id FROM #__sportsmanagement_match WHERE id = 70 AND round_id = 7 AND projectteam1_id = 701 AND projectteam2_id = 702 FOR UPDATE'
-                    || $this->transactions !== $this->commits + $this->rollbacks + 1) {
+                if ($this->transactions !== $this->commits + $this->rollbacks + 1) {
                     throw new \RuntimeException('Expected scoped parent lock inside transaction.');
+                }
+                if ($q === 'SELECT id FROM #__sportsmanagement_match WHERE id = 50 AND round_id = 5 AND projectteam1_id = 401 AND projectteam2_id = 402 FOR UPDATE') {
+                    ++$this->resultLocks;
+                    return 50;
+                }
+                if ($q !== 'SELECT id FROM #__sportsmanagement_match WHERE id = 70 AND round_id = 7 AND projectteam1_id = 701 AND projectteam2_id = 702 FOR UPDATE') {
+                    throw new \RuntimeException('Expected actual fixture scope.');
                 }
                 return 70;
             }
@@ -107,6 +123,9 @@ namespace {
                 if (isset($q->bindings[':matchId'])) {
                     return count(array_filter($this->golfRows, static fn (object $row): bool =>
                         $row->match_id === $q->bindings[':matchId']));
+                }
+                if ($this->failAfterLock && $this->transactions === $this->commits + $this->rollbacks + 1) {
+                    return 0;
                 }
                 if ($this->failSelection) {
                     throw new \RuntimeException('Query failure');
@@ -123,12 +142,44 @@ namespace {
                     ($this->singleMatches[$id]['match_id'] ?? 0) === $q->bindings[':singleParentId']));
             }
             if ($q->table === '#__sportsmanagement_sports_type') {
-                return 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD';
+                return $this->sport;
+            }
+            if ($q->table === '#__sportsmanagement_eventtype') {
+                return $this->scoreEventId ? 99 : 0;
+            }
+            if ($q->table === '#__sportsmanagement_match_event') {
+                if (!in_array('match_id = 50', $q->conditions, true) || !in_array('projectteam_id = 401', $q->conditions, true)
+                    || !in_array('teamplayer_id = 4011', $q->conditions, true) || !in_array('event_type_id = 99', $q->conditions, true)) {
+                    throw new \RuntimeException('Unscoped score event lookup.');
+                }
+                return $this->scoreEventId;
             }
             throw new \RuntimeException('Unexpected scalar SELECT: ' . $q->table);
         }
+        public function execute(): bool {
+            $q = $this->query;
+            if ($q->table !== '#__sportsmanagement_match_event' || !in_array('id = 88', $q->conditions, true)
+                || !in_array('match_id = 50', $q->conditions, true) || !in_array('projectteam_id = 401', $q->conditions, true)
+                || !in_array('teamplayer_id = 4011', $q->conditions, true) || !in_array('event_type_id = 99', $q->conditions, true)
+                || $q->setting !== 'event_sum = 5') {
+                throw new \RuntimeException('Unscoped score event correction.');
+            }
+            $this->scoreEventValue = 5;
+            return true;
+        }
         public function loadObjectList(): array {
             $q = $this->query;
+            if ($q->table === '#__sportsmanagement_season_team_person_id') {
+                if (($q->bindings[':seasonId'] ?? 0) !== 13 || ($q->bindings[':projectId'] ?? 0) !== 8
+                    || !in_array('pt.project_id = :projectId', $q->conditions, true)
+                    || !in_array('tp.persontype = 1', $q->conditions, true)
+                    || $this->transactions !== $this->commits + $this->rollbacks + 1) {
+                    throw new \RuntimeException('Missing registered player scope or result lock.');
+                }
+                $team = $q->bindings[':projectTeamId'] ?? 0;
+                $ids = match ($team) { 401 => [4011, 4012], 402 => [4021, 4022], default => [] };
+                return array_map(static fn (int $id): object => (object) ['id' => $id], $ids);
+            }
             if ($q->table === '#__sportsmanagement_match_player') {
                 if (($q->bindings[':matchId'] ?? 0) !== 70
                     || !in_array('mp.came_in = 0', $q->conditions, true)
@@ -164,11 +215,14 @@ namespace {
          * @param object $row Record passed by reference as in the Joomla driver.
          * @param string $key Primary key column.
          * @param bool $nulls Whether null columns are written.
-         * @return void
+         * @return bool Whether the update succeeded.
          */
-        public function updateObject(string $table, object &$row, string $key, bool $nulls = false): void {
+        public function updateObject(string $table, object &$row, string $key, bool $nulls = false): bool {
             if ($key !== 'id') {
                 throw new \RuntimeException('Invalid update key.');
+            }
+            if ((int) $row->id === $this->failUpdateId) {
+                return false;
             }
             $this->writes[] = ['table' => $table, 'row' => clone $row];
             $this->updateCalls++;
@@ -179,6 +233,7 @@ namespace {
                 }
                 $this->singleMatches[$id] = array_merge($this->singleMatches[$id], (array) $row);
             }
+            return true;
         }
         /**
          * Capture golf single inserts using the actual Joomla reference contract.
@@ -204,17 +259,20 @@ namespace {
         public function transactionStart(): void {
             $this->transactions++;
             $this->golfSnapshot = $this->golfRows;
+            $this->singleSnapshot = $this->singleMatches;
         }
         public function transactionCommit(): void { $this->commits++; }
         /** Restore the fixture golf records when an insertion fails. */
         public function transactionRollback(): void {
             $this->rollbacks++;
             $this->golfRows = $this->golfSnapshot;
+            $this->singleMatches = $this->singleSnapshot;
         }
     }
 
     $root = dirname(__DIR__, 2);
     require_once $root . '/admin/src/Service/IndividualMatchWriteService.php';
+    require_once $root . '/admin/src/Service/IndividualMatchRosterReadService.php';
     $db = new DbStub();
     $writer = new \Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchWriteService($db);
     $payload = [
@@ -253,7 +311,7 @@ namespace {
     if (!$writer->saveShort($payload, [101, 101, -1, 0], 7, '2026-10-11 12:00:00')) {
         throw new \RuntimeException('Valid selected child did not save.');
     }
-    if ($db->updateCalls !== 2 || $db->transactions !== 1 || $db->commits !== 1) {
+    if ($db->updateCalls !== 2 || $db->transactions !== 1 || $db->commits !== 1 || $db->resultLocks !== 1) {
         throw new \RuntimeException('Expected one child and one parent update within a transaction.');
     }
     $savedSingle = $db->writes[0]['row'];
@@ -290,6 +348,67 @@ namespace {
     }
     if ($db->updateCalls !== 2) {
         throw new \RuntimeException('A failed lookup performed an unauthorized write.');
+    }
+
+    // All nonempty player assignments must belong to the correct season/team.
+    $checkedDb = new DbStub();
+    $checkedWriter = new \Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchWriteService($checkedDb);
+    $valid = $payload + ['teamplayer1_id101' => '04011', 'teamplayer2_id101' => '4021', 'match_type101' => 'SINGLE'];
+    foreach ([
+        array_replace($valid, ['teamplayer1_id101' => '4021']),
+        array_replace($valid, ['teamplayer2_id101' => ['4021']]),
+        array_replace($valid, ['team1_result_split101' => ['2', ['3']]]),
+        array_replace($valid, ['team2_result_split101' => [1 => '0', 2 => '1']]),
+        array_replace($valid, ['team2_result_split101' => ['oops', '1']]),
+        array_replace($valid, ['project_id' => ['8']]),
+        array_replace($valid, ['match_id' => '50wrong']),
+    ] as $invalid) {
+        if ($checkedWriter->saveShort($invalid, [101], 7, 'now')) {
+            throw new \RuntimeException('Malformed result or foreign player accepted.');
+        }
+    }
+    if ($checkedWriter->saveShort($valid, [['101'], true, '101bad'], 7, 'now')
+        || $checkedDb->updateCalls !== 0) {
+        throw new \RuntimeException('Malformed selection wrote result data.');
+    }
+    if (!$checkedWriter->saveShort($valid, [101], 7, 'now')
+        || $checkedDb->singleMatches[101]['teamplayer1_id'] !== 4011
+        || $checkedDb->singleMatches[101]['teamplayer2_id'] !== 4021) {
+        throw new \RuntimeException('Registered participant not saved.');
+    }
+    if (!$checkedWriter->saveShort($payload, [101], 7, 'now')
+        || $checkedDb->singleMatches[101]['teamplayer1_id'] !== 4011
+        || $checkedDb->singleMatches[101]['match_type'] !== 'SINGLE') {
+        throw new \RuntimeException('Score-only save cleared persisted participant metadata.');
+    }
+    $snapshot = $checkedDb->singleMatches;
+    $beforeWrites = $checkedDb->updateCalls;
+    $checkedDb->failAfterLock = true;
+    if ($checkedWriter->saveShort($valid, [101], 7, 'now') || $checkedDb->updateCalls !== $beforeWrites) {
+        throw new \RuntimeException('Selection was not rechecked under the parent lock.');
+    }
+    $checkedDb->failAfterLock = false;
+    $checkedDb->failUpdateId = 50;
+    try {
+        $checkedWriter->saveShort(array_replace($valid, ['team1_result_split101' => ['5', '7']]), [101], 7, 'now');
+        throw new \LogicException('False parent update was reported as success.');
+    } catch (\RuntimeException $expected) {
+        if ($expected->getMessage() !== 'Individual match record update failed.') { throw $expected; }
+    }
+    if ($checkedDb->singleMatches !== $snapshot) {
+        throw new \RuntimeException('False parent update did not roll back child score.');
+    }
+
+    $rifleDb = new DbStub();
+    $rifleDb->sport = 'COM_SPORTSMANAGEMENT_ST_SMALL_BORE_RIFLE_ASSOCIATION';
+    $rifleDb->singleMatches[102]['team1_result'] = 7;
+    $rifleDb->scoreEventId = 88;
+    $rifleDb->scoreEventValue = 7;
+    $rifleWriter = new \Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchWriteService($rifleDb);
+    if (!$rifleWriter->saveShort($payload + ['team1_result101' => 5, 'teamplayer1_id101' => 4011], [101], 7, 'now')
+        || $rifleDb->writes[1]['row']->team1_result !== 12 || $rifleDb->writes[1]['row']->ringetotal !== 12
+        || $rifleDb->scoreEventValue !== 5) {
+        throw new \RuntimeException('Rifle subtotal omitted previously stored single results.');
     }
 
     require_once $root . '/admin/src/Service/IndividualMatchGolfSetupService.php';
