@@ -74,9 +74,7 @@ abstract class SportsManagementHtmlView extends HtmlView
         $this->input = $this->app->getInput();
         $this->params = ComponentHelper::getParams($this->option);
         $this->uri = Uri::getInstance();
-        $raw = $this->input->get('cfg_which_database', 0, 'raw');
-        $this->databaseSelector = $raw === 1 || (is_string($raw) && strlen($raw) <= 64
-            && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
+        $this->databaseSelector = SiteModelFactory::requestDatabaseMode($this->app);
     }
 
     /**

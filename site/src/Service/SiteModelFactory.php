@@ -77,8 +77,16 @@ final class SiteModelFactory
      */
     public static function requestDatabaseMode(CMSApplicationInterface $application): int
     {
-        $raw = $application->getInput()->get('cfg_which_database', 0, 'raw');
+        return self::normalizeDatabaseMode($application->getInput()->get('cfg_which_database', 0, 'raw'));
+    }
 
+    /**
+     * Interpret one raw site database mode for request-driven models and presentation.
+     * @param mixed $raw Unfiltered request or legacy fallback value.
+     * @return int Supported database mode zero or one.
+     */
+    public static function normalizeDatabaseMode(mixed $raw): int
+    {
         return $raw === 1 || (is_string($raw) && strlen($raw) <= 64
             && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
     }

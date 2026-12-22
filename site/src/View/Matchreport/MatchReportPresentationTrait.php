@@ -494,7 +494,7 @@ trait MatchReportPresentationTrait
             }
         }
         $input = $this->input ?? $this->jinput;
-        $database = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        $database = SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw'));
         $link = SiteRouteHelper::view('player', [
             'cfg_which_database' => $database,
             's' => max(0, $input->getInt('s', 0)),
@@ -517,9 +517,7 @@ trait MatchReportPresentationTrait
             return [];
         }
         $input = $this->input ?? $this->jinput;
-        $raw = $input->get('cfg_which_database', 0, 'raw');
-        $database = $raw === 1 || (is_string($raw) && strlen($raw) <= 64
-            && preg_match('/^0*1$/D', $raw) === 1) ? 1 : 0;
+        $database = SiteModelFactory::normalizeDatabaseMode($input->get('cfg_which_database', 0, 'raw'));
         $key = $database . ':' . $projectId . ':' . $teamPlayerId;
         if (!array_key_exists($key, $this->matchAssignmentCache)) {
             $model = $this->matchAssignmentModels[$database] ??= SiteModelFactory::create(

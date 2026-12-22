@@ -255,7 +255,10 @@ final class RivalsModel extends SportsManagementProjectModel
         }
     }
 
-    /** @return array<string,mixed> */
+    /**
+     * Initialise an opponent's identity and score counters for aggregation.
+     * @return array<string,mixed> Empty opponent statistics.
+     */
     private function emptyOpponent(): array
     {
         return [

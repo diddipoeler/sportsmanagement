@@ -51,7 +51,11 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
     }
 }
 namespace Diddipoeler\Component\SportsManagement\Site\Model {
-    class SportsManagementProjectModel {}
+    class SportsManagementProjectModel {
+        public int $fixtureDatabaseMode = 0;
+        /** Model the instance's actual selected database, independently of legacy static state. */
+        protected function selectedDatabaseMode(): int { return $this->fixtureDatabaseMode; }
+    }
     class ProjectModel {
         private int $project = 0, $selector = 0;
         public function setProjectId(int $id): void { $this->project = $id; }
@@ -156,8 +160,9 @@ namespace {
     }
     PersonModel::$projectid = 5;
     PersonModel::$personid = 10;
-    PersonModel::$cfg_which_database = 1;
+    PersonModel::$cfg_which_database = 0;
     $person = (new \ReflectionClass(PersonModel::class))->newInstanceWithoutConstructor();
+    $person->fixtureDatabaseMode = 1;
     if ($person->getAllEvents() !== [5, 1, 10]) {
         throw new \RuntimeException('Event history did not use the explicit native context.');
     }

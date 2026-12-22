@@ -107,7 +107,7 @@ class RankingLegacyModel extends BaseDatabaseModel
 		self::$viewName    = $jinput->getCmd('view', '');
 		self::$selDivision = $jinput->getInt('division', 0);
 
-		sportsmanagementModelProject::$cfg_which_database = $jinput->getInt('cfg_which_database', 0);
+		sportsmanagementModelProject::$cfg_which_database = SiteModelFactory::requestDatabaseMode($app);
 		self::$season                                     = $jinput->getInt('s', 0);
 
 		sportsmanagementModelProject::$projectid = self::$projectid;

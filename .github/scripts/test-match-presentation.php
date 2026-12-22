@@ -38,6 +38,7 @@ namespace {
     define('JPATH_SITE', $root);
     require $root . '/site/src/Helper/SiteRouteHelper.php';
     require $root . '/site/src/Service/MatchNameFormatter.php';
+    require $root . '/site/src/Service/SiteModelFactory.php';
     require $root . '/site/src/Service/MatchPictureResolver.php';
     require $root . '/site/src/Service/MatchTimelineFormatter.php';
     require $root . '/site/src/Service/MatchTooltipFormatter.php';
@@ -51,8 +52,21 @@ namespace {
         public array $matchevents = [];
     };
     $view->input = new class {
-        /** Supply selected database and season values for native input routing. */
-        public function getInt($key, $default = 0) { return ['cfg_which_database' => 1, 's' => 8][$key] ?? $default; }
+        public mixed $database = '0001';
+        /** Supply the raw database option for validated presentation routing. */
+        public function get($key, $default, $filter) {
+            if ($key !== 'cfg_which_database' || $filter !== 'raw') {
+                throw new RuntimeException('Unexpected selector input.');
+            }
+            return $this->database;
+        }
+        /** Supply the season, refusing filtered database-mode coercion. */
+        public function getInt($key, $default = 0) {
+            if ($key === 'cfg_which_database') {
+                throw new RuntimeException('Database mode was coerced by integer input.');
+            }
+            return $key === 's' ? 8 : $default;
+        }
     };
     $view->project = (object) ['id' => 4, 'slug' => '4:liga', 'fav_team' => '7', 'fs_sport_type_name' => 'soccer'];
     $view->config = ['name_format' => 3, 'event_link_player' => 1, 'show_event_notice' => 1, 'show_event_minute' => 1, 'show_player_profile_link' => 2];
@@ -65,6 +79,13 @@ namespace {
         || str_contains($html, '<Tom>') || $view->showEvents(2, 12) !== '') {
         throw new RuntimeException('Unexpected event rendering or route.');
     }
+    foreach (['1junk', true, 1.0, [], 2] as $invalid) {
+        $view->input->database = $invalid;
+        if (!str_contains($view->showEvents(2, 11), 'cfg_which_database=0&amp;')) {
+            throw new RuntimeException('Invalid route database option activated the alternate database.');
+        }
+    }
+    $view->input->database = '0001';
     $event->playerid = '9junk';
     if (str_contains($view->showEvents(2, 11), '<a ')) {
         throw new RuntimeException('Invalid player ID linked.');

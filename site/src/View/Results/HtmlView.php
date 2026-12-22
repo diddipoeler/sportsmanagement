@@ -106,7 +106,7 @@ final class HtmlView extends SportsManagementHtmlView
             $layout = 'form';
         }
         $editLayout = in_array($layout, ['form', 'form_dfcday'], true);
-        $this->cfg_which_database = $this->input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        $this->cfg_which_database = $this->databaseSelector;
         $this->state = $model->getState();
         $this->project = $model->getProject();
         $this->overallconfig = $model->getOverallConfig();

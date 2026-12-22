@@ -184,7 +184,7 @@ class ProjectLegacyModel extends BaseDatabaseModel
 
 		$input = self::siteApplication()->getInput();
 		self::$projectid = $input->getInt('p', 0);
-		self::$cfg_which_database = $input->getInt('cfg_which_database', 0);
+		self::$cfg_which_database = SiteModelFactory::requestDatabaseMode(self::siteApplication());
 		self::$matchid = $input->getInt('mid', 0);
 		self::$layout = $input->getCmd('layout', '');
 	}

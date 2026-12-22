@@ -200,6 +200,7 @@ namespace {
             $model = new RelatedFixtureModel();
             $model->setDatabase(Factory::$database);
             check($model->mode() === $expected, 'Malformed request database mode.');
+            check(SiteModelFactory::normalizeDatabaseMode($raw) === $expected, 'Shared presentation database mode diverged from model mode.');
             check($model->getSportsManagementDatabase() === ($expected ? SportsManagementDatabaseResolver::$alternate : Factory::$database), 'Wrong resolved database instance.');
         }
 

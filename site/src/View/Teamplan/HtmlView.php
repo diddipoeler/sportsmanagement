@@ -29,7 +29,6 @@ final class HtmlView extends SportsManagementProjectHtmlView
     public int $ptid = 0;
     public int $teamId = 0;
     public int $seasonId = 0;
-    public int $databaseSelector = 0;
     public array $projectevents = [];
     public array $matches = [];
 
@@ -90,7 +89,6 @@ final class HtmlView extends SportsManagementProjectHtmlView
             throw new \RuntimeException('Teamplan view requires TeamplanModel.', 500);
         }
 
-        $this->databaseSelector = $this->input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
         $this->seasonId = $this->input->getInt('s', 0);
         $this->teamId = max(0, $this->input->getInt('tid', 0));
         $model->setDatabaseSelector($this->databaseSelector);

@@ -99,7 +99,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
             explode(',', (string) ($this->config['ranking_order'] ?? ''))
         )));
 
-        $databaseSelector = $this->input->getInt('cfg_which_database', 0);
+        $databaseSelector = $this->databaseSelector;
         $dataModel->setDatabaseSelector($databaseSelector);
 
         $calculator = $this->createRelatedSiteModel(RankingalltimeCalculatorModel::class, $databaseSelector);

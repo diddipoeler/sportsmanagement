@@ -6,6 +6,8 @@ on:
       - joomla5-6
     paths:
       - 'site/models/curve.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/src/Model/CurveModel.php'
       - 'admin/tables/jsmgcalendar.php'
       - 'admin/src/Table/JsmgcalendarTable.php'
@@ -16,6 +18,8 @@ on:
       - master
     paths:
       - 'site/models/curve.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/src/Model/CurveModel.php'
       - 'admin/tables/jsmgcalendar.php'
       - 'admin/src/Table/JsmgcalendarTable.php'
@@ -64,13 +68,16 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\Model\CurveModel;' site/models/curve.php
-          grep -Fq "class_alias(CurveModel::class, 'sportsmanagementModelCurve')" site/models/curve.php
+          grep -Fq 'LegacySiteModelAliases.php' site/models/curve.php
+          grep -Fq "LegacySiteModelAliases::load('curve')" site/models/curve.php
+          grep -Fq "'curve' => 'CurveModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'extends SportsManagementProjectModel' site/src/Model/CurveModel.php
           grep -Fq 'CurveRankingAdapter' site/src/Model/CurveModel.php
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\JsmgcalendarTable;' admin/tables/jsmgcalendar.php
-          grep -Fq "class_alias(JsmgcalendarTable::class, 'sportsmanagementTablejsmGCalendar')" admin/tables/jsmgcalendar.php
+          grep -Fq 'LegacyTableAliases.php' admin/tables/jsmgcalendar.php
+          grep -Fq "LegacyTableAliases::loadBridge('JsmgcalendarTable', 'sportsmanagementTablejsmGCalendar')" admin/tables/jsmgcalendar.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
           grep -Fq 'DatabaseInterface' admin/src/Table/JsmgcalendarTable.php
           grep -Fq "#__sportsmanagement_gcalendar" admin/src/Table/JsmgcalendarTable.php
           grep -Fq 'new Registry()' admin/src/Table/JsmgcalendarTable.php

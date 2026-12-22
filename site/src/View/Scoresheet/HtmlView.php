@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Scoresheet;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\ScoresheetModel;
 use Diddipoeler\Component\SportsManagement\Site\Service\ScoresheetPdfService;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -29,7 +30,7 @@ final class HtmlView extends BaseHtmlView
 
         $app = SportsManagementSiteApplicationResolver::resolve();
         $input = $app->getInput();
-        $selector = $input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        $selector = SiteModelFactory::requestDatabaseMode($app);
         $matches = $model->getMatch($input->getInt('mid', 0), $selector);
 
         if (!is_array($matches) || !is_object($matches[0] ?? null)) {

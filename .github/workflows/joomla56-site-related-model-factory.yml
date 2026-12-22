@@ -9,6 +9,7 @@ on:
       - 'site/src/Model/**'
       - '.github/tests/site_factory_boundary_fixture.php'
       - '.github/scripts/test-match-assignment.php'
+      - '.github/scripts/test-match-presentation.php'
       - '.github/tests/joomla56_editmatch_ajax_project_scope.php'
       - '.github/tests/joomla56_direct_match_acl.php'
       - '.github/tests/joomla56_editmatch_authorized_database.php'
@@ -57,6 +58,7 @@ on:
       - 'site/src/Model/**'
       - '.github/tests/site_factory_boundary_fixture.php'
       - '.github/scripts/test-match-assignment.php'
+      - '.github/scripts/test-match-presentation.php'
       - '.github/tests/joomla56_editmatch_ajax_project_scope.php'
       - '.github/tests/joomla56_direct_match_acl.php'
       - '.github/tests/joomla56_editmatch_authorized_database.php'
@@ -123,6 +125,9 @@ jobs:
           php .github/tests/joomla56_direct_match_acl.php
           php .github/tests/joomla56_editmatch_authorized_database.php
           php .github/scripts/test-match-assignment.php
+          php .github/scripts/test-match-presentation.php
+          php -l site/src/View/Scoresheet/HtmlView.php
+          php -l site/src/Model/JlxmlexportsModel.php
           php .github/tests/joomla56_prediction_round_portability.php
           php -l site/src/View/SportsManagementHtmlView.php
           php -l site/src/View/Clubplan/HtmlView.php
@@ -227,5 +232,9 @@ jobs:
           grep -Fq -- '->createRelatedSiteModel(' site/src/View/Playground/HtmlView.php
           if grep -R -En --include='*.php' -- '(new[[:space:]]+[[:alnum:]_\\]*Model[[:space:]]*\(|->createModel[[:space:]]*\()' site/src/Controller site/src/Model site/src/View; then
             echo 'Direct secondary model construction remains in native frontend Controller, Model or View classes.' >&2
+            exit 1
+          fi
+          if grep -R -En --include='*.php' -- "getInt[[:space:]]*\(['\"]cfg_which_database['\"]" site/src/Model site/src/View; then
+            echo 'Filtered database-mode request remains in native frontend models or views.' >&2
             exit 1
           fi

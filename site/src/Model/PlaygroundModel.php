@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
+use Diddipoeler\Component\SportsManagement\Site\Service\SiteModelFactory;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Factory;
@@ -305,9 +306,9 @@ final class PlaygroundModel extends SportsManagementProjectModel
      */
     private static function database(): DatabaseInterface
     {
-        $selector = self::frontendApplication()->getInput()->getInt('cfg_which_database', self::$cfg_which_database) === 1
-            ? 1
-            : 0;
+        $selector = SiteModelFactory::normalizeDatabaseMode(
+            self::frontendApplication()->getInput()->get('cfg_which_database', self::$cfg_which_database, 'raw')
+        );
 
         return SportsManagementDatabaseResolver::resolve(self::joomlaDatabase(), $selector);
     }

@@ -6,6 +6,8 @@ on:
       - joomla5-6
     paths:
       - 'site/models/playground.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/src/Model/PlaygroundModel.php'
       - 'admin/tables/playground.php'
       - 'admin/src/Table/PlaygroundTable.php'
@@ -16,6 +18,8 @@ on:
       - master
     paths:
       - 'site/models/playground.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/src/Model/PlaygroundModel.php'
       - 'admin/tables/playground.php'
       - 'admin/src/Table/PlaygroundTable.php'
@@ -90,14 +94,17 @@ jobs:
           dispatcher='modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\Model\PlaygroundModel;' "$site_bridge"
-          grep -Fq "class_alias(PlaygroundModel::class, 'sportsmanagementModelPlayground')" "$site_bridge"
+          grep -Fq 'LegacySiteModelAliases.php' "$site_bridge"
+          grep -Fq "LegacySiteModelAliases::load('playground')" "$site_bridge"
+          grep -Fq "'playground' => 'PlaygroundModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'final class PlaygroundModel extends SportsManagementProjectModel' "$site_model"
           grep -Fq 'SportsManagementDatabaseResolver::resolve' "$site_model"
           grep -Fq 'function getNextGames' "$site_model"
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\PlaygroundTable;' "$admin_bridge"
-          grep -Fq "class_alias(PlaygroundTable::class, 'sportsmanagementTablePlayground')" "$admin_bridge"
+          grep -Fq 'LegacyTableAliases.php' "$admin_bridge"
+          grep -Fq "LegacyTableAliases::loadBridge('PlaygroundTable', 'sportsmanagementTablePlayground')" "$admin_bridge"
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
           ! grep -Fq 'extends JSMTable' "$admin_bridge"
           ! grep -Fq 'sportsmanagementHelper::getDBConnection' "$admin_bridge"
           grep -Fq 'final class PlaygroundTable extends SportsManagementTable' "$admin_table"

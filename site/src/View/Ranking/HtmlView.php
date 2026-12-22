@@ -113,7 +113,7 @@ class HtmlView extends SportsManagementProjectHtmlView
             return;
         }
 
-        $this->cfg_which_database = $this->input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
+        $this->cfg_which_database = $this->databaseSelector;
         $this->season_id = (int) ($this->project->season_id ?? $this->input->getInt('s', 0));
         $this->config['table_class'] = trim((string) ($this->config['table_class'] ?? 'table table-striped')) ?: 'table table-striped';
         $this->config['club_link_logo'] = $this->config['club_link_logo'] ?? 1;
