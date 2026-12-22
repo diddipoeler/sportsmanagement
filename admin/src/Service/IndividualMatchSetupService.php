@@ -54,14 +54,7 @@ final class IndividualMatchSetupService
             return false;
         }
 
-        $targets = match ((string) ($project->sports_type_name ?? '')) {
-            self::SPORT_SMALL_BORE => ['SINGLE' => max(0, (int) ($project->single_matches ?? 0))],
-            self::SPORT_TENNIS => [
-                'SINGLE' => max(0, (int) ($project->tennis_single_matches ?? 0)),
-                'DOUBLE' => max(0, (int) ($project->tennis_double_matches ?? 0)),
-            ],
-            default => [],
-        };
+        $targets = self::targetCounts($project);
 
         if (!$targets) {
             return true;
@@ -92,6 +85,59 @@ final class IndividualMatchSetupService
             return true;
         };
         return $manageTransaction ? $this->transaction($write) : $write();
+    }
+
+    /**
+     * Derive placeholder counts exclusively from the persisted project's sport settings.
+     *
+     * @param object $project Persisted project settings.
+     * @return array<string,int> Expected placeholder counts by game type.
+     */
+    public static function targetCounts(object $project): array
+    {
+        return match ((string) ($project->sports_type_name ?? '')) {
+            self::SPORT_SMALL_BORE => ['SINGLE' => max(0, (int) ($project->single_matches ?? 0))],
+            self::SPORT_TENNIS => [
+                'SINGLE' => max(0, (int) ($project->tennis_single_matches ?? 0)),
+                'DOUBLE' => max(0, (int) ($project->tennis_double_matches ?? 0)),
+            ],
+            default => [],
+        };
+    }
+
+    /**
+     * Prepare tennis or rifle slots for a verified project fixture.
+     * Serialises concurrent preparations on the parent fixture.
+     *
+     * @param int $projectId Selected project.
+     * @param int $matchId Selected fixture.
+     * @return bool Whether setup completed.
+     */
+    public function ensureProjectSlots(int $projectId, int $matchId): bool
+    {
+        $reader = new IndividualMatchViewService($this->db);
+        $fixture = $reader->getFixture($projectId, $matchId);
+        $project = $reader->getProject($projectId);
+        if (!$fixture || !$project || !self::targetCounts($project)) {
+            return false;
+        }
+
+        $roundId = (int) $fixture->round_id;
+        $homeId = (int) $fixture->projectteam1_id;
+        $awayId = (int) $fixture->projectteam2_id;
+        return $this->transaction(function () use ($project, $matchId, $roundId, $homeId, $awayId): bool {
+            $db = $this->db;
+            $lock = 'SELECT ' . $db->quoteName('id') . ' FROM ' . $db->quoteName('#__sportsmanagement_match')
+                . ' WHERE ' . $db->quoteName('id') . ' = ' . $matchId
+                . ' AND ' . $db->quoteName('round_id') . ' = ' . $roundId
+                . ' AND ' . $db->quoteName('projectteam1_id') . ' = ' . $homeId
+                . ' AND ' . $db->quoteName('projectteam2_id') . ' = ' . $awayId . ' FOR UPDATE';
+            if ((int) $db->setQuery($lock)->loadResult() !== $matchId) {
+                throw new \RuntimeException('Individual match context changed before setup.');
+            }
+
+            return $this->ensureMatchSlots($project, $matchId, $roundId, $homeId, $awayId, false);
+        });
     }
 
     /**

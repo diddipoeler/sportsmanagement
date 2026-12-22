@@ -69,11 +69,11 @@ namespace {
         public int $rollbacks = 0;
         public array $writes = [];
         public bool $failSelection = false;
-        private ?QueryStub $query = null;
+        private QueryStub|string|null $query = null;
 
         public function createQuery(): QueryStub { return new QueryStub(); }
         public function quoteName(string $field, string $alias = ''): string { return $field; }
-        public function setQuery(QueryStub $query, int $offset = 0, int $limit = 0): self {
+        public function setQuery(QueryStub|string $query, int $offset = 0, int $limit = 0): self {
             $this->query = $query;
             return $this;
         }
@@ -96,6 +96,13 @@ namespace {
         }
         public function loadResult(): mixed {
             $q = $this->query;
+            if (is_string($q)) {
+                if ($q !== 'SELECT id FROM #__sportsmanagement_match WHERE id = 70 AND round_id = 7 AND projectteam1_id = 701 AND projectteam2_id = 702 FOR UPDATE'
+                    || $this->transactions !== $this->commits + $this->rollbacks + 1) {
+                    throw new \RuntimeException('Expected scoped parent lock inside transaction.');
+                }
+                return 70;
+            }
             if ($q->table === '#__sportsmanagement_match_single') {
                 if (isset($q->bindings[':matchId'])) {
                     return count(array_filter($this->golfRows, static fn (object $row): bool =>
@@ -136,6 +143,10 @@ namespace {
             }
             if ($q->table !== '#__sportsmanagement_match_single') {
                 return [];
+            }
+            if (isset($q->bindings[':matchId'])) {
+                return array_values(array_filter($this->golfRows, static fn (object $row): bool =>
+                    $row->match_id === $q->bindings[':matchId']));
             }
             $matchId = 0;
             foreach ($q->conditions as $condition) {
@@ -304,7 +315,7 @@ namespace {
         }
     }
     if (!$golf->ensureSingles(70, 7, 701, 702, 9, '2026-12-05 10:00:00')
-        || count($golfDb->golfRows) !== 2 || $golfDb->transactions !== 1) {
+        || count($golfDb->golfRows) !== 2 || $golfDb->transactions !== 2 || $golfDb->commits !== 2) {
         throw new \RuntimeException('Repeated golf setup created duplicate games.');
     }
 
@@ -314,7 +325,7 @@ namespace {
         $failureDb->golfFailure = $failureMode;
         $failureGolf = new \Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchGolfSetupService($failureDb);
         $expectedError = $failureMode === 'false'
-            ? 'Unable to create individual golf match 5.'
+            ? 'Unable to create individual golf match.'
             : 'Simulated golf insert exception.';
         try {
             $failureGolf->ensureSingles(70, 7, 701, 702, 9, '2026-12-05 10:00:00');

@@ -25,7 +25,19 @@ $canChange = true;
             '<i>' . $this->projectws->name . '</i>'
         ); ?></legend>
 
-        <form action="<?php echo $this->request_url; ?>" method="post" name="adminForm" id="adminForm">
+        <?php if ($this->setupRequired && $this->canSetup) : ?>
+            <form method="post" action="index.php?option=com_sportsmanagement" class="mb-3">
+                <p><?php echo Text::_('COM_SPORTSMANAGEMENT_INDIVIDUAL_SETUP_HINT'); ?></p>
+                <input type="hidden" name="task" value="jlextindividualsportes.prepareindividualmatches">
+                <input type="hidden" name="project_id" value="<?php echo $this->pid; ?>">
+                <input type="hidden" name="match_id" value="<?php echo $this->match_id; ?>">
+                <input type="hidden" name="cfg_which_database" value="<?php echo $this->databaseSelector; ?>">
+                <?php echo HTMLHelper::_('form.token'); ?>
+                <button type="submit" class="btn btn-primary"><?php echo Text::_('COM_SPORTSMANAGEMENT_INDIVIDUAL_SETUP_BUTTON'); ?></button>
+            </form>
+        <?php endif; ?>
+
+        <form action="<?php echo htmlspecialchars($this->request_url, ENT_QUOTES, 'UTF-8'); ?>" method="post" name="adminForm" id="adminForm">
             <div class="d-flex flex-wrap gap-2 mb-3">
                 <button type="button" class="btn btn-secondary" data-jsm-action="submit-task" data-task="jlextindividualsportes.applyshort">
                     <?php echo Text::_('JAPPLY'); ?>
@@ -82,7 +94,9 @@ $canChange = true;
             <input type="hidden" name="filter_order" value="<?php echo $this->sortColumn; ?>">
             <input type="hidden" name="filter_order_Dir" value="<?php echo $this->sortDirection; ?>">
             <input type="hidden" name="rid" value="<?php echo $this->rid; ?>">
-            <input type="hidden" name="project_id" value="<?php echo $this->roundws->project_id; ?>">
+            <input type="hidden" name="round_id" value="<?php echo $this->rid; ?>">
+            <input type="hidden" name="project_id" value="<?php echo $this->pid; ?>">
+            <input type="hidden" name="cfg_which_database" value="<?php echo $this->databaseSelector; ?>">
             <input type="hidden" name="close" id="close" value="0">
             <input type="hidden" name="match_id" value="<?php echo $this->match_id; ?>">
             <input type="hidden" name="projectteam1_id" value="<?php echo $this->projectteam1_id; ?>">

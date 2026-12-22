@@ -36,7 +36,7 @@ foreach ($this->awayplayers as $player) {
 <?php endif; ?>
 
 <div class="table-responsive" id="editcell">
-    <form action="<?php echo $this->request_url; ?>" method="post" name="adminForm" id="adminForm">
+    <form action="<?php echo htmlspecialchars($this->request_url, ENT_QUOTES, 'UTF-8'); ?>" method="post" name="adminForm" id="adminForm">
         <fieldset>
             <div class="fltlft">
                 <button type="button" data-jsm-action="submit-task" data-task="jlextindividualsportes.generatematchsingles">
@@ -81,6 +81,7 @@ foreach ($this->awayplayers as $player) {
         </table>
 
         <input type="hidden" name="project_id" value="<?php echo $this->pid; ?>">
+        <input type="hidden" name="cfg_which_database" value="<?php echo $this->databaseSelector; ?>">
         <input type="hidden" name="match_id" value="<?php echo $this->id; ?>">
         <input type="hidden" name="projectteam1_id" value="<?php echo $this->projectteam1_id; ?>">
         <input type="hidden" name="projectteam2_id" value="<?php echo $this->projectteam2_id; ?>">

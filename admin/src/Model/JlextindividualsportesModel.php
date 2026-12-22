@@ -19,6 +19,18 @@ use Joomla\Database\ParameterType;
 /** Joomla 5/6 list model for individual-sport match rows. */
 final class JlextindividualsportesModel extends SportsManagementListModel
 {
+    private ?int $fixtureId = null;
+
+    /**
+     * Restrict list rows to the fixture already verified by the native view.
+     * @param int $matchId Parent fixture ID.
+     * @return void
+     */
+    public function setFixtureId(int $matchId): void
+    {
+        $this->fixtureId = $matchId;
+    }
+
     /**
      * Initialise list filters; Joomla's MVC factory supplies the database.
      * @param array $config Joomla model configuration.
@@ -255,7 +267,7 @@ final class JlextindividualsportesModel extends SportsManagementListModel
     protected function getListQuery()
     {
         $db = $this->getDatabase();
-        $matchId = $this->administratorApplication()->getInput()->getInt('id', 0);
+        $matchId = $this->fixtureId ?? $this->administratorApplication()->getInput()->getInt('id', 0);
         $query = $db->createQuery()
             ->select($db->quoteName('mc') . '.*')
             ->from($db->quoteName('#__sportsmanagement_match_single', 'mc'));
@@ -264,6 +276,8 @@ final class JlextindividualsportesModel extends SportsManagementListModel
             $query
                 ->where($db->quoteName('mc.match_id') . ' = :listMatchId')
                 ->bind(':listMatchId', $matchId, ParameterType::INTEGER);
+        } else {
+            $query->where('1 = 0');
         }
 
         $ordering = (string) $this->getState('list.ordering', 'mc.id');

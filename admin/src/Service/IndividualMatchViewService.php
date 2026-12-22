@@ -56,6 +56,40 @@ final class IndividualMatchViewService
     }
 
     /**
+     * Resolve a fixture and both of its project teams within the requested project.
+     *
+     * @param int $projectId Current project.
+     * @param int $matchId Parent fixture.
+     * @return object|null Verified fixture or null.
+     */
+    public function getFixture(int $projectId, int $matchId): ?object
+    {
+        if ($projectId <= 0 || $matchId <= 0) {
+            return null;
+        }
+
+        $db = $this->db;
+        $query = $db->createQuery()
+            ->select(['m.id', 'm.round_id', 'm.projectteam1_id', 'm.projectteam2_id'])
+            ->from($db->quoteName('#__sportsmanagement_match', 'm'))
+            ->join('INNER', $db->quoteName('#__sportsmanagement_round', 'r') . ' ON r.id = m.round_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt1') . ' ON pt1.id = m.projectteam1_id AND pt1.project_id = r.project_id')
+            ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt2') . ' ON pt2.id = m.projectteam2_id AND pt2.project_id = r.project_id')
+            ->where('m.id = :matchId')
+            ->where('r.project_id = :projectId')
+            ->bind(':matchId', $matchId, ParameterType::INTEGER)
+            ->bind(':projectId', $projectId, ParameterType::INTEGER);
+        $fixture = $db->setQuery($query, 0, 1)->loadObject();
+
+        if (!$fixture || (int) $fixture->id !== $matchId || (int) $fixture->round_id <= 0
+            || (int) $fixture->projectteam1_id <= 0 || (int) $fixture->projectteam2_id <= 0
+            || (int) $fixture->projectteam1_id === (int) $fixture->projectteam2_id) {
+            return null;
+        }
+        return $fixture;
+    }
+
+    /**
      * Read the round record for an individual-match fixture.
      * Fetches a single row with a bound integer identifier and avoids a query for empty or invalid round IDs.
      *

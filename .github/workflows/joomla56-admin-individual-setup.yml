@@ -1,0 +1,47 @@
+name: Joomla 5/6 administrator individual-game setup
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'admin/src/Service/IndividualMatch*Service.php'
+      - 'admin/src/Controller/JlextindividualsportesController.php'
+      - 'admin/src/Controller/JlextindividualsportController.php'
+      - 'admin/src/Model/JlextindividualsportesModel.php'
+      - 'admin/src/View/Jlextindividualsportes/HtmlView.php'
+      - 'admin/src/Dispatcher/Dispatcher.php'
+      - 'admin/tmpl/jlextindividualsportes/**'
+      - '.github/tests/joomla56_admin_individual_setup.php'
+      - '.github/workflows/joomla56-admin-individual-setup.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Validate PHP syntax
+        run: |
+          php -l admin/src/Service/IndividualMatchViewService.php
+          php -l admin/src/Service/IndividualMatchSetupService.php
+          php -l admin/src/View/Jlextindividualsportes/HtmlView.php
+          php -l admin/src/Model/JlextindividualsportesModel.php
+          php -l admin/src/Controller/JlextindividualsportesController.php
+          php -l admin/src/Controller/JlextindividualsportController.php
+          php -l admin/src/Dispatcher/Dispatcher.php
+          php -l admin/tmpl/jlextindividualsportes/default_matches.php
+          php -l admin/tmpl/jlextindividualsportes/default_generate.php
+          php -l admin/tmpl/jlextindividualsportes/default_matrix.php
+          php -l .github/tests/joomla56_admin_individual_setup.php
+      - name: Explicit preparation and fixture integrity
+        run: php .github/tests/joomla56_admin_individual_setup.php

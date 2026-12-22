@@ -25,7 +25,7 @@ foreach ($this->matches as $match) {
 ?>
 
 <form
-    action="<?php echo Route::_('index.php?option=com_sportsmanagement&view=jlextindividualsportes&tmpl=component&id=' . $this->match_id . '&team1=' . $this->projectteam1_id . '&team2=' . $this->projectteam2_id . '&rid=' . $this->rid); ?>"
+    action="<?php echo Route::_('index.php?option=com_sportsmanagement&view=jlextindividualsportes&tmpl=component&id=' . $this->match_id . '&team1=' . $this->projectteam1_id . '&team2=' . $this->projectteam2_id . '&rid=' . $this->rid . '&pid=' . $this->pid . '&cfg_which_database=' . $this->databaseSelector); ?>"
     method="post"
     name="matrixForm"
     id="matrixForm"
@@ -99,6 +99,9 @@ foreach ($this->matches as $match) {
     <input type="hidden" name="projectteam1_id" value="<?php echo $this->projectteam1_id; ?>">
     <input type="hidden" name="projectteam2_id" value="<?php echo $this->projectteam2_id; ?>">
     <input type="hidden" name="match_id" value="<?php echo $this->match_id; ?>">
+    <input type="hidden" name="project_id" value="<?php echo $this->pid; ?>">
+    <input type="hidden" name="round_id" value="<?php echo $this->rid; ?>">
+    <input type="hidden" name="cfg_which_database" value="<?php echo $this->databaseSelector; ?>">
     <input type="hidden" name="teamplayer1_id" value="">
     <input type="hidden" name="teamplayer2_id" value="">
     <input type="hidden" name="published" value="1">

@@ -45,6 +45,8 @@ final class Dispatcher extends ComponentDispatcher
         'matches.saveshort', 'matches.count_result_yes', 'matches.count_result_no', 'matches.savereferees', 'matches.savestats', 'matches.saveroster', 'matches.savesubst', 'matches.removesubst', 'matches.saveevent', 'matches.savecomment', 'matches.removeevent', 'matches.removecommentary',
         'match.edit', 'match.apply', 'match.save', 'match.cancel', 'match.cancelmodal',
         'match.addmatch', 'match.copyfrom', 'match.remove', 'match.picture', 'match.insertgooglecalendar',
+        'jlextindividualsportes.prepareindividualmatches', 'jlextindividualsportes.generatematchsingles', 'jlextindividualsportes.applyshort', 'jlextindividualsportes.saveshort', 'jlextindividualsportes.publish', 'jlextindividualsportes.unpublish', 'jlextindividualsportes.delete',
+        'jlextindividualsport.addmatch',
         'match.massadd', 'match.cancelmassadd', 'match.pressebericht', 'match.savepressebericht', 'match.confirmpressreport', 'match.saveeventbb',
         'seasons.applyteams', 'seasons.applypersons',
         'players.saveshort', 'players.assign', 'players.importupload', 'players.close', 'players.delete', 'player.import',
@@ -237,6 +239,8 @@ final class Dispatcher extends ComponentDispatcher
             $allowedLayouts = ['default', 'massadd'];
         } elseif ($view === 'match') {
             $allowedLayouts = ['editeventsbb', 'editeventsbb_3', 'editeventsbb_4', 'editevents', 'editevents_3', 'editevents_4', 'editlineup', 'editlineup_3', 'editlineup_4', 'editstats', 'editstats_3', 'editstats_4', 'editreferees', 'editreferees_3', 'editreferees_4', 'pressebericht', 'pressebericht_3', 'pressebericht_4', 'readpressebericht', 'readpressebericht_3', 'readpressebericht_4'];
+        } elseif ($view === 'jlextindividualsportes') {
+            $allowedLayouts = ['default', 'default_3', 'default_4', 'generate', 'generate_3', 'generate_4'];
         } elseif ($view === 'project') {
             $allowedLayouts = ['panel', 'panel_3', 'panel_4'];
         } elseif ($view === 'projectpositions') {

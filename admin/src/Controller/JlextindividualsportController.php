@@ -24,7 +24,7 @@ final class JlextindividualsportController extends SportsManagementAdminControll
      * Create an individual sport match using the native administrator service.
      *
      * Requires a valid Joomla form token and component create permission,
-     * obtains the selected project and round from Joomla user state and
+     * obtains the selected project and round from the form or Joomla user state and
      * sends the form values to the match service. Reports the result and
      * returns to the individual match editing popup. Service failures use a
      * translated error message and log only the exception class.
@@ -40,8 +40,8 @@ final class JlextindividualsportController extends SportsManagementAdminControll
 
         $app = $this->app;
         $post = $app->getInput()->post->getArray();
-        $post['project_id'] = (int) $app->getUserState('com_sportsmanagement.pid', $post['project_id'] ?? 0);
-        $post['round_id'] = (int) $app->getUserState('com_sportsmanagement.rid', $post['round_id'] ?? 0);
+        $post['project_id'] = (int) ($post['project_id'] ?? $app->getUserState('com_sportsmanagement.pid', 0));
+        $post['round_id'] = (int) ($post['round_id'] ?? $app->getUserState('com_sportsmanagement.rid', 0));
 
         try {
             $saved = $this->adminService()->addMatch($post);
@@ -70,6 +70,9 @@ final class JlextindividualsportController extends SportsManagementAdminControll
     private function editorUrl(array $post): string
     {
         return 'index.php?option=com_sportsmanagement&view=jlextindividualsportes&tmpl=component'
+            . '&pid=' . (int) ($post['project_id'] ?? 0)
+            . (in_array($post['cfg_which_database'] ?? null, [0, 1, '0', '1'], true)
+                ? '&cfg_which_database=' . (int) $post['cfg_which_database'] : '')
             . '&rid=' . (int) ($post['round_id'] ?? 0)
             . '&id=' . (int) ($post['match_id'] ?? 0)
             . '&team1=' . (int) ($post['projectteam1_id'] ?? 0)

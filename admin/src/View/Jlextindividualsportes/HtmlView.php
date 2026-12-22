@@ -14,7 +14,10 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\View\Jlextindivid
 use Diddipoeler\Component\SportsManagement\Administrator\Model\JlextindividualsportesModel;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchPairingService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchViewService;
-use Joomla\CMS\Application\AdministratorApplication;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchSetupService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;
+use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -59,6 +62,15 @@ final class HtmlView extends BaseHtmlView
     public int $close = 0;
     public bool $debug = false;
 
+    public int $databaseSelector = 0;
+    public bool $canSetup = false;
+    public bool $setupRequired = false;
+
+    /**
+     * Render the editor using the verified parent fixture without creating games.
+     * @param string|null $tpl Optional template name.
+     * @return void
+     */
     public function display($tpl = null)
     {
         $model = $this->getModel();
@@ -67,22 +79,32 @@ final class HtmlView extends BaseHtmlView
             throw new \RuntimeException('JlextindividualsportesModel is required.');
         }
 
-        /** @var AdministratorApplication $app */
-        $app = Factory::getContainer()->get(AdministratorApplication::class);
+        $app = SportsManagementAdministratorApplicationResolver::resolve();
         $input = $app->getInput();
         $this->request_url = Uri::getInstance()->toString();
-        $this->pid = $input->getInt('pid', (int) $app->getUserState('com_sportsmanagement.pid', 0));
+        $this->pid = self::positiveId($input->get('pid', $app->getUserState('com_sportsmanagement.pid', 0), 'raw'));
         $this->project_id = $this->pid;
-        $this->id = $input->getInt('id', 0);
+        $this->id = self::positiveId($input->get('id', 0, 'raw'));
         $this->match_id = $this->id;
-        $this->rid = $input->getInt('rid', (int) $app->getUserState('com_sportsmanagement.rid', 0));
-        $this->projectteam1_id = $input->getInt('team1', 0);
-        $this->projectteam2_id = $input->getInt('team2', 0);
+        $this->databaseSelector = LegacyModelDatabaseHelper::selector();
+        $this->canSetup = $app->getIdentity()->authorise('core.create', 'com_sportsmanagement');
         $this->massadd = $input->getInt('massadd', 0);
         $this->close = $input->getInt('close', 0);
         $this->debug = (bool) $app->get('debug', false);
 
-        $service = new IndividualMatchViewService($model->getSportsManagementDatabase());
+        $database = $model->getSportsManagementDatabase();
+        if ($this->databaseSelector === 1 && $database === Factory::getContainer()->get(DatabaseInterface::class)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        $service = new IndividualMatchViewService($database);
+        $fixture = $service->getFixture($this->pid, $this->id);
+        if (!$fixture) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+        }
+        $model->setFixtureId($this->id);
+        $this->rid = (int) $fixture->round_id;
+        $this->projectteam1_id = (int) $fixture->projectteam1_id;
+        $this->projectteam2_id = (int) $fixture->projectteam2_id;
         $this->projectws = $service->getProject($this->pid);
         $this->project = $this->projectws;
 
@@ -102,43 +124,46 @@ final class HtmlView extends BaseHtmlView
         if ($layout === 'generate') {
             $this->prepareGenerate($service, $seasonId);
         } else {
-            $this->prepareDefault($model, $service, $seasonId, (int) $app->getIdentity()->id);
+            $this->prepareDefault($model, $service, $seasonId);
         }
 
         parent::display($tpl);
     }
 
+    /**
+     * Load existing games and available players; offer explicit setup if games are absent.
+     * @param JlextindividualsportesModel $model List model.
+     * @param IndividualMatchViewService $service Read service.
+     * @param int $seasonId Project season.
+     * @return void
+     */
     private function prepareDefault(
         JlextindividualsportesModel $model,
         IndividualMatchViewService $service,
-        int $seasonId,
-        int $userId
+        int $seasonId
     ): void {
         $this->state = $model->getState();
         $this->sortDirection = (string) $this->state->get('list.direction', 'ASC');
         $this->sortColumn = (string) $this->state->get('list.ordering', 'mc.id');
 
-        $model->checkGames(
-            $this->projectws,
-            $this->match_id,
-            $this->rid,
-            $this->projectteam1_id,
-            $this->projectteam2_id
-        );
-
-        if ((string) ($this->projectws->sports_type_name ?? '') === 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD') {
-            $modified = gmdate('Y-m-d H:i:s');
-            $service->ensureGolfBillardSingles(
-                $this->match_id,
-                $this->rid,
-                $this->projectteam1_id,
-                $this->projectteam2_id,
-                $userId,
-                $modified
-            );
-        }
-
         $this->singlematches = $service->getSingleMatches($this->match_id);
+        $counts = [];
+        $numbers = [];
+        foreach ($this->singlematches as $game) {
+            $type = (string) ($game->match_type ?? '');
+            $counts[$type] = ($counts[$type] ?? 0) + 1;
+            if (preg_match('/^0*[1-5]$/D', (string) ($game->match_number ?? ''))) {
+                $numbers[(int) $game->match_number] = true;
+            }
+        }
+        foreach (IndividualMatchSetupService::targetCounts($this->projectws) as $type => $target) {
+            if (($counts[$type] ?? 0) < $target) {
+                $this->setupRequired = true;
+            }
+        }
+        if (($this->projectws->sports_type_name ?? '') === 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD') {
+            $this->setupRequired = count($numbers) < 5;
+        }
         $this->matches = $model->getItems() ?: [];
         $this->total = (int) $model->getTotal();
         $this->pagination = $model->getPagination();
@@ -172,6 +197,12 @@ final class HtmlView extends BaseHtmlView
         $this->setLayout('default');
     }
 
+    /**
+     * Read the two team rosters and build the pairing preview.
+     * @param IndividualMatchViewService $service Read service.
+     * @param int $seasonId Project season.
+     * @return void
+     */
     private function prepareGenerate(IndividualMatchViewService $service, int $seasonId): void
     {
         $this->homeplayers = $service->getProjectTeamPlayers($seasonId, $this->projectteam1_id);
@@ -203,7 +234,11 @@ final class HtmlView extends BaseHtmlView
         $this->setLayout('default_generate');
     }
 
-    /** @return array<string,int> */
+    /**
+     * Map nominated roster positions to player IDs.
+     * @param array $rows Roster entries.
+     * @return array<string,int> Position map.
+     */
     private function positionMap(array $rows): array
     {
         $positions = [];
@@ -219,6 +254,23 @@ final class HtmlView extends BaseHtmlView
         return $positions;
     }
 
+    /**
+     * Validate a positive request identifier without coercing malformed input.
+     * @param mixed $value Raw identifier.
+     * @return int Positive ID, or zero when invalid.
+     */
+    private static function positiveId(mixed $value): int
+    {
+        if ((!is_int($value) && !is_string($value)) || !preg_match('/^[0-9]+$/D', (string) $value)) {
+            return 0;
+        }
+        return (int) filter_var(ltrim((string) $value, '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    }
+
+    /**
+     * Provide the existing empty roster option when no players are available.
+     * @return object Placeholder option.
+     */
     private function temporaryPlayer(): object
     {
         return (object) ['value' => 0, 'text' => 'TempPlayer'];

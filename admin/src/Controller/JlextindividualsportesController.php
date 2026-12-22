@@ -13,6 +13,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LegacyModelDatabaseHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchAdminService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchGolfSetupService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchSetupService;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchViewService;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\IndividualMatchWriteService;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -22,6 +25,73 @@ use Joomla\Database\DatabaseInterface;
 /** Joomla 5/6 administrator controller for the individual-match list/editor. */
 final class JlextindividualsportesController extends SportsManagementAdminController
 {
+    /**
+     * Prepare missing individual games through a native, authorised POST action.
+     * Resolve fixture ownership and sport settings on the selected database;
+     * never accept posted round, team or player identifiers for setup.
+     *
+     * @return void
+     */
+    public function prepareindividualmatches(): void
+    {
+        $input = $this->app->getInput();
+        if ($input->getMethod() !== 'POST') {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        $this->assertWritePermission('core.create');
+
+        $post = $input->post->getArray();
+        $projectId = self::positiveContextId($post['project_id'] ?? null);
+        $matchId = self::positiveContextId($post['match_id'] ?? null);
+        $rawMode = $post['cfg_which_database'] ?? null;
+        if ($projectId <= 0 || $matchId <= 0 || (!is_int($rawMode) && !is_string($rawMode))
+            || strlen((string) $rawMode) > 64 || !preg_match('/^0*[01]$/D', (string) $rawMode)
+            || (int) $rawMode !== LegacyModelDatabaseHelper::selector()) {
+            throw new \InvalidArgumentException('Invalid individual match setup context.', 400);
+        }
+
+        $database = $this->database();
+        if ((int) $rawMode === 1 && $database === Factory::getContainer()->get(DatabaseInterface::class)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $reader = new IndividualMatchViewService($database);
+        $fixture = $reader->getFixture($projectId, $matchId);
+        $project = $reader->getProject($projectId);
+        if (!$fixture || !$project) {
+            throw new \RuntimeException(Text::_('JGLOBAL_NO_MATCHING_RESULTS'), 404);
+        }
+
+        $url = 'index.php?option=com_sportsmanagement&view=jlextindividualsportes&tmpl=component'
+            . '&pid=' . $projectId . '&id=' . $matchId . '&cfg_which_database=' . (int) $rawMode;
+        try {
+            if (($project->sports_type_name ?? '') === 'COM_SPORTSMANAGEMENT_ST_GOLF_BILLARD') {
+                (new IndividualMatchGolfSetupService($database))->ensureProjectSingles(
+                    $projectId, $matchId, (int) $this->app->getIdentity()->id, gmdate('Y-m-d H:i:s')
+                );
+            } elseif (!(new IndividualMatchSetupService($database))->ensureProjectSlots($projectId, $matchId)) {
+                throw new \RuntimeException('Unsupported individual match setup context.');
+            }
+
+            $this->setRedirect($url, Text::_('COM_SPORTSMANAGEMENT_INDIVIDUAL_SETUP_DONE'));
+        } catch (\Throwable $e) {
+            $this->setRedirect($url, $this->writeFailure($e), 'error');
+        }
+    }
+
+    /**
+     * Parse a positive project or fixture identifier without unsafe coercion.
+     * @param mixed $value Raw POST value.
+     * @return int Validated identifier or zero.
+     */
+    private static function positiveContextId(mixed $value): int
+    {
+        if ((!is_int($value) && !is_string($value)) || !preg_match('/^[0-9]+$/D', (string) $value)) {
+            return 0;
+        }
+        return (int) filter_var(ltrim((string) $value, '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    }
+
     /**
      * Generate individual matches from the submitted pairing data after checking creation permission. Pass the active administrator identity and modification time to the service, then redirect to the modal close view with the generation result.
      * @return void
@@ -174,15 +244,15 @@ final class JlextindividualsportesController extends SportsManagementAdminContro
     }
 
     /**
-     * Read the posted individual-match form and resolve the project and round identifiers from the administrator session, falling back to the submitted values.
+     * Read the posted individual-match form and resolve the project and round identifiers from the submitted values, falling back to the administrator session.
      * @return array Submitted data with project and round context.
      */
     private function requestData(): array
     {
         $app = $this->app;
         $post = $app->getInput()->post->getArray();
-        $post['project_id'] = (int) $app->getUserState('com_sportsmanagement.pid', $post['project_id'] ?? 0);
-        $post['round_id'] = (int) $app->getUserState('com_sportsmanagement.rid', $post['round_id'] ?? 0);
+        $post['project_id'] = (int) ($post['project_id'] ?? $app->getUserState('com_sportsmanagement.pid', 0));
+        $post['round_id'] = (int) ($post['round_id'] ?? $app->getUserState('com_sportsmanagement.rid', 0));
         return $post;
     }
 
@@ -238,6 +308,9 @@ final class JlextindividualsportesController extends SportsManagementAdminContro
     private function editorUrl(array $post): string
     {
         return 'index.php?option=com_sportsmanagement&view=jlextindividualsportes&tmpl=component'
+            . '&pid=' . (int) ($post['project_id'] ?? 0)
+            . (in_array($post['cfg_which_database'] ?? null, [0, 1, '0', '1'], true)
+                ? '&cfg_which_database=' . (int) $post['cfg_which_database'] : '')
             . '&rid=' . (int) ($post['round_id'] ?? 0)
             . '&id=' . (int) ($post['match_id'] ?? 0)
             . '&team1=' . (int) ($post['projectteam1_id'] ?? 0)
