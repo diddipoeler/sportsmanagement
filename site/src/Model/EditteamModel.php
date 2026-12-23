@@ -17,6 +17,7 @@ use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\Database\DatabaseInterface;
 
 /** Joomla 5/6 frontend model for editing teams. */
 final class EditteamModel extends AdminModel
@@ -68,6 +69,10 @@ final class EditteamModel extends AdminModel
         try {
             $table = $this->getTable('team');
 
+            // Update only a verified existing row, preserving unsubmitted fields.
+            if (!$table->load($teamId)) {
+                return false;
+            }
             if (!$table->bind($data) || !$table->check()) {
                 return false;
             }
@@ -107,6 +112,15 @@ final class EditteamModel extends AdminModel
     }
 
     /**
+     * Expose the local database used by the native editor and its related readers.
+     * @return DatabaseInterface Joomla-injected connection.
+     */
+    public function getSportsManagementDatabase(): DatabaseInterface
+    {
+        return $this->getDatabase();
+    }
+
+    /**
      * Preserve the already selected site database connection for table writes.
      * Return the native team database table for the frontend editor.
      *
@@ -140,7 +154,7 @@ final class EditteamModel extends AdminModel
      */
     public function getForm($data = [], $loadData = true)
     {
-        FormHelper::addFormPath(JPATH_SITE . '/components/com_sportsmanagement/models/forms');
+        FormHelper::addFormPath(JPATH_SITE . '/components/com_sportsmanagement/forms');
         FormHelper::addFieldPrefix('Diddipoeler\\Component\\SportsManagement\\Administrator\\Field');
 
         $form = $this->loadForm(
@@ -185,7 +199,7 @@ final class EditteamModel extends AdminModel
     public function getData(): TeamTable
     {
         if ($this->team === null) {
-            $teamId = $this->siteApplication()->getInput()->getInt('tid', 0);
+            $teamId = self::positiveId($this->siteApplication()->getInput()->get('tid', 0, 'raw'));
             $this->team = $this->getTable('team');
 
             if ($teamId > 0) {

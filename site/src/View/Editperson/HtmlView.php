@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Editperson;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\EditpersonModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\FrontendEntityEditContext;
 use Diddipoeler\Component\SportsManagement\Site\Service\PersonExtraFieldReadService;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementHtmlView;
 use Joomla\CMS\Document\HtmlDocument;
@@ -40,6 +41,7 @@ final class HtmlView extends SportsManagementHtmlView
      */
     public function display($tpl = null)
     {
+        FrontendEntityEditContext::assertAccess($this->app, false);
         $model = $this->getModel();
 
         if (!$model instanceof EditpersonModel) {
@@ -67,22 +69,25 @@ final class HtmlView extends SportsManagementHtmlView
         }
 
         $this->cfg_which_database = $this->databaseSelector;
-        $this->projectId = $this->input->getInt('p', 0);
-        $this->teamId = $this->input->getInt('tid', 0);
-        $this->personId = $this->input->getInt('id', 0);
+        $this->projectId = FrontendEntityEditContext::positiveId($this->input->get('p', 0, 'raw'));
+        $this->teamId = FrontendEntityEditContext::positiveId($this->input->get('tid', 0, 'raw'));
+        $this->personId = FrontendEntityEditContext::positiveId($this->input->get('id', 0, 'raw'));
 
         $document = $this->getDocument();
 
         if ($document instanceof HtmlDocument) {
             $webAssetManager = $document->getWebAssetManager();
             $webAssetManager->useScript('form.validate');
-            $webAssetManager->registerAndUseScript(
-                'com_sportsmanagement.editperson',
-                Uri::root(true) . '/components/com_sportsmanagement/assets/js/editperson.js',
-                [],
-                ['defer' => true],
-                ['core']
-            );
+            if (!$webAssetManager->assetExists('script', 'com_sportsmanagement.editperson')) {
+                $webAssetManager->registerScript(
+                    'com_sportsmanagement.editperson',
+                    Uri::root(true) . '/components/com_sportsmanagement/assets/js/editperson.js',
+                    ['version' => 'auto'],
+                    ['defer' => true],
+                    ['core']
+                );
+            }
+            $webAssetManager->useScript('com_sportsmanagement.editperson');
         }
 
         parent::display($tpl);

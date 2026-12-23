@@ -1828,10 +1828,11 @@ Function XMLParseFile(&$parser, $file, $store_positions, $cache = "", $case_fold
 
 				if (!strcmp($error, ""))
 				{
-					if (GetType($parser = @unserialize($cache_contents, ['allowed_classes' => [xml_parser_class::class]])) == "object"
-						&& IsSet($parser->structure)
-					)
+					$cached_parser = @unserialize($cache_contents, ['allowed_classes' => [xml_parser_class::class]]);
+					if ($cached_parser instanceof xml_parser_class && isset($cached_parser->structure)
+						&& is_array($cached_parser->structure))
 					{
+						$parser = $cached_parser;
 						if (!IsSet($parser->simplified_xml))
 						{
 							$parser->simplified_xml = 0;

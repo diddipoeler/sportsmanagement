@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Editclub;
 
 use Diddipoeler\Component\SportsManagement\Site\Helper\ExtendedFormHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\EditclubModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\FrontendEntityEditContext;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementHtmlView;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Form\Form;
@@ -42,6 +43,7 @@ final class HtmlView extends SportsManagementHtmlView
      */
     public function display($tpl = null)
     {
+        FrontendEntityEditContext::assertAccess($this->app, true);
         $model = $this->getModel();
 
         if (!$model instanceof EditclubModel) {
@@ -59,8 +61,8 @@ final class HtmlView extends SportsManagementHtmlView
         $this->item->merge_teams = explode(',', (string) ($this->item->merge_teams ?? ''));
         $this->extended = ExtendedFormHelper::load((string) ($this->item->extended ?? ''), 'club');
         $this->cfg_which_media_tool = (int) $this->params->get('cfg_which_media_tool', 0);
-        $this->projectId = $this->input->getInt('p', 0);
-        $this->clubId = $this->input->getInt('cid', (int) ($this->item->id ?? 0));
+        $this->projectId = FrontendEntityEditContext::positiveId($this->input->get('p', 0, 'raw'));
+        $this->clubId = FrontendEntityEditContext::positiveId($this->input->get('cid', (int) ($this->item->id ?? 0), 'raw'));
 
         $document = $this->getDocument();
 

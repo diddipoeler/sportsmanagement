@@ -59,6 +59,7 @@ $fieldsets = $this->form->getFieldsets();
 
     <input type="hidden" name="assignperson" value="0" id="assignperson">
     <input type="hidden" name="option" value="com_sportsmanagement">
+    <input type="hidden" name="cfg_which_database" value="0">
     <input type="hidden" name="id" value="<?php echo (int) ($this->item->id ?? 0); ?>">
     <input type="hidden" name="pid" value="<?php echo (int) ($this->item->id ?? 0); ?>">
     <input type="hidden" name="p" value="<?php echo (int) $this->projectId; ?>">

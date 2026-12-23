@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Controller;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\EditclubModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\FrontendEntityEditContext;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
 
@@ -47,7 +48,7 @@ final class EditclubController extends FormController
 
     /**
      * Open a club edit form, checking out the requested club first.
-     * Checks edit authorisation, reads the integer-filtered club ID and
+     * Checks edit authorisation, reads the validated raw club ID and
      * checks out the corresponding table record for the current user when
      * the record exists, then delegates view rendering to Joomla.
      * @return void
@@ -58,7 +59,7 @@ final class EditclubController extends FormController
         $this->assertEditorPermission();
 
         $app = $this->app;
-        $clubId = $app->getInput()->getInt('cid', 0);
+        $clubId = self::redirectId($app->getInput()->get('cid', 0, 'raw'));
 
         if ($clubId > 0) {
             $table = $this->editClubModel()->getTable('club');
@@ -86,14 +87,28 @@ final class EditclubController extends FormController
      */
     public function save($key = null, $urlVar = null)
     {
-        $this->checkToken();
-        $this->assertEditorPermission();
-
+        if ($this->input->getMethod() !== 'POST' || !$this->checkToken('post', false)) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+        }
         $app = $this->app;
         $post = $app->getInput()->post->getArray();
-        $post['merge_teams'] = $this->normalizeMergeTeams($post['merge_teams'] ?? null);
+        $this->assertEditorPermission($post);
+        // Native jform and historical request fields share the same merge-ID normalization.
+        // Leave an omitted field untouched when an unrelated club field is saved.
+        if (array_key_exists('merge_teams', $post)) {
+            $raw = $post['merge_teams'];
+            $post['merge_teams'] = $this->normalizeMergeTeams(is_string($raw) ? explode(',', $raw) : $raw);
+        }
+        foreach (['request', 'jform'] as $group) {
+            if (is_array($post[$group] ?? null) && array_key_exists('merge_teams', $post[$group])) {
+                $raw = $post[$group]['merge_teams'];
+                $post[$group]['merge_teams'] = $this->normalizeMergeTeams(is_string($raw) ? explode(',', $raw) : $raw);
+            }
+        }
 
-        $saved = $this->editClubModel()->updItem($post);
+        $clubId = self::redirectId($post['id'] ?? null);
+        $post['id'] = $clubId;
+        $saved = $clubId > 0 && $this->editClubModel()->updItem($post);
 
         if (!$saved) {
             $clubId = self::redirectId($post['id'] ?? 0);
@@ -223,20 +238,13 @@ final class EditclubController extends FormController
      * club.edit on the component. Missing identities and guests are
      * rejected with an HTTP 403 error, even with a valid form token, instead
      * of triggering a null-method call on PHP 8.
+     * @param array $post Explicit submitted database context, if any.
      * @return void
      * @throws \RuntimeException When club editing rights are missing.
      */
-    private function assertEditorPermission(): void
+    private function assertEditorPermission(array $post = []): void
     {
-        $identity = $this->app->getIdentity();
-        $allowed = $identity !== null && (
-            $identity->authorise('core.edit', 'com_sportsmanagement')
-            || $identity->authorise('club.edit', 'com_sportsmanagement')
-        );
-
-        if (!$allowed) {
-            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
-        }
+        FrontendEntityEditContext::assertAccess($this->app, true, $post);
     }
 
 }

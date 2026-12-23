@@ -19,6 +19,7 @@ use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\Database\DatabaseInterface;
 
 /** Joomla 5/6 frontend model for editing persons. */
 final class EditpersonModel extends AdminModel
@@ -66,6 +67,10 @@ final class EditpersonModel extends AdminModel
         try {
             $table = $this->getTable('player');
 
+            // Update only a verified existing row, preserving unsubmitted fields.
+            if (!$table->load($id)) {
+                return false;
+            }
             if (!$table->bind($data) || !$table->check()) {
                 return false;
             }
@@ -106,6 +111,15 @@ final class EditpersonModel extends AdminModel
     }
 
     /**
+     * Expose the local database used by the native editor and its related readers.
+     * @return DatabaseInterface Joomla-injected connection.
+     */
+    public function getSportsManagementDatabase(): DatabaseInterface
+    {
+        return $this->getDatabase();
+    }
+
+    /**
      * Preserve the already selected site database connection for table writes.
      * Resolve the native person table for the edit form.
      * @param string $type Table identifier.
@@ -130,7 +144,7 @@ final class EditpersonModel extends AdminModel
      */
     public function getForm($data = [], $loadData = true)
     {
-        FormHelper::addFormPath(JPATH_SITE . '/components/com_sportsmanagement/models/forms');
+        FormHelper::addFormPath(JPATH_SITE . '/components/com_sportsmanagement/forms');
         FormHelper::addFieldPrefix('Diddipoeler\\Component\\SportsManagement\\Administrator\\Field');
 
         $form = $this->loadForm(
@@ -182,7 +196,7 @@ final class EditpersonModel extends AdminModel
     public function getData(): PersonTable
     {
         if ($this->person === null) {
-            $personId = $this->siteApplication()->getInput()->getInt('id', 0);
+            $personId = self::positiveId($this->siteApplication()->getInput()->get('id', 0, 'raw'));
             $this->person = $this->getTable('player');
 
             if ($personId > 0) {

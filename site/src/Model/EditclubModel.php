@@ -20,6 +20,7 @@ use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\Database\DatabaseInterface;
 
 final class EditclubModel extends AdminModel
 {
@@ -50,8 +51,8 @@ final class EditclubModel extends AdminModel
         parent::__construct($config, $factory, $formFactory);
 
         $input = $this->siteApplication()->getInput();
-        $this->projectid = $input->getInt('p', 0);
-        $this->clubid = $input->getInt('cid', 0);
+        $this->projectid = self::positiveId($input->get('p', 0, 'raw'));
+        $this->clubid = self::positiveId($input->get('cid', 0, 'raw'));
     }
 
     /**
@@ -122,6 +123,10 @@ final class EditclubModel extends AdminModel
         try {
             $table = $this->getTable('club');
 
+            // Update only a verified existing row, preserving unsubmitted fields.
+            if (!$table->load($clubId)) {
+                return false;
+            }
             if (!$table->bind($data) || !$table->check() || !$table->store()) {
                 $this->setError((string) $table->getError());
 
@@ -135,6 +140,15 @@ final class EditclubModel extends AdminModel
 
             return false;
         }
+    }
+
+    /**
+     * Expose the local database used by the native editor and its related readers.
+     * @return DatabaseInterface Joomla-injected connection.
+     */
+    public function getSportsManagementDatabase(): DatabaseInterface
+    {
+        return $this->getDatabase();
     }
 
     /**
@@ -171,8 +185,7 @@ final class EditclubModel extends AdminModel
      */
     public function getForm($data = [], $loadData = true)
     {
-        $option = $this->siteApplication()->getInput()->getCmd('option', 'com_sportsmanagement');
-        $params = ComponentHelper::getParams($option);
+        $params = ComponentHelper::getParams('com_sportsmanagement');
         $mediaTool = trim((string) $params->get('cfg_which_media_tool', 'media'));
         $showTeamCommunity = (bool) $params->get('show_team_community', 0);
 
@@ -252,7 +265,9 @@ final class EditclubModel extends AdminModel
     {
         if ($this->club === null) {
             $this->club = $this->getTable('Club', 'sportsmanagementTable');
-            $this->club->load($this->clubid);
+            if ($this->clubid > 0) {
+                $this->club->load($this->clubid);
+            }
         }
 
         return $this->club;

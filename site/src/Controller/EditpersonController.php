@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Controller;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\EditpersonModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\FrontendEntityEditContext;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
 
@@ -45,8 +46,10 @@ final class EditpersonController extends FormController
      */
     public function submit(): bool
     {
-        $this->checkToken('post');
-        $this->assertEditorPermission();
+        if ($this->input->getMethod() !== 'POST' || !$this->checkToken('post', false)) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+        }
+        $this->assertEditorPermission($this->input->post->getArray());
 
         return true;
     }
@@ -63,13 +66,15 @@ final class EditpersonController extends FormController
      */
     public function save($key = null, $urlVar = null)
     {
-        $this->checkToken();
-        $this->assertEditorPermission();
-
+        if ($this->input->getMethod() !== 'POST' || !$this->checkToken('post', false)) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+        }
         $input = $this->input;
         $data = $input->post->getArray();
-        $id = $input->getInt('id', 0);
-        $saved = $this->editPersonModel()->updItem($data);
+        $this->assertEditorPermission($data);
+        $id = self::redirectId($data['id'] ?? null);
+        $data['id'] = $id;
+        $saved = $id > 0 && $this->editPersonModel()->updItem($data);
 
         if (!$saved) {
             $this->setRedirect(
@@ -159,17 +164,13 @@ final class EditpersonController extends FormController
      * Missing identity objects and guests are denied even when a submitted
      * form contains a valid token, protecting person writes in site context.
      *
+     * @param array $post Explicit submitted database context, if any.
      * @return void
      * @throws \RuntimeException When no authorised editing identity exists.
      */
-    private function assertEditorPermission(): void
+    private function assertEditorPermission(array $post = []): void
     {
-        $identity = $this->app->getIdentity();
-        $allowed = $identity !== null && $identity->authorise('core.edit', 'com_sportsmanagement');
-
-        if (!$allowed) {
-            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
-        }
+        FrontendEntityEditContext::assertAccess($this->app, false, $post);
     }
 
 }

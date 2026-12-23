@@ -1,0 +1,50 @@
+name: Joomla 5/6 native frontend entity editors
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/Service/FrontendEntityEditContext.php'
+      - 'site/src/Service/SiteModelFactory.php'
+      - 'site/src/Controller/Edit*Controller.php'
+      - 'site/src/Model/Edit*Model.php'
+      - 'site/src/View/Edit*/HtmlView.php'
+      - 'site/tmpl/edit*/default.php'
+      - 'site/forms/**'
+      - 'site/models/forms/**'
+      - 'sportsmanagement.xml'
+      - 'admin/helpers/xml_parser.php'
+      - '.github/tests/joomla56-admin-legacy-xml-cache.php'
+      - '.github/tests/joomla56_frontend_entity_editors.php'
+      - '.github/workflows/joomla56-frontend-entity-editors.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: xml, simplexml
+          coverage: none
+      - name: PHP syntax and documentation metadata
+        run: |
+          files=(site/src/Service/FrontendEntityEditContext.php admin/helpers/xml_parser.php)
+          for entity in club person team; do
+            files+=("site/src/Controller/Edit${entity}Controller.php" "site/src/Model/Edit${entity}Model.php" "site/src/View/Edit${entity}/HtmlView.php" "site/tmpl/edit${entity}/default.php")
+          done
+          for file in "${files[@]}"; do php -l "$file"; done
+          php .github/tests/phpdoc_metadata.php "${files[@]}"
+          php -l .github/tests/joomla56_frontend_entity_editors.php
+      - name: Native editor context and existing-record updates
+        run: php .github/tests/joomla56_frontend_entity_editors.php
+      - name: XML cache rejection without PHP warnings
+        run: php .github/tests/joomla56-admin-legacy-xml-cache.php

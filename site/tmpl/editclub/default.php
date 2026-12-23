@@ -61,6 +61,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
     <?php echo HTMLHelper::_('bootstrap.endTabSet'); ?>
 
     <input type="hidden" name="option" value="com_sportsmanagement">
+    <input type="hidden" name="cfg_which_database" value="0">
     <input type="hidden" name="close" id="close" value="0">
     <input type="hidden" name="cid" value="<?php echo (int) ($this->item->id ?? 0); ?>">
     <input type="hidden" name="id" value="<?php echo (int) ($this->item->id ?? 0); ?>">

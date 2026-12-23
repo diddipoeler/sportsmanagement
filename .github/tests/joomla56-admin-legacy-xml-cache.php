@@ -26,6 +26,13 @@ if ($fixture === false) {
 }
 $cache = $fixture . '.cache';
 
+set_error_handler(static function (int $severity, string $message): bool {
+    if ((error_reporting() & $severity) === 0) {
+        return false;
+    }
+    throw new ErrorException($message, 0, $severity);
+});
+
 try {
     $xml = '<root><club id="12">Home</club><club id="13">Away</club></root>';
     file_put_contents($fixture, $xml);
@@ -57,10 +64,11 @@ try {
     touch($cache, time() + 10);
     $rechecked = null;
     $error = XMLParseFile($rechecked, $fixture, 0, $cache);
-    if ($error === '' || !str_contains($error, 'valid cache object')) {
+    if ($error === '' || !str_contains($error, 'valid cache object') || $rechecked !== null) {
         throw new RuntimeException('Untrusted XML cache class was accepted.');
     }
 } finally {
+    restore_error_handler();
     @unlink($cache);
     @unlink($fixture);
 }

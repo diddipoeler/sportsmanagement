@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Editteam;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\EditteamModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\FrontendEntityEditContext;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementHtmlView;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Form\Form;
@@ -43,6 +44,7 @@ final class HtmlView extends SportsManagementHtmlView
      */
     public function display($tpl = null)
     {
+        FrontendEntityEditContext::assertAccess($this->app, false);
         $model = $this->getModel();
 
         if (!$model instanceof EditteamModel) {
@@ -64,9 +66,9 @@ final class HtmlView extends SportsManagementHtmlView
 
         $this->extended = $this->buildExtendedForm((string) ($this->item->extended ?? ''));
         $this->cfg_which_media_tool = (int) $this->params->get('cfg_which_media_tool', 0);
-        $this->projectId = $this->input->getInt('p', 0);
-        $this->teamId = $this->input->getInt('tid', 0);
-        $this->projectTeamId = $this->input->getInt('ptid', 0);
+        $this->projectId = FrontendEntityEditContext::positiveId($this->input->get('p', 0, 'raw'));
+        $this->teamId = FrontendEntityEditContext::positiveId($this->input->get('tid', 0, 'raw'));
+        $this->projectTeamId = FrontendEntityEditContext::positiveId($this->input->get('ptid', 0, 'raw'));
 
         $document = $this->getDocument();
 
