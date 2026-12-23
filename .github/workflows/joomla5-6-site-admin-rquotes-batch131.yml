@@ -10,6 +10,8 @@ on:
       - 'admin/models/smquote.php'
       - 'admin/models/smquotes.php'
       - 'admin/views/smquotes/view.html.php'
+      - 'admin/src/Legacy/LegacyModelAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/View/Smquotes/HtmlView.php'
       - 'modules/mod_sportsmanagement_rquotes/mod_sportsmanagement_rquotes.xml'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
@@ -24,6 +26,8 @@ on:
       - 'admin/models/smquote.php'
       - 'admin/models/smquotes.php'
       - 'admin/views/smquotes/view.html.php'
+      - 'admin/src/Legacy/LegacyModelAliases.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/View/Smquotes/HtmlView.php'
       - 'modules/mod_sportsmanagement_rquotes/**'
       - '.github/workflows/joomla5-6-site-admin-rquotes-batch131.yml'
@@ -51,6 +55,8 @@ jobs:
             admin/models/smquote.php
             admin/models/smquotes.php
             admin/views/smquotes/view.html.php
+            admin/src/Legacy/LegacyModelAliases.php
+            admin/src/Legacy/LegacyAdministratorViewAliases.php
             admin/src/View/Smquotes/HtmlView.php
             modules/mod_sportsmanagement_rquotes/helper.php
             modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php
@@ -94,11 +100,13 @@ jobs:
           done
 
           grep -Fq "\defined('_JEXEC') or die;" admin/models/smquote.php
-          grep -Fq 'SportsManagement native administrator quote form model could not be loaded.' admin/models/smquote.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('SmquoteModel', 'sportsmanagementModelsmquote')" admin/models/smquote.php
           grep -Fq "\defined('_JEXEC') or die;" admin/models/smquotes.php
-          grep -Fq 'SportsManagement native administrator quotes list model could not be loaded.' admin/models/smquotes.php
+          grep -Fq "LegacyModelAliases::loadListBridge('SmquotesModel', 'sportsmanagementModelsmquotes')" admin/models/smquotes.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement quotes list view.' admin/src/View/Smquotes/HtmlView.php
-          grep -Fq 'SportsManagement native administrator Smquotes view could not be loaded.' admin/views/smquotes/view.html.php
+          grep -Fq "LegacyAdministratorViewAliases::load('Smquotes', 'sportsmanagementViewsmquotes')" admin/views/smquotes/view.html.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
 
           manifest=modules/mod_sportsmanagement_rquotes/mod_sportsmanagement_rquotes.xml
           helper=modules/mod_sportsmanagement_rquotes/helper.php
