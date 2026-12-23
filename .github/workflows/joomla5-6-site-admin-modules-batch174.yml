@@ -8,6 +8,7 @@ on:
       - 'site/src/View/Globalviews/HtmlView.php'
       - 'admin/src/View/Jlextdfbkeyimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch174.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/View/Globalviews/HtmlView.php'
       - 'admin/src/View/Jlextdfbkeyimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch174.yml'
 
 permissions:
@@ -65,7 +67,7 @@ jobs:
 
           # Data-only EventsRanking no longer looks up the site application.
           grep -Fq -- 'EventsRankingHelper::class => __DIR__' modules/mod_sportsmanagement_eventsranking/helper.php
-          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_eventsranking/helper.php
-          ! grep -Fq -- 'SportsManagementSiteApplicationResolver' modules/mod_sportsmanagement_eventsranking/helper.php
+          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_eventsranking/helper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+          ! grep -Fq -- 'SportsManagementSiteApplicationResolver' modules/mod_sportsmanagement_eventsranking/helper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 174 contracts OK.'

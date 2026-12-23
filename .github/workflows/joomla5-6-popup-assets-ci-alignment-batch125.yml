@@ -11,6 +11,7 @@ on:
       - 'admin/views/match/tmpl/editstats.php'
       - 'admin/assets/js/matchstats.js'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-allpersons-seasonperson-birthday-batch97.yml'
       - '.github/workflows/joomla5-6-module-google-calendar.yml'
       - '.github/workflows/joomla5-6-module-eventsranking.yml'
@@ -27,6 +28,7 @@ on:
       - 'admin/views/match/tmpl/editstats.php'
       - 'admin/assets/js/matchstats.js'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-popup-assets-ci-alignment-batch125.yml'
 
 permissions:
@@ -83,7 +85,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ! grep -Fq 'SportsManagementSiteApplicationResolver' modules/mod_sportsmanagement_eventsranking/helper.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_eventsranking/helper.php
-          ! grep -Fq '$app->getContainer()' modules/mod_sportsmanagement_eventsranking/helper.php
+          ! grep -Fq 'SportsManagementSiteApplicationResolver' modules/mod_sportsmanagement_eventsranking/helper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_eventsranking/helper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+          ! grep -Fq '$app->getContainer()' modules/mod_sportsmanagement_eventsranking/helper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           echo 'Joomla 5/6 batch 125 contracts OK.'

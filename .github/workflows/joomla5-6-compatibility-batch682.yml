@@ -7,6 +7,7 @@ on:
       - 'admin/src/Model/PlaygroundModel.php'
       - 'site/src/Model/ScoresheetModel.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch682.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Model/PlaygroundModel.php'
       - 'site/src/Model/ScoresheetModel.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch682.yml'
 
 permissions:
@@ -68,7 +70,7 @@ jobs:
           if '\\Joomla\\CMS\\Factory::getContainer()->get(DatabaseInterface::class)' in scoresheet:
               raise SystemExit('ScoresheetModel still contains fully-qualified direct Joomla DB access')
 
-          trainings = Path('modules/mod_sportsmanagement_trainingsdata/helper.php').read_text()
+          trainings = Path('modules/mod_sportsmanagement_trainingsdata/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in trainings:
               raise SystemExit('TrainingsData legacy site application helper is missing')
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in trainings:

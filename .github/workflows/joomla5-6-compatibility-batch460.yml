@@ -7,6 +7,7 @@ on:
       - 'site/models/teams.php'
       - 'admin/models/projectreferee.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch460.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/models/teams.php'
       - 'admin/models/projectreferee.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch460.yml'
 
 permissions:
@@ -45,14 +47,19 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- 'is_file($nativeModel)' site/models/teams.php
-          grep -Fq -- 'throw new \RuntimeException' site/models/teams.php
+          grep -Fq -- "LegacySiteModelAliases::load('teams');" site/models/teams.php
+          grep -Fq -- "'teams' => 'TeamsModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
           ! grep -Fq -- 'require_once JPATH_SITE' site/models/teams.php
 
-          grep -Fq -- 'is_file($file)' admin/models/projectreferee.php
-          grep -Fq -- 'SportsManagement native Projectreferee model could not be loaded.' admin/models/projectreferee.php
-          grep -Fq -- 'throw new \RuntimeException' admin/models/projectreferee.php
+          grep -Fq -- "LegacyModelAliases::loadAdminBridge('ProjectrefereeModel', 'sportsmanagementModelprojectreferee');" admin/models/projectreferee.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/projectreferee.php
 
           grep -Fq -- "if (!class_exists('modJSMUefaWERTUNG', false))" modules/mod_sportsmanagement_uefawertung/helper.php
-          grep -Fq -- 'final class modJSMUefaWERTUNG' modules/mod_sportsmanagement_uefawertung/helper.php
+          grep -Fq -- 'final class UefaWertungCompatibilityHelper' modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
+          grep -Fq "class_alias(UefaWertungCompatibilityHelper::class, 'modJSMUefaWERTUNG')" modules/mod_sportsmanagement_uefawertung/helper.php

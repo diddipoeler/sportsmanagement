@@ -7,6 +7,7 @@ on:
       - 'admin/src/Model/RoundsModel.php'
       - 'site/src/Model/ClubplanModel.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch645.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Model/RoundsModel.php'
       - 'site/src/Model/ClubplanModel.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch645.yml'
 
 permissions:
@@ -78,7 +80,7 @@ jobs:
               if required not in segment:
                   raise SystemExit(f'Missing Clubplan PHP slug builder: {required}')
 
-          helper = Path('modules/mod_sportsmanagement_club_birthday/helper.php').read_text()
+          helper = Path('modules/mod_sportsmanagement_club_birthday/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php').read_text()
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in helper:
               raise SystemExit('Club Birthday database helper is missing')
           if 'self::joomlaDatabase($database)' not in helper:

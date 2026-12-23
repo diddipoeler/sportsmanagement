@@ -8,6 +8,7 @@ on:
       - 'site/src/View/Scoresheet/HtmlView.php'
       - 'admin/src/View/Predictions/HtmlView.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch179.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/View/Scoresheet/HtmlView.php'
       - 'admin/src/View/Predictions/HtmlView.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch179.yml'
 
 permissions:
@@ -57,8 +59,8 @@ jobs:
 
           grep -Fq -- 'Native Joomla 5/6 administrator prediction management dashboard.' admin/src/View/Predictions/HtmlView.php
 
-          grep -Fq -- 'SportsManagement UEFA ranking legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_uefawertung/helper.php
-          grep -Fq -- "!\$app->isClient('site')" modules/mod_sportsmanagement_uefawertung/helper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_uefawertung/helper.php
+          grep -Fq -- 'SportsManagement UEFA ranking legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_uefawertung/helper.php modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
+          grep -Fq -- "!\$app->isClient('site')" modules/mod_sportsmanagement_uefawertung/helper.php modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_uefawertung/helper.php modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 179 contracts OK.'

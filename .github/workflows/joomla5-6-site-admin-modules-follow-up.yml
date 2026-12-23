@@ -37,6 +37,7 @@ jobs:
           actseason_dispatcher=modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
           actseason_helper=modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
           clubbirthday_bridge=modules/mod_sportsmanagement_club_birthday/helper.php
+          clubbirthday_bridge_compatibility='modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
           clubbirthday_dispatcher=modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
           clubbirthday_helper=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
           projectmap_bridge=modules/mod_sportsmanagement_projectmap/helper.php
@@ -83,8 +84,8 @@ jobs:
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$actseason_dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$actseason_helper"
 
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$clubbirthday_bridge"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$clubbirthday_bridge"
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$clubbirthday_bridge" "$clubbirthday_bridge_compatibility"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$clubbirthday_bridge" "$clubbirthday_bridge_compatibility"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$clubbirthday_dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$clubbirthday_helper"
           grep -Fq 'SiteRouteHelper::view(' "$clubbirthday_helper"

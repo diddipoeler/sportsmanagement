@@ -17,7 +17,6 @@
         <folder>src</folder>
         <folder>language</folder>
         <folder>sql</folder>
-        <filename>jsm_siscron.php</filename>
         <filename>index.html</filename>
         <filename>update-server.xml</filename>
     </files>

@@ -33,6 +33,7 @@ jobs:
           module_projectmap=modules/mod_sportsmanagement_projectmap/helper.php
           module_act_season=modules/mod_sportsmanagement_act_season/helper.php
           module_eventsranking=modules/mod_sportsmanagement_eventsranking/helper.php
+          module_eventsranking_compatibility='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
 
           files=(
             "$admin_user" "$admin_avatar" "$admin_k2" "$admin_ajax" "$admin_resolver"
@@ -70,8 +71,8 @@ jobs:
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_act_season"
           # EventsRanking's native data facade does not need an application
           # resolver; its database dependency still comes from the public DI container.
-          ! grep -Fq 'SportsManagementSiteApplicationResolver' "$module_eventsranking"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_eventsranking"
+          ! grep -Fq 'SportsManagementSiteApplicationResolver' "$module_eventsranking" "$module_eventsranking_compatibility"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_eventsranking" "$module_eventsranking_compatibility"
 
           # Frontend compatibility facades must use the validated site service.
           for facade in RankingLegacyHelper RankingProjectFacade TeamplanCommentsFacade TeamplanPresentationFacade; do

@@ -16,9 +16,11 @@ on:
       - 'admin/views/teamplayers/tmpl/default.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
@@ -39,9 +41,11 @@ on:
       - 'admin/views/teamplayers/tmpl/default.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
@@ -115,7 +119,12 @@ jobs:
             modules/mod_sportsmanagement_ranking/helper.php
           )
           for file in "${helpers[@]}"; do
-            if grep -Eq -- '\$app->getContainer\(|->getApplication\(\)->getContainer\(' "$file"; then
+            sources=("$file")
+            case "$file" in
+              modules/mod_sportsmanagement_randomplayer/helper.php) sources+=("modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_playground_ticker/helper.php) sources+=("modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php") ;;
+            esac
+            if grep -Eq -- '\$app->getContainer\(|->getApplication\(\)->getContainer\(' "${sources[@]}"; then
               echo "$file accesses a protected application container" >&2
               exit 1
             fi
@@ -124,7 +133,7 @@ jobs:
           # Reject protected application container access, not public DI.
           grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_firstleagueoverview/helper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_playground_ticker/helper.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_projectmap/helper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_randomplayer/helper.php modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           echo 'Joomla 5/6 batch 269 contracts OK.'

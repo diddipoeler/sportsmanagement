@@ -5,9 +5,11 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
@@ -16,9 +18,11 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
@@ -49,6 +53,11 @@ jobs:
             modules/mod_sportsmanagement_teamplayers/helper.php
           )
           for file in "${files[@]}"; do
+            sources=("$file")
+            case "$file" in
+              modules/mod_sportsmanagement_randomplayer/helper.php) sources+=("modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_playground_ticker/helper.php) sources+=("modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php") ;;
+            esac
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -60,6 +69,6 @@ jobs:
             else
               grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
             fi
-            grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
+            grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
+            grep -Fq -- 'throw new \RuntimeException' "${sources[@]}"
           done

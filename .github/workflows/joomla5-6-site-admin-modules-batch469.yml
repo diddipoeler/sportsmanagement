@@ -12,6 +12,7 @@ on:
       - 'admin/models/fields/projectpositionlist.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch469.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -24,6 +25,7 @@ on:
       - 'admin/models/fields/projectpositionlist.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch469.yml'
 
 permissions:
@@ -84,5 +86,5 @@ jobs:
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_act_season/helper.php
           grep -Fq -- 'ActSeason database service is unavailable.' modules/mod_sportsmanagement_act_season/helper.php
 
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_randomplayer/helper.php
-          grep -Fq -- 'RandomPlayer database service is unavailable.' modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_randomplayer/helper.php modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
+          grep -Fq -- 'RandomPlayer database service is unavailable.' modules/mod_sportsmanagement_randomplayer/helper.php modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php

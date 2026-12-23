@@ -7,6 +7,7 @@ on:
       - 'admin/src/Model/ProjectModel.php'
       - 'site/src/Model/IcalModel.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch680.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Model/ProjectModel.php'
       - 'site/src/Model/IcalModel.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch680.yml'
 
 permissions:
@@ -68,7 +70,7 @@ jobs:
           if ical.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('IcalModel should have exactly one Joomla DB container access')
 
-          counter = Path('modules/mod_sportsmanagement_teamstatistics_counter/helper.php').read_text()
+          counter = Path('modules/mod_sportsmanagement_teamstatistics_counter/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in counter:
               raise SystemExit('TeamStatisticsCounter legacy site application helper is missing')
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in counter:

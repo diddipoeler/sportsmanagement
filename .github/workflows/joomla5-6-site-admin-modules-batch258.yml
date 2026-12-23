@@ -15,9 +15,11 @@ on:
       - 'admin/views/divisions/tmpl/default.php'
       - 'admin/views/projectteams/tmpl/copy.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch258.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -33,9 +35,11 @@ on:
       - 'admin/views/divisions/tmpl/default.php'
       - 'admin/views/projectteams/tmpl/copy.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch258.yml'
 
 permissions:
@@ -89,12 +93,17 @@ jobs:
             modules/mod_sportsmanagement_uefawertung/helper.php
           )
           for file in "${helpers[@]}"; do
-            grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
-            if grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' "$file"; then
+            sources=("$file")
+            case "$file" in
+              modules/mod_sportsmanagement_playground_ticker/helper.php) sources+=("modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_uefawertung/helper.php) sources+=("modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php") ;;
+            esac
+            grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
+            if grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' "${sources[@]}"; then
               echo "$file regressed to concrete SiteApplication coupling" >&2
               exit 1
             fi
-            if grep -Fq -- 'instanceof SiteApplication' "$file"; then
+            if grep -Fq -- 'instanceof SiteApplication' "${sources[@]}"; then
               echo "$file contains a concrete SiteApplication runtime check" >&2
               exit 1
             fi

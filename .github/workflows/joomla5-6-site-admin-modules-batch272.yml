@@ -24,7 +24,9 @@ on:
       - 'admin/views/rounds/tmpl/massadd.php'
       - 'admin/views/rounds/tmpl/populate.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch272.yml'
   pull_request:
     branches:
@@ -50,7 +52,9 @@ on:
       - 'admin/views/rounds/tmpl/massadd.php'
       - 'admin/views/rounds/tmpl/populate.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch272.yml'
 
 permissions:
@@ -120,14 +124,19 @@ jobs:
             modules/mod_sportsmanagement_eventsranking/helper.php
           )
           for file in "${helpers[@]}"; do
+            sources=("$file")
+            case "$file" in
+              modules/mod_sportsmanagement_club_birthday/helper.php) sources+=("modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_eventsranking/helper.php) sources+=("modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php") ;;
+            esac
             if [[ "$file" == modules/mod_sportsmanagement_eventsranking/helper.php ]]; then
               # Native EventsRanking requires database injection, not a site app.
-              ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "$file"
+              ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "${sources[@]}"
               grep -Fq -- 'EventsRankingHelper::class => __DIR__' "$file"
             else
-              grep -Fq -- "isClient('site')" "$file"
-              grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
+              grep -Fq -- "isClient('site')" "${sources[@]}"
+              grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
             fi
-            grep -Fq -- 'getContainer()->get(DatabaseInterface::class)' "$file"
+            grep -Fq -- 'getContainer()->get(DatabaseInterface::class)' "${sources[@]}"
           done
           echo 'Joomla 5/6 batch 272 contracts OK.'

@@ -8,6 +8,7 @@ on:
       - 'site/src/View/Predictionuser/HtmlView.php'
       - 'admin/src/View/Predictiongame/HtmlView.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch180.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/View/Predictionuser/HtmlView.php'
       - 'admin/src/View/Predictiongame/HtmlView.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch180.yml'
 
 permissions:
@@ -66,8 +68,8 @@ jobs:
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Predictiongame/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Predictiongame/HtmlView.php
 
-          grep -Fq -- 'SportsManagement CountRekord legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_count_rekord/helper.php
-          grep -Fq -- "!\$app->isClient('site')" modules/mod_sportsmanagement_count_rekord/helper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq -- 'SportsManagement CountRekord legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_count_rekord/helper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+          grep -Fq -- "!\$app->isClient('site')" modules/mod_sportsmanagement_count_rekord/helper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_count_rekord/helper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 180 contracts OK.'

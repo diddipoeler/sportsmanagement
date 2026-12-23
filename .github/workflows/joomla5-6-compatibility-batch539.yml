@@ -8,6 +8,7 @@ on:
       - 'admin/models/matchstaff.php'
       - 'admin/models/matchreferee.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch539.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'admin/models/matchstaff.php'
       - 'admin/models/matchreferee.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch539.yml'
 
 permissions:
@@ -51,12 +53,16 @@ jobs:
           done
 
           for file in admin/models/seasonteamperson.php admin/models/matchstaff.php admin/models/matchreferee.php; do
-            grep -Fq -- 'SportsManagementAdminModel::class =>' "$file"
-            grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' "$file"
+            grep -Fq -- 'LegacyModelAliases::loadAdminBridge(' "$file"
+            grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+            grep -Fq -- "'SportsManagementAdminModel'" admin/src/Legacy/LegacyModelAliases.php
           done
 
-          grep -Fq -- 'SeasonteampersonModel::class =>' admin/models/seasonteamperson.php
-          grep -Fq -- 'MatchstaffModel::class =>' admin/models/matchstaff.php
-          grep -Fq -- 'MatchrefereeModel::class =>' admin/models/matchreferee.php
-          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_playground_ticker/helper.php
-          grep -Fq -- '(new PlaygroundTickerHelper())->getData($registry, $app, $database)' modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq -- "LegacyModelAliases::loadAdminBridge('SeasonteampersonModel', 'sportsmanagementModelseasonteamperson');" admin/models/seasonteamperson.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- "LegacyModelAliases::loadAdminBridge('MatchstaffModel', 'sportsmanagementModelmatchstaff');" admin/models/matchstaff.php
+          grep -Fq -- "LegacyModelAliases::loadAdminBridge('MatchrefereeModel', 'sportsmanagementModelmatchreferee');" admin/models/matchreferee.php
+          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_playground_ticker/helper.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
+          grep -Fq -- '(new PlaygroundTickerHelper())->getData($registry, $app, $database)' modules/mod_sportsmanagement_playground_ticker/helper.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php

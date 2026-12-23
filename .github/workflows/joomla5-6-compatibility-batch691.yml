@@ -7,6 +7,7 @@ on:
       - 'admin/src/Extension/SportsManagementComponent.php'
       - 'site/sportsmanagement.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch691.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Extension/SportsManagementComponent.php'
       - 'site/sportsmanagement.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch691.yml'
 
 permissions:
@@ -66,7 +68,7 @@ jobs:
           if entry.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('Legacy site entry should resolve the site application only in its closure')
 
-          clubicons = Path('modules/mod_sportsmanagement_clubicons/helper.php').read_text()
+          clubicons = Path('modules/mod_sportsmanagement_clubicons/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in clubicons:
               raise SystemExit('Clubicons legacy site application helper is missing')
           if '$app = self::siteApplication();' not in clubicons:

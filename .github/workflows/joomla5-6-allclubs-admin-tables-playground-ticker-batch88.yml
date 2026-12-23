@@ -88,15 +88,18 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\Model\AllclubsModel;' site/models/allclubs.php
-          grep -Fq "class_alias(AllclubsModel::class, 'sportsmanagementModelallclubs')" site/models/allclubs.php
+          grep -Fq -- "LegacySiteModelAliases::load('allclubs');" site/models/allclubs.php
+          grep -Fq -- "'allclubs' => 'AllclubsModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\ClubTable;' admin/tables/club.php
-          grep -Fq "class_alias(ClubTable::class, 'sportsmanagementTableClub')" admin/tables/club.php
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\DivisionTable;' admin/tables/division.php
-          grep -Fq "class_alias(DivisionTable::class, 'sportsmanagementTableDivision')" admin/tables/division.php
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\EventtypeTable;' admin/tables/eventtype.php
-          grep -Fq "class_alias(EventtypeTable::class, 'sportsmanagementTableEventtype')" admin/tables/eventtype.php
+          grep -Fq -- "LegacyTableAliases::loadBridge('ClubTable', 'sportsmanagementTableClub');" admin/tables/club.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyTableAliases.php
+          grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyTableAliases.php
+          grep -Fq -- "LegacyTableAliases::loadBridge('DivisionTable', 'sportsmanagementTableDivision');" admin/tables/division.php
+          grep -Fq -- "LegacyTableAliases::loadBridge('EventtypeTable', 'sportsmanagementTableEventtype');" admin/tables/eventtype.php
 
           grep -Fq 'DatabaseInterface' admin/src/Table/ClubTable.php
           grep -Fq 'DatabaseInterface' admin/src/Table/DivisionTable.php
@@ -109,6 +112,7 @@ jobs:
           dispatcher='modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php'
           legacy_helper='modules/mod_sportsmanagement_playground_ticker/helper.php'
+          legacy_helper_compatibility='modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
 
           grep -Fq 'ModuleDispatcherFactory' "$provider"
           grep -Fq 'HelperFactory' "$provider"
@@ -118,6 +122,8 @@ jobs:
           grep -Fq 'getWebAssetManager()' "$dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve' "$helper"
           grep -Fq 'DatabaseInterface $fallbackDatabase' "$helper"
-          grep -Fq 'getInput()->getInt' "$helper"
-          grep -Fq 'Factory::getContainer()' "$legacy_helper"
-          grep -Fq 'new PlaygroundTickerHelper()' "$legacy_helper"
+          grep -Fq "getInput()->get('cfg_which_database', 0, 'raw')" "$helper"
+          grep -Fq 'private function databaseSelector(' "$helper"
+          grep -Fq '$raw === 0 || $raw === 1 ? $raw : null' "$helper"
+          grep -Fq 'Factory::getContainer()' "$legacy_helper" "$legacy_helper_compatibility"
+          grep -Fq 'new PlaygroundTickerHelper()' "$legacy_helper" "$legacy_helper_compatibility"

@@ -65,6 +65,7 @@ jobs:
 
           count_entry=modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php
           count_bridge=modules/mod_sportsmanagement_count_rekord/helper.php
+          count_bridge_compatibility='modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
           count_provider=modules/mod_sportsmanagement_count_rekord/services/provider.php
           count_dispatcher=modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
           count_helper=modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
@@ -76,9 +77,9 @@ jobs:
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$count_dispatcher"
           ! grep -Fq '$this->getApplication()->getContainer()->get(DatabaseInterface::class)' "$count_dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$count_helper"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$count_bridge"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$count_bridge"
-          ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$count_bridge"
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$count_bridge" "$count_bridge_compatibility"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$count_bridge" "$count_bridge_compatibility"
+          ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$count_bridge" "$count_bridge_compatibility"
           grep -Fq "defined('_JEXEC') or die" "$count_entry"
 
           if grep -E -- 'Factory::getDbo\(|Factory::getDBO\(|JFactory::|JRequest::|JLoader::|jimport\(|sportsmanagementHelperRoute::' \

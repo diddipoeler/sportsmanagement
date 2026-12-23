@@ -14,7 +14,6 @@
 	<files>
 		<folder plugin="sportsmanagement_comments">services</folder>
 		<folder>src</folder>
-		<filename>sportsmanagement_comments.php</filename>
 		<filename>index.html</filename>
 		<filename>update-server.xml</filename>
 		<folder>language</folder>

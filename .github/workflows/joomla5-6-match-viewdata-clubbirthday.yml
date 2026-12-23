@@ -75,24 +75,26 @@ jobs:
           done
 
           club_bridge=modules/mod_sportsmanagement_club_birthday/helper.php
+          club_bridge_compatibility='modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
           club_dispatcher=modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
           club_helper=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$club_bridge"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$club_bridge"
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$club_bridge" "$club_bridge_compatibility"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$club_bridge" "$club_bridge_compatibility"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$club_dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$club_helper"
           grep -Fq 'SiteRouteHelper::view(' "$club_helper"
-          ! grep -Fq '$app->getContainer()' "$club_bridge"
+          ! grep -Fq '$app->getContainer()' "$club_bridge" "$club_bridge_compatibility"
           ! grep -Fq '$app->getContainer()' "$club_dispatcher"
 
           count_bridge=modules/mod_sportsmanagement_count_rekord/helper.php
+          count_bridge_compatibility='modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
           count_dispatcher=modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
           count_helper=modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$count_bridge"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$count_bridge"
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$count_bridge" "$count_bridge_compatibility"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$count_bridge" "$count_bridge_compatibility"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$count_dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$count_helper"
-          ! grep -Fq '$app->getContainer()' "$count_bridge"
+          ! grep -Fq '$app->getContainer()' "$count_bridge" "$count_bridge_compatibility"
           ! grep -Fq '->getApplication()->getContainer()' "$count_dispatcher"
 
           module_files=(

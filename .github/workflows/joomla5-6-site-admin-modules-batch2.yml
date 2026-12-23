@@ -11,6 +11,7 @@ on:
       - 'admin/controllers/databasetool.php'
       - 'admin/controllers/databasetools.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch2.yml'
   pull_request:
     branches: [master]
@@ -22,6 +23,7 @@ on:
       - 'admin/controllers/databasetool.php'
       - 'admin/controllers/databasetools.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch2.yml'
 
 jobs:
@@ -67,12 +69,22 @@ jobs:
             fi
           done
 
-          grep -Fq 'class_alias(EventsrankingController::class' site/controllers/eventsranking.php
-          grep -Fq 'class_alias(ImagehandlerController::class' site/controllers/imagehandler.php
-          grep -Fq 'class_alias(JlxmlexportsController::class' site/controllers/jlxmlexports.php
-          grep -Fq 'class_alias(PredictionentryController::class' site/controllers/predictionentry.php
-          grep -Fq 'class_alias(DatabasetoolController::class' admin/controllers/databasetool.php
-          grep -Fq 'class_alias(DatabasetoolsController::class' admin/controllers/databasetools.php
-          grep -Fq 'ClubBirthdayHelper' modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq -- "LegacySiteControllerAliases::load('eventsranking');" site/controllers/eventsranking.php
+          grep -Fq -- "'eventsranking' => 'EventsrankingController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq -- 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq -- "LegacySiteControllerAliases::load('imagehandler');" site/controllers/imagehandler.php
+          grep -Fq -- "'imagehandler' => 'ImagehandlerController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq -- "LegacySiteControllerAliases::load('jlxmlexports');" site/controllers/jlxmlexports.php
+          grep -Fq -- "'jlxmlexports' => 'JlxmlexportsController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq -- "LegacySiteControllerAliases::load('predictionentry');" site/controllers/predictionentry.php
+          grep -Fq -- "'predictionentry' => 'PredictionentryController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq -- "LegacyControllerAliases::loadNativeBridge('DatabasetoolController', 'sportsmanagementControllerDatabaseTool');" admin/controllers/databasetool.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyControllerAliases.php
+          grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyControllerAliases.php
+          grep -Fq -- "LegacyControllerAliases::loadNativeBridge('DatabasetoolsController', 'sportsmanagementControllerDatabaseTools');" admin/controllers/databasetools.php
+          grep -Fq 'ClubBirthdayHelper' modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
 
           echo 'Joomla 5/6 site/admin/modules batch 2 contracts OK'

@@ -76,7 +76,7 @@ jobs:
               if folder not in folders:
                   raise SystemExit(f'Club Icons manifest folder missing: {folder}')
 
-          facade = Path('modules/mod_sportsmanagement_clubicons/helper.php').read_text(encoding='utf-8')
+          facade = Path('modules/mod_sportsmanagement_clubicons/helper.php').read_text(encoding='utf-8') + '\n' + Path('modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php').read_text(encoding='utf-8')
           helper = Path('modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php').read_text(encoding='utf-8')
           dispatcher = Path('modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           provider = Path('modules/mod_sportsmanagement_clubicons/services/provider.php').read_text(encoding='utf-8')

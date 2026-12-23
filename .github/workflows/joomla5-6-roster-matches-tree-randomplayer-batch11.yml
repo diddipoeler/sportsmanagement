@@ -12,6 +12,7 @@ on:
       - 'admin/controllers/treetonode.php'
       - 'admin/controllers/treetos.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php'
       - 'modules/mod_sportsmanagement_randomplayer/services/provider.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
@@ -27,6 +28,7 @@ on:
       - 'admin/controllers/treetonode.php'
       - 'admin/controllers/treetos.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php'
       - 'modules/mod_sportsmanagement_randomplayer/services/provider.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
@@ -80,14 +82,17 @@ jobs:
             fi
           done
 
-          grep -Fq 'class_alias(RosterpositionController::class' admin/controllers/rosterposition.php
-          grep -Fq 'class_alias(RosterpositionsController::class' admin/controllers/rosterpositions.php
-          grep -Fq 'class_alias(MatchesController::class' admin/controllers/matches.php
-          grep -Fq 'class_alias(TreetoController::class' admin/controllers/treeto.php
-          grep -Fq 'class_alias(TreetomatchController::class' admin/controllers/treetomatch.php
-          grep -Fq 'class_alias(TreetonodeController::class' admin/controllers/treetonode.php
-          grep -Fq 'class_alias(TreetosController::class' admin/controllers/treetos.php
-          grep -Fq 'RandomPlayerHelper' modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq -- "LegacyControllerAliases::loadFormBridge('RosterpositionController', 'sportsmanagementControllerrosterposition');" admin/controllers/rosterposition.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyControllerAliases.php
+          grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyControllerAliases.php
+          grep -Fq -- "LegacyControllerAliases::loadAdminBridge('RosterpositionsController', 'sportsmanagementControllerrosterpositions');" admin/controllers/rosterpositions.php
+          grep -Fq -- "LegacyControllerAliases::loadAdminBridge('MatchesController', 'sportsmanagementControllermatches');" admin/controllers/matches.php
+          grep -Fq -- "LegacyControllerAliases::loadFormBridge('TreetoController', 'sportsmanagementControllerTreeto');" admin/controllers/treeto.php
+          grep -Fq -- "LegacyControllerAliases::loadFormBridge('TreetomatchController', 'sportsmanagementControllerTreetomatch');" admin/controllers/treetomatch.php
+          grep -Fq -- "LegacyControllerAliases::loadFormBridge('TreetonodeController', 'sportsmanagementControllerTreetonode');" admin/controllers/treetonode.php
+          grep -Fq -- "LegacyControllerAliases::loadAdminBridge('TreetosController', 'sportsmanagementControllertreetos');" admin/controllers/treetos.php
+          grep -Fq 'RandomPlayerHelper' modules/mod_sportsmanagement_randomplayer/helper.php modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_randomplayer/services/provider.php
           grep -Fq 'AbstractModuleDispatcher' modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
 

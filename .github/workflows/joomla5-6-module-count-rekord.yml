@@ -109,7 +109,7 @@ jobs:
 
           dispatcher = Path('modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = Path('modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php').read_text(encoding='utf-8')
-          facade = Path('modules/mod_sportsmanagement_count_rekord/helper.php').read_text(encoding='utf-8')
+          facade = Path('modules/mod_sportsmanagement_count_rekord/helper.php').read_text(encoding='utf-8') + '\n' + Path('modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php').read_text(encoding='utf-8')
           provider = Path('modules/mod_sportsmanagement_count_rekord/services/provider.php').read_text(encoding='utf-8')
           entry = Path('modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php').read_text(encoding='utf-8')
 

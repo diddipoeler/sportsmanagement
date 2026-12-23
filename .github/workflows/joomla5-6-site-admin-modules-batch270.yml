@@ -17,8 +17,11 @@ on:
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch270.yml'
   pull_request:
     branches:
@@ -37,8 +40,11 @@ on:
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch270.yml'
 
 permissions:
@@ -108,18 +114,24 @@ jobs:
             modules/mod_sportsmanagement_uefawertung/helper.php
           )
           for file in "${helpers[@]}"; do
+            sources=("$file")
+            case "$file" in
+              modules/mod_sportsmanagement_trainingsdata/helper.php) sources+=("modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_teamstatistics_counter/helper.php) sources+=("modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_uefawertung/helper.php) sources+=("modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php") ;;
+            esac
             # Factory::getContainer() is supported Joomla 5/6 DI. Deny
             # removed global factories, not the database service container.
-            if grep -Eq -- 'Factory::get(Dbo|DBO|Application|User)\(|JFactory::' "$file"; then
+            if grep -Eq -- 'Factory::get(Dbo|DBO|Application|User)\(|JFactory::' "${sources[@]}"; then
               echo "$file still uses a deprecated static Joomla factory" >&2
               exit 1
             fi
-            grep -Fq -- 'getContainer()->get(DatabaseInterface::class)' "$file"
+            grep -Fq -- 'getContainer()->get(DatabaseInterface::class)' "${sources[@]}"
           done
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_act_season/helper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_birthday/helper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_teamplayers/helper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_teamstatistics_counter/helper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_trainingsdata/helper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_uefawertung/helper.php
+          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_teamstatistics_counter/helper.php modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
+          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_trainingsdata/helper.php modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
+          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_uefawertung/helper.php modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
           echo 'Joomla 5/6 batch 270 contracts OK.'

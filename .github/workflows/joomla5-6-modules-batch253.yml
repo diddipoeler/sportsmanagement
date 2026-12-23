@@ -6,10 +6,14 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
+      - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-modules-batch253.yml'
@@ -18,10 +22,14 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
+      - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-modules-batch253.yml'
@@ -53,6 +61,13 @@ jobs:
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
+            sources=("$file")
+            case "$file" in
+              modules/mod_sportsmanagement_new_project/helper.php) sources+=("modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_randomplayer/helper.php) sources+=("modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_teamstatistics_counter/helper.php) sources+=("modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_eventsranking/helper.php) sources+=("modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php") ;;
+            esac
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -60,16 +75,16 @@ jobs:
             # EventsRanking is a data-only facade: the native helper receives
             # its database directly and does not need an application resolver.
             if [[ "$file" != modules/mod_sportsmanagement_eventsranking/helper.php ]]; then
-              grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
+              grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
             else
               grep -Fq -- 'EventsRankingHelper::class => __DIR__' "$file"
-              ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "$file"
+              ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "${sources[@]}"
             fi
-            if grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' "$file"; then
+            if grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' "${sources[@]}"; then
               echo "$file regressed to concrete SiteApplication coupling" >&2
               exit 1
             fi
-            if grep -Fq -- 'instanceof SiteApplication' "$file"; then
+            if grep -Fq -- 'instanceof SiteApplication' "${sources[@]}"; then
               echo "$file contains a redundant SiteApplication runtime check" >&2
               exit 1
             fi

@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/models/imagehandler.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - '.github/workflows/joomla5-6-compatibility-batch532.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'admin/models/imagehandler.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - '.github/workflows/joomla5-6-compatibility-batch532.yml'
 
@@ -47,8 +49,11 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- 'is_file($nativeModel)' admin/models/imagehandler.php
-          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_eventsranking/helper.php
-          grep -Fq -- '(new EventsRankingHelper())->getData($registry, $database)' modules/mod_sportsmanagement_eventsranking/helper.php
+          grep -Fq -- "LegacyModelAliases::loadNativeBridge('ImagehandlerModel', 'sportsmanagementModelImagehandler');" admin/models/imagehandler.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_eventsranking/helper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+          grep -Fq -- '(new EventsRankingHelper())->getData($registry, $database)' modules/mod_sportsmanagement_eventsranking/helper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_birthday/helper.php
           grep -Fq -- 'public static function getData($params, ?DatabaseInterface $database = null): array' modules/mod_sportsmanagement_birthday/helper.php

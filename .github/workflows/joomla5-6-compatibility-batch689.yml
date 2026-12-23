@@ -7,6 +7,7 @@ on:
       - 'admin/src/Helper/ActionLogHelper.php'
       - 'site/src/Controller/MatchesController.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch689.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Helper/ActionLogHelper.php'
       - 'site/src/Controller/MatchesController.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch689.yml'
 
 permissions:
@@ -66,7 +68,7 @@ jobs:
           if matches.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('MatchesController should have exactly one Joomla DB container access')
 
-          ticker = Path('modules/mod_sportsmanagement_playground_ticker/helper.php').read_text()
+          ticker = Path('modules/mod_sportsmanagement_playground_ticker/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in ticker:
               raise SystemExit('PlaygroundTicker legacy site application helper is missing')
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in ticker:

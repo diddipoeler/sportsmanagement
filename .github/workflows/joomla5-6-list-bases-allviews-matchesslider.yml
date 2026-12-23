@@ -91,13 +91,14 @@ jobs:
           plan_legacy=modules/mod_sportsmanagement_playgroundplan/helper.php
           random_dispatcher=modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
           random_legacy=modules/mod_sportsmanagement_randomplayer/helper.php
+          random_legacy_compatibility='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
 
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$slider_helper"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$playground_dispatcher"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$plan_helper"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$plan_legacy"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$random_dispatcher"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$random_legacy"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$random_legacy" "$random_legacy_compatibility"
 
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$slider_helper"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php

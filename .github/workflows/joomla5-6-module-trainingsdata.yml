@@ -70,7 +70,7 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/TrainingsDataHelper.php').read_text(encoding='utf-8')
-          facade = (base / 'helper.php').read_text(encoding='utf-8')
+          facade = (base / 'helper.php').read_text(encoding='utf-8') + '\n' + (base / 'src/Helper/TrainingsDataCompatibilityHelper.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
 
           expected = {

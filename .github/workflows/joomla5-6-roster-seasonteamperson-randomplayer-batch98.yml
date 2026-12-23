@@ -79,17 +79,23 @@ jobs:
           dispatcher='modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
           module_helper='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php'
           helper_bridge='modules/mod_sportsmanagement_randomplayer/helper.php'
+          helper_bridge_compatibility='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
           default_layout='modules/mod_sportsmanagement_randomplayer/tmpl/default.php'
           native_layout='modules/mod_sportsmanagement_randomplayer/tmpl/native.php'
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\Model\RosterModel;' "$roster_bridge"
-          grep -Fq "class_alias(RosterModel::class, 'sportsmanagementModelRoster')" "$roster_bridge"
+          grep -Fq -- "LegacySiteModelAliases::load('roster');" site/models/roster.php
+          grep -Fq -- "'roster' => 'RosterModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'final class RosterModel extends SportsManagementProjectModel' "$roster_model"
           grep -Fq 'SportsManagementDatabaseResolver' "$roster_model"
           grep -Fq '#__sportsmanagement_season_team_person_id' "$roster_model"
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\SeasonteampersonTable;' "$season_bridge"
-          grep -Fq "class_alias(SeasonteampersonTable::class, 'sportsmanagementTableseasonteamperson')" "$season_bridge"
+          grep -Fq -- "LegacyTableAliases::loadBridge('SeasonteampersonTable', 'sportsmanagementTableseasonteamperson');" admin/tables/seasonteamperson.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyTableAliases.php
+          grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyTableAliases.php
           ! grep -Fq 'extends JSMTable' "$season_bridge"
           grep -Fq 'final class SeasonteampersonTable extends SportsManagementTable' "$season_table"
           grep -Fq '#__sportsmanagement_season_team_person_id' "$season_table"
@@ -102,6 +108,6 @@ jobs:
           grep -Fq 'final class RandomPlayerHelper' "$module_helper"
           grep -Fq 'SportsManagementDatabaseResolver' "$module_helper"
           grep -Fq 'random_int' "$module_helper"
-          grep -Fq 'modJSMRandomplayerHelper' "$helper_bridge"
+          grep -Fq 'modJSMRandomplayerHelper' "$helper_bridge" "$helper_bridge_compatibility"
           grep -Fq "require __DIR__ . '/native.php';" "$default_layout"
           grep -Fq 'mod-sm-randomplayer' "$native_layout"

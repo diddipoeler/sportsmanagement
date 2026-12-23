@@ -9,6 +9,7 @@ on:
       - 'admin/models/fields/parentdivision.php'
       - 'admin/src/Field/ParentdivisionField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch59.yml'
   pull_request:
     branches:
@@ -18,6 +19,7 @@ on:
       - 'admin/models/fields/parentdivision.php'
       - 'admin/src/Field/ParentdivisionField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch59.yml'
 
 jobs:
@@ -51,14 +53,16 @@ jobs:
           done
       - name: Compatibility bridge assertions
         run: |
-          grep -F 'is_file($nativeController)' site/controllers/updsportsmanagement.php
-          grep -F 'SportsManagement native Updsportsmanagement controller could not be loaded.' site/controllers/updsportsmanagement.php
-          grep -F "class_alias(UpdsportsmanagementController::class, 'sportsmanagementControllerUpdsportsmanagement')" site/controllers/updsportsmanagement.php
+          grep -Fq -- "LegacySiteControllerAliases::load('updsportsmanagement');" site/controllers/updsportsmanagement.php
+          grep -Fq -- "'updsportsmanagement' => 'UpdsportsmanagementController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq -- 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -F 'is_file($nativeField)' admin/models/fields/parentdivision.php
           grep -F 'SportsManagement native Parentdivision field could not be loaded.' admin/models/fields/parentdivision.php
           grep -F "class_alias(ParentdivisionField::class, 'JFormFieldparentdivision')" admin/models/fields/parentdivision.php
-          grep -F 'is_file($nativeHelper)' modules/mod_sportsmanagement_club_birthday/helper.php
-          grep -F 'SportsManagement native Club Birthday module helper could not be loaded.' modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -F 'if (!class_exists($class, false) && is_file($file))' modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+          grep -F 'SportsManagement Club Birthday dependency could not be loaded:' modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
       - name: Reject stale metadata
         run: |
           ! grep -R '@version[[:space:]]\+4\.24' \

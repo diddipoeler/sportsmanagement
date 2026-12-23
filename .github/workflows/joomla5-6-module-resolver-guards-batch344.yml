@@ -5,17 +5,25 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-resolver-guards-batch344.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-resolver-guards-batch344.yml'
 
 permissions:
@@ -41,6 +49,13 @@ jobs:
             modules/mod_sportsmanagement_eventsranking/helper.php
           )
           for file in "${files[@]}"; do
+            sources=("$file")
+            case "$file" in
+              modules/mod_sportsmanagement_clubicons/helper.php) sources+=("modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_trainingsdata/helper.php) sources+=("modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_eventsranking/helper.php) sources+=("modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_uefawertung/helper.php) sources+=("modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php") ;;
+            esac
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -51,9 +66,9 @@ jobs:
             if [[ "$file" == modules/mod_sportsmanagement_eventsranking/helper.php ]]; then
               # Database-only native helper does not need an application service.
               grep -Fq -- 'EventsRankingHelper::class => __DIR__' "$file"
-              ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "$file"
+              ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "${sources[@]}"
             else
               grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
-              grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
+              grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
             fi
           done

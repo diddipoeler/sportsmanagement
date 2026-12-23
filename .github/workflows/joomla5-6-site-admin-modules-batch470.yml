@@ -12,7 +12,9 @@ on:
       - 'admin/models/fields/matchdaylist.php'
       - 'admin/models/fields/projectpositionreferee.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch470.yml'
   pull_request:
@@ -26,7 +28,9 @@ on:
       - 'admin/models/fields/matchdaylist.php'
       - 'admin/models/fields/projectpositionreferee.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch470.yml'
 
@@ -87,8 +91,8 @@ jobs:
             python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done
 
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_club_birthday/helper.php
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_clubicons/helper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
 
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_teamstats_ranking/helper.php
           grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_teamstats_ranking/helper.php

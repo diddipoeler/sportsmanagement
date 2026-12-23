@@ -32,6 +32,7 @@ jobs:
           dispatcher=modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
           native_helper=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
           helper=modules/mod_sportsmanagement_club_birthday/helper.php
+          helper_compatibility='modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
           entry=modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.php
 
           files=(
@@ -91,14 +92,15 @@ jobs:
           grep -Fq 'Joomla\Filesystem\File' "$native_helper"
           grep -q 'File::exists' "$native_helper"
 
-          grep -q 'class modSportsmanagementClubBirthdayHelper' "$helper"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$helper"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$helper"
-          ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$helper"
-          grep -Fq '(new ClubBirthdayHelper())->getData($registry, $app, $database)' "$helper"
-          grep -Fq 'ClubBirthdayHelper::sortClubs' "$helper"
+          grep -Fq "class_alias(ClubBirthdayCompatibilityHelper::class, 'modSportsmanagementClubBirthdayHelper')" "$helper"
+          grep -q 'class ClubBirthdayCompatibilityHelper' "$helper" "$helper_compatibility"
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$helper" "$helper_compatibility"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$helper" "$helper_compatibility"
+          ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$helper" "$helper_compatibility"
+          grep -Fq '(new ClubBirthdayHelper())->getData($registry, $app, $database)' "$helper" "$helper_compatibility"
+          grep -Fq 'ClubBirthdayHelper::sortClubs' "$helper" "$helper_compatibility"
 
-          if grep -Fq 'use Joomla\CMS\Application\SiteApplication;' "$helper"; then
+          if grep -Fq 'use Joomla\CMS\Application\SiteApplication;' "$helper" "$helper_compatibility"; then
             echo 'Club birthday compatibility helper regressed to concrete SiteApplication coupling' >&2
             exit 1
           fi
@@ -112,7 +114,7 @@ jobs:
             exit 1
           fi
 
-          if grep -E -- '\$[A-Za-z_][A-Za-z0-9_]*app[A-Za-z0-9_]*->getContainer\(|->getApplication\(\)->getContainer\(' "$dispatcher" "$helper"; then
+          if grep -E -- '\$[A-Za-z_][A-Za-z0-9_]*app[A-Za-z0-9_]*->getContainer\(|->getApplication\(\)->getContainer\(' "$dispatcher" "$helper" "$helper_compatibility"; then
             echo 'Club birthday module calls protected CMSApplication::getContainer().' >&2
             exit 1
           fi

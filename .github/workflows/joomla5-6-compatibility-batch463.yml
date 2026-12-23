@@ -7,6 +7,7 @@ on:
       - 'site/models/rosteralltime.php'
       - 'admin/models/seasonteam.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch463.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/models/rosteralltime.php'
       - 'admin/models/seasonteam.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch463.yml'
 
 permissions:
@@ -45,13 +47,20 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/rosteralltime.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/rosteralltime.php
-          grep -Fq -- 'throw new \RuntimeException' site/models/rosteralltime.php
+          grep -Fq -- "LegacySiteModelAliases::load('rosteralltime');" site/models/rosteralltime.php
+          grep -Fq -- "'rosteralltime' => 'RosteralltimeModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/src/Legacy/LegacySiteModelAliases.php
 
-          grep -Fq -- 'is_file($nativeModel)' admin/models/seasonteam.php
-          grep -Fq -- 'throw new \RuntimeException' admin/models/seasonteam.php
+          grep -Fq -- "LegacyModelAliases::loadAdminBridge('SeasonteamModel', 'sportsmanagementModelseasonteam');" admin/models/seasonteam.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/seasonteam.php
 
           grep -Fq -- "if (!class_exists('modJSMClubiconsHelper', false))" modules/mod_sportsmanagement_clubicons/helper.php
-          grep -Fq -- 'final class modJSMClubiconsHelper' modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq -- 'final class ClubiconsCompatibilityHelper' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+          grep -Fq "class_alias(ClubiconsCompatibilityHelper::class, 'modJSMClubiconsHelper')" modules/mod_sportsmanagement_clubicons/helper.php

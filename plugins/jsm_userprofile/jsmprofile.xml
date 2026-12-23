@@ -14,7 +14,6 @@
     <files>
         <folder plugin="jsmprofile">services</folder>
         <folder>src</folder>
-        <filename>jsmprofile.php</filename>
         <filename>index.html</filename>
         <filename>update-server.xml</filename>
         <folder>profiles</folder>

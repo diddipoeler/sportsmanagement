@@ -16,7 +16,9 @@ on:
       - 'admin/views/matches/tmpl/default.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
@@ -36,7 +38,9 @@ on:
       - 'admin/views/matches/tmpl/default.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
@@ -95,12 +99,17 @@ jobs:
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
           for file in "${helpers[@]}"; do
-            grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
-            if grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' "$file"; then
+            sources=("$file")
+            case "$file" in
+              modules/mod_sportsmanagement_clubicons/helper.php) sources+=("modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_count_rekord/helper.php) sources+=("modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php") ;;
+            esac
+            grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
+            if grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' "${sources[@]}"; then
               echo "$file regressed to concrete SiteApplication coupling" >&2
               exit 1
             fi
-            if grep -Fq -- 'instanceof SiteApplication' "$file"; then
+            if grep -Fq -- 'instanceof SiteApplication' "${sources[@]}"; then
               echo "$file contains a concrete SiteApplication runtime check" >&2
               exit 1
             fi

@@ -201,6 +201,12 @@ jobs:
             docker exec jsm-joomla test -f "/var/www/html/plugins/$plugin/services/provider.php"
             docker exec jsm-joomla php -l "/var/www/html/plugins/$plugin/services/provider.php"
           done
+          if [[ "${{ matrix.scenario }}" != "upgrade" ]]; then
+            # Fresh Joomla 5/6 packages need only the native plugin providers.
+            for bridge in system/jsm_bootstrap/jsm_bootstrap.php system/jsm_ishupdate/jsm_ishupdate.php content/sportsmanagement_comments/sportsmanagement_comments.php system/jsm_registercomp/jsm_registercomp.php system/jsm_siscron/jsm_siscron.php user/jsmprofile/jsmprofile.php; do
+              docker exec jsm-joomla test ! -e "/var/www/html/plugins/$bridge"
+            done
+          fi
           docker exec "${{ job.services.db.id }}" mariadb -ujoomla -pci-database-only joomla -N -e 'SHOW TABLES' | tee tables.txt
           grep -E '_sportsmanagement_project$' tables.txt
           grep -E '_sportsmanagement_match$' tables.txt

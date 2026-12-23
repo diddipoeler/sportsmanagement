@@ -7,6 +7,7 @@ on:
       - 'admin/src/Controller/TeamplayersController.php'
       - 'site/src/Model/PersonModel.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch678.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Controller/TeamplayersController.php'
       - 'site/src/Model/PersonModel.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch678.yml'
 
 permissions:
@@ -68,7 +70,7 @@ jobs:
           if person.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('PersonModel should have exactly one Joomla DB container access')
 
-          events = Path('modules/mod_sportsmanagement_eventsranking/helper.php').read_text()
+          events = Path('modules/mod_sportsmanagement_eventsranking/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php').read_text()
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in events:
               raise SystemExit('EventsRanking legacy Joomla DB helper is missing')
           if '$database = self::joomlaDatabase($database);' not in events:

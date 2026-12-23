@@ -21,6 +21,7 @@ on:
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch260.yml'
   pull_request:
@@ -43,6 +44,7 @@ on:
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch260.yml'
 
@@ -96,6 +98,7 @@ jobs:
           set -euo pipefail
           helper='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
           legacy='modules/mod_sportsmanagement_eventsranking/helper.php'
+          legacy_compatibility='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
           dispatcher='modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
           entry='modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
 
@@ -103,7 +106,7 @@ jobs:
             echo "$helper still couples data loading to the application interface" >&2
             exit 1
           fi
-          if grep -Fq -- 'SportsManagementSiteApplicationResolver' "$legacy"; then
+          if grep -Fq -- 'SportsManagementSiteApplicationResolver' "$legacy" "$legacy_compatibility"; then
             echo "$legacy still resolves an unused site application" >&2
             exit 1
           fi

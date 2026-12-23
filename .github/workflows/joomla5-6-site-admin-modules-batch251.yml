@@ -9,6 +9,7 @@ on:
       - 'admin/src/Field/DependsqlField.php'
       - 'admin/src/Field/MultidependsqlField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-legacy-entrypoints.yml'
       - '.github/workflows/joomla5-6-admin-dependent-selectors.yml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch251.yml'
@@ -20,6 +21,7 @@ on:
       - 'admin/src/Field/DependsqlField.php'
       - 'admin/src/Field/MultidependsqlField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-legacy-entrypoints.yml'
       - '.github/workflows/joomla5-6-admin-dependent-selectors.yml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch251.yml'
@@ -69,7 +71,7 @@ jobs:
           ! grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/Field/DependsqlField.php
           ! grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/Field/MultidependsqlField.php
 
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_club_birthday/helper.php
-          ! grep -Fq 'use Joomla\CMS\Application\SiteApplication;' modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+          ! grep -Fq 'use Joomla\CMS\Application\SiteApplication;' modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 251 contracts OK.'

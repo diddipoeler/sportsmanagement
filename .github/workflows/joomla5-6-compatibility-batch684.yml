@@ -7,6 +7,7 @@ on:
       - 'admin/src/Service/MatchWriteService.php'
       - 'site/src/Model/AjaxModel.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch684.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Service/MatchWriteService.php'
       - 'site/src/Model/AjaxModel.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch684.yml'
 
 permissions:
@@ -66,7 +68,7 @@ jobs:
           if 'return $this->getDatabase();' not in ajax:
               raise SystemExit('Site AjaxModel Joomla DB helper should use the model database')
 
-          birthday = Path('modules/mod_sportsmanagement_club_birthday/helper.php').read_text()
+          birthday = Path('modules/mod_sportsmanagement_club_birthday/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in birthday:
               raise SystemExit('ClubBirthday legacy site application helper is missing')
           if '$app = self::siteApplication();' not in birthday:

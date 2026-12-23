@@ -7,6 +7,7 @@ on:
       - 'site/views/rankingalltime/view.html.php'
       - 'admin/src/View/Transifex/HtmlView.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch168.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/views/rankingalltime/view.html.php'
       - 'admin/src/View/Transifex/HtmlView.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch168.yml'
 
 permissions:
@@ -52,13 +54,15 @@ jobs:
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rankingalltime/view.html.php
           grep -Fq 'extends SportsManagementProjectHtmlView' site/src/View/Rankingalltime/HtmlView.php
-          grep -Fq -- 'getWebAssetManager()->registerAndUseScript(' site/src/View/Rankingalltime/HtmlView.php
+          grep -Fq -- '$wa = $document->getWebAssetManager();' site/src/View/Rankingalltime/HtmlView.php
+          grep -Fq -- '$wa->registerAndUseScript(' site/src/View/Rankingalltime/HtmlView.php
+          grep -Fq -- '$document instanceof HtmlDocument' site/src/View/Rankingalltime/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' site/views/rankingalltime/view.html.php
           ! grep -Fq -- '->addScript(' site/views/rankingalltime/view.html.php
 
           grep -Fq -- 'Native Joomla 5/6 administrator translation overview.' admin/src/View/Transifex/HtmlView.php
 
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_clubicons/helper.php
-          grep -Fq -- 'SportsManagement Clubicons legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_clubicons/helper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+          grep -Fq -- 'SportsManagement Clubicons legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_clubicons/helper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 168 contracts OK.'

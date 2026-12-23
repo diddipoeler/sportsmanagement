@@ -66,7 +66,7 @@ jobs:
           base = Path('modules/mod_sportsmanagement_eventsranking')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/EventsRankingHelper.php').read_text(encoding='utf-8')
-          legacy_helper = (base / 'helper.php').read_text(encoding='utf-8')
+          legacy_helper = (base / 'helper.php').read_text(encoding='utf-8') + '\n' + (base / 'src/Helper/EventsRankingCompatibilityHelper.php').read_text(encoding='utf-8')
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
           entry = (base / 'mod_sportsmanagement_eventsranking.php').read_text(encoding='utf-8')

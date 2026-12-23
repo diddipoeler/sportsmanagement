@@ -7,6 +7,7 @@ on:
       - 'admin/src/Controller/PlayersController.php'
       - 'site/src/Model/PlaygroundModel.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch677.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Controller/PlayersController.php'
       - 'site/src/Model/PlaygroundModel.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch677.yml'
 
 permissions:
@@ -68,7 +70,7 @@ jobs:
           if playground.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('PlaygroundModel should have exactly one Joomla DB container access')
 
-          randomplayer = Path('modules/mod_sportsmanagement_randomplayer/helper.php').read_text()
+          randomplayer = Path('modules/mod_sportsmanagement_randomplayer/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in randomplayer:
               raise SystemExit('RandomPlayer legacy site application helper is missing')
           if '$app = self::siteApplication();' not in randomplayer:

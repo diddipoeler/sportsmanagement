@@ -10,6 +10,7 @@ on:
       - 'admin/models/treeto.php'
       - 'admin/models/treetos.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-teamstatistics-batch130.yml'
   pull_request:
@@ -80,15 +81,19 @@ jobs:
           done
 
           grep -Fq "\\defined('_JEXEC') or die;" admin/models/treeto.php
-          grep -Fq 'SportsManagement native Treeto model could not be loaded.' admin/models/treeto.php
+          grep -Fq -- "LegacyModelAliases::loadAdminBridge('TreetoModel', 'sportsmanagementModelTreeto');" admin/models/treeto.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq "\\defined('_JEXEC') or die;" admin/models/treetos.php
-          grep -Fq 'SportsManagement native Treetos model could not be loaded.' admin/models/treetos.php
+          grep -Fq -- "LegacyModelAliases::loadListBridge('TreetosModel', 'sportsmanagementModelTreetos');" admin/models/treetos.php
 
           helper=modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+          helper_compatibility='modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
           dispatcher=modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php
 
-          grep -Fq 'use Joomla\CMS\Factory;' "$helper"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$helper"
+          grep -Fq 'use Joomla\CMS\Factory;' "$helper" "$helper_compatibility"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$helper" "$helper_compatibility"
           grep -Fq 'use Joomla\CMS\Factory;' "$dispatcher"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$dispatcher"
 
