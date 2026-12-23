@@ -358,6 +358,7 @@ namespace {
 
     // Native provider injection must work without the global container fallback.
     $plugin->setInstallerDatabase($db);
+    $originalContainer = \Joomla\CMS\Factory::$container;
     \Joomla\CMS\Factory::$container = new class {
         /** Reject global lookup after the provider supplied the database. */
         public function get(string $service): never {
@@ -373,6 +374,9 @@ namespace {
     ]));
     sportCheck(count($model->seeds) === 1 && $model->seeds[0][2] === 'soccer',
         'Newly installed XML sport should receive standard position and event data.');
+
+    // Component installer tests below still require the real test container.
+    \Joomla\CMS\Factory::$container = $originalContainer;
 
     // Component updates also reconcile options which were saved before the
     // extension listener existed, without making dashboard reads mutate data.
