@@ -1,0 +1,24 @@
+name: Joomla 5/6 frontend Bootstrap settings gate
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/settings/default/**'
+      - '.github/scripts/audit-joomla56-bootstrap-settings.py'
+      - '.github/workflows/joomla56-bootstrap-settings.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+    paths:
+      - 'site/settings/default/**'
+      - '.github/scripts/audit-joomla56-bootstrap-settings.py'
+      - '.github/workflows/joomla56-bootstrap-settings.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject legacy Bootstrap settings
+        run: python3 .github/scripts/audit-joomla56-bootstrap-settings.py
