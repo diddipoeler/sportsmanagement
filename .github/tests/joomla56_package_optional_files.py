@@ -657,6 +657,60 @@ class OptionalFilesTest(unittest.TestCase):
                         for field_type in custom_types:
                             self.assertTrue(native_fields[field_type].is_file())
 
+    def test_reviewed_menu_metadata_now_has_single_native_definition(self):
+        names = ("allclubs", "allleagues", "allpersons", "allplaygrounds", "allprojectrounds", "allprojects", "allteams", "billardlivegames", "predictionentry", "ranking", "rankingalltime", "results", "resultsmatrix", "resultsranking", "rivals", "sishandball", "uefawertung")
+        omitted = BUILDER.duplicate_legacy_menu_metadata(ROOT)
+        for name in names:
+            relative = PurePosixPath("site/views") / name / "tmpl/default.xml"
+            native = ROOT / "site/tmpl" / name / "default.xml"
+            self.assertEqual((ROOT / relative).read_bytes(), native.read_bytes())
+            self.assertIn(relative, omitted)
+        for name in ("allclubs", "allleagues", "allpersons", "allplaygrounds",
+                     "allprojectrounds", "allprojects", "allteams"):
+            xml = ET.parse(ROOT / "site/tmpl" / name / "default.xml")
+            options = {option.get("value") for option in xml.iter("option")}
+            self.assertIn("table table-sm", options)
+            self.assertNotIn("table table-condensed", options)
+        ranking = ET.parse(ROOT / "site/tmpl/rankingalltime/default.xml")
+        self.assertIsNotNone(ranking.find(".//field[@name='show_ranking_maps'][@default='0']"))
+
+    def test_component_default_settings_and_module_fields_use_native_paths(self):
+        prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
+        contact_prefix = r"Joomla\Component\Contact\Administrator\Field"
+        defaults = sorted((ROOT / "site/settings/default").glob("*.xml"))
+        self.assertGreaterEqual(len(defaults), 58)
+        native = {file.stem[:-5].lower() for file in (ROOT / "admin/src/Field").glob("*Field.php")}
+        for path in [*defaults, ROOT / "admin/config.xml"]:
+            with self.subTest(path=path):
+                xml = ET.parse(path).getroot()
+                for node in xml.iter():
+                    self.assertNotIn("addfieldpath", node.attrib)
+                    self.assertNotIn("addrulepath", node.attrib)
+                active = {field.get("type", "").lower() for field in xml.iter("field")}
+                if active & native:
+                    self.assertEqual(xml.get("addfieldprefix"), prefix)
+                self.assertFalse(any("table-condensed" in (option.get("value") or "")
+                                     for option in xml.iter("option")))
+        staff = ET.parse(ROOT / "site/settings/default/staff.xml")
+        contact = staff.find(".//field[@name='contact_cat_id']")
+        self.assertIsNotNone(contact)
+        self.assertEqual(contact.get("type"), "modal_contact")
+        self.assertEqual(contact.get("addfieldprefix"), contact_prefix)
+        for field in ("select", "clear"):
+            self.assertEqual(contact.get(field), "true")
+        modules = sorted((ROOT / "modules").glob("mod_*/*.xml"))
+        modules += sorted((ROOT / "admin/modules").glob("mod_*/*.xml"))
+        manifests = [path for path in modules if path.stem == path.parent.name]
+        self.assertGreaterEqual(len(manifests), 30)
+        for path in manifests:
+            with self.subTest(path=path):
+                xml = ET.parse(path).getroot()
+                for node in xml.iter():
+                    self.assertNotIn("addfieldpath", node.attrib)
+                    self.assertNotIn("addrulepath", node.attrib)
+                self.assertFalse(any("table-condensed" in (option.get("value") or "")
+                                     for option in xml.iter("option")))
+
     def test_legacy_menu_metadata_requires_identical_native_copy(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

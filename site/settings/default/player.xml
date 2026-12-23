@@ -1,12 +1,12 @@
 <?xml version="1.0"?>
-<form>
+<form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 	<name><![CDATA[COM_SPORTSMANAGEMENT_FES_PLAYER_NAME]]></name>
 	<description><![CDATA[COM_SPORTSMANAGEMENT_FES_PLAYER_DESCR]]></description>
 <!-- reiter 1 -->
 	<fieldset name= "details"
   label= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PAGE_ELEMENTS"  
 			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_PAGE_ELEMENTS"
-      addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
+      addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
   
 		<field 	name="show_sectionheader" 
@@ -303,7 +303,7 @@
   <!-- reiter 2 -->
 	<fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_ELEMET_ORDER" 
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_ELEMET_ORDER" 
-		description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_ELEMET_ORDER">	
+		description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_ELEMET_ORDER" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">	
 	
 		<field 	name="show_order_plinfo" type="sortorder" default="1" 
 				label="COM_SPORTSMANAGEMENT_FES_PLAYER_PARAM_LABEL_SHOW_ORDER_PLINFO" 
@@ -369,7 +369,7 @@
 	<fieldset name= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PERSONOPTIONS" 
 	label= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PERSONOPTIONS" 
 			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_PERSONOPTIONS"
-			addfieldpath="/administrator/components/com_sportsmanagement/elements">
+			addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 		<field	name="name_format" type="nameformat" default="0"
 				label="COM_SPORTSMANAGEMENT_FES_PLAYER_PARAM_LABEL_NAME_FORMAT"

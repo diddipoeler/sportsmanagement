@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
-<form>
+<form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 	<fieldset	group= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
 	name= "details"
 	label= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
-			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS">
+			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 <field	name="use_jquery_modal" type="list" default="2"
 				label="COM_SPORTSMANAGEMENT_FES_OVERALL_PARAM_LABEL_USE_JQUERY_MODAL"

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<form>
+<form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 	<fieldset name="details"
 	label="COM_SPORTSMANAGEMENT_FES_FLASH_PARAMS_GROUP_SETTINGS"
-		group="COM_SPORTSMANAGEMENT_FES_FLASH_PARAMS_GROUP_SETTINGS" addfieldpath ="/administrator/components/com_sportsmanagement/models/fields"
+		group="COM_SPORTSMANAGEMENT_FES_FLASH_PARAMS_GROUP_SETTINGS" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field"
 		description="COM_SPORTSMANAGEMENT_FES_FLASH_PARAMS_DESCR_SETTINGS">
 <field type="jsmmessage" style="info" text="COM_SPORTSMANAGEMENT_FES_FLASH_PARAM_LABEL_BG_COLOUR" />
 <field type="jsmmessage" style="warning" text="COM_SPORTSMANAGEMENT_XML_CURVE_LAYOUT_TITLE" />

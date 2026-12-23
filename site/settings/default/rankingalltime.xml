@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <form
-addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
+addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 <fieldset name="details"
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PAGE_ELEMENTS"
@@ -29,7 +29,7 @@ addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
   
   <fieldset	name="basic"
 					label="COM_SPORTSMANAGEMENT_RANKING_ALL_TIME_ADVANCED_NAME"
-					>
+					 addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
                 
 <field name="show_ranking_maps" type="radio" default="0" layout="joomla.form.field.radio.switcher" label="COM_SPORTSMANAGEMENT_GMAP_DIRECTIONS">
     <option value="0">JNO</option>

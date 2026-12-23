@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<form>
+<form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 <!-- reiter 1 -->
 	<fieldset name="details"
   label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PAGE_ELEMENTS"  
@@ -59,7 +59,7 @@
 	<fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PERSONOPTIONS"
   label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PERSONOPTIONS"  
 			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_PERSONOPTIONS"
-			addfieldpath="/administrator/components/com_sportsmanagement/elements">
+			addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 		<field	name="name_format" type="nameformat" default="0"
 				label="COM_SPORTSMANAGEMENT_FES_REFEREE_PARAM_LABEL_NAME_FORMAT"

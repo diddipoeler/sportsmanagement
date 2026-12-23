@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<form>
+<form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 	<fieldset name="details"
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PAGE_ELEMENTS"
 		group="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PAGE_ELEMENTS" description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_PAGE_ELEMENTS">
@@ -144,7 +144,7 @@
 	<fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_ADVANCED_OPTIONS"
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_ADVANCED_OPTIONS"
 		description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_ADVANCED_OPTIONS"
-		addfieldpath ="/administrator/components/com_sportsmanagement/elements">
+		addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
   <field 	name="table_class" type="list" default="table" 
 		class=""

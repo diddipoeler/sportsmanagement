@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
-<form>
+<form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 <!-- register 1 -->
 	<fieldset	group="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
 	name="details"
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
 			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS"
-      addfieldpath="/administrator/components/com_sportsmanagement/elements">
+      addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 		<field	name="show_photo" type="radio" default="1"  layout="joomla.form.field.radio.switcher"
 				label="COM_SPORTSMANAGEMENT_FES_PREDICTIONUSERS_PARAM_LABEL_SHOW_PHOTO"

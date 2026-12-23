@@ -7,7 +7,7 @@
 	</layout>
 	<config>
 		<fields name="params">
-			<fieldset name="XML SIS Handball Einstellungen" label="XML SIS Handball Einstellungen">"
+			<fieldset name="XML SIS Handball Einstellungen" label="XML SIS Handball Einstellungen">
 
 <!--		
 			<field name="sis_xmllink" type="list" default="http://www.sis-handball.at" label="SETSISXMLLINK" description="SETSISXMLLINK_DESC">

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<form>
+<form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 	<name><![CDATA[COM_SPORTSMANAGEMENT_FES_TEAMPLAN_NAME]]></name>
 	<description><![CDATA[COM_SPORTSMANAGEMENT_FES_TEAMPLAN_DESCR]]></description>
 <!-- reiter 1 -->
@@ -84,7 +84,7 @@
 <!-- reiter 3-->
 	<fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
   label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"  
-			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS2">
+			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS2" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 		<field name="result_style" type="list" default="0"
 			label="COM_SPORTSMANAGEMENT_FES_TEAMPLAN_PARAM_LABEL_RESULT_STYLE" description="COM_SPORTSMANAGEMENT_FES_TEAMPLAN_PARAM_DESCR_RESULT_STYLE">
@@ -269,7 +269,7 @@
 	<fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_EVENTSOPTIONS" 
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_EVENTSOPTIONS" 
 			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_EVENTSOPTIONS" 
-			addfieldpath="/administrator/components/com_sportsmanagement/elements">
+			addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 		<field name="show_events" type="radio" default="0"
 		layout="joomla.form.field.radio.switcher"
@@ -327,7 +327,7 @@
 <!-- reiter 6-->	
 	<fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_MATCHOPTIONS" 
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_MATCHOPTIONS" 
-			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_MATCHOPTIONS">
+			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_MATCHOPTIONS" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 			
 		<field name="show_matchreport_column" type="radio" default="0"
 		layout="joomla.form.field.radio.switcher"
@@ -367,7 +367,7 @@
 <!-- reiter 7-->	
 	<fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_TEAMOPTIONS"
   label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_TEAMOPTIONS" 
-			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_TEAMOPTIONS2">
+			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_TEAMOPTIONS2" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 		<field name="show_logo_small" type="list" default="1"
 			label="COM_SPORTSMANAGEMENT_FES_TEAMPLAN_PARAM_LABEL_SHOW_LOGO_SMALL" description="COM_SPORTSMANAGEMENT_FES_TEAMPLAN_PARAM_DESCR_SHOW_LOGO_SMALL">

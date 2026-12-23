@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <form
-addfieldpath="/administrator/components/com_sportsmanagement/models/fields"
+addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field"
 >	
 	<fieldset name="details"
   label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PAGE_ELEMENTS"  
@@ -18,7 +18,7 @@ addfieldpath="/administrator/components/com_sportsmanagement/models/fields"
 	<fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
   label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"  
 			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS"
-			addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
+			addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 	
 	<field	name="page_title_format" type="pagetitleformat" default="0"
 				label="COM_SPORTSMANAGEMENT_FES_PARAM_LABEL_PAGE_TITLE_FORMAT"
@@ -46,7 +46,7 @@ addfieldpath="/administrator/components/com_sportsmanagement/models/fields"
 	
 	<fieldset name= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PERSONOPTIONS"
   label= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PERSONOPTIONS"  
-			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_PERSONOPTIONS">	
+			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_PERSONOPTIONS" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">	
 
 		<field	name="name_format" type="nameformat" default="0"
 				label="COM_SPORTSMANAGEMENT_FES_STATSRANKING_PARAM_LABEL_NAME_FORMAT"
@@ -89,7 +89,7 @@ addfieldpath="/administrator/components/com_sportsmanagement/models/fields"
 	<fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_TEAMOPTIONS"
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_TEAMOPTIONS"
 			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_TEAMOPTIONS"
-		  addfieldpath="/administrator/components/com_sportsmanagement/elements">
+		  addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 		<field	name="highlight_fav" type="radio" default="1"  layout="joomla.form.field.radio.switcher"
 				label="COM_SPORTSMANAGEMENT_FES_PARAM_LABEL_HIGHLIGHT_FAV"

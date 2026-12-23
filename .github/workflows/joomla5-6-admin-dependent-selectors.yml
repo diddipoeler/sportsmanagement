@@ -10,6 +10,7 @@ on:
       - 'admin/src/Model/AjaxModel.php'
       - 'modules/mod_sportsmanagement_calendar/mod_sportsmanagement_calendar.xml'
       - 'site/views/statsranking/tmpl/default.xml'
+      - 'site/tmpl/statsranking/default.xml'
       - '.github/workflows/joomla5-6-admin-dependent-selectors.yml'
   pull_request:
     branches:
@@ -21,6 +22,7 @@ on:
       - 'admin/src/Model/AjaxModel.php'
       - 'modules/mod_sportsmanagement_calendar/mod_sportsmanagement_calendar.xml'
       - 'site/views/statsranking/tmpl/default.xml'
+      - 'site/tmpl/statsranking/default.xml'
       - '.github/workflows/joomla5-6-admin-dependent-selectors.yml'
 
 permissions:
@@ -44,7 +46,7 @@ jobs:
           multidependsql=admin/src/Field/MultidependsqlField.php
           ajax_model=admin/src/Model/AjaxModel.php
           calendar_xml=modules/mod_sportsmanagement_calendar/mod_sportsmanagement_calendar.xml
-          statsranking_xml=site/views/statsranking/tmpl/default.xml
+          statsranking_xml=site/tmpl/statsranking/default.xml
 
           for file in "$dependsql" "$multidependsql" "$ajax_model"; do
             php -l "$file"
@@ -55,7 +57,8 @@ jobs:
 
           grep -Fq 'extends SportsManagementListField' "$dependsql"
           grep -Fq "\$element['class'] = 'form-select';" "$dependsql"
-          grep -Fq "\$element['multiple'] = 'true';" "$dependsql"
+          grep -Fq "\$element['multiple'] = in_array(" "$dependsql"
+          grep -Fq "['true', '1', 'multiple'], true) ? 'true' : 'false'" "$dependsql"
           grep -Fq "'com_modules' => 'params'" "$dependsql"
           grep -Fq "'com_sportsmanagement' => \$noRequest ? '' : 'request'" "$dependsql"
           grep -Fq "\$element['onchange'] = 'this.form.submit();';" "$dependsql"
@@ -73,8 +76,12 @@ jobs:
           grep -Fq 'extends FormField' "$multidependsql"
           grep -Fq "HTMLHelper::_(" "$multidependsql"
           grep -Fq "'select.genericlist'" "$multidependsql"
-          grep -Fq "'value' => (string) \$row->{\$keyField}" "$multidependsql"
-          grep -Fq "'text' => (string) (\$row->{\$valueField} ?? \$row->{\$keyField})" "$multidependsql"
+          grep -Fq '$key = $row->{$keyField} ?? null;' "$multidependsql"
+          grep -Fq '$label = $row->{$valueField} ?? $key;' "$multidependsql"
+          grep -Fq '!is_string($key) && !is_int($key)' "$multidependsql"
+          grep -Fq '!is_string($label) && !is_int($label)' "$multidependsql"
+          grep -Fq "'value' => (string) \$key" "$multidependsql"
+          grep -Fq "'text' => (string) \$label" "$multidependsql"
           grep -Fq "htmlspecialchars(implode('|', \$selected)" "$multidependsql"
           grep -Fq "hidden.value = selectedValues().join('|');" "$multidependsql"
           grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagementAdministratorApplicationResolver;' "$multidependsql"

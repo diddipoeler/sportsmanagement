@@ -5,10 +5,15 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/allleagues/tmpl/default.xml'
+      - 'site/tmpl/allleagues/default.xml'
       - 'site/views/allprojects/tmpl/default.xml'
+      - 'site/tmpl/allprojects/default.xml'
       - 'site/views/allpersons/tmpl/default.xml'
+      - 'site/tmpl/allpersons/default.xml'
       - 'site/views/allprojectrounds/tmpl/default.xml'
+      - 'site/tmpl/allprojectrounds/default.xml'
       - 'admin/views/league/view.html.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/View/League/HtmlView.php'
       - 'admin/tmpl/league/edit.php'
       - 'modules/mod_sportsmanagement_playground_ticker/mod_sportsmanagement_playground_ticker.xml'
@@ -18,10 +23,15 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/allleagues/tmpl/default.xml'
+      - 'site/tmpl/allleagues/default.xml'
       - 'site/views/allprojects/tmpl/default.xml'
+      - 'site/tmpl/allprojects/default.xml'
       - 'site/views/allpersons/tmpl/default.xml'
+      - 'site/tmpl/allpersons/default.xml'
       - 'site/views/allprojectrounds/tmpl/default.xml'
+      - 'site/tmpl/allprojectrounds/default.xml'
       - 'admin/views/league/view.html.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/View/League/HtmlView.php'
       - 'admin/tmpl/league/edit.php'
       - 'modules/mod_sportsmanagement_playground_ticker/**'
@@ -48,6 +58,7 @@ jobs:
 
           files=(
             admin/views/league/view.html.php
+            admin/src/Legacy/LegacyAdministratorViewAliases.php
             admin/src/View/League/HtmlView.php
             admin/tmpl/league/edit.php
           )
@@ -65,10 +76,10 @@ jobs:
           set -euo pipefail
 
           files=(
-            site/views/allleagues/tmpl/default.xml
-            site/views/allprojects/tmpl/default.xml
-            site/views/allpersons/tmpl/default.xml
-            site/views/allprojectrounds/tmpl/default.xml
+            site/tmpl/allleagues/default.xml
+            site/tmpl/allprojects/default.xml
+            site/tmpl/allpersons/default.xml
+            site/tmpl/allprojectrounds/default.xml
             modules/mod_sportsmanagement_playground_ticker/mod_sportsmanagement_playground_ticker.xml
             modules/mod_sportsmanagement_playground_ticker/update-server.xml
           )
@@ -82,7 +93,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          for file in             site/views/allleagues/tmpl/default.xml             site/views/allprojects/tmpl/default.xml             site/views/allpersons/tmpl/default.xml             site/views/allprojectrounds/tmpl/default.xml
+          for file in             site/tmpl/allleagues/default.xml             site/tmpl/allprojects/default.xml             site/tmpl/allpersons/default.xml             site/tmpl/allprojectrounds/default.xml
           do
             grep -Fq 'value="table table-sm"' "$file"
             if grep -Fq 'table-condensed' "$file"; then
@@ -97,7 +108,11 @@ jobs:
           manifest=modules/mod_sportsmanagement_playground_ticker/mod_sportsmanagement_playground_ticker.xml
           update=modules/mod_sportsmanagement_playground_ticker/update-server.xml
 
-          grep -Fq 'SportsManagement native administrator League view could not be loaded.' "$admin_bridge"
+          for menu in allleagues allprojects allpersons allprojectrounds; do
+            cmp "site/tmpl/$menu/default.xml" "site/views/$menu/tmpl/default.xml"
+          done
+          grep -Fq "LegacyAdministratorViewAliases::load('League', 'sportsmanagementViewleague')" "$admin_bridge"
+          grep -Fq 'class_alias($native, $legacy);' admin/src/Legacy/LegacyAdministratorViewAliases.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement League edit view.' "$admin_native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement League edit layout.' "$admin_layout"
 

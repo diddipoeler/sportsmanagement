@@ -13,6 +13,8 @@ on:
       - '.github/tests/joomla56_native_form_loading.php'
       - 'admin/forms/**'
       - 'site/forms/**'
+      - 'site/settings/default/**'
+      - 'admin/config.xml'
       - 'site/models/forms/**'
       - 'admin/src/Field/**'
       - 'admin/src/Rule/**'
@@ -34,6 +36,8 @@ on:
       - 'site/src/View/**'
       - 'site/tmpl/**'
       - 'site/views/**'
+      - 'modules/*/*.xml'
+      - 'admin/modules/*/*.xml'
 permissions:
   contents: read
 jobs:

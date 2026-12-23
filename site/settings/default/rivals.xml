@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<form>
+<form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 	<fieldset name= "details"
   label= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PAGE_ELEMENTS"  
 			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_PAGE_ELEMENTS">
@@ -60,7 +60,7 @@
   <fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
   label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
 		group="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS" 
-		description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS">
+		description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 		<field	name="page_title_format" type="pagetitleformat" default="0"
 				label="COM_SPORTSMANAGEMENT_FES_PARAM_LABEL_PAGE_TITLE_FORMAT"
@@ -72,7 +72,7 @@
 <fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_TEAMOPTIONS"
 label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_TEAMOPTIONS"
 		group="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_TEAMOPTIONS" description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_TEAMOPTIONS"
-		>
+		 addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 		<field	name="highlight_fav" type="radio" default="1"
 				label="COM_SPORTSMANAGEMENT_FES_RESULTS_PARAM_LABEL_HIGHLIGHT_FAV"

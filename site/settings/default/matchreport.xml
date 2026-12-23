@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
-<form>
+<form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 <!-- register 1 -->
 	<fieldset name="details"
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PAGE_ELEMENTS"
-		group="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PAGE_ELEMENTS" description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_PAGE_ELEMENTS">
+		group="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PAGE_ELEMENTS" description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_PAGE_ELEMENTS" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 	
 		<field name="show_sectionheader" type="radio" default="1"    layout="joomla.form.field.radio.switcher"
 			label="COM_SPORTSMANAGEMENT_FES_MATCHREPORT_PARAM_LABEL_SHOW_HEADER"
@@ -249,7 +249,7 @@
   <!-- register 3 -->
 	<fieldset name= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_MATCHOPTIONS"
   label= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_MATCHOPTIONS"  
-			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_MATCHOPTIONS">	
+			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_MATCHOPTIONS" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">	
 
 		<field 	name="show_match_date" type="radio" default="1" layout="joomla.form.field.radio.switcher"
 				label="COM_SPORTSMANAGEMENT_FES_MATCHREPORT_PARAM_LABEL_SHOW_MATCH_DATE"
@@ -453,7 +453,7 @@ directory="images/com_sportsmanagement/database/rosterground"
   <!-- register 7 -->
 	<fieldset name= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PERSONOPTIONS"
   label= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PERSONOPTIONS"  
-			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_PERSONOPTIONS">	
+			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_PERSONOPTIONS" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">	
 			
 		<field	name="name_format" type="nameformat" default="0"
 				label="COM_SPORTSMANAGEMENT_FES_MATCHREPORT_PARAM_LABEL_NAME_FORMAT"

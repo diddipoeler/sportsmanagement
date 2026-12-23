@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<form>
+<form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 <!-- reiter 1 -->
 	<fieldset name="details"
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_PAGE_ELEMENTS"
@@ -50,7 +50,7 @@
 	<fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
 		group="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS" 
-    description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS">
+    description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 		<field name="use_project_start_date" type="radio" default="0"
 		layout="joomla.form.field.radio.switcher"
@@ -167,7 +167,7 @@
 	<fieldset name="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_TEAMOPTIONS" 
 	label="COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_TEAMOPTIONS" 
 			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_TEAMOPTIONS2"
-			addfieldpath="/administrator/components/com_sportsmanagement/elements">
+			addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 				
 		<field name="which_link2" type="list" default="2"
 			label="COM_SPORTSMANAGEMENT_FES_CLUBPLAN_PARAM_LABEL_WHICH_LINK2" description="COM_SPORTSMANAGEMENT_FES_CLUBPLAN_PARAM_DESCR_WHICH_LINK2">

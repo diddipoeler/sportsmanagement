@@ -72,6 +72,57 @@ foreach ($menuFiles as $menuFile) {
         $failures[] = $menuFile . ': ' . $error->getMessage();
     }
 }
+// Audit component configuration and all installed frontend defaults without aliases.
+$settingsFiles = glob($site . '/settings/default/*.xml') ?: [];
+if (count($settingsFiles) < 58) {
+    $failures[] = 'Default frontend configuration XML files are missing.';
+}
+$settingsFiles[] = $base . '/config.xml';
+$contactPrefix = 'Joomla\\Component\\Contact\\Administrator\\Field';
+foreach ($settingsFiles as $settingsFile) {
+    try {
+        $settings = simplexml_load_file($settingsFile);
+        if (!$settings || !in_array($settings->getName(), ['form', 'config'], true)
+            || $settings->xpath('//*[@addfieldpath or @addrulepath]')) {
+            throw new RuntimeException('Invalid native settings XML or legacy lookup.');
+        }
+
+        foreach ($settings->xpath('//*[@addfieldprefix]') as $node) {
+            \Joomla\CMS\Form\FormHelper::addFieldPrefix((string) $node['addfieldprefix']);
+        }
+        foreach ($settings->xpath('//*[@addruleprefix]') as $node) {
+            \Joomla\CMS\Form\FormHelper::addRulePrefix((string) $node['addruleprefix']);
+        }
+
+        foreach ($settings->xpath('//field') as $field) {
+            $type = strtolower((string) $field['type']);
+            if ($type === '') {
+                continue;
+            }
+
+            $resolved = \Joomla\CMS\Form\FormHelper::loadFieldClass($type);
+            if (!$resolved || !is_a($resolved, \Joomla\CMS\Form\FormField::class, true)) {
+                throw new RuntimeException('Unresolved settings field ' . $type);
+            }
+
+            $expected = $prefix . 'Field\\' . ucfirst($type) . 'Field';
+            if (is_file($base . '/src/Field/' . ucfirst($type) . 'Field.php')
+                && ((string) $settings['addfieldprefix'] !== $prefix . 'Field'
+                    || !is_a($resolved, $expected, true))) {
+                throw new RuntimeException('Missing native settings namespace: ' . $type);
+            }
+
+            if ($type === 'modal_contact'
+                && ((string) $field['addfieldprefix'] !== $contactPrefix
+                    || !is_a($resolved, $contactPrefix . '\\Modal\\ContactField', true))) {
+                throw new RuntimeException('Staff contact selector did not resolve natively.');
+            }
+        }
+        echo 'Checked native settings: ' . basename($settingsFile) . PHP_EOL;
+    } catch (\Throwable $error) {
+        $failures[] = $settingsFile . ': ' . $error->getMessage();
+    }
+}
 \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyFormAliases::register();
 foreach ([
     'jformfieldcountry' => 'Field\\CountryField',

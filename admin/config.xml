@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<config>
+<config addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 <!-- register 1 -->	
 	<fieldset
 		name="greetings"
 		label="COM_SPORTSMANAGEMENT_CONFIG_SETTINGS_LABEL"
 		description="COM_SPORTSMANAGEMENT_CONFIG_SETTINGS_DESC"
-	addrulepath="/administrator/components/com_sportsmanagement/models/rules"
-	addfieldpath="/administrator/components/com_sportsmanagement/models/fields"
+	addruleprefix="Diddipoeler\Component\SportsManagement\Administrator\Rule"
+	addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field"
   >
 
 <field type="extensionsubtitle" title="COM_SPORTSMANAGEMENT_SETTINGS_DEFAULT_EXTENSIONSUBTITLE_START_INSTALL_HELPER" color="#2672a6" />
@@ -445,7 +445,7 @@ size="29" />
 	<fieldset name="sis-konfiguration"
 	label="COM_SPORTSMANAGEMENT_CONFIG_SIS_SETTINGS_LABEL"
 		description="COM_SPORTSMANAGEMENT_CONFIG_SIS_SETTINGS_DESC"
-		addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
+		addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 <!--
 		<field type="spacer" name="spacera" label="COM_SPORTSMANAGEMENT_SETTINGS_SIS_PARAMETER"
@@ -465,7 +465,7 @@ size="29" />
 <fieldset name="ishd-konfiguration"
 	label="COM_SPORTSMANAGEMENT_CONFIG_ISHD_SETTINGS_LABEL"
 		description="COM_SPORTSMANAGEMENT_CONFIG_ISHD_SETTINGS_DESC"
-		addfieldpath="/administrator/components/com_sportsmanagement/models/fields">  
+		addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">  
 
 <field name="ishd_benutzername" 
 type="text" 
@@ -524,7 +524,7 @@ filter="safehtml"/>
 <!-- register 4 -->	
 <!-- platzhalter -->		
 	<fieldset name="COM_SPORTSMANAGEMENT_SETTINGS_GROUP_PLACEHOLDER_IMAGES"
-		addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
+		addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 	
 	<field name="ph_project" 
     type="media"
@@ -682,7 +682,7 @@ filter="safehtml"/>
 <!-- register 5 -->	
 <!-- frontend -->
 <fieldset name="COM_SPORTSMANAGEMENT_SETTINGS_GROUP_FRONTEND"
-  label="COM_SPORTSMANAGEMENT_SETTINGS_GROUP_FRONTEND">
+  label="COM_SPORTSMANAGEMENT_SETTINGS_GROUP_FRONTEND" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 <field name="default_itemid" type="text" default="0"
 			label="COM_SPORTSMANAGEMENT_SETTINGS_DEFAULT_ITEMID" 
@@ -791,8 +791,8 @@ layout="joomla.form.field.radio.switcher"
 <!-- backend -->	
 	<fieldset name="COM_SPORTSMANAGEMENT_SETTINGS_GROUP_BACKEND"
 	label="COM_SPORTSMANAGEMENT_SETTINGS_GROUP_BACKEND"
-  	addrulepath="/administrator/components/com_sportsmanagement/models/rules"
-	addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
+  	addruleprefix="Diddipoeler\Component\SportsManagement\Administrator\Rule"
+	addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 <field type="extensionsubtitle" title="COM_SPORTSMANAGEMENT_SETTINGS_DEFAULT_EXTENSIONSUBTITLE_WARNINGS" color="#2672a6" />
 <field name="show_jsm_tips" type="radio" default="1"
@@ -1107,8 +1107,8 @@ multiple="true"
 <!-- jsm backend optionen -->
 <fieldset name="COM_SPORTSMANAGEMENT_SETTINGS_GROUP_BACKENDOPTIONS"
 	label="COM_SPORTSMANAGEMENT_SETTINGS_GROUP_BACKENDOPTIONS"
-	addrulepath="/administrator/components/com_sportsmanagement/models/rules"
-	addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
+	addruleprefix="Diddipoeler\Component\SportsManagement\Administrator\Rule"
+	addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 <field name="assign_club_position_to_player" 
     type="radio" 

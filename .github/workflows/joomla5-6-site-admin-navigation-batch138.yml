@@ -6,9 +6,14 @@ on:
     paths:
       - 'site/settings/default/predictionranking.xml'
       - 'site/views/allplaygrounds/tmpl/default.xml'
+      - 'site/tmpl/allplaygrounds/default.xml'
       - 'site/views/allteams/tmpl/default.xml'
+      - 'site/tmpl/allteams/default.xml'
       - 'site/views/allclubs/tmpl/default.xml'
+      - 'site/tmpl/allclubs/default.xml'
       - 'admin/views/clubs/view.html.php'
+      - 'admin/src/View/Clubs/HtmlView.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.xml'
       - 'modules/mod_sportsmanagement_navigation_menu/update-server.xml'
       - 'modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php'
@@ -18,9 +23,14 @@ on:
     paths:
       - 'site/settings/default/predictionranking.xml'
       - 'site/views/allplaygrounds/tmpl/default.xml'
+      - 'site/tmpl/allplaygrounds/default.xml'
       - 'site/views/allteams/tmpl/default.xml'
+      - 'site/tmpl/allteams/default.xml'
       - 'site/views/allclubs/tmpl/default.xml'
+      - 'site/tmpl/allclubs/default.xml'
       - 'admin/views/clubs/view.html.php'
+      - 'admin/src/View/Clubs/HtmlView.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'modules/mod_sportsmanagement_navigation_menu/**'
       - '.github/workflows/joomla5-6-site-admin-navigation-batch138.yml'
 
@@ -45,6 +55,8 @@ jobs:
 
           files=(
             admin/views/clubs/view.html.php
+            admin/src/View/Clubs/HtmlView.php
+            admin/src/Legacy/LegacyAdministratorViewAliases.php
             modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php
           )
 
@@ -62,9 +74,9 @@ jobs:
 
           files=(
             site/settings/default/predictionranking.xml
-            site/views/allplaygrounds/tmpl/default.xml
-            site/views/allteams/tmpl/default.xml
-            site/views/allclubs/tmpl/default.xml
+            site/tmpl/allplaygrounds/default.xml
+            site/tmpl/allteams/default.xml
+            site/tmpl/allclubs/default.xml
             modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.xml
             modules/mod_sportsmanagement_navigation_menu/update-server.xml
           )
@@ -78,7 +90,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          for file in             site/settings/default/predictionranking.xml             site/views/allplaygrounds/tmpl/default.xml             site/views/allteams/tmpl/default.xml             site/views/allclubs/tmpl/default.xml
+          for file in             site/settings/default/predictionranking.xml             site/tmpl/allplaygrounds/default.xml             site/tmpl/allteams/default.xml             site/tmpl/allclubs/default.xml
           do
             grep -Fq 'value="table table-sm"' "$file"
             if grep -Fq 'table-condensed' "$file"; then
@@ -87,15 +99,19 @@ jobs:
             fi
           done
 
-          grep -Fq 'version="5.6.0"' site/views/allclubs/tmpl/default.xml
+          grep -Fq 'version="5.6.0"' site/tmpl/allclubs/default.xml
+          for menu in allplaygrounds allteams allclubs; do
+            cmp "site/tmpl/$menu/default.xml" "site/views/$menu/tmpl/default.xml"
+          done
 
           admin_bridge=admin/views/clubs/view.html.php
           manifest=modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.xml
           update=modules/mod_sportsmanagement_navigation_menu/update-server.xml
           dispatcher=modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php
 
-          grep -Fq 'SportsManagement native administrator Clubs view could not be loaded.' "$admin_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewClubs')" "$admin_bridge"
+          grep -Fq "LegacyAdministratorViewAliases::load('Clubs', 'sportsmanagementViewClubs')" "$admin_bridge"
+          grep -Fq 'class_alias($native, $legacy);' admin/src/Legacy/LegacyAdministratorViewAliases.php
+          grep -Fq 'namespace Diddipoeler\Component\SportsManagement\Administrator\View\Clubs;' admin/src/View/Clubs/HtmlView.php
 
           grep -Fq '<version>5.6.0</version>' "$manifest"
           grep -Fq 'type="extensionversion" version="5.6.0"' "$manifest"

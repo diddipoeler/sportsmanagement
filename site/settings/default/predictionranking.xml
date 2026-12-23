@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
-<form>
+<form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
 	<fieldset	group= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
 	name= "details"
 	label= "COM_SPORTSMANAGEMENT_FES_PARAMS_GROUP_OPTIONS"
   addpath="/administrator/components/com_sportsmanagement/elements"
-			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS">
+			description="COM_SPORTSMANAGEMENT_FES_PARAMS_DESCR_OPTIONS" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 
     
     <field 	name="table_class" type="list" default="table" 

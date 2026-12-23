@@ -18,6 +18,8 @@ on:
       - 'admin/src/View/**'
       - 'admin/forms/**'
       - 'site/forms/**'
+      - 'site/settings/default/**'
+      - 'admin/config.xml'
       - 'site/models/forms/**'
       - 'admin/src/Rule/**'
       - 'admin/src/Field/**'
