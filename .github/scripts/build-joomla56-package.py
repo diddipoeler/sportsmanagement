@@ -951,8 +951,8 @@ def reviewed_site_form_duplicates(root):
     """Trial only identical legacy site forms with verified native field namespaces."""
     excluded = set()
     prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
-    core = {"hidden", "text", "user", "list", "calendar", "textarea", "editor", "number", "media"}
-    for name in ("editperson", "editteam", "editprojectteam"):
+    core = {"hidden", "text", "user", "list", "calendar", "textarea", "editor", "number", "media", "sql"}
+    for name in ("editperson", "editteam", "editprojectteam", "editmatch", "updsportsmanagement"):
         relative = PurePosixPath("site/models/forms") / (name + ".xml")
         old, new = root / relative, root / "site/forms" / (name + ".xml")
         if any(not p.is_file() or p.is_symlink() for p in (old, new)):

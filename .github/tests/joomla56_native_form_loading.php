@@ -1,6 +1,6 @@
 <?php
 /**
- * Verify installed administrator XML forms and native custom field/rule resolution.
+ * Verify installed administrator and site XML forms and native custom field/rule resolution.
  * @version 5.6.0
  * @author diddipoeler
  * @copyright Copyright (C) diddipoeler
@@ -54,15 +54,22 @@ foreach ([
     }
 }
 
+$forms = [];
 foreach (['project', 'player', 'round', 'eventtype', 'extrafield', 'agegroup', 'club',
           'division', 'jlextcountry', 'jsmgcalendar', 'league', 'playground', 'position',
           'predictionproject', 'predictionround', 'predictiontemplate', 'projectteam',
           'rosterposition', 'season', 'sportstype', 'statistic', 'team',
           'clubname', 'jlextassociation', 'jlextfederation', 'predictiongroup',
           'predictionmember', 'projectposition', 'projectreferee'] as $name) {
+    $forms['admin/' . $name] = $base . '/forms/' . $name . '.xml';
+}
+$site = JPATH_SITE . '/components/com_sportsmanagement';
+foreach (['editperson', 'editteam', 'editprojectteam', 'editmatch', 'updsportsmanagement'] as $name) {
+    $forms['site/' . $name] = $site . '/forms/' . $name . '.xml';
+}
+foreach ($forms as $name => $file) {
     try {
-    $file = $base . '/forms/' . $name . '.xml';
-    $form = new \Joomla\CMS\Form\Form('jsm.test.' . $name);
+    $form = new \Joomla\CMS\Form\Form('jsm.test.' . str_replace('/', '.', $name));
     if (!$form->loadFile($file)) {
         throw new RuntimeException('Cannot load native form: ' . $name);
     }

@@ -7,6 +7,11 @@ name: Joomla 5/6 navigation and projectteam portability
       - 'admin/src/Model/ProjectteamModel.php'
       - 'site/src/Model/EditprojectteamModel.php'
       - '.github/tests/joomla56_navigation_projectteam_portability.php'
+      - '.github/tests/joomla56_projectteam_trainingsdata_security.php'
+      - '.github/tests/fixtures/frontend_entity_editor.php'
+      - 'site/src/Controller/EditprojectteamController.php'
+      - 'site/src/Service/FrontendEntityEditContext.php'
+      - 'site/src/Service/SiteModelFactory.php'
       - '.github/workflows/joomla5-6-navigation-projectteam-portability.yml'
   pull_request:
     branches: [joomla5-6, master]

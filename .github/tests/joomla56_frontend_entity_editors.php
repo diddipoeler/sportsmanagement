@@ -270,7 +270,7 @@ namespace {
     verify(str_contains($view, 'FrontendEntityEditContext::assertAccess(')
         && str_contains($view, '$item->project_id'), 'Project-team view lost local/project authorization.');
 
-    foreach (['person', 'team', 'projectteam'] as $entity) {
+    foreach (['person', 'team', 'projectteam', 'match'] as $entity) {
         $path = '/forms/edit' . $entity . '.xml';
         $native = file_get_contents($root . '/site' . $path);
         verify($native === file_get_contents($root . '/site/models' . $path)
@@ -281,6 +281,14 @@ namespace {
         verify(str_contains($model, '/components/com_sportsmanagement/forms')
             && !str_contains($model, '/components/com_sportsmanagement/models/forms'), 'Editor still uses legacy form directory.');
     }
+
+    $sample = file_get_contents($root . '/site/forms/updsportsmanagement.xml');
+    $sampleModel = file_get_contents($root . '/site/src/Model/UpdsportsmanagementModel.php');
+    verify($sample === file_get_contents($root . '/site/models/forms/updsportsmanagement.xml')
+        && simplexml_load_string($sample) !== false
+        && str_contains($sampleModel, "FormHelper::addFormPath(JPATH_SITE . '/components/com_sportsmanagement/forms')")
+        && !str_contains($sampleModel, '/components/com_sportsmanagement/models/forms'),
+        'Sample update form is not discoverable from the native site location.');
 
     $manifest = simplexml_load_file($root . '/sportsmanagement.xml');
     $folders = $manifest->xpath('/extension/files/folder');

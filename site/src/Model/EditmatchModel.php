@@ -22,7 +22,7 @@ use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Form\Form;
+use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Form\FormFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -368,15 +368,15 @@ final class EditmatchModel extends AdminModel
     }
 
     /**
-     * Register SportsManagement administrator form and legacy field paths, then load the named frontend edit form with optional persisted values.
+     * Register the native site form directory and administrator field namespace, then load the named frontend edit form with optional persisted values.
      * @param array $data Existing form values.
      * @param bool $loadData Whether to load model data.
      * @return mixed Joomla form or false.
      */
     public function getForm($data = [], $loadData = true)
     {
-        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/forms');
-        Form::addFieldPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/fields');
+        FormHelper::addFormPath(JPATH_SITE . '/components/com_sportsmanagement/forms');
+        FormHelper::addFieldPrefix('Diddipoeler\\Component\\SportsManagement\\Administrator\\Field');
 
         $form = $this->loadForm(
             'com_sportsmanagement.' . $this->name,

@@ -78,7 +78,7 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertEqual(BUILDER.reviewed_admin_form_duplicates(root), set())
 
     def test_reviewed_site_form_duplicates_only_when_native_and_identical(self):
-        names = ("editperson", "editteam", "editprojectteam")
+        names = ("editperson", "editteam", "editprojectteam", "editmatch", "updsportsmanagement")
         paths = {PurePosixPath("site/models/forms") / (name + ".xml") for name in names}
         self.assertEqual(BUILDER.reviewed_site_form_duplicates(ROOT), paths)
         self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, paths), {})

@@ -14,6 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Model;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\Database\ParameterType;
@@ -62,6 +63,8 @@ final class UpdsportsmanagementModel extends FormModel
     public function getForm($data = [], $loadData = true): Form|false
     {
         try {
+            FormHelper::addFormPath(JPATH_SITE . '/components/com_sportsmanagement/forms');
+
             return $this->loadForm(
                 'com_sportsmanagement.updsportsmanagement',
                 'updsportsmanagement',

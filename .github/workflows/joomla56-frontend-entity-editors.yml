@@ -7,6 +7,7 @@ on:
       - 'site/src/Service/SiteModelFactory.php'
       - 'site/src/Controller/Edit*Controller.php'
       - 'site/src/Model/Edit*Model.php'
+      - 'site/src/Model/UpdsportsmanagementModel.php'
       - 'site/src/View/Edit*/HtmlView.php'
       - 'site/tmpl/edit*/default.php'
       - 'site/forms/**'
@@ -15,6 +16,7 @@ on:
       - 'admin/helpers/xml_parser.php'
       - '.github/tests/joomla56-admin-legacy-xml-cache.php'
       - '.github/tests/joomla56_frontend_entity_editors.php'
+      - '.github/tests/joomla56_projectteam_trainingsdata_security.php'
       - '.github/tests/fixtures/frontend_entity_editor.php'
       - '.github/scripts/build-joomla56-package.py'
       - '.github/workflows/joomla56-frontend-entity-editors.yml'
@@ -39,7 +41,7 @@ jobs:
           coverage: none
       - name: PHP syntax and documentation metadata
         run: |
-          files=(site/src/Service/FrontendEntityEditContext.php admin/helpers/xml_parser.php)
+          files=(site/src/Service/FrontendEntityEditContext.php admin/helpers/xml_parser.php site/src/Model/EditmatchModel.php site/src/Model/UpdsportsmanagementModel.php)
           for entity in club person team projectteam; do
             files+=("site/src/Controller/Edit${entity}Controller.php" "site/src/Model/Edit${entity}Model.php" "site/src/View/Edit${entity}/HtmlView.php" "site/tmpl/edit${entity}/default.php")
           done
@@ -58,5 +60,6 @@ jobs:
           php .github/tests/joomla56_person_players_randomplayer_inputs.php
           php .github/tests/joomla56_team_edit_admin_statistics_security.php
           php .github/tests/joomla56_editor_admin_module_contract.php
+          php .github/tests/joomla56_projectteam_trainingsdata_security.php
       - name: XML cache rejection without PHP warnings
         run: php .github/tests/joomla56-admin-legacy-xml-cache.php

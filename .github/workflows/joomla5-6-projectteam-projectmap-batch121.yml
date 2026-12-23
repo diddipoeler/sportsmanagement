@@ -9,6 +9,7 @@ on:
       - 'site/tmpl/editprojectteam/default_picture.php'
       - 'site/assets/js/editprojectteam.js'
       - 'admin/views/projectteam/tmpl/edit.php'
+      - 'admin/tmpl/projectteam/edit.php'
       - 'admin/assets/js/projectteam.js'
       - 'modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.xml'
       - 'modules/mod_sportsmanagement_projectmap/update-server.xml'
@@ -21,6 +22,7 @@ on:
       - 'site/tmpl/editprojectteam/default_picture.php'
       - 'site/assets/js/editprojectteam.js'
       - 'admin/views/projectteam/tmpl/edit.php'
+      - 'admin/tmpl/projectteam/edit.php'
       - 'admin/assets/js/projectteam.js'
       - 'modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.xml'
       - 'modules/mod_sportsmanagement_projectmap/update-server.xml'
@@ -48,7 +50,8 @@ jobs:
           site_details=site/tmpl/editprojectteam/default_details.php
           site_picture=site/tmpl/editprojectteam/default_picture.php
           site_js=site/assets/js/editprojectteam.js
-          admin_layout=admin/views/projectteam/tmpl/edit.php
+          admin_bridge=admin/views/projectteam/tmpl/edit.php
+          admin_layout=admin/tmpl/projectteam/edit.php
           admin_js=admin/assets/js/projectteam.js
           manifest=modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.xml
           update_xml=modules/mod_sportsmanagement_projectmap/update-server.xml
@@ -56,7 +59,9 @@ jobs:
           php -l "$site_layout"
           php -l "$site_details"
           php -l "$site_picture"
+          php -l "$admin_bridge"
           php -l "$admin_layout"
+          grep -Fq "/components/com_sportsmanagement/tmpl/projectteam/edit.php" "$admin_bridge"
           node --check "$site_js"
           node --check "$admin_js"
           php -r '$xml = simplexml_load_file($argv[1]); if ($xml === false) { exit(1); }' "$manifest"

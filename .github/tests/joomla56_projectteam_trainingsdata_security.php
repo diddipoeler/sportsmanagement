@@ -12,11 +12,13 @@ declare(strict_types=1);
 namespace Joomla\CMS\MVC\Controller {
     class FormController {
         protected mixed $app = null;
+        protected mixed $input = null;
         public static bool $validToken = true;
-        protected function checkToken(): void {
-            if (!self::$validToken) { throw new \RuntimeException('Invalid CSRF token', 403); }
+        protected function checkToken(string $method = 'post', bool $redirect = false): bool {
+            if ($method !== 'post' || $redirect) { throw new \LogicException('Expected POST token without redirect.'); }
+            return self::$validToken;
         }
-        public function injectApplication(object $app): void { $this->app = $app; }
+        public function injectApplication(object $app): void { $this->app = $app; $this->input = $app->getInput(); }
     }
 }
 namespace Joomla\CMS\MVC\Model {
@@ -26,9 +28,6 @@ namespace Joomla\CMS\MVC\Model {
         protected function getDatabase(): mixed { return self::$database; }
         public function setError(string $message): void { $this->error = $message; }
     }
-}
-namespace Joomla\CMS\Application {
-    interface CMSApplicationInterface {}
 }
 namespace Joomla\CMS\Language {
     class Text { public static function _(string $key): string { return $key; } }
@@ -89,22 +88,21 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
 namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
+    require_once __DIR__ . '/fixtures/frontend_entity_editor.php';
     require_once $root . '/site/src/Controller/EditprojectteamController.php';
     require_once $root . '/site/src/Model/EditprojectteamModel.php';
     require_once $root . '/admin/src/Model/TeamplayersModel.php';
     require_once $root . '/modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php';
 
     $identity = new class {
+        public int $id = 17;
         public bool $allowed = false;
         public function authorise(string $action, string $asset): bool {
             return $action === 'core.edit' && $asset === 'com_sportsmanagement' && $this->allowed;
         }
     };
     $controller = new \Diddipoeler\Component\SportsManagement\Site\Controller\EditprojectteamController();
-    $controller->injectApplication(new class($identity) {
-        public function __construct(private object $identity) {}
-        public function getIdentity(): object { return $this->identity; }
-    });
+    $controller->injectApplication(new \SportsManagement\Tests\EditorApplication($identity));
 
     foreach ([false, true] as $tokenValid) {
         \Joomla\CMS\MVC\Controller\FormController::$validToken = $tokenValid;

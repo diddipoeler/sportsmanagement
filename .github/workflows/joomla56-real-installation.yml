@@ -17,6 +17,8 @@ on:
       - 'admin/tmpl/**'
       - 'admin/src/View/**'
       - 'admin/forms/**'
+      - 'site/forms/**'
+      - 'site/models/forms/**'
       - 'admin/src/Rule/**'
       - 'admin/src/Field/**'
       - '.github/scripts/build-joomla56-package.py'
