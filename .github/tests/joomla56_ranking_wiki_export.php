@@ -101,5 +101,35 @@ foreach ([
         verify($requests === count($responses),'Publisher continued after an API failure.');
     }
 }
+$category = RankingWikiExport::seasonCategory((object) ['season_name' => '1973/74']);
+verify($category === [
+    'title' => 'Kategorie:Tabellen Saison 1973/74',
+    'text' => '[[Datei:Saison_1973-74.png|mini|alternativtext={{FULLPAGENAME}}|{{FULLPAGENAME}}]]',
+], 'Season category title or image incorrect.');
+verify(RankingWikiExport::seasonCategory((object) []) === null, 'Missing season must not create a category.');
+foreach ([['edit'=>['result'=>'Success']], ['error'=>['code'=>'articleexists']], ['error'=>['code'=>'permissiondenied']]] as $response) {
+    $calls = [];
+    $failed = false;
+    try {
+        MediaWikiPublisher::publish('https://wiki.example.invalid/api.php', 'user', 'pass', 'League', $text,
+            static function (string $url, ?array $data) use (&$calls, $response): array {
+                $calls[] = $data;
+                return match (count($calls)) {
+                    1 => ['query'=>['tokens'=>['logintoken'=>'login-token']]],
+                    2 => ['login'=>['result'=>'Success']],
+                    3 => ['query'=>['tokens'=>['csrftoken'=>'edit-token']]],
+                    4 => ['edit'=>['result'=>'Success']],
+                    5 => $response,
+                    default => throw new RuntimeException('Unexpected API request.'),
+                };
+            }, $category);
+    } catch (RuntimeException) {
+        $failed = true;
+    }
+    verify($failed === (($response['error']['code'] ?? '') === 'permissiondenied'), 'Incorrect category error handling.');
+    verify(count($calls) === 5 && $calls[4]['title'] === $category['title']
+        && $calls[4]['text'] === $category['text'] && $calls[4]['createonly'] === '1'
+        && $calls[4]['token'] === 'edit-token', 'Category must use the same session and preserve existing pages.');
+}
 restore_error_handler();
 echo "Native MediaWiki export, matrix and authenticated publication contracts passed.\n";

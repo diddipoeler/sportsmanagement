@@ -14,11 +14,11 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service;
 final class MediaWikiPublisher
 {
     /**
-     * Publish one page using a configured HTTPS API and an isolated cookie session.
+     * Publish a page and optionally create a missing category using a configured HTTPS API and an isolated cookie session.
      * Accept an optional test transport to verify API responses without a live wiki.
      * @return array Successful edit metadata, which may omit optional revision IDs.
      */
-    public static function publish(string $url, string $username, string $password, string $title, string $text, ?callable $transport = null): array
+    public static function publish(string $url, string $username, string $password, string $title, string $text, ?callable $transport = null, ?array $category = null): array
     {
         $parts = parse_url($url);
         if (!is_array($parts) || strtolower($parts['scheme'] ?? '') !== 'https'
@@ -94,6 +94,17 @@ final class MediaWikiPublisher
         ]);
         if (($result['edit']['result'] ?? null) !== 'Success') {
             throw new \RuntimeException('MediaWiki page update failed.');
+        }
+
+        if ($category !== null) {
+            $categoryResult = $transport($url, [
+                'action' => 'edit', 'title' => $category['title'], 'text' => $category['text'],
+                'token' => $token, 'assert' => 'user', 'createonly' => '1', 'format' => 'json',
+            ]);
+            if (($categoryResult['edit']['result'] ?? null) !== 'Success'
+                && ($categoryResult['error']['code'] ?? null) !== 'articleexists') {
+                throw new \RuntimeException('MediaWiki season category creation failed.');
+            }
         }
 
         return $result['edit'];

@@ -44,7 +44,9 @@ if ($wikiApp->getInput()->post->get('insertwikipage', null, 'raw') !== null) {
             (string) $params->get('mediawikiusername', ''),
             (string) $params->get('mediawikipassword', ''),
             (string) ($this->project->name ?? ''),
-            $pageText
+            $pageText,
+            null,
+            RankingWikiExport::seasonCategory($this->project)
         );
         $wikiApp->enqueueMessage(Text::_('JLIB_APPLICATION_SAVE_SUCCESS'), 'message');
     } catch (\Throwable) {

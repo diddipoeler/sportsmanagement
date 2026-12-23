@@ -115,6 +115,24 @@ final class RankingWikiExport
     }
 
     /**
+     * Build the season category page and its image reference from project metadata.
+     * @return array|null Category title and content, or null for missing or invalid season names.
+     */
+    public static function seasonCategory(object $project): ?array
+    {
+        $season = trim(self::scalar($project->season_name ?? ''));
+        if ($season === '' || !preg_match('~^[0-9]{4}(?:[ ]*[/–-][ ]*[0-9]{2,4})?$~uD', $season)) {
+            return null;
+        }
+        $imageSeason = preg_replace('~[ ]*[/–-][ ]*~u', '-', $season);
+
+        return [
+            'title' => 'Kategorie:Tabellen Saison ' . $season,
+            'text' => '[[Datei:Saison_' . $imageSeason . '.png|mini|alternativtext={{FULLPAGENAME}}|{{FULLPAGENAME}}]]',
+        ];
+    }
+
+    /**
      * Select a positive final rank if available, otherwise use the current standings rank.
      */
     private static function rank(object $row): int
