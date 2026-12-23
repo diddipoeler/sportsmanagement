@@ -1022,6 +1022,19 @@ jobs:
             docker exec jsm-joomla test ! -e "$base/models/$model.php"
           done
           echo 'Seven reviewed compatibility model files removed in disposable CI only; authenticated administrator checks follow.'
+      - name: Disable Joomla backward compatibility plugins in disposable upgrade tests
+        if: matrix.scenario == 'upgrade'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          db "SELECT element,enabled FROM ${prefix}extensions WHERE type='plugin' AND folder='behaviour' AND element IN ('compat','compat6')"
+          db "UPDATE ${prefix}extensions SET enabled=0 WHERE type='plugin' AND folder='behaviour' AND element IN ('compat','compat6')"
+          test "$(db "SELECT COUNT(*) FROM ${prefix}extensions WHERE type='plugin' AND folder='behaviour' AND element IN ('compat','compat6') AND enabled<>0")" = 0
+          docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:list --type=component --no-interaction
       - name: Verify native frontend HTTP responses after upgrade
         if: matrix.scenario == 'upgrade'
         env:
