@@ -39,66 +39,10 @@ foreach ([
     }
 }
 
+if (!class_exists(\Diddipoeler\Module\SportsManagementGcalendar\Site\Helper\GcalendarCompatibilityHelper::class, false)) {
+    require_once __DIR__ . '/src/Helper/GcalendarCompatibilityHelper.php';
+}
+
 if (!class_exists('sportsmanagementModGCalendarHelper', false)) {
-    final class sportsmanagementModGCalendarHelper
-    {
-        /**
-         * Provide the legacy static interface for GCalendar module lookups.
-         * Converts older parameter arrays into a Joomla Registry, validates
-         * the site application and delegates authorised calendar loading to
-         * the native namespaced GcalendarHelper implementation.
-         * @param mixed $params Module selection settings or Registry instance.
-         * @param DatabaseInterface|null $database Optional preselected database.
-         * @return array List of calendars available to the current user.
-         */
-        public static function getCalendars($params, ?DatabaseInterface $database = null): array
-        {
-            $registry = $params instanceof Registry ? $params : new Registry((array) $params);
-            $app = self::siteApplication();
-
-            if (!$app->isClient('site')) {
-                throw new \RuntimeException('SportsManagement GCalendar legacy helper requires the Joomla site application.', 500);
-            }
-
-            $database = self::joomlaDatabase($database);
-
-            return (new GcalendarHelper())->getCalendars($registry, $app, $database);
-        }
-
-        /**
-         * Resolve Joomla's active site application for legacy callers.
-         * Uses the component's site application resolver rather than the
-         * removed global Joomla application factories.
-         * @return CMSApplicationInterface Current Joomla site application.
-         */
-        private static function siteApplication(): CMSApplicationInterface
-        {
-            return SportsManagementSiteApplicationResolver::resolve();
-        }
-
-        /**
-         * Resolve the database connection for compatibility calendar queries.
-         * Honours an explicitly injected database, otherwise requests Joomla's
-         * DatabaseInterface through the service container and rejects an
-         * unexpected service type rather than returning an invalid database.
-         *
-         * @param DatabaseInterface|null $database Optional caller-supplied connection.
-         * @return DatabaseInterface Effective calendar database.
-         * @throws \RuntimeException If Joomla cannot provide the service.
-         */
-        private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface
-        {
-            if ($database !== null) {
-                return $database;
-            }
-
-            $database = Factory::getContainer()->get(DatabaseInterface::class);
-
-            if (!$database instanceof DatabaseInterface) {
-                throw new \RuntimeException('SportsManagement GCalendar database service is unavailable.', 500);
-            }
-
-            return $database;
-        }
-    }
+    class_alias(\Diddipoeler\Module\SportsManagementGcalendar\Site\Helper\GcalendarCompatibilityHelper::class, 'sportsmanagementModGCalendarHelper');
 }
