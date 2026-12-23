@@ -7,6 +7,9 @@ on:
       - 'admin/views/clubs/**'
       - 'admin/tmpl/clubs/**'
       - 'admin/src/Helper/ClubCrestHelper.php'
+      - 'admin/language/de-DE/de-DE.com_sportsmanagement.ini'
+      - 'admin/language/en-GB/en-GB.com_sportsmanagement.ini'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - '.github/tests/joomla56_club_crest.php'
       - 'admin/tmpl/projectteams/default.php'
       - 'admin/src/Model/ProjectteamsModel.php'
@@ -19,6 +22,9 @@ on:
       - 'admin/views/clubs/**'
       - 'admin/tmpl/clubs/**'
       - 'admin/src/Helper/ClubCrestHelper.php'
+      - 'admin/language/de-DE/de-DE.com_sportsmanagement.ini'
+      - 'admin/language/en-GB/en-GB.com_sportsmanagement.ini'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - '.github/tests/joomla56_club_crest.php'
       - 'admin/tmpl/projectteams/default.php'
       - 'admin/src/Model/ProjectteamsModel.php'
@@ -87,5 +93,11 @@ jobs:
           for name, text in {'legacy view': legacy_view, 'legacy template': legacy_template, 'native view': native_view, 'native template': native_template}.items():
               for needle in forbidden:
                   if needle in text: raise SystemExit(f'{name} deprecated API regression: {needle}')
+          for locale in ('de-DE', 'en-GB'):
+              language = Path(f'admin/language/{locale}/{locale}.com_sportsmanagement.ini').read_text(encoding='utf-8-sig')
+              for key in ('COM_SPORTSMANAGEMENT_ADMIN_CLUBS_CREST', 'COM_SPORTSMANAGEMENT_ADMIN_CLUBS_NO_CREST'):
+                  entries = [line for line in language.splitlines() if line.startswith(key + '=')]
+                  if len(entries) != 1 or not entries[0].split('=', 1)[1].strip('" '):
+                      raise SystemExit(f'{locale}: missing, empty or duplicate translation {key}')
           print('Native administrator clubs contracts OK')
           PY
