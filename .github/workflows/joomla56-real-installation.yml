@@ -1022,8 +1022,7 @@ jobs:
             docker exec jsm-joomla test ! -e "$base/models/$model.php"
           done
           echo 'Seven reviewed compatibility model files removed in disposable CI only; authenticated administrator checks follow.'
-      - name: Disable Joomla backward compatibility plugins in disposable upgrade tests
-        if: matrix.scenario == 'upgrade'
+      - name: Disable Joomla backward compatibility plugins in disposable installation tests
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
         run: |
@@ -1035,7 +1034,7 @@ jobs:
           db "UPDATE ${prefix}extensions SET enabled=0 WHERE type='plugin' AND folder='behaviour' AND element IN ('compat','compat6')"
           test "$(db "SELECT COUNT(*) FROM ${prefix}extensions WHERE type='plugin' AND folder='behaviour' AND element IN ('compat','compat6') AND enabled<>0")" = 0
           docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:list --type=component --no-interaction
-      - name: Verify native frontend HTTP responses after upgrade
+      - name: Verify native frontend HTTP responses without compatibility plugins
         if: matrix.scenario == 'upgrade'
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
