@@ -7,6 +7,7 @@ on:
       - 'admin/views/clubs/**'
       - 'admin/tmpl/clubs/**'
       - 'admin/src/Helper/ClubCrestHelper.php'
+      - '.github/tests/joomla56_club_crest.php'
       - 'admin/tmpl/projectteams/default.php'
       - 'admin/src/Model/ProjectteamsModel.php'
       - 'admin/src/View/Clubs/**'
@@ -18,6 +19,7 @@ on:
       - 'admin/views/clubs/**'
       - 'admin/tmpl/clubs/**'
       - 'admin/src/Helper/ClubCrestHelper.php'
+      - '.github/tests/joomla56_club_crest.php'
       - 'admin/tmpl/projectteams/default.php'
       - 'admin/src/Model/ProjectteamsModel.php'
       - 'admin/src/View/Clubs/**'
@@ -38,6 +40,8 @@ jobs:
             test -f "$file"
             php -l "$file"
           done
+      - name: Exercise native crest resolution
+        run: php .github/tests/joomla56_club_crest.php
       - name: Validate native clubs contracts
         shell: bash
         run: |

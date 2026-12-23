@@ -21,13 +21,14 @@ final class ClubCrestHelper
      */
     public static function url(object $club): string
     {
-    $root = realpath(JPATH_ROOT);
+        $root = realpath(JPATH_ROOT);
         if ($root === false) {
             return '';
         }
         foreach (['logo_small', 'logo_middle', 'logo_big'] as $field) {
             $path = ltrim(trim((string) ($club->$field ?? '')), '/');
-            if ($path === '' || stripos($path, 'placeholder') !== false
+            if (in_array('..', explode('/', $path), true) || in_array('.', explode('/', $path), true)
+                || $path === '' || stripos($path, 'placeholder') !== false
                 || !preg_match('~^[^:\\\\?#\x00-\x1f]+\.(?:png|jpe?g|gif|webp|svg|avif|ico)$~iD', $path)) {
                 continue;
             }
