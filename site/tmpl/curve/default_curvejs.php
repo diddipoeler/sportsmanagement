@@ -108,7 +108,7 @@ if ($chartTeams !== [] && $datasets !== []) {
                         <input type="hidden" name="division" value="<?php echo (int) $division->id; ?>">
                         <input
                             type="submit"
-                            class="<?php echo $this->escape((string) ($this->config['button_style'] ?? 'btn btn-primary')); ?>"
+                            class="<?php echo $this->escape(str_replace('btn-default', 'btn-secondary', (string) ($this->config['button_style'] ?? 'btn btn-secondary'))); ?>"
                             value="<?php echo $this->escape(Text::_('COM_SPORTSMANAGEMENT_CURVE_GO')); ?>"
                         >
                         <?php echo HTMLHelper::_('form.token'); ?>
