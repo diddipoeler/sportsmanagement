@@ -10,6 +10,27 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
+
+// Prefer the smallest existing local crest; never display a standard placeholder.
+$clubLogo = static function (object $club): string {
+    $root = realpath(JPATH_ROOT);
+    if ($root === false) {
+        return '';
+    }
+    foreach (['logo_small', 'logo_middle', 'logo_big'] as $field) {
+        $path = ltrim(trim((string) ($club->$field ?? '')), '/');
+        if ($path === '' || stripos($path, 'placeholder') !== false
+            || !preg_match('~^[^:\\\\?#\x00-\x1f]+\.(?:png|jpe?g|gif|webp|svg|avif|ico)$~iD', $path)) {
+            continue;
+        }
+        $file = realpath($root . DIRECTORY_SEPARATOR . $path);
+        if ($file !== false && str_starts_with($file, $root . DIRECTORY_SEPARATOR) && is_file($file)) {
+            return Uri::root() . implode('/', array_map('rawurlencode', explode('/', $path)));
+        }
+    }
+    return '';
+};
 ?>
 <div class="table-responsive">
                     <table class="table table-striped table-hover mb-0">
@@ -31,9 +52,22 @@ use Joomla\CMS\Router\Route;
                                 <tr>
                                     <td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, (int) $item->id); ?></td>
                                     <td>
-                                        <a href="<?php echo Route::_('index.php?option=com_sportsmanagement&task=club.edit&id=' . (int) $item->id); ?>">
-                                            <?php echo htmlspecialchars((string) $item->name, ENT_QUOTES, 'UTF-8'); ?>
-                                        </a>
+                                        <?php $logoUrl = $clubLogo($item); ?>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <?php if ($logoUrl !== '') : ?>
+                                                <img src="<?php echo htmlspecialchars($logoUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
+                                                     alt="<?php echo htmlspecialchars(Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUBS_CREST'), ENT_QUOTES, 'UTF-8'); ?>"
+                                                     width="32" height="32" loading="lazy" decoding="async" style="object-fit: contain;">
+                                            <?php else : ?>
+                                                <span class="text-muted small" title="<?php echo htmlspecialchars(Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUBS_NO_CREST'), ENT_QUOTES, 'UTF-8'); ?>">
+                                                    <span class="icon-image" aria-hidden="true"></span>
+                                                    <?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUBS_NO_CREST'); ?>
+                                                </span>
+                                            <?php endif; ?>
+                                            <a href="<?php echo Route::_('index.php?option=com_sportsmanagement&task=club.edit&id=' . (int) $item->id); ?>">
+                                                <?php echo htmlspecialchars((string) $item->name, ENT_QUOTES, 'UTF-8'); ?>
+                                            </a>
+                                        </div>
                                         <?php if (!empty($item->unique_id)) : ?>
                                             <div class="small text-muted"><?php echo htmlspecialchars((string) $item->unique_id, ENT_QUOTES, 'UTF-8'); ?></div>
                                         <?php endif; ?>

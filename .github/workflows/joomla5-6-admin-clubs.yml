@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in admin/views/clubs/view.html.php admin/views/clubs/tmpl/default.php admin/src/View/Clubs/HtmlView.php admin/src/Model/ClubsModel.php admin/tmpl/clubs/default.php; do
+          for file in admin/views/clubs/view.html.php admin/views/clubs/tmpl/default.php admin/src/View/Clubs/HtmlView.php admin/src/Model/ClubsModel.php admin/tmpl/clubs/default.php admin/tmpl/clubs/default_data.php; do
             test -f "$file"
             php -l "$file"
           done
@@ -41,7 +41,11 @@ jobs:
           legacy_template = Path('admin/views/clubs/tmpl/default.php').read_text(encoding='utf-8')
           native_view = Path('admin/src/View/Clubs/HtmlView.php').read_text(encoding='utf-8')
           native_template = Path('admin/tmpl/clubs/default.php').read_text(encoding='utf-8')
+          native_data = Path('admin/tmpl/clubs/default_data.php').read_text(encoding='utf-8')
           checks = {
+              'crest fallback': (native_data, "['logo_small', 'logo_middle', 'logo_big']"),
+              'crest thumbnail': (native_data, 'width="32" height="32"'),
+              'missing crest': (native_data, 'COM_SPORTSMANAGEMENT_ADMIN_CLUBS_NO_CREST'),
               'legacy alias': (legacy_view, "LegacyAdministratorViewAliases::load('Clubs', 'sportsmanagementViewClubs')"),
               'central alias': (Path('admin/src/Legacy/LegacyAdministratorViewAliases.php').read_text(encoding='utf-8'), 'class_alias($native, $legacy)'),
               'legacy template bridge': (legacy_template, 'components/com_sportsmanagement/tmpl/clubs/default.php'),
