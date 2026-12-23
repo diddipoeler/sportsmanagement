@@ -628,6 +628,35 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual(len(BUILDER.duplicate_jcomments_files(ROOT)),
                          len(BUILDER.JCOMMENTS_DUPLICATES))
 
+    def test_native_menu_metadata_uses_namespaced_custom_fields(self):
+        prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
+        native_fields = {
+            file.stem[:-5].lower(): file
+            for file in (ROOT / "admin/src/Field").glob("*Field.php")
+        }
+        core = {"radio", "list", "sql", "text", "textarea", "spacer",
+                "calendar", "hidden", "number", "user", "media", "editor",
+                "checkbox", "checkboxes", "url", "email", "color", "integer",
+                "accesslevel", "menuitem", "modulelayout", "note", "groupedlist",
+                "category", "tag", "language", "componentlayout", "ordering", "helpsite"}
+        paths = sorted((ROOT / "site/tmpl").glob("*/*.xml"))
+        self.assertGreaterEqual(len(paths), 57)
+        for path in paths:
+            with self.subTest(path=path):
+                xml = ET.parse(path).getroot()
+                self.assertEqual(xml.tag, "metadata")
+                for node in xml.iter():
+                    self.assertNotIn("addfieldpath", node.attrib)
+                    self.assertNotIn("addrulepath", node.attrib)
+                for group in xml.iter("fields"):
+                    custom_types = {field.get("type", "").lower() for field in group.iter("field")
+                                    if field.get("type")} - core
+                    if custom_types:
+                        self.assertEqual(group.get("addfieldprefix"), prefix)
+                        self.assertTrue(custom_types <= native_fields.keys(), custom_types)
+                        for field_type in custom_types:
+                            self.assertTrue(native_fields[field_type].is_file())
+
     def test_legacy_menu_metadata_requires_identical_native_copy(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

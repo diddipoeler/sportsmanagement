@@ -3,7 +3,7 @@
     <layout title="COM_SPORTSMANAGEMENT_XML_RESULTS_LAYOUT_TITLE">
         <message><![CDATA[COM_SPORTSMANAGEMENT_XML_RESULTS_LAYOUT_DESCR]]></message>
     </layout>
-    <fields name="request" addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
+    <fields name="request" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
         <fieldset name="request" label="COM_SPORTSMANAGEMENT_XML_BASIC_FIELDSET_LABEL" description="COM_SPORTSMANAGEMENT_XML_BASIC_FIELDSET_DESC">
             <field name="cfg_which_database" type="radio" default="0" layout="joomla.form.field.radio.switcher" label="COM_SPORTSMANAGEMENT_SETTINGS_USE_JOOMLA_DATABASE_TITLE" description="COM_SPORTSMANAGEMENT_SETTINGS_USE_JOOMLA_DATABASE_DESC">
                 <option value="0">JNO</option>

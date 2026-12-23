@@ -948,7 +948,7 @@ def reviewed_admin_form_duplicates(root):
 
 
 def reviewed_site_form_duplicates(root):
-    """Trial only identical legacy site forms with verified native field namespaces."""
+    """Select identical legacy site forms with verified native field namespaces."""
     excluded = set()
     prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
     core = {"hidden", "text", "user", "list", "calendar", "textarea", "editor", "number", "media", "sql"}
@@ -1168,11 +1168,11 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # Nine controller bridges passed all reduced installations in run 49484686017.
     redundant.update(reviewed_site_controller_bridges(root, extended=prune_site_layouts))
     redundant.update(standard_admin_form_exclusions(root))
-    # These three native frontend forms are exercised in the reduced package
-    # only until installed runtime parity has been confirmed. Retain the old
-    # XML copies on existing sites and in the standard package.
-    if prune_site_layouts:
-        redundant.update(reviewed_site_form_duplicates(root))
+    # All five site form pairs passed the four real reduced Joomla 5/6
+    # installation/reinstall/upgrade jobs in run 51283307011. Omit only verified
+    # duplicates from every new archive, but keep all existing site XML copies
+    # outside the automatic upgrade deletion inventory.
+    redundant.update(reviewed_site_form_duplicates(root))
     # All 22 forwarding files passed four reduced install/upgrade scenarios.
     redundant.update(reviewed_admin_form_bridges(root))
     if prune_admin_layouts:

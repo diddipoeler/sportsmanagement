@@ -23,8 +23,56 @@ $loader->addPsr4('Joomla\\Component\\Contact\\Administrator\\',
 $loader->addPsr4('Joomla\\Component\\Categories\\Administrator\\',
     JPATH_ADMINISTRATOR . '/components/com_categories/src');
 $loader->register(true);
-\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyFormAliases::register();
 $failures = [];
+$site = JPATH_SITE . '/components/com_sportsmanagement';
+// Exercise the menu metadata before registering historical JForm aliases.
+$menuFiles = glob($site . '/tmpl/*/*.xml') ?: [];
+if (count($menuFiles) < 57) {
+    $failures[] = 'Native frontend menu XML files are missing.';
+}
+$coreTypes = ['radio', 'list', 'sql', 'text', 'textarea', 'spacer', 'calendar',
+    'hidden', 'number', 'user', 'media', 'editor', 'checkbox', 'checkboxes',
+    'url', 'email', 'color', 'integer', 'accesslevel', 'menuitem', 'modulelayout',
+    'note', 'groupedlist', 'category', 'tag', 'language', 'componentlayout',
+    'ordering', 'helpsite'];
+foreach ($menuFiles as $menuFile) {
+    try {
+        $menu = simplexml_load_file($menuFile);
+        if (!$menu || $menu->getName() !== 'metadata'
+            || $menu->xpath('//*[@addfieldpath or @addrulepath]')) {
+            throw new RuntimeException('Invalid native menu field path or XML.');
+        }
+        foreach ($menu->xpath('//fields') as $group) {
+            $namespace = (string) $group['addfieldprefix'];
+            if ($namespace !== '') {
+                \Joomla\CMS\Form\FormHelper::addFieldPrefix($namespace);
+            }
+
+            foreach ($group->xpath('.//field') as $field) {
+                $type = strtolower((string) $field['type']);
+                if ($type === '' || in_array($type, $coreTypes, true)) {
+                    continue;
+                }
+
+                if ($namespace !== $prefix . 'Field') {
+                    throw new RuntimeException('Missing native namespace for ' . $type);
+                }
+
+                $expected = $namespace . '\\' . ucfirst($type) . 'Field';
+                $resolved = \Joomla\CMS\Form\FormHelper::loadFieldClass($type);
+                if (!class_exists($expected) || !$resolved
+                    || !is_a($resolved, $expected, true)
+                    || !is_a($expected, \Joomla\CMS\Form\FormField::class, true)) {
+                    throw new RuntimeException('Unresolved native menu field ' . $type);
+                }
+            }
+        }
+        echo 'Checked native menu metadata: ' . basename(dirname($menuFile)) . '/' . basename($menuFile) . PHP_EOL;
+    } catch (\Throwable $error) {
+        $failures[] = $menuFile . ': ' . $error->getMessage();
+    }
+}
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyFormAliases::register();
 foreach ([
     'jformfieldcountry' => 'Field\\CountryField',
     'jformfieldsportstypelist' => 'Field\\SportstypelistField',

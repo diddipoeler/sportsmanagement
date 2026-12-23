@@ -18,6 +18,11 @@ namespace Joomla\CMS {
         }
     }
 }
+namespace Joomla\CMS\Date {
+    class Date {
+        public function toSql(): string { return '2026-10-16 08:00:00'; }
+    }
+}
 namespace Joomla\CMS\Language {
     class Text {
         public static function _(string $key): string { return $key; }
@@ -115,7 +120,8 @@ namespace {
     if ($install->saveSportstype(['filter_sports_type' => 'soccer']) !== []
         || count($GLOBALS['jsmInstallDb']->inserted) !== 1
         || $GLOBALS['jsmInstallDb']->inserted[0][1]->name !== 'COM_SPORTSMANAGEMENT_ST_SOCCER'
-        || $GLOBALS['jsmInstallDb']->inserted[0][1]->modified_by !== 28) {
+        || $GLOBALS['jsmInstallDb']->inserted[0][1]->modified_by !== 28
+        || $GLOBALS['jsmInstallDb']->inserted[0][1]->modified !== '2026-10-16 08:00:00') {
         throw new \RuntimeException('Authorized installation sports type save was broken.');
     }
 

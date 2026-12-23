@@ -425,6 +425,11 @@ jobs:
           docker exec --user www-data jsm-joomla sh -c 'printf "\\n<!-- CI custom legacy form -->\\n" >> "$1"' sh "$base/models/forms/jsmgcalendar.xml"
           docker exec jsm-joomla sha256sum "$base/models/forms/jsmgcalendar.xml" > legacy-form-before.txt
           sitebase=/var/www/html/components/com_sportsmanagement
+          docker exec --user www-data jsm-joomla mkdir -p "$sitebase/models/forms"
+          docker cp site/models/forms/editmatch.xml "jsm-joomla:$sitebase/models/forms/editmatch.xml"
+          docker exec jsm-joomla chown www-data:www-data "$sitebase/models/forms/editmatch.xml"
+          docker exec --user www-data jsm-joomla sh -c 'printf "\\n<!-- CI custom legacy site form -->\\n" >> "$1"' sh "$sitebase/models/forms/editmatch.xml"
+          docker exec jsm-joomla sha256sum "$sitebase/models/forms/editmatch.xml" > legacy-site-form-before.txt
           docker exec --user www-data jsm-joomla mkdir -p "$sitebase/views/teaminfo" "$sitebase/views/player" "$base/models"
           docker cp site/views/teaminfo/view.html.php "jsm-joomla:$sitebase/views/teaminfo/view.html.php"
           docker cp site/views/player/view.html.php "jsm-joomla:$sitebase/views/player/view.html.php"
@@ -455,6 +460,8 @@ jobs:
             docker exec jsm-joomla test -f "$base/forms/$form.xml"
           done
           sitebase=/var/www/html/components/com_sportsmanagement
+          docker exec jsm-joomla sha256sum "$sitebase/models/forms/editmatch.xml" > legacy-site-form-after.txt
+          diff -u legacy-site-form-before.txt legacy-site-form-after.txt
           docker exec jsm-joomla test ! -e "$sitebase/views/teaminfo/view.html.php"
           docker exec jsm-joomla test ! -e "$base/models/github.php"
           docker exec jsm-joomla test -f "$sitebase/src/View/Teaminfo/HtmlView.php"
@@ -781,6 +788,16 @@ jobs:
             if grep -Fx "admin/models/forms/$form.xml" /tmp/jsm-form-entries; then exit 1; fi
             docker exec jsm-joomla test -f "$base/forms/$form.xml"
           done
+      - name: Verify native frontend forms in all packages
+        run: |
+          set -euo pipefail
+          sitebase=/var/www/html/components/com_sportsmanagement
+          unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-site-form-entries
+          for form in editperson editteam editprojectteam editmatch updsportsmanagement; do
+            grep -Fx "site/forms/$form.xml" /tmp/jsm-site-form-entries
+            if grep -Fx "site/models/forms/$form.xml" /tmp/jsm-site-form-entries; then exit 1; fi
+            docker exec jsm-joomla test -f "$sitebase/forms/$form.xml"
+          done
       - name: Verify experimental migrated form exclusions
         if: inputs.reduced
         run: |
@@ -832,7 +849,7 @@ jobs:
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", installed], check=True)
               print("Verified absent field/rule bridges:", len(bridges))
           PY
-      - name: Verify native administrator form loading and field resolution
+      - name: Verify native administrator/site forms and menu field resolution
         run: |
           docker cp .github/tests/joomla56_native_form_loading.php jsm-joomla:/tmp/jsm-native-form-loading.php
           docker exec jsm-joomla php /tmp/jsm-native-form-loading.php

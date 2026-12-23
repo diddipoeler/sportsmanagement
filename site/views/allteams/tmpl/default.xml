@@ -7,7 +7,7 @@
     </layout>
     
     <fields name="request"
-            addfieldpath ="/administrator/components/com_sportsmanagement/models/fields">
+            addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 			
         <fieldset	name="request"
                                 label="COM_SPORTSMANAGEMENT_XML_BASIC_FIELDSET_LABEL"

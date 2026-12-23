@@ -8,7 +8,7 @@
      
     <fields
         name="request"
-        addfieldpath ="/administrator/components/com_sportsmanagement/models/fields"
+        addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field"
     >
         
         <fieldset
@@ -114,7 +114,7 @@
     
     <fields 
         name="params"
-    >
+     addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
         
         <fieldset
             name="advanced"

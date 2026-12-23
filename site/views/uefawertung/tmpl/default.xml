@@ -5,10 +5,10 @@
 			<![CDATA[COM_SPORTSMANAGEMENT_XML_UEFAWERTUNG_LAYOUT_DESCR]]>
 		</message>
 	</layout>
-	<fields name="request">
+	<fields name="request" addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 		<fieldset	name="request"
 					label="COM_SPORTSMANAGEMENT_XML_BASIC_FIELDSET_LABEL"
-					addfieldpath="/administrator/components/com_sportsmanagement/models/fields">
+					addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
 <!--					
 				<field name="cfg_which_database" 
     type="radio" 
