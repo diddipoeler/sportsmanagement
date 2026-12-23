@@ -8,6 +8,8 @@ on:
       - 'modules/mod_sportsmanagement_navigation_menu/js/mod_sportsmanagement_navigation_menu.js'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/js/native.js'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/**'
+      - 'site/src/Helper/CountriesHelper.php'
+      - '.github/tests/joomla56_navigation_roster_plan_asset_reuse.php'
       - '.github/tests/joomla56_ajax_navigation_data_inputs.php'
       - '.github/tests/joomla56_ajax_navigation_instance_database.php'
       - '.github/tests/joomla56_ajax_top_navigation_inputs.php'
@@ -19,6 +21,8 @@ on:
       - 'modules/mod_sportsmanagement_navigation_menu/js/mod_sportsmanagement_navigation_menu.js'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/js/native.js'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/**'
+      - 'site/src/Helper/CountriesHelper.php'
+      - '.github/tests/joomla56_navigation_roster_plan_asset_reuse.php'
       - '.github/tests/joomla56_ajax_navigation_data_inputs.php'
       - '.github/tests/joomla56_ajax_navigation_instance_database.php'
       - '.github/tests/joomla56_ajax_top_navigation_inputs.php'
@@ -125,6 +129,10 @@ jobs:
               'passive entry point': (entry, 'services/provider.php'),
               'native runtime layout': (native, "getLayoutPath($module->module, 'runtime')"),
               'native root marker': (native, 'data-jsm-ajax-top-navigation'),
+              'native country helper': (runtime, r'use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;'),
+              'native country flag': (runtime, 'CountriesHelper::getCountryFlag('),
+              'native dropdown default': (runtime, "get('searchable_selects', 0)"),
+              'native dropdown branch': (runtime, 'if (!$searchableSelects)'),
               'runtime bootstrap tabs': (runtime, 'data-bs-toggle="tab"'),
               'runtime federation select': (runtime, 'jlamtopfederation'),
               'runtime association select': (runtime, 'jlamtopassoc'),
@@ -166,6 +174,8 @@ jobs:
 
           for name, text in {'native wrapper': native, 'runtime layout': runtime}.items():
               for needle in (
+                  'JSMCountries',
+                  'helpers/countries.php',
                   '<script',
                   'onclick=',
                   'onchange=',
@@ -177,7 +187,7 @@ jobs:
                   if needle.lower() in text.lower():
                       raise SystemExit(f'{name} legacy presentation regression: {needle}')
 
-          for needle in ('default.php', 'defaultselect2', '$legacyLayout'):
+          for needle in ('default.php', 'defaultselect2', '$legacyLayout', 'helpers/countries.php', 'JSMCountries'):
               if needle in native:
                   raise SystemExit(f'native wrapper regressed to legacy layout selection: {needle}')
 
