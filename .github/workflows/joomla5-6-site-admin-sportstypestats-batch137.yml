@@ -8,6 +8,7 @@ on:
       - 'site/settings/default/rosteralltime.xml'
       - 'site/settings/default/matchreport.xml'
       - 'admin/views/club/view.html.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/tmpl/club/edit.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/mod_sportsmanagement_sports_type_statistics.xml'
       - 'modules/mod_sportsmanagement_sports_type_statistics/update-server.xml'
@@ -19,6 +20,7 @@ on:
       - 'site/settings/default/rosteralltime.xml'
       - 'site/settings/default/matchreport.xml'
       - 'admin/views/club/view.html.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/tmpl/club/edit.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/**'
       - '.github/workflows/joomla5-6-site-admin-sportstypestats-batch137.yml'
@@ -44,6 +46,7 @@ jobs:
 
           files=(
             admin/views/club/view.html.php
+            admin/src/Legacy/LegacyAdministratorViewAliases.php
             admin/tmpl/club/edit.php
           )
 
@@ -89,7 +92,9 @@ jobs:
           manifest=modules/mod_sportsmanagement_sports_type_statistics/mod_sportsmanagement_sports_type_statistics.xml
           update=modules/mod_sportsmanagement_sports_type_statistics/update-server.xml
 
-          grep -Fq 'SportsManagement native administrator Club view could not be loaded.' "$admin_bridge"
+          grep -Fq "LegacyAdministratorViewAliases::load('Club', 'sportsmanagementViewclub')" "$admin_bridge"
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
+          grep -Fq 'SportsManagement native administrator view could not be loaded:' admin/src/Legacy/LegacyAdministratorViewAliases.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Club edit layout.' "$admin_layout"
 
           grep -Fq '<version>5.6.0</version>' "$manifest"
