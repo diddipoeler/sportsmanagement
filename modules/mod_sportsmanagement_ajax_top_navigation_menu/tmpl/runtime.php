@@ -9,6 +9,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -184,8 +185,8 @@ $renderLinkItem = static function (string $view, string $label) use ($helper, $e
         </div>
 
         <div class="col-12 col-lg-<?php echo $flagColumn; ?> text-lg-end">
-            <?php if ($country_id && class_exists('JSMCountries')) : ?>
-                <?php $flag = (string) JSMCountries::getCountryFlag($country_id, '', false, true); ?>
+            <?php if ($country_id && class_exists(CountriesHelper::class)) : ?>
+                <?php $flag = (string) CountriesHelper::getCountryFlag($country_id, '', false, true); ?>
                 <?php if ($flag !== '') : ?>
                     <img
                         class="img-fluid"
