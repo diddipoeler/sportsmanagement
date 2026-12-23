@@ -7,10 +7,10 @@ on:
       - 'site/src/View/Teams/HtmlView.php'
       - 'site/src/View/Clubs/HtmlView.php'
       - 'admin/views/season/view.html.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/View/Season/HtmlView.php'
       - 'admin/tmpl/season/edit.php'
-      - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php'
-      - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Dispatcher/Dispatcher.php'
+      - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/**'
       - '.github/workflows/joomla5-6-site-admin-ajaxtopnav-batch140.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +18,7 @@ on:
       - 'site/src/View/Teams/HtmlView.php'
       - 'site/src/View/Clubs/HtmlView.php'
       - 'admin/views/season/view.html.php'
+      - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/View/Season/HtmlView.php'
       - 'admin/tmpl/season/edit.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/**'
@@ -46,6 +47,8 @@ jobs:
             site/src/View/Teams/HtmlView.php
             site/src/View/Clubs/HtmlView.php
             admin/views/season/view.html.php
+            admin/src/Legacy/LegacyAdministratorViewAliases.php
+            modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/runtime.php
             admin/src/View/Season/HtmlView.php
             admin/tmpl/season/edit.php
             modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php
@@ -73,7 +76,9 @@ jobs:
           helper=modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php
           dispatcher=modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Dispatcher/Dispatcher.php
 
-          grep -Fq 'SportsManagement native administrator Season view could not be loaded.' "$admin_bridge"
+          grep -Fq "LegacyAdministratorViewAliases::load('Season', 'sportsmanagementViewSeason');" "$admin_bridge"
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
+          grep -Fq 'SportsManagement native administrator view could not be loaded:' admin/src/Legacy/LegacyAdministratorViewAliases.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Season edit view.' "$admin_native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Season edit layout.' "$admin_layout"
 
@@ -83,4 +88,9 @@ jobs:
           grep -Fq 'if ($document instanceof HtmlDocument)' "$dispatcher"
           grep -Fq 'SportsManagement AJAX Top Navigation requires the Joomla site application.' "$dispatcher"
 
+          runtime=modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/runtime.php
+          grep -Fq "get('searchable_selects', 0)" "$dispatcher"
+          grep -Fq 'if ($searchableSelects)' "$dispatcher"
+          grep -Fq 'if (!$searchableSelects)' "$runtime"
+          grep -Fq 'size="1"' "$runtime"
           echo 'Joomla 5/6 batch 140 contracts OK.'
