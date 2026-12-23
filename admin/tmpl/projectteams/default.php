@@ -9,6 +9,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\ClubCrestHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -143,8 +144,23 @@ $divisionStatFields = [
                         <td>
                             <strong><?php echo $this->escape((string) $item->name); ?></strong>
                             <?php if (!$this->individualProject && !empty($item->clubname)) : ?>
-                                <div class="small text-muted">
-                                    <?php echo $this->escape((string) $item->clubname); ?>
+                                <?php $logoUrl = ClubCrestHelper::url((object) [
+                                    'logo_small' => $item->club_logo_small ?? '',
+                                    'logo_middle' => $item->club_logo_middle ?? '',
+                                    'logo_big' => $item->club_logo ?? '',
+                                ]); ?>
+                                <div class="small text-muted d-flex align-items-center gap-2">
+                                    <?php if ($logoUrl !== '') : ?>
+                                        <img src="<?php echo $this->escape($logoUrl); ?>"
+                                             alt="<?php echo $this->escape(Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUBS_CREST')); ?>"
+                                             width="32" height="32" loading="lazy" decoding="async" style="object-fit: contain;">
+                                    <?php else : ?>
+                                        <span class="text-muted" title="<?php echo $this->escape(Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUBS_NO_CREST')); ?>">
+                                            <span class="icon-image" aria-hidden="true"></span>
+                                            <?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUBS_NO_CREST'); ?>
+                                        </span>
+                                    <?php endif; ?>
+                                    <span><?php echo $this->escape((string) $item->clubname); ?></span>
                                     <?php if (!empty($item->country)) : ?> · <?php echo ($this->countryPresentation[strtoupper(trim((string) ($item->country ?? '')))] ?? htmlspecialchars((string) ($item->country ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); ?><?php endif; ?>
                                 </div>
                             <?php endif; ?>

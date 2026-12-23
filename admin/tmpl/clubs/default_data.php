@@ -10,27 +10,9 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
-use Joomla\CMS\Uri\Uri;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\ClubCrestHelper;
 
-// Prefer the smallest existing local crest; never display a standard placeholder.
-$clubLogo = static function (object $club): string {
-    $root = realpath(JPATH_ROOT);
-    if ($root === false) {
-        return '';
-    }
-    foreach (['logo_small', 'logo_middle', 'logo_big'] as $field) {
-        $path = ltrim(trim((string) ($club->$field ?? '')), '/');
-        if ($path === '' || stripos($path, 'placeholder') !== false
-            || !preg_match('~^[^:\\\\?#\x00-\x1f]+\.(?:png|jpe?g|gif|webp|svg|avif|ico)$~iD', $path)) {
-            continue;
-        }
-        $file = realpath($root . DIRECTORY_SEPARATOR . $path);
-        if ($file !== false && str_starts_with($file, $root . DIRECTORY_SEPARATOR) && is_file($file)) {
-            return Uri::root() . implode('/', array_map('rawurlencode', explode('/', $path)));
-        }
-    }
-    return '';
-};
+
 ?>
 <div class="table-responsive">
                     <table class="table table-striped table-hover mb-0">
@@ -52,7 +34,7 @@ $clubLogo = static function (object $club): string {
                                 <tr>
                                     <td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, (int) $item->id); ?></td>
                                     <td>
-                                        <?php $logoUrl = $clubLogo($item); ?>
+                                        <?php $logoUrl = ClubCrestHelper::url($item); ?>
                                         <div class="d-flex align-items-center gap-2">
                                             <?php if ($logoUrl !== '') : ?>
                                                 <img src="<?php echo htmlspecialchars($logoUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
