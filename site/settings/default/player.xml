@@ -405,8 +405,8 @@
 			label="COM_SPORTSMANAGEMENT_FES_PARAM_LABEL_PICTURE_STYLE" 
       description="COM_SPORTSMANAGEMENT_FES_PARAM_DESCR_PICTURE_STYLE">
       <option value="">COM_SPORTSMANAGEMENT_FES_PICTURE_NOTHING</option>
-      <option value="img-rounded">COM_SPORTSMANAGEMENT_FES_PICTURE_STYLE_ROUNDED</option>
-      <option value="img-circle">COM_SPORTSMANAGEMENT_FES_PICTURE_STYLE_CIRCLE</option>
+      <option value="rounded">COM_SPORTSMANAGEMENT_FES_PICTURE_STYLE_ROUNDED</option>
+      <option value="rounded-circle">COM_SPORTSMANAGEMENT_FES_PICTURE_STYLE_CIRCLE</option>
       <option value="img-thumbnail">COM_SPORTSMANAGEMENT_FES_PICTURE_STYLE_THUMBNAIL</option>
 		</field>
 		
