@@ -17,6 +17,7 @@ on:
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch268.yml'
   pull_request:
     branches:
@@ -35,6 +36,7 @@ on:
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch268.yml'
 
 permissions:
@@ -91,7 +93,7 @@ jobs:
             modules/mod_sportsmanagement_club_birthday/helper.php
             modules/mod_sportsmanagement_count_rekord/helper.php
             modules/mod_sportsmanagement_eventsranking/helper.php
-            modules/mod_sportsmanagement_gcalendar/helper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
 
           for file in "${helpers[@]}"; do

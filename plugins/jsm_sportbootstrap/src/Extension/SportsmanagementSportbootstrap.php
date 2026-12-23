@@ -32,6 +32,39 @@ use Joomla\Registry\Registry;
  */
 final class SportsmanagementSportbootstrap extends CMSPlugin implements SubscriberInterface
 {
+    private ?DatabaseInterface $installerDatabase = null;
+
+    /**
+     * Receive Joomla's database service from the native plugin provider.
+     *
+     * @param DatabaseInterface $database Joomla's shared database driver.
+     * @return void
+     */
+    public function setInstallerDatabase(DatabaseInterface $database): void
+    {
+        $this->installerDatabase = $database;
+    }
+
+    /**
+     * Resolve the injected database, allowing direct historical plugin callers.
+     *
+     * @return DatabaseInterface Effective database connection for all three installers.
+     */
+    private function installerDatabase(): DatabaseInterface
+    {
+        if ($this->installerDatabase !== null) {
+            return $this->installerDatabase;
+        }
+
+        // Compatibility path for callers constructing the old plugin alias directly.
+        $database = Factory::getContainer()->get(DatabaseInterface::class);
+        if (!$database instanceof DatabaseInterface) {
+            throw new \RuntimeException('SportsManagement database service is unavailable.');
+        }
+
+        return $database;
+    }
+
     /**
      * Subscribe to the Joomla 5/6 extension configuration save notification.
      *
@@ -94,11 +127,7 @@ final class SportsmanagementSportbootstrap extends CMSPlugin implements Subscrib
 
             if ($selected !== [] && $selected !== '') {
                 $component = $app->bootComponent('com_sportsmanagement');
-                $db = Factory::getContainer()->get(DatabaseInterface::class);
-
-                if (!$db instanceof DatabaseInterface) {
-                    throw new \RuntimeException('SportsManagement database service is unavailable.');
-                }
+                $db = $this->installerDatabase();
 
                 $seed = null;
 
@@ -151,11 +180,7 @@ final class SportsmanagementSportbootstrap extends CMSPlugin implements Subscrib
             $associationSelection = (new Registry($extension->params))->get('cfg_country_associations', []);
 
             if ($associationSelection !== [] && $associationSelection !== '') {
-                $db = Factory::getContainer()->get(DatabaseInterface::class);
-
-                if (!$db instanceof DatabaseInterface) {
-                    throw new \RuntimeException('SportsManagement database service is unavailable.');
-                }
+                $db = $this->installerDatabase();
 
                 // com_config can save just the association option, without a
                 // prior SportsManagement component boot in this request.
@@ -213,11 +238,7 @@ final class SportsmanagementSportbootstrap extends CMSPlugin implements Subscrib
                 return;
             }
 
-            $db = Factory::getContainer()->get(DatabaseInterface::class);
-
-            if (!$db instanceof DatabaseInterface) {
-                throw new \RuntimeException('SportsManagement database service is unavailable.');
-            }
+            $db = $this->installerDatabase();
 
             // Options are saved through com_config, not the component dispatcher.
             // Boot the component explicitly so its administrator PSR-4 services

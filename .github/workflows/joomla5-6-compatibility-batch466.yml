@@ -7,6 +7,7 @@ on:
       - 'site/models/staff.php'
       - 'admin/models/rosterposition.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch466.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/models/staff.php'
       - 'admin/models/rosterposition.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch466.yml'
 
 permissions:
@@ -45,15 +47,18 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/staff.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/staff.php
-          grep -Fq -- 'is_file($nativeModel)' site/models/staff.php
-          grep -Fq -- 'throw new \RuntimeException' site/models/staff.php
+          grep -Fq "LegacySiteModelAliases::load('staff')" site/models/staff.php
+          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
           ! grep -Fq -- 'require_once JPATH_SITE' site/models/staff.php
 
-          grep -Fq -- 'is_file($nativeModel)' admin/models/rosterposition.php
-          grep -Fq -- 'throw new \RuntimeException' admin/models/rosterposition.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('RosterpositionModel', 'sportsmanagementModelrosterposition')" admin/models/rosterposition.php
+          grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/rosterposition.php
 
           grep -Fq -- "if (!class_exists('ModJSMGoogleCalendarHelper', false))" modules/mod_sportsmanagement_google_calendar/helper.php
-          grep -Fq -- 'final class ModJSMGoogleCalendarHelper' modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq -- 'final class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+          grep -Fq "class_alias(GoogleCalendarCompatibilityHelper::class, 'ModJSMGoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/helper.php

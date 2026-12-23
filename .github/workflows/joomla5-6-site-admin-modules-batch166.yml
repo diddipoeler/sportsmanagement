@@ -7,6 +7,7 @@ on:
       - 'site/views/ranking/view.html.php'
       - 'admin/src/View/Updates/HtmlView.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch166.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/views/ranking/view.html.php'
       - 'admin/src/View/Updates/HtmlView.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch166.yml'
 
 permissions:
@@ -57,7 +59,7 @@ jobs:
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Updates/HtmlView.php
           grep -Fq -- 'SportsManagement Updates view requires the Joomla administrator application.' admin/src/View/Updates/HtmlView.php
 
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_rquotes/helper.php
-          grep -Fq -- 'private static function siteApplication(): CMSApplicationInterface' modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
+          grep -Fq -- 'private static function siteApplication(): CMSApplicationInterface' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 166 contracts OK.'

@@ -19,6 +19,7 @@ on:
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch257.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -38,6 +39,7 @@ on:
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch257.yml'
 
 permissions:
@@ -90,7 +92,7 @@ jobs:
             modules/mod_sportsmanagement_clubicons/helper.php
             modules/mod_sportsmanagement_count_rekord/helper.php
             modules/mod_sportsmanagement_firstleagueoverview/helper.php
-            modules/mod_sportsmanagement_gcalendar/helper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
           for file in "${helpers[@]}"; do
             grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"

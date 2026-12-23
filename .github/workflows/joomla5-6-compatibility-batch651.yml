@@ -8,6 +8,7 @@ on:
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch651.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch651.yml'
 
 permissions:
@@ -72,7 +74,7 @@ jobs:
               if required not in segment:
                   raise SystemExit(f'Missing Previous-match PHP slug builder: {required}')
 
-          rquotes = Path('modules/mod_sportsmanagement_rquotes/helper.php').read_text()
+          rquotes = Path('modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php').read_text()
           if 'private static function joomlaDatabase(): DatabaseInterface' not in rquotes:
               raise SystemExit('Rquotes Joomla DB helper is missing')
           if '$database = self::joomlaDatabase();' not in rquotes:

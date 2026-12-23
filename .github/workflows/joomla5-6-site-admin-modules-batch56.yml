@@ -9,6 +9,7 @@ on:
       - 'admin/models/fields/customcalendar.php'
       - 'admin/src/Field/CustomcalendarField.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch56.yml'
   pull_request:
@@ -19,6 +20,7 @@ on:
       - 'admin/models/fields/customcalendar.php'
       - 'admin/src/Field/CustomcalendarField.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch56.yml'
 
@@ -62,7 +64,8 @@ jobs:
 
           grep -Fq 'is_file($file)' modules/mod_sportsmanagement_google_calendar/helper.php
           grep -Fq 'SportsManagement native Google Calendar module helper could not be loaded.' modules/mod_sportsmanagement_google_calendar/helper.php
-          grep -Fq 'final class ModJSMGoogleCalendarHelper' modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq 'final class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+          grep -Fq "class_alias(GoogleCalendarCompatibilityHelper::class, 'ModJSMGoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/helper.php
           grep -Fq "class_alias('ModJSMGoogleCalendarHelper', 'ModGoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/helper.php
 
       - name: Reject stale Batch 56 metadata

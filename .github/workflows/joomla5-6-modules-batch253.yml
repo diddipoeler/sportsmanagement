@@ -11,6 +11,7 @@ on:
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-modules-batch253.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -22,6 +23,7 @@ on:
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-modules-batch253.yml'
 
 permissions:
@@ -48,7 +50,7 @@ jobs:
             modules/mod_sportsmanagement_eventsranking/helper.php
             modules/mod_sportsmanagement_teamplayers/helper.php
             modules/mod_sportsmanagement_teamstatistics_counter/helper.php
-            modules/mod_sportsmanagement_rquotes/helper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"

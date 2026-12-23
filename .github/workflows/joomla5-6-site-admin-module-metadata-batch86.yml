@@ -54,10 +54,8 @@ jobs:
             ! grep -Fq 'Fussball in Europa' "$file"
           done
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\Model\StaffModel;' site/models/staff.php
-          grep -Fq "class_alias(StaffModel::class, 'sportsmanagementModelStaff')" site/models/staff.php
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\LeagueTable;' admin/tables/league.php
-          grep -Fq "class_alias(LeagueTable::class, 'sportsmanagementTableLeague')" admin/tables/league.php
+          grep -Fq "LegacySiteModelAliases::load('staff')" site/models/staff.php
+          grep -Fq "LegacyTableAliases::loadBridge('LeagueTable', 'sportsmanagementTableLeague')" admin/tables/league.php
 
       - name: Validate module PHP metadata and syntax
         shell: bash

@@ -9,6 +9,7 @@ on:
       - 'admin/src/Service/PlayerPersistenceService.php'
       - '.github/tests/joomla56_referee_player_calendar_portability.php'
       - '.github/tests/joomla56_google_calendar_cache_events.php'
+      - '.github/tests/joomla56_module_compatibility_aliases.php'
       - '.github/workflows/joomla5-6-module-google-calendar.yml'
   pull_request:
     branches: [master]
@@ -18,6 +19,7 @@ on:
       - 'admin/src/Service/PlayerPersistenceService.php'
       - '.github/tests/joomla56_referee_player_calendar_portability.php'
       - '.github/tests/joomla56_google_calendar_cache_events.php'
+      - '.github/tests/joomla56_module_compatibility_aliases.php'
       - '.github/workflows/joomla5-6-module-google-calendar.yml'
 
 jobs:
@@ -36,6 +38,11 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
+      - name: Verify native and historical module alias load orders
+        run: |
+          php .github/tests/joomla56_module_compatibility_aliases.php
+          php .github/tests/joomla56_module_compatibility_aliases.php native-first
+
       - name: Validate native Google Calendar stack
         shell: bash
         run: |
@@ -46,6 +53,7 @@ jobs:
             modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php \
             modules/mod_sportsmanagement_google_calendar/helper.php \
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php \
             modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php \
             modules/mod_sportsmanagement_google_calendar/tmpl/default.php \
             modules/mod_sportsmanagement_google_calendar/tmpl/calendar.php; do
@@ -74,6 +82,7 @@ jobs:
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/GoogleCalendarHelper.php').read_text(encoding='utf-8')
           facade = (base / 'helper.php').read_text(encoding='utf-8')
+          compatibility = (base / 'src/Helper/GoogleCalendarCompatibilityHelper.php').read_text(encoding='utf-8')
           entry = (base / 'mod_sportsmanagement_google_calendar.php').read_text(encoding='utf-8')
           default = (base / 'tmpl/default.php').read_text(encoding='utf-8')
           calendar = (base / 'tmpl/calendar.php').read_text(encoding='utf-8')
@@ -95,7 +104,8 @@ jobs:
               'prepared start date': (helper, '$event->jsmStartIso ='),
               'prepared end date': (helper, '$event->jsmEndIso ='),
               'prepared duration': (helper, '$event->jsmDuration ='),
-              'compatibility helper class': (facade, 'class ModJSMGoogleCalendarHelper'),
+              'compatibility helper class': (compatibility, 'final class GoogleCalendarCompatibilityHelper'),
+              'native compatibility alias': (facade, "class_alias(GoogleCalendarCompatibilityHelper::class, 'ModJSMGoogleCalendarHelper')"),
               'legacy compatibility alias': (facade, "class_alias('ModJSMGoogleCalendarHelper', 'ModGoogleCalendarHelper')"),
               'passive entry point': (entry, 'services/provider.php'),
               'escaped event output': (default, 'htmlspecialchars'),
@@ -111,6 +121,7 @@ jobs:
               'dispatcher': dispatcher,
               'helper': helper,
               'facade': facade,
+              'compatibility helper': compatibility,
               'default template': default,
               'calendar template': calendar,
           }.items():

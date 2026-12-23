@@ -7,6 +7,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_rquotes/**'
       - 'site/src/Service/SportsManagementDatabaseResolver.php'
+      - '.github/tests/joomla56_module_compatibility_aliases.php'
       - '.github/workflows/joomla5-6-module-rquotes.yml'
       - '.github/tests/joomla56_rquotes_error_privacy.php'
   pull_request:
@@ -15,6 +16,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_rquotes/**'
       - 'site/src/Service/SportsManagementDatabaseResolver.php'
+      - '.github/tests/joomla56_module_compatibility_aliases.php'
       - '.github/workflows/joomla5-6-module-rquotes.yml'
       - '.github/tests/joomla56_rquotes_error_privacy.php'
 
@@ -26,6 +28,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Verify native and historical module alias load orders
+        run: |
+          php .github/tests/joomla56_module_compatibility_aliases.php
+          php .github/tests/joomla56_module_compatibility_aliases.php native-first
 
       - name: Verify Rquotes database errors stay private
         run: |
@@ -41,6 +48,7 @@ jobs:
           manifest="$base/mod_sportsmanagement_rquotes.xml"
           entry="$base/mod_sportsmanagement_rquotes.php"
           facade="$base/helper.php"
+          compatibility="$base/src/Helper/RquotesCompatibilityHelper.php"
           provider="$base/services/provider.php"
           dispatcher="$base/src/Dispatcher/Dispatcher.php"
           native_helper="$base/src/Helper/RquotesHelper.php"
@@ -56,6 +64,7 @@ jobs:
           files=(
             "$entry"
             "$facade"
+            "$compatibility"
             "$provider"
             "$dispatcher"
             "$native_helper"
@@ -101,9 +110,10 @@ jobs:
           grep -Fq '#__sportsmanagement_rquote' "$native_helper"
           grep -Fq '#__sportsmanagement_person' "$native_helper"
 
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$facade"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$facade"
-          grep -Fq '(new RquotesHelper())->getData(' "$facade"
+          grep -Fq "class_alias(RquotesCompatibilityHelper::class, 'modRquotesHelper')" "$facade"
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$compatibility"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$compatibility"
+          grep -Fq '(new RquotesHelper())->getData(' "$compatibility"
           grep -Fq "require __DIR__ . '/textfile.php';" "$base/tmpl/default.php"
           grep -Fq "require __DIR__ . '/_rquote.php';" "$base/tmpl/default.php"
           grep -Fq 'htmlspecialchars(' "$base/tmpl/_rquote.php"

@@ -77,14 +77,14 @@ jobs:
             fi
           done
 
-          grep -Fq 'class_alias(RoundController::class' admin/controllers/round.php
-          grep -Fq 'class_alias(RoundsController::class' admin/controllers/rounds.php
-          grep -Fq 'class_alias(SeasonController::class' admin/controllers/season.php
-          grep -Fq 'class_alias(SeasonsController::class' admin/controllers/seasons.php
-          grep -Fq 'class_alias(SportstypeController::class' admin/controllers/sportstype.php
-          grep -Fq 'class_alias(SportstypesController::class' admin/controllers/sportstypes.php
-          grep -Fq 'class_alias(StatisticController::class' admin/controllers/statistic.php
-          grep -Fq 'class_alias(StatisticsController::class' admin/controllers/statistics.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('RoundController', 'sportsmanagementControllerround')" admin/controllers/round.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('RoundsController', 'sportsmanagementControllerrounds')" admin/controllers/rounds.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('SeasonController', 'sportsmanagementControllerseason')" admin/controllers/season.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('SeasonsController', 'sportsmanagementControllerseasons')" admin/controllers/seasons.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('SportstypeController', 'sportsmanagementControllersportstype')" admin/controllers/sportstype.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('SportstypesController', 'sportsmanagementControllersportstypes')" admin/controllers/sportstypes.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('StatisticController', 'sportsmanagementControllerstatistic')" admin/controllers/statistic.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('StatisticsController', 'sportsmanagementControllerstatistics')" admin/controllers/statistics.php
           grep -Fq 'GoogleCalendarHelper' modules/mod_sportsmanagement_google_calendar/helper.php
           grep -Fq 'services/provider.php' modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php
 

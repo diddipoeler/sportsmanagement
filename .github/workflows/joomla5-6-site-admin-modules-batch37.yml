@@ -8,6 +8,7 @@ on:
       - 'site/models/editperson.php'
       - 'admin/src/Service/IndividualMatchAdminService.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch37.yml'
   pull_request:
     branches:
@@ -16,6 +17,7 @@ on:
       - 'site/models/editperson.php'
       - 'admin/src/Service/IndividualMatchAdminService.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch37.yml'
 
 jobs:
@@ -55,7 +57,7 @@ jobs:
           grep -Fq -- "->bind(':awayPlayerId', \$awayPlayerId, ParameterType::INTEGER)" admin/src/Service/IndividualMatchAdminService.php
 
           grep -Fq 'SportsManagement Rquotes dependency could not be loaded:' modules/mod_sportsmanagement_rquotes/helper.php
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
 
           if grep -n '@version[[:space:]]*4\.24' \
             site/models/editperson.php \

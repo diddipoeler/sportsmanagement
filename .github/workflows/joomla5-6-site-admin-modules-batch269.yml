@@ -20,6 +20,7 @@ on:
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch269.yml'
   pull_request:
@@ -42,6 +43,7 @@ on:
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch269.yml'
 
@@ -109,7 +111,7 @@ jobs:
             modules/mod_sportsmanagement_playgroundplan/helper.php
             modules/mod_sportsmanagement_projectmap/helper.php
             modules/mod_sportsmanagement_randomplayer/helper.php
-            modules/mod_sportsmanagement_rquotes/helper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
             modules/mod_sportsmanagement_ranking/helper.php
           )
           for file in "${helpers[@]}"; do
@@ -120,7 +122,7 @@ jobs:
           done
           # Factory::getContainer() is Joomla's public DI access point.
           # Reject protected application container access, not public DI.
-          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_firstleagueoverview/helper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_playground_ticker/helper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_projectmap/helper.php

@@ -7,6 +7,7 @@ on:
       - 'admin/models/projectposition.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch542.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/models/projectposition.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch542.yml'
 
 permissions:
@@ -47,14 +49,15 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- 'SportsManagementAdminModel::class =>' admin/models/projectposition.php
-          grep -Fq -- 'ProjectpositionModel::class =>' admin/models/projectposition.php
-          grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' admin/models/projectposition.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('ProjectpositionModel', 'sportsmanagementModelProjectposition')" admin/models/projectposition.php
+          grep -Fq -- "self::loadBridge(\$target, \$legacy, 'SportsManagementAdminModel')" admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
 
           grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_ranking/helper.php
           grep -Fq -- 'switch (' modules/mod_sportsmanagement_ranking/helper.php
           grep -Fq -- 'teamlink' modules/mod_sportsmanagement_ranking/helper.php
 
-          grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_rquotes/helper.php
-          grep -Fq -- 'self::legacyText($registry, (string) $filename, $module, false)' modules/mod_sportsmanagement_rquotes/helper.php
-          grep -Fq -- 'self::legacyText($registry, (string) $filename, $module, true)' modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
+          grep -Fq -- 'self::legacyText($registry, (string) $filename, $module, false)' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
+          grep -Fq -- 'self::legacyText($registry, (string) $filename, $module, true)' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php

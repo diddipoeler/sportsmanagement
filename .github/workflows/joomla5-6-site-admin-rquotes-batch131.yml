@@ -15,6 +15,7 @@ on:
       - 'admin/src/View/Smquotes/HtmlView.php'
       - 'modules/mod_sportsmanagement_rquotes/mod_sportsmanagement_rquotes.xml'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-rquotes-batch131.yml'
   pull_request:
@@ -109,7 +110,7 @@ jobs:
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
 
           manifest=modules/mod_sportsmanagement_rquotes/mod_sportsmanagement_rquotes.xml
-          helper=modules/mod_sportsmanagement_rquotes/helper.php
+          helper=modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           dispatcher=modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php
 
           grep -Fq '<version>5.6.0</version>' "$manifest"

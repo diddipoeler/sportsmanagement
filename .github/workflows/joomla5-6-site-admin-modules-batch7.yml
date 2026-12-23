@@ -80,15 +80,16 @@ jobs:
             fi
           done
 
-          grep -Fq 'class_alias(LeagueController::class' admin/controllers/league.php
-          grep -Fq 'class_alias(LeaguesController::class' admin/controllers/leagues.php
-          grep -Fq 'class_alias(PlayerController::class' admin/controllers/player.php
-          grep -Fq 'class_alias(PlayersController::class' admin/controllers/players.php
-          grep -Fq 'class_alias(PlaygroundController::class' admin/controllers/playground.php
-          grep -Fq 'class_alias(PlaygroundsController::class' admin/controllers/playgrounds.php
-          grep -Fq 'class_alias(PositionController::class' admin/controllers/position.php
-          grep -Fq 'class_alias(PositionsController::class' admin/controllers/positions.php
-          grep -Fq 'UpdsportsmanagementController::class' site/controllers/updsportsmanagement.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('LeagueController', 'sportsmanagementControllerleague')" admin/controllers/league.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('LeaguesController', 'sportsmanagementControllerleagues')" admin/controllers/leagues.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('PlayerController', 'sportsmanagementControllerplayer')" admin/controllers/player.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('PlayersController', 'sportsmanagementControllerplayers')" admin/controllers/players.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('PlaygroundController', 'sportsmanagementControllerplayground')" admin/controllers/playground.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('PlaygroundsController', 'sportsmanagementControllerPlaygrounds')" admin/controllers/playgrounds.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('PositionController', 'sportsmanagementControllerposition')" admin/controllers/position.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('PositionsController', 'sportsmanagementControllerPositions')" admin/controllers/positions.php
+          grep -Fq "LegacySiteControllerAliases::load('updsportsmanagement')" site/controllers/updsportsmanagement.php
+          grep -Fq "'updsportsmanagement' => 'UpdsportsmanagementController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'GcalendarHelper' modules/mod_sportsmanagement_gcalendar/helper.php
           grep -Fq 'services/provider.php' modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.php
 

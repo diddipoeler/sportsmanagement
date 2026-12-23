@@ -81,8 +81,7 @@ jobs:
           grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\Model\AjaxModel;' site/models/ajax.php
           grep -Fq "class_alias(AjaxModel::class, 'sportsmanagementModelAjax')" site/models/ajax.php
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Model\SeasonModel;' admin/models/season.php
-          grep -Fq "class_alias(SeasonModel::class, 'sportsmanagementModelseason')" admin/models/season.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('SeasonModel', 'sportsmanagementModelseason')" admin/models/season.php
 
           grep -Fq 'SiteRouteHelper::query' site/src/Helper/PersonProfileRouteHelper.php
           grep -Fq 'DatabaseInterface' site/src/Helper/ProjectNavigationHelper.php

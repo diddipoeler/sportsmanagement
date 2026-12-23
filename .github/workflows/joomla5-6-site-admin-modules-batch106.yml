@@ -11,6 +11,7 @@ on:
       - 'admin/tmpl/smquotetxt/default.php'
       - 'admin/tmpl/smextxmleditor/default.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch106.yml'
   pull_request:
     branches: [joomla5-6]
@@ -22,6 +23,7 @@ on:
       - 'admin/tmpl/smquotetxt/default.php'
       - 'admin/tmpl/smextxmleditor/default.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch106.yml'
 
 permissions:
@@ -87,7 +89,7 @@ jobs:
             fi
           done
 
-          module_bridge=modules/mod_sportsmanagement_rquotes/helper.php
+          module_bridge=modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           grep -Fq 'use Diddipoeler\Module\SportsManagementRquotes\Site\Helper\RquotesHelper;' "$module_bridge"
           grep -Fq 'use Joomla\CMS\Uri\Uri;' "$module_bridge"
           grep -Fq 'Uri::root()' "$module_bridge"

@@ -7,6 +7,7 @@ on:
       - 'site/models/teamstats.php'
       - 'admin/models/predictiongroup.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch465.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/models/teamstats.php'
       - 'admin/models/predictiongroup.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch465.yml'
 
 permissions:
@@ -45,13 +47,17 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/teamstats.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/teamstats.php
-          grep -Fq -- 'throw new \RuntimeException' site/models/teamstats.php
+          grep -Fq "LegacySiteModelAliases::load('teamstats')" site/models/teamstats.php
+          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
+          ! grep -Fq -- 'require_once JPATH_SITE' site/models/teamstats.php
 
-          grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' admin/models/predictiongroup.php
-          grep -Fq -- 'throw new \RuntimeException' admin/models/predictiongroup.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('PredictiongroupModel', 'sportsmanagementModelpredictiongroup')" admin/models/predictiongroup.php
+          grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/predictiongroup.php
 
           grep -Fq -- "if (!class_exists('modRquotesHelper', false))" modules/mod_sportsmanagement_rquotes/helper.php
-          grep -Fq -- 'final class modRquotesHelper' modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq -- 'final class RquotesCompatibilityHelper' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php

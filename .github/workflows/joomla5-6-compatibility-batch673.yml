@@ -7,6 +7,7 @@ on:
       - 'admin/src/Model/AjaxModel.php'
       - 'site/src/Model/TeaminfoModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch673.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Model/AjaxModel.php'
       - 'site/src/Model/TeaminfoModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch673.yml'
 
 permissions:
@@ -66,7 +68,7 @@ jobs:
           if teaminfo.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('TeaminfoModel should have exactly one Joomla DB container access')
 
-          rquotes = Path('modules/mod_sportsmanagement_rquotes/helper.php').read_text()
+          rquotes = Path('modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in rquotes:
               raise SystemExit('Rquotes legacy site application helper is missing')
           if '$app = self::siteApplication();' not in rquotes:

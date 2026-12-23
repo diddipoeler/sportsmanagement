@@ -7,6 +7,7 @@ on:
       - 'site/controllers/ajax.json.php'
       - 'admin/models/githubinstall.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch531.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/controllers/ajax.json.php'
       - 'admin/models/githubinstall.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch531.yml'
 
 permissions:
@@ -48,6 +50,8 @@ jobs:
           done
 
           grep -Fq -- 'foreach (array_keys($nativeDependencies) as $requiredClass)' site/controllers/ajax.json.php
-          grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' admin/models/githubinstall.php
-          grep -Fq -- 'mixed $params' modules/mod_sportsmanagement_rquotes/helper.php
-          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq "LegacyModelAliases::loadNativeBridge('GithubinstallModel', 'sportsmanagementModelgithubinstall')" admin/models/githubinstall.php
+          grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'mixed $params' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
+          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php

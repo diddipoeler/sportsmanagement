@@ -356,6 +356,15 @@ namespace {
     $plugin->onExtensionAfterSave($saved(['cfg_sport_types' => ['tennis']]));
     sportCheck($db->inserts === $count + 1, 'Repeated Joomla config save duplicated a sport.');
 
+    // Native provider injection must work without the global container fallback.
+    $plugin->setInstallerDatabase($db);
+    \Joomla\CMS\Factory::$container = new class {
+        /** Reject global lookup after the provider supplied the database. */
+        public function get(string $service): never {
+            throw new \RuntimeException('Injected plugin should not query the global container.');
+        }
+    };
+
     // A newly selected sport with bundled XML receives its default records.
     unset($db->rows['COM_SPORTSMANAGEMENT_ST_SOCCER']);
     $plugin->onExtensionAfterSave($saved([

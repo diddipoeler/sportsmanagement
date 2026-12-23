@@ -14,6 +14,7 @@ on:
       - 'admin/models/fields/projectlist.php'
       - 'admin/models/fields/personlist.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch464.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -28,6 +29,7 @@ on:
       - 'admin/models/fields/projectlist.php'
       - 'admin/models/fields/personlist.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch464.yml'
 
 permissions:
@@ -93,6 +95,6 @@ jobs:
           grep -Fq -- 'is_file($template)' site/src/Service/ScoresheetPdfService.php
           ! grep -Fq -- 'sportsmanagementModelNextMatch' site/src/View/Scoresheet/HtmlView.php
 
-          grep -Fq -- '!is_string($rawApiKey)' modules/mod_sportsmanagement_google_calendar/helper.php
-          grep -Fq -- '!is_string($rawCalendarId)' modules/mod_sportsmanagement_google_calendar/helper.php
-          grep -Fq -- "preg_match('/[\\x00-\\x1F\\x7F]/'" modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq -- '!is_string($rawApiKey)' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+          grep -Fq -- '!is_string($rawCalendarId)' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+          grep -Fq -- "preg_match('/[\\x00-\\x1F\\x7F]/'" modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php

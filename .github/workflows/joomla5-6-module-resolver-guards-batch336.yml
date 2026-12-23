@@ -9,6 +9,7 @@ on:
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - '.github/workflows/joomla5-6-module-resolver-guards-batch336.yml'
   pull_request:
@@ -19,6 +20,7 @@ on:
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - '.github/workflows/joomla5-6-module-resolver-guards-batch336.yml'
 
@@ -43,7 +45,7 @@ jobs:
             modules/mod_sportsmanagement_playgroundplan/helper.php
             modules/mod_sportsmanagement_projectmap/helper.php
             modules/mod_sportsmanagement_randomplayer/helper.php
-            modules/mod_sportsmanagement_rquotes/helper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
             modules/mod_sportsmanagement_teamplayers/helper.php
           )
           for file in "${files[@]}"; do
@@ -53,7 +55,11 @@ jobs:
             done
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
-            grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
+            if [[ "$file" == modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php ]]; then
+              grep -Fq -- 'SportsManagementSiteApplicationResolver::class' modules/mod_sportsmanagement_rquotes/helper.php
+            else
+              grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
+            fi
             grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
             grep -Fq -- 'throw new \RuntimeException' "$file"
           done
