@@ -98,7 +98,7 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
         $document = $app->getDocument();
         // Joomla's web assets and script options are only available in HTML documents.
         if ($document instanceof HtmlDocument) {
-            $this->useNavigationAssets($document);
+            $this->useNavigationAssets($document, (bool) $data['params']->get('searchable_selects', 0));
 
             // Joomla's script options expect an array; do not forward malformed helper data.
             $clientConfig = $data['clientConfig'] ?? [];
@@ -118,15 +118,18 @@ final class Dispatcher extends AbstractModuleDispatcher implements HelperFactory
      * cache options, deferred attributes and required dependencies.
      *
      * @param HtmlDocument $document Current Joomla site HTML response.
+     * @param bool $searchableSelects Whether Joomla searchable fields are enabled.
      * @return void
      */
-    private function useNavigationAssets(HtmlDocument $document): void
+    private function useNavigationAssets(HtmlDocument $document, bool $searchableSelects): void
     {
         $assets = $document->getWebAssetManager();
         $assets->useScript('bootstrap.tab');
-        Text::script('JGLOBAL_SELECT_NO_RESULTS_MATCH');
-        Text::script('JGLOBAL_SELECT_PRESS_TO_SELECT');
-        $assets->usePreset('choicesjs')->useScript('webcomponent.field-fancy-select');
+        if ($searchableSelects) {
+            Text::script('JGLOBAL_SELECT_NO_RESULTS_MATCH');
+            Text::script('JGLOBAL_SELECT_PRESS_TO_SELECT');
+            $assets->usePreset('choicesjs')->useScript('webcomponent.field-fancy-select');
+        }
         $style = 'mod_sportsmanagement_ajax_top_navigation_menu';
         if (!$assets->assetExists('style', $style)) {
             $assets->registerStyle($style,

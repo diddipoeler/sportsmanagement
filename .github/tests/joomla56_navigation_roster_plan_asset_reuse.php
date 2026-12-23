@@ -184,11 +184,11 @@ namespace {
         throw new \RuntimeException('Optional scripts enabled in non-carousel/ticker modes.');
     }
 
-    $a->invoke($ajax, $doc);
+    $a->invoke($ajax, $doc, true);
     $n->invoke($nav, $doc);
     $t->invoke($team, $doc, true);
     $p->invoke($plan, $doc, true);
-    $a->invoke($ajax, $doc);
+    $a->invoke($ajax, $doc, true);
     $n->invoke($nav, $doc);
     $t->invoke($team, $doc, true);
     $p->invoke($plan, $doc, false);
@@ -235,7 +235,11 @@ namespace {
 
     $newManager = new \SportsManagement\Assets\Manager();
     $newPage = new \Joomla\CMS\Document\HtmlDocument($newManager);
-    $a->invoke($ajax, $newPage);
+    $a->invoke($ajax, $newPage, false);
+    if (in_array('preset:choicesjs', $newManager->uses, true)
+        || in_array('script:webcomponent.field-fancy-select', $newManager->uses, true)) {
+        throw new \RuntimeException('Native AJAX dropdowns must not activate searchable assets.');
+    }
     $n->invoke($nav, $newPage);
     $t->invoke($team, $newPage, false);
     $p->invoke($plan, $newPage, false);
@@ -247,9 +251,9 @@ namespace {
     }
 
     $newUseCounts = array_count_values($newManager->uses);
-    if (($newUseCounts['preset:choicesjs'] ?? 0) !== 2
-        || ($newUseCounts['script:webcomponent.field-fancy-select'] ?? 0) !== 2
-        || \Joomla\CMS\Language\Text::$scriptKeys !== array_merge(...array_fill(0, 6, $languageKeys))) {
+    if (($newUseCounts['preset:choicesjs'] ?? 0) !== 1
+        || ($newUseCounts['script:webcomponent.field-fancy-select'] ?? 0) !== 1
+        || \Joomla\CMS\Language\Text::$scriptKeys !== array_merge(...array_fill(0, 5, $languageKeys))) {
         throw new \RuntimeException('Searchable navigation dependencies missing on a new document.');
     }
 
