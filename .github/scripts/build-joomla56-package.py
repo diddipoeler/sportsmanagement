@@ -1175,10 +1175,12 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(reviewed_site_form_duplicates(root))
     # All 22 forwarding files passed four reduced install/upgrade scenarios.
     redundant.update(reviewed_admin_form_bridges(root))
-    if prune_admin_layouts:
-        redundant.update(reviewed_admin_form_duplicates(root))
-        redundant.update(reviewed_admin_migrated_forms(root))
-        redundant.update(reviewed_admin_form_revisions(root))
+    # Reviewed reduced installations passed on Joomla 5 and 6 (51307249559).
+    # Promote guarded form exclusions to regular archives; retain existing
+    # installed copies by keeping them outside the upgrade cleanup inventory.
+    redundant.update(reviewed_admin_form_duplicates(root))
+    redundant.update(reviewed_admin_migrated_forms(root))
+    redundant.update(reviewed_admin_form_revisions(root))
     # Reduced real installations passed in run 50317433606. Keep this
     # omission out of automatic upgrade cleanup: old custom extensions may
     # still use the file in an existing installation.
