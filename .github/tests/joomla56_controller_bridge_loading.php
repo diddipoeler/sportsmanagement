@@ -70,7 +70,7 @@ foreach ($bridges as $path => [$controller, $legacyAlias]) {
 }
 
 foreach ([
-    'modules/mod_sportsmanagement_eventsranking/helper.php' => 'EventsRanking',
+    'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php' => 'EventsRanking',
     'modules/mod_sportsmanagement_firstleagueoverview/helper.php' => 'FirstLeagueOverview',
 ] as $path => $module) {
     $source = is_file($root . '/' . $path) ? file_get_contents($root . '/' . $path) : false;

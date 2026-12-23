@@ -52,9 +52,11 @@ jobs:
 
       - name: Verify guarded Joomla 5/6 compatibility bridges
         run: |
-          grep -Fq 'is_file($nativeController)' site/controllers/imagehandler.php
-          grep -Fq 'SportsManagement native Imagehandler controller could not be loaded.' site/controllers/imagehandler.php
-          grep -Fq "class_alias(ImagehandlerController::class, 'sportsmanagementControllerImagehandler')" site/controllers/imagehandler.php
+          grep -Fq "LegacySiteControllerAliases::load('imagehandler')" site/controllers/imagehandler.php
+          grep -Fq "'imagehandler' => 'ImagehandlerController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
 
           grep -Fq 'is_file($nativeField)' admin/models/fields/clubs.php
           grep -Fq 'SportsManagement native Clubs field could not be loaded.' admin/models/fields/clubs.php

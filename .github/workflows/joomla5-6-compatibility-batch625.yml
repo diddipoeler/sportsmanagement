@@ -49,6 +49,7 @@ jobs:
 
           grep -Fq -- "\\defined('_JEXEC') or die;" site/models/allclubs.php
           grep -Fq -- "\\defined('_JEXEC') or die;" admin/controllers/ajax.php
-          grep -Fq -- "SportsManagement native administrator Ajax controller could not be loaded." admin/controllers/ajax.php
+          grep -Fq -- "LegacyControllerAliases::loadNativeBridge('AjaxController', 'sportsmanagementControllerAjax')" admin/controllers/ajax.php
+          grep -Fq -- 'SportsManagement native controller could not be loaded:' admin/src/Legacy/LegacyControllerAliases.php
           grep -Fq -- "class_alias('modJSMPlaygroundTicker', 'modJSMPlaygroundTickerHelper');" modules/mod_sportsmanagement_playground_ticker/helper.php
           grep -Fq -- "class_alias('modJSMPlaygroundTicker', 'ModSportsmanagementPlaygroundTickerHelper');" modules/mod_sportsmanagement_playground_ticker/helper.php

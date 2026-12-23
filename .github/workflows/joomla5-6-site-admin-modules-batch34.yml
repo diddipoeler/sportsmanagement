@@ -58,8 +58,12 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq "SportsManagement native About model could not be loaded." site/models/about.php
-          grep -Fq "SportsManagement native Allpersons controller could not be loaded." site/controllers/allpersons.php
+          grep -Fq "LegacySiteModelAliases::load('about')" site/models/about.php
+          grep -Fq "'about' => 'AboutModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq "LegacySiteControllerAliases::load('allpersons')" site/controllers/allpersons.php
+          grep -Fq "'allpersons' => 'AllpersonsController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement CountRekord dependency could not be loaded:' modules/mod_sportsmanagement_count_rekord/helper.php
           grep -Fq "CountRekordHelper::class => __DIR__ . '/src/Helper/CountRekordHelper.php'" modules/mod_sportsmanagement_count_rekord/helper.php
 

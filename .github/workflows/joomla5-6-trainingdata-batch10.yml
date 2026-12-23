@@ -94,8 +94,8 @@ jobs:
             fi
           done
 
-          grep -Fq 'class_alias(TeamtrainingsdataController::class' admin/controllers/teamtrainingsdata.php
-          grep -Fq 'class_alias(TeamtrainingsdatasController::class' admin/controllers/teamtrainingsdatas.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('TeamtrainingsdataController', 'sportsmanagementControllerteamtrainingsdata');" admin/controllers/teamtrainingsdata.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('TeamtrainingsdatasController', 'sportsmanagementControllerteamtrainingsdatas');" admin/controllers/teamtrainingsdatas.php
           grep -Fq 'final class TeamtrainingsdataController extends SportsManagementFormController' admin/src/Controller/TeamtrainingsdataController.php
           grep -Fq "'view_item'] = \$config['view_item'] ?? 'team'" admin/src/Controller/TeamtrainingsdataController.php
           grep -Fq 'final class TeamtrainingsdatasController extends SportsManagementAdminController' admin/src/Controller/TeamtrainingsdatasController.php
@@ -103,9 +103,9 @@ jobs:
           grep -Fq 'administratorApplication()->enqueueMessage' admin/src/Model/TrainingdataModel.php
           grep -Fq 'administratorApplication()->getIdentity()' admin/src/Model/TrainingsdataModel.php
           grep -Fq "#__sportsmanagement_team_trainingdata" admin/src/Table/TeamTrainingDataTable.php
-          grep -Fq 'class_alias(TrainingdataModel::class' admin/models/trainingdata.php
-          grep -Fq 'class_alias(TrainingsdataModel::class' admin/models/trainingsdata.php
-          grep -Fq 'class_alias(TeamTrainingDataTable::class' admin/tables/teamtrainingdata.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('TrainingdataModel', 'sportsmanagementModeltrainingdata');" admin/models/trainingdata.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('TrainingsdataModel', 'sportsmanagementModeltrainingsdata');" admin/models/trainingsdata.php
+          grep -Fq "LegacyTableAliases::loadBridge('TeamTrainingDataTable', 'sportsmanagementTableTeamTrainingData');" admin/tables/teamtrainingdata.php
           grep -Fq 'services/provider.php' modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_trainingsdata/services/provider.php
           grep -Fq 'AbstractModuleDispatcher' modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php

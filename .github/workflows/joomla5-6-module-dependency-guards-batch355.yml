@@ -46,5 +46,5 @@ jobs:
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
           done
           grep -Fq -- 'SportsManagement Birthday dependencies could not be loaded:' modules/mod_sportsmanagement_birthday/helper.php
-          grep -Fq -- 'SportsManagement Club Birthday dependencies could not be loaded:' modules/mod_sportsmanagement_club_birthday/helper.php
-          grep -Fq -- 'SportsManagement database resolver could not be loaded.' modules/mod_sportsmanagement_playgroundplan/helper.php
+          grep -Fq -- 'SportsManagement Club Birthday dependency could not be loaded:' modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq -- 'SportsManagement PlaygroundPlan dependency could not be loaded:' modules/mod_sportsmanagement_playgroundplan/helper.php
