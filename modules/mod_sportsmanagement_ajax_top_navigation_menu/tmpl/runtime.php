@@ -32,23 +32,30 @@ $bucketKey = static function (array $buckets, string $federation): string {
     return array_key_exists($upper, $buckets) ? $upper : $federation;
 };
 
-/** Render a native select inside Joomla's searchable web component. */
+/** Render a native single-choice select, optionally enhanced by Joomla Choices. */
+$searchableSelects = (bool) $params->get('searchable_selects', 0);
 $renderSelect = static function (
     array $options,
     string $name,
     mixed $selected
-): string {
-    return '<joomla-field-fancy-select data-max-results="2147483647" data-max-render="-1" search-placeholder="'
-        . htmlspecialchars(Text::_('JGLOBAL_TYPE_OR_SELECT_SOME_OPTIONS'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-        . '">' . HTMLHelper::_(
+) use ($searchableSelects): string {
+    $select = HTMLHelper::_(
         'select.genericlist',
         $options,
         $name,
-        'class="form-select form-select-sm" size="1"',
+        'class="form-select form-select-sm jsm-navigation-select" size="1"',
         'value',
         'text',
         $selected
-    ) . '</joomla-field-fancy-select>';
+    );
+
+    if (!$searchableSelects) {
+        return $select;
+    }
+
+    return '<joomla-field-fancy-select data-max-results="2147483647" data-max-render="-1" search-placeholder="'
+        . htmlspecialchars(Text::_('JGLOBAL_TYPE_OR_SELECT_SOME_OPTIONS'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+        . '">' . $select . '</joomla-field-fancy-select>';
 };
 
 /** Render a navigation link or separator using escaped labels and routes. */

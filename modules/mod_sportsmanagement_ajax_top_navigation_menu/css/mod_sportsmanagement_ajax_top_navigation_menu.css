@@ -42,3 +42,14 @@ div.current dd {
 	padding: 0;
 	margin: 0;
 }
+
+/* Keep single-choice navigation usable independently of template styles. */
+.jsm-ajax-top-navigation select.jsm-navigation-select {
+    max-width: 100%;
+    width: 100%;
+    min-width: 0;
+}
+.jsm-ajax-top-navigation .choices__list--dropdown:not(.is-active),
+.jsm-ajax-top-navigation .choices__list[aria-expanded="false"] {
+    display: none;
+}

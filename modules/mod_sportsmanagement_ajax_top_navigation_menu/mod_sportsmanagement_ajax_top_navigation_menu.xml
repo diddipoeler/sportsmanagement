@@ -47,6 +47,14 @@
 <field type="extensionlink" linktype="report" link="https://github.com/diddipoeler/sportsmanagement/issues" />
 <field type="extensionlink" linktype="donate" link="http://www.fussballineuropa.de/" />
 
+				<field name="searchable_selects" type="radio" default="0"
+                    label="MOD_SPORTSMANAGEMENT_NAVIGATION_SEARCHABLE_SELECTS_LABEL"
+                    description="MOD_SPORTSMANAGEMENT_NAVIGATION_SEARCHABLE_SELECTS_DESC"
+                    layout="joomla.form.field.radio.switcher">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
 				<field name="project_ordering"
 					type="list"
 					default="0"
