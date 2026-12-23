@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Editprojectteam;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\EditprojectteamModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\FrontendEntityEditContext;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementHtmlView;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Form\Form;
@@ -43,6 +44,13 @@ final class HtmlView extends SportsManagementHtmlView
      */
     public function display($tpl = null)
     {
+        FrontendEntityEditContext::assertAccess($this->app);
+        $projectId = FrontendEntityEditContext::positiveId($this->input->get('p', 0, 'raw'));
+        $projectTeamId = FrontendEntityEditContext::positiveId($this->input->get('ptid', 0, 'raw'));
+        if (!$projectId || !$projectTeamId) {
+            throw new \RuntimeException('SportsManagement project-team context is invalid.', 400);
+        }
+
         $model = $this->getModel();
 
         if (!$model instanceof EditprojectteamModel) {
@@ -51,8 +59,9 @@ final class HtmlView extends SportsManagementHtmlView
 
         $item = $model->getData();
 
-        if (!is_object($item)) {
-            throw new \RuntimeException('Editprojectteam data is unavailable.', 500);
+        if (!is_object($item) || (int) ($item->id ?? 0) !== $projectTeamId
+            || (int) ($item->project_id ?? 0) !== $projectId) {
+            throw new \RuntimeException('SportsManagement project-team is unavailable.', 404);
         }
 
         $this->item = $item;
@@ -73,8 +82,8 @@ final class HtmlView extends SportsManagementHtmlView
 
         $this->extended = $this->buildExtendedForm((string) ($this->item->extended ?? ''));
         $this->cfg_which_media_tool = (int) $this->params->get('cfg_which_media_tool', 0);
-        $this->projectId = $this->input->getInt('p', 0);
-        $this->teamId = $this->input->getInt('tid', 0);
+        $this->projectId = $projectId;
+        $this->teamId = (int) ($this->team_info->id ?? 0);
 
         $document = $this->getDocument();
 

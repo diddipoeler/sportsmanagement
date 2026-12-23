@@ -69,6 +69,15 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Table {
     class ClubTable extends TestTable {}
     class PersonTable extends TestTable {}
     class TeamTable extends TestTable {}
+    class ProjectteamTable extends TestTable {
+        public int $id = 0, $project_id = 8, $team_id = 51;
+        public function load($id) {
+            if (!parent::load($id)) { return false; }
+            $this->id = $id;
+            $this->data += ['project_id' => 8, 'team_id' => 51, 'notes' => 'previous', 'picture' => 'old'];
+            return true;
+        }
+    }
 }
 namespace {
     use Diddipoeler\Component\SportsManagement\Administrator\Table\TestTable;
@@ -126,7 +135,28 @@ namespace {
         public function getIdentity() { return $this->identity; }
         public function getInput() { return $this->input; }
     };
-    $database = new class implements \Joomla\Database\DatabaseInterface {};
+    $database = new class implements \Joomla\Database\DatabaseInterface {
+        public bool $active = false, $failPicture = false;
+        public int $rollbacks = 0, $commits = 0;
+        public array $snapshot = [], $pictures = [];
+        public function transactionStart() {
+            $this->snapshot = [TestTable::$record, TestTable::$stores, $this->pictures];
+            $this->active = true;
+        }
+        public function updateObject($table, $record, $key) {
+            verify($this->active && $table === '#__sportsmanagement_season_team_id' && $key === 'id'
+                && $record->id === 51, 'Picture write escaped the verified season team.');
+            if ($this->failPicture) { return false; }
+            $this->pictures[] = (array) $record;
+            return true;
+        }
+        public function transactionCommit() { $this->active = false; ++$this->commits; }
+        public function transactionRollback() {
+            [TestTable::$record, TestTable::$stores, $this->pictures] = $this->snapshot;
+            $this->active = false;
+            ++$this->rollbacks;
+        }
+    };
     SportsManagementSiteApplicationResolver::$application = $app;
 
     foreach (['club', 'person', 'team'] as $entity) {
@@ -197,7 +227,50 @@ namespace {
             'Frontend view must authorize before model loading.');
     }
 
-    foreach (['person', 'team'] as $entity) {
+    require_once $root . '/site/src/Model/EditprojectteamModel.php';
+    require_once $root . '/site/src/Controller/EditprojectteamController.php';
+    $projectModel = new \Diddipoeler\Component\SportsManagement\Site\Model\EditprojectteamModel();
+    $projectModel->db = $database;
+    $editor = new \Diddipoeler\Component\SportsManagement\Site\Controller\EditprojectteamController();
+    $editor->app = $app;
+    $editor->input = $input;
+    $editor->model = $projectModel;
+    $input->query = [];
+    $input->fields = ['id' => 41, 'ptid' => 41, 'p' => 8, 'tid' => 71,
+        'jform' => ['project_id' => 99, 'team_id' => 98, 'id' => 777, 'notes' => '', 'picture' => 'new']];
+    $context = $input->fields;
+    $before = TestTable::$stores;
+    $input->method = 'GET';
+    rejected(fn () => $editor->save(), 403);
+    rejected(fn () => $editor->submit(), 403);
+    $input->method = 'POST';
+    $editor->token = false;
+    rejected(fn () => $editor->save(), 403);
+    $editor->token = true;
+    $input->fields['cfg_which_database'] = 1;
+    rejected(fn () => $editor->save(), 403);
+    $input->fields = $context;
+    $input->fields['ptid'] = 99;
+    verify(!$editor->save() && str_contains($editor->redirect[0], '&ptid=41'), 'Conflicting project-team redirect escaped the record.');
+    $input->fields = $context;
+    $input->fields['p'] = 9;
+    verify(!$editor->save() && TestTable::$stores === $before, 'Wrong project changed a team.');
+    $input->fields = $context;
+    $database->failPicture = true;
+    $recordBefore = TestTable::$record;
+    verify(!$editor->save() && $database->rollbacks === 1 && TestTable::$record === $recordBefore
+        && TestTable::$stores === $before, 'Picture mirror failure did not roll back the project-team write.');
+    $database->failPicture = false;
+    verify($editor->apply() && $database->commits === 1 && TestTable::$stores === $before + 1
+        && TestTable::$record['id'] === 41 && TestTable::$record['project_id'] === 8
+        && TestTable::$record['team_id'] === 51 && TestTable::$record['notes'] === ''
+        && TestTable::$record['picture'] === 'new' && $database->pictures === [['id' => 51, 'picture' => 'new']],
+        'Native project-team save lost authoritative relation or editable values.');
+    $view = file_get_contents($root . '/site/src/View/Editprojectteam/HtmlView.php');
+    verify(str_contains($view, 'FrontendEntityEditContext::assertAccess(')
+        && str_contains($view, '$item->project_id'), 'Project-team view lost local/project authorization.');
+
+    foreach (['person', 'team', 'projectteam'] as $entity) {
         $path = '/forms/edit' . $entity . '.xml';
         $native = file_get_contents($root . '/site' . $path);
         verify($native === file_get_contents($root . '/site/models' . $path)

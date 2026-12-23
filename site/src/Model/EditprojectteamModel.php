@@ -18,6 +18,7 @@ use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
 /** Joomla 5/6 frontend model for editing project teams. */
@@ -42,15 +43,6 @@ final class EditprojectteamModel extends AdminModel
 
         if ($id <= 0 || $projectId <= 0
             || (array_key_exists('ptid', $data) && $postedProjectTeamId !== $id)) {
-            $this->setError(Text::_('JERROR_ALERTNOAUTHOR'));
-            return false;
-        }
-
-        $table = $this->getTable('projectteam');
-
-        if (!$table->load($id)
-            || (int) $table->id !== $id
-            || (int) $table->project_id !== $projectId) {
             $this->setError(Text::_('JERROR_ALERTNOAUTHOR'));
             return false;
         }
@@ -82,11 +74,20 @@ final class EditprojectteamModel extends AdminModel
         }
 
         $update = ['id' => $id] + $submitted;
-        $seasonTeamId = (int) $table->team_id;
-        $db = $this->getDatabase();
+        $db = null;
+        $started = false;
 
         try {
+            $db = $this->getDatabase();
+            $table = $this->getTable('projectteam');
+            if (!$table->load($id) || (int) $table->id !== $id
+                || (int) $table->project_id !== $projectId) {
+                $this->setError(Text::_('JERROR_ALERTNOAUTHOR'));
+                return false;
+            }
+            $seasonTeamId = (int) $table->team_id;
             $db->transactionStart();
+            $started = true;
 
             if (!$table->bind($update) || !$table->check() || !$table->store()) {
                 throw new \RuntimeException((string) $table->getError());
@@ -99,16 +100,25 @@ final class EditprojectteamModel extends AdminModel
                     'id' => $seasonTeamId,
                     'picture' => (string) $submitted['picture'],
                 ];
-                $db->updateObject('#__sportsmanagement_season_team_id', $databaseWriteRecord1, 'id');
+                if ($db->updateObject('#__sportsmanagement_season_team_id', $databaseWriteRecord1, 'id') === false) {
+                    throw new \RuntimeException('Project-team picture synchronization failed.');
+                }
             }
 
             $db->transactionCommit();
+            $started = false;
             $this->projectTeam = $table;
 
             return true;
         } catch (\Throwable $e) {
-            $db->transactionRollback();
-            Log::add(__METHOD__ . ': ' . $e->getMessage(), Log::ERROR, 'jsmerror');
+            if ($started && $db !== null) {
+                try {
+                    $db->transactionRollback();
+                } catch (\Throwable) {
+                    // Preserve the original failure for the generic editor message.
+                }
+            }
+            Log::add(__METHOD__ . ' failed (' . get_class($e) . ').', Log::ERROR, 'jsmerror');
             $this->setError(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
 
             return false;
@@ -185,6 +195,15 @@ final class EditprojectteamModel extends AdminModel
     }
 
     /**
+     * Return the local Joomla connection used by the project-team editor.
+     * @return DatabaseInterface Active model database.
+     */
+    public function getSportsManagementDatabase(): DatabaseInterface
+    {
+        return $this->getDatabase();
+    }
+
+    /**
      * Preserve the already selected site database connection for table writes.
      * Resolve the project-team database table through the native Joomla API.
      *
@@ -218,7 +237,7 @@ final class EditprojectteamModel extends AdminModel
      */
     public function getForm($data = [], $loadData = true)
     {
-        FormHelper::addFormPath(JPATH_SITE . '/components/com_sportsmanagement/models/forms');
+        FormHelper::addFormPath(JPATH_SITE . '/components/com_sportsmanagement/forms');
         FormHelper::addFieldPrefix('Diddipoeler\\Component\\SportsManagement\\Administrator\\Field');
 
         $form = $this->loadForm(
@@ -259,7 +278,7 @@ final class EditprojectteamModel extends AdminModel
     public function getData(): ProjectteamTable
     {
         if ($this->projectTeam === null) {
-            $projectTeamId = $this->siteApplication()->getInput()->getInt('ptid', 0);
+            $projectTeamId = self::positiveId($this->siteApplication()->getInput()->get('ptid', 0, 'raw'));
             $this->projectTeam = $this->getTable('projectteam');
 
             if ($projectTeamId > 0) {

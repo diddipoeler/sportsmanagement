@@ -15,6 +15,8 @@ on:
       - 'admin/helpers/xml_parser.php'
       - '.github/tests/joomla56-admin-legacy-xml-cache.php'
       - '.github/tests/joomla56_frontend_entity_editors.php'
+      - '.github/tests/fixtures/frontend_entity_editor.php'
+      - '.github/scripts/build-joomla56-package.py'
       - '.github/workflows/joomla56-frontend-entity-editors.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -38,7 +40,7 @@ jobs:
       - name: PHP syntax and documentation metadata
         run: |
           files=(site/src/Service/FrontendEntityEditContext.php admin/helpers/xml_parser.php)
-          for entity in club person team; do
+          for entity in club person team projectteam; do
             files+=("site/src/Controller/Edit${entity}Controller.php" "site/src/Model/Edit${entity}Model.php" "site/src/View/Edit${entity}/HtmlView.php" "site/tmpl/edit${entity}/default.php")
           done
           for file in "${files[@]}"; do php -l "$file"; done
@@ -46,5 +48,15 @@ jobs:
           php -l .github/tests/joomla56_frontend_entity_editors.php
       - name: Native editor context and existing-record updates
         run: php .github/tests/joomla56_frontend_entity_editors.php
+      - name: Historical editor guard fixtures
+        run: |
+          php .github/tests/joomla56_editor_submission_guards.php
+          php .github/tests/joomla56_editclub_missing_identity.php
+          php .github/tests/joomla56_site_editperson_identity.php
+          php .github/tests/joomla56_editor_prediction_calendar_contract.php
+          php .github/tests/joomla56_club_save_contract.php
+          php .github/tests/joomla56_person_players_randomplayer_inputs.php
+          php .github/tests/joomla56_team_edit_admin_statistics_security.php
+          php .github/tests/joomla56_editor_admin_module_contract.php
       - name: XML cache rejection without PHP warnings
         run: php .github/tests/joomla56-admin-legacy-xml-cache.php

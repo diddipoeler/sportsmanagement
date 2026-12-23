@@ -36,6 +36,11 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Table {
         {
         }
 
+        public function load(int $id): bool
+        {
+            return $id === 25;
+        }
+
         public function bind($data): bool
         {
             self::$bound = (array) $data;
@@ -199,6 +204,11 @@ namespace {
         }
     }
 
+    if ($model->updItem(['id' => 999, 'name' => 'Must not create'])
+        || \Diddipoeler\Component\SportsManagement\Administrator\Table\ClubTable::$bound !== $partial) {
+        throw new RuntimeException('Missing club was incorrectly bound or created.');
+    }
+
     foreach (['bind', 'check', 'store'] as $mode) {
         \Diddipoeler\Component\SportsManagement\Administrator\Table\ClubTable::$mode = $mode;
 
@@ -210,7 +220,7 @@ namespace {
     $controller = file_get_contents(dirname(__DIR__, 2) . '/site/src/Controller/EditclubController.php');
 
     if (!is_string($controller)
-        || !str_contains($controller, '$saved = $this->editClubModel()->updItem($post);')
+        || !str_contains($controller, '$saved = $clubId > 0 && $this->editClubModel()->updItem($post);')
         || !str_contains($controller, 'if (!$saved) {')
     ) {
         throw new RuntimeException('Club controller must handle a failed store.');

@@ -14,7 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Language\Text;
 
-/** Shared access and database context for the club, person and team editors. */
+/** Shared access and database context for the local frontend entity editors. */
 final class FrontendEntityEditContext
 {
     /**

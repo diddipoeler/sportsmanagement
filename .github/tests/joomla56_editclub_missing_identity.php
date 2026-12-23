@@ -44,26 +44,16 @@ namespace Joomla\CMS\MVC\Controller {
 
 namespace {
     define('_JEXEC', 1);
+    require_once __DIR__ . '/fixtures/frontend_entity_editor.php';
     require_once dirname(__DIR__, 2) . '/site/src/Controller/EditclubController.php';
 
-    $app = new class {
-        public ?object $identity = null;
-
-        /**
-         * Return the identity configured for this regression case.
-         *
-         * @return object|null User record or missing session.
-         */
-        public function getIdentity(): ?object
-        {
-            return $this->identity;
-        }
-    };
+    $app = new \SportsManagement\Tests\EditorApplication();
 
     $controller = new \Diddipoeler\Component\SportsManagement\Site\Controller\EditclubController($app);
     $guard = new \ReflectionMethod($controller, 'assertEditorPermission');
 
     foreach ([null, new class {
+        public int $id = 0;
         /**
          * Represent a user with neither club nor component edit rights.
          *
@@ -90,6 +80,7 @@ namespace {
 
     foreach (['core.edit', 'club.edit'] as $permission) {
         $app->identity = new class($permission) {
+            public int $id = 17;
             /**
              * Store the single permission assigned to the fake Joomla user.
              *

@@ -44,9 +44,10 @@ Function xml_parser_start_element_handler($parser, $name, $attrs)
 {
 	global $xml_parser_handlers;
 
-	if (!strcmp($xml_parser_handlers[$parser]->error, ""))
+	$key = is_object($parser) ? spl_object_id($parser) : (int) $parser;
+	if (isset($xml_parser_handlers[$key]) && !strcmp($xml_parser_handlers[$key]->error, ""))
 	{
-		$xml_parser_handlers[$parser]->StartElement($xml_parser_handlers[$parser], $name, $attrs);
+		$xml_parser_handlers[$key]->StartElement($xml_parser_handlers[$key], $name, $attrs);
 	}
 }
 
@@ -61,9 +62,10 @@ Function xml_parser_end_element_handler($parser, $name)
 {
 	global $xml_parser_handlers;
 
-	if (!strcmp($xml_parser_handlers[$parser]->error, ""))
+	$key = is_object($parser) ? spl_object_id($parser) : (int) $parser;
+	if (isset($xml_parser_handlers[$key]) && !strcmp($xml_parser_handlers[$key]->error, ""))
 	{
-		$xml_parser_handlers[$parser]->EndElement($xml_parser_handlers[$parser], $name);
+		$xml_parser_handlers[$key]->EndElement($xml_parser_handlers[$key], $name);
 	}
 }
 
@@ -78,9 +80,10 @@ Function xml_parser_character_data_handler($parser, $data)
 {
 	global $xml_parser_handlers;
 
-	if (!strcmp($xml_parser_handlers[$parser]->error, ""))
+	$key = is_object($parser) ? spl_object_id($parser) : (int) $parser;
+	if (isset($xml_parser_handlers[$key]) && !strcmp($xml_parser_handlers[$key]->error, ""))
 	{
-		$xml_parser_handlers[$parser]->CharacterData($xml_parser_handlers[$parser], $data);
+		$xml_parser_handlers[$key]->CharacterData($xml_parser_handlers[$key], $data);
 	}
 }
 
@@ -822,8 +825,6 @@ class xml_parser_class
 	 */
 	Function Parse($data, $end_of_data)
 	{
-		global $xml_parser_handlers;
-
 		if (strcmp($this->error, ""))
 		{
 			return ($this->error);
@@ -834,83 +835,43 @@ class xml_parser_class
 			if (!function_exists("xml_parser_create"))
 			{
 				$this->SetError(XML_PARSER_CREATE_PARSER_ERROR, "XML support is not available in this PHP configuration");
-
 				return ($this->error);
 			}
-
 			if (!($this->xml_parser = xml_parser_create()))
 			{
 				$this->SetError(XML_PARSER_CREATE_PARSER_ERROR, "Could not create the XML parser");
-
 				return ($this->error);
 			}
 
 			xml_parser_set_option($this->xml_parser, XML_OPTION_CASE_FOLDING, $this->case_folding);
 			xml_parser_set_option($this->xml_parser, XML_OPTION_TARGET_ENCODING, $this->target_encoding);
 
-			if (function_exists("xml_set_object"))
-			{
-				xml_set_object($this->xml_parser, $this);
-				$this->parser_handler = new xml_parser_handler_class;
-				$this->structure      = array();
-				$this->positions      = array();
-			}
-			else
-			{
-				$xml_parser_handlers[$this->xml_parser]                             = new xml_parser_handler_class;
-				$xml_parser_handlers[$this->xml_parser]->xml_parser                 = $this->xml_parser;
-				$xml_parser_handlers[$this->xml_parser]->store_positions            = $this->store_positions;
-				$xml_parser_handlers[$this->xml_parser]->simplified_xml             = $this->simplified_xml;
-				$xml_parser_handlers[$this->xml_parser]->fail_on_non_simplified_xml = $this->fail_on_non_simplified_xml;
-			}
+			$this->parser_handler = new xml_parser_handler_class;
+			$this->structure = array();
+			$this->positions = array();
 
-			xml_set_element_handler($this->xml_parser, "xml_parser_start_element_handler", "xml_parser_end_element_handler");
-			xml_set_character_data_handler($this->xml_parser, "xml_parser_character_data_handler");
+			// PHP 8.4 requires explicit callable registration; never use the
+			// historical global handler array with an XMLParser object as a key.
+			xml_set_element_handler(
+				$this->xml_parser,
+				[$this, 'xml_parser_start_element_handler'],
+				[$this, 'xml_parser_end_element_handler']
+			);
+			xml_set_character_data_handler($this->xml_parser, [$this, 'xml_parser_character_data_handler']);
 		}
 
 		$parser_ok = xml_parse($this->xml_parser, $data, $end_of_data);
-
-		if (!function_exists("xml_set_object"))
+		if (!$parser_ok && !strcmp($this->error, ""))
 		{
-			$this->error = $xml_parser_handlers[$this->xml_parser]->error;
+			$this->SetError(XML_PARSER_PARSE_DATA_ERROR, "Could not parse data: " . xml_error_string($this->error_code = xml_get_error_code($this->xml_parser)));
 		}
 
-		if (!strcmp($this->error, ""))
+		if ($end_of_data || strcmp($this->error, ""))
 		{
-			if ($parser_ok)
-			{
-				if ($end_of_data)
-				{
-					if (function_exists("xml_set_object"))
-					{
-						Unset($this->parser_handler);
-					}
-					else
-					{
-						$this->structure = $xml_parser_handlers[$this->xml_parser]->structure;
-						$this->positions = $xml_parser_handlers[$this->xml_parser]->positions;
-						Unset($xml_parser_handlers[$this->xml_parser]);
-					}
-
-					xml_parser_free($this->xml_parser);
-					$this->xml_parser = 0;
-				}
-			}
-			else
-			{
-				$this->SetError(XML_PARSER_PARSE_DATA_ERROR, "Could not parse data: " . xml_error_string($this->error_code = xml_get_error_code($this->xml_parser)));
-			}
-		}
-		else
-		{
-			if (!function_exists("xml_set_object"))
-			{
-				$this->error_number     = $xml_parser_handlers[$this->xml_parser]->error_number;
-				$this->error_code       = $xml_parser_handlers[$this->xml_parser]->error_code;
-				$this->error_line       = $xml_parser_handlers[$this->xml_parser]->error_line;
-				$this->error_column     = $xml_parser_handlers[$this->xml_parser]->error_column;
-				$this->error_byte_index = $xml_parser_handlers[$this->xml_parser]->error_byte_index;
-			}
+			// PHP 8 uses object lifetime rather than resource release. Break
+			// the parser/callback cycle on both completion and parse errors.
+			$this->xml_parser = 0;
+			$this->parser_handler = null;
 		}
 
 		return ($this->error);

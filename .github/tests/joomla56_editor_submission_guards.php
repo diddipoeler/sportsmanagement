@@ -29,6 +29,7 @@ namespace Joomla\CMS\MVC\Controller {
     class FormController
     {
         protected object $app;
+        protected object $input;
         public array $tokens = [];
 
         /**
@@ -39,23 +40,27 @@ namespace Joomla\CMS\MVC\Controller {
         public function __construct(object $app)
         {
             $this->app = $app;
+            $this->input = $app->getInput();
         }
 
         /**
          * Record whether legacy submit tasks explicitly check the POST token.
          *
          * @param string $method Token transport expected by the controller.
-         * @return void
+         * @param bool $redirect Whether Joomla redirects on invalid tokens.
+         * @return bool Token result.
          */
-        protected function checkToken(string $method = 'post'): void
+        protected function checkToken(string $method = 'post', bool $redirect = true): bool
         {
-            $this->tokens[] = $method;
+            $this->tokens[] = [$method, $redirect];
+            return true;
         }
     }
 }
 
 namespace {
     define('_JEXEC', 1);
+    require_once __DIR__ . '/fixtures/frontend_entity_editor.php';
 
     foreach (['Editperson', 'Editteam', 'Editprojectteam'] as $editor) {
         require_once dirname(__DIR__, 2) . '/site/src/Controller/' . $editor . 'Controller.php';
@@ -75,21 +80,10 @@ namespace {
         }
     }
 
-    $application = new class {
-        public ?object $identity = null;
-
-        /**
-         * Return the fake current Joomla identity, including absent sessions.
-         *
-         * @return object|null Current fake identity, or null.
-         */
-        public function getIdentity(): ?object
-        {
-            return $this->identity;
-        }
-    };
+    $application = new \SportsManagement\Tests\EditorApplication();
 
     $deniedIdentity = new class {
+        public int $id = 0;
         /**
          * Reject component edits for an unauthorised or guest identity.
          *
@@ -104,6 +98,7 @@ namespace {
     };
 
     $allowedIdentity = new class {
+        public int $id = 17;
         /**
          * Permit only the expected component-level edit operation.
          *
@@ -139,7 +134,7 @@ namespace {
         $application->identity = $allowedIdentity;
         $permission->invoke($controller);
         editorGuardAssert($controller->submit() === true, $editor . ' submission was not accepted.');
-        editorGuardAssert($controller->tokens === ['post'], $editor . ' did not check its POST token.');
+        editorGuardAssert($controller->tokens === [['post', false]], $editor . ' did not check its POST token.');
     }
 
     echo "Joomla 5/6 frontend editor submission guards: OK\n";

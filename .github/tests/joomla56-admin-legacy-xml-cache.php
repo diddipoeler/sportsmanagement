@@ -45,6 +45,19 @@ try {
         throw new RuntimeException('Legacy XML callbacks lost nested elements.');
     }
 
+    $chunked = new xml_parser_class();
+    $chunked->store_positions = 1;
+    if ($chunked->Parse('<root><club>', false) !== ''
+        || $chunked->Parse('Home</club></root>', true) !== ''
+        || ($chunked->structure['0,0,0'] ?? null) !== 'Home'
+        || empty($chunked->positions) || $chunked->xml_parser !== 0) {
+        throw new RuntimeException('Incremental native XML callbacks or positions were lost.');
+    }
+    $broken = new xml_parser_class();
+    if ($broken->Parse('<root>', true) === '' || $broken->xml_parser !== 0) {
+        throw new RuntimeException('Malformed XML retained a native parser or returned success.');
+    }
+
     $parsed = null;
     if (XMLParseFile($parsed, $fixture, 0, $cache) !== ''
         || !$parsed instanceof xml_parser_class

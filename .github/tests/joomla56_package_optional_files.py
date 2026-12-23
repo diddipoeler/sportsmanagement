@@ -77,6 +77,35 @@ class OptionalFilesTest(unittest.TestCase):
             new.write_text("<form><field name='changed'/></form>")
             self.assertEqual(BUILDER.reviewed_admin_form_duplicates(root), set())
 
+    def test_reviewed_site_form_duplicates_only_when_native_and_identical(self):
+        names = ("editperson", "editteam", "editprojectteam")
+        paths = {PurePosixPath("site/models/forms") / (name + ".xml") for name in names}
+        self.assertEqual(BUILDER.reviewed_site_form_duplicates(ROOT), paths)
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, paths), {})
+        manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
+        self.assertIn("forms", [node.text for node in manifest.findall("./files/folder")])
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = root / "site/models/forms/editperson.xml"
+            new = root / "site/forms/editperson.xml"
+            old.parent.mkdir(parents=True)
+            new.parent.mkdir(parents=True)
+            form = (ROOT / "site/forms/editperson.xml").read_bytes()
+            old.write_bytes(form)
+            new.write_bytes(form)
+            # Missing native custom fields are not safe to prune.
+            self.assertEqual(BUILDER.reviewed_site_form_duplicates(root), set())
+            for field in ET.fromstring(form).iter("field"):
+                target = Path("admin/src/Field") / (field.get("type", "").capitalize() + "Field.php")
+                if (ROOT / target).is_file():
+                    file = root / target
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_bytes((ROOT / target).read_bytes())
+            self.assertEqual(BUILDER.reviewed_site_form_duplicates(root),
+                             {PurePosixPath("site/models/forms/editperson.xml")})
+            old.write_bytes(form + b"\n<!-- local customisation -->")
+            self.assertEqual(BUILDER.reviewed_site_form_duplicates(root), set())
+
     def test_reviewed_migrated_forms_preserve_xml_semantics(self):
         excluded = BUILDER.reviewed_admin_migrated_forms(ROOT)
         self.assertIn(PurePosixPath("admin/models/forms/projectteam.xml"), excluded)

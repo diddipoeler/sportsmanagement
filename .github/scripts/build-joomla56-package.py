@@ -947,6 +947,34 @@ def reviewed_admin_form_duplicates(root):
     return excluded
 
 
+def reviewed_site_form_duplicates(root):
+    """Trial only identical legacy site forms with verified native field namespaces."""
+    excluded = set()
+    prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
+    core = {"hidden", "text", "user", "list", "calendar", "textarea", "editor", "number", "media"}
+    for name in ("editperson", "editteam", "editprojectteam"):
+        relative = PurePosixPath("site/models/forms") / (name + ".xml")
+        old, new = root / relative, root / "site/forms" / (name + ".xml")
+        if any(not p.is_file() or p.is_symlink() for p in (old, new)):
+            continue
+        if old.read_bytes() != new.read_bytes():
+            continue
+        try:
+            native = ET.parse(new).getroot()
+        except ET.ParseError:
+            continue
+        if native.tag != "form" or native.get("addfieldprefix") != prefix:
+            continue
+        if any(key in node.attrib for node in native.iter() for key in ("addfieldpath", "addrulepath")):
+            continue
+        fields = {node.get("type", "").lower() for node in native.iter("field")} - core
+        paths = (root / "admin/src/Field" / (field.capitalize() + "Field.php") for field in fields)
+        if any(not path.is_file() or path.is_symlink() for path in paths):
+            continue
+        excluded.add(relative)
+    return excluded
+
+
 # Reviewed differences are intentional native migrations, not XML equivalence.
 # Pin both Git blob identities so future edits require a fresh review.
 REVIEWED_NATIVE_FORM_REVISIONS = {
@@ -1103,7 +1131,7 @@ def retired_installer_helper_trial(root):
 def retired_import_helper_trial(root):
     """Omit two reviewed legacy helper entry points after reduced CI passed."""
     return reviewed_retired_helpers(root, {
-        "admin/helpers/xml_parser.php": "f9a2e0768dc004ab555e541479d774c220bb86aef2298d8149bfcdb5b698fbbd",
+        "admin/helpers/xml_parser.php": "422e1a2bf4e49c68abd6526ed39216360061d5bf7c5bb70cda870f264b4e83e5",
         "admin/helpers/sepa_helper.php": "d4c1a5bfab6acf3dfa677611beea893d507b4160b0db66a87aa779e2dba54f2c",
     })
 
@@ -1140,6 +1168,11 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # Nine controller bridges passed all reduced installations in run 49484686017.
     redundant.update(reviewed_site_controller_bridges(root, extended=prune_site_layouts))
     redundant.update(standard_admin_form_exclusions(root))
+    # These three native frontend forms are exercised in the reduced package
+    # only until installed runtime parity has been confirmed. Retain the old
+    # XML copies on existing sites and in the standard package.
+    if prune_site_layouts:
+        redundant.update(reviewed_site_form_duplicates(root))
     # All 22 forwarding files passed four reduced install/upgrade scenarios.
     redundant.update(reviewed_admin_form_bridges(root))
     if prune_admin_layouts:

@@ -90,6 +90,13 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Table {
         {
         }
 
+        /**
+         * Load only the existing fixture row before editing.
+         * @param int $id Requested record ID.
+         * @return bool Whether the fixture exists.
+         */
+        public function load(int $id): bool { return $id === 12; }
+
         public function bind($data): bool
         {
             static::$bound = (array) $data;

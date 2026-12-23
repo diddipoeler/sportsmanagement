@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Controller;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\EditprojectteamModel;
+use Diddipoeler\Component\SportsManagement\Site\Service\FrontendEntityEditContext;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
 
@@ -46,8 +47,10 @@ final class EditprojectteamController extends FormController
      */
     public function submit(): bool
     {
-        $this->checkToken('post');
-        $this->assertEditorPermission();
+        if ($this->input->getMethod() !== 'POST' || !$this->checkToken('post', false)) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+        }
+        $this->assertEditorPermission($this->input->post->getArray());
 
         return true;
     }
@@ -68,18 +71,21 @@ final class EditprojectteamController extends FormController
      */
     public function save($key = null, $urlVar = null)
     {
-        $this->checkToken();
-        $this->assertEditorPermission();
+        if ($this->input->getMethod() !== 'POST' || !$this->checkToken('post', false)) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+        }
 
-        $input = $this->input;
-        $data = $input->post->getArray();
-        $id = $input->getInt('id', 0);
-        $saved = $this->editProjectTeamModel()->updItem($data);
+        $data = $this->input->post->getArray();
+        $this->assertEditorPermission($data);
+        $id = self::redirectId($data['id'] ?? null);
+        $data['id'] = $id;
+        $data['p'] = self::redirectId($data['p'] ?? null);
+        $saved = $id > 0 && $data['p'] > 0 && $this->editProjectTeamModel()->updItem($data);
 
         if (!$saved) {
             $this->setRedirect(
                 'index.php?option=com_sportsmanagement&view=editprojectteam&tmpl=component&id=' . $id
-                . '&ptid=' . self::redirectId($data['ptid'] ?? 0)
+                . '&ptid=' . $id
                 . '&p=' . self::redirectId($data['p'] ?? 0)
                 . '&tid=' . self::redirectId($data['tid'] ?? 0),
                 Text::_('JERROR_AN_ERROR_HAS_OCCURRED'),
@@ -92,7 +98,7 @@ final class EditprojectteamController extends FormController
         if ($this->getTask() === 'apply') {
             $this->setRedirect(
                 'index.php?option=com_sportsmanagement&view=editprojectteam&tmpl=component&id=' . $id
-                . '&ptid=' . self::redirectId($data['ptid'] ?? 0)
+                . '&ptid=' . $id
                 . '&p=' . self::redirectId($data['p'] ?? 0)
                 . '&tid=' . self::redirectId($data['tid'] ?? 0),
                 Text::_('COM_SPORTSMANAGEMENT_EDIT_PROJECTTEAM_SAVED')
@@ -154,16 +160,13 @@ final class EditprojectteamController extends FormController
      * com_sportsmanagement independently of successful CSRF verification.
      * Denies missing identities instead of calling a method on null.
      *
+     * @param array $post Explicit submitted database context, if any.
      * @return void
-     * @throws \RuntimeException When component edit permission is missing.
+     * @throws \RuntimeException When component edit permission or local context is missing.
      */
-    private function assertEditorPermission(): void
+    private function assertEditorPermission(array $post = []): void
     {
-        $identity = $this->app->getIdentity();
-
-        if ($identity === null || !$identity->authorise('core.edit', 'com_sportsmanagement')) {
-            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
-        }
+        FrontendEntityEditContext::assertAccess($this->app, false, $post);
     }
 
     /**

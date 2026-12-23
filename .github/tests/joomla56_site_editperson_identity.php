@@ -44,26 +44,16 @@ namespace Joomla\CMS\MVC\Controller {
 
 namespace {
     define('_JEXEC', 1);
+    require_once __DIR__ . '/fixtures/frontend_entity_editor.php';
     require_once dirname(__DIR__, 2) . '/site/src/Controller/EditpersonController.php';
 
-    $application = new class {
-        public ?object $identity = null;
-
-        /**
-         * Return the identity offered to the person-editing controller.
-         *
-         * @return object|null Current fake Joomla user or null.
-         */
-        public function getIdentity(): ?object
-        {
-            return $this->identity;
-        }
-    };
+    $application = new \SportsManagement\Tests\EditorApplication();
 
     $controller = new \Diddipoeler\Component\SportsManagement\Site\Controller\EditpersonController($application);
     $permission = new \ReflectionMethod($controller, 'assertEditorPermission');
 
     $guest = new class {
+        public int $id = 0;
         /**
          * Simulate Joomla's component ACL lookup.
          *
@@ -95,6 +85,7 @@ namespace {
     }
 
     $application->identity = new class {
+        public int $id = 17;
         /**
          * Authorise a component editor for the positive test case.
          *

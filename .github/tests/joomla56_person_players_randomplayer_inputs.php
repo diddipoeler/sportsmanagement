@@ -101,6 +101,13 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Table {
          * @return void
          */
         public function __construct(mixed $db) {}
+
+        /**
+         * Load only the existing fixture row before editing.
+         * @param int $id Requested record ID.
+         * @return bool Whether the fixture exists.
+         */
+        public function load(int $id): bool { return $id === 15; }
         /**
          * Capture the submitted person fields for later write assertions.
          * @param array $data Form data passed to the fake table.

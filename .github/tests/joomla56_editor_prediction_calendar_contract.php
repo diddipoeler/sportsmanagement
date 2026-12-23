@@ -20,8 +20,17 @@ namespace Joomla\CMS\MVC\Controller {
     class FormController
     {
         protected mixed $app = null;
-        protected function checkToken(): void {}
-        public function setTestApplication(object $application): void { $this->app = $application; }
+        protected object $input;
+        protected function checkToken(string $method = 'post', bool $redirect = true): bool
+        {
+            if ($method !== 'post' || $redirect !== false) { throw new \LogicException('Expected explicit POST token guard.'); }
+            return true;
+        }
+        public function setTestApplication(object $application): void
+        {
+            $this->app = $application;
+            $this->input = $application->getInput();
+        }
     }
 }
 
@@ -41,6 +50,7 @@ namespace Joomla\Database {
 
 namespace {
     define('_JEXEC', 1);
+    require_once __DIR__ . '/fixtures/frontend_entity_editor.php';
     $root = dirname(__DIR__, 2);
 
     foreach (['Editperson', 'Editteam', 'Editclub'] as $name) {
@@ -49,6 +59,7 @@ namespace {
         $controller = new $class();
 
         $identity = new class {
+            public int $id = 17;
             public array $permissions = [];
             public function authorise(string $action, string $asset): bool
             {
@@ -56,10 +67,7 @@ namespace {
                     && in_array($action, $this->permissions, true);
             }
         };
-        $app = new class($identity) {
-            public function __construct(private object $identity) {}
-            public function getIdentity(): object { return $this->identity; }
-        };
+        $app = new \SportsManagement\Tests\EditorApplication($identity);
         $controller->setTestApplication($app);
 
         // Valid session tokens are not sufficient without edit ACL.
