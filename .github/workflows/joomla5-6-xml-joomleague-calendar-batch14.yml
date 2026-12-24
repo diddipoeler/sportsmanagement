@@ -69,7 +69,6 @@ jobs:
             admin/src/Controller/JsmgcalendarController.php
             admin/src/Controller/JsmgcalendarimportController.php
             admin/src/Controller/JsmgcalendarsController.php
-            modules/mod_sportsmanagement_ranking/helper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
 
@@ -115,8 +114,8 @@ jobs:
           grep -Fq 'public function import(): void' admin/src/Controller/JsmgcalendarimportController.php
           grep -Fq "getModel('Jsmgcalendarimport'" admin/src/Controller/JsmgcalendarimportController.php
           grep -Fq "getModel(\$name = 'Jsmgcalendar'" admin/src/Controller/JsmgcalendarsController.php
-          grep -Fq 'class RankingCompatibilityHelper extends \stdClass' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
-          grep -Fq 'Factory::getContainer()' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq 'class RankingCompatibilityHelper extends \stdClass' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
 
           php -l admin/src/Service/LegacyImportZipService.php
           php .github/tests/phpdoc_metadata.php admin/src/Service/LegacyImportZipService.php
@@ -124,3 +123,9 @@ jobs:
           grep -Fq 'getStream($entry)' admin/src/Service/LegacyImportZipService.php
 
           echo 'Joomla 5/6 XML/JoomLeague/calendar batch 14 contracts OK'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php

@@ -39,7 +39,6 @@ jobs:
             site/controllers/eventsranking.php
             site/controllers/jlxmlexports.php
             admin/models/fields/actseason.php
-            modules/mod_sportsmanagement_teamplayers/helper.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           )
 
@@ -63,8 +62,10 @@ jobs:
 
           grep -Fq 'SportsManagement native Actseason field could not be loaded.' admin/models/fields/actseason.php
           grep -Fq 'class_alias(ActseasonField::class' admin/models/fields/actseason.php
-          grep -Fq 'SportsManagement TeamPlayers dependency could not be loaded:' modules/mod_sportsmanagement_teamplayers/helper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq "Factory::getContainer()->get(DatabaseInterface::class)" modules/mod_sportsmanagement_teamplayers/helper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq "getHelper('TeamPlayersHelper')" modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class TeamPlayersCompatibilityHelper' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq "Factory::getContainer()->get(DatabaseInterface::class)" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
 
           if grep -n '@version[[:space:]]*4\.24' "${files[@]}"; then
             echo 'Old 4.24 metadata remains in Batch 39 PHP files.' >&2

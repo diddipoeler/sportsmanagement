@@ -53,7 +53,7 @@ namespace {
         throw new \RuntimeException('Legacy Joomla application or input access regression.');
     }
 
-    require_once $root . '/modules/mod_sportsmanagement_act_season/helper.php';
+    require_once $root . '/modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php';
     $rows = [
         (object) ['federation' => '0007', 'federation_name' => 'Regional'],
         (object) ['federation' => 7, 'federation_name' => 'Duplicate'],
@@ -75,7 +75,7 @@ namespace {
     });
 
     try {
-        $federations = \modJSMActSeasonHelper::getDataFederation($rows);
+        $federations = \Diddipoeler\Module\SportsManagementActSeason\Site\Helper\ActSeasonCompatibilityHelper::getDataFederation($rows);
     } finally {
         restore_error_handler();
     }
@@ -87,7 +87,7 @@ namespace {
         throw new \RuntimeException('Invalid or duplicate federation rows were accepted.');
     }
 
-    $id = new \ReflectionMethod(\modJSMActSeasonHelper::class, 'positiveFederationId');
+    $id = new \ReflectionMethod(\Diddipoeler\Module\SportsManagementActSeason\Site\Helper\ActSeasonCompatibilityHelper::class, 'positiveFederationId');
 
     foreach ([
         ['0004', 4], [5, 5], ['0', 0], [false, 0],

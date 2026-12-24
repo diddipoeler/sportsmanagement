@@ -68,7 +68,7 @@ jobs:
           provider='modules/mod_sportsmanagement_eventsranking/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_eventsranking/helper.php'
+          legacy_helper='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
           legacy_helper_compatibility='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
           layout='modules/mod_sportsmanagement_eventsranking/tmpl/default.php'
 
@@ -90,6 +90,8 @@ jobs:
           grep -Fq "getHelper('EventsRankingHelper')" "$dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver' "$helper"
           grep -Fq 'SiteRouteHelper' "$helper"
-          grep -Fq "class_alias(EventsRankingCompatibilityHelper::class, 'modSMEventsrankingHelper')" "$legacy_helper"
+          test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
+          grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class EventsRankingCompatibilityHelper' modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           grep -Fq 'final class EventsRankingCompatibilityHelper' "$legacy_helper" "$legacy_helper_compatibility"
           grep -Fq 'rankingData' "$layout"

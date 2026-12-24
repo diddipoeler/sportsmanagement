@@ -31,8 +31,8 @@ jobs:
           site_list=site/src/Model/SportsManagementListModel.php
           module_matches=modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php
           module_projectmap=modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
-          module_act_season=modules/mod_sportsmanagement_act_season/helper.php
-          module_eventsranking=modules/mod_sportsmanagement_eventsranking/helper.php
+          module_act_season=modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          module_eventsranking=modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           module_eventsranking_compatibility='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
 
           files=(
@@ -263,3 +263,11 @@ jobs:
           set -euo pipefail
           test ! -e modules/mod_sportsmanagement_projectmap/helper.php
           grep -Fq "getHelper('ProjectMapHelper')" modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
+          grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php

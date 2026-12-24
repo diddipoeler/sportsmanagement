@@ -71,10 +71,10 @@ jobs:
             admin/views/jsmgcalendarimport/tmpl/default.php
             admin/views/update/tmpl/default.php
             admin/views/updates/tmpl/default.php
-            modules/mod_sportsmanagement_club_birthday/helper.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
-            modules/mod_sportsmanagement_eventsranking/helper.php
-            modules/mod_sportsmanagement_gcalendar/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -96,19 +96,14 @@ jobs:
         run: |
           set -euo pipefail
           helpers=(
-            modules/mod_sportsmanagement_club_birthday/helper.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
-            modules/mod_sportsmanagement_eventsranking/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
 
           for file in "${helpers[@]}"; do
             sources=("$file")
-            case "$file" in
-              modules/mod_sportsmanagement_count_rekord/helper.php) sources+=("modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_club_birthday/helper.php) sources+=("modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_eventsranking/helper.php) sources+=("modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php") ;;
-            esac
             grep -Fq -- '?DatabaseInterface $database = null' "${sources[@]}"
 
             # Factory::getContainer() is supported in Joomla 5/6 and is
@@ -123,3 +118,15 @@ jobs:
           done
 
           echo 'Joomla 5/6 batch 268 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
+          grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_gcalendar/helper.php
+          grep -Fq "getHelper('GcalendarHelper')" modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php

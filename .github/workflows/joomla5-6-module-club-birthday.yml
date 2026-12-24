@@ -31,7 +31,7 @@ jobs:
           provider=modules/mod_sportsmanagement_club_birthday/services/provider.php
           dispatcher=modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
           native_helper=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
-          helper=modules/mod_sportsmanagement_club_birthday/helper.php
+          helper=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           helper_compatibility='modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
           entry=modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.php
           test ! -e "$entry"
@@ -92,7 +92,9 @@ jobs:
           grep -Fq 'Joomla\Filesystem\File' "$native_helper"
           grep -q 'File::exists' "$native_helper"
 
-          grep -Fq "class_alias(ClubBirthdayCompatibilityHelper::class, 'modSportsmanagementClubBirthdayHelper')" "$helper"
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class ClubBirthdayCompatibilityHelper' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           grep -q 'class ClubBirthdayCompatibilityHelper' "$helper" "$helper_compatibility"
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$helper" "$helper_compatibility"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$helper" "$helper_compatibility"

@@ -80,11 +80,11 @@ jobs:
             admin/views/player/tmpl/edit.php
             admin/views/clubs/tmpl/default.php
             admin/views/matches/tmpl/default.php
-            modules/mod_sportsmanagement_birthday/helper.php
-            modules/mod_sportsmanagement_clubicons/helper.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
-            modules/mod_sportsmanagement_firstleagueoverview/helper.php
-            modules/mod_sportsmanagement_gcalendar/helper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -98,19 +98,16 @@ jobs:
         run: |
           set -euo pipefail
           helpers=(
-            modules/mod_sportsmanagement_birthday/helper.php
-            modules/mod_sportsmanagement_clubicons/helper.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
-            modules/mod_sportsmanagement_firstleagueoverview/helper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
           for file in "${helpers[@]}"; do
             sources=("$file")
             case "$file" in
-              modules/mod_sportsmanagement_birthday/helper.php) sources+=("modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php" "modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_firstleagueoverview/helper.php) sources+=("modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_clubicons/helper.php) sources+=("modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_count_rekord/helper.php) sources+=("modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php) sources+=("modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php") ;;
             esac
             grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
             if grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' "${sources[@]}"; then
@@ -123,3 +120,17 @@ jobs:
             fi
           done
           echo 'Joomla 5/6 batch 257 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_birthday/helper.php
+          grep -Fq "getHelper('BirthdayHelper')" modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq "getHelper('ClubiconsHelper')" modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_firstleagueoverview/helper.php
+          grep -Fq "getHelper('FirstLeagueOverviewHelper')" modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_gcalendar/helper.php
+          grep -Fq "getHelper('GcalendarHelper')" modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php

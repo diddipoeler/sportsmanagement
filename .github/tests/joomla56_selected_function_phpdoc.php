@@ -110,13 +110,13 @@ $paths = [
     'admin/src/Controller/LeaguesController.php',
     'admin/src/Controller/DatabasetoolController.php',
     'admin/src/Model/DatabasetoolModel.php',
-    'modules/mod_sportsmanagement_count_rekord/helper.php',
+    'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php',
     'admin/src/Model/ClubnamesModel.php',
     'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php',
     'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php',
     'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php',
     'modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php',
-    'modules/mod_sportsmanagement_gcalendar/helper.php',
+    'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php',
     'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php',
     'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php',
     'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php',
@@ -128,7 +128,7 @@ $paths = [
     'modules/mod_sportsmanagement_rquotes/src/Helper/QuoteText.php',
     'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php',
     'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php',
-    'modules/mod_sportsmanagement_rquotes/helper.php',
+    'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php',
 ];
 
 // Keep the documented Joomla 5/6 router, image, database and admin view

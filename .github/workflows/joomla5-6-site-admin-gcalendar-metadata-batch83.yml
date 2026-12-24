@@ -56,7 +56,7 @@ jobs:
             admin/src/Helper/ExtensionLanguageHelper.php
             admin/src/Helper/ExtendedFormHelper.php
             admin/src/Helper/PersonAgeHelper.php
-            modules/mod_sportsmanagement_gcalendar/helper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
             modules/mod_sportsmanagement_gcalendar/services/provider.php
             modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php
@@ -101,3 +101,9 @@ jobs:
           grep -Fq "new ModuleDispatcherFactory('Diddipoeler\\\\Module\\\\SportsManagementGcalendar')" "$provider"
           grep -Fq "new HelperFactory('Diddipoeler\\\\Module\\\\SportsManagementGcalendar\\\\Site\\\\Helper')" "$provider"
           grep -Fq 'new Module()' "$provider"
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_gcalendar/helper.php
+          grep -Fq "getHelper('GcalendarHelper')" modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php

@@ -48,7 +48,6 @@ jobs:
             site/controller.php
             admin/sportsmanagement.php
             admin/services/provider.php
-            modules/mod_sportsmanagement_act_season/helper.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
             modules/mod_sportsmanagement_act_season/services/provider.php
             modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
@@ -76,3 +75,9 @@ jobs:
           grep -Fq 'HelperFactory' modules/mod_sportsmanagement_act_season/services/provider.php
           grep -Fq 'final class Dispatcher extends AbstractModuleDispatcher' modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
           grep -Fq 'final class ActSeasonHelper' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php

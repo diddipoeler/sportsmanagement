@@ -38,7 +38,7 @@ jobs:
           files=(
             site/views/teamstats/view.html.php
             admin/src/View/Jsmgcalendarimport/HtmlView.php
-            modules/mod_sportsmanagement_gcalendar/helper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -61,3 +61,9 @@ jobs:
           grep -Fq -- 'SportsManagement GCalendar legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 173 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_gcalendar/helper.php
+          grep -Fq "getHelper('GcalendarHelper')" modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php

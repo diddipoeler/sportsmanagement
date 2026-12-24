@@ -36,15 +36,21 @@ jobs:
         run: |
           php -l site/src/Model/SportsmanagementLegacyModel.php
           php -l admin/helpers/sportsmanagement.php
-          php -l modules/mod_sportsmanagement_act_season/helper.php
+          php -l modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           php -l .github/tests/joomla56-legacy-app-federation-regression.php
-          php .github/scripts/check-php-headers.php site/src/Model/SportsmanagementLegacyModel.php admin/helpers/sportsmanagement.php modules/mod_sportsmanagement_act_season/helper.php
+          php .github/scripts/check-php-headers.php site/src/Model/SportsmanagementLegacyModel.php admin/helpers/sportsmanagement.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
       - name: Confirm full function descriptions in site, admin and module
         run: |
           php .github/scripts/check-php-function-docs.php \
             site/src/Model/SportsmanagementLegacyModel.php \
             admin/helpers/sportsmanagement.php \
-            modules/mod_sportsmanagement_act_season/helper.php \
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
       - name: Verify legacy resolvers and bounded federation IDs
         run: php .github/tests/joomla56-legacy-app-federation-regression.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php

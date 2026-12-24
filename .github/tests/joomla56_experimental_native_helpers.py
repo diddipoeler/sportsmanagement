@@ -73,12 +73,22 @@ class NativeHelperTrialTest(unittest.TestCase):
                     self.assertFalse((root / path).exists())
 
             custom = PurePosixPath("modules/mod_sportsmanagement_clubicons/helper.php")
-            (root / custom).write_bytes((root / custom).read_bytes() + b"\n// local override")
+            (root / custom).write_bytes(b"<?php // local override")
             xml = PurePosixPath("admin/helpers/parser_php5.php")
             (root / "admin/src/Legacy/Xml/XMLTag.php").unlink()
             changed, _ = BUILDER.experimental_native_helper_bridges(
                 root, manifest, regular_xml, extended=True)
             self.assertEqual(changed, expected - {custom, xml})
+            self.assertEqual((root / custom).read_bytes(), b"<?php // local override")
+            manifest_path = root / custom.parent / (custom.parent.name + ".xml")
+            module_manifest = ET.parse(manifest_path)
+            ET.SubElement(module_manifest.getroot().find("files"), "filename").text = "helper.php"
+            module_manifest.write(manifest_path, encoding="utf-8")
+            BUILDER.build(root, root / "custom.zip")
+            with ZipFile(root / "custom.zip") as archive:
+                self.assertEqual(archive.read(str(custom)), b"<?php // local override")
+                self.assertIn(b">helper.php</filename>", archive.read(str(manifest_path.relative_to(root))))
+
 
     def test_trial_changes_only_reviewed_files_and_manifests(self):
         manifest = ET.fromstring("""<extension type="component" method="upgrade">
@@ -139,13 +149,14 @@ class NativeHelperTrialTest(unittest.TestCase):
                     else:
                         self.assertFalse((root / path).exists())
 
-            # A local bridge edit or missing native replacement prevents its exclusion.
+            # A locally restored bridge or missing native replacement prevents its exclusion.
             candidate = PurePosixPath("modules/mod_sportsmanagement_ranking/helper.php")
-            (root / candidate).write_bytes((root / candidate).read_bytes() + b"\n// custom")
+            (root / candidate).write_bytes(b"<?php // custom")
             component = PurePosixPath("admin/helpers/TVarDumper.php")
             (root / BUILDER.EXPERIMENTAL_COMPONENT_HELPERS[str(component)][1]).unlink()
             changed, _ = BUILDER.experimental_native_helper_bridges(root, manifest, standard_xml)
             self.assertEqual(changed, extra - {candidate, component})
+            self.assertEqual((root / candidate).read_bytes(), b"<?php // custom")
 
 
 if __name__ == "__main__":

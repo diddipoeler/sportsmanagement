@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
@@ -14,6 +15,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
@@ -37,9 +39,9 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_count_rekord/helper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
-            modules/mod_sportsmanagement_firstleagueoverview/helper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -47,16 +49,13 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            if [[ "$file" == */helper.php ]]; then
-              grep -Fq -- 'SportsManagementDatabaseResolver::class' "$file"
-            fi
-            if [[ "$file" == */helper.php ]]; then
-              grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
-            fi
-            grep -Fq -- 'throw new \RuntimeException' "$file"
           done
-          grep -Fq -- 'CountRekordHelper::class => __DIR__' modules/mod_sportsmanagement_count_rekord/helper.php
+          test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class CountRekordCompatibilityHelper' modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
           grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
-          grep -Fq -- 'SiteRouteHelper::class' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
-          grep -Fq -- 'FirstLeagueOverviewHelper::class => __DIR__' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+          grep -Fq 'SiteRouteHelper::view(' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
+          test ! -e modules/mod_sportsmanagement_firstleagueoverview/helper.php
+          grep -Fq "getHelper('FirstLeagueOverviewHelper')" modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class FirstLeagueOverviewCompatibilityHelper' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php

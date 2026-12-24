@@ -112,7 +112,7 @@ jobs:
           site_trait='site/src/Model/TeamplanEventDataTrait.php'
           admin_bridge='admin/tables/projectteam.php'
           admin_table='admin/src/Table/ProjectteamTable.php'
-          module_helper_bridge='modules/mod_sportsmanagement_teamplayers/helper.php'
+          module_helper_bridge='modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
           provider='modules/mod_sportsmanagement_teamplayers/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
@@ -149,3 +149,9 @@ jobs:
           grep -Fq 'SiteRouteHelper' "$helper"
           grep -Fq "require __DIR__ . '/native.php';" "$default_layout"
           grep -Fq 'use Joomla\CMS\Language\Text;' "$native_layout"
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq "getHelper('TeamPlayersHelper')" modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php

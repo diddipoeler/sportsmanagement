@@ -50,7 +50,6 @@ jobs:
             admin/models/fields/agegrouplist.php
             admin/models/fields/eventtypelist.php
             admin/models/fields/projectrounds.php
-            modules/mod_sportsmanagement_firstleagueoverview/helper.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           )
 
@@ -79,5 +78,11 @@ jobs:
           grep -Fq -- 'instanceof DatabaseInterface' site/src/Helper/CountriesHelper.php
           grep -Fq -- 'country database service is unavailable.' site/src/Helper/CountriesHelper.php
 
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
-          grep -Fq -- 'FirstLeagueOverview legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+          grep -Fq -- 'FirstLeagueOverview legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_firstleagueoverview/helper.php
+          grep -Fq "getHelper('FirstLeagueOverviewHelper')" modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php

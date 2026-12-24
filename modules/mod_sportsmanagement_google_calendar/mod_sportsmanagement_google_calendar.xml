@@ -17,7 +17,6 @@
         
         <filename>update-server.xml</filename>
         <folder>tmpl</folder>
-        <filename>helper.php</filename>
     </files>
 
     <languages folder="language">

@@ -36,15 +36,12 @@ jobs:
       - name: Check the newly documented component and module APIs
         run: |
           php .github/scripts/check-php-function-docs.php \
-            modules/mod_sportsmanagement_birthday/helper.php \
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php \
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php \
-            modules/mod_sportsmanagement_eventsranking/helper.php \
-            modules/mod_sportsmanagement_playgroundplan/helper.php \
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php \
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php \
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php \
-            modules/mod_sportsmanagement_rquotes/helper.php \
-            modules/mod_sportsmanagement_ranking/helper.php \
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php \
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php \
             site/helpers/comments.php \
             site/helpers/ranking.php \
@@ -140,3 +137,17 @@ jobs:
           set -euo pipefail
           test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
           grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_birthday/helper.php
+          grep -Fq "getHelper('BirthdayHelper')" modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
+          grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_playgroundplan/helper.php
+          grep -Fq "getHelper('PlaygroundPlanHelper')" modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq "getHelper('RquotesHelper')" modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php

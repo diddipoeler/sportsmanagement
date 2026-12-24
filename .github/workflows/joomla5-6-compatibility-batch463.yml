@@ -37,7 +37,7 @@ jobs:
           files=(
             site/models/rosteralltime.php
             admin/models/seasonteam.php
-            modules/mod_sportsmanagement_clubicons/helper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -61,6 +61,7 @@ jobs:
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/seasonteam.php
 
-          grep -Fq -- "if (!class_exists('modJSMClubiconsHelper', false))" modules/mod_sportsmanagement_clubicons/helper.php
+          test ! -e modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq "getHelper('ClubiconsHelper')" modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class ClubiconsCompatibilityHelper' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
           grep -Fq -- 'final class ClubiconsCompatibilityHelper' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
-          grep -Fq "class_alias(ClubiconsCompatibilityHelper::class, 'modJSMClubiconsHelper')" modules/mod_sportsmanagement_clubicons/helper.php

@@ -31,7 +31,6 @@ jobs:
             modules/mod_sportsmanagement_birthday/services/provider.php \
             modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php \
-            modules/mod_sportsmanagement_birthday/helper.php \
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php \
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php \
             modules/mod_sportsmanagement_birthday/tmpl/default.php \
@@ -68,7 +67,7 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/BirthdayHelper.php').read_text(encoding='utf-8')
-          facade = '\n'.join((base / name).read_text(encoding='utf-8') for name in ('helper.php', 'src/Helper/BirthdayCompatibilityHelper.php', 'src/Helper/BirthdayDataCompatibilityHelper.php'))
+          facade = '\n'.join((base / name).read_text(encoding='utf-8') for name in ('src/Helper/BirthdayCompatibilityHelper.php', 'src/Helper/BirthdayDataCompatibilityHelper.php'))
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
           resolver = Path('site/src/Service/SportsManagementSiteApplicationResolver.php').read_text(encoding='utf-8')
 
@@ -120,3 +119,9 @@ jobs:
 
           print('Native Birthday module contracts OK')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_birthday/helper.php
+          grep -Fq "getHelper('BirthdayHelper')" modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php

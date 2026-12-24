@@ -59,7 +59,7 @@ jobs:
             admin/src/Legacy/LegacyModelAliases.php
             admin/src/Legacy/LegacyAdministratorViewAliases.php
             admin/src/View/Smquotes/HtmlView.php
-            modules/mod_sportsmanagement_rquotes/helper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
             modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php
           )
 
@@ -121,3 +121,9 @@ jobs:
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$dispatcher"
 
           echo 'Joomla 5/6 batch 131 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq "getHelper('RquotesHelper')" modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php

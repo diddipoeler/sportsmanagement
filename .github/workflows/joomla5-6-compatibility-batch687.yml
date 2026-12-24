@@ -41,7 +41,6 @@ jobs:
           files=(
             admin/src/Helper/ExtraFieldsSaveHelper.php
             site/src/Model/SportsManagementListModel.php
-            modules/mod_sportsmanagement_birthday/helper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           )
@@ -81,3 +80,9 @@ jobs:
           if facade.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('Birthday legacy facade should resolve the site application only in its helper')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_birthday/helper.php
+          grep -Fq "getHelper('BirthdayHelper')" modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php

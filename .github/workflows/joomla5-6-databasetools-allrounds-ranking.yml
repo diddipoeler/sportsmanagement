@@ -25,7 +25,6 @@ jobs:
           files=(
             admin/src/Model/DatabasetoolsModel.php
             site/src/Model/AllprojectroundsModel.php
-            modules/mod_sportsmanagement_ranking/helper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
             modules/mod_sportsmanagement_ranking/services/provider.php
             modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
@@ -72,7 +71,7 @@ jobs:
           ranking_provider=modules/mod_sportsmanagement_ranking/services/provider.php
           ranking_dispatcher=modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
           ranking_helper=modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php
-          ranking_legacy_helper=modules/mod_sportsmanagement_ranking/helper.php
+          ranking_legacy_helper=modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           ranking_default=modules/mod_sportsmanagement_ranking/tmpl/default.php
           ranking_native=modules/mod_sportsmanagement_ranking/tmpl/native.php
 
@@ -110,3 +109,9 @@ jobs:
           fi
 
           echo 'Joomla 5/6 database tools, all rounds and ranking contracts OK'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php

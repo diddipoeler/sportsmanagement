@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Extension/SportsManagementComponent.php
             site/sportsmanagement.php
-            modules/mod_sportsmanagement_clubicons/helper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,7 +68,7 @@ jobs:
           if entry.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('Legacy site entry should resolve the site application only in its closure')
 
-          clubicons = Path('modules/mod_sportsmanagement_clubicons/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php').read_text()
+          clubicons = Path('modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in clubicons:
               raise SystemExit('Clubicons legacy site application helper is missing')
           if '$app = self::siteApplication();' not in clubicons:
@@ -76,3 +76,9 @@ jobs:
           if clubicons.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('Clubicons should resolve the site application only in its helper')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq "getHelper('ClubiconsHelper')" modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php

@@ -30,14 +30,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=modules/mod_sportsmanagement_teamplayers/helper.php
+          file=modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           done
           grep -Fq -- '@version    5.6.0' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq -- 'SiteRouteHelper::class' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq -- 'SportsManagementDatabaseResolver::class' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq -- 'TeamPlayersHelper::class => __DIR__' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq 'SiteRouteHelper::view(' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php
+          grep -Fq 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve(' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq "getHelper('TeamPlayersHelper')" modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class TeamPlayersCompatibilityHelper' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           grep -Fq -- 'throw new \RuntimeException' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php

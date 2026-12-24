@@ -1,6 +1,6 @@
 <?php
 /**
- * Verify the native Joomla 5/6 module compatibility classes and historical aliases.
+ * Verify namespaced module compatibility classes and retired global aliases.
  *
  * @version    5.6.0
  * @author     diddipoeler
@@ -66,52 +66,42 @@ namespace {
         'teamstats_ranking' => ['TeamStatsRanking', 'TeamStatsRankingCompatibilityHelper', ['modSportsmanagementTeamStatHelper']],
     ];
 
-    $retired = ['trainingsdata', 'uefawertung', 'teamstatistics_counter', 'new_project', 'playground_ticker', 'teamstats_ranking', 'projectmap'];
     $nativeByAlias = [];
     foreach ($modules as $module => [$namespace, $class, $aliases]) {
         $base = $root . '/modules/mod_sportsmanagement_' . $module;
         $native = 'Diddipoeler\\Module\\SportsManagement' . $namespace . '\\Site\\Helper\\' . $class;
-        if (in_array($module, $retired, true)) {
-            require_once $base . '/src/Helper/' . $class . '.php';
-            require_once $base . '/src/Helper/' . $class . '.php';
-            if ((new \ReflectionClass($native))->getName() !== $native || is_file($base . '/helper.php')) {
-                throw new \RuntimeException('Native module helper retirement contract failed: ' . $module);
-            }
-            foreach ($aliases as $alias) {
-                if (class_exists($alias, false)) {
-                    throw new \RuntimeException('Retired global module alias reappeared: ' . $alias);
-                }
-                $nativeByAlias[$alias] = $native;
-            }
-            continue;
+        $file = $base . '/src/Helper/' . $class . '.php';
+        require_once $file;
+        require_once $file;
+        if ((new \ReflectionClass($native))->getName() !== $native || is_file($base . '/helper.php')) {
+            throw new \RuntimeException('Native module helper retirement contract failed: ' . $module);
         }
-        if (($argv[1] ?? '') === 'native-first') {
-            require_once $base . '/src/Helper/' . $class . '.php';
-            if ($module === 'birthday') {
-                require_once $base . '/src/Helper/BirthdayDataCompatibilityHelper.php';
-            }
-        }
-        // Direct historical includes must work even before Joomla's namespace map
-        // is rebuilt, and repeated includes must not redeclare any class.
-        require $base . '/helper.php';
-        require $base . '/helper.php';
-
         foreach ($aliases as $alias) {
-            if (!class_exists($alias, false) || (new \ReflectionClass($alias))->getName() !== $native) {
-                throw new \RuntimeException('Historical module alias does not resolve to native class: ' . $alias);
+            if (class_exists($alias, false)) {
+                throw new \RuntimeException('Retired global module alias reappeared: ' . $alias);
             }
+            $nativeByAlias[$alias] = $native;
         }
     }
 
-    // Birthday has an additional historical instance facade and a global sort function.
-    $birthdayNative = 'Diddipoeler\\Module\\SportsManagementBirthday\\Site\\Helper\\BirthdayDataCompatibilityHelper';
-    if (!class_exists('modSportsmanagementBirthdayDataHelper', false)
-        || (new \ReflectionClass('modSportsmanagementBirthdayDataHelper'))->getName() !== $birthdayNative
-        || !function_exists('jsm_birthday_sort')) {
-        throw new \RuntimeException('Historical Birthday facade or sort function is missing.');
+    require_once $root . '/modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php';
+    require_once $root . '/modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php';
+    require_once $root . '/modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php';
+    $birthdayNative = \Diddipoeler\Module\SportsManagementBirthday\Site\Helper\BirthdayDataCompatibilityHelper::class;
+    if ((new \ReflectionClass($birthdayNative))->getName() !== $birthdayNative
+        || class_exists('modSportsmanagementBirthdayDataHelper', false)
+        || function_exists('jsm_birthday_sort')) {
+        throw new \RuntimeException('Birthday native data helper or global retirement contract failed.');
     }
-    if (!is_subclass_of('modJSMRankingHelper', \stdClass::class)) {
-        throw new \RuntimeException('Historical Ranking helper no longer extends stdClass.');
+    $nativeByAlias['modSportsmanagementBirthdayDataHelper'] = $birthdayNative;
+    $rows = [['age' => 5, 'days_to_birthday' => 1], ['age' => 9, 'days_to_birthday' => 1],
+        ['age' => 10, 'days_to_birthday' => 3]];
+    $sorted = \Diddipoeler\Module\SportsManagementBirthday\Site\Helper\BirthdayHelper::sortPersons($rows);
+    if (array_column($sorted, 'age') !== [9, 5, 10]) {
+        throw new \RuntimeException('Native Birthday sort contract changed.');
+    }
+    if (!is_subclass_of($nativeByAlias['modJSMRankingHelper'], \stdClass::class)) {
+        throw new \RuntimeException('Native Ranking compatibility helper no longer extends stdClass.');
     }
 
     // Ensure the historical public method shape, including static and reference parameters.
@@ -147,14 +137,14 @@ namespace {
         }
     }
 
-    $calendar = new \ModGoogleCalendarHelper(['api_key' => ['invalid'], 'calendar_id' => 'example']);
+    $calendar = new \Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarCompatibilityHelper(['api_key' => ['invalid'], 'calendar_id' => 'example']);
     if ($calendar->nextEvents(5) !== []) {
         throw new \RuntimeException('Malformed credentials reached the native Google Calendar transport.');
     }
-    if (!(new \ReflectionMethod('sportsmanagementModGCalendarHelper', 'getCalendars'))->isStatic()
-        || !(new \ReflectionMethod('modRquotesHelper', 'getRandomRquote'))->isStatic()) {
+    if (!(new \ReflectionMethod($nativeByAlias['sportsmanagementModGCalendarHelper'], 'getCalendars'))->isStatic()
+        || !(new \ReflectionMethod($nativeByAlias['modRquotesHelper'], 'getRandomRquote'))->isStatic()) {
         throw new \RuntimeException('Historical static module API changed.');
     }
 
-    echo "Native module compatibility contracts and remaining aliases passed.\n";
+    echo "Native module compatibility contracts and global alias retirement passed.\n";
 }

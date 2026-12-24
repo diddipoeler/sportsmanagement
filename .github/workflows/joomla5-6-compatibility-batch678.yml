@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Controller/TeamplayersController.php
             site/src/Model/PersonModel.php
-            modules/mod_sportsmanagement_eventsranking/helper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -70,7 +70,7 @@ jobs:
           if person.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('PersonModel should have exactly one Joomla DB container access')
 
-          events = Path('modules/mod_sportsmanagement_eventsranking/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php').read_text()
+          events = Path('modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php').read_text()
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in events:
               raise SystemExit('EventsRanking legacy Joomla DB helper is missing')
           if '$database = self::joomlaDatabase($database);' not in events:
@@ -80,3 +80,9 @@ jobs:
           if events.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('EventsRanking legacy helper should have exactly one Joomla DB container access')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
+          grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php

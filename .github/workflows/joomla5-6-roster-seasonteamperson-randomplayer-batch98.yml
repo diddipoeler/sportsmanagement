@@ -78,7 +78,7 @@ jobs:
           provider='modules/mod_sportsmanagement_randomplayer/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
           module_helper='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php'
-          helper_bridge='modules/mod_sportsmanagement_randomplayer/helper.php'
+          helper_bridge='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
           helper_bridge_compatibility='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
           default_layout='modules/mod_sportsmanagement_randomplayer/tmpl/default.php'
           native_layout='modules/mod_sportsmanagement_randomplayer/tmpl/native.php'
@@ -108,6 +108,8 @@ jobs:
           grep -Fq 'final class RandomPlayerHelper' "$module_helper"
           grep -Fq 'SportsManagementDatabaseResolver' "$module_helper"
           grep -Fq 'random_int' "$module_helper"
-          grep -Fq 'modJSMRandomplayerHelper' "$helper_bridge" "$helper_bridge_compatibility"
+          test ! -e modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq "getHelper('RandomPlayerHelper')" modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class RandomPlayerCompatibilityHelper' modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           grep -Fq "require __DIR__ . '/native.php';" "$default_layout"
           grep -Fq 'mod-sm-randomplayer' "$native_layout"

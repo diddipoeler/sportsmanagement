@@ -32,13 +32,13 @@ jobs:
             site/src/Model/ClubplanViewDataModel.php
             site/src/Model/MatchreportMatchDataModel.php
             site/src/Model/PlayerMatchDataModel.php
-            modules/mod_sportsmanagement_club_birthday/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_club_birthday/services/provider.php
             modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
             modules/mod_sportsmanagement_club_birthday/tmpl/default.php
             modules/mod_sportsmanagement_club_birthday/tmpl/default_carousel.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
             modules/mod_sportsmanagement_count_rekord/services/provider.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
@@ -72,7 +72,7 @@ jobs:
             grep -Fq '$this->getDatabase()' "$file"
           done
 
-          club_bridge=modules/mod_sportsmanagement_club_birthday/helper.php
+          club_bridge=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           club_bridge_compatibility='modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
           club_dispatcher=modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
           club_helper=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
@@ -84,7 +84,7 @@ jobs:
           ! grep -Fq '$app->getContainer()' "$club_bridge" "$club_bridge_compatibility"
           ! grep -Fq '$app->getContainer()' "$club_dispatcher"
 
-          count_bridge=modules/mod_sportsmanagement_count_rekord/helper.php
+          count_bridge=modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
           count_bridge_compatibility='modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
           count_dispatcher=modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
           count_helper=modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
@@ -96,13 +96,13 @@ jobs:
           ! grep -Fq '->getApplication()->getContainer()' "$count_dispatcher"
 
           module_files=(
-            modules/mod_sportsmanagement_club_birthday/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_club_birthday/services/provider.php
             modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
             modules/mod_sportsmanagement_club_birthday/tmpl/default.php
             modules/mod_sportsmanagement_club_birthday/tmpl/default_carousel.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
             modules/mod_sportsmanagement_count_rekord/services/provider.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
@@ -115,3 +115,11 @@ jobs:
           fi
 
           echo 'Joomla 5/6 match view data and module contracts OK'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php

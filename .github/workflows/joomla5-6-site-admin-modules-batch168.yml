@@ -38,7 +38,7 @@ jobs:
           files=(
             site/views/rankingalltime/view.html.php
             admin/src/View/Transifex/HtmlView.php
-            modules/mod_sportsmanagement_clubicons/helper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -62,7 +62,13 @@ jobs:
 
           grep -Fq -- 'Native Joomla 5/6 administrator translation overview.' admin/src/View/Transifex/HtmlView.php
 
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_clubicons/helper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
-          grep -Fq -- 'SportsManagement Clubicons legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_clubicons/helper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+          grep -Fq -- 'SportsManagement Clubicons legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 168 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq "getHelper('ClubiconsHelper')" modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php

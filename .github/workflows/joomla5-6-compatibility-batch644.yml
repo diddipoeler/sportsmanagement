@@ -41,7 +41,6 @@ jobs:
           files=(
             admin/src/Model/PlaygroundModel.php
             site/src/Model/ClubplanModel.php
-            modules/mod_sportsmanagement_birthday/helper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           )
@@ -87,3 +86,9 @@ jobs:
           if birthday.count('self::joomlaDatabase($database)') != 2:
               raise SystemExit('Birthday helper facades do not use centralized database fallback')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_birthday/helper.php
+          grep -Fq "getHelper('BirthdayHelper')" modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php

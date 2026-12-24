@@ -39,7 +39,6 @@ jobs:
           files=(
             admin/src/Service/MatchTimelineWriteService.php
             site/src/View/SportsManagementHtmlView.php
-            modules/mod_sportsmanagement_sports_type_statistics/helper.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           )
 
@@ -77,3 +76,9 @@ jobs:
           if sports.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('SportsTypeStatistics should have exactly one Joomla DB container access')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_sports_type_statistics/helper.php
+          grep -Fq "getHelper('SportsTypeStatisticsHelper')" modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php

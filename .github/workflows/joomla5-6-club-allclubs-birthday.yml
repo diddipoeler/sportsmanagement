@@ -27,7 +27,6 @@ jobs:
             admin/src/Helper/RemoteImageDownloadHelper.php
             site/src/Model/AllclubsModel.php
             site/src/Service/SportsManagementSiteApplicationResolver.php
-            modules/mod_sportsmanagement_birthday/helper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
             modules/mod_sportsmanagement_birthday/services/provider.php
@@ -77,7 +76,7 @@ jobs:
           birthday_provider=modules/mod_sportsmanagement_birthday/services/provider.php
           birthday_dispatcher=modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
           birthday_helper=modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
-          birthday_facade=modules/mod_sportsmanagement_birthday/helper.php
+          birthday_facade=modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
 
           grep -Fq 'ModuleDispatcherFactory' "$birthday_provider"
           grep -Fq 'HelperFactory' "$birthday_provider"
@@ -90,7 +89,7 @@ jobs:
           ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$birthday_dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$birthday_helper"
           grep -Fq 'SiteRouteHelper::view(' "$birthday_helper"
-          grep -Fq 'BirthdayHelper::sortPersons' "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+          grep -Fq 'public static function sortPersons(' modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
@@ -118,3 +117,9 @@ jobs:
           grep -Fq 'data-bs-ride="carousel"' modules/mod_sportsmanagement_birthday/tmpl/jssor.php
 
           echo 'Joomla 5/6 club/allclubs/birthday contracts OK'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_birthday/helper.php
+          grep -Fq "getHelper('BirthdayHelper')" modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php

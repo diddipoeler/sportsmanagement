@@ -39,7 +39,6 @@ jobs:
           files=(
             site/views/results/view.html.php
             admin/src/View/Imagehandler/HtmlView.php
-            modules/mod_sportsmanagement_teamplayers/helper.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
@@ -63,7 +62,13 @@ jobs:
           grep -Fq -- 'SportsManagement Imagehandler view requires the Joomla administrator application.' admin/src/View/Imagehandler/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Imagehandler/HtmlView.php
 
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_teamplayers/helper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq -- 'SportsManagement TeamPlayers legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_teamplayers/helper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq -- 'SportsManagement TeamPlayers legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 165 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq "getHelper('TeamPlayersHelper')" modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php

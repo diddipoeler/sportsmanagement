@@ -46,13 +46,12 @@ jobs:
             modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php
             modules/mod_sportsmanagement_playground_ticker/tmpl/default.php
-            modules/mod_sportsmanagement_playgroundplan/helper.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
             modules/mod_sportsmanagement_playgroundplan/services/provider.php
             modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
             modules/mod_sportsmanagement_playgroundplan/tmpl/default.php
-            modules/mod_sportsmanagement_randomplayer/helper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
             modules/mod_sportsmanagement_randomplayer/services/provider.php
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php
@@ -85,9 +84,9 @@ jobs:
           slider_helper=modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php
           playground_dispatcher=modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
           plan_helper=modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
-          plan_legacy=modules/mod_sportsmanagement_playgroundplan/helper.php
+          plan_legacy=modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           random_dispatcher=modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
-          random_legacy=modules/mod_sportsmanagement_randomplayer/helper.php
+          random_legacy=modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           random_legacy_compatibility='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
 
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$slider_helper"
@@ -122,3 +121,11 @@ jobs:
           set -euo pipefail
           test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
           grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_playgroundplan/helper.php
+          grep -Fq "getHelper('PlaygroundPlanHelper')" modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq "getHelper('RandomPlayerHelper')" modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php

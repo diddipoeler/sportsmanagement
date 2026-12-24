@@ -38,7 +38,7 @@ jobs:
           files=(
             site/views/ranking/view.html.php
             admin/src/View/Updates/HtmlView.php
-            modules/mod_sportsmanagement_rquotes/helper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -63,3 +63,9 @@ jobs:
           grep -Fq -- 'private static function siteApplication(): CMSApplicationInterface' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 166 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq "getHelper('RquotesHelper')" modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php

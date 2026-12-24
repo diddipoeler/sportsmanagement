@@ -39,7 +39,6 @@ jobs:
           files=(
             site/views/matrix/view.html.php
             admin/src/View/Github/HtmlView.php
-            modules/mod_sportsmanagement_playgroundplan/helper.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
@@ -66,8 +65,14 @@ jobs:
           grep -Fq -- 'SportsManagement Github view requires the Joomla administrator application.' admin/src/View/Github/HtmlView.php
           grep -Fq -- "administrator/components/com_sportsmanagement/assets/css/octicons.css" admin/src/View/Github/HtmlView.php
 
-          grep -Fq -- 'private static function siteApplication(): CMSApplicationInterface' modules/mod_sportsmanagement_playgroundplan/helper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_playgroundplan/helper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq -- 'SportsManagement PlaygroundPlan legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_playgroundplan/helper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq -- 'private static function siteApplication(): CMSApplicationInterface' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq -- 'SportsManagement PlaygroundPlan legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 164 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_playgroundplan/helper.php
+          grep -Fq "getHelper('PlaygroundPlanHelper')" modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php

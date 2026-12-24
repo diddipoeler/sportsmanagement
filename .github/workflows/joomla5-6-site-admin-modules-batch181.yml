@@ -40,7 +40,6 @@ jobs:
           files=(
             site/src/View/Rankingplayerbillard/HtmlView.php
             admin/src/View/Predictiongroup/HtmlView.php
-            modules/mod_sportsmanagement_act_season/helper.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
@@ -66,7 +65,13 @@ jobs:
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/View/Predictiongroup/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Predictiongroup/HtmlView.php
 
-          grep -Fq -- 'use Joomla\CMS\Application\CMSApplicationInterface;' modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
-          grep -Fq -- "SportsManagementSiteApplicationResolver::resolve()" modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          grep -Fq -- 'use Joomla\CMS\Application\CMSApplicationInterface;' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          grep -Fq -- "SportsManagementSiteApplicationResolver::resolve()" modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 181 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php

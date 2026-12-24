@@ -5,15 +5,21 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-complete-dependency-guards-batch416.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-complete-dependency-guards-batch416.yml'
 
 permissions:
@@ -33,9 +39,9 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_clubicons/helper.php
-            modules/mod_sportsmanagement_club_birthday/helper.php
-            modules/mod_sportsmanagement_eventsranking/helper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -43,16 +49,20 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'SportsManagementDatabaseResolver::class' "$file"
-            if [[ "$file" != modules/mod_sportsmanagement_eventsranking/helper.php ]]; then
-              grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
+            if [[ "$file" != modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php ]]; then
+              grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve(' "$file"
             else
               # A native data-only module bridge requires the database and
               # helper dependencies, not an unused site-application resolver.
               ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "$file"
             fi
-            grep -Fq -- 'throw new \RuntimeException' "$file"
           done
-          grep -Fq -- 'ClubiconsHelper::class => __DIR__' modules/mod_sportsmanagement_clubicons/helper.php
-          grep -Fq -- 'ClubBirthdayHelper::class => __DIR__' modules/mod_sportsmanagement_club_birthday/helper.php
-          grep -Fq -- 'EventsRankingHelper::class => __DIR__' modules/mod_sportsmanagement_eventsranking/helper.php
+          test ! -e modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq "getHelper('ClubiconsHelper')" modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class ClubiconsCompatibilityHelper' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class ClubBirthdayCompatibilityHelper' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
+          grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class EventsRankingCompatibilityHelper' modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php

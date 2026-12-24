@@ -51,9 +51,7 @@ jobs:
             admin/models/fields/currentround.php
             admin/models/fields/favteam.php
             admin/models/fields/acteventtype.php
-            modules/mod_sportsmanagement_teamplayers/helper.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-            modules/mod_sportsmanagement_ranking/helper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
 
@@ -83,8 +81,16 @@ jobs:
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamplan/view.html.php
 
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_teamplayers/helper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq -- 'TeamPlayers database service is unavailable.' modules/mod_sportsmanagement_teamplayers/helper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq -- 'TeamPlayers database service is unavailable.' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
 
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
-          grep -Fq -- 'Ranking database service is unavailable.' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq -- 'Ranking database service is unavailable.' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq "getHelper('TeamPlayersHelper')" modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php

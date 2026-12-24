@@ -26,7 +26,7 @@ jobs:
             site/src/Controller/ImagehandlerController.php
             admin/src/Model/SeasonModel.php
             admin/src/Model/LeagueModel.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
             modules/mod_sportsmanagement_count_rekord/services/provider.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
@@ -65,7 +65,7 @@ jobs:
           count_entry=modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php
           test ! -e "$count_entry"
           test ! -e "$count_entry"
-          count_bridge=modules/mod_sportsmanagement_count_rekord/helper.php
+          count_bridge=modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
           count_bridge_compatibility='modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
           count_provider=modules/mod_sportsmanagement_count_rekord/services/provider.php
           count_dispatcher=modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
@@ -95,3 +95,9 @@ jobs:
           fi
 
           echo 'Joomla 5/6 season/league/image/count-record contracts OK'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php

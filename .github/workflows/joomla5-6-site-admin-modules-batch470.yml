@@ -61,8 +61,8 @@ jobs:
             admin/models/fields/federationslist.php
             admin/models/fields/matchdaylist.php
             admin/models/fields/projectpositionreferee.php
-            modules/mod_sportsmanagement_club_birthday/helper.php
-            modules/mod_sportsmanagement_clubicons/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
 
@@ -93,8 +93,8 @@ jobs:
             python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done
 
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_clubicons/helper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
 
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
@@ -105,3 +105,11 @@ jobs:
           set -euo pipefail
           test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
           grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq "getHelper('ClubiconsHelper')" modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php

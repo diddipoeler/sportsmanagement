@@ -46,7 +46,6 @@ jobs:
             site/models/allclubs.php
             admin/tables/agegroup.php
             admin/src/Table/AgegroupTable.php
-            modules/mod_sportsmanagement_sports_type_statistics/helper.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           )
 
@@ -83,10 +82,12 @@ jobs:
             exit 1
           fi
 
-          module_bridge=modules/mod_sportsmanagement_sports_type_statistics/helper.php
+          module_bridge=modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           grep -Fq 'use Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsHelper;' "$module_bridge" modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_bridge" modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
-          grep -Fq "SportsManagement Sports Type Statistics dependency could not be loaded:" "$module_bridge" modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_sports_type_statistics/helper.php
+          grep -Fq "getHelper('SportsTypeStatisticsHelper')" modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class SportsTypeStatisticsCompatibilityHelper' modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           if grep -E -- 'JLoader::|jimport\(|Factory::getDbo\(' "$module_bridge"; then
             echo 'SportsTypeStatistics helper regressed to a legacy Joomla API' >&2
             exit 1

@@ -41,7 +41,6 @@ jobs:
           files=(
             site/models/teamstree.php
             admin/models/teamplayer.php
-            modules/mod_sportsmanagement_ranking/helper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
@@ -65,4 +64,6 @@ jobs:
 
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/teamplayer.php
 
-          grep -Fq -- "if (!class_exists('modJSMRankingHelper', false))" modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class RankingCompatibilityHelper' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php

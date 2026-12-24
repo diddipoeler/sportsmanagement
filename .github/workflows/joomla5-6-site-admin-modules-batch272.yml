@@ -93,8 +93,8 @@ jobs:
             admin/views/projectteams/tmpl/editlist.php
             admin/views/rounds/tmpl/massadd.php
             admin/views/rounds/tmpl/populate.php
-            modules/mod_sportsmanagement_club_birthday/helper.php
-            modules/mod_sportsmanagement_eventsranking/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -120,19 +120,15 @@ jobs:
         run: |
           set -euo pipefail
           helpers=(
-            modules/mod_sportsmanagement_club_birthday/helper.php
-            modules/mod_sportsmanagement_eventsranking/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           )
           for file in "${helpers[@]}"; do
             sources=("$file")
-            case "$file" in
-              modules/mod_sportsmanagement_club_birthday/helper.php) sources+=("modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_eventsranking/helper.php) sources+=("modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php") ;;
-            esac
-            if [[ "$file" == modules/mod_sportsmanagement_eventsranking/helper.php ]]; then
+            if [[ "$file" == modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php ]]; then
               # Native EventsRanking requires database injection, not a site app.
               ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "${sources[@]}"
-              grep -Fq -- 'EventsRankingHelper::class => __DIR__' "$file"
+              grep -Fq -- 'final class EventsRankingCompatibilityHelper' "$file"
             else
               grep -Fq -- "isClient('site')" "${sources[@]}"
               grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
@@ -140,3 +136,11 @@ jobs:
             grep -Fq -- 'getContainer()->get(DatabaseInterface::class)' "${sources[@]}"
           done
           echo 'Joomla 5/6 batch 272 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
+          grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php

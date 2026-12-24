@@ -41,7 +41,6 @@ jobs:
           files=(
             site/src/Legacy/LegacyBootstrap.php
             admin/tables/jsmgcalendarimport.php
-            modules/mod_sportsmanagement_teamplayers/helper.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           )
 
@@ -65,7 +64,7 @@ jobs:
             exit 1
           fi
 
-          teamplayers=modules/mod_sportsmanagement_teamplayers/helper.php
+          teamplayers=modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$teamplayers" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$teamplayers" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           if grep -Fq 'Factory::getApplication()' "$teamplayers" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php; then
@@ -74,3 +73,9 @@ jobs:
           fi
 
           echo 'Joomla 5/6 batch 104 contracts OK'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq "getHelper('TeamPlayersHelper')" modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php

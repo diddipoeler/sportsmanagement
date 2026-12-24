@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Service/MatchWriteService.php
             site/src/Model/AjaxModel.php
-            modules/mod_sportsmanagement_club_birthday/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,7 +68,7 @@ jobs:
           if 'return $this->getDatabase();' not in ajax:
               raise SystemExit('Site AjaxModel Joomla DB helper should use the model database')
 
-          birthday = Path('modules/mod_sportsmanagement_club_birthday/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php').read_text()
+          birthday = Path('modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in birthday:
               raise SystemExit('ClubBirthday legacy site application helper is missing')
           if '$app = self::siteApplication();' not in birthday:
@@ -76,3 +76,9 @@ jobs:
           if birthday.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('ClubBirthday should resolve the site application only in its centralized helper')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php

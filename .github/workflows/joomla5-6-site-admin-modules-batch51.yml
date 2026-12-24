@@ -36,7 +36,7 @@ jobs:
           php -l site/controllers/editperson.php
           php -l admin/models/fields/categorylistk2.php
           php -l admin/src/Field/Categorylistk2Field.php
-          php -l modules/mod_sportsmanagement_act_season/helper.php
+          php -l modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
       - name: Verify required PHP metadata
         run: |
@@ -44,7 +44,7 @@ jobs:
             site/controllers/editperson.php
             admin/models/fields/categorylistk2.php
             admin/src/Field/Categorylistk2Field.php
-            modules/mod_sportsmanagement_act_season/helper.php \
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           )
 
@@ -67,8 +67,9 @@ jobs:
           grep -Fq 'SportsManagement native Categorylistk2 field could not be loaded.' admin/models/fields/categorylistk2.php
           grep -Fq "class_alias(Categorylistk2Field::class, 'JFormFieldcategorylistk2')" admin/models/fields/categorylistk2.php
 
-          grep -Fq 'is_file($file)' modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
-          grep -Fq 'SportsManagement ActSeason dependency could not be loaded:' modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class ActSeasonCompatibilityHelper' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
       - name: Reject stale Batch 51 metadata
         run: |
@@ -76,5 +77,5 @@ jobs:
             site/controllers/editperson.php \
             admin/models/fields/categorylistk2.php \
             admin/src/Field/Categorylistk2Field.php \
-            modules/mod_sportsmanagement_act_season/helper.php \
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php

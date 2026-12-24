@@ -86,12 +86,12 @@ jobs:
             admin/views/specialextensions/tmpl/default_3.php
             admin/views/sportstypes/tmpl/default.php
             admin/views/teamplayers/tmpl/default.php
-            modules/mod_sportsmanagement_firstleagueoverview/helper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
-            modules/mod_sportsmanagement_playgroundplan/helper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
-            modules/mod_sportsmanagement_randomplayer/helper.php
-            modules/mod_sportsmanagement_ranking/helper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -118,22 +118,16 @@ jobs:
         run: |
           set -euo pipefail
           helpers=(
-            modules/mod_sportsmanagement_firstleagueoverview/helper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
-            modules/mod_sportsmanagement_playgroundplan/helper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
-            modules/mod_sportsmanagement_randomplayer/helper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
-            modules/mod_sportsmanagement_ranking/helper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
           for file in "${helpers[@]}"; do
             sources=("$file")
-            case "$file" in
-              modules/mod_sportsmanagement_firstleagueoverview/helper.php) sources+=("modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_playgroundplan/helper.php) sources+=("modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_ranking/helper.php) sources+=("modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_randomplayer/helper.php) sources+=("modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php") ;;
-            esac
             if grep -Eq -- '\$app->getContainer\(|->getApplication\(\)->getContainer\(' "${sources[@]}"; then
               echo "$file accesses a protected application container" >&2
               exit 1
@@ -142,10 +136,10 @@ jobs:
           # Factory::getContainer() is Joomla's public DI access point.
           # Reject protected application container access, not public DI.
           grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_randomplayer/helper.php modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
+          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           echo 'Joomla 5/6 batch 269 contracts OK.'
       - name: Verify retired module helpers and native dispatchers
         shell: bash
@@ -155,3 +149,17 @@ jobs:
           grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
           test ! -e modules/mod_sportsmanagement_projectmap/helper.php
           grep -Fq "getHelper('ProjectMapHelper')" modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_firstleagueoverview/helper.php
+          grep -Fq "getHelper('FirstLeagueOverviewHelper')" modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_playgroundplan/helper.php
+          grep -Fq "getHelper('PlaygroundPlanHelper')" modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq "getHelper('RandomPlayerHelper')" modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq "getHelper('RquotesHelper')" modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php

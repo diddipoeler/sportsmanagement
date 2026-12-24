@@ -111,7 +111,6 @@ jobs:
             admin/tables/match.php \
             admin/tables/season.php \
             admin/tables/treeto.php \
-            modules/mod_sportsmanagement_ranking/helper.php \
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php \
             modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php \
             modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php \
@@ -152,7 +151,7 @@ jobs:
               Path('admin/tables/match.php'),
               Path('admin/tables/season.php'),
               Path('admin/tables/treeto.php'),
-              Path('modules/mod_sportsmanagement_ranking/helper.php'),
+              Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'),
               Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'),
               Path('modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'),
               Path('modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'),
@@ -343,3 +342,9 @@ jobs:
 
           print('Joomla 5/6 site/admin/modules contracts OK')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php

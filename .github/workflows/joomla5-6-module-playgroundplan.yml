@@ -34,7 +34,6 @@ jobs:
           set -euo pipefail
 
           files=(
-            modules/mod_sportsmanagement_playgroundplan/helper.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
             modules/mod_sportsmanagement_playgroundplan/services/provider.php
             modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
@@ -60,7 +59,7 @@ jobs:
           provider=modules/mod_sportsmanagement_playgroundplan/services/provider.php
           dispatcher=modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
           helper=modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
-          bridge=modules/mod_sportsmanagement_playgroundplan/helper.php
+          bridge=modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           template=modules/mod_sportsmanagement_playgroundplan/tmpl/default.php
 
           grep -Fq 'ModuleDispatcherFactory' "$provider"
@@ -86,3 +85,9 @@ jobs:
           fi
 
           echo 'Playground Plan contracts OK'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_playgroundplan/helper.php
+          grep -Fq "getHelper('PlaygroundPlanHelper')" modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php

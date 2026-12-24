@@ -5,13 +5,17 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-dependency-guards-batch389.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-dependency-guards-batch389.yml'
 
 permissions:
@@ -31,8 +35,8 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_randomplayer/helper.php
-            modules/mod_sportsmanagement_rquotes/helper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -40,9 +44,14 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'SportsManagementDatabaseResolver::class' "$file"
-            grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
             ! grep -Fq -- 'JLoader::' "$file"
           done
-          grep -Fq -- 'SiteRouteHelper::class' modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq 'SiteRouteHelper::view(' modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq "getHelper('RandomPlayerHelper')" modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq "getHelper('RquotesHelper')" modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php

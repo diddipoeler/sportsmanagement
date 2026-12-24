@@ -10,6 +10,7 @@ on:
       - 'admin/src/Service/IndividualMatchPairingService.php'
       - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/services/provider.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php'
@@ -23,6 +24,7 @@ on:
       - 'admin/src/Service/IndividualMatchPairingService.php'
       - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/services/provider.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php'
@@ -43,7 +45,7 @@ jobs:
             site/models/about.php
             site/controllers/allpersons.php
             admin/src/Service/IndividualMatchPairingService.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
             modules/mod_sportsmanagement_count_rekord/services/provider.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
@@ -63,8 +65,9 @@ jobs:
           grep -Fq "LegacySiteControllerAliases::load('allpersons')" site/controllers/allpersons.php
           grep -Fq "'allpersons' => 'AllpersonsController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq 'SportsManagement CountRekord dependency could not be loaded:' modules/mod_sportsmanagement_count_rekord/helper.php
-          grep -Fq "CountRekordHelper::class => __DIR__ . '/src/Helper/CountRekordHelper.php'" modules/mod_sportsmanagement_count_rekord/helper.php
+          test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class CountRekordCompatibilityHelper' modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
 
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_count_rekord/services/provider.php
           grep -Fq 'HelperFactory' modules/mod_sportsmanagement_count_rekord/services/provider.php
@@ -72,7 +75,7 @@ jobs:
           grep -Fq 'final class CountRekordHelper' modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
 
           if grep -R -n '@version[[:space:]]*4\.24' \
-            modules/mod_sportsmanagement_count_rekord/{helper.php,services/provider.php,src/Dispatcher/Dispatcher.php,src/Helper/CountRekordHelper.php}; then
+            modules/mod_sportsmanagement_count_rekord/{src/Helper/CountRekordCompatibilityHelper.php,services/provider.php,src/Dispatcher/Dispatcher.php,src/Helper/CountRekordHelper.php}; then
             echo 'Old 4.24 metadata remains in the migrated count record module PHP runtime.' >&2
             exit 1
           fi

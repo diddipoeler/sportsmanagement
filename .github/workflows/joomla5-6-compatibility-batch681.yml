@@ -39,7 +39,6 @@ jobs:
           files=(
             admin/src/Model/AjaxModel.php
             site/src/Model/ImagehandlerModel.php
-            modules/mod_sportsmanagement_teamplayers/helper.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           )
 
@@ -75,3 +74,9 @@ jobs:
           if teamplayers.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('TeamPlayers should resolve the site application only in its centralized helper')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq "getHelper('TeamPlayersHelper')" modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php

@@ -43,7 +43,6 @@ jobs:
             admin/src/Model/MatchLegacyModel.php
             site/helpers/comments.php
             site/src/Helper/LegacyCommentsFacade.php
-            modules/mod_sportsmanagement_ranking/helper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
 
@@ -81,3 +80,9 @@ jobs:
           ):
               raise SystemExit('ranking helper does not expose optional DatabaseInterface injection')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php

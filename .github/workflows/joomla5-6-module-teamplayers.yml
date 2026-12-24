@@ -27,7 +27,6 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_teamplayers/helper.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
             modules/mod_sportsmanagement_teamplayers/services/provider.php
             modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php
@@ -133,3 +132,9 @@ jobs:
 
           print('Native Team Players contracts OK')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq "getHelper('TeamPlayersHelper')" modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php

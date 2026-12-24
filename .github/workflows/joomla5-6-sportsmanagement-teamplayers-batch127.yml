@@ -54,7 +54,6 @@ jobs:
             admin/views/sportsmanagement/view.html.php
             admin/src/View/Sportsmanagement/HtmlView.php
             admin/tmpl/sportsmanagement/edit.php
-            modules/mod_sportsmanagement_teamplayers/helper.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
             modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php
           )
@@ -104,7 +103,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          helper=modules/mod_sportsmanagement_teamplayers/helper.php
+          helper=modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           dispatcher=modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php
           manifest=modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.xml
 
@@ -122,3 +121,9 @@ jobs:
           fi
 
           echo 'Joomla 5/6 batch 127 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq "getHelper('TeamPlayersHelper')" modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php

@@ -97,7 +97,7 @@ jobs:
           provider='modules/mod_sportsmanagement_act_season/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_act_season/helper.php'
+          legacy_helper='modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
           layout='modules/mod_sportsmanagement_act_season/tmpl/default.php'
 
           grep -Fq 'ModuleDispatcherFactory' "$provider"
@@ -111,3 +111,9 @@ jobs:
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$legacy_helper" modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           grep -Fq 'new ActSeasonHelper()' "$legacy_helper" modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           grep -Fq 'SiteRouteHelper::view' "$layout"
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php

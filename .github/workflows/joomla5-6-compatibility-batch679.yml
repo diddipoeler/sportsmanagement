@@ -39,7 +39,6 @@ jobs:
           files=(
             admin/src/Controller/MatchesController.php
             site/src/Model/EditmatchModel.php
-            modules/mod_sportsmanagement_firstleagueoverview/helper.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           )
 
@@ -88,3 +87,9 @@ jobs:
           if overview.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('FirstLeagueOverview should resolve the site application only in its centralized helper')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_firstleagueoverview/helper.php
+          grep -Fq "getHelper('FirstLeagueOverviewHelper')" modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php

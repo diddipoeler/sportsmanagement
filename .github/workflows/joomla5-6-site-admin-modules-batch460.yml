@@ -47,7 +47,6 @@ jobs:
             site/legacy/resultsmatch.php
             site/legacy/resultsround.php
             admin/elements/projects.php
-            modules/mod_sportsmanagement_playgroundplan/helper.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
 
@@ -81,5 +80,11 @@ jobs:
             grep -Fq -- 'throw new \RuntimeException' "$file"
           done
 
-          grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_playgroundplan/helper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq -- 'PlaygroundPlan database service is unavailable.' modules/mod_sportsmanagement_playgroundplan/helper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq -- 'PlaygroundPlan database service is unavailable.' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_playgroundplan/helper.php
+          grep -Fq "getHelper('PlaygroundPlanHelper')" modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php

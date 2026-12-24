@@ -39,7 +39,6 @@ jobs:
           files=(
             admin/src/Model/AjaxModel.php
             site/src/Model/RosterModel.php
-            modules/mod_sportsmanagement_ranking/helper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
 
@@ -81,3 +80,9 @@ jobs:
           if ranking.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('Ranking legacy helper should resolve the site application only in its centralized helper')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php

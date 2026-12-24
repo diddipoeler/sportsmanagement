@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=modules/mod_sportsmanagement_ranking/helper.php
+          file=modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
@@ -43,3 +43,9 @@ jobs:
             fi
           done
           echo 'Joomla 5/6 ranking helper batch 255 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php

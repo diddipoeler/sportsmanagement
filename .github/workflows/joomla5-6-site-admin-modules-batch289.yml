@@ -48,17 +48,13 @@ jobs:
           set -euo pipefail
           files=(
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
-            modules/mod_sportsmanagement_sports_type_statistics/helper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
           )
           for file in "${files[@]}"; do
             sources=("$file")
-            case "$file" in
-              modules/mod_sportsmanagement_sports_type_statistics/helper.php) sources+=("modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_count_rekord/helper.php) sources+=("modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php") ;;
-            esac
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -72,7 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_count_rekord/helper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
           grep -Fq -- 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php
           echo 'Joomla 5/6 batch 289 contracts OK.'
       - name: Verify retired module helpers and native dispatchers
@@ -81,3 +77,11 @@ jobs:
           set -euo pipefail
           test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
           grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_sports_type_statistics/helper.php
+          grep -Fq "getHelper('SportsTypeStatisticsHelper')" modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php

@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Model/AjaxModel.php
             site/src/Model/TeaminfoModel.php
-            modules/mod_sportsmanagement_rquotes/helper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -76,3 +76,9 @@ jobs:
           if rquotes.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('Rquotes legacy helper should resolve the site application only in its centralized helper')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq "getHelper('RquotesHelper')" modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php

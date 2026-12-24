@@ -38,7 +38,6 @@ jobs:
             modules/mod_sportsmanagement_gcalendar/services/provider.php \
             modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php \
-            modules/mod_sportsmanagement_gcalendar/helper.php \
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php \
             modules/mod_sportsmanagement_gcalendar/tmpl/default.php; do
             test -f "$file"
@@ -81,7 +80,7 @@ jobs:
 
           dispatcher = Path('modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = Path('modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php').read_text(encoding='utf-8')
-          facade = Path('modules/mod_sportsmanagement_gcalendar/helper.php').read_text(encoding='utf-8')
+          facade = Path('modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php').read_text(encoding='utf-8')
           compatibility = Path('modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php').read_text(encoding='utf-8')
           provider = Path('modules/mod_sportsmanagement_gcalendar/services/provider.php').read_text(encoding='utf-8')
           template = Path('modules/mod_sportsmanagement_gcalendar/tmpl/default.php').read_text(encoding='utf-8')
@@ -98,7 +97,6 @@ jobs:
               'native helper database injection': (helper, 'DatabaseInterface $db'),
               'compatibility facade site resolver': (compatibility, 'SportsManagementSiteApplicationResolver::resolve()'),
               'compatibility facade database container': (compatibility, 'Factory::getContainer()->get(DatabaseInterface::class)'),
-              'guarded legacy alias': (facade, "class_alias(GcalendarCompatibilityHelper::class, 'sportsmanagementModGCalendarHelper')"),
               'provider dispatcher': (provider, 'ModuleDispatcherFactory'),
               'provider helper': (provider, 'HelperFactory'),
               'native calendar root': (template, 'data-jsm-gcalendar'),
@@ -146,3 +144,9 @@ jobs:
 
           print('Native GCalendar module contracts OK')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_gcalendar/helper.php
+          grep -Fq "getHelper('GcalendarHelper')" modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php

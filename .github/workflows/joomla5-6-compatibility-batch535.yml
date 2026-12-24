@@ -39,8 +39,8 @@ jobs:
 
           files=(
             admin/models/extrafield.php
-            modules/mod_sportsmanagement_gcalendar/helper.php
-            modules/mod_sportsmanagement_google_calendar/helper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -58,3 +58,11 @@ jobs:
           grep -Fq -- 'new Registry((array) $params)' modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           grep -Fq -- 'public function __construct($params = null)' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           grep -Fq -- 'new Registry((array) ($params ?? []))' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_gcalendar/helper.php
+          grep -Fq "getHelper('GcalendarHelper')" modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq "getHelper('GoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php

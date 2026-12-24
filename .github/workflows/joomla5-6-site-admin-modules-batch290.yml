@@ -40,7 +40,6 @@ jobs:
           set -euo pipefail
           files=(
             modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
-            modules/mod_sportsmanagement_sports_type_statistics/helper.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
@@ -56,6 +55,12 @@ jobs:
         run: |
           set -euo pipefail
           grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
-          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_sports_type_statistics/helper.php modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
-          ! grep -Fq -- 'SiteApplication' modules/mod_sportsmanagement_sports_type_statistics/helper.php modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+          ! grep -Fq -- 'SiteApplication' modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           echo 'Joomla 5/6 batch 290 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_sports_type_statistics/helper.php
+          grep -Fq "getHelper('SportsTypeStatisticsHelper')" modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php

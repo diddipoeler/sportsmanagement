@@ -54,7 +54,7 @@ jobs:
             admin/controllers/treetomatch.php
             admin/controllers/treetonode.php
             admin/controllers/treetos.php
-            modules/mod_sportsmanagement_randomplayer/helper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
             modules/mod_sportsmanagement_randomplayer/services/provider.php
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
           )
@@ -91,8 +91,14 @@ jobs:
           grep -Fq -- "LegacyControllerAliases::loadFormBridge('TreetomatchController', 'sportsmanagementControllerTreetomatch');" admin/controllers/treetomatch.php
           grep -Fq -- "LegacyControllerAliases::loadFormBridge('TreetonodeController', 'sportsmanagementControllerTreetonode');" admin/controllers/treetonode.php
           grep -Fq -- "LegacyControllerAliases::loadAdminBridge('TreetosController', 'sportsmanagementControllertreetos');" admin/controllers/treetos.php
-          grep -Fq 'RandomPlayerHelper' modules/mod_sportsmanagement_randomplayer/helper.php modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
+          grep -Fq 'RandomPlayerHelper' modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_randomplayer/services/provider.php
           grep -Fq 'AbstractModuleDispatcher' modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
 
           echo 'Joomla 5/6 roster/matches/tree/randomplayer batch 11 contracts OK'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq "getHelper('RandomPlayerHelper')" modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php

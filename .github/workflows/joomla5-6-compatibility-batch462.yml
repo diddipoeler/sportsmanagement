@@ -41,7 +41,6 @@ jobs:
           files=(
             site/models/treetonode.php
             admin/models/teamstaff.php
-            modules/mod_sportsmanagement_act_season/helper.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
@@ -65,5 +64,7 @@ jobs:
 
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/teamstaff.php
 
-          grep -Fq -- "if (!class_exists('modJSMActSeasonHelper', false))" modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
-          grep -Fq -- 'final class ActSeasonCompatibilityHelper' modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class ActSeasonCompatibilityHelper' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          grep -Fq -- 'final class ActSeasonCompatibilityHelper' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php

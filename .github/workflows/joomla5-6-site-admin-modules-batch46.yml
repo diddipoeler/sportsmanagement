@@ -34,7 +34,7 @@ jobs:
           files=(
             site/controllers/predictionuser.php
             admin/models/fields/associationslist.php
-            modules/mod_sportsmanagement_randomplayer/helper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -55,10 +55,11 @@ jobs:
           grep -Fq 'class_alias(AssociationslistField::class' admin/models/fields/associationslist.php
           grep -Fq 'is_file($nativeField)' admin/models/fields/associationslist.php
 
-          randomplayer='modules/mod_sportsmanagement_randomplayer/helper.php'
+          randomplayer='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
           randomplayer_compatibility='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
-          grep -Fq 'SportsManagement RandomPlayer dependency could not be loaded:' "$randomplayer" "$randomplayer_compatibility"
-          grep -Fq 'if (!class_exists($class, false) && is_file($file))' "$randomplayer" "$randomplayer_compatibility"
+          test ! -e modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq "getHelper('RandomPlayerHelper')" modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class RandomPlayerCompatibilityHelper' modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$randomplayer" "$randomplayer_compatibility"
 
           if grep -n '@version[[:space:]]*4\.24' "${files[@]}"; then

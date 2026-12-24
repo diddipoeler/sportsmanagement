@@ -44,7 +44,7 @@ jobs:
             admin/models/fields/gcalendar.php
             admin/models/fields/teamlist.php
             admin/models/fields/userlist.php
-            modules/mod_sportsmanagement_google_calendar/helper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -77,3 +77,9 @@ jobs:
           grep -Fq -- 'min(2500, max(1, $limit))' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           grep -Fq -- 'catch (\Throwable $e)' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           grep -Fq -- "Log::ERROR" modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq "getHelper('GoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php

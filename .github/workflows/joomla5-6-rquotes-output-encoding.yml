@@ -32,7 +32,7 @@ jobs:
         run: |
           php -l modules/mod_sportsmanagement_rquotes/src/Helper/QuoteText.php
           php -l modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php
-          php -l modules/mod_sportsmanagement_rquotes/helper.php
+          php -l modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           php -l modules/mod_sportsmanagement_rquotes/tmpl/_rquote.php
           php -l modules/mod_sportsmanagement_rquotes/tmpl/sticker.php
       - name: Check quote encoding
@@ -43,4 +43,10 @@ jobs:
           php .github/tests/joomla56_rquotes_text_file_paths.php
       - name: Check Joomla 5/6 file headers and function documentation
         run: |
-          php .github/scripts/check-php-function-docs.php modules/mod_sportsmanagement_rquotes/src/Helper/QuoteText.php modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php modules/mod_sportsmanagement_rquotes/helper.php
+          php .github/scripts/check-php-function-docs.php modules/mod_sportsmanagement_rquotes/src/Helper/QuoteText.php modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq "getHelper('RquotesHelper')" modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php

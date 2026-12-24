@@ -37,7 +37,7 @@ jobs:
           files=(
             site/models/staff.php
             admin/models/rosterposition.php
-            modules/mod_sportsmanagement_google_calendar/helper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -59,6 +59,7 @@ jobs:
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/rosterposition.php
 
-          grep -Fq -- "if (!class_exists('ModJSMGoogleCalendarHelper', false))" modules/mod_sportsmanagement_google_calendar/helper.php
+          test ! -e modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq "getHelper('GoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           grep -Fq -- 'final class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
-          grep -Fq "class_alias(GoogleCalendarCompatibilityHelper::class, 'ModJSMGoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/helper.php

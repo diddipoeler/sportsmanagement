@@ -57,7 +57,7 @@ jobs:
             admin/models/fields/playgroundlist.php
             admin/models/fields/projectlist.php
             admin/models/fields/personlist.php
-            modules/mod_sportsmanagement_google_calendar/helper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -98,3 +98,9 @@ jobs:
           grep -Fq -- '!is_string($rawApiKey)' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           grep -Fq -- '!is_string($rawCalendarId)' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           grep -Fq -- "preg_match('/[\\x00-\\x1F\\x7F]/'" modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq "getHelper('GoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php

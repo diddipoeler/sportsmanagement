@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           files=(
             admin/controller.php
-            modules/mod_sportsmanagement_randomplayer/helper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
             modules/mod_sportsmanagement_randomplayer/services/provider.php
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php
@@ -57,7 +57,7 @@ jobs:
 
           if grep -ERn 'JFactory::|JRequest::|Factory::getApplication\(\)|extends[[:space:]]+JController|extends[[:space:]]+JSMController' \
             admin/controller.php \
-            modules/mod_sportsmanagement_randomplayer/helper.php \
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php \
             modules/mod_sportsmanagement_randomplayer/services/provider.php \
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php; then
@@ -73,3 +73,9 @@ jobs:
           grep -Fq '<version>5.6.0</version>' modules/mod_sportsmanagement_randomplayer/update-server.xml
           grep -Fq '<targetplatform name="joomla" version="[56].*" />' modules/mod_sportsmanagement_randomplayer/update-server.xml
           grep -Fq '<php_minimum>8.1.0</php_minimum>' modules/mod_sportsmanagement_randomplayer/update-server.xml
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq "getHelper('RandomPlayerHelper')" modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php

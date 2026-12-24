@@ -7,6 +7,7 @@ on:
       - 'site/views/rivals/view.html.php'
       - 'admin/src/View/Jlextlmoimports/HtmlView.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch172.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/views/rivals/view.html.php'
       - 'admin/src/View/Jlextlmoimports/HtmlView.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch172.yml'
 
 permissions:
@@ -36,7 +38,7 @@ jobs:
           files=(
             site/views/rivals/view.html.php
             admin/src/View/Jlextlmoimports/HtmlView.php
-            modules/mod_sportsmanagement_club_birthday/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -60,3 +62,9 @@ jobs:
           grep -Fq -- 'SportsManagement LMO imports view requires the Joomla administrator application.' admin/src/View/Jlextlmoimports/HtmlView.php
 
           echo 'Joomla 5/6 batch 172 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php

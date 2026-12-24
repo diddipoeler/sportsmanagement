@@ -41,7 +41,7 @@ jobs:
             admin/models/imagelist.php
             admin/models/ajax.php
             admin/models/installhelper.php
-            modules/mod_sportsmanagement_club_birthday/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -59,5 +59,11 @@ jobs:
           grep -Fq -- "LegacyModelAliases::loadNativeBridge('AjaxModel', 'sportsmanagementModelAjax');" admin/models/ajax.php
           grep -Fq -- "LegacyModelAliases::loadAdminBridge('InstallhelperModel', 'sportsmanagementModelinstallhelper');" admin/models/installhelper.php
           grep -Fq -- "self::loadBridge(\$target, \$legacy, 'SportsManagementAdminModel');" admin/src/Legacy/LegacyModelAliases.php
-          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
-          grep -Fq -- '(new ClubBirthdayHelper())->getData($registry, $app, $database)' modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+          grep -Fq -- '(new ClubBirthdayHelper())->getData($registry, $app, $database)' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php

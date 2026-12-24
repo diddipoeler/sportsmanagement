@@ -5,13 +5,17 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-calendar-module-helper-loaders-batch424.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-calendar-module-helper-loaders-batch424.yml'
 
 permissions:
@@ -31,8 +35,8 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_gcalendar/helper.php
-            modules/mod_sportsmanagement_google_calendar/helper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -40,8 +44,11 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
           done
-          grep -Fq -- 'GcalendarHelper::class => __DIR__' modules/mod_sportsmanagement_gcalendar/helper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::class' modules/mod_sportsmanagement_gcalendar/helper.php
-          grep -Fq -- 'GoogleCalendarHelper::class => __DIR__' modules/mod_sportsmanagement_google_calendar/helper.php
+          test ! -e modules/mod_sportsmanagement_gcalendar/helper.php
+          grep -Fq "getHelper('GcalendarHelper')" modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class GcalendarCompatibilityHelper' modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve(' modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq "getHelper('GoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php

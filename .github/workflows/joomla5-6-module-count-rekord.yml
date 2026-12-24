@@ -38,7 +38,7 @@ jobs:
             modules/mod_sportsmanagement_count_rekord/services/provider.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
             modules/mod_sportsmanagement_count_rekord/tmpl/default.php
           )
 
@@ -108,7 +108,7 @@ jobs:
 
           dispatcher = Path('modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = Path('modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php').read_text(encoding='utf-8')
-          facade = Path('modules/mod_sportsmanagement_count_rekord/helper.php').read_text(encoding='utf-8') + '\n' + Path('modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php').read_text(encoding='utf-8')
+          facade = Path('modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php').read_text(encoding='utf-8')
           provider = Path('modules/mod_sportsmanagement_count_rekord/services/provider.php').read_text(encoding='utf-8')
           if Path('modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php').exists():
               raise SystemExit('Retired module entry point reappeared')
@@ -158,3 +158,9 @@ jobs:
 
           print('Native Count Record module contracts OK')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php

@@ -14,6 +14,7 @@ on:
       - 'admin/controllers/position.php'
       - 'admin/controllers/positions.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch7.yml'
   pull_request:
@@ -29,6 +30,7 @@ on:
       - 'admin/controllers/position.php'
       - 'admin/controllers/positions.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch7.yml'
 
@@ -54,7 +56,7 @@ jobs:
             admin/controllers/playgrounds.php
             admin/controllers/position.php
             admin/controllers/positions.php
-            modules/mod_sportsmanagement_gcalendar/helper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -89,8 +91,14 @@ jobs:
           grep -Fq "LegacyControllerAliases::loadAdminBridge('PositionsController', 'sportsmanagementControllerPositions')" admin/controllers/positions.php
           grep -Fq "LegacySiteControllerAliases::load('updsportsmanagement')" site/controllers/updsportsmanagement.php
           grep -Fq "'updsportsmanagement' => 'UpdsportsmanagementController'" site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq 'GcalendarHelper' modules/mod_sportsmanagement_gcalendar/helper.php
+          grep -Fq 'GcalendarHelper' modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_gcalendar/services/provider.php
 
           echo 'Joomla 5/6 site/admin/modules batch 7 contracts OK'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_gcalendar/helper.php
+          grep -Fq "getHelper('GcalendarHelper')" modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php

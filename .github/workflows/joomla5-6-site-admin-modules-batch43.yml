@@ -38,7 +38,6 @@ jobs:
           files=(
             site/controllers/predictionranking.php
             admin/models/fields/userlist.php
-            modules/mod_sportsmanagement_birthday/helper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           )
@@ -61,9 +60,10 @@ jobs:
           grep -Fq 'class_alias(UserlistField::class' admin/models/fields/userlist.php
           grep -Fq 'is_file($nativeField)' admin/models/fields/userlist.php
 
-          birthday='modules/mod_sportsmanagement_birthday/helper.php'
-          grep -Fq 'SportsManagement native Birthday module helper could not be loaded.' "$birthday" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
-          grep -Fq 'is_file($file)' "$birthday" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+          birthday='modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+          test ! -e modules/mod_sportsmanagement_birthday/helper.php
+          grep -Fq "getHelper('BirthdayHelper')" modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class BirthdayCompatibilityHelper' modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$birthday" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
 
           if grep -n '@version[[:space:]]*4\.24' "${files[@]}"; then

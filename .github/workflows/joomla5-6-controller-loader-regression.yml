@@ -12,6 +12,7 @@ name: Joomla 5/6 controller loader regression
       - 'admin/controllers/databasetool.php'
       - 'admin/controllers/databasetools.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - 'site/src/Controller/UpdsportsmanagementController.php'
@@ -37,6 +38,7 @@ name: Joomla 5/6 controller loader regression
       - 'admin/controllers/databasetool.php'
       - 'admin/controllers/databasetools.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - 'site/src/Controller/UpdsportsmanagementController.php'
@@ -78,12 +80,12 @@ jobs:
             admin/controllers/cpanel.php \
             admin/controllers/databasetool.php \
             admin/controllers/databasetools.php \
-            modules/mod_sportsmanagement_eventsranking/helper.php \
-            modules/mod_sportsmanagement_firstleagueoverview/helper.php; do
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php \
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php; do
             php -l "$path"
           done
       - name: Check file-level PHPDoc tags
-        run: php .github/tests/phpdoc_metadata.php site/controllers/results.php site/controllers/treetonode.php site/controllers/uefawertung.php site/controllers/updsportsmanagement.php admin/controllers/cpanel.php admin/controllers/databasetool.php admin/controllers/databasetools.php modules/mod_sportsmanagement_eventsranking/helper.php modules/mod_sportsmanagement_firstleagueoverview/helper.php
+        run: php .github/tests/phpdoc_metadata.php site/controllers/results.php site/controllers/treetonode.php site/controllers/uefawertung.php site/controllers/updsportsmanagement.php admin/controllers/cpanel.php admin/controllers/databasetool.php admin/controllers/databasetools.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
       - name: Check native bridge paths and module database guards
         run: php .github/tests/joomla56_controller_bridge_loading.php
       - name: Check Joomla 5/6 native security and ranking regressions
@@ -128,3 +130,11 @@ jobs:
             site/src/Controller/UpdsportsmanagementController.php \
             admin/src/Controller/DatabasetoolController.php
           php .github/tests/joomla56_admin_maintenance_guard.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
+          grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_firstleagueoverview/helper.php
+          grep -Fq "getHelper('FirstLeagueOverviewHelper')" modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php

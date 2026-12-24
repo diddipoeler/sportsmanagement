@@ -39,7 +39,6 @@ jobs:
           files=(
             admin/src/Helper/ExtraFieldsReadHelper.php
             site/router.php
-            modules/mod_sportsmanagement_act_season/helper.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           )
 
@@ -77,3 +76,9 @@ jobs:
           if season.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('ActSeason should resolve the site application only in its helper')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php

@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
           files=(
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
-            modules/mod_sportsmanagement_sports_type_statistics/helper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -44,12 +44,10 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            if [[ "$file" == */helper.php ]]; then
-              grep -Fq -- 'SportsManagementDatabaseResolver::class' "$file"
-            fi
-            grep -Fq -- 'throw new \RuntimeException' "$file"
           done
           test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
           grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
           grep -Fq -- 'SiteRouteHelper::view(' modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
-          grep -Fq -- 'SportsTypeStatisticsHelper::class => __DIR__' modules/mod_sportsmanagement_sports_type_statistics/helper.php modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_sports_type_statistics/helper.php
+          grep -Fq "getHelper('SportsTypeStatisticsHelper')" modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class SportsTypeStatisticsCompatibilityHelper' modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php

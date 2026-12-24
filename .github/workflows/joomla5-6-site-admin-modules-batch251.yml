@@ -47,7 +47,7 @@ jobs:
             site/views/results/tmpl/form.php
             admin/src/Field/DependsqlField.php
             admin/src/Field/MultidependsqlField.php
-            modules/mod_sportsmanagement_club_birthday/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -71,7 +71,13 @@ jobs:
           ! grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/Field/DependsqlField.php
           ! grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/Field/MultidependsqlField.php
 
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
-          ! grep -Fq 'use Joomla\CMS\Application\SiteApplication;' modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+          ! grep -Fq 'use Joomla\CMS\Application\SiteApplication;' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 251 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php

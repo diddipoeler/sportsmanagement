@@ -42,7 +42,7 @@ jobs:
             admin/src/Service/SportsManagementMVCFactory.php
             site/src/View/SportsManagementHtmlView.php
             site/src/View/Editmatch/HtmlView.php
-            modules/mod_sportsmanagement_gcalendar/helper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -97,3 +97,9 @@ jobs:
           if gcalendar.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('GCalendar should have exactly one Joomla DB container access')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_gcalendar/helper.php
+          grep -Fq "getHelper('GcalendarHelper')" modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php

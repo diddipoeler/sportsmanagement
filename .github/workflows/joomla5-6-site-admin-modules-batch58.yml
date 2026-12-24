@@ -9,6 +9,7 @@ on:
       - 'admin/models/fields/federationslist.php'
       - 'admin/src/Field/FederationslistField.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch58.yml'
   pull_request:
     branches:
@@ -18,6 +19,7 @@ on:
       - 'admin/models/fields/federationslist.php'
       - 'admin/src/Field/FederationslistField.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch58.yml'
 
 jobs:
@@ -34,14 +36,14 @@ jobs:
           php -l site/src/Controller/UpdsportsmanagementController.php
           php -l admin/models/fields/federationslist.php
           php -l admin/src/Field/FederationslistField.php
-          php -l modules/mod_sportsmanagement_count_rekord/helper.php
+          php -l modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
       - name: Required migration metadata
         run: |
           files=(
             site/src/Controller/UpdsportsmanagementController.php
             admin/models/fields/federationslist.php
             admin/src/Field/FederationslistField.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             grep -F '@version    5.6.0' "$file"
@@ -56,13 +58,13 @@ jobs:
           grep -F 'is_file($nativeField)' admin/models/fields/federationslist.php
           grep -F 'SportsManagement native Federationslist field could not be loaded.' admin/models/fields/federationslist.php
           grep -F "class_alias(FederationslistField::class, 'JFormFieldFederationsList')" admin/models/fields/federationslist.php
-          grep -F "CountRekordHelper::class => __DIR__ . '/src/Helper/CountRekordHelper.php'" modules/mod_sportsmanagement_count_rekord/helper.php
-          grep -F 'is_file($file)' modules/mod_sportsmanagement_count_rekord/helper.php
-          grep -F 'SportsManagement CountRekord dependency could not be loaded:' modules/mod_sportsmanagement_count_rekord/helper.php
+          test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class CountRekordCompatibilityHelper' modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
       - name: Reject stale metadata
         run: |
           ! grep -R '@version[[:space:]]\+4\.24' \
             site/src/Controller/UpdsportsmanagementController.php \
             admin/models/fields/federationslist.php \
             admin/src/Field/FederationslistField.php \
-            modules/mod_sportsmanagement_count_rekord/helper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php

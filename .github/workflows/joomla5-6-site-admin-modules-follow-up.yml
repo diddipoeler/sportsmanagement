@@ -36,7 +36,7 @@ jobs:
 
           actseason_dispatcher=modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
           actseason_helper=modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
-          clubbirthday_bridge=modules/mod_sportsmanagement_club_birthday/helper.php
+          clubbirthday_bridge=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           clubbirthday_bridge_compatibility='modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
           clubbirthday_dispatcher=modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
           clubbirthday_helper=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
@@ -113,3 +113,9 @@ jobs:
           set -euo pipefail
           test ! -e modules/mod_sportsmanagement_projectmap/helper.php
           grep -Fq "getHelper('ProjectMapHelper')" modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php

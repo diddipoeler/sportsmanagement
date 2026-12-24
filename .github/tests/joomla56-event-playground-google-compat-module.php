@@ -80,10 +80,10 @@ namespace Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper {
 
 namespace {
     define('_JEXEC', 1);
-    require_once dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_google_calendar/helper.php';
+    require_once dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php';
 
     $native = \Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarHelper::class;
-    $helper = new \ModJSMGoogleCalendarHelper(['api_key' => 'api-key', 'calendar_id' => 'club@example.org']);
+    $helper = new \Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarCompatibilityHelper(['api_key' => 'api-key', 'calendar_id' => 'club@example.org']);
 
     set_error_handler(static function (int $severity, string $message): never {
         throw new \ErrorException($message, 0, $severity);
@@ -116,7 +116,7 @@ namespace {
             }
         }
 
-        if (\ModJSMGoogleCalendarHelper::duration((object) []) !== '90 minutes') {
+        if (\Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarCompatibilityHelper::duration((object) []) !== '90 minutes') {
             throw new \RuntimeException('Legacy duration helper is not delegated.');
         }
 
@@ -128,7 +128,7 @@ namespace {
             ['api_key' => 'valid', 'calendar_id' => ['bad']],
             ['api_key' => '', 'calendar_id' => 'club@example.org'],
         ] as $settings) {
-            $invalid = new \ModJSMGoogleCalendarHelper($settings);
+            $invalid = new \Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarCompatibilityHelper($settings);
             $before = count($native::$calls);
 
             if ($invalid->nextEvents(5) !== [] || count($native::$calls) !== $before) {

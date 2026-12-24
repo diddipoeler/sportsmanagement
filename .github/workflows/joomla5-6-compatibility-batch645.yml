@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Model/RoundsModel.php
             site/src/Model/ClubplanModel.php
-            modules/mod_sportsmanagement_club_birthday/helper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -80,7 +80,7 @@ jobs:
               if required not in segment:
                   raise SystemExit(f'Missing Clubplan PHP slug builder: {required}')
 
-          helper = Path('modules/mod_sportsmanagement_club_birthday/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php').read_text()
+          helper = Path('modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php').read_text()
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in helper:
               raise SystemExit('Club Birthday database helper is missing')
           if 'self::joomlaDatabase($database)' not in helper:
@@ -88,3 +88,9 @@ jobs:
           if helper.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('Club Birthday helper should have exactly one Joomla DB container fallback')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
+          grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php

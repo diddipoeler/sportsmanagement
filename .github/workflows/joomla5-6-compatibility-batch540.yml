@@ -47,7 +47,7 @@ jobs:
             admin/models/matchstatistic.php
             admin/models/positioneventtype.php
             admin/models/positionstatistic.php
-            modules/mod_sportsmanagement_clubicons/helper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -72,5 +72,11 @@ jobs:
           grep -Fq -- "LegacyModelAliases::loadAdminBridge('MatchstatisticModel', 'sportsmanagementModelMatchstatistic');" admin/models/matchstatistic.php
           grep -Fq -- "LegacyModelAliases::loadAdminBridge('PositioneventtypeModel', 'sportsmanagementModelpositioneventtype');" admin/models/positioneventtype.php
           grep -Fq -- "LegacyModelAliases::loadAdminBridge('PositionstatisticModel', 'sportsmanagementModelpositionstatistic');" admin/models/positionstatistic.php
-          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_clubicons/helper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
-          grep -Fq -- '(new ClubiconsHelper())->getData($registry, $module, $app)' modules/mod_sportsmanagement_clubicons/helper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+          grep -Fq -- '(new ClubiconsHelper())->getData($registry, $module, $app)' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq "getHelper('ClubiconsHelper')" modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php

@@ -36,7 +36,7 @@ jobs:
           php -l site/src/Controller/PredictionentryController.php
           php -l admin/models/fields/customcalendar.php
           php -l admin/src/Field/CustomcalendarField.php
-          php -l modules/mod_sportsmanagement_google_calendar/helper.php
+          php -l modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           php -l modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
 
       - name: Verify required PHP metadata
@@ -45,7 +45,7 @@ jobs:
             site/src/Controller/PredictionentryController.php
             admin/models/fields/customcalendar.php
             admin/src/Field/CustomcalendarField.php
-            modules/mod_sportsmanagement_google_calendar/helper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
           )
 
@@ -62,11 +62,10 @@ jobs:
           grep -Fq 'SportsManagement native Customcalendar field could not be loaded.' admin/models/fields/customcalendar.php
           grep -Fq "class_alias(CustomcalendarField::class, 'JFormFieldCustomCalendar')" admin/models/fields/customcalendar.php
 
-          grep -Fq 'is_file($file)' modules/mod_sportsmanagement_google_calendar/helper.php
-          grep -Fq 'SportsManagement native Google Calendar module helper could not be loaded.' modules/mod_sportsmanagement_google_calendar/helper.php
+          test ! -e modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq "getHelper('GoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           grep -Fq 'final class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
-          grep -Fq "class_alias(GoogleCalendarCompatibilityHelper::class, 'ModJSMGoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/helper.php
-          grep -Fq "class_alias('ModJSMGoogleCalendarHelper', 'ModGoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/helper.php
 
       - name: Reject stale Batch 56 metadata
         run: |
@@ -74,5 +73,5 @@ jobs:
             site/src/Controller/PredictionentryController.php \
             admin/models/fields/customcalendar.php \
             admin/src/Field/CustomcalendarField.php \
-            modules/mod_sportsmanagement_google_calendar/helper.php \
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php \
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php

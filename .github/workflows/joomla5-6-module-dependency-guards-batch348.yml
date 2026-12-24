@@ -35,7 +35,6 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_ranking/helper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
             modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
           )
@@ -47,7 +46,9 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
           done
-          grep -Fq -- 'SportsManagement Ranking dependency could not be loaded:' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class RankingCompatibilityHelper' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_new_project/helper.php
           grep -Fq "getHelper('NewProjectHelper')" modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php
       - name: Verify retired module helpers and native dispatchers

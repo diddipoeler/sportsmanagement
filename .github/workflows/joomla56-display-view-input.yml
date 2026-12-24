@@ -71,7 +71,7 @@ jobs:
           php -l .github/tests/joomla56_admin_github_issue_identity.php
           php -l site/src/Helper/RoundPaginationHelper.php
           php -l modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php
-          php -l modules/mod_sportsmanagement_sports_type_statistics/helper.php
+          php -l modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           php -l .github/tests/joomla56_admin_projects_action_feedback.php
           php -l .github/tests/joomla56_round_navigation_slugs.php
           php -l .github/tests/joomla56_sports_type_statistics_scope.php
@@ -85,7 +85,6 @@ jobs:
             admin/src/Controller/DisplayController.php \
             modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php \
-            modules/mod_sportsmanagement_sports_type_statistics/helper.php \
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php \
             site/src/Helper/RoundPaginationHelper.php \
             admin/src/Controller/ProjectsController.php \
@@ -108,3 +107,9 @@ jobs:
         run: php .github/tests/joomla56_admin_github_issue_response.php
       - name: Verify GitHub commit list API field and URL boundaries
         run: php .github/tests/joomla56_admin_github_commit_list.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_sports_type_statistics/helper.php
+          grep -Fq "getHelper('SportsTypeStatisticsHelper')" modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php

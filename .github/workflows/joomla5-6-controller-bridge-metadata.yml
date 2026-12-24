@@ -90,7 +90,6 @@ jobs:
             admin/controllers/division.php
             admin/controllers/divisions.php
             admin/src/Controller/AjaxController.php
-            modules/mod_sportsmanagement_act_season/helper.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
             modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
           )
@@ -133,7 +132,7 @@ jobs:
           grep -Eq 'class_alias\(DivisionsController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.DivisionsController.,' admin/controllers/divisions.php
           test ! -e modules/mod_sportsmanagement_liveticker/helper.php
           grep -Fq "getHelper('LivetickerHelper')" modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php
-          grep -Fq 'ActSeasonHelper' modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          grep -Fq 'ActSeasonHelper' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
           # Preserve legacy administrator AJAX task names while routing them through
           # the native Joomla 5/6 controller/model stack.
@@ -150,7 +149,6 @@ jobs:
             site/controllers/editperson.php \
             admin/controllers/ajax.json.php \
             admin/src/Controller/AjaxController.php \
-            modules/mod_sportsmanagement_act_season/helper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
             modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php; then
             echo 'Joomla 5/6 bridge metadata regressed to the Joomla 4 release version' >&2
@@ -158,3 +156,9 @@ jobs:
           fi
 
           echo 'Joomla 5/6 controller bridge metadata contracts OK'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php

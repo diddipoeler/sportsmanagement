@@ -36,7 +36,7 @@ jobs:
           php -l site/src/Controller/PredictiongameController.php
           php -l admin/models/fields/coefficientyears.php
           php -l admin/src/Field/CoefficientyearsField.php
-          php -l modules/mod_sportsmanagement_firstleagueoverview/helper.php
+          php -l modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           php -l modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
 
       - name: Verify required PHP metadata
@@ -45,7 +45,6 @@ jobs:
             site/src/Controller/PredictiongameController.php
             admin/models/fields/coefficientyears.php
             admin/src/Field/CoefficientyearsField.php
-            modules/mod_sportsmanagement_firstleagueoverview/helper.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
           )
@@ -65,10 +64,10 @@ jobs:
 
           # The Joomla 5/6 bridge now loads every native dependency from
           # its validated class-to-file map and rejects missing classes.
-          grep -Fq "FirstLeagueOverviewHelper::class => __DIR__" modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
-          grep -Fq 'is_file($file)' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
-          grep -Fq 'SportsManagement FirstLeagueOverview dependency could not be loaded:' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
-          grep -Fq 'final class FirstLeagueOverviewCompatibilityHelper' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+          test ! -e modules/mod_sportsmanagement_firstleagueoverview/helper.php
+          grep -Fq "getHelper('FirstLeagueOverviewHelper')" modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class FirstLeagueOverviewCompatibilityHelper' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+          grep -Fq 'final class FirstLeagueOverviewCompatibilityHelper' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
 
       - name: Reject stale Batch 54 metadata
         run: |
@@ -76,6 +75,5 @@ jobs:
             site/src/Controller/PredictiongameController.php \
             admin/models/fields/coefficientyears.php \
             admin/src/Field/CoefficientyearsField.php \
-            modules/mod_sportsmanagement_firstleagueoverview/helper.php \
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php \
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php

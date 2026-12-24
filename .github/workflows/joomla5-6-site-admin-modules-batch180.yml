@@ -40,7 +40,7 @@ jobs:
           files=(
             site/src/View/Predictionuser/HtmlView.php
             admin/src/View/Predictiongame/HtmlView.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -68,8 +68,14 @@ jobs:
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Predictiongame/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Predictiongame/HtmlView.php
 
-          grep -Fq -- 'SportsManagement CountRekord legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_count_rekord/helper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
-          grep -Fq -- "!\$app->isClient('site')" modules/mod_sportsmanagement_count_rekord/helper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_count_rekord/helper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+          grep -Fq -- 'SportsManagement CountRekord legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+          grep -Fq -- "!\$app->isClient('site')" modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 180 contracts OK.'
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php

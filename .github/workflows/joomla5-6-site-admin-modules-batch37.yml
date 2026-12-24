@@ -34,7 +34,7 @@ jobs:
           files=(
             site/models/editperson.php
             admin/src/Service/IndividualMatchAdminService.php
-            modules/mod_sportsmanagement_rquotes/helper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -56,13 +56,15 @@ jobs:
           grep -Fq -- "->bind(':homePlayerId', \$homePlayerId, ParameterType::INTEGER)" admin/src/Service/IndividualMatchAdminService.php
           grep -Fq -- "->bind(':awayPlayerId', \$awayPlayerId, ParameterType::INTEGER)" admin/src/Service/IndividualMatchAdminService.php
 
-          grep -Fq 'SportsManagement Rquotes dependency could not be loaded:' modules/mod_sportsmanagement_rquotes/helper.php
+          test ! -e modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq "getHelper('RquotesHelper')" modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class RquotesCompatibilityHelper' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
 
           if grep -n '@version[[:space:]]*4\.24' \
             site/models/editperson.php \
             admin/src/Service/IndividualMatchAdminService.php \
-            modules/mod_sportsmanagement_rquotes/helper.php; then
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php; then
             echo 'Old 4.24 metadata remains in Batch 37 PHP files.' >&2
             exit 1
           fi

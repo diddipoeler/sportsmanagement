@@ -97,7 +97,7 @@ jobs:
           provider='modules/mod_sportsmanagement_ranking/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_ranking/helper.php'
+          legacy_helper='modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
           layout='modules/mod_sportsmanagement_ranking/tmpl/native.php'
 
           grep -Fq 'Diddipoeler\\Module\\SportsManagementRanking' "$provider"
@@ -110,3 +110,9 @@ jobs:
           grep -Fq 'SportsManagementDatabaseResolver' "$helper"
           grep -Fq 'SiteRouteHelper' "$legacy_helper" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           grep -Fq 'Text::_(' "$layout"
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php

@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Controller/PlayersController.php
             site/src/Model/PlaygroundModel.php
-            modules/mod_sportsmanagement_randomplayer/helper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -70,7 +70,7 @@ jobs:
           if playground.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('PlaygroundModel should have exactly one Joomla DB container access')
 
-          randomplayer = Path('modules/mod_sportsmanagement_randomplayer/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php').read_text()
+          randomplayer = Path('modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in randomplayer:
               raise SystemExit('RandomPlayer legacy site application helper is missing')
           if '$app = self::siteApplication();' not in randomplayer:
@@ -78,3 +78,9 @@ jobs:
           if randomplayer.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('RandomPlayer legacy helper should resolve the site application only in its centralized helper')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq "getHelper('RandomPlayerHelper')" modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php

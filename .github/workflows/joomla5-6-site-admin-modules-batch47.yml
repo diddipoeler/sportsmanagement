@@ -39,7 +39,7 @@ jobs:
             site/controllers/ajax.json.php
             admin/models/fields/clublist.php
             admin/src/Field/ClublistField.php
-            modules/mod_sportsmanagement_clubicons/helper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
             modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php
           )
 
@@ -64,14 +64,13 @@ jobs:
           grep -Fq 'class_alias(ClublistField::class' admin/models/fields/clublist.php
           grep -Fq 'is_file($nativeField)' admin/models/fields/clublist.php
 
-          clubicons='modules/mod_sportsmanagement_clubicons/helper.php'
+          clubicons='modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
           clubicons_compatibility='modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
           # The newer Clubicons facade loads and checks its explicit native
           # dependency map instead of a single $nativeHelper file path.
-          grep -Fq 'ClubiconsHelper::class => __DIR__' "$clubicons" "$clubicons_compatibility"
-          grep -Fq 'SportsManagement Clubicons dependency file is missing:' "$clubicons" "$clubicons_compatibility"
-          grep -Fq 'if (!is_file($file))' "$clubicons" "$clubicons_compatibility"
-          grep -Fq 'SportsManagement Clubicons dependency could not be loaded:' "$clubicons" "$clubicons_compatibility"
+          test ! -e modules/mod_sportsmanagement_clubicons/helper.php
+          grep -Fq "getHelper('ClubiconsHelper')" modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php
+          grep -Fq 'class ClubiconsCompatibilityHelper' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$clubicons" "$clubicons_compatibility"
 
           native_clubicons='modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'

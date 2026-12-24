@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Model/PlayerModel.php
             site/src/Model/AjaxModel.php
-            modules/mod_sportsmanagement_count_rekord/helper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,7 +68,7 @@ jobs:
           if 'return $this->siteApplication()->getInput()->getInt(' not in ajax:
               raise SystemExit('AjaxModel database selector bypasses centralized application access')
 
-          helper = Path('modules/mod_sportsmanagement_count_rekord/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php').read_text()
+          helper = Path('modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php').read_text()
           if 'private static function joomlaDatabase(): DatabaseInterface' not in helper:
               raise SystemExit('CountRekord legacy Joomla DB helper is missing')
           if '$database ??= self::joomlaDatabase();' not in helper:
@@ -76,3 +76,9 @@ jobs:
           if helper.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('CountRekord legacy helper should have exactly one Joomla DB container access')
           PY
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
+          grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php

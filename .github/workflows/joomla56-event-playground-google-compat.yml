@@ -8,6 +8,7 @@ name: Joomla 5/6 event playground and legacy Google Calendar regressions
       - 'site/tmpl/event/default.php'
       - 'admin/src/Service/PlaygroundGeocoder.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/tests/joomla56_playground_geocoder_validation.php'
       - '.github/tests/joomla56-event-playground-google-compat-*.php'
       - '.github/workflows/joomla56-event-playground-google-compat.yml'
@@ -38,7 +39,7 @@ jobs:
             site/src/View/Event/HtmlView.php \
             site/tmpl/event/default.php \
             admin/src/Service/PlaygroundGeocoder.php \
-            modules/mod_sportsmanagement_google_calendar/helper.php \
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php \
             .github/tests/joomla56_playground_geocoder_validation.php \
             .github/tests/joomla56-event-playground-google-compat-*.php; do
             php -l "$file"
@@ -50,14 +51,20 @@ jobs:
             site/src/View/Event/HtmlView.php \
             site/tmpl/event/default.php \
             admin/src/Service/PlaygroundGeocoder.php \
-            modules/mod_sportsmanagement_google_calendar/helper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           php .github/scripts/check-php-function-docs.php \
             site/src/View/Event/HtmlView.php \
             admin/src/Service/PlaygroundGeocoder.php \
-            modules/mod_sportsmanagement_google_calendar/helper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
       - name: Exercise real source with Joomla and HTTP stubs
         run: |
           set -euo pipefail
           php .github/tests/joomla56-event-playground-google-compat-site.php
           php .github/tests/joomla56_playground_geocoder_validation.php
           php .github/tests/joomla56-event-playground-google-compat-module.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_google_calendar/helper.php
+          grep -Fq "getHelper('GoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php

@@ -133,7 +133,7 @@ jobs:
           provider='modules/mod_sportsmanagement_birthday/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php'
           module_helper='modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
-          helper_bridge='modules/mod_sportsmanagement_birthday/helper.php'
+          helper_bridge='modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
 
           grep -Fq "LegacySiteModelAliases::load('allpersons')" "$site_bridge"
           grep -Fq "'allpersons' => 'AllpersonsModel'" site/src/Legacy/LegacySiteModelAliases.php
@@ -175,3 +175,9 @@ jobs:
           grep -Fq 'final class BirthdayHelper' "$module_helper"
           grep -Fq 'SportsManagementDatabaseResolver' "$module_helper"
           grep -Fq 'use Diddipoeler\Module\SportsManagementBirthday\Site\Helper\BirthdayHelper;' "$helper_bridge" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_birthday/helper.php
+          grep -Fq "getHelper('BirthdayHelper')" modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php

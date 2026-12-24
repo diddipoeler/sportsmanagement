@@ -56,32 +56,26 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_act_season/helper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
             modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
-            modules/mod_sportsmanagement_randomplayer/helper.php
-            modules/mod_sportsmanagement_eventsranking/helper.php
-            modules/mod_sportsmanagement_teamplayers/helper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             sources=("$file")
-            case "$file" in
-              modules/mod_sportsmanagement_act_season/helper.php) sources+=("modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_teamplayers/helper.php) sources+=("modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_randomplayer/helper.php) sources+=("modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_eventsranking/helper.php) sources+=("modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php") ;;
-            esac
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
             # EventsRanking is a data-only facade: the native helper receives
             # its database directly and does not need an application resolver.
-            if [[ "$file" != modules/mod_sportsmanagement_eventsranking/helper.php ]]; then
+            if [[ "$file" != modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php ]]; then
               grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
             else
-              grep -Fq -- 'EventsRankingHelper::class => __DIR__' "$file"
+              grep -Fq -- 'final class EventsRankingCompatibilityHelper' "$file"
               ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "${sources[@]}"
             fi
             if grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' "${sources[@]}"; then
@@ -102,3 +96,17 @@ jobs:
           grep -Fq "getHelper('TeamStatisticsCounterHelper')" modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php
           test ! -e modules/mod_sportsmanagement_new_project/helper.php
           grep -Fq "getHelper('NewProjectHelper')" modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php
+      - name: Verify retired module helper files and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
+          grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_randomplayer/helper.php
+          grep -Fq "getHelper('RandomPlayerHelper')" modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_rquotes/helper.php
+          grep -Fq "getHelper('RquotesHelper')" modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq "getHelper('TeamPlayersHelper')" modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php
