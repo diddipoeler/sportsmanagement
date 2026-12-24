@@ -36,7 +36,6 @@ jobs:
           set -euo pipefail
 
           files=(
-            modules/mod_sportsmanagement_top_tipper/mod_sportsmanagement_top_tipper.php
             modules/mod_sportsmanagement_top_tipper/helper.php
             modules/mod_sportsmanagement_top_tipper/services/provider.php
             modules/mod_sportsmanagement_top_tipper/src/Dispatcher/Dispatcher.php

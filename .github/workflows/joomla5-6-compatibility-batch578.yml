@@ -4,12 +4,14 @@ on:
   push:
     branches: [joomla5-6]
     paths:
-      - 'plugins/jsm_search/search_sportsmanagement.php'
+      - 'plugins/jsm_search/jsm_search.xml'
+      - 'plugins/jsm_search/services/provider.php'
       - '.github/workflows/joomla5-6-compatibility-batch578.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
-      - 'plugins/jsm_search/search_sportsmanagement.php'
+      - 'plugins/jsm_search/jsm_search.xml'
+      - 'plugins/jsm_search/services/provider.php'
       - '.github/workflows/joomla5-6-compatibility-batch578.yml'
 
 permissions:
@@ -29,16 +31,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          file=plugins/jsm_search/search_sportsmanagement.php
-          php -l "$file"
-
-          for tag in '@version' '@author' '@copyright' '@license'; do
-            grep -Fq -- "$tag" "$file"
-          done
-          grep -Fq -- '@version    5.6.0' "$file"
-
-          grep -Fq -- '$nativePlugin = __DIR__' "$file"
-          grep -Fq -- 'if (is_file($nativePlugin)) {' "$file"
-          grep -Fq -- 'if (!class_exists(Sportsmanagement::class)) {' "$file"
-          grep -Fq -- "throw new \\RuntimeException('SportsManagement Finder plugin class could not be loaded.', 500);" "$file"
-          grep -Fq -- "class_alias(Sportsmanagement::class, 'PlgFinderJsm_search');" "$file"
+          test ! -e plugins/jsm_search/search_sportsmanagement.php
+          php -l plugins/jsm_search/services/provider.php
+          php -l plugins/jsm_search/src/Extension/Sportsmanagement.php
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          manifest = ET.parse('plugins/jsm_search/jsm_search.xml').getroot()
+          assert manifest.findtext('namespace')
+          assert manifest.find("files/folder[@plugin='jsm_search']").text.strip() == 'services'
+          assert 'search_sportsmanagement.php' not in [n.text.strip() for n in manifest.findall('files/filename')]
+          PY

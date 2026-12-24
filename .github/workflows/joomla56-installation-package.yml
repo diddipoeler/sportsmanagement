@@ -84,7 +84,7 @@ jobs:
           php -l .github/tests/joomla56_native_form_loading.php
           php -l admin/src/Legacy/LegacyFormAliases.php
           php -l plugins/jsm_search/script.php
-          php -l plugins/jsm_search/search_sportsmanagement.php
+          test ! -e plugins/jsm_search/search_sportsmanagement.php
           php .github/tests/joomla56_installer_schema_replay.php
           php .github/tests/joomla56_sis_presentation.php
           php .github/tests/joomla56_club_rss_presentation.php
@@ -344,17 +344,14 @@ jobs:
                   assert str(path) not in original and str(path) not in cleanup, path
                   assert str(path) not in expected and str(path) not in retained, path
               experimental, trial_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements)
-              assert len(experimental) == 8, experimental
+              assert len(experimental) == 40, experimental
               for path in experimental:
                   assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               all_trial, reduced_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements, extended=True)
               remaining = all_trial - experimental
-              assert len(remaining) == 32, remaining
-              for path in remaining:
-                  assert str(path) in original and str(path) in expected, path
-                  assert str(path) not in retained and str(path) not in cleanup, path
-              expected.difference_update(str(path) for path in remaining)
+              assert not remaining, remaining
+              assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path
               for path, data in reduced_manifests.items():
@@ -411,7 +408,7 @@ jobs:
           component_manifest = ET.parse(root / 'sportsmanagement.xml').getroot()
           entries, replacements = builder.reviewed_native_entrypoint_trial(root, component_manifest)
           helpers, replacements = builder.experimental_native_helper_bridges(root, component_manifest, replacements)
-          assert len(entries | helpers) == 39
+          assert len(entries | helpers) == 71
           with ZipFile('dist/pkg_sportsmanagement_modules-joomla5-6.zip') as modules, \
                ZipFile('dist/com_sportsmanagement-component-only-joomla5-6.zip') as component:
               for path in entries | helpers:
@@ -430,7 +427,7 @@ jobs:
                           assert nested.read(manifest.name) == replacements[manifest], manifest
                           assert 'services/provider.php' in nested.namelist(), path
                           assert 'src/Dispatcher/Dispatcher.php' in nested.namelist(), path
-          print('Verified 39 native-only entries and manifests in split packages.')
+          print('Verified 71 native-only entries and manifests in split packages.')
           PY
       - name: Upload combined experimental reduced package
         uses: actions/upload-artifact@v4

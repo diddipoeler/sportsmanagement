@@ -27,7 +27,6 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.php
             modules/mod_sportsmanagement_teamplayers/helper.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
             modules/mod_sportsmanagement_teamplayers/services/provider.php

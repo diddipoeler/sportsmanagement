@@ -47,6 +47,7 @@ jobs:
           base=modules/mod_sportsmanagement_rquotes
           manifest="$base/mod_sportsmanagement_rquotes.xml"
           entry="$base/mod_sportsmanagement_rquotes.php"
+          test ! -e "$entry"
           facade="$base/helper.php"
           compatibility="$base/src/Helper/RquotesCompatibilityHelper.php"
           provider="$base/services/provider.php"
@@ -62,7 +63,6 @@ jobs:
             "$base/tmpl/textfile.php"
           )
           files=(
-            "$entry"
             "$facade"
             "$compatibility"
             "$provider"

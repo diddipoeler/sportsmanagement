@@ -27,7 +27,6 @@ jobs:
           set -euo pipefail
 
           files=(
-            modules/mod_sportsmanagement_uefawertung/mod_sportsmanagement_uefawertung.php
             modules/mod_sportsmanagement_uefawertung/helper.php
             modules/mod_sportsmanagement_uefawertung/services/provider.php
             modules/mod_sportsmanagement_uefawertung/src/Dispatcher/Dispatcher.php

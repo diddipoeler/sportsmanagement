@@ -14,7 +14,7 @@
   <files>
     <folder module="mod_sportsmanagement_rquotes">services</folder>
     <folder>src</folder>
-    <filename module="mod_sportsmanagement_rquotes">mod_sportsmanagement_rquotes.php</filename>
+    
     <filename>helper.php</filename>
     <filename>index.html</filename>
     <filename>update-server.xml</filename>

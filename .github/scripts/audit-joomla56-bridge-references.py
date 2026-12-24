@@ -31,7 +31,7 @@ def inventory(root):
     standard, _ = builder.experimental_native_helper_bridges(root, manifest, manifests)
     extended, _ = builder.experimental_native_helper_bridges(root, manifest, manifests, extended=True)
     return {path: "regular" if path in entries | standard else "reduced"
-            for path in sorted(entries | extended)}
+            for path in sorted(entries | extended) if (root / path).is_file()}
 
 
 def category(path, candidate):

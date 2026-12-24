@@ -35,7 +35,6 @@ jobs:
             modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php \
             modules/mod_sportsmanagement_clubicons/helper.php \
-            modules/mod_sportsmanagement_clubicons/mod_sportsmanagement_clubicons.php \
             modules/mod_sportsmanagement_clubicons/tmpl/default.php \
             modules/mod_sportsmanagement_clubicons/tmpl/default_carousel.php; do
             test -f "$file"

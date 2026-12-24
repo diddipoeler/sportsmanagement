@@ -14,7 +14,7 @@
         <folder plugin="jsm_sportbootstrap">services</folder>
         <folder>src</folder>
         <folder>language</folder>
-        <filename>jsm_sportbootstrap.php</filename>
+        
     </files>
 
     <languages>

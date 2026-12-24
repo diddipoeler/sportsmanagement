@@ -16,7 +16,7 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class NativeHelperTrialTest(unittest.TestCase):
-    def test_remaining_modules_and_historical_helpers_are_reduced_only(self):
+    def test_remaining_modules_and_historical_helpers_are_standard(self):
         manifest = ET.fromstring("""<extension type="component" method="upgrade">
             <element>com_sportsmanagement</element><version>5.6.0</version>
             <scriptfile>script.joomla56.php</scriptfile><modules/></extension>""")
@@ -45,10 +45,13 @@ class NativeHelperTrialTest(unittest.TestCase):
             for path in sources:
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes((ROOT / path).read_bytes())
+                if (ROOT / path).is_file():
+                    target.write_bytes((ROOT / path).read_bytes())
+                else:
+                    self.assertIn(str(path), BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES)
             _, regular_xml = BUILDER.reviewed_native_entrypoint_trial(root, manifest)
             standard, _ = BUILDER.experimental_native_helper_bridges(root, manifest, regular_xml)
-            self.assertEqual(standard, set())
+            self.assertEqual(standard, expected)
             omitted, reduced_xml = BUILDER.experimental_native_helper_bridges(
                 root, manifest, regular_xml, extended=True)
             self.assertEqual(omitted, expected)
@@ -56,22 +59,26 @@ class NativeHelperTrialTest(unittest.TestCase):
             BUILDER.build(root, root / "regular.zip")
             BUILDER.build(root, root / "reduced.zip", prune_remaining_helper_bridges=True)
             with ZipFile(root / "regular.zip") as full, ZipFile(root / "reduced.zip") as reduced:
-                self.assertEqual(set(full.namelist()) - set(reduced.namelist()), set(map(str, expected)))
+                self.assertEqual(set(full.namelist()), set(reduced.namelist()))
+                self.assertFalse(set(map(str, expected)) & set(full.namelist()))
                 for path, data in reduced_xml.items():
                     self.assertEqual(reduced.read(str(path)), data)
-                    self.assertIn(b"helper.php", full.read(str(path)))
+                    self.assertEqual(full.read(str(path)), data)
                     self.assertNotIn(b">helper.php</filename>", data)
                 self.assertEqual(full.read("jsm-legacy-cleanup.json"), reduced.read("jsm-legacy-cleanup.json"))
             for path in sources:
-                self.assertEqual((root / path).read_bytes(), (ROOT / path).read_bytes())
+                if (ROOT / path).is_file():
+                    self.assertEqual((root / path).read_bytes(), (ROOT / path).read_bytes())
+                else:
+                    self.assertFalse((root / path).exists())
 
-            quickicon = PurePosixPath("admin/modules/mod_sportsmanagement_quickicon/helper.php")
-            (root / quickicon).write_bytes((root / quickicon).read_bytes() + b"\n// local override")
+            custom = PurePosixPath("modules/mod_sportsmanagement_clubicons/helper.php")
+            (root / custom).write_bytes((root / custom).read_bytes() + b"\n// local override")
             xml = PurePosixPath("admin/helpers/parser_php5.php")
             (root / "admin/src/Legacy/Xml/XMLTag.php").unlink()
             changed, _ = BUILDER.experimental_native_helper_bridges(
                 root, manifest, regular_xml, extended=True)
-            self.assertEqual(changed, expected - {quickicon, xml})
+            self.assertEqual(changed, expected - {custom, xml})
 
     def test_trial_changes_only_reviewed_files_and_manifests(self):
         manifest = ET.fromstring("""<extension type="component" method="upgrade">

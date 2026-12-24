@@ -1173,7 +1173,8 @@ NATIVE_MODULE_ENTRYPOINTS = {
 }
 
 # The two remaining plugin bridges still expose historical class aliases.
-# Retain their source files for compatibility tests; exclude only reviewed bytes.
+# Both historical plugin entry files are now source-retired; keep their
+# reviewed hashes to recognise an unchanged copy in older source checkouts.
 NATIVE_PLUGIN_BRIDGE_TRIAL = {
     "jsm_search": ("search_sportsmanagement.php", "650afc50807882c4c97b883151566d63eeaed0f755e2120a6a4f0af5bb89af30",
                    "src/Extension/Sportsmanagement.php"),
@@ -1182,11 +1183,33 @@ NATIVE_PLUGIN_BRIDGE_TRIAL = {
 }
 
 
+# Physically removed after the source reference audit and successful fresh
+# install/upgrade runs. Keep paths in verification inventories without adding
+# them to the production upgrade deletion list.
+SOURCE_RETIRED_NATIVE_BRIDGES = {
+    "modules/mod_sportsmanagement_calendar/mod_sportsmanagement_calendar.php",
+    "modules/mod_sportsmanagement_ajax_top_navigation_menu/mod_sportsmanagement_ajax_top_navigation_menu.php",
+    "modules/mod_sportsmanagement_clubicons/mod_sportsmanagement_clubicons.php",
+    "modules/mod_sportsmanagement_rquotes/mod_sportsmanagement_rquotes.php",
+    "modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.php",
+    "modules/mod_sportsmanagement_top_tipper/mod_sportsmanagement_top_tipper.php",
+    "modules/mod_sportsmanagement_uefawertung/mod_sportsmanagement_uefawertung.php",
+    "plugins/jsm_search/search_sportsmanagement.php",
+    "plugins/jsm_sportbootstrap/jsm_sportbootstrap.php",
+    "admin/modules/mod_sportsmanagement_quickicon/helper.php",
+}
+
+
+def source_retired_bridge(root, path):
+    source = root / path
+    return str(path) in SOURCE_RETIRED_NATIVE_BRIDGES and not source.exists() and not source.is_symlink()
+
+
 def reviewed_native_entrypoint_trial(root, manifest):
     """Select reviewed native entry-point exclusions for every Joomla 5/6 package.
 
-    Return excluded source paths and replacement manifest bytes. Never edit
-    source manifests or add these files to the component's upgrade deletion
+    Return excluded or explicitly source-retired paths and manifest bytes.
+    Never edit source manifests or add these files to the component's upgrade deletion
     inventory; Joomla's extension installer owns installed manifest updates.
     The historical function name remains for callers of the earlier trial API.
     """
@@ -1214,12 +1237,13 @@ def reviewed_native_entrypoint_trial(root, manifest):
         base = PurePosixPath(group) / relative_path(name)
         entry_path = base / entry
         manifest_path = base / (str(relative_path(element)) + ".xml")
-        required = (entry_path, manifest_path, base / "services/provider.php",
+        required = (manifest_path, base / "services/provider.php",
                     base / native)
         if not all((root / path).is_file() and not (root / path).is_symlink() for path in required):
             continue
-        data = (root / entry_path).read_bytes()
-        if hashlib.sha256(data).hexdigest() != checksum:
+        retired = source_retired_bridge(root, entry_path)
+        if not retired and (not (root / entry_path).is_file() or (root / entry_path).is_symlink()
+                            or hashlib.sha256((root / entry_path).read_bytes()).hexdigest() != checksum):
             continue
         raw = (root / manifest_path).read_bytes()
         tree = ET.fromstring(raw)
@@ -1234,6 +1258,11 @@ def reviewed_native_entrypoint_trial(root, manifest):
                 not any((n.text or "").strip() == "src" for n in files.findall("folder"))):
             continue
         declared = [n for n in files.findall("filename") if (n.text or "").strip() == entry]
+        if retired:
+            if not declared:
+                omissions.add(entry_path)
+                replacements[manifest_path] = raw
+            continue
         if len(declared) != 1:
             continue
         pattern = rb"<filename\b[^>]*>\s*" + re.escape(entry.encode("utf-8")) + rb"\s*</filename>"
@@ -1295,8 +1324,8 @@ EXPERIMENTAL_COMPONENT_HELPERS = {
 
 # Second-stage candidates: every remaining declared site's module helper and
 # the administrator quickicon helper dispatch through namespaced classes.
-# Retain source aliases for old template overrides and test the omissions only
-# in the reduced install matrix until both Joomla versions pass.
+# All additional exclusions passed all four reduced real installation jobs
+# for Joomla 5 and 6 (run 51593145086). Apply to every new package.
 NEXT_MODULE_HELPER_BRIDGES = {
     "mod_sportsmanagement_ajax_top_navigation_menu": ("site", "AjaxTopNavigationHelper.php",
         "1dd15c91d29222b73af310bd7b5e65df0dd2ffacad03b683cc9e45cc3641eafc"),
@@ -1369,7 +1398,10 @@ NEXT_COMPONENT_HELPER_BRIDGES = {
 
 
 def experimental_native_helper_bridges(root, manifest, native_manifests, extended=False):
-    """Select exact historical bridges reviewed in reduced installation tests.
+    """Select exact historical bridges confirmed in reduced installation tests.
+
+    The historical extended option is retained for compatibility; all 40
+    reviewed candidates now apply to every package.
 
     Start with the standard package's already rewritten manifest where one
     exists; never reintroduce a removed entry. Require native providers,
@@ -1389,9 +1421,8 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
 
     module_bridges = {element: ("site", EXPERIMENTAL_MODULE_NATIVE_HELPERS[element], candidates)
                       for element, candidates in EXPERIMENTAL_MODULE_BRIDGES.items()}
-    if extended:
-        module_bridges.update({element: (client, native, {"helper.php": checksum})
-                               for element, (client, native, checksum) in NEXT_MODULE_HELPER_BRIDGES.items()})
+    module_bridges.update({element: (client, native, {"helper.php": checksum})
+                           for element, (client, native, checksum) in NEXT_MODULE_HELPER_BRIDGES.items()})
     for node in manifest.findall("modules/module"):
         element = node.get("module", "")
         if element not in module_bridges:
@@ -1417,9 +1448,15 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
             continue
         for filename, checksum in candidates.items():
             entry = base / filename
-            if not regular(entry) or hashlib.sha256((root / entry).read_bytes()).hexdigest() != checksum:
+            retired = source_retired_bridge(root, entry)
+            if not retired and (not regular(entry) or hashlib.sha256((root / entry).read_bytes()).hexdigest() != checksum):
                 continue
             declared = [n for n in files.findall("filename") if (n.text or "").strip() == filename]
+            if retired:
+                if not declared:
+                    omissions.add(entry)
+                    replacements[manifest_path] = raw
+                continue
             if len(declared) != 1:
                 continue
             pattern = rb"<filename\b[^>]*>\s*" + re.escape(filename.encode("utf-8")) + rb"\s*</filename>"
@@ -1441,8 +1478,7 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
 
     component_bridges = {name: (checksum, (native,)) for name, (checksum, native)
                          in EXPERIMENTAL_COMPONENT_HELPERS.items()}
-    if extended:
-        component_bridges.update(NEXT_COMPONENT_HELPER_BRIDGES)
+    component_bridges.update(NEXT_COMPONENT_HELPER_BRIDGES)
     for name, (checksum, natives) in component_bridges.items():
         path = PurePosixPath(name)
         if regular(path) and all(regular(PurePosixPath(native)) for native in natives) and hashlib.sha256(
@@ -1632,7 +1668,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Experimental: omit the remaining reviewed module and historical helper bridges")
+                        help="Compatibility option: all reviewed remaining helper bridges are now omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

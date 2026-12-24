@@ -63,7 +63,6 @@ jobs:
             modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/AjaxTopNavigationHelper.php \
             modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php \
             modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php \
-            modules/mod_sportsmanagement_ajax_top_navigation_menu/mod_sportsmanagement_ajax_top_navigation_menu.php \
             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/native.php \
             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/runtime.php; do
             test -f "$file"
@@ -108,7 +107,8 @@ jobs:
           if (base / 'src/Helper/LegacyNavigationDataHelper.php').exists():
               raise SystemExit('Duplicate legacy navigation bridge returned')
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
-          entry = (base / 'mod_sportsmanagement_ajax_top_navigation_menu.php').read_text(encoding='utf-8')
+          if (base / 'mod_sportsmanagement_ajax_top_navigation_menu.php').exists():
+              raise SystemExit('Retired entry point reappeared')
           native = (base / 'tmpl/native.php').read_text(encoding='utf-8')
           runtime = (base / 'tmpl/runtime.php').read_text(encoding='utf-8')
           javascript = (base / 'js/native.js').read_text(encoding='utf-8')
@@ -125,7 +125,6 @@ jobs:
               'facade alias': (facade, "class_alias(NavigationDataHelper::class, 'modSportsmanagementAjaxTopNavigationMenuHelper')"),
               'provider dispatcher': (provider, 'ModuleDispatcherFactory'),
               'provider helper factory': (provider, 'HelperFactory'),
-              'passive entry point': (entry, 'services/provider.php'),
               'native runtime layout': (native, "getLayoutPath($module->module, 'runtime')"),
               'native root marker': (native, 'data-jsm-ajax-top-navigation'),
               'native country helper': (runtime, r'use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;'),

@@ -42,6 +42,21 @@ class OptionalFilesTest(unittest.TestCase):
                 target.write_bytes((ROOT / path).read_bytes() + b"\n// local customisation")
             self.assertEqual(BUILDER.retired_import_helper_trial(root), set())
 
+    def test_source_retired_native_bridges_have_no_stale_manifest_entries(self):
+        manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
+        entries, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
+        helpers, replacements = BUILDER.experimental_native_helper_bridges(ROOT, manifest, replacements)
+        retired = {PurePosixPath(path) for path in BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES}
+        self.assertEqual(len(retired), 10)
+        self.assertTrue(retired <= entries | helpers)
+        for path in retired:
+            self.assertFalse((ROOT / path).exists())
+            xml = path.parent / (path.parent.name + ".xml")
+            tree = ET.parse(ROOT / xml).getroot()
+            self.assertNotIn(path.name, [(node.text or "").strip() for node in tree.findall("files/filename")])
+            self.assertTrue((ROOT / path.parent / "services/provider.php").is_file())
+            self.assertNotIn(str(path), BUILDER.legacy_cleanup_inventory(ROOT, retired))
+
     def test_native_entrypoint_trial_preserves_all_other_manifest_data(self):
         manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
         omitted, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
@@ -133,7 +148,10 @@ class OptionalFilesTest(unittest.TestCase):
                 for source in (path, xml, path.parent / native, path.parent / "services/provider.php"):
                     target = root / source
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes((ROOT / source).read_bytes())
+                    if (ROOT / source).is_file():
+                        target.write_bytes((ROOT / source).read_bytes())
+                    else:
+                        self.assertIn(str(source), BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES)
             for name, options in (("standard", {}), ("compact", {"declared_only": True}),
                                   ("compat", {"prune_native_entrypoints": True})):
                 output = root / (name + ".zip")
@@ -143,7 +161,7 @@ class OptionalFilesTest(unittest.TestCase):
                     for path in entries:
                         self.assertNotIn(str(path), archive.namelist())
                         self.assertNotIn(str(path), cleanup)
-                        self.assertTrue((root / path).is_file())
+                        self.assertEqual((root / path).is_file(), (ROOT / path).is_file())
                     for path, data in replacements.items():
                         self.assertEqual(archive.read(str(path)), data)
                         self.assertEqual((root / path).read_bytes(), (ROOT / path).read_bytes())
@@ -156,6 +174,12 @@ class OptionalFilesTest(unittest.TestCase):
                 self.assertEqual(archive.read(str(custom)), b"<?php echo 'custom';")
                 xml = custom.with_suffix(".xml")
                 self.assertEqual(archive.read(str(xml)), (ROOT / xml).read_bytes())
+            # A user-restored, changed formerly retired entry must not be silently pruned.
+            restored = PurePosixPath('plugins/jsm_search/search_sportsmanagement.php')
+            (root / restored).write_bytes(b"<?php // custom entry")
+            BUILDER.build(root, root / 'restored.zip')
+            with ZipFile(root / 'restored.zip') as archive:
+                self.assertEqual(archive.read(str(restored)), b"<?php // custom entry")
 
     def test_cleanup_inventory_only_hashes_reviewed_php_forwarders(self):
         import hashlib

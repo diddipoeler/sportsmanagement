@@ -6,14 +6,14 @@ on:
     paths:
       - 'plugins/jsm_search/src/Extension/Sportsmanagement.php'
       - 'plugins/jsm_search/services/provider.php'
-      - 'plugins/jsm_search/search_sportsmanagement.php'
+      - 'plugins/jsm_search/jsm_search.xml'
       - '.github/workflows/joomla5-6-compatibility-batch577.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'plugins/jsm_search/src/Extension/Sportsmanagement.php'
       - 'plugins/jsm_search/services/provider.php'
-      - 'plugins/jsm_search/search_sportsmanagement.php'
+      - 'plugins/jsm_search/jsm_search.xml'
       - '.github/workflows/joomla5-6-compatibility-batch577.yml'
 
 permissions:
@@ -36,7 +36,6 @@ jobs:
           files=(
             plugins/jsm_search/src/Extension/Sportsmanagement.php
             plugins/jsm_search/services/provider.php
-            plugins/jsm_search/search_sportsmanagement.php
           )
 
           for file in "${files[@]}"; do
@@ -51,4 +50,4 @@ jobs:
 
           grep -Fq -- 'final class Sportsmanagement extends Adapter implements SubscriberInterface' plugins/jsm_search/src/Extension/Sportsmanagement.php
           grep -Fq -- 'implements ServiceProviderInterface' plugins/jsm_search/services/provider.php
-          grep -Fq -- "class_alias(Sportsmanagement::class, 'PlgFinderJsm_search');" plugins/jsm_search/search_sportsmanagement.php
+          test ! -e plugins/jsm_search/search_sportsmanagement.php

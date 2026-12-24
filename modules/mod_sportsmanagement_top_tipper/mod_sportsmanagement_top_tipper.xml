@@ -14,7 +14,7 @@
     <files>
         <folder module="mod_sportsmanagement_top_tipper">services</folder>
         <folder>src</folder>
-        <filename module="mod_sportsmanagement_top_tipper">mod_sportsmanagement_top_tipper.php</filename>
+        
         <filename>index.html</filename>
         <filename>helper.php</filename>
         <filename>update-server.xml</filename>
