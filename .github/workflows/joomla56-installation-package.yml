@@ -328,10 +328,13 @@ jobs:
           reduced_path = Path("dist/com_sportsmanagement-reduced-test.zip")
           with ZipFile(full_path) as full, ZipFile(compact_path) as compact, ZipFile(reduced_path) as reduced:
               original = set(full.namelist())
-              approved_site_forms = builder.reviewed_site_form_duplicates(root)
-              assert len(approved_site_forms) == 5, "Expected five reviewed site form pairs"
+              approved_site_forms = [Path(path) for path in builder.SOURCE_RETIRED_SITE_FORMS]
+              assert len(approved_site_forms) == 5, "Expected five retired site forms"
+              assert not builder.reviewed_site_form_duplicates(root)
               cleanup = json.loads(full.read("jsm-legacy-cleanup.json"))
               for path in approved_site_forms:
+                  assert not (root / path).exists(), f"Retired source form: {path}"
+                  assert builder.native_site_form_is_valid(root, path), path
                   assert str(path) not in original, f"Legacy site form in standard ZIP: {path}"
                   assert "site/forms/" + path.name in original, f"Native site form missing: {path.name}"
                   assert str(path) not in cleanup, f"Existing site form must not be deleted: {path}"

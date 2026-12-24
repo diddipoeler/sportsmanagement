@@ -6,8 +6,7 @@ on:
     paths:
       - 'site/tmpl/hitlist/default.php'
       - 'site/tmpl/rosteralltime/default.php'
-      - 'admin/views/match/tmpl/editstats.php'
-      - 'admin/assets/js/matchstats.js'
+      - 'admin/tmpl/match/editstats.php'
       - 'admin/assets/js/matchstats.js'
       - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.xml'
       - 'modules/mod_sportsmanagement_firstleagueoverview/update-server.xml'
@@ -17,7 +16,8 @@ on:
     paths:
       - 'site/tmpl/hitlist/default.php'
       - 'site/tmpl/rosteralltime/default.php'
-      - 'admin/views/match/tmpl/editstats.php'
+      - 'admin/tmpl/match/editstats.php'
+      - 'admin/assets/js/matchstats.js'
       - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.xml'
       - 'modules/mod_sportsmanagement_firstleagueoverview/update-server.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch107.yml'
@@ -43,7 +43,7 @@ jobs:
           php_files=(
             site/tmpl/hitlist/default.php
             site/tmpl/rosteralltime/default.php
-            admin/views/match/tmpl/editstats.php
+            admin/tmpl/match/editstats.php
           )
 
           for file in "${php_files[@]}"; do
@@ -53,14 +53,15 @@ jobs:
           for site_layout in \
             site/tmpl/hitlist/default.php \
             site/tmpl/rosteralltime/default.php; do
-            grep -Fq "getWebAssetManager()->useScript('keepalive');" "$site_layout"
+            grep -Fq "getWebAssetManager()" "$site_layout"
+            grep -Fq "useScript('keepalive');" "$site_layout"
             if grep -Fq "behavior.keepalive" "$site_layout"; then
               echo "$site_layout regressed to the legacy keepalive behavior helper" >&2
               exit 1
             fi
           done
 
-          admin_layout=admin/views/match/tmpl/editstats.php
+          admin_layout=admin/tmpl/match/editstats.php
           admin_js=admin/assets/js/matchstats.js
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$admin_layout"
@@ -87,7 +88,7 @@ jobs:
           grep -Fq '<folder>src</folder>' "$manifest"
 
           grep -Fq '<version>5.6.0</version>' "$update_xml"
-          grep -Fq '<targetplatform name="joomla" version="((5\.[0-9]+)|(6\.[0-9]+))" />' "$update_xml"
-          grep -Fq '<php_minimum>8.1</php_minimum>' "$update_xml"
+          grep -Fq '<targetplatform name="joomla" version="[56].*" />' "$update_xml"
+          grep -Fq '<php_minimum>8.1.0</php_minimum>' "$update_xml"
 
           echo 'Joomla 5/6 batch 107 contracts OK'

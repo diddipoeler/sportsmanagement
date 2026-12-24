@@ -947,31 +947,44 @@ def reviewed_admin_form_duplicates(root):
     return excluded
 
 
-def reviewed_site_form_duplicates(root):
-    """Select identical legacy site forms with verified native field namespaces."""
-    excluded = set()
+# These five byte-identical copies passed real reduced Joomla 5/6 installations
+# (51283307011) and are now retired from the source tree. Keep the comparison
+# guard for a restored original; never prune a locally customised XML file.
+SOURCE_RETIRED_SITE_FORMS = tuple(
+    "site/models/forms/" + name + ".xml"
+    for name in ("editperson", "editteam", "editprojectteam", "editmatch", "updsportsmanagement")
+)
+
+
+def native_site_form_is_valid(root, relative):
+    new = root / "site/forms" / PurePosixPath(relative).name
+    if not new.is_file() or new.is_symlink():
+        return False
     prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
     core = {"hidden", "text", "user", "list", "calendar", "textarea", "editor", "number", "media", "sql"}
-    for name in ("editperson", "editteam", "editprojectteam", "editmatch", "updsportsmanagement"):
-        relative = PurePosixPath("site/models/forms") / (name + ".xml")
-        old, new = root / relative, root / "site/forms" / (name + ".xml")
-        if any(not p.is_file() or p.is_symlink() for p in (old, new)):
+    try:
+        native = ET.parse(new).getroot()
+    except ET.ParseError:
+        return False
+    if native.tag != "form" or native.get("addfieldprefix") != prefix:
+        return False
+    if any(key in node.attrib for node in native.iter() for key in ("addfieldpath", "addrulepath")):
+        return False
+    fields = {node.get("type", "").lower() for node in native.iter("field")} - core
+    paths = (root / "admin/src/Field" / (field.capitalize() + "Field.php") for field in fields)
+    return all(path.is_file() and not path.is_symlink() for path in paths)
+
+
+def reviewed_site_form_duplicates(root):
+    """Select identical restored legacy site forms with verified native counterparts."""
+    excluded = set()
+    for name in SOURCE_RETIRED_SITE_FORMS:
+        relative = PurePosixPath(name)
+        old, new = root / relative, root / "site/forms" / relative.name
+        if not old.is_file() or old.is_symlink() or not native_site_form_is_valid(root, relative):
             continue
-        if old.read_bytes() != new.read_bytes():
-            continue
-        try:
-            native = ET.parse(new).getroot()
-        except ET.ParseError:
-            continue
-        if native.tag != "form" or native.get("addfieldprefix") != prefix:
-            continue
-        if any(key in node.attrib for node in native.iter() for key in ("addfieldpath", "addrulepath")):
-            continue
-        fields = {node.get("type", "").lower() for node in native.iter("field")} - core
-        paths = (root / "admin/src/Field" / (field.capitalize() + "Field.php") for field in fields)
-        if any(not path.is_file() or path.is_symlink() for path in paths):
-            continue
-        excluded.add(relative)
+        if old.read_bytes() == new.read_bytes():
+            excluded.add(relative)
     return excluded
 
 

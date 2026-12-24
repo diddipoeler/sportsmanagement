@@ -60,7 +60,8 @@ jobs:
           provider='modules/mod_sportsmanagement_firstleagueoverview/services/provider.php'
           grep -Fq "getHelper('FirstLeagueOverviewHelper')" "$dispatcher"
           grep -Fq "useScript('bootstrap.tab')" "$dispatcher"
-          grep -Fq "registerAndUseStyle(" "$dispatcher"
+          grep -Fq "registerStyle(" "$dispatcher"
+          grep -Fq 'useStyle($name)' "$dispatcher"
           grep -Fq "new ModuleDispatcherFactory('Diddipoeler\\\\Module\\\\SportsManagementFirstLeagueOverview')" "$provider"
           grep -Fq "new HelperFactory('Diddipoeler\\\\Module\\\\SportsManagementFirstLeagueOverview\\\\Site\\\\Helper')" "$provider"
           grep -Fq 'new Module()' "$provider"

@@ -79,14 +79,14 @@ jobs:
             fi
           done
 
-          grep -Fq "class_alias(JlextassociationController::class, 'sportsmanagementControllerjlextassociation')" admin/controllers/jlextassociation.php
-          grep -Fq "class_alias(JlextassociationsController::class, 'sportsmanagementControllerjlextassociations')" admin/controllers/jlextassociations.php
-          grep -Fq "class_alias(JlextcountryController::class, 'sportsmanagementControllerjlextcountry')" admin/controllers/jlextcountry.php
-          grep -Fq "class_alias(JlextcountriesController::class, 'sportsmanagementControllerjlextcountries')" admin/controllers/jlextcountries.php
-          grep -Fq "class_alias(JlextfederationController::class, 'sportsmanagementControllerjlextfederation')" admin/controllers/jlextfederation.php
-          grep -Fq "class_alias(JlextfederationsController::class, 'sportsmanagementControllerjlextfederations')" admin/controllers/jlextfederations.php
-          grep -Fq "class_alias(JlextindividualsportController::class, 'sportsmanagementControllerjlextindividualsport')" admin/controllers/jlextindividualsport.php
-          grep -Fq "class_alias(JlextindividualsportesController::class, 'sportsmanagementControllerjlextindividualsportes')" admin/controllers/jlextindividualsportes.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('JlextassociationController', 'sportsmanagementControllerjlextassociation')" admin/controllers/jlextassociation.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('JlextassociationsController', 'sportsmanagementControllerjlextassociations')" admin/controllers/jlextassociations.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('JlextcountryController', 'sportsmanagementControllerjlextcountry')" admin/controllers/jlextcountry.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('JlextcountriesController', 'sportsmanagementControllerjlextcountries')" admin/controllers/jlextcountries.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('JlextfederationController', 'sportsmanagementControllerjlextfederation')" admin/controllers/jlextfederation.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('JlextfederationsController', 'sportsmanagementControllerjlextfederations')" admin/controllers/jlextfederations.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('JlextindividualsportController', 'sportsmanagementControllerjlextindividualsport')" admin/controllers/jlextindividualsport.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('JlextindividualsportesController', 'sportsmanagementControllerjlextindividualsportes')" admin/controllers/jlextindividualsportes.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_ranking/services/provider.php
           grep -Fq 'HelperFactory' modules/mod_sportsmanagement_ranking/services/provider.php
           grep -Fq 'AbstractModuleDispatcher' modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php

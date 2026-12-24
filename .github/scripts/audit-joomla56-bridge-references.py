@@ -16,6 +16,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 ALIAS = re.compile(r"""\bclass_alias\s*\(\s*[^,\n]+,\s*['"]([a-zA-Z_]\w*)['"]""")
+BRIDGE_ALIAS = re.compile(r"""::load\w*\(\s*['"][^'"]+['"]\s*,\s*['"](sportsmanagement\w+)['"]""", re.IGNORECASE)
+DECLARED_CLASS = re.compile(r"\bclass\s+(xml_parser\w+)\b", re.IGNORECASE)
 FUNCTION = re.compile(r"\bfunction\s+([a-zA-Z_]\w*)\s*\(")
 TEXT_SUFFIXES = {".php", ".inc", ".phtml", ".xml", ".py", ".yml", ".yaml", ".sh",
                  ".json", ".js", ".cjs", ".md", ".txt", ".ini", ".sql", ".html"}
@@ -30,8 +32,27 @@ def inventory(root):
     entries, manifests = builder.reviewed_native_entrypoint_trial(root, manifest)
     standard, _ = builder.experimental_native_helper_bridges(root, manifest, manifests)
     extended, _ = builder.experimental_native_helper_bridges(root, manifest, manifests, extended=True)
-    return {path: "regular" if path in entries | standard else "reduced"
-            for path in sorted(entries | extended) if (root / path).is_file()}
+    report = {path: "regular" if path in entries | standard else "reduced"
+              for path in sorted(entries | extended) if (root / path).is_file()}
+
+    # Every candidate below is already guarded by the standard installer
+    # selector. This is a source review inventory, never a deletion list.
+    for selector in (
+            builder.retired_import_helper_trial, builder.retired_installer_helper_trial,
+            builder.duplicate_legacy_menu_metadata, builder.legacy_agegroup_layout_bridges,
+            builder.legacy_season_layout_bridges, builder.reviewed_admin_list_layout_bridges,
+            builder.reviewed_administrator_view_bridges, builder.reviewed_administrator_mvc_bridges,
+            builder.reviewed_table_bridges, builder.reviewed_site_layout_bridges,
+            builder.reviewed_site_view_bridges, builder.reviewed_site_model_bridges,
+            builder.reviewed_site_controller_bridges, builder.standard_admin_form_exclusions,
+            builder.reviewed_admin_form_bridges, builder.reviewed_admin_form_duplicates,
+            builder.reviewed_admin_migrated_forms, builder.reviewed_admin_form_revisions):
+        for path in selector(root):
+            report[path] = "regular"
+    for path in builder.SOURCE_RETIRED_SITE_FORMS:
+        report[PurePosixPath(path)] = "source-retired"
+    return dict(sorted(report.items()))
+
 
 
 def category(path, candidate):
@@ -48,28 +69,46 @@ def category(path, candidate):
 def scan(root, candidates, paths):
     """Report each matching tracked path once per candidate and category."""
     terms = defaultdict(set)
+    mvc_paths = defaultdict(set)
+    symbols = defaultdict(set)
     local_helpers = {}
     report = {}
     for candidate, stage in candidates.items():
-        content = (root / candidate).read_text(encoding="utf-8", errors="replace")
-        aliases = sorted(set(ALIAS.findall(content) + FUNCTION.findall(content)))
+        file = root / candidate
+        content = file.read_text(encoding="utf-8", errors="replace") if file.is_file() else ""
+        qualified_path = (candidate.parts[0] in {"admin", "site"}
+                          and candidate.parts[1] in {"views", "models", "controllers", "tables"})
+        if qualified_path:
+            # Generic names like default.php, team.php and edit.xml are also
+            # used by native MVC; only report qualified paths and legacy aliases.
+            aliases = sorted(set(ALIAS.findall(content) + BRIDGE_ALIAS.findall(content)))
+        elif candidate.name == "xml_parser.php":
+            aliases = sorted(set(DECLARED_CLASS.findall(content)))
+        else:
+            aliases = sorted(set(ALIAS.findall(content) + FUNCTION.findall(content)))
         report[candidate] = {"stage": stage, "symbols": aliases,
                              "source": [], "manifest": [], "ci": [],
                              "documentation": [], "bridge": []}
-        if candidate.name == "helper.php":
+        if qualified_path:
+            mvc_paths[candidate.as_posix().lower()].add(candidate)
+            mvc_paths[PurePosixPath(*candidate.parts[1:]).as_posix().lower()].add(candidate)
+        elif candidate.name == "helper.php":
             terms[str(PurePosixPath(candidate.parent.name) / candidate.name).lower()].add(candidate)
             local_helpers[candidate.parent] = candidate
         else:
             terms[candidate.name.lower()].add(candidate)
         for symbol in aliases:
-            terms[symbol.lower()].add(candidate)
-    if not terms:
+            symbols[symbol.lower()].add(candidate)
+    if not (terms or mvc_paths or symbols):
         return {}
-    # Do not count ordinary words such as historical or technical as a
-    # reference to the short legacy iCal class name.
-    pattern = re.compile("|".join(
-        r"(?<!\w)" + re.escape(term) + r"(?!\w)" if term.isidentifier() else re.escape(term)
-        for term in sorted(terms, key=len, reverse=True)), re.IGNORECASE)
+    # Use token lookups for the large MVC inventory instead of a giant regular
+    # expression of hundreds of legacy class names and paths.
+    pattern = re.compile("|".join(re.escape(term) for term in
+                                  sorted(terms, key=len, reverse=True)), re.IGNORECASE) if terms else None
+    mvc_pattern = re.compile(
+        r"(?:admin/|site/)?(?:views|models|controllers|tables)/[a-z0-9_./-]+\.(?:php|xml)\b",
+        re.IGNORECASE)
+    symbol_pattern = re.compile(r"\b[a-zA-Z_]\w*\b")
     for path in sorted(set(paths)):
         if path.suffix.lower() not in TEXT_SUFFIXES:
             continue
@@ -78,8 +117,15 @@ def scan(root, candidates, paths):
             continue
         content = file.read_text(encoding="utf-8", errors="replace")
         matches = set()
-        for item in pattern.finditer(content):
-            matches.update(terms[item.group().lower()])
+        if pattern:
+            for item in pattern.finditer(content):
+                matches.update(terms[item.group().lower()])
+        if mvc_paths:
+            for item in mvc_pattern.finditer(content):
+                matches.update(mvc_paths.get(item.group().lower(), ()))
+        if symbols:
+            for item in symbol_pattern.finditer(content):
+                matches.update(symbols.get(item.group().lower(), ()))
         if "helper.php" in content.lower():
             for parent in path.parents:
                 if parent in local_helpers:

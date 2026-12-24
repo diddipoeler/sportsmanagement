@@ -231,10 +231,42 @@ class OptionalFilesTest(unittest.TestCase):
             new.write_text("<form><field name='changed'/></form>")
             self.assertEqual(BUILDER.reviewed_admin_form_duplicates(root), set())
 
+    def test_source_retirement_audit_distinguishes_native_and_legacy_paths(self):
+        spec = importlib.util.spec_from_file_location(
+            "audit", ROOT / ".github/scripts/audit-joomla56-bridge-references.py")
+        audit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(audit)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            form = PurePosixPath("site/models/forms/editmatch.xml")
+            bridge = PurePosixPath("admin/controllers/team.php")
+            parser = PurePosixPath("admin/helpers/xml_parser.php")
+            paths = {
+                bridge: "<?php LegacyControllerAliases::loadFormBridge('TeamController', 'sportsmanagementControllerteam');",
+                parser: "<?php class xml_parser_class {} class xml_parser_handler_class {}",
+                PurePosixPath("site/src/Model/Native.php"): "<?php // site/forms/editmatch.xml TeamController team.php",
+                PurePosixPath("site/src/Model/Legacy.php"): "<?php // models/forms/editmatch.xml sportsmanagementControllerteam xml_parser_class",
+                PurePosixPath(".github/tests/parser.php"): "<?php // admin/helpers/xml_parser.php",
+            }
+            for path, content in paths.items():
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content)
+            report = audit.scan(root, {form: "source-retired", bridge: "regular", parser: "regular"}, paths)
+            legacy = "site/src/Model/Legacy.php"
+            self.assertEqual(report[str(form)]["source"], [legacy])
+            self.assertEqual(report[str(bridge)]["source"], [legacy])
+            self.assertEqual(report[str(parser)]["source"], [legacy])
+            self.assertEqual(report[str(parser)]["ci"], [".github/tests/parser.php"])
+
     def test_reviewed_site_form_duplicates_only_when_native_and_identical(self):
         names = ("editperson", "editteam", "editprojectteam", "editmatch", "updsportsmanagement")
         paths = {PurePosixPath("site/models/forms") / (name + ".xml") for name in names}
-        self.assertEqual(BUILDER.reviewed_site_form_duplicates(ROOT), paths)
+        self.assertEqual(set(BUILDER.SOURCE_RETIRED_SITE_FORMS), {str(path) for path in paths})
+        self.assertEqual(BUILDER.reviewed_site_form_duplicates(ROOT), set())
+        for path in paths:
+            self.assertFalse((ROOT / path).exists())
+            self.assertTrue(BUILDER.native_site_form_is_valid(ROOT, path), str(path))
         self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, paths), {})
         manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
         self.assertIn("forms", [node.text for node in manifest.findall("./files/folder")])

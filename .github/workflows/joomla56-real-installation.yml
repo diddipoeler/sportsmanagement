@@ -474,7 +474,7 @@ jobs:
           docker exec jsm-joomla sha256sum "$base/models/forms/jsmgcalendar.xml" > legacy-form-before.txt
           sitebase=/var/www/html/components/com_sportsmanagement
           docker exec --user www-data jsm-joomla mkdir -p "$sitebase/models/forms"
-          docker cp site/models/forms/editmatch.xml "jsm-joomla:$sitebase/models/forms/editmatch.xml"
+          docker cp site/forms/editmatch.xml "jsm-joomla:$sitebase/models/forms/editmatch.xml"
           docker exec jsm-joomla chown www-data:www-data "$sitebase/models/forms/editmatch.xml"
           docker exec --user www-data jsm-joomla sh -c 'printf "\\n<!-- CI custom legacy site form -->\\n" >> "$1"' sh "$sitebase/models/forms/editmatch.xml"
           docker exec jsm-joomla sha256sum "$sitebase/models/forms/editmatch.xml" > legacy-site-form-before.txt

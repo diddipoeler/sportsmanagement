@@ -88,11 +88,11 @@ jobs:
           admin_native=admin/src/View/Sportsmanagements/HtmlView.php
           admin_model=admin/models/sportsmanagements.php
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\View\Sportsmanagements\HtmlView;' "$admin_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewsportsmanagements')" "$admin_bridge"
+          grep -Fq 'LegacyAdministratorViewAliases.php' "$admin_bridge"
+          grep -Fq "LegacyAdministratorViewAliases::load('Sportsmanagements', 'sportsmanagementViewsportsmanagements')" "$admin_bridge"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement list view.' "$admin_native"
           grep -Fq "\\defined('_JEXEC') or die;" "$admin_model"
-          grep -Fq 'SportsManagement native administrator list model could not be loaded.' "$admin_model"
+          grep -Fq "LegacyModelAliases::loadListBridge('SportsmanagementsModel', 'sportsmanagementModelsportsmanagements')" "$admin_model"
 
           manifest=modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.xml
           update=modules/mod_sportsmanagement_ranking/update-server.xml
