@@ -42,7 +42,6 @@ jobs:
             modules/mod_sportsmanagement_eventsranking/helper.php \
             modules/mod_sportsmanagement_playgroundplan/helper.php \
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php \
-            modules/mod_sportsmanagement_teamstats_ranking/helper.php \
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php \
             modules/mod_sportsmanagement_rquotes/helper.php \
             modules/mod_sportsmanagement_ranking/helper.php \
@@ -135,3 +134,9 @@ jobs:
           php .github/tests/joomla56-rquotes-inputs.php
           php .github/tests/joomla56-playgroundplan-venues.php
           php .github/tests/joomla56-teamstats-settings.php
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php

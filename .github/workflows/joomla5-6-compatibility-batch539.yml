@@ -41,7 +41,7 @@ jobs:
             admin/models/seasonteamperson.php
             admin/models/matchstaff.php
             admin/models/matchreferee.php
-            modules/mod_sportsmanagement_playground_ticker/helper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -64,5 +64,11 @@ jobs:
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- "LegacyModelAliases::loadAdminBridge('MatchstaffModel', 'sportsmanagementModelmatchstaff');" admin/models/matchstaff.php
           grep -Fq -- "LegacyModelAliases::loadAdminBridge('MatchrefereeModel', 'sportsmanagementModelmatchreferee');" admin/models/matchreferee.php
-          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_playground_ticker/helper.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
-          grep -Fq -- '(new PlaygroundTickerHelper())->getData($registry, $app, $database)' modules/mod_sportsmanagement_playground_ticker/helper.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
+          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
+          grep -Fq -- '(new PlaygroundTickerHelper())->getData($registry, $app, $database)' modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php

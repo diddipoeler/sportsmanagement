@@ -59,8 +59,7 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq 'SportsManagement native Editmatch controller could not be loaded.' site/controllers/editmatch.php
-          grep -Fq 'class_alias(EditmatchController::class' site/controllers/editmatch.php
+          grep -Fq "LegacySiteControllerAliases::load('editmatch')" site/controllers/editmatch.php
 
           grep -Fq 'use Joomla\Database\ParameterType;' admin/src/Service/FinderRelationNotifier.php
           grep -Fq -- '->createQuery()' admin/src/Service/FinderRelationNotifier.php

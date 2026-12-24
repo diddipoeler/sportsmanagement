@@ -88,11 +88,12 @@ jobs:
 
           test "${#admin_files[@]}" -eq 10
           test "${#site_files[@]}" -eq 10
-          test "${#module_files[@]}" -eq 10
+          test "${#module_files[@]}" -eq 9
           test ! -e modules/mod_sportsmanagement_matches/mod_sportsmanagement_matches.php
+          test ! -e modules/mod_sportsmanagement_matches/helper.php
 
           files=("${admin_files[@]}" "${site_files[@]}" "${module_files[@]}")
-          test "${#files[@]}" -eq 30
+          test "${#files[@]}" -eq 29
 
           for file in "${files[@]}"; do
             php -l "$file" >/dev/null

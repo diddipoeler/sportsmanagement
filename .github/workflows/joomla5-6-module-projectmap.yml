@@ -32,7 +32,6 @@ jobs:
           set -euo pipefail
 
           files=(
-            modules/mod_sportsmanagement_projectmap/helper.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
             modules/mod_sportsmanagement_projectmap/services/provider.php
             modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php
@@ -57,7 +56,7 @@ jobs:
           provider=modules/mod_sportsmanagement_projectmap/services/provider.php
           dispatcher=modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php
           helper=modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
-          bridge=modules/mod_sportsmanagement_projectmap/helper.php
+          bridge=modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           vector=modules/mod_sportsmanagement_projectmap/tmpl/vectormap.php
 
           grep -Fq 'ModuleDispatcherFactory' "$provider"
@@ -80,3 +79,9 @@ jobs:
           fi
 
           echo 'Project Map contracts OK'
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_projectmap/helper.php
+          grep -Fq "getHelper('ProjectMapHelper')" modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php

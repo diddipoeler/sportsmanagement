@@ -111,7 +111,7 @@ jobs:
           provider='modules/mod_sportsmanagement_playground_ticker/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_playground_ticker/helper.php'
+          legacy_helper='modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
           legacy_helper_compatibility='modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
 
           grep -Fq 'ModuleDispatcherFactory' "$provider"
@@ -127,3 +127,9 @@ jobs:
           grep -Fq '$raw === 0 || $raw === 1 ? $raw : null' "$helper"
           grep -Fq 'Factory::getContainer()' "$legacy_helper" "$legacy_helper_compatibility"
           grep -Fq 'new PlaygroundTickerHelper()' "$legacy_helper" "$legacy_helper_compatibility"
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php

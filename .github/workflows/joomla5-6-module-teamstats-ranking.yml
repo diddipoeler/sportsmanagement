@@ -35,7 +35,6 @@ jobs:
           set -euo pipefail
 
           files=(
-            modules/mod_sportsmanagement_teamstats_ranking/helper.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstats_ranking/services/provider.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
@@ -60,7 +59,7 @@ jobs:
           provider=modules/mod_sportsmanagement_teamstats_ranking/services/provider.php
           dispatcher=modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
           helper=modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php
-          bridge=modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          bridge=modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           template=modules/mod_sportsmanagement_teamstats_ranking/tmpl/default.php
 
           grep -Fq 'ModuleDispatcherFactory' "$provider"
@@ -133,3 +132,9 @@ jobs:
 
           print('Team Stats Ranking manifest/update contracts OK')
           PY
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php

@@ -55,7 +55,6 @@ jobs:
             admin/elements/nameformat.php
             admin/elements/rankingcolumns.php
             admin/elements/teamnameformat.php
-            modules/mod_sportsmanagement_projectmap/helper.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           )
 
@@ -81,5 +80,11 @@ jobs:
             grep -Fq -- 'class_alias(' "$file"
           done
 
-          grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_projectmap/helper.php modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
-          grep -Fq -- 'ProjectMap database service is unavailable.' modules/mod_sportsmanagement_projectmap/helper.php modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+          grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+          grep -Fq -- 'ProjectMap database service is unavailable.' modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_projectmap/helper.php
+          grep -Fq "getHelper('ProjectMapHelper')" modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php

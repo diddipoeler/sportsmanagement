@@ -89,7 +89,6 @@ jobs:
             admin/views/jlextindividualsportes/tmpl/default_matches.php
             modules/mod_sportsmanagement_sports_type_statistics/helper.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
-            modules/mod_sportsmanagement_teamstats_ranking/helper.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
@@ -136,5 +135,11 @@ jobs:
             ! grep -Fq -- '$app->getContainer()' "$file"
             grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' "$file"
           done
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           echo 'Joomla 5/6 batch 271 contracts OK.'
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php

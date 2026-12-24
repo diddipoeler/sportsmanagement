@@ -7,6 +7,7 @@ on:
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
+      - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-dependency-guards-batch348.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
+      - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-dependency-guards-batch348.yml'
 
 permissions:
@@ -35,7 +37,7 @@ jobs:
           files=(
             modules/mod_sportsmanagement_ranking/helper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
-            modules/mod_sportsmanagement_new_project/helper.php
+            modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -46,4 +48,11 @@ jobs:
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
           done
           grep -Fq -- 'SportsManagement Ranking dependency could not be loaded:' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
-          grep -Fq -- 'SportsManagement New Project dependencies could not be loaded:' modules/mod_sportsmanagement_new_project/helper.php
+          test ! -e modules/mod_sportsmanagement_new_project/helper.php
+          grep -Fq "getHelper('NewProjectHelper')" modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_new_project/helper.php
+          grep -Fq "getHelper('NewProjectHelper')" modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php

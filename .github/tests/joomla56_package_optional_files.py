@@ -47,7 +47,7 @@ class OptionalFilesTest(unittest.TestCase):
         entries, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
         helpers, replacements = BUILDER.experimental_native_helper_bridges(ROOT, manifest, replacements)
         retired = {PurePosixPath(path) for path in BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES}
-        self.assertEqual(len(retired), 49)
+        self.assertEqual(len(retired), 56)
         self.assertTrue(retired <= entries | helpers)
         for path in retired:
             self.assertFalse((ROOT / path).exists())

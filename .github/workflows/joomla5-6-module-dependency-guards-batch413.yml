@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
       - 'modules/mod_sportsmanagement_liveticker/src/**'
       - 'modules/mod_sportsmanagement_navigation_menu/helper.php'
@@ -14,6 +15,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
       - 'modules/mod_sportsmanagement_liveticker/src/**'
       - 'modules/mod_sportsmanagement_navigation_menu/helper.php'
@@ -37,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_uefawertung/helper.php
+            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
             modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
             modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php
           )
@@ -51,7 +53,7 @@ jobs:
               grep -Fq -- 'throw new \RuntimeException' "$file"
             fi
           done
-          grep -Fq -- 'SportsManagementDatabaseResolver::class' modules/mod_sportsmanagement_uefawertung/helper.php
+          grep -Fq -- 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php
           grep -Fq -- 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
           grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve(' modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
           grep -Fq -- 'SiteRouteHelper::view(' modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php
@@ -61,3 +63,9 @@ jobs:
           grep -Fq "getHelper('LivetickerHelper')" modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php
           test ! -e modules/mod_sportsmanagement_navigation_menu/helper.php
           grep -Fq "getHelper('NativeNavigationMenuHelper')" modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_uefawertung/helper.php
+          grep -Fq "getHelper('UefaWertungHelper')" modules/mod_sportsmanagement_uefawertung/src/Dispatcher/Dispatcher.php

@@ -35,7 +35,7 @@ jobs:
             modules/mod_sportsmanagement_playground_ticker/services/provider.php
             modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php
-            modules/mod_sportsmanagement_playground_ticker/helper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
             modules/mod_sportsmanagement_playground_ticker/tmpl/default.php
           )
 
@@ -65,7 +65,7 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/PlaygroundTickerHelper.php').read_text(encoding='utf-8')
-          facade = (base / 'helper.php').read_text(encoding='utf-8') + '\n' + (base / 'src/Helper/PlaygroundTickerCompatibilityHelper.php').read_text(encoding='utf-8')
+          facade = (base / 'src/Helper/PlaygroundTickerCompatibilityHelper.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
 
           expected = {
@@ -110,3 +110,9 @@ jobs:
 
           print('Native PlaygroundTicker module contracts OK')
           PYTHON
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php

@@ -40,7 +40,7 @@ jobs:
           clubbirthday_bridge_compatibility='modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
           clubbirthday_dispatcher=modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
           clubbirthday_helper=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
-          projectmap_bridge=modules/mod_sportsmanagement_projectmap/helper.php
+          projectmap_bridge=modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           projectmap_dispatcher=modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php
           projectmap_helper=modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
           rquotes_helper=modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php
@@ -107,3 +107,9 @@ jobs:
           fi
 
           echo 'Joomla 5/6 site/admin/modules follow-up contracts OK'
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_projectmap/helper.php
+          grep -Fq "getHelper('ProjectMapHelper')" modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php

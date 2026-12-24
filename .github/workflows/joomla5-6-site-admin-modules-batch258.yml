@@ -74,10 +74,10 @@ jobs:
             admin/views/clubnames/tmpl/default.php
             admin/views/divisions/tmpl/default.php
             admin/views/projectteams/tmpl/copy.php
-            modules/mod_sportsmanagement_playground_ticker/helper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
             modules/mod_sportsmanagement_playgroundplan/helper.php
-            modules/mod_sportsmanagement_projectmap/helper.php
-            modules/mod_sportsmanagement_uefawertung/helper.php
+            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -91,18 +91,15 @@ jobs:
         run: |
           set -euo pipefail
           helpers=(
-            modules/mod_sportsmanagement_playground_ticker/helper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
             modules/mod_sportsmanagement_playgroundplan/helper.php
-            modules/mod_sportsmanagement_projectmap/helper.php
-            modules/mod_sportsmanagement_uefawertung/helper.php
+            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
           )
           for file in "${helpers[@]}"; do
             sources=("$file")
             case "$file" in
               modules/mod_sportsmanagement_playgroundplan/helper.php) sources+=("modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_projectmap/helper.php) sources+=("modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_playground_ticker/helper.php) sources+=("modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_uefawertung/helper.php) sources+=("modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php") ;;
             esac
             grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
             if grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' "${sources[@]}"; then
@@ -116,3 +113,13 @@ jobs:
           done
           grep -Fq -- 'CMSApplicationInterface' modules/mod_sportsmanagement_playgroundplan/helper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           echo 'Joomla 5/6 batch 258 contracts OK.'
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_uefawertung/helper.php
+          grep -Fq "getHelper('UefaWertungHelper')" modules/mod_sportsmanagement_uefawertung/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_projectmap/helper.php
+          grep -Fq "getHelper('ProjectMapHelper')" modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php

@@ -27,7 +27,7 @@ jobs:
           set -euo pipefail
 
           files=(
-            modules/mod_sportsmanagement_trainingsdata/helper.php
+            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
             modules/mod_sportsmanagement_trainingsdata/services/provider.php
             modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php
@@ -69,7 +69,7 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/TrainingsDataHelper.php').read_text(encoding='utf-8')
-          facade = (base / 'helper.php').read_text(encoding='utf-8') + '\n' + (base / 'src/Helper/TrainingsDataCompatibilityHelper.php').read_text(encoding='utf-8')
+          facade = (base / 'src/Helper/TrainingsDataCompatibilityHelper.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
 
           expected = {
@@ -117,3 +117,9 @@ jobs:
 
           print('Native TrainingsData contracts OK')
           PY
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_trainingsdata/helper.php
+          grep -Fq "getHelper('TrainingsDataHelper')" modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php

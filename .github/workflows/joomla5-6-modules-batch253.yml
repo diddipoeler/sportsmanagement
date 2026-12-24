@@ -57,11 +57,11 @@ jobs:
           set -euo pipefail
           files=(
             modules/mod_sportsmanagement_act_season/helper.php
-            modules/mod_sportsmanagement_new_project/helper.php
+            modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
             modules/mod_sportsmanagement_randomplayer/helper.php
             modules/mod_sportsmanagement_eventsranking/helper.php
             modules/mod_sportsmanagement_teamplayers/helper.php
-            modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
@@ -69,9 +69,7 @@ jobs:
             case "$file" in
               modules/mod_sportsmanagement_act_season/helper.php) sources+=("modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_teamplayers/helper.php) sources+=("modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_new_project/helper.php) sources+=("modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_randomplayer/helper.php) sources+=("modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_teamstatistics_counter/helper.php) sources+=("modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_eventsranking/helper.php) sources+=("modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php") ;;
             esac
             php -l "$file"
@@ -96,3 +94,11 @@ jobs:
             fi
           done
           echo 'Joomla 5/6 module batch 253 contracts OK.'
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+          grep -Fq "getHelper('TeamStatisticsCounterHelper')" modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_new_project/helper.php
+          grep -Fq "getHelper('NewProjectHelper')" modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php

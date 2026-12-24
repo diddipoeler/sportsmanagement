@@ -43,8 +43,8 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_trainingsdata/helper.php
-            modules/mod_sportsmanagement_uefawertung/helper.php
+            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
+            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
             modules/mod_sportsmanagement_clubicons/helper.php
             modules/mod_sportsmanagement_eventsranking/helper.php
           )
@@ -52,9 +52,7 @@ jobs:
             sources=("$file")
             case "$file" in
               modules/mod_sportsmanagement_clubicons/helper.php) sources+=("modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_trainingsdata/helper.php) sources+=("modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_eventsranking/helper.php) sources+=("modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_uefawertung/helper.php) sources+=("modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php") ;;
             esac
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -62,13 +60,25 @@ jobs:
             done
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
-            grep -Fq -- 'is_file($file)' "$file"
+            if [[ "$file" == */helper.php ]]; then
+              grep -Fq -- 'is_file($file)' "$file"
+            fi
             if [[ "$file" == modules/mod_sportsmanagement_eventsranking/helper.php ]]; then
               # Database-only native helper does not need an application service.
               grep -Fq -- 'EventsRankingHelper::class => __DIR__' "$file"
               ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "${sources[@]}"
             else
-              grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
+              if [[ "$file" == */helper.php ]]; then
+                grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
+              fi
               grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
             fi
           done
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_trainingsdata/helper.php
+          grep -Fq "getHelper('TrainingsDataHelper')" modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_uefawertung/helper.php
+          grep -Fq "getHelper('UefaWertungHelper')" modules/mod_sportsmanagement_uefawertung/src/Dispatcher/Dispatcher.php

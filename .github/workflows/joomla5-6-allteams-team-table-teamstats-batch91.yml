@@ -44,7 +44,6 @@ jobs:
             site/models/allteams.php
             admin/tables/team.php
             admin/src/Table/TeamTable.php
-            modules/mod_sportsmanagement_teamstats_ranking/helper.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstats_ranking/services/provider.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
@@ -94,7 +93,7 @@ jobs:
           provider='modules/mod_sportsmanagement_teamstats_ranking/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+          legacy_helper='modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
           layout='modules/mod_sportsmanagement_teamstats_ranking/tmpl/default.php'
 
           grep -Fq 'Diddipoeler\\Module\\SportsManagementTeamStatsRanking' "$provider"
@@ -107,3 +106,9 @@ jobs:
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$legacy_helper" modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           grep -Fq 'SiteRouteHelper::view' "$legacy_helper" modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           grep -Fq 'Text::_(' "$layout"
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php

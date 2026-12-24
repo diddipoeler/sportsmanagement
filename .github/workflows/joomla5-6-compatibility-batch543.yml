@@ -43,7 +43,6 @@ jobs:
             admin/models/division.php
             admin/models/eventtype.php
             admin/models/season.php
-            modules/mod_sportsmanagement_teamstats_ranking/helper.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
 
@@ -61,5 +60,11 @@ jobs:
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'SportsManagementAdminModel' admin/src/Legacy/LegacyModelAliases.php
-          grep -Fq -- 'public static function getTeamLink(object $item, $params, object $project): string' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
-          grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+          grep -Fq -- 'public static function getTeamLink(object $item, $params, object $project): string' modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+          grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php

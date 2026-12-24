@@ -41,7 +41,6 @@ jobs:
           files=(
             admin/src/Model/MatchLegacyModel.php
             site/src/Model/NextmatchModel.php
-            modules/mod_sportsmanagement_projectmap/helper.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           )
 
@@ -80,3 +79,9 @@ jobs:
           if projectmap.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('ProjectMap helper should have exactly one Joomla DB container fallback')
           PY
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_projectmap/helper.php
+          grep -Fq "getHelper('ProjectMapHelper')" modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php

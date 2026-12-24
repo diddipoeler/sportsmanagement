@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Model/PlaygroundModel.php
             site/src/Model/ScoresheetModel.php
-            modules/mod_sportsmanagement_trainingsdata/helper.php
+            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -70,7 +70,7 @@ jobs:
           if '\\Joomla\\CMS\\Factory::getContainer()->get(DatabaseInterface::class)' in scoresheet:
               raise SystemExit('ScoresheetModel still contains fully-qualified direct Joomla DB access')
 
-          trainings = Path('modules/mod_sportsmanagement_trainingsdata/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php').read_text()
+          trainings = Path('modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in trainings:
               raise SystemExit('TrainingsData legacy site application helper is missing')
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in trainings:
@@ -84,3 +84,9 @@ jobs:
           if trainings.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('TrainingsData should have exactly one Joomla DB container access')
           PY
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_trainingsdata/helper.php
+          grep -Fq "getHelper('TrainingsDataHelper')" modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php

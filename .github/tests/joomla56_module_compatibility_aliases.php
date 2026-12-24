@@ -66,9 +66,25 @@ namespace {
         'teamstats_ranking' => ['TeamStatsRanking', 'TeamStatsRankingCompatibilityHelper', ['modSportsmanagementTeamStatHelper']],
     ];
 
+    $retired = ['trainingsdata', 'uefawertung', 'teamstatistics_counter', 'new_project', 'playground_ticker', 'teamstats_ranking', 'projectmap'];
+    $nativeByAlias = [];
     foreach ($modules as $module => [$namespace, $class, $aliases]) {
         $base = $root . '/modules/mod_sportsmanagement_' . $module;
         $native = 'Diddipoeler\\Module\\SportsManagement' . $namespace . '\\Site\\Helper\\' . $class;
+        if (in_array($module, $retired, true)) {
+            require_once $base . '/src/Helper/' . $class . '.php';
+            require_once $base . '/src/Helper/' . $class . '.php';
+            if ((new \ReflectionClass($native))->getName() !== $native || is_file($base . '/helper.php')) {
+                throw new \RuntimeException('Native module helper retirement contract failed: ' . $module);
+            }
+            foreach ($aliases as $alias) {
+                if (class_exists($alias, false)) {
+                    throw new \RuntimeException('Retired global module alias reappeared: ' . $alias);
+                }
+                $nativeByAlias[$alias] = $native;
+            }
+            continue;
+        }
         if (($argv[1] ?? '') === 'native-first') {
             require_once $base . '/src/Helper/' . $class . '.php';
             if ($module === 'birthday') {
@@ -123,7 +139,7 @@ namespace {
     ];
     foreach ($publicContracts as $alias => $methods) {
         foreach ($methods as $method => [$static, $firstByReference]) {
-            $reflection = new \ReflectionMethod($alias, $method);
+            $reflection = new \ReflectionMethod($nativeByAlias[$alias] ?? $alias, $method);
             if (!$reflection->isPublic() || $reflection->isStatic() !== $static
                 || (($reflection->getParameters()[0] ?? null)?->isPassedByReference() ?? false) !== $firstByReference) {
                 throw new \RuntimeException('Historical module method signature changed: ' . $alias . '::' . $method);
@@ -140,5 +156,5 @@ namespace {
         throw new \RuntimeException('Historical static module API changed.');
     }
 
-    echo "Native module compatibility aliases passed.\n";
+    echo "Native module compatibility contracts and remaining aliases passed.\n";
 }

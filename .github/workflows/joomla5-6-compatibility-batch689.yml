@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Helper/ActionLogHelper.php
             site/src/Controller/MatchesController.php
-            modules/mod_sportsmanagement_playground_ticker/helper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,7 +68,7 @@ jobs:
           if matches.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('MatchesController should have exactly one Joomla DB container access')
 
-          ticker = Path('modules/mod_sportsmanagement_playground_ticker/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php').read_text()
+          ticker = Path('modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in ticker:
               raise SystemExit('PlaygroundTicker legacy site application helper is missing')
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in ticker:
@@ -82,3 +82,9 @@ jobs:
           if ticker.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('PlaygroundTicker should have exactly one Joomla DB container access')
           PY
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php

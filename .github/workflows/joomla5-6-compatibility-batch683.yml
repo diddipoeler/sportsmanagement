@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Service/PlayerPersistenceService.php
             site/src/Model/JlxmlexportsModel.php
-            modules/mod_sportsmanagement_uefawertung/helper.php
+            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,7 +68,7 @@ jobs:
           if exports.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('JlxmlexportsModel should resolve the site application only in its centralized helper')
 
-          uefa = Path('modules/mod_sportsmanagement_uefawertung/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php').read_text()
+          uefa = Path('modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in uefa:
               raise SystemExit('UefaWertung legacy site application helper is missing')
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in uefa:
@@ -82,3 +82,9 @@ jobs:
           if uefa.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('UefaWertung should have exactly one Joomla DB container access')
           PY
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_uefawertung/helper.php
+          grep -Fq "getHelper('UefaWertungHelper')" modules/mod_sportsmanagement_uefawertung/src/Dispatcher/Dispatcher.php

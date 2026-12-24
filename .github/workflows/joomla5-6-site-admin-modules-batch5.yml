@@ -75,13 +75,13 @@ jobs:
             fi
           done
 
-          grep -Fq 'class_alias(TreetonodeController::class' site/controllers/treetonode.php
-          grep -Fq 'class_alias(PredictiongameController::class' admin/controllers/predictiongame.php
-          grep -Fq 'class_alias(PredictiongamesController::class' admin/controllers/predictiongames.php
-          grep -Fq 'class_alias(PredictiongroupController::class' admin/controllers/predictiongroup.php
-          grep -Fq 'class_alias(PredictiongroupsController::class' admin/controllers/predictiongroups.php
-          grep -Fq 'class_alias(PredictionmemberController::class' admin/controllers/predictionmember.php
-          grep -Fq 'class_alias(PredictionmembersController::class' admin/controllers/predictionmembers.php
+          grep -Fq "LegacySiteControllerAliases::load('treetonode')" site/controllers/treetonode.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('PredictiongameController', 'sportsmanagementControllerpredictiongame')" admin/controllers/predictiongame.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('PredictiongamesController', 'sportsmanagementControllerpredictiongames')" admin/controllers/predictiongames.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('PredictiongroupController', 'sportsmanagementControllerpredictiongroup')" admin/controllers/predictiongroup.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('PredictiongroupsController', 'sportsmanagementControllerpredictiongroups')" admin/controllers/predictiongroups.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('PredictionmemberController', 'sportsmanagementControllerpredictionmember')" admin/controllers/predictionmember.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('PredictionmembersController', 'sportsmanagementControllerpredictionmembers')" admin/controllers/predictionmembers.php
           grep -Fq "getHelper('MatchesSliderHelper')" modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php
           test ! -e modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_matchesslider/services/provider.php

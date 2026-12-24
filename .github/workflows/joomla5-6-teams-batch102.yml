@@ -52,7 +52,7 @@ jobs:
             site/views/teams/tmpl/default_teams.php
             admin/tmpl/teams/default.php
             admin/views/teams/tmpl/default.php
-            modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstatistics_counter/services/provider.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
@@ -76,3 +76,9 @@ jobs:
           grep -Fq "new ModuleDispatcherFactory('Diddipoeler\\\\Module\\\\SportsManagementTeamStatisticsCounter')" modules/mod_sportsmanagement_teamstatistics_counter/services/provider.php
           grep -Fq 'final class Dispatcher extends AbstractModuleDispatcher' modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php
           grep -Fq 'SportsManagementDatabaseResolver::resolve' modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+          grep -Fq "getHelper('TeamStatisticsCounterHelper')" modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php

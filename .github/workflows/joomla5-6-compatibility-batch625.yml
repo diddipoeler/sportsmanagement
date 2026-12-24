@@ -7,6 +7,7 @@ on:
       - 'site/models/allclubs.php'
       - 'admin/controllers/ajax.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch625.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/models/allclubs.php'
       - 'admin/controllers/ajax.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch625.yml'
 
 permissions:
@@ -36,7 +38,7 @@ jobs:
           files=(
             site/models/allclubs.php
             admin/controllers/ajax.php
-            modules/mod_sportsmanagement_playground_ticker/helper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -51,5 +53,5 @@ jobs:
           grep -Fq -- "\\defined('_JEXEC') or die;" admin/controllers/ajax.php
           grep -Fq -- "LegacyControllerAliases::loadNativeBridge('AjaxController', 'sportsmanagementControllerAjax')" admin/controllers/ajax.php
           grep -Fq -- 'SportsManagement native controller could not be loaded:' admin/src/Legacy/LegacyControllerAliases.php
-          grep -Fq -- "class_alias('modJSMPlaygroundTicker', 'modJSMPlaygroundTickerHelper');" modules/mod_sportsmanagement_playground_ticker/helper.php
-          grep -Fq -- "class_alias('modJSMPlaygroundTicker', 'ModSportsmanagementPlaygroundTickerHelper');" modules/mod_sportsmanagement_playground_ticker/helper.php
+          test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php

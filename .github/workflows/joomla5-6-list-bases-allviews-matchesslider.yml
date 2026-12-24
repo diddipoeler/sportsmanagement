@@ -41,7 +41,7 @@ jobs:
             modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php
             modules/mod_sportsmanagement_matchesslider/tmpl/default.php
-            modules/mod_sportsmanagement_playground_ticker/helper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
             modules/mod_sportsmanagement_playground_ticker/services/provider.php
             modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php
@@ -116,3 +116,9 @@ jobs:
           fi
 
           echo 'Joomla 5/6 list bases, public lists and module contracts OK'
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php

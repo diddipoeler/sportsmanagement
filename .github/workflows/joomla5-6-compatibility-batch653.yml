@@ -44,7 +44,6 @@ jobs:
             admin/src/Model/MatchLegacyModel.php
             site/helpers/comments.php
             site/src/Helper/LegacyCommentsFacade.php
-            modules/mod_sportsmanagement_teamstats_ranking/helper.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
 
@@ -85,3 +84,9 @@ jobs:
           if teamstats.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('TeamStats Ranking helper should have exactly one Joomla DB container fallback')
           PY
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php

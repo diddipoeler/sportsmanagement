@@ -7,7 +7,9 @@ on:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-dependency-guards-batch396.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -15,7 +17,9 @@ on:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-dependency-guards-batch396.yml'
 
 permissions:
@@ -36,8 +40,8 @@ jobs:
           set -euo pipefail
           files=(
             modules/mod_sportsmanagement_act_season/helper.php
-            modules/mod_sportsmanagement_trainingsdata/helper.php
-            modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -45,11 +49,16 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'SportsManagementDatabaseResolver::class' "$file"
-            grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
+            if [[ "$file" == */helper.php ]]; then
+              grep -Fq -- 'SportsManagementDatabaseResolver::class' "$file"
+            fi
+            if [[ "$file" == */helper.php ]]; then
+              grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
+            fi
             grep -Fq -- 'throw new \RuntimeException' "$file"
           done
           grep -Fq -- 'ActSeasonHelper::class => __DIR__' modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
-          grep -Fq -- 'TrainingsDataHelper::class => __DIR__' modules/mod_sportsmanagement_trainingsdata/helper.php
-          grep -Fq -- 'TeamstatsModel::class' modules/mod_sportsmanagement_teamstatistics_counter/helper.php
-          grep -Fq -- 'SportsManagementProjectModel::class' modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+          test ! -e modules/mod_sportsmanagement_trainingsdata/helper.php
+          grep -Fq "getHelper('TrainingsDataHelper')" modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php
+          grep -Fq -- 'TeamstatsModel::getHighest(' modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
+          grep -Fq 'extends SportsManagementProjectModel' site/src/Model/TeamstatsModel.php

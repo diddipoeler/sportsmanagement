@@ -30,7 +30,7 @@ jobs:
           site_base=site/src/Model/SportsManagementModel.php
           site_list=site/src/Model/SportsManagementListModel.php
           module_matches=modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php
-          module_projectmap=modules/mod_sportsmanagement_projectmap/helper.php
+          module_projectmap=modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           module_act_season=modules/mod_sportsmanagement_act_season/helper.php
           module_eventsranking=modules/mod_sportsmanagement_eventsranking/helper.php
           module_eventsranking_compatibility='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
@@ -257,3 +257,9 @@ jobs:
           fi
 
           echo 'Joomla 5/6 public container runtime contracts OK'
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_projectmap/helper.php
+          grep -Fq "getHelper('ProjectMapHelper')" modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php

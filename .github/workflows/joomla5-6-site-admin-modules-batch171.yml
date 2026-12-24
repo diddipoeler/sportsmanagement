@@ -42,7 +42,7 @@ jobs:
           files=(
             site/views/nextmatch/view.html.php
             admin/src/View/Jlextdbbimport/HtmlView.php
-            modules/mod_sportsmanagement_playground_ticker/helper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -70,11 +70,17 @@ jobs:
           grep -Fq -- 'SportsManagement DBB import view requires the Joomla administrator application.' admin/src/View/Jlextdbbimport/HtmlView.php
           grep -Fq -- 'administrator/components/com_sportsmanagement/assets/css/jlextusericons.css' admin/src/View/Jlextdbbimport/HtmlView.php
 
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_playground_ticker/helper.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
           grep -Fq -- 'Factory::getContainer()->get(SiteApplication::class)' site/src/Service/SportsManagementSiteApplicationResolver.php
           grep -Fq -- "!\$app instanceof SiteApplication || !\$app->isClient('site')" site/src/Service/SportsManagementSiteApplicationResolver.php
-          grep -Fq -- "!\$app->isClient('site')" modules/mod_sportsmanagement_playground_ticker/helper.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
+          grep -Fq -- "!\$app->isClient('site')" modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
           php -l site/src/Service/SportsManagementSiteApplicationResolver.php
-          grep -Fq -- 'SportsManagement PlaygroundTicker legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_playground_ticker/helper.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
+          grep -Fq -- 'SportsManagement PlaygroundTicker legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 171 contracts OK.'
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php

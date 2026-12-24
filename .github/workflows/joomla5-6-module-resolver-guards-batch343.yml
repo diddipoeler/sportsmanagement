@@ -50,17 +50,15 @@ jobs:
             modules/mod_sportsmanagement_act_season/helper.php
             modules/mod_sportsmanagement_count_rekord/helper.php
             modules/mod_sportsmanagement_firstleagueoverview/helper.php
-            modules/mod_sportsmanagement_teamstatistics_counter/helper.php
-            modules/mod_sportsmanagement_teamstats_ranking/helper.php
+            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             sources=("$file")
             case "$file" in
               modules/mod_sportsmanagement_act_season/helper.php) sources+=("modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_firstleagueoverview/helper.php) sources+=("modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_teamstats_ranking/helper.php) sources+=("modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_count_rekord/helper.php) sources+=("modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_teamstatistics_counter/helper.php) sources+=("modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php") ;;
             esac
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -70,8 +68,20 @@ jobs:
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             # Direct legacy inclusion must load and validate the native
             # site application resolver, rather than expect a specific error text.
-            grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
-            grep -Fq -- 'is_file($file)' "$file"
+            if [[ "$file" == */helper.php ]]; then
+              grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
+            fi
+            if [[ "$file" == */helper.php ]]; then
+              grep -Fq -- 'is_file($file)' "$file"
+            fi
             grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
             grep -Fq -- "!\$app->isClient('site')" "${sources[@]}"
           done
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+          grep -Fq "getHelper('TeamStatisticsCounterHelper')" modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php

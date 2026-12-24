@@ -27,7 +27,7 @@ jobs:
           set -euo pipefail
 
           files=(
-            modules/mod_sportsmanagement_uefawertung/helper.php
+            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
             modules/mod_sportsmanagement_uefawertung/services/provider.php
             modules/mod_sportsmanagement_uefawertung/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php
@@ -86,7 +86,7 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/UefaWertungHelper.php').read_text(encoding='utf-8')
-          facade = (base / 'helper.php').read_text(encoding='utf-8') + '\n' + (base / 'src/Helper/UefaWertungCompatibilityHelper.php').read_text(encoding='utf-8')
+          facade = (base / 'src/Helper/UefaWertungCompatibilityHelper.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
 
           expected = {
@@ -135,3 +135,9 @@ jobs:
 
           print('Native UEFA ranking contracts OK')
           PY
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_uefawertung/helper.php
+          grep -Fq "getHelper('UefaWertungHelper')" modules/mod_sportsmanagement_uefawertung/src/Dispatcher/Dispatcher.php

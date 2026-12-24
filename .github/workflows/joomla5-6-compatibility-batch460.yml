@@ -37,7 +37,7 @@ jobs:
           files=(
             site/models/teams.php
             admin/models/projectreferee.php
-            modules/mod_sportsmanagement_uefawertung/helper.php
+            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -60,6 +60,6 @@ jobs:
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/projectreferee.php
 
-          grep -Fq -- "if (!class_exists('modJSMUefaWERTUNG', false))" modules/mod_sportsmanagement_uefawertung/helper.php
+          test ! -e modules/mod_sportsmanagement_uefawertung/helper.php
+          grep -Fq "getHelper('UefaWertungHelper')" modules/mod_sportsmanagement_uefawertung/src/Dispatcher/Dispatcher.php
           grep -Fq -- 'final class UefaWertungCompatibilityHelper' modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
-          grep -Fq "class_alias(UefaWertungCompatibilityHelper::class, 'modJSMUefaWERTUNG')" modules/mod_sportsmanagement_uefawertung/helper.php

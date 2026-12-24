@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Controller/ProjectteamController.php
             site/src/Model/ClubinfoModel.php
-            modules/mod_sportsmanagement_new_project/helper.php
+            modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -70,7 +70,7 @@ jobs:
           if clubinfo.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('ClubinfoModel should have exactly one Joomla DB container access')
 
-          new_project = Path('modules/mod_sportsmanagement_new_project/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php').read_text()
+          new_project = Path('modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in new_project:
               raise SystemExit('NewProject legacy site application helper is missing')
           if '$app = self::siteApplication();' not in new_project:
@@ -78,3 +78,9 @@ jobs:
           if new_project.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('NewProject legacy helper should resolve the site application only in its centralized helper')
           PY
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_new_project/helper.php
+          grep -Fq "getHelper('NewProjectHelper')" modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php

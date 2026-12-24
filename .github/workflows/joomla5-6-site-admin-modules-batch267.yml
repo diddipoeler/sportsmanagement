@@ -69,7 +69,6 @@ jobs:
             admin/tmpl/projectreferees/default_data.php
             admin/views/projectpositions/tmpl/default.php
             admin/views/projectreferees/tmpl/default.php
-            modules/mod_sportsmanagement_teamstats_ranking/helper.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
             modules/mod_sportsmanagement_sports_type_statistics/helper.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
@@ -140,3 +139,9 @@ jobs:
           fi
 
           echo 'Joomla 5/6 batch 267 contracts OK.'
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php

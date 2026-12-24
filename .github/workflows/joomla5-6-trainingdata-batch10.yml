@@ -15,6 +15,7 @@ on:
       - 'admin/src/Model/TrainingsdataModel.php'
       - 'admin/src/Table/TeamTrainingDataTable.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/services/provider.php'
       - 'modules/mod_sportsmanagement_trainingsdata/services/provider.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php'
@@ -35,6 +36,7 @@ on:
       - 'admin/src/Model/TrainingsdataModel.php'
       - 'admin/src/Table/TeamTrainingDataTable.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/services/provider.php'
       - 'modules/mod_sportsmanagement_trainingsdata/services/provider.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php'
@@ -65,7 +67,7 @@ jobs:
             admin/src/Model/TrainingdataModel.php
             admin/src/Model/TrainingsdataModel.php
             admin/src/Table/TeamTrainingDataTable.php
-            modules/mod_sportsmanagement_trainingsdata/helper.php
+            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
             modules/mod_sportsmanagement_trainingsdata/services/provider.php
             modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php
@@ -113,3 +115,9 @@ jobs:
           grep -Fq '<version>5.6.0</version>' modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.xml
 
           echo 'Joomla 5/6 training data batch 10 contracts OK'
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_trainingsdata/helper.php
+          grep -Fq "getHelper('TrainingsDataHelper')" modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php

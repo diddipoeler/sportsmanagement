@@ -51,9 +51,9 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_playground_ticker/helper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
             modules/mod_sportsmanagement_playgroundplan/helper.php
-            modules/mod_sportsmanagement_projectmap/helper.php
+            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
             modules/mod_sportsmanagement_randomplayer/helper.php
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
             modules/mod_sportsmanagement_teamplayers/helper.php
@@ -62,10 +62,8 @@ jobs:
             sources=("$file")
             case "$file" in
               modules/mod_sportsmanagement_playgroundplan/helper.php) sources+=("modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_projectmap/helper.php) sources+=("modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_teamplayers/helper.php) sources+=("modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_randomplayer/helper.php) sources+=("modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php") ;;
-              modules/mod_sportsmanagement_playground_ticker/helper.php) sources+=("modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php") ;;
             esac
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -76,8 +74,18 @@ jobs:
             if [[ "$file" == modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php ]]; then
               grep -Fq -- 'SportsManagementSiteApplicationResolver::class' modules/mod_sportsmanagement_rquotes/helper.php
             else
-              grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
+              if [[ "$file" == */helper.php ]]; then
+                grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
+              fi
             fi
             grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
             grep -Fq -- 'throw new \RuntimeException' "${sources[@]}"
           done
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_projectmap/helper.php
+          grep -Fq "getHelper('ProjectMapHelper')" modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php

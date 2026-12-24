@@ -39,7 +39,7 @@ jobs:
           files=(
             admin/src/Model/ProjectModel.php
             site/src/Model/IcalModel.php
-            modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -70,7 +70,7 @@ jobs:
           if ical.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('IcalModel should have exactly one Joomla DB container access')
 
-          counter = Path('modules/mod_sportsmanagement_teamstatistics_counter/helper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php').read_text()
+          counter = Path('modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in counter:
               raise SystemExit('TeamStatisticsCounter legacy site application helper is missing')
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in counter:
@@ -84,3 +84,9 @@ jobs:
           if counter.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('TeamStatisticsCounter should have exactly one Joomla DB container access')
           PY
+      - name: Verify retired module helpers and native dispatchers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e modules/mod_sportsmanagement_teamstatistics_counter/helper.php
+          grep -Fq "getHelper('TeamStatisticsCounterHelper')" modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php

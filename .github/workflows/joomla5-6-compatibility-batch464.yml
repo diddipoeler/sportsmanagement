@@ -37,7 +37,7 @@ jobs:
           files=(
             site/models/player.php
             admin/models/projectposition.php
-            modules/mod_sportsmanagement_playground_ticker/helper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -61,6 +61,6 @@ jobs:
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/projectposition.php
 
-          grep -Fq -- "if (!class_exists('modJSMPlaygroundTicker', false))" modules/mod_sportsmanagement_playground_ticker/helper.php
+          test ! -e modules/mod_sportsmanagement_playground_ticker/helper.php
+          grep -Fq "getHelper('PlaygroundTickerHelper')" modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
           grep -Fq -- 'final class PlaygroundTickerCompatibilityHelper' modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
-          grep -Fq "class_alias(PlaygroundTickerCompatibilityHelper::class, 'modJSMPlaygroundTicker')" modules/mod_sportsmanagement_playground_ticker/helper.php
