@@ -11,7 +11,10 @@
         }
 
         const city = [value('jform_zipcode'), value('jform_location')].filter(Boolean).join(' ');
-        target.value = [value('jform_address'), city, value('jform_country')].filter(Boolean).join(', ');
+        const street = value('jform_address');
+        target.value = street || city
+            ? [street, city, value('jform_country')].filter(Boolean).join(', ')
+            : '';
 
         return true;
     };

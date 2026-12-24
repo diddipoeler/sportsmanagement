@@ -1127,6 +1127,7 @@ jobs:
       - name: Load native controller and HTML view classes in isolation
         if: ${{ !cancelled() && steps.namespace_probe.outcome == 'success' && matrix.package_mode == 'full' && matrix.scenario == 'upgrade' && !inputs.reduced }}
         run: |
+          docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php
           status=0
           for client in Site Administrator; do
             for kind in Controller View; do

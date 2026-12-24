@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsSaveHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SeasonReferenceHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\ClubAddressHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LocationHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\RemoteImageDownloadHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
@@ -258,10 +259,10 @@ final class ClubModel extends SportsManagementAdminModel
                 return false;
             }
 
-            $table->zipcode = (string) ($post['zipcode' . $id] ?? $table->zipcode ?? '');
-            $table->location = (string) ($post['location' . $id] ?? $table->location ?? '');
-            $table->address = (string) ($post['address' . $id] ?? $table->address ?? '');
-            $table->country = (string) ($post['country' . $id] ?? $table->country ?? '');
+            $table->zipcode = ClubAddressHelper::text($post['zipcode' . $id] ?? $table->zipcode ?? '');
+            $table->location = ClubAddressHelper::text($post['location' . $id] ?? $table->location ?? '');
+            $table->address = ClubAddressHelper::text($post['address' . $id] ?? $table->address ?? '');
+            $table->country = ClubAddressHelper::text($post['country' . $id] ?? $table->country ?? '');
             $table->founded_year = (string) ($post['founded_year' . $id] ?? $table->founded_year ?? '');
             $table->unique_id = (string) ($post['unique_id' . $id] ?? $table->unique_id ?? '');
             $table->new_club_id = (int) ($post['new_club_id' . $id] ?? $table->new_club_id ?? 0);
@@ -424,34 +425,21 @@ final class ClubModel extends SportsManagementAdminModel
      */
     private function applyCoordinates(object $table): void
     {
-        $parts = [];
+        $query = ClubAddressHelper::buildQuery([
+            'address' => $table->address ?? '',
+            'zipcode' => $table->zipcode ?? '',
+            'location' => $table->location ?? '',
+            'country' => $table->country ?? '',
+        ], $this->getDatabase());
 
-        if (trim((string) ($table->address ?? '')) !== '') {
-            $parts[] = trim((string) $table->address);
-        }
-
-        $location = trim((string) ($table->location ?? ''));
-        $zipcode = trim((string) ($table->zipcode ?? ''));
-
-        if ($location !== '') {
-            $parts[] = trim($zipcode . ' ' . $location);
-        }
-
-        if (trim((string) ($table->country ?? '')) !== '') {
-            $parts[] = trim((string) $table->country);
-        }
-
-        if (!$parts) {
+        if ($query === '') {
             return;
         }
 
-        $coords = (new LocationHelper())->resolve(implode(', ', $parts));
+        $coords = (new LocationHelper())->resolve($query);
 
-        if (isset($coords['latitude'])) {
+        if (isset($coords['latitude'], $coords['longitude'])) {
             $table->latitude = $coords['latitude'];
-        }
-
-        if (isset($coords['longitude'])) {
             $table->longitude = $coords['longitude'];
         }
     }

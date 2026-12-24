@@ -85,7 +85,7 @@ final class LocationHelper
         ];
 
         try {
-            $response = HttpFactory::getHttp()->get($url, $headers, 10);
+            $response = (new HttpFactory())->getHttp()->get($url, $headers, 10);
             $statusCode = $response->getStatusCode();
             $body = (string) $response->getBody();
 

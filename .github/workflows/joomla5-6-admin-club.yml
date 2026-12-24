@@ -8,6 +8,8 @@ on:
       - 'admin/src/Controller/ClubController.php'
       - 'admin/src/Helper/ExtraFieldsSaveHelper.php'
       - 'admin/src/Helper/LocationHelper.php'
+      - 'admin/src/Helper/ClubAddressHelper.php'
+      - '.github/tests/joomla56_location_geocoder_bounds.php'
       - 'admin/src/Helper/SportsManagementDateHelper.php'
       - 'admin/src/Model/ClubModel.php'
       - 'admin/src/Model/SeasonsModel.php'
@@ -24,6 +26,8 @@ on:
       - 'admin/src/Controller/ClubController.php'
       - 'admin/src/Helper/ExtraFieldsSaveHelper.php'
       - 'admin/src/Helper/LocationHelper.php'
+      - 'admin/src/Helper/ClubAddressHelper.php'
+      - '.github/tests/joomla56_location_geocoder_bounds.php'
       - 'admin/src/Helper/SportsManagementDateHelper.php'
       - 'admin/src/Model/ClubModel.php'
       - 'admin/src/Model/SeasonsModel.php'
@@ -57,7 +61,7 @@ jobs:
           extrahelper=admin/src/Helper/ExtraFieldsSaveHelper.php
           datehelper=admin/src/Helper/SportsManagementDateHelper.php
           locationhelper=admin/src/Helper/LocationHelper.php
-          files=("$controller" "$model" "$table" "$bridge" "$view" "$legacyview" "$extrahelper" "$datehelper" "$locationhelper")
+          files=("$controller" "$model" "$table" "$bridge" "$view" "$legacyview" "$extrahelper" "$datehelper" "$locationhelper" "admin/src/Helper/ClubAddressHelper.php")
 
           for file in "${files[@]}"; do
             test -f "$file"
@@ -77,6 +81,7 @@ jobs:
           # an address resolver double; no Joomla installation is required.
           php -l .github/tests/joomla56_admin_club_controller_save.php
           php .github/tests/joomla56_admin_club_controller_save.php
+          php .github/tests/joomla56_location_geocoder_bounds.php
 
           grep -q 'final class ClubModel extends SportsManagementAdminModel' "$model"
           # Joomla 5.4 and Joomla 6 recommend createQuery(), not getQuery(true).
@@ -98,7 +103,7 @@ jobs:
           grep -q 'final class LocationHelper' "$locationhelper"
           grep -q 'Joomla\\Http\\HttpFactory' "$locationhelper"
           grep -Fq 'https://nominatim.openstreetmap.org/search' "$locationhelper"
-          grep -Fq 'HttpFactory::getHttp()->get' "$locationhelper"
+          grep -Fq '(new HttpFactory())->getHttp()->get' "$locationhelper"
           grep -Fq 'getStatusCode()' "$locationhelper"
           grep -Fq 'getBody()' "$locationhelper"
           grep -Fq 'FILTER_VALIDATE_FLOAT' "$locationhelper"

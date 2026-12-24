@@ -17,7 +17,7 @@ namespace Joomla\Http {
         public static int $status = 200;
         public static int $requests = 0;
 
-        public static function getHttp(): object
+        public function getHttp(): object
         {
             return new class {
                 public function get(string $url, array $headers, int $timeout): object

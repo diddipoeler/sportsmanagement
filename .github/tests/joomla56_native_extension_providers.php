@@ -74,7 +74,8 @@ function registerInstalledProvider(string $base): Container
     if (!$provider instanceof ServiceProviderInterface) {
         throw new RuntimeException('Invalid native service provider: ' . $base);
     }
-    $container = new Container();
+    // Match Joomla's extension boot: module factories inherit core services.
+    $container = \Joomla\CMS\Factory::getContainer()->createChild();
     $container->registerServiceProvider($provider);
 
     return $container;

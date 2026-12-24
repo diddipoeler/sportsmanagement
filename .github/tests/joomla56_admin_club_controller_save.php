@@ -13,6 +13,23 @@
  */
 declare(strict_types=1);
 
+namespace Joomla\Database {
+    interface DatabaseInterface {}
+    final class ParameterType { public const STRING = 'string'; }
+}
+
+namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
+    class SportsManagementAdminModel
+    {
+        public \Joomla\Database\DatabaseInterface $fixtureDatabase;
+
+        protected function getDatabase(): \Joomla\Database\DatabaseInterface
+        {
+            return $this->fixtureDatabase;
+        }
+    }
+}
+
 namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
     final class LocationHelper
     {
@@ -33,6 +50,11 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
             self::$requests[] = $address;
 
             return self::$response;
+        }
+
+        public function resolve(string $address): array
+        {
+            return $this->resolveDetailed($address);
         }
     }
 }
@@ -172,7 +194,9 @@ namespace {
         }
     }
 
+    require_once dirname(__DIR__, 2) . '/admin/src/Helper/ClubAddressHelper.php';
     require_once dirname(__DIR__, 2) . '/admin/src/Controller/ClubController.php';
+    require_once dirname(__DIR__, 2) . '/admin/src/Model/ClubModel.php';
 
     $input = new ClubSaveTestInput(new ClubSaveTestPost([
         'jform' => [
@@ -304,6 +328,75 @@ namespace {
     clubSaveAssertSame(true, $numeric->save(), 'Numeric postcode prevented club save');
     clubSaveAssertSame(['Market Street 1, 12345 Exampletown, DEU'],
         LocationHelper::$requests, 'Valid numeric postcode was not preserved');
+
+    // Country alone, whitespace and malformed address fields must not cause lookup.
+    foreach ([
+        ['country' => 'DEU'],
+        ['country' => 'DEU', 'address' => ' ', 'zipcode' => "\t", 'location' => "\u{00A0}"],
+        ['country' => 'DEU', 'address' => ['invalid']],
+    ] as $fields) {
+        LocationHelper::$requests = [];
+        LocationHelper::$response = ['latitude' => '50', 'longitude' => '8'];
+        $fields += ['latitude' => '51.1', 'longitude' => '7.1'];
+        $controller = new ClubController(new ClubSaveTestInput(new ClubSaveTestPost(['jform' => $fields])));
+        clubSaveAssertSame(true, $controller->save(), 'Country-only save failed');
+        clubSaveAssertSame([], LocationHelper::$requests, 'Country-only lookup was attempted');
+        clubSaveAssertSame($fields, $controller->savedValues, 'Existing coordinates changed');
+    }
+
+    // Each of the three address fields is independently sufficient.
+    foreach ([
+        ['location' => 'Berlin'],
+        ['zipcode' => '10115'],
+        ['address' => 'Main Street 1'],
+    ] as $fields) {
+        LocationHelper::$requests = [];
+        LocationHelper::$response = ['latitude' => 0, 'longitude' => 0];
+        $controller = new ClubController(new ClubSaveTestInput(new ClubSaveTestPost(['jform' => $fields])));
+        clubSaveAssertSame(true, $controller->save(), 'Single address field failed');
+        clubSaveAssertSame([reset($fields)], LocationHelper::$requests, 'Single field lookup missing');
+        clubSaveAssertSame('0', $controller->savedValues['latitude'], 'Zero latitude lost');
+        clubSaveAssertSame('0', $controller->savedValues['longitude'], 'Zero longitude lost');
+    }
+
+    LocationHelper::$response = [];
+    $fields = ['location' => 'Unknown town', 'latitude' => '51.1', 'longitude' => '7.1'];
+    $controller = new ClubController(new ClubSaveTestInput(new ClubSaveTestPost(['jform' => $fields])));
+    clubSaveAssertSame(true, $controller->save(), 'Unavailable geocoder prevented saving');
+    clubSaveAssertSame($fields, $controller->savedValues, 'Unresolved lookup overwrote coordinates');
+
+    // Quick edit shares the same eligibility check and writes a complete pair.
+    $model = new \Diddipoeler\Component\SportsManagement\Administrator\Model\ClubModel();
+    $model->fixtureDatabase = new class implements \Joomla\Database\DatabaseInterface {
+        public int $lookups = 0;
+        public function createQuery(): self { ++$this->lookups; return $this; }
+        public function quoteName(string $name): string { return $name; }
+        public function select(string $name): self { return $this; }
+        public function from(string $name): self { return $this; }
+        public function where(string $where): self { return $this; }
+        public function bind(string $key, mixed &$value, string $type): self { return $this; }
+        public function setQuery(object $query, int $offset, int $limit): void {}
+        public function loadResult(): string { return 'Germany'; }
+    };
+    $applyCoordinates = new \ReflectionMethod($model, 'applyCoordinates');
+    $club = (object) ['country' => 'DEU', 'latitude' => '51.1', 'longitude' => '7.1'];
+    LocationHelper::$requests = [];
+    $applyCoordinates->invoke($model, $club);
+    clubSaveAssertSame([], LocationHelper::$requests, 'Quick edit geocoded a country alone');
+    clubSaveAssertSame(0, $model->fixtureDatabase->lookups, 'Country-only save queried the country table');
+    clubSaveAssertSame('51.1', $club->latitude, 'Quick edit erased existing latitude');
+
+    $club->zipcode = '10115';
+    LocationHelper::$response = ['latitude' => '52.5', 'longitude' => '13.4'];
+    $applyCoordinates->invoke($model, $club);
+    clubSaveAssertSame(['10115, Germany'], LocationHelper::$requests, 'Quick edit lost postcode or country name');
+    clubSaveAssertSame('52.5', $club->latitude, 'Quick edit did not save latitude');
+    clubSaveAssertSame('13.4', $club->longitude, 'Quick edit did not save longitude');
+
+    LocationHelper::$response = ['latitude' => '0'];
+    $applyCoordinates->invoke($model, $club);
+    clubSaveAssertSame('52.5', $club->latitude, 'Incomplete result changed latitude');
+    clubSaveAssertSame('13.4', $club->longitude, 'Incomplete result changed longitude');
 
     echo "Joomla 5/6 administrator club controller save regression OK.\n";
 }
