@@ -172,7 +172,9 @@ jobs:
       - name: Verify independent package versions
         run: python3 .github/tests/joomla56_independent_package_versions.py
       - name: Verify optional installer payload exclusions
-        run: python3 .github/tests/joomla56_package_optional_files.py
+        run: |
+          python3 .github/tests/joomla56_package_optional_files.py
+          python3 .github/tests/joomla56_experimental_native_helpers.py
       - name: Build and verify Joomla ZIP
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Audit native structure and installer path coverage
@@ -297,7 +299,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Build combined experimental reduced package
-        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers --prune-native-entrypoints --output dist/com_sportsmanagement-reduced-test.zip
+        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers --prune-native-entrypoints --prune-native-helper-bridges --output dist/com_sportsmanagement-reduced-test.zip
       - name: Verify combined reduced package footprint
         shell: bash
         run: |
@@ -332,7 +334,15 @@ jobs:
                   assert str(path) not in original and str(path) not in cleanup, path
                   assert str(path) not in expected and str(path) not in retained, path
               for path, data in replacements.items():
-                  assert full.read(str(path)) == compact.read(str(path)) == reduced.read(str(path)) == data, path
+                  assert full.read(str(path)) == compact.read(str(path)) == data, path
+              experimental, trial_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements)
+              assert len(experimental) == 8, experimental
+              for path in experimental:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              expected.difference_update(str(path) for path in experimental)
+              for path, data in trial_manifests.items():
+                  assert reduced.read(str(path)) == data, path
               for exclusions in (builder.duplicate_legacy_menu_metadata(root),
                                  builder.legacy_agegroup_layout_bridges(root),
                                  builder.legacy_season_layout_bridges(root),
@@ -356,7 +366,8 @@ jobs:
               assert retained == expected, f"Unexpected combined exclusions: missing={sorted(expected - retained)}, extra={sorted(retained - expected)}"
               assert retained <= original, "Unexpected entries"
               for name in retained:
-                  assert full.read(name) == reduced.read(name), name
+                  if name not in {str(path) for path in trial_manifests}:
+                      assert full.read(name) == reduced.read(name), name
               assert json.loads(reduced.read("jsm-legacy-cleanup.json")) == cleanup
               removed = original - retained
               print("## Combined experimental reduced package")
@@ -364,8 +375,8 @@ jobs:
               print(f"- Files saved: {len(removed):,}")
               print(f"- Extracted bytes saved: {sum(full.getinfo(n).file_size for n in removed):,}")
               print(f"- ZIP bytes saved: {full_path.stat().st_size - reduced_path.stat().st_size:,}")
-              print("- All retained files are byte-identical across installer variants.")
-              print("- 31 reviewed native entry points are absent from all installers. Other compact omissions remain experimental.")
+              print("- Retained files are byte-identical except the four reviewed experimental module manifests.")
+              print("- 31 reviewed native entry points are absent from all installers; eight additional bridges are absent only from the reduced test package.")
           PY
       - name: Verify native-only entries in standard split installers
         shell: bash

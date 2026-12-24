@@ -18,6 +18,11 @@ use Joomla\DI\ServiceProviderInterface;
 define('_JEXEC', 1);
 define('JPATH_BASE', '/var/www/html/administrator');
 require JPATH_BASE . '/includes/defines.php';
+// Joomla normally defines this in its application entry point. This isolated
+// service probe must supply it before the core Database provider is resolved.
+if (!defined('JDEBUG')) {
+    define('JDEBUG', false);
+}
 require JPATH_LIBRARIES . '/bootstrap.php';
 
 $loader = new \Composer\Autoload\ClassLoader();

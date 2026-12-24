@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Verify reduced-only native helper omissions and unchanged regular archives."""
+import importlib.util
+import json
+from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location(
+    "package_builder", ROOT / ".github/scripts/build-joomla56-package.py")
+BUILDER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(BUILDER)
+
+
+class NativeHelperTrialTest(unittest.TestCase):
+    def test_trial_changes_only_reviewed_files_and_manifests(self):
+        manifest = ET.fromstring("""<extension type="component" method="upgrade">
+            <element>com_sportsmanagement</element><version>5.6.0</version>
+            <scriptfile>script.joomla56.php</scriptfile>
+            <modules>
+            </modules></extension>""")
+        for element in BUILDER.EXPERIMENTAL_MODULE_BRIDGES:
+            ET.SubElement(manifest.find("modules"), "module", module=element, client="site")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("admin", "site", "media", "modules", "plugins", "plugins_cb"):
+                (root / name).mkdir()
+            for name in ("script.joomla56.php", "LICENSE.txt", "changelog.xml", "index.html"):
+                (root / name).write_bytes(b"fixture")
+            ET.ElementTree(manifest).write(root / "sportsmanagement.xml", encoding="utf-8")
+            sources = set()
+            for element, candidates in BUILDER.EXPERIMENTAL_MODULE_BRIDGES.items():
+                base = PurePosixPath("modules") / element
+                for name in (*candidates, element + ".php", element + ".xml", "services/provider.php",
+                             "src/Dispatcher/Dispatcher.php",
+                             "src/Helper/" + BUILDER.EXPERIMENTAL_MODULE_NATIVE_HELPERS[element]):
+                    sources.add(base / name)
+            for name, (_, native) in BUILDER.EXPERIMENTAL_COMPONENT_HELPERS.items():
+                sources.update((PurePosixPath(name), PurePosixPath(native)))
+            for path in sources:
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / path).read_bytes())
+            standard_entries, standard_xml = BUILDER.reviewed_native_entrypoint_trial(root, manifest)
+            self.assertEqual(len(standard_entries), 3)
+            extra, trial_xml = BUILDER.experimental_native_helper_bridges(root, manifest, standard_xml)
+            self.assertEqual(len(extra), 8)
+            self.assertEqual(len(trial_xml), 4)
+            self.assertEqual(len(standard_xml), 3)
+            BUILDER.build(root, root / "regular.zip")
+            BUILDER.build(root, root / "reduced.zip", prune_native_helper_bridges=True)
+            with ZipFile(root / "regular.zip") as regular, ZipFile(root / "reduced.zip") as reduced:
+                self.assertEqual(set(regular.namelist()) - set(reduced.namelist()), set(map(str, extra)))
+                self.assertEqual(regular.read("jsm-legacy-cleanup.json"), reduced.read("jsm-legacy-cleanup.json"))
+                self.assertFalse(set(map(str, extra)) & set(json.loads(reduced.read("jsm-legacy-cleanup.json"))))
+                for path, data in trial_xml.items():
+                    self.assertEqual(reduced.read(str(path)), data)
+                    element = path.parent.name
+                    names = {node.text.strip() for node in ET.fromstring(data).findall("files/filename")}
+                    self.assertNotIn("helper.php", names)
+                    self.assertNotIn(element + ".php", names)
+                for path in extra:
+                    self.assertTrue((root / path).is_file())
+                for path in sources:
+                    self.assertEqual((root / path).read_bytes(), (ROOT / path).read_bytes())
+
+            # A local bridge edit or missing native replacement prevents its exclusion.
+            candidate = PurePosixPath("modules/mod_sportsmanagement_ranking/helper.php")
+            (root / candidate).write_bytes((root / candidate).read_bytes() + b"\n// custom")
+            component = PurePosixPath("admin/helpers/TVarDumper.php")
+            (root / BUILDER.EXPERIMENTAL_COMPONENT_HELPERS[str(component)][1]).unlink()
+            changed, _ = BUILDER.experimental_native_helper_bridges(root, manifest, standard_xml)
+            self.assertEqual(changed, extra - {candidate, component})
+
+
+if __name__ == "__main__":
+    unittest.main()

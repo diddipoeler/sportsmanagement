@@ -1253,10 +1253,121 @@ def reviewed_native_entrypoint_trial(root, manifest):
     return omissions, replacements
 
 
+
+# These remaining compatibility files are a reduced-install experiment only.
+# Keep the normal package and installed upgrade-deletion inventory unchanged
+# until the real Joomla 5 and 6 matrix succeeds without these files.
+EXPERIMENTAL_MODULE_BRIDGES = {
+    "mod_sportsmanagement_eventsranking": {
+        "mod_sportsmanagement_eventsranking.php": "a2163520b6afb0d327b584bc00b56c5007c2a3232f687690a8a522d355dbcfe3",
+        "helper.php": "2388d6700ca1378e2833053204edf0b02da0c5f87053d440c8e6d2c1cd0ca09f",
+    },
+    "mod_sportsmanagement_ranking": {
+        "helper.php": "7c9933081f2de2fba5ec2806009fe238eb5980c13a8e945d8f02e20c79ad3ce7",
+    },
+    "mod_sportsmanagement_birthday": {
+        "helper.php": "f175a38cd00f97e641c905a56f188cd11a404b23ed3d40eb02815a4f36ae95b6",
+    },
+    "mod_sportsmanagement_act_season": {
+        "helper.php": "8f44061cb4e344cbb2f93a2a4a7e12f27414535bc2d2eb0e21e395ab63f36fc8",
+    },
+}
+
+EXPERIMENTAL_MODULE_NATIVE_HELPERS = {
+    "mod_sportsmanagement_eventsranking": "EventsRankingHelper.php",
+    "mod_sportsmanagement_ranking": "RankingHelper.php",
+    "mod_sportsmanagement_birthday": "BirthdayHelper.php",
+    "mod_sportsmanagement_act_season": "ActSeasonHelper.php",
+}
+
+EXPERIMENTAL_COMPONENT_HELPERS = {
+    "admin/helpers/TVarDumper.php": (
+        "bed2a1ef2d5abf1d0a5a15cb0617a38026e127e0b616d3ca3f83a9a8a03ae38a",
+        "admin/src/Legacy/Diagnostics/TVarDumper.php"),
+    "admin/helpers/SofeeXmlParser.php": (
+        "7ebc5d54dcfa364c0585ba7c90cbdb142a908f965efbbf8caceec4113f7a2b5f",
+        "admin/src/Legacy/Xml/SofeeXmlParser.php"),
+    "site/helpers/simpleGMapGeocoder.php": (
+        "9864cccd6387abc01f94f2eeb7ff0a4d56bea12ed1c6386af558909f71198606",
+        "site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php"),
+}
+
+
+def experimental_native_helper_bridges(root, manifest, native_manifests):
+    """Select exact historical bridges for reduced-only installation tests.
+
+    Start with the standard package's already rewritten manifest where one
+    exists; never reintroduce a removed entry. Require native providers,
+    dispatchers and component helper classes before omitting old files.
+    The input mapping and original source manifests are left untouched.
+    """
+    omissions = set()
+    replacements = dict(native_manifests)
+
+    def regular(path):
+        source = root / path
+        return source.is_file() and not source.is_symlink()
+
+    def signature(node):
+        return (node.tag, tuple(sorted(node.attrib.items())), (node.text or "").strip(),
+                tuple(signature(child) for child in node))
+
+    for node in manifest.findall("modules/module"):
+        element = node.get("module", "")
+        if node.get("client", "site") != "site" or element not in EXPERIMENTAL_MODULE_BRIDGES:
+            continue
+        base = PurePosixPath("modules") / element
+        manifest_path = base / (element + ".xml")
+        if not all(regular(path) for path in (manifest_path, base / "services/provider.php",
+                                            base / "src/Dispatcher/Dispatcher.php",
+                                            base / "src/Helper" / EXPERIMENTAL_MODULE_NATIVE_HELPERS[element])):
+            continue
+        raw = replacements.get(manifest_path, (root / manifest_path).read_bytes())
+        tree = ET.fromstring(raw)
+        files = tree.find("files")
+        if (tree.get("type") != "module" or tree.get("client", "site") != "site"
+                or tree.find("namespace[@path='src']") is None
+                or not (tree.findtext("namespace") or "").strip() or files is None
+                or not any(n.get("module") == element and (n.text or "").strip() == "services"
+                           for n in files.findall("folder"))
+                or not any((n.text or "").strip() == "src" for n in files.findall("folder"))):
+            continue
+        for filename, checksum in EXPERIMENTAL_MODULE_BRIDGES[element].items():
+            entry = base / filename
+            if not regular(entry) or hashlib.sha256((root / entry).read_bytes()).hexdigest() != checksum:
+                continue
+            declared = [n for n in files.findall("filename") if (n.text or "").strip() == filename]
+            if len(declared) != 1:
+                continue
+            pattern = rb"<filename\b[^>]*>\s*" + re.escape(filename.encode("utf-8")) + rb"\s*</filename>"
+            patched, count = re.subn(pattern, b"", raw)
+            if count != 1:
+                continue
+            expected = ET.fromstring(raw)
+            expected_files = expected.find("files")
+            expected_files.remove(next(n for n in expected_files.findall("filename")
+                                       if (n.text or "").strip() == filename))
+            updated = ET.fromstring(patched)
+            if signature(expected) != signature(updated):
+                continue
+            omissions.add(entry)
+            tree = updated
+            files = tree.find("files")
+            raw = patched
+            replacements[manifest_path] = raw
+
+    for name, (checksum, native) in EXPERIMENTAL_COMPONENT_HELPERS.items():
+        path = PurePosixPath(name)
+        if regular(path) and regular(PurePosixPath(native)) and hashlib.sha256(
+                (root / path).read_bytes()).hexdigest() == checksum:
+            omissions.add(path)
+    return omissions, replacements
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False,
           prune_retired_installer=False, prune_retired_import_helpers=False,
-          prune_native_entrypoints=False):
+          prune_native_entrypoints=False, prune_native_helper_bridges=False):
     """Create and verify a ZIP with no repository wrapper directory."""
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
@@ -1312,6 +1423,11 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # accepted as a compatibility no-op.
     native_entries, native_manifests = reviewed_native_entrypoint_trial(root, manifest)
     redundant.update(native_entries)
+    experimental_entries = set()
+    if prune_native_helper_bridges:
+        experimental_entries, native_manifests = experimental_native_helper_bridges(
+            root, manifest, native_manifests)
+        redundant.update(experimental_entries)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -1358,7 +1474,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -1427,10 +1543,12 @@ def main():
                         help="Compatibility option: the reviewed XML parser and empty SEPA placeholder are now omitted by default")
     parser.add_argument("--prune-native-entrypoints", action="store_true",
                         help="Compatibility option: reviewed native entry points are omitted by default")
+    parser.add_argument("--prune-native-helper-bridges", action="store_true",
+                        help="Experimental: omit reviewed native module and component helper bridges")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,
-          args.prune_retired_import_helpers, args.prune_native_entrypoints)
+          args.prune_retired_import_helpers, args.prune_native_entrypoints, args.prune_native_helper_bridges)
 
 
 if __name__ == "__main__":
