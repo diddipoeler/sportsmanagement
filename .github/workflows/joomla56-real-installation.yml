@@ -9,6 +9,11 @@ on:
       - '.github/tests/joomla56_native_model_loading.php'
       - '.github/tests/joomla56_native_form_loading.php'
       - '.github/tests/joomla56_native_extension_providers.php'
+      - '.github/tests/joomla56_club_geodata_persistence.php'
+      - 'admin/src/Helper/ClubAddressHelper.php'
+      - 'admin/src/Helper/LocationHelper.php'
+      - 'admin/src/Controller/ClubController.php'
+      - 'admin/src/Model/ClubModel.php'
       - '.github/tests/joomla56_database_reference_audit.php'
       - 'site/src/Legacy/**'
       - 'site/models/**'
@@ -904,6 +909,11 @@ jobs:
           docker cp .github/tests/joomla56_native_extension_providers.php jsm-joomla:/tmp/jsm-native-extension-providers.php
           docker exec jsm-joomla php -l /tmp/jsm-native-extension-providers.php
           docker exec jsm-joomla php /tmp/jsm-native-extension-providers.php
+      - name: Verify native club geodata persistence and readback
+        run: |
+          docker cp .github/tests/joomla56_club_geodata_persistence.php jsm-joomla:/tmp/jsm-club-geodata-persistence.php
+          docker exec jsm-joomla php -l /tmp/jsm-club-geodata-persistence.php
+          docker exec jsm-joomla php /tmp/jsm-club-geodata-persistence.php
       - name: Load all native frontend model classes against installed Joomla
         run: |
           docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php

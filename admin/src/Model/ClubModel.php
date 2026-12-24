@@ -425,18 +425,18 @@ final class ClubModel extends SportsManagementAdminModel
      */
     private function applyCoordinates(object $table): void
     {
-        $query = ClubAddressHelper::buildQuery([
+        $request = ClubAddressHelper::buildRequest([
             'address' => $table->address ?? '',
             'zipcode' => $table->zipcode ?? '',
             'location' => $table->location ?? '',
             'country' => $table->country ?? '',
         ], $this->getDatabase());
 
-        if ($query === '') {
+        if ($request['query'] === '') {
             return;
         }
 
-        $coords = (new LocationHelper())->resolve($query);
+        $coords = (new LocationHelper())->resolve($request['query'], $request['countryCode']);
 
         if (isset($coords['latitude'], $coords['longitude'])) {
             $table->latitude = $coords['latitude'];

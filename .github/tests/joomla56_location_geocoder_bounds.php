@@ -16,6 +16,7 @@ namespace Joomla\Http {
         public static string $body = '[]';
         public static int $status = 200;
         public static int $requests = 0;
+        public static string $lastUrl = '';
 
         public function getHttp(): object
         {
@@ -23,6 +24,7 @@ namespace Joomla\Http {
                 public function get(string $url, array $headers, int $timeout): object
                 {
                     ++HttpFactory::$requests;
+                    HttpFactory::$lastUrl = $url;
 
                     return new class {
                         public function getStatusCode(): int
@@ -103,5 +105,17 @@ namespace {
         throw new \RuntimeException('Valid maximum-length geocoder address was rejected.');
     }
 
+    \Joomla\Http\HttpFactory::$body = json_encode([
+        ['lat' => '51.5', 'lon' => '7.2', 'address' => ['country_code' => 'de']],
+    ], JSON_THROW_ON_ERROR);
+    $data = $helper->resolveDetailed('12345 Exampletown', 'de');
+    parse_str(parse_url(\Joomla\Http\HttpFactory::$lastUrl, PHP_URL_QUERY), $query);
+    if ($query['countrycodes'] !== 'de' || $query['q'] !== '12345 Exampletown'
+        || ($data['latitude'] ?? null) !== '51.5') {
+        throw new \RuntimeException('ISO alpha-2 country filter missing.');
+    }
+    if ($helper->resolveDetailed('12345 Exampletown', 'gb') !== []) {
+        throw new \RuntimeException('Wrong-country result was accepted.');
+    }
     echo "Joomla 5/6 geocoder coordinate bounds passed.\n";
 }

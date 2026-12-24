@@ -17,21 +17,22 @@ use Joomla\Database\ParameterType;
 final class ClubAddressHelper
 {
     /**
-     * Build a geocoding query only when street, postcode or city is present.
+     * Build a geocoding query and ISO alpha-2 filter only for an actual address.
+     * Country catalogue names are translation keys, not real search terms.
      * Country alone cannot identify a club's location.
      *
      * @param array<string,mixed> $data Club address fields.
      * @param DatabaseInterface|null $database Optional country-name lookup.
-     * @return string Address query or an empty string.
+     * @return array{query:string,countryCode:?string} Address query and country filter.
      */
-    public static function buildQuery(array $data, ?DatabaseInterface $database = null): string
+    public static function buildRequest(array $data, ?DatabaseInterface $database = null): array
     {
         $street = self::text($data['address'] ?? '');
         $postcode = self::text($data['zipcode'] ?? '');
         $city = self::text($data['location'] ?? '');
 
         if ($street === '' && $postcode === '' && $city === '') {
-            return '';
+            return ['query' => '', 'countryCode' => null];
         }
 
         $country = self::text($data['country'] ?? '');
@@ -39,27 +40,36 @@ final class ClubAddressHelper
             $country = 'DEU';
         }
 
+        $countryCode = preg_match('/^[A-Z]{2}$/D', $country) === 1 ? strtolower($country) : null;
         if ($database !== null && preg_match('/^[A-Z]{3}$/D', $country) === 1) {
             try {
                 $query = $database->createQuery()
-                    ->select($database->quoteName('name'))
+                    ->select($database->quoteName('alpha2'))
                     ->from($database->quoteName('#__sportsmanagement_countries'))
                     ->where($database->quoteName('alpha3') . ' = :country')
                     ->bind(':country', $country, ParameterType::STRING);
                 $database->setQuery($query, 0, 1);
-                $name = self::text($database->loadResult());
-                if ($name !== '') {
-                    $country = $name;
+                $code = strtolower(self::text($database->loadResult()));
+                if (preg_match('/^[a-z]{2}$/D', $code) === 1) {
+                    $countryCode = $code;
                 }
             } catch (\Throwable) {
                 // A missing country lookup must not prevent saving the club.
             }
         }
 
-        return implode(', ', array_filter(
-            [$street, trim($postcode . ' ' . $city), $country],
-            static fn (string $part): bool => $part !== ''
-        ));
+        if ($countryCode === null && $country === 'DEU') {
+            $countryCode = 'de';
+        }
+        $countryText = $countryCode === null ? str_replace('_', ' ', explode('__', $country, 2)[0]) : '';
+
+        return [
+            'query' => implode(', ', array_filter(
+                [$street, trim($postcode . ' ' . $city), $countryText],
+                static fn (string $part): bool => $part !== ''
+            )),
+            'countryCode' => $countryCode,
+        ];
     }
 
     /**

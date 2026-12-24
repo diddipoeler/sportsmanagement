@@ -19,17 +19,26 @@ use Joomla\Http\HttpFactory;
 final class LocationHelper
 {
     /**
+     * Use the real HTTP client unless a deterministic test transport is supplied.
+     * @param \Closure|null $request Optional HTTP request callback.
+     */
+    public function __construct(private ?\Closure $request = null)
+    {
+    }
+
+    /**
      * Resolve one address to latitude/longitude.
      *
      * Delegates to the validated geocoding request and exposes only the two
      * coordinate fields expected by legacy administrator club forms.
      *
      * @param string $address Address text to geocode, including street and city.
+     * @param string|null $countryCode Optional ISO alpha-2 country filter.
      * @return array{latitude:string,longitude:string}|array{}
      */
-    public function resolve(string $address): array
+    public function resolve(string $address, ?string $countryCode = null): array
     {
-        $result = $this->resolveDetailed($address);
+        $result = $this->resolveDetailed($address, $countryCode);
 
         if (!isset($result['latitude'], $result['longitude'])) {
             return [];
@@ -56,9 +65,10 @@ final class LocationHelper
      * fields before trimming can hide them.
      *
      * @param string $address Address to resolve through the Nominatim API.
+     * @param string|null $countryCode Optional ISO alpha-2 country filter.
      * @return array{latitude:string,longitude:string,address:array<string,string>}|array{}
      */
-    public function resolveDetailed(string $address): array
+    public function resolveDetailed(string $address, ?string $countryCode = null): array
     {
         // Validate the original form value before trimming: otherwise a
         // trailing newline or NUL byte could disappear without rejection.
@@ -77,20 +87,30 @@ final class LocationHelper
             return [];
         }
 
+        if ($countryCode !== null && preg_match('/^[a-z]{2}$/D', $countryCode) !== 1) {
+            return [];
+        }
+
         $url = 'https://nominatim.openstreetmap.org/search'
             . '?format=jsonv2&addressdetails=1&limit=1&q=' . urlencode($address);
+        if ($countryCode !== null) {
+            $url .= '&countrycodes=' . $countryCode;
+        }
         $headers = [
             'Accept' => 'application/json',
             'User-Agent' => 'SportsManagement Joomla Extension (https://github.com/diddipoeler/sportsmanagement)',
         ];
 
         try {
-            $response = (new HttpFactory())->getHttp()->get($url, $headers, 10);
+            $response = $this->request !== null
+                ? ($this->request)($url, $headers, 10)
+                : (new HttpFactory())->getHttp()->get($url, $headers, 10);
             $statusCode = $response->getStatusCode();
             $body = (string) $response->getBody();
 
             if ($statusCode < 200 || $statusCode >= 300 || $body === ''
                 || strlen($body) > 1048576) {
+                self::logFailure('HTTP status ' . $statusCode);
                 return [];
             }
 
@@ -115,6 +135,12 @@ final class LocationHelper
                 || !is_finite($latitude) || !is_finite($longitude)
                 || $latitude < -90.0 || $latitude > 90.0
                 || $longitude < -180.0 || $longitude > 180.0) {
+                return [];
+            }
+
+            if ($countryCode !== null && isset($result['address']['country_code'])
+                && (!is_string($result['address']['country_code'])
+                    || strtolower($result['address']['country_code']) !== $countryCode)) {
                 return [];
             }
 
@@ -156,8 +182,24 @@ final class LocationHelper
                 'longitude' => (string) $result['lon'],
                 'address' => $addressDetails,
             ];
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            self::logFailure(get_class($exception));
             return [];
+        }
+    }
+
+    /**
+     * Log only a response status or exception class, never the address.
+     * @param string $reason Safe diagnostic.
+     * @return void
+     */
+    private static function logFailure(string $reason): void
+    {
+        try {
+            \Joomla\CMS\Log\Log::add('Geocoding request failed (' . $reason . ').',
+                \Joomla\CMS\Log\Log::WARNING, 'com_sportsmanagement');
+        } catch (\Throwable) {
+            // Logging must not block an authorised save.
         }
     }
 }

@@ -40,6 +40,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
     {
         public static array $response = [];
         public static array $requests = [];
+        public static array $countryCodes = [];
 
         /**
          * Return controlled geocoding data without accessing an external service.
@@ -48,11 +49,13 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
          * coordinates and administrative properties for the form-save test.
          *
          * @param string $address Formatted club address submitted for lookup.
+         * @param string|null $countryCode Country filter.
          * @return array<string,mixed> Stubbed coordinates and address fields.
          */
-        public function resolveDetailed(string $address): array
+        public function resolveDetailed(string $address, ?string $countryCode = null): array
         {
             self::$requests[] = $address;
+            self::$countryCodes[] = $countryCode;
 
             return self::$response;
         }
@@ -61,11 +64,12 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
          * Record a quick-edit geocoder lookup.
          *
          * @param string $address Search address.
+         * @param string|null $countryCode Country filter.
          * @return array Stubbed response.
          */
-        public function resolve(string $address): array
+        public function resolve(string $address, ?string $countryCode = null): array
         {
-            return $this->resolveDetailed($address);
+            return $this->resolveDetailed($address, $countryCode);
         }
     }
 }
@@ -239,12 +243,13 @@ namespace {
     clubSaveAssertSame(1, $controller->accessChecks, 'Club address lookup lacked a save preflight');
     clubSaveAssertSame(['id', 'cid'], $controller->savedArguments, 'Club form save arguments changed');
     clubSaveAssertSame(
-        ['Main Street 4, 12345 Exampletown, DEU'],
+        ['Main Street 4, 12345 Exampletown'],
         LocationHelper::$requests,
         'Club address did not use the normalised country'
     );
 
     $form = $input->post->get('jform', [], 'array');
+    clubSaveAssertSame('de', end(LocationHelper::$countryCodes), 'DDR must use the ISO alpha-2 filter');
     clubSaveAssertSame('DEU', $form['country'] ?? null, 'Historical DDR country was not normalised');
     clubSaveAssertSame('51.123', $form['latitude'] ?? null, 'Geocoder latitude missing');
     clubSaveAssertSame('7.456', $form['longitude'] ?? null, 'Geocoder longitude missing');
@@ -337,7 +342,7 @@ namespace {
         ],
     ])));
     clubSaveAssertSame(true, $numeric->save(), 'Numeric postcode prevented club save');
-    clubSaveAssertSame(['Market Street 1, 12345 Exampletown, DEU'],
+    clubSaveAssertSame(['Market Street 1, 12345 Exampletown'],
         LocationHelper::$requests, 'Valid numeric postcode was not preserved');
 
     // Country alone, whitespace and malformed address fields must not cause lookup.
@@ -433,11 +438,11 @@ namespace {
          */
         public function setQuery(object $query, int $offset, int $limit): void {}
         /**
-         * Return the country name used in the test.
+         * Return the country alpha-2 code used in the test.
          *
-         * @return string Country name.
+         * @return string Country code.
          */
-        public function loadResult(): string { return 'Germany'; }
+        public function loadResult(): string { return 'DE'; }
     };
     $applyCoordinates = new \ReflectionMethod($model, 'applyCoordinates');
     $club = (object) ['country' => 'DEU', 'latitude' => '51.1', 'longitude' => '7.1'];
@@ -450,7 +455,8 @@ namespace {
     $club->zipcode = '10115';
     LocationHelper::$response = ['latitude' => '52.5', 'longitude' => '13.4'];
     $applyCoordinates->invoke($model, $club);
-    clubSaveAssertSame(['10115, Germany'], LocationHelper::$requests, 'Quick edit lost postcode or country name');
+    clubSaveAssertSame(['10115'], LocationHelper::$requests, 'Quick edit lost postcode');
+    clubSaveAssertSame('de', end(LocationHelper::$countryCodes), 'Quick edit must restrict the country');
     clubSaveAssertSame('52.5', $club->latitude, 'Quick edit did not save latitude');
     clubSaveAssertSame('13.4', $club->longitude, 'Quick edit did not save longitude');
 

@@ -17,6 +17,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ClubAddressHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LocationHelper;
+use Joomla\CMS\Language\Text;
 
 /**
  * Controller for editing a club.
@@ -53,14 +54,16 @@ class ClubController extends SportsManagementFormController
             $data['country'] = 'DEU';
         }
 
-        $query = ClubAddressHelper::buildQuery($data, $this->jsmdb ?? null);
+        $request = ClubAddressHelper::buildRequest($data, $this->jsmdb ?? null);
 
-        if ($query !== '') {
-            $resolved = (new LocationHelper())->resolveDetailed($query);
+        if ($request['query'] !== '') {
+            $resolved = (new LocationHelper())->resolveDetailed($request['query'], $request['countryCode']);
 
             if (isset($resolved['latitude'], $resolved['longitude'])) {
                 $data['latitude'] = (string) $resolved['latitude'];
                 $data['longitude'] = (string) $resolved['longitude'];
+            } elseif (isset($this->jsmapp)) {
+                $this->jsmapp->enqueueMessage(Text::_('COM_SPORTSMANAGEMENT_NO_GEOCODE'), 'warning');
             }
 
             $address = isset($resolved['address']) && is_array($resolved['address'])
