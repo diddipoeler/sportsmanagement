@@ -36,7 +36,8 @@ on:
       - 'site/src/View/**'
       - 'site/tmpl/**'
       - 'site/views/**'
-      - 'modules/*/*.xml'
+      - 'modules/**'
+      - 'plugins/**'
       - 'admin/modules/*/*.xml'
 permissions:
   contents: read

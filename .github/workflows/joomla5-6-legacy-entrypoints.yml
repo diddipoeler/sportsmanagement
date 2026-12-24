@@ -116,7 +116,6 @@ jobs:
             admin/src/Legacy/Xml/SofeeXmlParser.php
             admin/helpers/class.roundrobin.php
             admin/src/Legacy/Scheduling/RoundRobin.php
-            admin/helpers/sepa_helper.php
             admin/helpers/SepaDirectDebit.php
             admin/helpers/transifex.php
             admin/src/Helper/TransifexHelper.php

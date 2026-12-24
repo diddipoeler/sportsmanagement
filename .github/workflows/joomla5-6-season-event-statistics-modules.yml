@@ -92,7 +92,7 @@ jobs:
           ! grep -Fq '$app->getContainer()' "$sts/src/Dispatcher/Dispatcher.php"
           ! grep -Fq -- '->getApplication()->getContainer()' "$sts/src/Dispatcher/Dispatcher.php"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$sts/src/Helper/SportsTypeStatisticsHelper.php"
-          grep -Fq 'class SportsTypeStatisticsCompatibilityHelper' "$sts/helper.php"
+          grep -Fq 'class SportsTypeStatisticsCompatibilityHelper' "$sts/src/Helper/SportsTypeStatisticsCompatibilityHelper.php"
 
           random=modules/mod_sportsmanagement_randomplayer
           grep -Fq 'ModuleDispatcherFactory' "$random/services/provider.php"

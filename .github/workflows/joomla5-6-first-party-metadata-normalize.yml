@@ -41,7 +41,6 @@ jobs:
           exact_files = {
               Path('admin/helpers/icaljsm.php'),
               Path('admin/src/Legacy/Calendar/IcalRecurrenceParser.php'),
-              Path('admin/helpers/jinstallationhelper.php'),
               Path('site/assets/images/shirt_php8.php'),
           }
 

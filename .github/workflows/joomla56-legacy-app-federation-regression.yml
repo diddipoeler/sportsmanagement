@@ -44,7 +44,7 @@ jobs:
           php .github/scripts/check-php-function-docs.php \
             site/src/Model/SportsmanagementLegacyModel.php \
             admin/helpers/sportsmanagement.php \
-            modules/mod_sportsmanagement_act_season/helper.php
+            modules/mod_sportsmanagement_act_season/helper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
       - name: Verify legacy resolvers and bounded federation IDs
         run: php .github/tests/joomla56-legacy-app-federation-regression.php

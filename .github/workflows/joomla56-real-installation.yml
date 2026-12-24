@@ -96,7 +96,7 @@ jobs:
           set -euo pipefail
           flags=()
           if [[ "$REDUCED" == "true" ]]; then
-            flags=(--declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers)
+            flags=(--declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers --prune-native-entrypoints)
           fi
           python3 .github/scripts/build-joomla56-package.py "${flags[@]}" --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Build split component and modules
@@ -211,6 +211,30 @@ jobs:
           grep -E '_sportsmanagement_project$' tables.txt
           grep -E '_sportsmanagement_match$' tables.txt
           grep -E '_sportsmanagement_person$' tables.txt
+      - name: Verify experimental native-only entry points on fresh installation
+        if: inputs.reduced && matrix.scenario != 'upgrade'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import importlib.util
+          import subprocess
+          import xml.etree.ElementTree as ET
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location('builder', root / '.github/scripts/build-joomla56-package.py')
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          manifest = ET.parse(root / 'sportsmanagement.xml').getroot()
+          omitted, replacements = builder.reviewed_native_entrypoint_trial(root, manifest)
+          assert len(omitted) == len(replacements) == 30
+          plugins = {'jsm_search': 'finder/jsm_search', 'jsm_sportbootstrap': 'extension/jsm_sportbootstrap'}
+          for path in omitted:
+              group, element, filename = path.parts
+              installed = (f'/var/www/html/modules/{element}' if group == 'modules'
+                           else f'/var/www/html/plugins/{plugins[element]}')
+              subprocess.run(['docker', 'exec', 'jsm-joomla', 'test', '!', '-e', installed + '/' + filename], check=True)
+              subprocess.run(['docker', 'exec', 'jsm-joomla', 'test', '-f', installed + '/services/provider.php'], check=True)
+          PY
       - name: Verify installed import dependencies
         run: |
           set -euo pipefail

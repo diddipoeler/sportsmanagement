@@ -1136,9 +1136,95 @@ def retired_import_helper_trial(root):
     })
 
 
+# The two remaining plugin bridges still expose historical class aliases.
+# Trial their omission only when the reviewed bytes and native entry points match.
+NATIVE_PLUGIN_BRIDGE_TRIAL = {
+    "jsm_search": ("search_sportsmanagement.php", "650afc50807882c4c97b883151566d63eeaed0f755e2120a6a4f0af5bb89af30",
+                   "src/Extension/Sportsmanagement.php"),
+    "jsm_sportbootstrap": ("jsm_sportbootstrap.php", "e3eddd718f091102cf4a4950a07994b44b4ac25ce94a985f5bb0eed378ce6074",
+                           "src/Extension/SportsmanagementSportbootstrap.php"),
+}
+
+
+def reviewed_native_entrypoint_trial(root, manifest):
+    """Omit only checked no-op module entries and reviewed plugin alias bridges.
+
+    Return both excluded files and replacement manifest bytes. Keep source
+    manifests, custom entry-point contents and existing installed copies intact.
+    """
+    omissions, replacements = set(), {}
+    candidates = []
+    for node in manifest.findall("modules/module"):
+        if node.get("client", "site") != "site":
+            continue
+        element = str(relative_path(node.get("module", "")))
+        candidates.append(("module", "modules", element, element, element + ".php",
+                           None, "src/Dispatcher/Dispatcher.php"))
+    for node in manifest.findall("plugins/plugin"):
+        name = node.get("plugin", "")
+        if name in NATIVE_PLUGIN_BRIDGE_TRIAL:
+            entry, checksum, native = NATIVE_PLUGIN_BRIDGE_TRIAL[name]
+            candidates.append(("plugin", "plugins", name, node.get("element", name),
+                               entry, checksum, native))
+
+    for kind, group, name, element, entry, checksum, native in candidates:
+        base = PurePosixPath(group) / relative_path(name)
+        entry_path = base / entry
+        manifest_path = base / (str(relative_path(element)) + ".xml")
+        required = (entry_path, manifest_path, base / "services/provider.php",
+                    base / native)
+        if not all((root / path).is_file() and not (root / path).is_symlink() for path in required):
+            continue
+        data = (root / entry_path).read_bytes()
+        if checksum is not None:
+            if hashlib.sha256(data).hexdigest() != checksum:
+                continue
+        else:
+            # Remove only a pure JEXEC guard; an executable legacy entry such
+            # as EventsRanking, or any customized entry, remains packaged.
+            try:
+                source = data.decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+            source = re.sub(r"/\*[\s\S]*?\*/", "", source)
+            source = re.sub(r"(?m)^\s*//[^\n]*$", "", source)
+            source = re.sub(r"\s+", "", source)
+            if source not in ("<?php\\defined('_JEXEC')ordie;", "<?phpdefined('_JEXEC')ordie;"):
+                continue
+        raw = (root / manifest_path).read_bytes()
+        tree = ET.fromstring(raw)
+        files = tree.find("files")
+        if (tree.get("type") != kind or files is None or
+                tree.find("namespace[@path='src']") is None or
+                not (tree.findtext("namespace") or "").strip() or
+                not any(n.get(kind) == element and (n.text or "").strip() == "services"
+                        for n in files.findall("folder")) or
+                not any((n.text or "").strip() == "src" for n in files.findall("folder"))):
+            continue
+        declared = [n for n in files.findall("filename") if (n.text or "").strip() == entry]
+        if len(declared) != 1:
+            continue
+        pattern = rb"<filename\b[^>]*>\s*" + re.escape(entry.encode("utf-8")) + rb"\s*</filename>"
+        patched, count = re.subn(pattern, b"", raw)
+        if count != 1:
+            continue
+        # Compare parsed manifests after removing exactly the old entry.
+        # No version, option, installer script, namespace or identity changes.
+        files.remove(declared[0])
+        def signature(node):
+            return (node.tag, tuple(sorted(node.attrib.items())), (node.text or "").strip(),
+                    tuple(signature(child) for child in node))
+        if signature(tree) != signature(ET.fromstring(patched)):
+            continue
+        omissions.add(entry_path)
+        replacements[manifest_path] = patched
+    return omissions, replacements
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False,
-          prune_retired_installer=False, prune_retired_import_helpers=False):
+          prune_retired_installer=False, prune_retired_import_helpers=False,
+          prune_native_entrypoints=False):
     """Create and verify a ZIP with no repository wrapper directory."""
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
@@ -1188,6 +1274,11 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # All four reduced installation scenarios passed in run 50329610482.
     # Do not place these obsolete helpers in the upgrade deletion inventory.
     redundant.update(retired_import_helper_trial(root))
+    native_manifests = {}
+    if prune_native_entrypoints:
+        require(declared_only, 'Native entry-point trial requires a reduced package')
+        trial_entries, native_manifests = reviewed_native_entrypoint_trial(root, manifest)
+        redundant.update(trial_entries)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -1225,12 +1316,18 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
                         info.create_system = 3
                         mode = 0o100755 if file.stat().st_mode & 0o111 else 0o100644
                         info.external_attr = mode << 16
-                        archive.writestr(info, file.read_bytes(),
+                        archive.writestr(info, native_manifests.get(relative, file.read_bytes()),
                                          compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
         with zipfile.ZipFile(temporary) as archive:
             names = archive.namelist()
             require(len(names) == len(set(names)), "Duplicate ZIP entries")
             validate_archived_manifest_files(manifest, names)
+            for manifest_path, expected in native_manifests.items():
+                require(archive.read(manifest_path.as_posix()) == expected,
+                        f"Native trial manifest was not applied: {manifest_path}")
+            if prune_native_entrypoints:
+                require(not any(path.as_posix() in names for path in trial_entries),
+                        "Reviewed trial entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
             require(archive.testzip() is None, "ZIP integrity check failed")
@@ -1296,10 +1393,12 @@ def main():
                         help="Compatibility option: the reviewed old installer helper is now omitted by default")
     parser.add_argument("--prune-retired-import-helpers", action="store_true",
                         help="Compatibility option: the reviewed XML parser and empty SEPA placeholder are now omitted by default")
+    parser.add_argument("--prune-native-entrypoints", action="store_true",
+                        help="Trial removal of verified no-op module and two plugin bridges in reduced installers")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,
-          args.prune_retired_import_helpers)
+          args.prune_retired_import_helpers, args.prune_native_entrypoints)
 
 
 if __name__ == "__main__":

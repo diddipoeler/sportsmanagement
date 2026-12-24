@@ -77,7 +77,7 @@ jobs:
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/TeamPlayersHelper.php').read_text(encoding='utf-8')
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
-          facade = (base / 'helper.php').read_text(encoding='utf-8')
+          facade = (base / 'src/Helper/TeamPlayersCompatibilityHelper.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/native.php').read_text(encoding='utf-8')
           script = (base / 'js/native.js').read_text(encoding='utf-8')
           site_route = Path('site/src/Helper/SiteRouteHelper.php').read_text(encoding='utf-8')

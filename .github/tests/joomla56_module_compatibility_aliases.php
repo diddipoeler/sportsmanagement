@@ -90,12 +90,12 @@ namespace {
     // Birthday has an additional historical instance facade and a global sort function.
     $birthdayNative = 'Diddipoeler\\Module\\SportsManagementBirthday\\Site\\Helper\\BirthdayDataCompatibilityHelper';
     if (!class_exists('modSportsmanagementBirthdayDataHelper', false)
-        || (new \\ReflectionClass('modSportsmanagementBirthdayDataHelper'))->getName() !== $birthdayNative
+        || (new \ReflectionClass('modSportsmanagementBirthdayDataHelper'))->getName() !== $birthdayNative
         || !function_exists('jsm_birthday_sort')) {
-        throw new \\RuntimeException('Historical Birthday facade or sort function is missing.');
+        throw new \RuntimeException('Historical Birthday facade or sort function is missing.');
     }
-    if (!is_subclass_of('modJSMRankingHelper', \\stdClass::class)) {
-        throw new \\RuntimeException('Historical Ranking helper no longer extends stdClass.');
+    if (!is_subclass_of('modJSMRankingHelper', \stdClass::class)) {
+        throw new \RuntimeException('Historical Ranking helper no longer extends stdClass.');
     }
 
     // Ensure the historical public method shape, including static and reference parameters.

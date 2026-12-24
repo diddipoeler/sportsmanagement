@@ -17,19 +17,22 @@ SPEC.loader.exec_module(BUILDER)
 class OptionalFilesTest(unittest.TestCase):
     def test_retired_installer_is_hash_guarded(self):
         path = PurePosixPath("admin/helpers/jinstallationhelper.php")
-        self.assertEqual(BUILDER.retired_installer_helper_trial(ROOT), {path})
+        self.assertFalse((ROOT / path).exists())
+        self.assertEqual(BUILDER.retired_installer_helper_trial(ROOT), set())
         self.assertNotIn(str(path), BUILDER.legacy_cleanup_inventory(ROOT, {path}))
         with TemporaryDirectory() as directory:
             root = Path(directory)
             target = root / path
             target.parent.mkdir(parents=True)
-            target.write_bytes((ROOT / path).read_bytes() + b"\n// local customisation")
+            target.write_bytes(b"<?php // local customisation")
             self.assertEqual(BUILDER.retired_installer_helper_trial(root), set())
 
     def test_retired_import_helpers_are_hash_guarded(self):
-        paths = {PurePosixPath("admin/helpers/xml_parser.php"),
-                 PurePosixPath("admin/helpers/sepa_helper.php")}
+        retired = PurePosixPath("admin/helpers/sepa_helper.php")
+        self.assertFalse((ROOT / retired).exists())
+        paths = {PurePosixPath("admin/helpers/xml_parser.php")}
         self.assertEqual(BUILDER.retired_import_helper_trial(ROOT), paths)
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, {retired}), {})
         self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, paths), {})
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -38,6 +41,39 @@ class OptionalFilesTest(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / path).read_bytes() + b"\n// local customisation")
             self.assertEqual(BUILDER.retired_import_helper_trial(root), set())
+
+    def test_native_entrypoint_trial_preserves_all_other_manifest_data(self):
+        manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
+        omitted, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
+        self.assertEqual(len(omitted), 30)
+        self.assertEqual(len(replacements), 30)
+        self.assertNotIn(PurePosixPath(
+            "modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php"), omitted)
+        self.assertIn(PurePosixPath("plugins/jsm_search/search_sportsmanagement.php"), omitted)
+        self.assertIn(PurePosixPath("plugins/jsm_sportbootstrap/jsm_sportbootstrap.php"), omitted)
+        for path, data in replacements.items():
+            present = ET.fromstring(data)
+            self.assertTrue(present.findtext("namespace"))
+            self.assertTrue(any((n.text or "").strip() == "services"
+                                for n in present.findall("./files/folder")))
+            removed = [item.name for item in omitted if item.parent == path.parent]
+            self.assertEqual(len(removed), 1)
+            self.assertNotIn(removed[0], [(node.text or "").strip()
+                                         for node in present.findall("./files/filename")])
+        self.assertEqual(ET.fromstring(replacements[PurePosixPath(
+            "plugins/jsm_search/jsm_search.xml")]).findtext("scriptfile"), "script.php")
+        # A local executable module customization is never silently removed.
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = Path("modules/mod_sportsmanagement_ranking")
+            for name in ("mod_sportsmanagement_ranking.php", "mod_sportsmanagement_ranking.xml",
+                         "src/Dispatcher/Dispatcher.php", "services/provider.php"):
+                source = root / base / name
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_bytes((ROOT / base / name).read_bytes())
+            source = root / base / "mod_sportsmanagement_ranking.php"
+            source.write_bytes(source.read_bytes() + b"\n echo 'custom';")
+            self.assertEqual(BUILDER.reviewed_native_entrypoint_trial(root, manifest), (set(), {}))
 
     def test_cleanup_inventory_only_hashes_reviewed_php_forwarders(self):
         import hashlib
