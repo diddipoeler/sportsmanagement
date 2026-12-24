@@ -1254,9 +1254,9 @@ def reviewed_native_entrypoint_trial(root, manifest):
 
 
 
-# These remaining compatibility files are a reduced-install experiment only.
-# Keep the normal package and installed upgrade-deletion inventory unchanged
-# until the real Joomla 5 and 6 matrix succeeds without these files.
+# Eight additional bridges passed every real reduced Joomla 5/6 reinstall
+# and upgrade scenario (run 51569160148). Omit reviewed bytes from all
+# new packages, without deleting customized files from existing installations.
 EXPERIMENTAL_MODULE_BRIDGES = {
     "mod_sportsmanagement_eventsranking": {
         "mod_sportsmanagement_eventsranking.php": "a2163520b6afb0d327b584bc00b56c5007c2a3232f687690a8a522d355dbcfe3",
@@ -1294,7 +1294,7 @@ EXPERIMENTAL_COMPONENT_HELPERS = {
 
 
 def experimental_native_helper_bridges(root, manifest, native_manifests):
-    """Select exact historical bridges for reduced-only installation tests.
+    """Select exact historical bridges reviewed in reduced installation tests.
 
     Start with the standard package's already rewritten manifest where one
     exists; never reintroduce a removed entry. Require native providers,
@@ -1423,11 +1423,9 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # accepted as a compatibility no-op.
     native_entries, native_manifests = reviewed_native_entrypoint_trial(root, manifest)
     redundant.update(native_entries)
-    experimental_entries = set()
-    if prune_native_helper_bridges:
-        experimental_entries, native_manifests = experimental_native_helper_bridges(
-            root, manifest, native_manifests)
-        redundant.update(experimental_entries)
+    experimental_entries, native_manifests = experimental_native_helper_bridges(
+        root, manifest, native_manifests)
+    redundant.update(experimental_entries)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -1544,7 +1542,7 @@ def main():
     parser.add_argument("--prune-native-entrypoints", action="store_true",
                         help="Compatibility option: reviewed native entry points are omitted by default")
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
-                        help="Experimental: omit reviewed native module and component helper bridges")
+                        help="Compatibility option: reviewed native helper bridges are now omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

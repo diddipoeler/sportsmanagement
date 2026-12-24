@@ -871,8 +871,7 @@ jobs:
                                   base + "/forms/" + path.name], check=True)
               print("Verified native form replacements:", ", ".join(p.name for p in sorted(forms)))
           PY
-      - name: Verify experimental native helper bridge omissions
-        if: inputs.reduced
+      - name: Verify promoted native helper bridge omissions
         run: |
           python3 - <<'PY'
           import importlib.util
@@ -902,7 +901,7 @@ jobs:
                       subprocess.run(['docker', 'exec', 'jsm-joomla', 'test', '!', '-e', installed], check=True)
               for path, data in trial.items():
                   assert archive.read(str(path)) == data, path
-          print('Verified eight reduced-only helper and module bridge exclusions.')
+          print('Verified eight promoted helper and module bridge exclusions.')
           PY
       - name: Resolve installed native module and plugin service providers
         run: |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify reduced-only native helper omissions and unchanged regular archives."""
+"""Verify promoted native helper omissions in regular and reduced archives."""
 import importlib.util
 import json
 from pathlib import Path, PurePosixPath
@@ -53,10 +53,12 @@ class NativeHelperTrialTest(unittest.TestCase):
             BUILDER.build(root, root / "regular.zip")
             BUILDER.build(root, root / "reduced.zip", prune_native_helper_bridges=True)
             with ZipFile(root / "regular.zip") as regular, ZipFile(root / "reduced.zip") as reduced:
-                self.assertEqual(set(regular.namelist()) - set(reduced.namelist()), set(map(str, extra)))
+                self.assertEqual(set(regular.namelist()), set(reduced.namelist()))
+                self.assertFalse(set(map(str, extra)) & set(regular.namelist()))
                 self.assertEqual(regular.read("jsm-legacy-cleanup.json"), reduced.read("jsm-legacy-cleanup.json"))
                 self.assertFalse(set(map(str, extra)) & set(json.loads(reduced.read("jsm-legacy-cleanup.json"))))
                 for path, data in trial_xml.items():
+                    self.assertEqual(regular.read(str(path)), data)
                     self.assertEqual(reduced.read(str(path)), data)
                     element = path.parent.name
                     names = {node.text.strip() for node in ET.fromstring(data).findall("files/filename")}

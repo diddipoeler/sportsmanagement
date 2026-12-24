@@ -333,16 +333,13 @@ jobs:
               for path in entries:
                   assert str(path) not in original and str(path) not in cleanup, path
                   assert str(path) not in expected and str(path) not in retained, path
-              for path, data in replacements.items():
-                  assert full.read(str(path)) == compact.read(str(path)) == data, path
               experimental, trial_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements)
               assert len(experimental) == 8, experimental
               for path in experimental:
-                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
-              expected.difference_update(str(path) for path in experimental)
               for path, data in trial_manifests.items():
-                  assert reduced.read(str(path)) == data, path
+                  assert full.read(str(path)) == compact.read(str(path)) == reduced.read(str(path)) == data, path
               for exclusions in (builder.duplicate_legacy_menu_metadata(root),
                                  builder.legacy_agegroup_layout_bridges(root),
                                  builder.legacy_season_layout_bridges(root),
@@ -375,8 +372,8 @@ jobs:
               print(f"- Files saved: {len(removed):,}")
               print(f"- Extracted bytes saved: {sum(full.getinfo(n).file_size for n in removed):,}")
               print(f"- ZIP bytes saved: {full_path.stat().st_size - reduced_path.stat().st_size:,}")
-              print("- Retained files are byte-identical except the four reviewed experimental module manifests.")
-              print("- 31 reviewed native entry points are absent from all installers; eight additional bridges are absent only from the reduced test package.")
+              print("- Retained files and rewritten manifests are byte-identical across installer variants.")
+              print("- All 39 reviewed module, plugin and helper bridges are absent from every installer.")
           PY
       - name: Verify native-only entries in standard split installers
         shell: bash
@@ -392,10 +389,16 @@ jobs:
           spec = importlib.util.spec_from_file_location('builder', root / '.github/scripts/build-joomla56-package.py')
           builder = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(builder)
-          entries, replacements = builder.reviewed_native_entrypoint_trial(root, ET.parse(root / 'sportsmanagement.xml').getroot())
+          component_manifest = ET.parse(root / 'sportsmanagement.xml').getroot()
+          entries, replacements = builder.reviewed_native_entrypoint_trial(root, component_manifest)
+          helpers, replacements = builder.experimental_native_helper_bridges(root, component_manifest, replacements)
+          assert len(entries | helpers) == 39
           with ZipFile('dist/pkg_sportsmanagement_modules-joomla5-6.zip') as modules, \
                ZipFile('dist/com_sportsmanagement-component-only-joomla5-6.zip') as component:
-              for path in entries:
+              for path in entries | helpers:
+                  if path.parts[1] == 'helpers' and path.parts[0] in ('admin', 'site'):
+                      assert str(path) not in component.namelist(), path
+                      continue
                   manifest = next(p for p in replacements if p.parent == path.parent)
                   if path.parts[0] == 'plugins':
                       assert str(path) not in component.namelist(), path
@@ -408,7 +411,7 @@ jobs:
                           assert nested.read(manifest.name) == replacements[manifest], manifest
                           assert 'services/provider.php' in nested.namelist(), path
                           assert 'src/Dispatcher/Dispatcher.php' in nested.namelist(), path
-          print('Verified 31 native-only entries and manifests in split packages.')
+          print('Verified 39 native-only entries and manifests in split packages.')
           PY
       - name: Upload combined experimental reduced package
         uses: actions/upload-artifact@v4
