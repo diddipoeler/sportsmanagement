@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/src/Legacy/LegacyBootstrap.php'
       - 'admin/tables/jsmgcalendarimport.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
@@ -12,6 +13,7 @@ on:
   pull_request:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/src/Legacy/LegacyBootstrap.php'
       - 'admin/tables/jsmgcalendarimport.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
@@ -55,8 +57,9 @@ jobs:
           fi
 
           calendar_import=admin/tables/jsmgcalendarimport.php
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\JsmgcalendarTable;' "$calendar_import"
-          grep -Fq "class_alias(JsmgcalendarTable::class, 'GCalendarTableImport')" "$calendar_import"
+          grep -Fq "LegacyTableAliases::loadBridge('JsmgcalendarTable', 'GCalendarTableImport')" "$calendar_import"
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
+
           if grep -E -- 'JLoader::|jimport\(' "$calendar_import"; then
             echo 'Calendar import table regressed to the legacy class loader' >&2
             exit 1

@@ -4,6 +4,8 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyControllerAliases.php'
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/uefawertung.php'
       - 'admin/controllers/predictionproject.php'
       - 'admin/controllers/predictionround.php'
@@ -17,6 +19,8 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - 'admin/src/Legacy/LegacyControllerAliases.php'
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/uefawertung.php'
       - 'admin/controllers/predictionproject.php'
       - 'admin/controllers/predictionround.php'
@@ -74,12 +78,21 @@ jobs:
             fi
           done
 
-          grep -Fq 'class_alias(UefawertungController::class' site/controllers/uefawertung.php
-          grep -Fq 'class_alias(PredictionprojectController::class' admin/controllers/predictionproject.php
-          grep -Fq 'class_alias(PredictionroundController::class' admin/controllers/predictionround.php
-          grep -Fq 'class_alias(PredictionroundsController::class' admin/controllers/predictionrounds.php
-          grep -Fq 'class_alias(PredictiontemplateController::class' admin/controllers/predictiontemplate.php
-          grep -Fq 'class_alias(PredictiontemplatesController::class' admin/controllers/predictiontemplates.php
+          grep -Fq "LegacySiteControllerAliases::load('uefawertung')" site/controllers/uefawertung.php
+          grep -Fq "'uefawertung' => 'UefawertungController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('PredictionprojectController', 'sportsmanagementControllerpredictionproject')" admin/controllers/predictionproject.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('PredictionroundController', 'sportsmanagementControllerPredictionRound')" admin/controllers/predictionround.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('PredictionroundsController', 'sportsmanagementControllerPredictionRounds')" admin/controllers/predictionrounds.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
+          grep -Fq "LegacyControllerAliases::loadFormBridge('PredictiontemplateController', 'sportsmanagementControllerpredictiontemplate')" admin/controllers/predictiontemplate.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
+          grep -Fq "LegacyControllerAliases::loadAdminBridge('PredictiontemplatesController', 'sportsmanagementControllerpredictiontemplates')" admin/controllers/predictiontemplates.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
           grep -Fq 'FirstLeagueOverviewHelper' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           grep -Fq 'services/provider.php' modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
 

@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionentry.php'
       - 'admin/models/fields/teamlist.php'
       - 'admin/src/Service/GoogleCalendarMatchSynchronizer.php'
@@ -15,6 +16,7 @@ on:
     branches:
       - master
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionentry.php'
       - 'admin/models/fields/teamlist.php'
       - 'admin/src/Service/GoogleCalendarMatchSynchronizer.php'
@@ -49,8 +51,12 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq 'SportsManagement native Predictionentry controller could not be loaded.' site/controllers/predictionentry.php
-          grep -Fq 'class_alias(PredictionentryController::class' site/controllers/predictionentry.php
+          grep -Fq "LegacySiteControllerAliases::load('predictionentry')" site/controllers/predictionentry.php
+          grep -Fq "'predictionentry' => 'PredictionentryController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
+
           grep -Fq 'SportsManagement native Teamlist field could not be loaded.' admin/models/fields/teamlist.php
           grep -Fq 'class_alias(TeamlistField::class' admin/models/fields/teamlist.php
 

@@ -5,6 +5,8 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/allprojects.php'
       - 'site/src/Model/AllprojectsModel.php'
       - 'admin/tables/clubname.php'
@@ -15,6 +17,8 @@ on:
     branches:
       - master
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/allprojects.php'
       - 'site/src/Model/AllprojectsModel.php'
       - 'admin/tables/clubname.php'
@@ -77,12 +81,16 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\Model\AllprojectsModel;' site/models/allprojects.php
-          grep -Fq "class_alias(AllprojectsModel::class, 'sportsmanagementModelallprojects')" site/models/allprojects.php
+          grep -Fq "LegacySiteModelAliases::load('allprojects')" site/models/allprojects.php
+          grep -Fq "'allprojects' => 'AllprojectsModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
+
           grep -Fq 'getInput()' site/src/Model/AllprojectsModel.php
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\ClubnameTable;' admin/tables/clubname.php
-          grep -Fq "class_alias(ClubnameTable::class, 'sportsmanagementTableclubname')" admin/tables/clubname.php
+          grep -Fq "LegacyTableAliases::loadBridge('ClubnameTable', 'sportsmanagementTableclubname')" admin/tables/clubname.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
+
           grep -Fq 'DatabaseInterface' admin/src/Table/ClubnameTable.php
           grep -Fq "#__sportsmanagement_club_names" admin/src/Table/ClubnameTable.php
 

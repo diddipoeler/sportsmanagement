@@ -65,7 +65,7 @@ jobs:
           set -euo pipefail
 
           grep -Fq -- "class_alias(ProjectsField::class, 'JFormFieldProjects')" admin/elements/projects.php
-          grep -Fq -- "is_file($nativeField)" admin/elements/projects.php
+          grep -Fq -- 'is_file($nativeField)' admin/elements/projects.php
           ! grep -Fq -- 'sportsmanagementHelper::getDBConnection()' admin/elements/projects.php
           ! grep -Fq -- 'select.genericlist' admin/elements/projects.php
 

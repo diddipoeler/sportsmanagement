@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionranking.php'
       - 'admin/models/fields/userlist.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
@@ -15,6 +16,7 @@ on:
     branches:
       - master
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionranking.php'
       - 'admin/models/fields/userlist.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
@@ -49,9 +51,11 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq 'SportsManagement native Predictionranking controller could not be loaded.' site/controllers/predictionranking.php
-          grep -Fq 'class_alias(PredictionrankingController::class' site/controllers/predictionranking.php
-          grep -Fq 'is_file($nativeController)' site/controllers/predictionranking.php
+          grep -Fq "LegacySiteControllerAliases::load('predictionranking')" site/controllers/predictionranking.php
+          grep -Fq "'predictionranking' => 'PredictionrankingController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
 
           grep -Fq 'SportsManagement native Userlist field could not be loaded.' admin/models/fields/userlist.php
           grep -Fq 'class_alias(UserlistField::class' admin/models/fields/userlist.php

@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/editperson.php'
       - 'admin/models/fields/categorylistk2.php'
       - 'admin/src/Field/Categorylistk2Field.php'
@@ -15,6 +16,7 @@ on:
     branches:
       - master
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/editperson.php'
       - 'admin/models/fields/categorylistk2.php'
       - 'admin/src/Field/Categorylistk2Field.php'
@@ -42,7 +44,7 @@ jobs:
             site/controllers/editperson.php
             admin/models/fields/categorylistk2.php
             admin/src/Field/Categorylistk2Field.php
-            modules/mod_sportsmanagement_act_season/helper.php
+            modules/mod_sportsmanagement_act_season/helper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           )
 
@@ -55,9 +57,11 @@ jobs:
 
       - name: Verify guarded Joomla 5/6 compatibility bridges
         run: |
-          grep -Fq 'is_file($nativeController)' site/controllers/editperson.php
-          grep -Fq 'SportsManagement native Editperson controller could not be loaded.' site/controllers/editperson.php
-          grep -Fq "class_alias(EditpersonController::class, 'sportsmanagementControllereditperson')" site/controllers/editperson.php
+          grep -Fq "LegacySiteControllerAliases::load('editperson')" site/controllers/editperson.php
+          grep -Fq "'editperson' => 'EditpersonController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
 
           grep -Fq 'is_file($nativeField)' admin/models/fields/categorylistk2.php
           grep -Fq 'SportsManagement native Categorylistk2 field could not be loaded.' admin/models/fields/categorylistk2.php
@@ -72,5 +76,5 @@ jobs:
             site/controllers/editperson.php \
             admin/models/fields/categorylistk2.php \
             admin/src/Field/Categorylistk2Field.php \
-            modules/mod_sportsmanagement_act_season/helper.php
+            modules/mod_sportsmanagement_act_season/helper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php

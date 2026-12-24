@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'admin/models/division.php'
       - 'admin/models/eventtype.php'
       - 'admin/models/season.php'
@@ -13,6 +14,7 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'admin/models/division.php'
       - 'admin/models/eventtype.php'
       - 'admin/models/season.php'
@@ -53,13 +55,11 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          for file in admin/models/division.php admin/models/eventtype.php admin/models/season.php; do
-            grep -Fq -- 'SportsManagementAdminModel::class =>' "$file"
-            grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' "$file"
-          done
-
-          grep -Fq -- 'DivisionModel::class =>' admin/models/division.php
-          grep -Fq -- 'EventtypeModel::class =>' admin/models/eventtype.php
-          grep -Fq -- 'SeasonModel::class =>' admin/models/season.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('DivisionModel', 'sportsmanagementModeldivision')" admin/models/division.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('EventtypeModel', 'sportsmanagementModeleventtype')" admin/models/eventtype.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('SeasonModel', 'sportsmanagementModelseason')" admin/models/season.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'SportsManagementAdminModel' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'public static function getTeamLink(object $item, $params, object $project): string' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php

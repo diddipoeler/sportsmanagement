@@ -5,6 +5,8 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/teamplan.php'
       - 'site/src/Model/TeamplanModel.php'
       - 'site/src/Model/TeamplanEventDataTrait.php'
@@ -14,6 +16,8 @@ on:
       - '.github/workflows/joomla5-6-teamplan-projectteam-teamplayers-batch96.yml'
   pull_request:
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/teamplan.php'
       - 'site/src/Model/TeamplanModel.php'
       - 'site/src/Model/TeamplanEventDataTrait.php'
@@ -115,14 +119,18 @@ jobs:
           default_layout='modules/mod_sportsmanagement_teamplayers/tmpl/default.php'
           native_layout='modules/mod_sportsmanagement_teamplayers/tmpl/native.php'
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\Model\TeamplanModel;' "$site_bridge"
-          grep -Fq "class_alias(TeamplanModel::class, 'sportsmanagementModelTeamPlan')" "$site_bridge"
+          grep -Fq "LegacySiteModelAliases::load('teamplan')" "$site_bridge"
+          grep -Fq "'teamplan' => 'TeamplanModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
+
           grep -Fq 'final class TeamplanModel extends SportsManagementProjectModel' "$site_model"
           grep -Fq 'use TeamplanEventDataTrait;' "$site_model"
           grep -Fq 'trait TeamplanEventDataTrait' "$site_trait"
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\ProjectteamTable;' "$admin_bridge"
-          grep -Fq "class_alias(ProjectteamTable::class, 'sportsmanagementTableProjectteam')" "$admin_bridge"
+          grep -Fq "LegacyTableAliases::loadBridge('ProjectteamTable', 'sportsmanagementTableProjectteam')" "$admin_bridge"
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
+
           grep -Fq 'final class ProjectteamTable extends SportsManagementTable' "$admin_table"
           grep -Fq 'DatabaseInterface $db' "$admin_table"
           grep -Fq "#__sportsmanagement_project_team" "$admin_table"

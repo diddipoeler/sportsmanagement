@@ -4,6 +4,8 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyModelAliases.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/treetonode.php'
       - 'admin/models/teamstaff.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
@@ -12,6 +14,8 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyModelAliases.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/treetonode.php'
       - 'admin/models/teamstaff.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
@@ -48,12 +52,17 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- 'is_file($nativeModel)' site/models/treetonode.php
-          grep -Fq -- 'throw new \RuntimeException' site/models/treetonode.php
+          grep -Fq "LegacySiteModelAliases::load('treetonode')" site/models/treetonode.php
+          grep -Fq "'treetonode' => 'TreetonodeModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
+
           ! grep -Fq -- 'require_once JPATH_SITE' site/models/treetonode.php
 
-          grep -Fq -- 'is_file($nativeModel)' admin/models/teamstaff.php
-          grep -Fq -- 'throw new \RuntimeException' admin/models/teamstaff.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('TeamstaffModel', 'sportsmanagementModelteamstaff')" admin/models/teamstaff.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'SportsManagement native model could not be loaded:' admin/src/Legacy/LegacyModelAliases.php
+
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/teamstaff.php
 
           grep -Fq -- "if (!class_exists('modJSMActSeasonHelper', false))" modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php

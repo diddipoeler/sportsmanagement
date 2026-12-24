@@ -4,6 +4,8 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/allclubs.php'
       - 'admin/tables/agegroup.php'
       - 'admin/src/Table/AgegroupTable.php'
@@ -13,6 +15,8 @@ on:
   pull_request:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/allclubs.php'
       - 'admin/tables/agegroup.php'
       - 'admin/src/Table/AgegroupTable.php'
@@ -55,9 +59,11 @@ jobs:
           done
 
           site_bridge=site/models/allclubs.php
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\Model\AllclubsModel;' "$site_bridge"
-          grep -Fq "class_alias(AllclubsModel::class, 'sportsmanagementModelallclubs')" "$site_bridge"
-          grep -Fq "throw new \\RuntimeException('SportsManagement native Allclubs model could not be loaded.', 500);" "$site_bridge"
+          grep -Fq "LegacySiteModelAliases::load('allclubs')" "$site_bridge"
+          grep -Fq "'allclubs' => 'AllclubsModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
+
           if grep -E -- 'JLoader::|jimport\(' "$site_bridge"; then
             echo 'Allclubs bridge regressed to the legacy class loader' >&2
             exit 1
@@ -65,12 +71,13 @@ jobs:
 
           legacy_table=admin/tables/agegroup.php
           native_table=admin/src/Table/AgegroupTable.php
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\AgegroupTable;' "$legacy_table"
-          grep -Fq "class_alias(AgegroupTable::class, 'sportsmanagementTableagegroup')" "$legacy_table"
+          grep -Fq "LegacyTableAliases::loadBridge('AgegroupTable', 'sportsmanagementTableagegroup')" "$legacy_table"
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
+
           grep -Fq 'namespace Diddipoeler\Component\SportsManagement\Administrator\Table;' "$native_table"
           grep -Fq 'class AgegroupTable extends SportsManagementTable' "$native_table"
           grep -Fq 'use Joomla\Database\DatabaseInterface;' "$native_table"
-          grep -Fq 'public function __construct(DatabaseInterface $db)' "$native_table"
+          grep -Fq 'public function __construct(DatabaseInterface $db, bool $resolved = false)' "$native_table"
           if grep -E -- 'JSMTable|JLoader::|jimport\(|version_compare\(JVERSION' "$legacy_table"; then
             echo 'Agegroup legacy table regressed to the old implementation' >&2
             exit 1
