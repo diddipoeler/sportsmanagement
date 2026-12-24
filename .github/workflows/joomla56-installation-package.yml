@@ -350,6 +350,13 @@ jobs:
                   native = builder.native_form_bridge_target(root, old)
                   assert native is not None and str(native) in original, old
                   assert old not in original and cleanup.get(old) == digest, old
+              assert len(builder.SOURCE_RETIRED_ADMIN_LAYOUTS) == 22
+              for old, digest in builder.SOURCE_RETIRED_ADMIN_LAYOUTS.items():
+                  assert not (root / old).exists(), old
+                  _, _, view, _, filename = Path(old).parts
+                  native = f"admin/tmpl/{view}/{filename}"
+                  assert old not in original and cleanup.get(old) == digest, old
+                  assert native in original, native
               assert len(builder.SOURCE_RETIRED_MENU_METADATA) == 60
               for old, new in builder.SOURCE_RETIRED_MENU_METADATA.items():
                   assert not (root / old).exists(), old

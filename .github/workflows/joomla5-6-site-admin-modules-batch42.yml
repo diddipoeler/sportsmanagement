@@ -43,8 +43,8 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq 'SportsManagement native Predictiongame controller could not be loaded.' site/controllers/predictiongame.php
-          grep -Fq 'class_alias(PredictiongameController::class' site/controllers/predictiongame.php
+          grep -Fq 'LegacySiteControllerAliases.php' site/controllers/predictiongame.php
+          grep -Fq "LegacySiteControllerAliases::load('predictiongame')" site/controllers/predictiongame.php
 
 
           helper='modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'

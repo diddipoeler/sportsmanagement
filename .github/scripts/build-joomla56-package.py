@@ -260,6 +260,34 @@ def duplicate_legacy_menu_metadata(root):
     }
 
 
+# Previously reviewed exact administrator layout forwarders physically retired
+# from source. Keep their installer upgrade hashes while native targets exist.
+SOURCE_RETIRED_ADMIN_LAYOUTS = {
+    'admin/views/agegroups/tmpl/default_data.php': 'de8c97901fa842dca26df7944ca5d2345a0219abad2ad38f5fec880ef0e314b7',
+    'admin/views/databasetools/tmpl/default_data.php': '96f0b9f5fbed74825e389ee84415113669333db6c60e93169f3e49fce12f3a32',
+    'admin/views/extrafields/tmpl/default.php': '4f0de5587eb696b76f58d87126b1f484dcadb68a84b36fb26c206e761ac6934f',
+    'admin/views/jlextassociations/tmpl/default_data.php': '5412545176625f1e80607ea33773be406bdcbeb0a804ef8032c8a03f4cad974c',
+    'admin/views/jlextfederations/tmpl/default_data.php': 'dd29a3215cc8e6137ef5c95a011b69e5e779a6ebbc22958da4783eff6dd930cb',
+    'admin/views/match/tmpl/edit_matchextended.php': 'f37db3242623037fc14996218009becbf82c138a22fdbe81a768689d0510ae40',
+    'admin/views/match/tmpl/editeventsbb.php': 'a844a138aba56e1c352ac8ad49f93199772624089cfd3120871da4b55093e9b2',
+    'admin/views/match/tmpl/editeventsbb_away.php': '73a8d91ef98c2c7ffc34e1c275b037e2c85c5c92fbbca418040b7f43603fd228',
+    'admin/views/match/tmpl/editeventsbb_home.php': '9c2e62451edee11ad978b1c0a9035b2b36388933e27b8cb9126b7321bd7e4bbf',
+    'admin/views/match/tmpl/editlineup_players_trikot_numbers.php': '23a67cb999124b8ba33beb7f80672f1dc59ba9325fcf49a159700919a5b6c815',
+    'admin/views/match/tmpl/editlineup_substitutions.php': '69a0775341bea3649dcd105c7f49d60e8f29cf66e46e48571a4d90f51a15438a',
+    'admin/views/match/tmpl/editstats_away.php': '59938238a616f03d1f820b05760d3483e0950e5b1ad6bab1ee1d092f0df8237c',
+    'admin/views/match/tmpl/editstats_home.php': '00a63bba1478720fd93c3380e4287e1ebc27d39748b869b77afd688bce1a3653',
+    'admin/views/match/tmpl/pressebericht.php': '75cb3cdddad96bed5a94ec0bf7407d015efddfbc28b565db3d40b77069364655',
+    'admin/views/match/tmpl/readpressebericht.php': 'e0daaed0e13a571c46927d9651668e73f782f8fd82509b77e890a1c034b0a63c',
+    'admin/views/match/tmpl/savepressebericht.php': 'f64970097dddc2f61f87e579283fd3e900d8ab2bddc5a1b8ba67c8890907da39',
+    'admin/views/playgrounds/tmpl/default.php': '24915423e2407b67c9229e92d0373b4f90f5a4bcd66d5d18e7b6c88b805b5060',
+    'admin/views/projectreferees/tmpl/default_data.php': '43bd1d19d0f4351cc5cee495fba61cfb9750e7bde7eba9610e802c7984c70714',
+    'admin/views/projects/tmpl/default_data.php': '5821a6fc0fb38f62ad288136b6c714b11d100f419cf990c2b42c686df505b854',
+    'admin/views/rosterpositions/tmpl/default.php': 'db2a5eaeb9cae4f2e770ece618d1af266476dd5b8686de1395d842a1a623e72a',
+    'admin/views/smimageimports/tmpl/default_data.php': '495952c6d703891fcf42f25d5e40c2451f831fd198cd1aa8612e9adae5a44661',
+    'admin/views/sportsmanagements/tmpl/default.php': '356c15c08277cdb9a8e219aa55817db2179b49218eac4f7178efce05a740429c',
+}
+
+
 def legacy_layout_bridges(root, view, native_class, names, client='admin'):
     """Select reviewed forwarding layouts with no extra logic."""
     excluded = set()
@@ -273,8 +301,12 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
         relative = PurePosixPath(client) / "views" / view / "tmpl" / name
         source = root / relative
         target = root / client / "tmpl" / view / name
-        if not (source.is_file() and target.is_file()
-                and not source.is_symlink() and not target.is_symlink()):
+        if not target.is_file() or target.is_symlink():
+            continue
+        if not source.exists() and not source.is_symlink() and str(relative) in SOURCE_RETIRED_ADMIN_LAYOUTS:
+            excluded.add(relative)
+            continue
+        if not source.is_file() or source.is_symlink():
             continue
         # Do not omit a bridge if it has acquired any additional PHP logic.
         try:
@@ -1217,6 +1249,9 @@ def legacy_cleanup_inventory(root, redundant):
     """Record exact hashes of omitted PHP forwarders and approved native forms."""
     inventory = {}
     approved_forms = standard_admin_form_exclusions(root)
+    retired_layouts = set()
+    if any(str(path) in SOURCE_RETIRED_ADMIN_LAYOUTS for path in redundant):
+        retired_layouts = legacy_agegroup_layout_bridges(root) | reviewed_admin_list_layout_bridges(root)
     for path in sorted(redundant):
         parts = path.parts
         if len(parts) < 3 or parts[0] not in ("admin", "site"):
@@ -1227,6 +1262,9 @@ def legacy_cleanup_inventory(root, redundant):
         source = root / path
         if source.is_file() and not source.is_symlink():
             inventory[path.as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
+        elif (str(path) in SOURCE_RETIRED_ADMIN_LAYOUTS and path in retired_layouts
+              and not source.exists() and not source.is_symlink()):
+            inventory[str(path)] = SOURCE_RETIRED_ADMIN_LAYOUTS[str(path)]
     return inventory
 
 

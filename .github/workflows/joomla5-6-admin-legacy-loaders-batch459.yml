@@ -38,7 +38,7 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
+            grep -Fq -- 'LegacyModelAliases::loadAdminBridge(' "$file"
             ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' "$file"
           done
-          grep -Fq -- 'is_file($nativeModel)' admin/models/projectteam.php
+          grep -Fq -- "LegacyModelAliases::loadAdminBridge('ProjectteamModel', 'sportsmanagementModelprojectteam')" admin/models/projectteam.php

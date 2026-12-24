@@ -955,6 +955,45 @@ class OptionalFilesTest(unittest.TestCase):
                     file.write_bytes((ROOT / native).read_bytes())
                 self.assertEqual(BUILDER.native_legacy_menu_metadata_path(root, old), native)
 
+    def test_source_retired_admin_layouts_keep_upgrade_hashes(self):
+        retired = BUILDER.SOURCE_RETIRED_ADMIN_LAYOUTS
+        self.assertEqual(len(retired), 22)
+        selected = (BUILDER.legacy_agegroup_layout_bridges(ROOT)
+                    | BUILDER.reviewed_admin_list_layout_bridges(ROOT))
+        self.assertTrue({PurePosixPath(path) for path in retired} <= selected)
+        cleanup = BUILDER.legacy_cleanup_inventory(ROOT, selected)
+        for path, digest in retired.items():
+            self.assertFalse((ROOT / path).exists(), path)
+            self.assertEqual(cleanup[path], digest)
+            _, _, view, _, filename = PurePosixPath(path).parts
+            self.assertTrue((ROOT / "admin/tmpl" / view / filename).is_file())
+
+    def test_source_retired_admin_layout_requires_native_view_and_target(self):
+        path = PurePosixPath("admin/views/agegroups/tmpl/default_data.php")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "admin/tmpl/agegroups/default_data.php"
+            view = root / "admin/src/View/Agegroups/HtmlView.php"
+            source = root / path
+            for file in (target, view, source):
+                file.parent.mkdir(parents=True, exist_ok=True)
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            target.touch()
+            self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
+            view.touch()
+            self.assertEqual(BUILDER.legacy_agegroup_layout_bridges(root), {path})
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}),
+                             {str(path): BUILDER.SOURCE_RETIRED_ADMIN_LAYOUTS[str(path)]})
+            target.unlink()
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            target.touch()
+            source.write_text("<?php echo 'local custom layout';", encoding="utf-8")
+            self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
+            source.unlink()
+            source.symlink_to(target)
+            self.assertFalse(BUILDER.legacy_agegroup_layout_bridges(root))
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+
     def test_agegroup_layout_bridge_requires_native_files_and_exact_code(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

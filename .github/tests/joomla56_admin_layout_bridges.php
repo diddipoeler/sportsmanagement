@@ -66,7 +66,7 @@ namespace {
         }
         ++$count;
     }
-    if ($count !== 268) {
+    if ($count !== 246) {
         throw new RuntimeException('Unexpected administrator layout count: ' . $count);
     }
 

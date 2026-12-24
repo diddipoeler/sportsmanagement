@@ -51,6 +51,7 @@ def inventory(root):
             report[path] = "regular"
     for path in (*builder.SOURCE_RETIRED_SITE_FORMS, *builder.SOURCE_RETIRED_MENU_METADATA,
                  *builder.SOURCE_RETIRED_ADMIN_FORMS, *builder.SOURCE_RETIRED_FORM_BRIDGE_HASHES,
+                 *builder.SOURCE_RETIRED_ADMIN_LAYOUTS,
                  "admin/helpers/xml_parser.php"):
         report[PurePosixPath(path)] = "source-retired"
     return dict(sorted(report.items()))

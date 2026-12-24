@@ -935,15 +935,24 @@ jobs:
           spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
           builder = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(builder)
-          bridges = builder.reviewed_admin_form_bridges(root)
+          import json
+          from pathlib import PurePosixPath
+          bridges = {PurePosixPath(path) for path in builder.SOURCE_RETIRED_FORM_BRIDGE_HASHES}
           assert len(bridges) == 22, bridges
+          assert not builder.reviewed_admin_form_bridges(root)
+          base = "/var/www/html/administrator/components/com_sportsmanagement/"
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
+              cleanup = json.loads(archive.read("jsm-legacy-cleanup.json"))
               for path in sorted(bridges):
+                  assert not (root / path).exists(), path
                   assert path.as_posix() not in names, path
-                  installed = "/var/www/html/administrator/components/com_sportsmanagement/" + path.relative_to("admin").as_posix()
-                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", installed], check=True)
-              print("Verified absent field/rule bridges:", len(bridges))
+                  assert cleanup[str(path)] == builder.SOURCE_RETIRED_FORM_BRIDGE_HASHES[str(path)], path
+                  native = builder.native_form_bridge_target(root, path)
+                  assert native is not None and native.as_posix() in names, path
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", base + path.relative_to("admin").as_posix()], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", base + native.relative_to("admin").as_posix()], check=True)
+              print("Verified absent field/rule bridges, native targets and upgrade hashes:", len(bridges))
           PY
       - name: Verify native administrator/site forms and menu field resolution
         run: |
