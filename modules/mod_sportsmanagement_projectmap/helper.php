@@ -12,9 +12,6 @@
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Module\SportsManagementProjectMap\Site\Helper\ProjectMapHelper;
-use Joomla\CMS\Application\CMSApplicationInterface;
-use Joomla\CMS\Factory;
-use Joomla\Database\DatabaseInterface;
 
 use Diddipoeler\Module\SportsManagementProjectMap\Site\Helper\ProjectMapCompatibilityHelper;
 

@@ -297,7 +297,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Build combined experimental reduced package
-        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers --output dist/com_sportsmanagement-reduced-test.zip
+        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers --prune-native-entrypoints --output dist/com_sportsmanagement-reduced-test.zip
       - name: Verify combined reduced package footprint
         shell: bash
         run: |
@@ -306,6 +306,7 @@ jobs:
           import json
           from pathlib import Path
           from zipfile import ZipFile
+          import xml.etree.ElementTree as ET
           root = Path.cwd()
           spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
           builder = importlib.util.module_from_spec(spec)
@@ -324,6 +325,12 @@ jobs:
                   assert str(path) not in cleanup, f"Existing site form must not be deleted: {path}"
               retained = set(reduced.namelist())
               expected = set(compact.namelist())
+              manifest = ET.parse(root / "sportsmanagement.xml").getroot()
+              entries, replacements = builder.reviewed_native_entrypoint_trial(root, manifest)
+              assert len(entries) == len(replacements) == 31
+              for path in entries:
+                  assert str(path) in original and str(path) not in cleanup, path
+              expected.difference_update(str(path) for path in entries)
               for exclusions in (builder.duplicate_legacy_menu_metadata(root),
                                  builder.legacy_agegroup_layout_bridges(root),
                                  builder.legacy_season_layout_bridges(root),
@@ -346,15 +353,53 @@ jobs:
                   expected.difference_update(str(path) for path in exclusions)
               assert retained == expected, f"Unexpected combined exclusions: missing={sorted(expected - retained)}, extra={sorted(retained - expected)}"
               assert retained <= original, "Unexpected entries"
+              replacements = {str(path): data for path, data in replacements.items()}
+              assert set(replacements) <= retained
               for name in retained:
-                  assert full.read(name) == reduced.read(name), name
+                  expected_bytes = replacements.get(name, full.read(name))
+                  assert expected_bytes == reduced.read(name), name
+              assert json.loads(reduced.read("jsm-legacy-cleanup.json")) == cleanup
               removed = original - retained
               print("## Combined experimental reduced package")
               print(f"- Files: {len(original):,} → {len(retained):,}")
               print(f"- Files saved: {len(removed):,}")
               print(f"- Extracted bytes saved: {sum(full.getinfo(n).file_size for n in removed):,}")
               print(f"- ZIP bytes saved: {full_path.stat().st_size - reduced_path.stat().st_size:,}")
-              print("- All retained files are byte-identical. Not approved for production installation.")
+              print("- All retained files except the 31 reviewed extension manifests are byte-identical.")
+              print("- The 31 entry points remain in the standard package. Not approved for production installation.")
+          PY
+      - name: Verify native-only entries survive splitting into independent packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-reduced-test.zip --output-dir dist/reduced-split
+          python3 - <<'PY'
+          import importlib.util
+          from io import BytesIO
+          from pathlib import Path
+          from zipfile import ZipFile
+          import xml.etree.ElementTree as ET
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location('builder', root / '.github/scripts/build-joomla56-package.py')
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          entries, replacements = builder.reviewed_native_entrypoint_trial(root, ET.parse(root / 'sportsmanagement.xml').getroot())
+          with ZipFile('dist/reduced-split/pkg_sportsmanagement_modules-joomla5-6.zip') as modules, \
+               ZipFile('dist/reduced-split/com_sportsmanagement-component-only-joomla5-6.zip') as component:
+              for path in entries:
+                  manifest = next(p for p in replacements if p.parent == path.parent)
+                  if path.parts[0] == 'plugins':
+                      assert str(path) not in component.namelist(), path
+                      assert component.read(str(manifest)) == replacements[manifest], manifest
+                      assert str(path.parent / 'services/provider.php') in component.namelist()
+                  else:
+                      module = path.parent.name
+                      with ZipFile(BytesIO(modules.read('packages/' + module + '.zip'))) as nested:
+                          assert path.name not in nested.namelist(), path
+                          assert nested.read(manifest.name) == replacements[manifest], manifest
+                          assert 'services/provider.php' in nested.namelist(), path
+                          assert 'src/Dispatcher/Dispatcher.php' in nested.namelist(), path
+          print('Verified 31 native-only entries and manifests in split packages.')
           PY
       - name: Upload combined experimental reduced package
         uses: actions/upload-artifact@v4

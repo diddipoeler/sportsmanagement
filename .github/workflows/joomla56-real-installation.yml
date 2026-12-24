@@ -226,14 +226,24 @@ jobs:
           spec.loader.exec_module(builder)
           manifest = ET.parse(root / 'sportsmanagement.xml').getroot()
           omitted, replacements = builder.reviewed_native_entrypoint_trial(root, manifest)
-          assert len(omitted) == len(replacements) == 30
+          assert len(omitted) == len(replacements) == 31
           plugins = {'jsm_search': 'finder/jsm_search', 'jsm_sportbootstrap': 'extension/jsm_sportbootstrap'}
           for path in omitted:
-              group, element, filename = path.parts
-              installed = (f'/var/www/html/modules/{element}' if group == 'modules'
-                           else f'/var/www/html/plugins/{plugins[element]}')
+              element, filename = path.parts[-2:]
+              if path.parts[0] == 'admin':
+                  installed = f'/var/www/html/administrator/modules/{element}'
+              elif path.parts[0] == 'modules':
+                  installed = f'/var/www/html/modules/{element}'
+              else:
+                  installed = f'/var/www/html/plugins/{plugins[element]}'
               subprocess.run(['docker', 'exec', 'jsm-joomla', 'test', '!', '-e', installed + '/' + filename], check=True)
               subprocess.run(['docker', 'exec', 'jsm-joomla', 'test', '-f', installed + '/services/provider.php'], check=True)
+              subprocess.run(['docker', 'exec', 'jsm-joomla', 'php', '-l', installed + '/services/provider.php'], check=True)
+              manifest_path = next(p for p in replacements if p.parent == path.parent)
+              installed_manifest = subprocess.check_output(['docker', 'exec', 'jsm-joomla', 'cat',
+                                                            installed + '/' + manifest_path.name])
+              assert filename not in [(n.text or '').strip() for n in
+                                      ET.fromstring(installed_manifest).findall('files/filename')], manifest_path
           PY
       - name: Verify installed import dependencies
         run: |

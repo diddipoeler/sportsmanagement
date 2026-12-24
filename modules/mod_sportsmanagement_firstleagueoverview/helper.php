@@ -9,15 +9,11 @@
  */
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
 
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Module\SportsManagementFirstLeagueOverview\Site\Helper\FirstLeagueOverviewHelper;
-use Joomla\CMS\Application\CMSApplicationInterface;
-use Joomla\Database\DatabaseInterface;
-use Joomla\Registry\Registry;
 
 use Diddipoeler\Module\SportsManagementFirstLeagueOverview\Site\Helper\FirstLeagueOverviewCompatibilityHelper;
 

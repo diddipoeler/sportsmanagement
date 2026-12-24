@@ -1155,10 +1155,12 @@ def reviewed_native_entrypoint_trial(root, manifest):
     omissions, replacements = set(), {}
     candidates = []
     for node in manifest.findall("modules/module"):
-        if node.get("client", "site") != "site":
+        client = node.get("client", "site")
+        if client not in ("site", "administrator"):
             continue
+        group = "admin/modules" if client == "administrator" else "modules"
         element = str(relative_path(node.get("module", "")))
-        candidates.append(("module", "modules", element, element, element + ".php",
+        candidates.append(("module", group, element, element, element + ".php",
                            None, "src/Dispatcher/Dispatcher.php"))
     for node in manifest.findall("plugins/plugin"):
         name = node.get("plugin", "")
@@ -1194,7 +1196,9 @@ def reviewed_native_entrypoint_trial(root, manifest):
         raw = (root / manifest_path).read_bytes()
         tree = ET.fromstring(raw)
         files = tree.find("files")
+        expected_client = "administrator" if group == "admin/modules" else "site"
         if (tree.get("type") != kind or files is None or
+                (kind == "module" and tree.get("client", "site") != expected_client) or
                 tree.find("namespace[@path='src']") is None or
                 not (tree.findtext("namespace") or "").strip() or
                 not any(n.get(kind) == element and (n.text or "").strip() == "services"

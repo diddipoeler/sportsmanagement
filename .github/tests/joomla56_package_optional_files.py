@@ -45,8 +45,12 @@ class OptionalFilesTest(unittest.TestCase):
     def test_native_entrypoint_trial_preserves_all_other_manifest_data(self):
         manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
         omitted, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
-        self.assertEqual(len(omitted), 30)
-        self.assertEqual(len(replacements), 30)
+        self.assertEqual(len(omitted), 31)
+        self.assertEqual(len(replacements), 31)
+        quickicon = PurePosixPath("admin/modules/mod_sportsmanagement_quickicon")
+        self.assertIn(quickicon / "mod_sportsmanagement_quickicon.php", omitted)
+        self.assertEqual(ET.fromstring(replacements[quickicon /
+            "mod_sportsmanagement_quickicon.xml"]).get("client"), "administrator")
         self.assertNotIn(PurePosixPath(
             "modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php"), omitted)
         self.assertIn(PurePosixPath("plugins/jsm_search/search_sportsmanagement.php"), omitted)
@@ -73,6 +77,20 @@ class OptionalFilesTest(unittest.TestCase):
                 source.write_bytes((ROOT / base / name).read_bytes())
             source = root / base / "mod_sportsmanagement_ranking.php"
             source.write_bytes(source.read_bytes() + b"\n echo 'custom';")
+            self.assertEqual(BUILDER.reviewed_native_entrypoint_trial(root, manifest), (set(), {}))
+
+    def test_native_entrypoint_trial_rejects_wrong_module_client(self):
+        manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
+        base = Path("admin/modules/mod_sportsmanagement_quickicon")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("mod_sportsmanagement_quickicon.php", "mod_sportsmanagement_quickicon.xml",
+                         "src/Dispatcher/Dispatcher.php", "services/provider.php"):
+                source = root / base / name
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_bytes((ROOT / base / name).read_bytes())
+            xml = root / base / "mod_sportsmanagement_quickicon.xml"
+            xml.write_bytes(xml.read_bytes().replace(b'client="administrator"', b'client="site"'))
             self.assertEqual(BUILDER.reviewed_native_entrypoint_trial(root, manifest), (set(), {}))
 
     def test_cleanup_inventory_only_hashes_reviewed_php_forwarders(self):
