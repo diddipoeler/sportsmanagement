@@ -31,7 +31,6 @@ jobs:
             modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php
             modules/mod_sportsmanagement_eventsranking/services/provider.php
             modules/mod_sportsmanagement_eventsranking/helper.php
-            modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
             modules/mod_sportsmanagement_eventsranking/tmpl/default.php
             site/src/Helper/SiteRouteHelper.php
           )
@@ -69,7 +68,8 @@ jobs:
           legacy_helper = (base / 'helper.php').read_text(encoding='utf-8') + '\n' + (base / 'src/Helper/EventsRankingCompatibilityHelper.php').read_text(encoding='utf-8')
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
-          entry = (base / 'mod_sportsmanagement_eventsranking.php').read_text(encoding='utf-8')
+          if (base / 'mod_sportsmanagement_eventsranking.php').exists():
+              raise SystemExit('Retired module entry point reappeared')
           manifest = (base / 'mod_sportsmanagement_eventsranking.xml').read_text(encoding='utf-8')
           site_route = Path('site/src/Helper/SiteRouteHelper.php').read_text(encoding='utf-8')
 
@@ -90,9 +90,6 @@ jobs:
               'provider dispatcher': (provider, 'ModuleDispatcherFactory'),
               'provider helper': (provider, 'HelperFactory'),
               'passive template data': (template, "$rankingData['eventtypes']"),
-              'compatibility entry helper': (entry, 'new EventsRankingHelper()'),
-              'entry site application resolver': (entry, 'SportsManagementSiteApplicationResolver::resolve()'),
-              'entry public container': (entry, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'legacy helper database-only facade': (legacy_helper, 'EventsRankingHelper::class => __DIR__'),
               'legacy helper public container': (legacy_helper, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'native namespace': (manifest, '<namespace path="src">Diddipoeler\\Module\\SportsManagementEventsRanking</namespace>'),
@@ -111,7 +108,6 @@ jobs:
               'helper': helper,
               'legacy helper': legacy_helper,
               'template': template,
-              'entry': entry,
           }.items():
               for needle in (
                   'Factory::getApplication()',

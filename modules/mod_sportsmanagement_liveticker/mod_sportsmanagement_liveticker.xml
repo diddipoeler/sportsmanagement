@@ -14,7 +14,7 @@
     <files>
         <folder module="mod_sportsmanagement_liveticker">services</folder>
         <folder>src</folder>
-        <filename module="mod_sportsmanagement_liveticker">mod_sportsmanagement_liveticker.php</filename>
+        
         <filename>mod_sportsmanagement_liveticker.xml</filename>
         <filename>index.html</filename>
         <filename>helper.php</filename>

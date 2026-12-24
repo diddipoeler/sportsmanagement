@@ -56,7 +56,6 @@ jobs:
             admin/src/Helper/ExtensionLanguageHelper.php
             admin/src/Helper/ExtendedFormHelper.php
             admin/src/Helper/PersonAgeHelper.php
-            modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.php
             modules/mod_sportsmanagement_gcalendar/helper.php
             modules/mod_sportsmanagement_gcalendar/services/provider.php
             modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php

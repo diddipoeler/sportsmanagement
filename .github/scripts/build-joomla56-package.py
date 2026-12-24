@@ -1187,6 +1187,21 @@ NATIVE_PLUGIN_BRIDGE_TRIAL = {
 # install/upgrade runs. Keep paths in verification inventories without adding
 # them to the production upgrade deletion list.
 SOURCE_RETIRED_NATIVE_BRIDGES = {
+    "admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.php",
+    "modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php",
+    "modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.php",
+    "modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php",
+    "modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php",
+    "modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php",
+    "modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.php",
+    "modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php",
+    "modules/mod_sportsmanagement_liveticker/mod_sportsmanagement_liveticker.php",
+    "modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php",
+    "modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.php",
+    "modules/mod_sportsmanagement_new_project/mod_sportsmanagement_new_project.php",
+    "modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.php",
+    "modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php",
+    "modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.php",
     "modules/mod_sportsmanagement_birthday/mod_sportsmanagement_birthday.php",
     "modules/mod_sportsmanagement_matches/mod_sportsmanagement_matches.php",
     "modules/mod_sportsmanagement_playground_ticker/mod_sportsmanagement_playground_ticker.php",

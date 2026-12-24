@@ -8,7 +8,7 @@ on:
       - 'site/src/View/Teamstats/HtmlView.php'
       - 'admin/views/divisions/view.html.php'
       - 'admin/tmpl/divisions/default.php'
-      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-site-admin-eventsranking-batch144.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -17,7 +17,7 @@ on:
       - 'site/src/View/Teamstats/HtmlView.php'
       - 'admin/views/divisions/view.html.php'
       - 'admin/tmpl/divisions/default.php'
-      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-site-admin-eventsranking-batch144.yml'
 
 permissions:
@@ -44,7 +44,6 @@ jobs:
             site/src/View/Teamstats/HtmlView.php
             admin/views/divisions/view.html.php
             admin/tmpl/divisions/default.php
-            modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
           )
 
           for file in "${files[@]}"; do
@@ -64,10 +63,12 @@ jobs:
 
           admin_bridge=admin/views/divisions/view.html.php
           admin_layout=admin/tmpl/divisions/default.php
-          entry=modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
+          test ! -e modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
+          entry=modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
 
-          grep -Fq 'SportsManagement native administrator Divisions view could not be loaded.' "$admin_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewDivisions')" "$admin_bridge"
+          grep -Fq 'LegacyAdministratorViewAliases.php' "$admin_bridge"
+          grep -Fq "LegacyAdministratorViewAliases::load('Divisions', 'sportsmanagementViewDivisions')" "$admin_bridge"
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Divisions list layout.' "$admin_layout"
 
           grep -Fq 'use Joomla\CMS\Factory;' "$entry"

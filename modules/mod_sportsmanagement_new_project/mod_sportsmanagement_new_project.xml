@@ -13,7 +13,7 @@
 	<files>
 		<folder module="mod_sportsmanagement_new_project">services</folder>
 		<folder>src</folder>
-		<filename module="mod_sportsmanagement_new_project">mod_sportsmanagement_new_project.php</filename>
+		
 		<filename>index.html</filename>
 		<filename>helper.php</filename>
 		<filename>update-server.xml</filename>

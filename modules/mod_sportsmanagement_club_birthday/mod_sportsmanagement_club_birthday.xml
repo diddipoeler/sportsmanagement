@@ -14,7 +14,7 @@
 	<files>
 		<folder module="mod_sportsmanagement_club_birthday">services</folder>
 		<folder>src</folder>
-		<filename module="mod_sportsmanagement_club_birthday">mod_sportsmanagement_club_birthday.php</filename>
+		
 		<filename>index.html</filename>
 		<filename>helper.php</filename>
 		<filename>mod_sportsmanagement_club_birthday.xml</filename>

@@ -13,7 +13,7 @@ on:
       - 'admin/controllers/treetos.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
-      - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php'
+      - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.xml'
       - 'modules/mod_sportsmanagement_randomplayer/services/provider.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-roster-matches-tree-randomplayer-batch11.yml'
@@ -29,7 +29,7 @@ on:
       - 'admin/controllers/treetos.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
-      - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php'
+      - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.xml'
       - 'modules/mod_sportsmanagement_randomplayer/services/provider.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-roster-matches-tree-randomplayer-batch11.yml'
@@ -55,7 +55,6 @@ jobs:
             admin/controllers/treetonode.php
             admin/controllers/treetos.php
             modules/mod_sportsmanagement_randomplayer/helper.php
-            modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php
             modules/mod_sportsmanagement_randomplayer/services/provider.php
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
           )

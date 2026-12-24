@@ -12,7 +12,7 @@ on:
       - 'admin/controllers/jlextfederations.php'
       - 'admin/controllers/jlextindividualsport.php'
       - 'admin/controllers/jlextindividualsportes.php'
-      - 'modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.php'
+      - 'modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.xml'
       - 'modules/mod_sportsmanagement_ranking/services/provider.php'
       - 'modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-jlext-ranking-batch12.yml'
@@ -27,7 +27,7 @@ on:
       - 'admin/controllers/jlextfederations.php'
       - 'admin/controllers/jlextindividualsport.php'
       - 'admin/controllers/jlextindividualsportes.php'
-      - 'modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.php'
+      - 'modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.xml'
       - 'modules/mod_sportsmanagement_ranking/services/provider.php'
       - 'modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-jlext-ranking-batch12.yml'
@@ -53,7 +53,6 @@ jobs:
             admin/controllers/jlextfederations.php
             admin/controllers/jlextindividualsport.php
             admin/controllers/jlextindividualsportes.php
-            modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.php
             modules/mod_sportsmanagement_ranking/services/provider.php
             modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
           )

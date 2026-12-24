@@ -22,7 +22,7 @@ on:
       - 'modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
-      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch260.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -45,7 +45,7 @@ on:
       - 'modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
-      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch260.yml'
 
 permissions:
@@ -83,7 +83,6 @@ jobs:
             modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php
             modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_eventsranking/helper.php
-            modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -101,6 +100,7 @@ jobs:
           legacy_compatibility='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
           dispatcher='modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
           entry='modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+          test ! -e "$entry"
 
           if grep -Fq -- 'CMSApplicationInterface' "$helper"; then
             echo "$helper still couples data loading to the application interface" >&2
@@ -111,5 +111,4 @@ jobs:
             exit 1
           fi
           grep -Fq -- "getData(\$data['params'], \$database)" "$dispatcher"
-          grep -Fq -- 'getData($params, $database)' "$entry"
           echo 'Joomla 5/6 batch 260 contracts OK.'

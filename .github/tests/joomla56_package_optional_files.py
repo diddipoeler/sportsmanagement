@@ -47,7 +47,7 @@ class OptionalFilesTest(unittest.TestCase):
         entries, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
         helpers, replacements = BUILDER.experimental_native_helper_bridges(ROOT, manifest, replacements)
         retired = {PurePosixPath(path) for path in BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES}
-        self.assertEqual(len(retired), 26)
+        self.assertEqual(len(retired), 41)
         self.assertTrue(retired <= entries | helpers)
         for path in retired:
             self.assertFalse((ROOT / path).exists())
@@ -95,13 +95,18 @@ class OptionalFilesTest(unittest.TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             base = Path("modules/mod_sportsmanagement_ranking")
-            for name in ("mod_sportsmanagement_ranking.php", "mod_sportsmanagement_ranking.xml",
+            for name in ("mod_sportsmanagement_ranking.xml",
                          "src/Dispatcher/Dispatcher.php", "services/provider.php"):
                 source = root / base / name
                 source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_bytes((ROOT / base / name).read_bytes())
             source = root / base / "mod_sportsmanagement_ranking.php"
-            original = source.read_bytes()
+            # Recreate the reviewed historical guard only inside this fixture.
+            original = b"<?php\n/**\n * SportsManagement Joomla 5/6 module entry compatibility file.\n *\n * The active module is booted by services/provider.php and the namespaced dispatcher.\n *\n * @version    5.6.0\n * @author     diddipoeler\n * @copyright  Copyright (C) diddipoeler\n * @license    GNU General Public License version 2 or later; see LICENSE.txt\n */\n\\defined('_JEXEC') or die;\n"
+            xml = root / base / 'mod_sportsmanagement_ranking.xml'
+            tree = ET.parse(xml)
+            ET.SubElement(tree.getroot().find('files'), 'filename').text = source.name
+            tree.write(xml, encoding='utf-8')
             # Even a modified guard literal or a comment-only change is not
             # one of the reviewed source files.
             for changed in (original + b"\n echo 'custom';",
@@ -118,7 +123,7 @@ class OptionalFilesTest(unittest.TestCase):
         base = Path("admin/modules/mod_sportsmanagement_quickicon")
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ("mod_sportsmanagement_quickicon.php", "mod_sportsmanagement_quickicon.xml",
+            for name in ("mod_sportsmanagement_quickicon.xml",
                          "src/Dispatcher/Dispatcher.php", "services/provider.php"):
                 source = root / base / name
                 source.parent.mkdir(parents=True, exist_ok=True)

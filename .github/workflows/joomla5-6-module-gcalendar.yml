@@ -40,7 +40,6 @@ jobs:
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php \
             modules/mod_sportsmanagement_gcalendar/helper.php \
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php \
-            modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.php \
             modules/mod_sportsmanagement_gcalendar/tmpl/default.php; do
             test -f "$file"
             php -l "$file"

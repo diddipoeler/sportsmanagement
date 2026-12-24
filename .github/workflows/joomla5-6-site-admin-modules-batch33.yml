@@ -9,7 +9,7 @@ on:
       - 'site/controller.php'
       - 'admin/sportsmanagement.php'
       - 'admin/services/provider.php'
-      - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php'
+      - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.xml'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_act_season/services/provider.php'
@@ -24,7 +24,7 @@ on:
       - 'site/controller.php'
       - 'admin/sportsmanagement.php'
       - 'admin/services/provider.php'
-      - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php'
+      - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.xml'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_act_season/services/provider.php'
@@ -48,7 +48,6 @@ jobs:
             site/controller.php
             admin/sportsmanagement.php
             admin/services/provider.php
-            modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php
             modules/mod_sportsmanagement_act_season/helper.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
             modules/mod_sportsmanagement_act_season/services/provider.php

@@ -11,7 +11,7 @@ on:
       - 'admin/controllers/jsmgcalendar.php'
       - 'admin/controllers/jsmgcalendars.php'
       - 'admin/controllers/jsmgcalendarimport.php'
-      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-admin-module-bridges-batch331.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -23,7 +23,7 @@ on:
       - 'admin/controllers/jsmgcalendar.php'
       - 'admin/controllers/jsmgcalendars.php'
       - 'admin/controllers/jsmgcalendarimport.php'
-      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-admin-module-bridges-batch331.yml'
 
 permissions:
@@ -50,7 +50,6 @@ jobs:
             admin/controllers/jsmgcalendar.php
             admin/controllers/jsmgcalendars.php
             admin/controllers/jsmgcalendarimport.php
-            modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -65,4 +64,5 @@ jobs:
             grep -Fq -- 'class_alias(' "$file"
             grep -Fq -- 'throw new \\RuntimeException' "$file"
           done
-          grep -Fq -- 'SportsManagement native EventsRanking helper could not be loaded.' modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
+          test ! -e modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
+          grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php

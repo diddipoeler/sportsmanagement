@@ -38,7 +38,6 @@ jobs:
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php
             modules/mod_sportsmanagement_sports_type_statistics/tmpl/default.php
             modules/mod_sportsmanagement_randomplayer/helper.php
-            modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php
             modules/mod_sportsmanagement_randomplayer/services/provider.php
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php
@@ -104,7 +103,7 @@ jobs:
           grep -Fq 'SiteRouteHelper::view(' "$random/src/Helper/RandomPlayerHelper.php"
           grep -Fq "require __DIR__ . '/native.php';" "$random/tmpl/default.php"
 
-          if grep -E -- 'sportsmanagementHelperRoute::|Factory::getDbo\(|Factory::getDBO\(|JFactory::|JRequest::|JLoader::|jimport\(|\$app->getContainer\(|->getApplication\(\)->getContainer\(' "$sts/services/provider.php" "$sts/src/Dispatcher/Dispatcher.php" "$sts/src/Helper/SportsTypeStatisticsHelper.php" "$sts/tmpl/default.php" "$random/mod_sportsmanagement_randomplayer.php" "$random/services/provider.php" "$random/src/Dispatcher/Dispatcher.php" "$random/src/Helper/RandomPlayerHelper.php" "$random/tmpl/default.php" "$random/tmpl/native.php"; then
+          if grep -E -- 'sportsmanagementHelperRoute::|Factory::getDbo\(|Factory::getDBO\(|JFactory::|JRequest::|JLoader::|jimport\(|\$app->getContainer\(|->getApplication\(\)->getContainer\(' "$sts/services/provider.php" "$sts/src/Dispatcher/Dispatcher.php" "$sts/src/Helper/SportsTypeStatisticsHelper.php" "$sts/tmpl/default.php" "$random/services/provider.php" "$random/src/Dispatcher/Dispatcher.php" "$random/src/Helper/RandomPlayerHelper.php" "$random/tmpl/default.php" "$random/tmpl/native.php"; then
             echo 'Statistics/random-player runtime regressed to a legacy or protected Joomla API' >&2
             exit 1
           fi

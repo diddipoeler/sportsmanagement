@@ -5,7 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
-      - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.xml'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/services/provider.php'
       - '.github/workflows/joomla5-6-module-firstleagueoverview-metadata-batch81.yml'
@@ -13,7 +13,7 @@ on:
     branches:
       - master
     paths:
-      - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.xml'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/services/provider.php'
       - '.github/workflows/joomla5-6-module-firstleagueoverview-metadata-batch81.yml'
@@ -33,7 +33,7 @@ jobs:
       - name: PHP syntax check
         shell: bash
         run: |
-          php -l modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
+          test ! -e modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
           php -l modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
           php -l modules/mod_sportsmanagement_firstleagueoverview/services/provider.php
 
@@ -41,7 +41,6 @@ jobs:
         shell: bash
         run: |
           files=(
-            modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_firstleagueoverview/services/provider.php
           )

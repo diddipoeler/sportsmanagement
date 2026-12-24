@@ -15,7 +15,7 @@ on:
       - 'admin/controllers/projectteams.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
-      - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php'
+      - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch4.yml'
   pull_request:
     branches: [master]
@@ -31,7 +31,7 @@ on:
       - 'admin/controllers/projectteams.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
-      - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php'
+      - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch4.yml'
 
 jobs:
@@ -57,7 +57,6 @@ jobs:
             admin/controllers/projectteam.php
             admin/controllers/projectteams.php
             modules/mod_sportsmanagement_count_rekord/helper.php
-            modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php
           )
 
           for file in "${files[@]}"; do
@@ -99,6 +98,7 @@ jobs:
           grep -Fq -- "LegacyControllerAliases::loadFormBridge('ProjectteamController', 'sportsmanagementControllerprojectteam');" admin/controllers/projectteam.php
           grep -Fq -- "LegacyControllerAliases::loadAdminBridge('ProjectteamsController', 'sportsmanagementControllerprojectteams');" admin/controllers/projectteams.php
           grep -Fq 'CountRekordHelper' modules/mod_sportsmanagement_count_rekord/helper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
-          grep -Fq 'services/provider.php' modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php
+          test ! -e modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php
+          grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_count_rekord/services/provider.php
 
           echo 'Joomla 5/6 site/admin/modules batch 4 contracts OK'

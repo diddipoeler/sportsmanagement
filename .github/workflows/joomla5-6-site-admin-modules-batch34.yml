@@ -8,7 +8,7 @@ on:
       - 'site/models/about.php'
       - 'site/controllers/allpersons.php'
       - 'admin/src/Service/IndividualMatchPairingService.php'
-      - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php'
+      - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/services/provider.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php'
@@ -21,7 +21,7 @@ on:
       - 'site/models/about.php'
       - 'site/controllers/allpersons.php'
       - 'admin/src/Service/IndividualMatchPairingService.php'
-      - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php'
+      - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/services/provider.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php'
@@ -43,7 +43,6 @@ jobs:
             site/models/about.php
             site/controllers/allpersons.php
             admin/src/Service/IndividualMatchPairingService.php
-            modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php
             modules/mod_sportsmanagement_count_rekord/helper.php
             modules/mod_sportsmanagement_count_rekord/services/provider.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
@@ -73,7 +72,7 @@ jobs:
           grep -Fq 'final class CountRekordHelper' modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
 
           if grep -R -n '@version[[:space:]]*4\.24' \
-            modules/mod_sportsmanagement_count_rekord/{mod_sportsmanagement_count_rekord.php,helper.php,services/provider.php,src/Dispatcher/Dispatcher.php,src/Helper/CountRekordHelper.php}; then
+            modules/mod_sportsmanagement_count_rekord/{helper.php,services/provider.php,src/Dispatcher/Dispatcher.php,src/Helper/CountRekordHelper.php}; then
             echo 'Old 4.24 metadata remains in the migrated count record module PHP runtime.' >&2
             exit 1
           fi

@@ -13,7 +13,7 @@ on:
       - 'admin/controllers/statistic.php'
       - 'admin/controllers/statistics.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
-      - 'modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php'
+      - 'modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.xml'
       - '.github/workflows/joomla5-6-admin-modules-batch8.yml'
   pull_request:
     branches: [master]
@@ -27,7 +27,7 @@ on:
       - 'admin/controllers/statistic.php'
       - 'admin/controllers/statistics.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
-      - 'modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php'
+      - 'modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.xml'
       - '.github/workflows/joomla5-6-admin-modules-batch8.yml'
 
 jobs:
@@ -52,7 +52,6 @@ jobs:
             admin/controllers/statistic.php
             admin/controllers/statistics.php
             modules/mod_sportsmanagement_google_calendar/helper.php
-            modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php
           )
 
           for file in "${files[@]}"; do
@@ -86,6 +85,7 @@ jobs:
           grep -Fq "LegacyControllerAliases::loadFormBridge('StatisticController', 'sportsmanagementControllerstatistic')" admin/controllers/statistic.php
           grep -Fq "LegacyControllerAliases::loadAdminBridge('StatisticsController', 'sportsmanagementControllerstatistics')" admin/controllers/statistics.php
           grep -Fq 'GoogleCalendarHelper' modules/mod_sportsmanagement_google_calendar/helper.php
-          grep -Fq 'services/provider.php' modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php
+          test ! -e modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php
+          grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_google_calendar/services/provider.php
 
           echo 'Joomla 5/6 admin/modules batch 8 contracts OK'

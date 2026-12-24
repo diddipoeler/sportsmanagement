@@ -36,7 +36,6 @@ jobs:
             site/src/Model/ClubHistoryViewDataModel.php
             site/src/Model/ClubinfoViewDataModel.php
             modules/mod_sportsmanagement_matchesslider/helper.php
-            modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php
             modules/mod_sportsmanagement_matchesslider/connectors/sportsmanagement.php
             modules/mod_sportsmanagement_matchesslider/services/provider.php
             modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php
@@ -54,7 +53,6 @@ jobs:
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
             modules/mod_sportsmanagement_playgroundplan/tmpl/default.php
             modules/mod_sportsmanagement_randomplayer/helper.php
-            modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php
             modules/mod_sportsmanagement_randomplayer/services/provider.php
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php

@@ -69,7 +69,8 @@ jobs:
 
           admin_model=admin/models/sportsmanagement.php
           grep -Fq "\\defined('_JEXEC') or die;" "$admin_model"
-          grep -Fq 'SportsManagement native administrator model could not be loaded.' "$admin_model"
+          grep -Fq "LegacyModelAliases::loadAdminBridge('SportsmanagementModel', 'sportsmanagementModelsportsmanagement')" "$admin_model"
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
 
           manifest=modules/mod_sportsmanagement_teamstats_ranking/mod_sportsmanagement_teamstats_ranking.xml
           dispatcher=modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php

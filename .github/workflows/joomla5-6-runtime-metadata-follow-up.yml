@@ -88,45 +88,38 @@ jobs:
             admin/elements/dependsql.php
             admin/elements/imageselect.php
             admin/elements/multidependsql.php
-            modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.php
             modules/mod_sportsmanagement_navigation_menu/helper.php
             modules/mod_sportsmanagement_navigation_menu/services/provider.php
             modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_navigation_menu/src/Helper/NativeNavigationMenuHelper.php
-            modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php
             modules/mod_sportsmanagement_count_rekord/helper.php
             modules/mod_sportsmanagement_count_rekord/services/provider.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
             modules/mod_sportsmanagement_count_rekord/tmpl/default.php
-            modules/mod_sportsmanagement_new_project/mod_sportsmanagement_new_project.php
             modules/mod_sportsmanagement_new_project/helper.php
             modules/mod_sportsmanagement_new_project/services/provider.php
             modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php
             modules/mod_sportsmanagement_new_project/tmpl/default.php
             modules/mod_sportsmanagement_new_project/tmpl/native.php
-            modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php
             modules/mod_sportsmanagement_act_season/helper.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
             modules/mod_sportsmanagement_act_season/services/provider.php
             modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
             modules/mod_sportsmanagement_act_season/tmpl/default.php
-            modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php
             modules/mod_sportsmanagement_google_calendar/helper.php
             modules/mod_sportsmanagement_google_calendar/services/provider.php
             modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
             modules/mod_sportsmanagement_google_calendar/tmpl/calendar.php
             modules/mod_sportsmanagement_google_calendar/tmpl/default.php
-            modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.php
             modules/mod_sportsmanagement_gcalendar/helper.php
             modules/mod_sportsmanagement_gcalendar/services/provider.php
             modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php
             modules/mod_sportsmanagement_gcalendar/tmpl/default.php
-            modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.php
             modules/mod_sportsmanagement_projectmap/helper.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
             modules/mod_sportsmanagement_projectmap/services/provider.php
@@ -134,7 +127,6 @@ jobs:
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
             modules/mod_sportsmanagement_projectmap/tmpl/default.php
             modules/mod_sportsmanagement_projectmap/tmpl/vectormap.php
-            modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
             modules/mod_sportsmanagement_firstleagueoverview/helper.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
             modules/mod_sportsmanagement_firstleagueoverview/services/provider.php

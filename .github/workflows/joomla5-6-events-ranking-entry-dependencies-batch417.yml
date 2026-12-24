@@ -4,12 +4,12 @@ on:
   push:
     branches: [joomla5-6]
     paths:
-      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-events-ranking-entry-dependencies-batch417.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
-      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-events-ranking-entry-dependencies-batch417.yml'
 
 permissions:
@@ -28,14 +28,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
-          php -l "$file"
-          for tag in '@version' '@author' '@copyright' '@license'; do
-            grep -Fq -- "$tag" "$file"
+          base=modules/mod_sportsmanagement_eventsranking
+          test ! -e "$base/mod_sportsmanagement_eventsranking.php"
+          for file in "$base/services/provider.php" "$base/src/Dispatcher/Dispatcher.php" "$base/src/Helper/EventsRankingHelper.php"; do
+            php -l "$file"
+            for tag in '@version' '@author' '@copyright' '@license'; do
+              grep -Fq -- "$tag" "$file"
+            done
           done
-          grep -Fq -- '@version    5.6.0' "$file"
-          grep -Fq -- 'SiteRouteHelper::class' "$file"
-          grep -Fq -- 'SportsManagementDatabaseResolver::class' "$file"
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
-          grep -Fq -- 'EventsRankingHelper::class => __DIR__' "$file"
-          grep -Fq -- 'throw new \RuntimeException' "$file"
+          grep -Fq 'HelperFactory' "$base/services/provider.php"
+          grep -Fq "getHelper('EventsRankingHelper')" "$base/src/Dispatcher/Dispatcher.php"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$base/src/Dispatcher/Dispatcher.php"
+          grep -Fq 'SportsManagementDatabaseResolver::resolve' "$base/src/Helper/EventsRankingHelper.php"
+          grep -Fq 'SiteRouteHelper::view' "$base/src/Helper/EventsRankingHelper.php"

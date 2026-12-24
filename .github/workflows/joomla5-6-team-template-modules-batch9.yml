@@ -10,7 +10,7 @@ on:
       - 'admin/controllers/teamplayers.php'
       - 'admin/controllers/template.php'
       - 'admin/controllers/templates.php'
-      - 'modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.php'
+      - 'modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.xml'
       - '.github/workflows/joomla5-6-team-template-modules-batch9.yml'
   pull_request:
     branches: [master]
@@ -21,7 +21,7 @@ on:
       - 'admin/controllers/teamplayers.php'
       - 'admin/controllers/template.php'
       - 'admin/controllers/templates.php'
-      - 'modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.php'
+      - 'modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.xml'
       - '.github/workflows/joomla5-6-team-template-modules-batch9.yml'
 
 jobs:
@@ -43,7 +43,6 @@ jobs:
             admin/controllers/teamplayers.php
             admin/controllers/template.php
             admin/controllers/templates.php
-            modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.php
           )
 
           for file in "${files[@]}"; do
@@ -74,6 +73,7 @@ jobs:
           grep -Fq 'class_alias(TeamplayersController::class' admin/controllers/teamplayers.php
           grep -Fq 'class_alias(TemplateController::class' admin/controllers/template.php
           grep -Fq 'class_alias(TemplatesController::class' admin/controllers/templates.php
-          grep -Fq 'services/provider.php' modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.php
+          test ! -e modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.php
+          grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_club_birthday/services/provider.php
 
           echo 'Joomla 5/6 team/template/module batch 9 contracts OK'

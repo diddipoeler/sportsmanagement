@@ -14,7 +14,7 @@ on:
       - 'site/views/editmatch/tmpl/edit_fieldsets.php'
       - 'admin/layouts/assignpersons.php'
       - 'admin/layouts/assignpersonsclub.php'
-      - 'admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.php'
+      - 'admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.xml'
       - 'admin/tables/matchsingle.php'
       - 'admin/views/close/tmpl/default_3.php'
       - 'admin/views/close/tmpl/default_4.php'
@@ -35,7 +35,7 @@ on:
       - 'site/views/editmatch/tmpl/edit_fieldsets.php'
       - 'admin/layouts/assignpersons.php'
       - 'admin/layouts/assignpersonsclub.php'
-      - 'admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.php'
+      - 'admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.xml'
       - 'admin/tables/matchsingle.php'
       - 'admin/views/close/tmpl/default_3.php'
       - 'admin/views/close/tmpl/default_4.php'
@@ -69,7 +69,6 @@ jobs:
             site/views/editmatch/tmpl/edit_fieldsets.php
             admin/layouts/assignpersons.php
             admin/layouts/assignpersonsclub.php
-            admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.php
             admin/tables/matchsingle.php
             admin/views/close/tmpl/default_3.php
             admin/views/close/tmpl/default_4.php
@@ -94,5 +93,6 @@ jobs:
           grep -Fq -- "/components/com_sportsmanagement/tmpl/close/default_4.php" admin/views/close/tmpl/default_4.php
           grep -Fq -- "LegacyTableAliases::loadBridge('MatchSingleTable', 'sportsmanagementTableMatchSingle')" admin/tables/matchsingle.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
-          grep -Fq -- 'services/provider.php' admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.php
+          test ! -e admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.php
+          grep -Fq 'ModuleDispatcherFactory' admin/modules/mod_sportsmanagement_quickicon/services/provider.php
           echo 'Joomla 5/6 batch 282 contracts OK.'

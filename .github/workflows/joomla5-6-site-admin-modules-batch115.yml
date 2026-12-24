@@ -5,7 +5,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/tmpl/allplaygrounds/default.php'
-      - 'admin/views/match/tmpl/edit_matchdetails.php'
+      - 'admin/tmpl/match/edit_matchdetails.php'
+      - 'admin/forms/match.xml'
+      - 'admin/src/Field/PlaygroundlistField.php'
       - 'modules/mod_sportsmanagement_birthday/mod_sportsmanagement_birthday.xml'
       - 'modules/mod_sportsmanagement_birthday/update-server.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch115.yml'
@@ -13,7 +15,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/tmpl/allplaygrounds/default.php'
-      - 'admin/views/match/tmpl/edit_matchdetails.php'
+      - 'admin/tmpl/match/edit_matchdetails.php'
+      - 'admin/forms/match.xml'
+      - 'admin/src/Field/PlaygroundlistField.php'
       - 'modules/mod_sportsmanagement_birthday/mod_sportsmanagement_birthday.xml'
       - 'modules/mod_sportsmanagement_birthday/update-server.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch115.yml'
@@ -37,7 +41,7 @@ jobs:
           set -euo pipefail
 
           site_layout=site/tmpl/allplaygrounds/default.php
-          admin_layout=admin/views/match/tmpl/edit_matchdetails.php
+          admin_layout=admin/tmpl/match/edit_matchdetails.php
           manifest=modules/mod_sportsmanagement_birthday/mod_sportsmanagement_birthday.xml
           update_xml=modules/mod_sportsmanagement_birthday/update-server.xml
 
@@ -56,9 +60,10 @@ jobs:
             exit 1
           fi
 
-          grep -Fq "document.addEventListener('DOMContentLoaded'" "$admin_layout"
-          grep -Fq 'playground-picture-preview' "$admin_layout"
-          grep -Fq 'class="form-select" size="6"' "$admin_layout"
+          grep -Fq "getFieldset('matchdetails')" "$admin_layout"
+          grep -Fq 'name="playground_id"' admin/forms/match.xml
+          grep -Fq 'type="playgroundlist"' admin/forms/match.xml
+          grep -Fq 'joomla.form.field.list-fancy-select' admin/src/Field/PlaygroundlistField.php
           if grep -Fq 'version_compare' "$admin_layout" || \
              grep -Fq 'formbehavior.chosen' "$admin_layout" || \
              grep -Fq 'formbehavior2.select2' "$admin_layout" || \

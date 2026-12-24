@@ -7,7 +7,7 @@ on:
     paths:
       - 'site/views/staff/tmpl/default_info.php'
       - 'admin/models/installhelper.php'
-      - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php'
+      - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.xml'
       - 'modules/mod_sportsmanagement_randomplayer/services/provider.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_randomplayer/tmpl/default.php'
@@ -19,7 +19,7 @@ on:
     paths:
       - 'site/views/staff/tmpl/default_info.php'
       - 'admin/models/installhelper.php'
-      - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php'
+      - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.xml'
       - 'modules/mod_sportsmanagement_randomplayer/services/provider.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_randomplayer/tmpl/default.php'
@@ -46,7 +46,6 @@ jobs:
           files=(
             site/views/staff/tmpl/default_info.php
             admin/models/installhelper.php
-            modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php
             modules/mod_sportsmanagement_randomplayer/services/provider.php
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_randomplayer/tmpl/default.php
@@ -77,8 +76,8 @@ jobs:
 
           grep -Fq "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/staff/default_info.php';" "$site_bridge"
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Model\InstallhelperModel;' "$admin_bridge"
-          grep -Fq "class_alias(InstallhelperModel::class, 'sportsmanagementModelinstallhelper')" "$admin_bridge"
+          grep -Fq "LegacyModelAliases::loadAdminBridge('InstallhelperModel', 'sportsmanagementModelinstallhelper')" "$admin_bridge"
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
 
           grep -Fq 'new ModuleDispatcherFactory' "$provider"
           grep -Fq 'new HelperFactory' "$provider"

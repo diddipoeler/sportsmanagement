@@ -13,7 +13,7 @@
   <files>
     <folder module="mod_sportsmanagement_ranking">services</folder>
     <folder>src</folder>
-    <filename module="mod_sportsmanagement_ranking">mod_sportsmanagement_ranking.php</filename>
+    
     <filename>index.html</filename>
     <filename>helper.php</filename>
     <filename>mod_sportsmanagement_ranking.xml</filename>

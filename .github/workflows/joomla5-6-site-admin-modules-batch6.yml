@@ -14,7 +14,7 @@ on:
       - 'admin/controllers/predictiontemplates.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
-      - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch6.yml'
   pull_request:
     branches: [master]
@@ -29,7 +29,7 @@ on:
       - 'admin/controllers/predictiontemplates.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
-      - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch6.yml'
 
 jobs:
@@ -53,7 +53,6 @@ jobs:
             admin/controllers/predictiontemplates.php
             modules/mod_sportsmanagement_firstleagueoverview/helper.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
-            modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
           )
 
           for file in "${files[@]}"; do
@@ -94,6 +93,7 @@ jobs:
           grep -Fq "LegacyControllerAliases::loadAdminBridge('PredictiontemplatesController', 'sportsmanagementControllerpredictiontemplates')" admin/controllers/predictiontemplates.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
           grep -Fq 'FirstLeagueOverviewHelper' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
-          grep -Fq 'services/provider.php' modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
+          test ! -e modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
+          grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_firstleagueoverview/services/provider.php
 
           echo 'Joomla 5/6 site/admin/modules batch 6 contracts OK'

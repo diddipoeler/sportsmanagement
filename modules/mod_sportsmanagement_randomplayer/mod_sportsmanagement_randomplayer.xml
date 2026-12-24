@@ -13,7 +13,7 @@
   <files>
     <folder module="mod_sportsmanagement_randomplayer">services</folder>
     <folder>src</folder>
-    <filename module="mod_sportsmanagement_randomplayer">mod_sportsmanagement_randomplayer.php</filename>
+    
     <filename>index.html</filename>
     <filename>helper.php</filename>
     <filename>update-server.xml</filename>

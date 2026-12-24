@@ -29,7 +29,6 @@ jobs:
           files=(
             admin/controller.php
             modules/mod_sportsmanagement_randomplayer/helper.php
-            modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php
             modules/mod_sportsmanagement_randomplayer/services/provider.php
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php
@@ -59,7 +58,6 @@ jobs:
           if grep -ERn 'JFactory::|JRequest::|Factory::getApplication\(\)|extends[[:space:]]+JController|extends[[:space:]]+JSMController' \
             admin/controller.php \
             modules/mod_sportsmanagement_randomplayer/helper.php \
-            modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php \
             modules/mod_sportsmanagement_randomplayer/services/provider.php \
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php; then

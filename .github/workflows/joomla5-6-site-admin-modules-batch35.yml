@@ -9,7 +9,7 @@ on:
       - 'site/src/Service/SiteRouteSchema.php'
       - 'admin/src/Service/IndividualMatchGolfSetupService.php'
       - 'admin/src/Service/IndividualMatchRosterReadService.php'
-      - 'modules/mod_sportsmanagement_new_project/mod_sportsmanagement_new_project.php'
+      - 'modules/mod_sportsmanagement_new_project/mod_sportsmanagement_new_project.xml'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/services/provider.php'
       - 'modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php'
@@ -23,7 +23,7 @@ on:
       - 'site/src/Service/SiteRouteSchema.php'
       - 'admin/src/Service/IndividualMatchGolfSetupService.php'
       - 'admin/src/Service/IndividualMatchRosterReadService.php'
-      - 'modules/mod_sportsmanagement_new_project/mod_sportsmanagement_new_project.php'
+      - 'modules/mod_sportsmanagement_new_project/mod_sportsmanagement_new_project.xml'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/services/provider.php'
       - 'modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php'
@@ -46,7 +46,6 @@ jobs:
             site/src/Service/SiteRouteSchema.php
             admin/src/Service/IndividualMatchGolfSetupService.php
             admin/src/Service/IndividualMatchRosterReadService.php
-            modules/mod_sportsmanagement_new_project/mod_sportsmanagement_new_project.php
             modules/mod_sportsmanagement_new_project/helper.php
             modules/mod_sportsmanagement_new_project/services/provider.php
             modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php
@@ -84,7 +83,7 @@ jobs:
           fi
 
           if grep -R -n '@version[[:space:]]*4\.24' \
-            modules/mod_sportsmanagement_new_project/{mod_sportsmanagement_new_project.php,helper.php,services/provider.php,src/Dispatcher/Dispatcher.php,src/Helper/NewProjectHelper.php}; then
+            modules/mod_sportsmanagement_new_project/{helper.php,services/provider.php,src/Dispatcher/Dispatcher.php,src/Helper/NewProjectHelper.php}; then
             echo 'Old 4.24 metadata remains in the migrated New Project module PHP runtime.' >&2
             exit 1
           fi

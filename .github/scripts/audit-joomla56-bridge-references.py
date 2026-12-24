@@ -65,8 +65,11 @@ def scan(root, candidates, paths):
             terms[symbol.lower()].add(candidate)
     if not terms:
         return {}
-    pattern = re.compile("|".join(re.escape(term) for term in sorted(terms, key=len, reverse=True)),
-                         re.IGNORECASE)
+    # Do not count ordinary words such as historical or technical as a
+    # reference to the short legacy iCal class name.
+    pattern = re.compile("|".join(
+        r"(?<!\w)" + re.escape(term) + r"(?!\w)" if term.isidentifier() else re.escape(term)
+        for term in sorted(terms, key=len, reverse=True)), re.IGNORECASE)
     for path in sorted(set(paths)):
         if path.suffix.lower() not in TEXT_SUFFIXES:
             continue

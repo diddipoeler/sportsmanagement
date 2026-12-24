@@ -9,7 +9,7 @@ on:
       - 'admin/tmpl/extensions/default.php'
       - 'admin/tmpl/extensions/default_4.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
-      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-module-eventsranking.yml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch306.yml'
   pull_request:
@@ -44,7 +44,6 @@ jobs:
             admin/tmpl/extensions/default.php
             admin/tmpl/extensions/default_4.php
             modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
-            modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -57,6 +56,4 @@ jobs:
           grep -Fq -- "require __DIR__ . '/default.php';" admin/tmpl/extensions/default_4.php
           grep -Fq -- 'COM_SPORTSMANAGEMENT_EXT_HANDBALLNET_IMPORT' admin/tmpl/extensions/default.php
           grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
-          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
           ! grep -Fq -- '$app->getContainer(' modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
-          ! grep -Fq -- '$app->getContainer(' modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php

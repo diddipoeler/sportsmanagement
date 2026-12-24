@@ -35,6 +35,7 @@ jobs:
           base=modules/mod_sportsmanagement_ranking
           manifest="$base/mod_sportsmanagement_ranking.xml"
           entry="$base/mod_sportsmanagement_ranking.php"
+          test ! -e "$entry"
           facade="$base/src/Helper/RankingCompatibilityHelper.php"
           provider="$base/services/provider.php"
           dispatcher="$base/src/Dispatcher/Dispatcher.php"
@@ -43,7 +44,6 @@ jobs:
           native_layout="$base/tmpl/native.php"
 
           files=(
-            "$entry"
             "$facade"
             "$provider"
             "$dispatcher"

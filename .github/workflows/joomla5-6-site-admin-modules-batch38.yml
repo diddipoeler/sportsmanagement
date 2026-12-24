@@ -8,7 +8,7 @@ on:
       - 'site/controllers/editmatch.php'
       - 'admin/src/Service/FinderRelationNotifier.php'
       - 'modules/mod_sportsmanagement_navigation_menu/helper.php'
-      - 'modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.php'
+      - 'modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.xml'
       - 'modules/mod_sportsmanagement_navigation_menu/services/provider.php'
       - 'modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_navigation_menu/src/Helper/NativeNavigationMenuHelper.php'
@@ -21,7 +21,7 @@ on:
       - 'site/controllers/editmatch.php'
       - 'admin/src/Service/FinderRelationNotifier.php'
       - 'modules/mod_sportsmanagement_navigation_menu/helper.php'
-      - 'modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.php'
+      - 'modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.xml'
       - 'modules/mod_sportsmanagement_navigation_menu/services/provider.php'
       - 'modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_navigation_menu/src/Helper/NativeNavigationMenuHelper.php'
@@ -43,7 +43,6 @@ jobs:
             site/controllers/editmatch.php
             admin/src/Service/FinderRelationNotifier.php
             modules/mod_sportsmanagement_navigation_menu/helper.php
-            modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.php
             modules/mod_sportsmanagement_navigation_menu/services/provider.php
             modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_navigation_menu/src/Helper/NativeNavigationMenuHelper.php

@@ -39,6 +39,7 @@ jobs:
           base=modules/mod_sportsmanagement_randomplayer
           manifest="$base/mod_sportsmanagement_randomplayer.xml"
           entry="$base/mod_sportsmanagement_randomplayer.php"
+          test ! -e "$entry"
           helper="$base/helper.php"
           compatibility_helper="$base/src/Helper/RandomPlayerCompatibilityHelper.php"
           provider="$base/services/provider.php"
@@ -49,7 +50,6 @@ jobs:
           route_helper=site/src/Helper/SiteRouteHelper.php
 
           files=(
-            "$entry"
             "$helper"
             "$compatibility_helper"
             "$provider"

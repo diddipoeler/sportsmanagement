@@ -4,13 +4,13 @@ on:
   push:
     branches: [joomla5-6]
     paths:
-      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - 'modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-module-eventsranking-metadata-batch79.yml'
   pull_request:
     branches: [master]
     paths:
-      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
+      - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - 'modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-module-eventsranking-metadata-batch79.yml'
 
@@ -24,12 +24,11 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
-          php -l modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
+          test ! -e modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
           php -l modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
       - name: Required metadata
         run: |
           for file in \
-            modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php \
             modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php; do
             grep -F '@version    5.6.0' "$file"
             grep -F '@author     diddipoeler' "$file"
@@ -42,10 +41,8 @@ jobs:
           grep -F "assetExists('style', \$name)" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
           grep -F "registerStyle(" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
           grep -F "useStyle(\$name)" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
-          grep -F "new EventsRankingHelper()" modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
-          grep -F "ModuleHelper::getLayoutPath" modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
+          test ! -e modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
       - name: Reject stale metadata spacing
         run: |
           ! grep -R -F '@version   5.6.0' \
-            modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php \
             modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php

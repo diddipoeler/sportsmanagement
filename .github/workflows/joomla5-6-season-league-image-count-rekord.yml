@@ -26,7 +26,6 @@ jobs:
             site/src/Controller/ImagehandlerController.php
             admin/src/Model/SeasonModel.php
             admin/src/Model/LeagueModel.php
-            modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php
             modules/mod_sportsmanagement_count_rekord/helper.php
             modules/mod_sportsmanagement_count_rekord/services/provider.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
@@ -64,6 +63,8 @@ jobs:
           done
 
           count_entry=modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php
+          test ! -e "$count_entry"
+          test ! -e "$count_entry"
           count_bridge=modules/mod_sportsmanagement_count_rekord/helper.php
           count_bridge_compatibility='modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
           count_provider=modules/mod_sportsmanagement_count_rekord/services/provider.php
@@ -80,7 +81,6 @@ jobs:
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$count_bridge" "$count_bridge_compatibility"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$count_bridge" "$count_bridge_compatibility"
           ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$count_bridge" "$count_bridge_compatibility"
-          grep -Fq "defined('_JEXEC') or die" "$count_entry"
 
           if grep -E -- 'Factory::getDbo\(|Factory::getDBO\(|JFactory::|JRequest::|JLoader::|jimport\(|sportsmanagementHelperRoute::' \
             "$count_bridge" "$count_provider" "$count_dispatcher" "$count_helper" "$count_layout"; then

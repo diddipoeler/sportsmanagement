@@ -88,8 +88,9 @@ jobs:
           update=modules/mod_sportsmanagement_playgroundplan/update-server.xml
           dispatcher=modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
 
-          grep -Fq 'SportsManagement native administrator Teams view could not be loaded.' "$admin_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewTeams')" "$admin_bridge"
+          grep -Fq 'LegacyAdministratorViewAliases.php' "$admin_bridge"
+          grep -Fq "LegacyAdministratorViewAliases::load('Teams', 'sportsmanagementViewTeams')" "$admin_bridge"
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
 
           grep -Fq '<version>5.6.0</version>' "$manifest"
           grep -Fq 'type="extensionversion" version="5.6.0"' "$manifest"

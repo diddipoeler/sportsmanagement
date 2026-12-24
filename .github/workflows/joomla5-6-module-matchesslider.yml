@@ -27,7 +27,6 @@ jobs:
           set -euo pipefail
 
           files=(
-            modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php
             modules/mod_sportsmanagement_matchesslider/helper.php
             modules/mod_sportsmanagement_matchesslider/services/provider.php
             modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php
@@ -48,7 +47,6 @@ jobs:
           set -euo pipefail
 
           files=(
-            modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php
             modules/mod_sportsmanagement_matchesslider/helper.php
             modules/mod_sportsmanagement_matchesslider/services/provider.php
             modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php
@@ -88,7 +86,8 @@ jobs:
           import xml.etree.ElementTree as ET
 
           base = Path('modules/mod_sportsmanagement_matchesslider')
-          entry = (base / 'mod_sportsmanagement_matchesslider.php').read_text(encoding='utf-8')
+          if (base / 'mod_sportsmanagement_matchesslider.php').exists():
+              raise SystemExit('Retired module entry point reappeared')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/MatchesSliderHelper.php').read_text(encoding='utf-8')
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
@@ -104,7 +103,6 @@ jobs:
               raise SystemExit('Matches Slider manifest namespace is not native')
 
           expected = {
-              'compatibility entry point': (entry, 'Runtime execution is handled by services/provider.php'),
               'dispatcher provider': (provider, 'ModuleDispatcherFactory'),
               'helper provider': (provider, 'HelperFactory'),
               'native dispatcher': (dispatcher, 'extends AbstractModuleDispatcher implements HelperFactoryAwareInterface'),
@@ -135,7 +133,6 @@ jobs:
                   raise SystemExit(f'Matches Slider {name} contract missing: {needle}')
 
           for name, text in {
-              'entry': entry,
               'dispatcher': dispatcher,
               'helper': helper,
               'facade': facade,

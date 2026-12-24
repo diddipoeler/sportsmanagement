@@ -25,7 +25,7 @@ on:
       - 'admin/src/Controller/AjaxController.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
-      - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php'
+      - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.xml'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
       - '.github/workflows/joomla5-6-controller-bridge-metadata.yml'
   pull_request:
@@ -52,7 +52,7 @@ on:
       - 'admin/src/Controller/AjaxController.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
-      - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php'
+      - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.xml'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
       - '.github/workflows/joomla5-6-controller-bridge-metadata.yml'
 
@@ -90,7 +90,6 @@ jobs:
             admin/src/Controller/AjaxController.php
             modules/mod_sportsmanagement_act_season/helper.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
-            modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php
             modules/mod_sportsmanagement_liveticker/helper.php
           )
 
@@ -150,7 +149,6 @@ jobs:
             admin/src/Controller/AjaxController.php \
             modules/mod_sportsmanagement_act_season/helper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
-            modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php \
             modules/mod_sportsmanagement_liveticker/helper.php; then
             echo 'Joomla 5/6 bridge metadata regressed to the Joomla 4 release version' >&2
             exit 1

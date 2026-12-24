@@ -44,7 +44,6 @@ jobs:
             site/models/allprojectrounds.php
             admin/tables/round.php
             admin/src/Table/RoundTable.php
-            modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.php
             modules/mod_sportsmanagement_ranking/services/provider.php
             modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_ranking/tmpl/default.php

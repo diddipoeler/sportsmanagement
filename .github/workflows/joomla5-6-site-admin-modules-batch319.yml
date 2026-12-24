@@ -14,7 +14,7 @@ on:
       - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/elements/multidependsql.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php'
-      - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php'
+      - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch319.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -29,7 +29,7 @@ on:
       - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/elements/multidependsql.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php'
-      - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php'
+      - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch319.yml'
 
 permissions:
@@ -55,7 +55,6 @@ jobs:
             site/src/Model/ProjectLegacyModel.php
             admin/elements/multidependsql.php
             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php
-            modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php
           )
           for file in "${files[@]}"; do
             php -l "$file"

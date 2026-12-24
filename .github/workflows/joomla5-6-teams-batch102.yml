@@ -58,7 +58,8 @@ jobs:
             modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
           )
 
-          test "${#files[@]}" -eq 12
+          test "${#files[@]}" -eq 11
+          test ! -e modules/mod_sportsmanagement_teamstatistics_counter/mod_sportsmanagement_teamstatistics_counter.php
 
           for file in "${files[@]}"; do
             php -l "$file"

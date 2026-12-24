@@ -27,7 +27,6 @@ jobs:
             site/src/Model/AllprojectroundsModel.php
             modules/mod_sportsmanagement_ranking/helper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
-            modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.php
             modules/mod_sportsmanagement_ranking/services/provider.php
             modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php
@@ -68,6 +67,8 @@ jobs:
 
           # Ranking active path uses module DI, the native ranking engine, resolver-backed DB access and native routing.
           ranking_entry=modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.php
+          test ! -e "$ranking_entry"
+          test ! -e "$ranking_entry"
           ranking_provider=modules/mod_sportsmanagement_ranking/services/provider.php
           ranking_dispatcher=modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
           ranking_helper=modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php
@@ -96,7 +97,6 @@ jobs:
           grep -Fq 'class RankingCompatibilityHelper' "$ranking_legacy_helper" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
 
           active_ranking_files=(
-            "$ranking_entry"
             "$ranking_provider"
             "$ranking_dispatcher"
             "$ranking_helper"

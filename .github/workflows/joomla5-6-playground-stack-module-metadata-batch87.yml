@@ -79,7 +79,8 @@ jobs:
             ! grep -Fq 'Fussball in Europa' "$file"
           done < <(find "$root" -type f -name '*.php' -print0)
 
-          test "$count" -eq 7
+          test "$count" -eq 6
+          test ! -e "$root/mod_sportsmanagement_playgroundplan.php"
 
       - name: Verify Joomla 5/6 playground bridges and runtime
         shell: bash

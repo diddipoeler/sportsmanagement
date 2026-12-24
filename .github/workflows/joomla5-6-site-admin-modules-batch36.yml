@@ -7,7 +7,7 @@ on:
     paths:
       - 'site/router.php'
       - 'admin/src/Service/IndividualMatchViewService.php'
-      - 'modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.php'
+      - 'modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.xml'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/services/provider.php'
@@ -20,7 +20,7 @@ on:
     paths:
       - 'site/router.php'
       - 'admin/src/Service/IndividualMatchViewService.php'
-      - 'modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.php'
+      - 'modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.xml'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/services/provider.php'
@@ -42,7 +42,6 @@ jobs:
           files=(
             site/router.php
             admin/src/Service/IndividualMatchViewService.php
-            modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.php
             modules/mod_sportsmanagement_projectmap/helper.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
             modules/mod_sportsmanagement_projectmap/services/provider.php
@@ -74,7 +73,7 @@ jobs:
           grep -Fq 'SiteRouteHelper::view' modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
 
           if grep -R -n '@version[[:space:]]*4\.24' \
-            modules/mod_sportsmanagement_projectmap/{mod_sportsmanagement_projectmap.php,helper.php,services/provider.php,src/Dispatcher/Dispatcher.php,src/Helper/ProjectMapHelper.php}; then
+            modules/mod_sportsmanagement_projectmap/{helper.php,services/provider.php,src/Dispatcher/Dispatcher.php,src/Helper/ProjectMapHelper.php}; then
             echo 'Old 4.24 metadata remains in the migrated Project Map module PHP runtime.' >&2
             exit 1
           fi
