@@ -27,6 +27,7 @@ on:
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.xml'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
+      - 'modules/mod_sportsmanagement_liveticker/src/**'
       - '.github/workflows/joomla5-6-controller-bridge-metadata.yml'
   pull_request:
     branches: [master]
@@ -54,6 +55,7 @@ on:
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.xml'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
+      - 'modules/mod_sportsmanagement_liveticker/src/**'
       - '.github/workflows/joomla5-6-controller-bridge-metadata.yml'
 
 jobs:
@@ -90,7 +92,7 @@ jobs:
             admin/src/Controller/AjaxController.php
             modules/mod_sportsmanagement_act_season/helper.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
-            modules/mod_sportsmanagement_liveticker/helper.php
+            modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -129,7 +131,8 @@ jobs:
           grep -Eq 'class_alias\(CurrentseasonController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.CurrentseasonController.,' admin/controllers/currentseason.php
           grep -Eq 'class_alias\(DivisionController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.DivisionController.,' admin/controllers/division.php
           grep -Eq 'class_alias\(DivisionsController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.DivisionsController.,' admin/controllers/divisions.php
-          grep -Fq 'class_alias(LivetickerHelper::class' modules/mod_sportsmanagement_liveticker/helper.php
+          test ! -e modules/mod_sportsmanagement_liveticker/helper.php
+          grep -Fq "getHelper('LivetickerHelper')" modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php
           grep -Fq 'ActSeasonHelper' modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
           # Preserve legacy administrator AJAX task names while routing them through
@@ -149,7 +152,7 @@ jobs:
             admin/src/Controller/AjaxController.php \
             modules/mod_sportsmanagement_act_season/helper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
-            modules/mod_sportsmanagement_liveticker/helper.php; then
+            modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php; then
             echo 'Joomla 5/6 bridge metadata regressed to the Joomla 4 release version' >&2
             exit 1
           fi

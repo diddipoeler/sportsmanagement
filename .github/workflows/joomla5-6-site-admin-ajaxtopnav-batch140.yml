@@ -51,7 +51,7 @@ jobs:
             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/runtime.php
             admin/src/View/Season/HtmlView.php
             admin/tmpl/season/edit.php
-            modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php
+            modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php
             modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Dispatcher/Dispatcher.php
           )
 
@@ -73,7 +73,8 @@ jobs:
           admin_bridge=admin/views/season/view.html.php
           admin_native=admin/src/View/Season/HtmlView.php
           admin_layout=admin/tmpl/season/edit.php
-          helper=modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php
+          test ! -e modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php
+          grep -Fq "getHelper('AjaxTopNavigationHelper')" modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Dispatcher/Dispatcher.php
           dispatcher=modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Dispatcher/Dispatcher.php
 
           grep -Fq "LegacyAdministratorViewAliases::load('Season', 'sportsmanagementViewSeason');" "$admin_bridge"
@@ -82,8 +83,6 @@ jobs:
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Season edit view.' "$admin_native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Season edit layout.' "$admin_layout"
 
-          grep -Fq 'SportsManagement AJAX Top Navigation dependency could not be loaded:' "$helper"
-          grep -Fq 'class_alias(NavigationDataHelper::class' "$helper"
           grep -Fq '$app = $this->getApplication();' "$dispatcher"
           grep -Fq 'if ($document instanceof HtmlDocument)' "$dispatcher"
           grep -Fq 'SportsManagement AJAX Top Navigation requires the Joomla site application.' "$dispatcher"

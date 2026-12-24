@@ -19,7 +19,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_matches/helper.php
+            modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php
             modules/mod_sportsmanagement_matches/services/provider.php
             modules/mod_sportsmanagement_matches/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php
@@ -96,7 +96,8 @@ jobs:
           dispatcher = Path('modules/mod_sportsmanagement_matches/src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = Path('modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php').read_text(encoding='utf-8')
           provider = Path('modules/mod_sportsmanagement_matches/services/provider.php').read_text(encoding='utf-8')
-          facade = Path('modules/mod_sportsmanagement_matches/helper.php').read_text(encoding='utf-8')
+          if Path('modules/mod_sportsmanagement_matches/helper.php').exists():
+              raise SystemExit('Retired helper reappeared')
           query = Path('modules/mod_sportsmanagement_matches/connectors/native/QueryTrait.php').read_text(encoding='utf-8')
           link = Path('modules/mod_sportsmanagement_matches/connectors/native/LinkTrait.php').read_text(encoding='utf-8')
           site_route = Path('site/src/Helper/SiteRouteHelper.php').read_text(encoding='utf-8')
@@ -110,7 +111,6 @@ jobs:
               (helper, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               (provider, 'ModuleDispatcherFactory'),
               (provider, 'HelperFactory'),
-              (facade, 'class_alias(MatchesHelper::class'),
               (query, 'SportsManagementDatabaseResolver::resolve'),
               (link, 'use Diddipoeler\\Component\\SportsManagement\\Site\\Helper\\SiteRouteHelper;'),
               (link, 'return SiteRouteHelper::view($view, $query);'),
@@ -123,7 +123,6 @@ jobs:
           runtime = {
               'dispatcher': dispatcher,
               'helper': helper,
-              'facade': facade,
               'query': query,
               'link': link,
           }

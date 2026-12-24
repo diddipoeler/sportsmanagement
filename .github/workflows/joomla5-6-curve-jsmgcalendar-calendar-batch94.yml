@@ -86,7 +86,8 @@ jobs:
           provider='modules/mod_sportsmanagement_calendar/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_calendar/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_calendar/helper.php'
+          test ! -e modules/mod_sportsmanagement_calendar/helper.php
+          grep -Fq "getHelper('CalendarHelper')" modules/mod_sportsmanagement_calendar/src/Dispatcher/Dispatcher.php
           runtime='modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
           connector='modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
           layout='modules/mod_sportsmanagement_calendar/tmpl/default_jsm.php'
@@ -96,7 +97,6 @@ jobs:
           grep -Fq 'new Module()' "$provider"
           grep -Fq 'extends AbstractModuleDispatcher' "$dispatcher"
           grep -Fq "getHelper('CalendarHelper')" "$dispatcher"
-          grep -Fq 'class_alias(CalendarHelper::class' "$legacy_helper"
           grep -Fq 'class CalendarRuntime extends \PHPCalendar' "$runtime"
           grep -Fq 'SportsManagementDatabaseResolver' "$connector"
           grep -Fq 'com_ajax' "$layout"

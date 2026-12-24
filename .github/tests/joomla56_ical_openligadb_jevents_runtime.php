@@ -103,7 +103,7 @@ namespace {
     set_error_handler('rejectPhpWarning');
 
     $root = dirname(__DIR__, 2);
-    require_once $root . '/admin/helpers/ical.php';
+    require_once $root . '/admin/src/Legacy/Calendar/IcalParser.php';
     require_once $root . '/site/src/Service/OpenLigaDbPreviewService.php';
     require_once $root . '/modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php';
 
@@ -133,7 +133,7 @@ namespace {
 
     try {
         file_put_contents($fixture, $calendarText);
-        $calendar = new \ical();
+        $calendar = new \Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalParser();
         $parsed = $calendar->parse($fixture);
 
         assertCompatRuntime(is_array($parsed), 'Valid calendar input was not parsed.');

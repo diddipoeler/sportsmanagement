@@ -14,8 +14,7 @@
     <files>
         <folder module="mod_sportsmanagement_calendar">services</folder>
         <folder>src</folder>
-        
-        <filename>helper.php</filename>
+
         <filename>index.html</filename>
         <filename>calendarClass.php</filename>
         <filename>calendarFunctions.php</filename>

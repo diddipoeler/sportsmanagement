@@ -13,6 +13,7 @@ on:
       - 'admin/tmpl/smquote/edit.php'
       - 'modules/mod_sportsmanagement_top_tipper/mod_sportsmanagement_top_tipper.xml'
       - 'modules/mod_sportsmanagement_top_tipper/helper.php'
+      - 'modules/mod_sportsmanagement_top_tipper/src/**'
       - 'modules/mod_sportsmanagement_top_tipper/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-toptipper-batch132.yml'
   pull_request:
@@ -51,7 +52,7 @@ jobs:
             admin/views/smquote/view.html.php
             admin/src/View/Smquote/HtmlView.php
             admin/tmpl/smquote/edit.php
-            modules/mod_sportsmanagement_top_tipper/helper.php
+            modules/mod_sportsmanagement_top_tipper/src/Helper/TopTipperHelper.php
             modules/mod_sportsmanagement_top_tipper/src/Dispatcher/Dispatcher.php
           )
 
@@ -97,12 +98,12 @@ jobs:
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement quote edit layout.' admin/tmpl/smquote/edit.php
 
           manifest=modules/mod_sportsmanagement_top_tipper/mod_sportsmanagement_top_tipper.xml
-          helper=modules/mod_sportsmanagement_top_tipper/helper.php
+          test ! -e modules/mod_sportsmanagement_top_tipper/helper.php
+          grep -Fq "getHelper('TopTipperHelper')" modules/mod_sportsmanagement_top_tipper/src/Dispatcher/Dispatcher.php
           dispatcher=modules/mod_sportsmanagement_top_tipper/src/Dispatcher/Dispatcher.php
 
           grep -Fq '<version>5.6.0</version>' "$manifest"
           grep -Fq 'type="extensionversion" version="5.6.0"' "$manifest"
-          grep -Fq 'SportsManagement Top Tipper dependency could not be loaded:' "$helper"
           grep -Fq '$this->getApplication()' "$dispatcher"
           grep -Fq "isClient('site')" "$dispatcher"
           grep -Fq "SportsManagement Top Tipper requires the Joomla site application." "$dispatcher"

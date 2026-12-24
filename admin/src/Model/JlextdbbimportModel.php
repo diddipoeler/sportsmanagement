@@ -18,7 +18,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap;
 use stdClass;
-use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalParser as ical;
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalParser;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportRecords;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportSerializer;
 
@@ -481,7 +481,7 @@ final class JlextdbbimportModel extends BaseDatabaseModel
 		elseif ($whichfile == 'icsfile')
 		{
 			// Kalender file vom bfv anfang
-			$ical = new ical;
+			$ical = new IcalParser;
 			$ical->parse($file);
 
 			$icsfile = $ical->get_all_data();

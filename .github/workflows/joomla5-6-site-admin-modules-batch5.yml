@@ -12,6 +12,7 @@ on:
       - 'admin/controllers/predictionmember.php'
       - 'admin/controllers/predictionmembers.php'
       - 'modules/mod_sportsmanagement_matchesslider/helper.php'
+      - 'modules/mod_sportsmanagement_matchesslider/src/**'
       - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch5.yml'
   pull_request:
@@ -25,6 +26,7 @@ on:
       - 'admin/controllers/predictionmember.php'
       - 'admin/controllers/predictionmembers.php'
       - 'modules/mod_sportsmanagement_matchesslider/helper.php'
+      - 'modules/mod_sportsmanagement_matchesslider/src/**'
       - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch5.yml'
 
@@ -48,7 +50,7 @@ jobs:
             admin/controllers/predictiongroups.php
             admin/controllers/predictionmember.php
             admin/controllers/predictionmembers.php
-            modules/mod_sportsmanagement_matchesslider/helper.php
+            modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -80,7 +82,7 @@ jobs:
           grep -Fq 'class_alias(PredictiongroupsController::class' admin/controllers/predictiongroups.php
           grep -Fq 'class_alias(PredictionmemberController::class' admin/controllers/predictionmember.php
           grep -Fq 'class_alias(PredictionmembersController::class' admin/controllers/predictionmembers.php
-          grep -Fq 'MatchesSliderHelper' modules/mod_sportsmanagement_matchesslider/helper.php
+          grep -Fq "getHelper('MatchesSliderHelper')" modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php
           test ! -e modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_matchesslider/services/provider.php
 

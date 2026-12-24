@@ -6,14 +6,18 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
+      - 'modules/mod_sportsmanagement_liveticker/src/**'
       - 'modules/mod_sportsmanagement_navigation_menu/helper.php'
+      - 'modules/mod_sportsmanagement_navigation_menu/src/**'
       - '.github/workflows/joomla5-6-module-dependency-guards-batch413.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
+      - 'modules/mod_sportsmanagement_liveticker/src/**'
       - 'modules/mod_sportsmanagement_navigation_menu/helper.php'
+      - 'modules/mod_sportsmanagement_navigation_menu/src/**'
       - '.github/workflows/joomla5-6-module-dependency-guards-batch413.yml'
 
 permissions:
@@ -34,8 +38,8 @@ jobs:
           set -euo pipefail
           files=(
             modules/mod_sportsmanagement_uefawertung/helper.php
-            modules/mod_sportsmanagement_liveticker/helper.php
-            modules/mod_sportsmanagement_navigation_menu/helper.php
+            modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
+            modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -43,11 +47,17 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
+            if [[ "$file" == */helper.php ]]; then
+              grep -Fq -- 'throw new \RuntimeException' "$file"
+            fi
           done
           grep -Fq -- 'SportsManagementDatabaseResolver::class' modules/mod_sportsmanagement_uefawertung/helper.php
-          grep -Fq -- 'SportsManagementDatabaseResolver::class' modules/mod_sportsmanagement_liveticker/helper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::class' modules/mod_sportsmanagement_liveticker/helper.php
-          grep -Fq -- 'SiteRouteHelper::class' modules/mod_sportsmanagement_navigation_menu/helper.php
-          grep -Fq -- 'SportsManagementDatabaseResolver::class' modules/mod_sportsmanagement_navigation_menu/helper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::class' modules/mod_sportsmanagement_navigation_menu/helper.php
+          grep -Fq -- 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve(' modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
+          grep -Fq -- 'SiteRouteHelper::view(' modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php
+          grep -Fq -- 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve(' modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php
+          test ! -e modules/mod_sportsmanagement_liveticker/helper.php
+          grep -Fq "getHelper('LivetickerHelper')" modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php
+          test ! -e modules/mod_sportsmanagement_navigation_menu/helper.php
+          grep -Fq "getHelper('NativeNavigationMenuHelper')" modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php

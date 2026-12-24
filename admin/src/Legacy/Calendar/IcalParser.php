@@ -38,7 +38,7 @@
  * @copyright Roman Ožana (Cz)
  * @link      www.nabito.net
  * @example
- *     $ical = new ical();
+ *     $ical = new IcalParser();
  *     $ical->parse('./calendar.ics');
  *     echo "<pre>";
  *     $ical->get_all_data();

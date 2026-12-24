@@ -5,12 +5,14 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_matches/helper.php'
+      - 'modules/mod_sportsmanagement_matches/src/**'
       - 'modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php'
       - '.github/workflows/joomla5-6-matches-module-runtime-batch432.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_matches/helper.php'
+      - 'modules/mod_sportsmanagement_matches/src/**'
       - 'modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php'
       - '.github/workflows/joomla5-6-matches-module-runtime-batch432.yml'
 
@@ -31,7 +33,6 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_matches/helper.php
             modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php
           )
           for file in "${files[@]}"; do
@@ -41,8 +42,9 @@ jobs:
             done
             grep -Fq -- '@version    5.6.0' "$file"
           done
-          grep -Fq -- 'SiteRouteHelper::class' modules/mod_sportsmanagement_matches/helper.php
-          grep -Fq -- 'SportsManagementDatabaseResolver::class' modules/mod_sportsmanagement_matches/helper.php
-          grep -Fq -- 'MatchesHelper::class => __DIR__' modules/mod_sportsmanagement_matches/helper.php
+          grep -Fq -- 'SiteRouteHelper::view(' modules/mod_sportsmanagement_matches/connectors/native/LinkTrait.php
+          grep -Fq -- 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_matches/connectors/native/QueryTrait.php
+          test ! -e modules/mod_sportsmanagement_matches/helper.php
+          grep -Fq "getHelper('MatchesHelper')" modules/mod_sportsmanagement_matches/src/Dispatcher/Dispatcher.php
           grep -Fq -- 'trait_exists($requiredTrait)' modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php
           ! grep -Fq -- "require_once dirname(__DIR__, 2)" modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php

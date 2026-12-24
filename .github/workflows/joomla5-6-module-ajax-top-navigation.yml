@@ -62,7 +62,7 @@ jobs:
             modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/AjaxTopNavigationHelper.php \
             modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php \
-            modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php \
+            modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php \
             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/native.php \
             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/runtime.php; do
             test -f "$file"
@@ -103,7 +103,8 @@ jobs:
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/AjaxTopNavigationHelper.php').read_text(encoding='utf-8')
           navigation = (base / 'src/Helper/NavigationDataHelper.php').read_text(encoding='utf-8')
-          facade = (base / 'helper.php').read_text(encoding='utf-8')
+          if (base / 'helper.php').exists():
+              raise SystemExit('Retired helper reappeared')
           if (base / 'src/Helper/LegacyNavigationDataHelper.php').exists():
               raise SystemExit('Duplicate legacy navigation bridge returned')
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
@@ -122,7 +123,6 @@ jobs:
               'public database container': (helper, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'navigation database resolver': (navigation, 'SportsManagementDatabaseResolver::resolve('),
               'navigation link helper': (navigation, 'public function getLink($view)'),
-              'facade alias': (facade, "class_alias(NavigationDataHelper::class, 'modSportsmanagementAjaxTopNavigationMenuHelper')"),
               'provider dispatcher': (provider, 'ModuleDispatcherFactory'),
               'provider helper factory': (provider, 'HelperFactory'),
               'native runtime layout': (native, "getLayoutPath($module->module, 'runtime')"),
@@ -156,7 +156,6 @@ jobs:
               'dispatcher': dispatcher,
               'native helper': helper,
               'navigation helper': navigation,
-              'facade': facade,
           }.items():
               for needle in (
                   'Factory::getDbo()',

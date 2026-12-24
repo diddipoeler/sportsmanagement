@@ -17,8 +17,8 @@ use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorMo
 
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBootstrap;
 use stdClass;
-use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalParser as ical;
-use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalRecurrenceParser as icaljsm;
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalParser;
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalRecurrenceParser;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportRecords;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\XmlExportSerializer;
 use Joomla\CMS\Language\Text;
@@ -477,7 +477,7 @@ and ma.projectteam2_id = '$row->projectteam2_id'
 			 * kalender file vom bfv anfang
 			 */
           /*
-			$ical = new ical();
+			$ical = new IcalParser();
 			$ical->parse($file);
 
 			$icsfile = $ical->get_all_data();
@@ -488,9 +488,9 @@ and ma.projectteam2_id = '$row->projectteam2_id'
 			$lfdnumbermatch      = 1;
 			$lfdnumberplayground = 1;
           
-          //$ical = new icaljsm;
+          //$ical = new IcalRecurrenceParser;
           
-          $ical = new icaljsm($file, array(
+          $ical = new IcalRecurrenceParser($file, array(
         'defaultSpan'                 => 2,     // Default value
         'defaultTimeZone'             => 'UTC',
         'defaultWeekStart'            => 'MO',  // Default value

@@ -8,6 +8,7 @@ on:
       - 'admin/models/fields/playgroundlist.php'
       - 'admin/src/Field/PlaygroundlistField.php'
       - 'modules/mod_sportsmanagement_matchesslider/helper.php'
+      - 'modules/mod_sportsmanagement_matchesslider/src/**'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
       - '.github/workflows/joomla5-6-admin-modules-batch60.yml'
   pull_request:
@@ -17,6 +18,7 @@ on:
       - 'admin/models/fields/playgroundlist.php'
       - 'admin/src/Field/PlaygroundlistField.php'
       - 'modules/mod_sportsmanagement_matchesslider/helper.php'
+      - 'modules/mod_sportsmanagement_matchesslider/src/**'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
       - '.github/workflows/joomla5-6-admin-modules-batch60.yml'
 
@@ -33,14 +35,12 @@ jobs:
         run: |
           php -l admin/models/fields/playgroundlist.php
           php -l admin/src/Field/PlaygroundlistField.php
-          php -l modules/mod_sportsmanagement_matchesslider/helper.php
           php -l modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php
       - name: Required migration metadata
         run: |
           files=(
             admin/models/fields/playgroundlist.php
             admin/src/Field/PlaygroundlistField.php
-            modules/mod_sportsmanagement_matchesslider/helper.php
             modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php
           )
           for file in "${files[@]}"; do
@@ -53,15 +53,12 @@ jobs:
         run: |
           grep -F 'is_file($nativeField)' admin/models/fields/playgroundlist.php
           grep -F 'SportsManagement native Playgroundlist field could not be loaded.' admin/models/fields/playgroundlist.php
-          grep -F 'MatchesSliderHelper::class => __DIR__' modules/mod_sportsmanagement_matchesslider/helper.php
+          test ! -e modules/mod_sportsmanagement_matchesslider/helper.php
+          grep -Fq "getHelper('MatchesSliderHelper')" modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php
           grep -F "class_alias(PlaygroundlistField::class, 'JFormFieldplaygroundlist')" admin/models/fields/playgroundlist.php
-          grep -F 'is_file($file)' modules/mod_sportsmanagement_matchesslider/helper.php
-          grep -F 'SportsManagement MatchesSlider dependency could not be loaded:' modules/mod_sportsmanagement_matchesslider/helper.php
-          grep -F "class_alias(MatchesSliderHelper::class, 'modMatchesSliderHelper')" modules/mod_sportsmanagement_matchesslider/helper.php
       - name: Reject stale metadata
         run: |
           ! grep -R '@version[[:space:]]\+4\.24' \
             admin/models/fields/playgroundlist.php \
             admin/src/Field/PlaygroundlistField.php \
-            modules/mod_sportsmanagement_matchesslider/helper.php \
             modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php

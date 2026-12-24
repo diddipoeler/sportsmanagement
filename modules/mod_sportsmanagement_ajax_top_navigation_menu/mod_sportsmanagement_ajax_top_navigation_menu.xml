@@ -14,8 +14,7 @@
 	<files>
 		<folder module="mod_sportsmanagement_ajax_top_navigation_menu">services</folder>
 		<folder>src</folder>
-		
-		<filename>helper.php</filename>
+
 		<filename>index.html</filename>
 		<filename>update-server.xml</filename>
 		<folder>css</folder>

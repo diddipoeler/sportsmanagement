@@ -16,7 +16,7 @@
         <folder>src</folder>
         
         <filename>index.html</filename>
-        <filename>helper.php</filename>
+
         <filename>update-server.xml</filename>
         <folder>tmpl</folder>
         <folder>css</folder>

@@ -9,6 +9,7 @@ on:
       - 'admin/models/fields/countrylist.php'
       - 'admin/src/Field/CountrylistField.php'
       - 'modules/mod_sportsmanagement_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_calendar/src/**'
       - '.github/workflows/joomla5-6-site-admin-modules-batch49.yml'
   pull_request:
     branches:
@@ -18,6 +19,7 @@ on:
       - 'admin/models/fields/countrylist.php'
       - 'admin/src/Field/CountrylistField.php'
       - 'modules/mod_sportsmanagement_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_calendar/src/**'
       - '.github/workflows/joomla5-6-site-admin-modules-batch49.yml'
 
 jobs:
@@ -32,7 +34,7 @@ jobs:
           php -l site/controllers/allpersons.php
           php -l admin/models/fields/countrylist.php
           php -l admin/src/Field/CountrylistField.php
-          php -l modules/mod_sportsmanagement_calendar/helper.php
+          php -l modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php
 
       - name: Verify required PHP metadata
         run: |
@@ -40,7 +42,7 @@ jobs:
             site/controllers/allpersons.php
             admin/models/fields/countrylist.php
             admin/src/Field/CountrylistField.php
-            modules/mod_sportsmanagement_calendar/helper.php
+            modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -60,10 +62,8 @@ jobs:
           grep -Fq 'SportsManagement native Countrylist field could not be loaded.' admin/models/fields/countrylist.php
           grep -Fq "class_alias(CountrylistField::class, 'JFormFieldcountrylist')" admin/models/fields/countrylist.php
 
-          grep -Fq 'is_file($nativeHelper)' modules/mod_sportsmanagement_calendar/helper.php
-          grep -Fq 'SportsManagement native Calendar module helper could not be loaded.' modules/mod_sportsmanagement_calendar/helper.php
-          grep -Fq "class_alias(CalendarHelper::class, 'modJSMCalendarHelper')" modules/mod_sportsmanagement_calendar/helper.php
-          grep -Fq "class_alias(CalendarHelper::class, 'ModSportsmanagementCalendarHelper')" modules/mod_sportsmanagement_calendar/helper.php
+          test ! -e modules/mod_sportsmanagement_calendar/helper.php
+          grep -Fq "getHelper('CalendarHelper')" modules/mod_sportsmanagement_calendar/src/Dispatcher/Dispatcher.php
 
       - name: Reject stale Batch 49 metadata
         run: |
@@ -71,4 +71,4 @@ jobs:
             site/controllers/allpersons.php \
             admin/models/fields/countrylist.php \
             admin/src/Field/CountrylistField.php \
-            modules/mod_sportsmanagement_calendar/helper.php
+            modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php

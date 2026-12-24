@@ -112,7 +112,6 @@ jobs:
             admin/helpers/SepaDirectDebit.php
             admin/helpers/transifex.php
             admin/src/Helper/TransifexHelper.php
-            admin/helpers/ical.php
             admin/src/Legacy/Calendar/IcalParser.php
             admin/models/ajax.php
             admin/models/agegroup.php

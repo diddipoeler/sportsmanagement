@@ -5,13 +5,17 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_calendar/src/**'
       - 'modules/mod_sportsmanagement_matchesslider/helper.php'
+      - 'modules/mod_sportsmanagement_matchesslider/src/**'
       - '.github/workflows/joomla5-6-module-runtime-dependency-guards-batch406.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_calendar/helper.php'
+      - 'modules/mod_sportsmanagement_calendar/src/**'
       - 'modules/mod_sportsmanagement_matchesslider/helper.php'
+      - 'modules/mod_sportsmanagement_matchesslider/src/**'
       - '.github/workflows/joomla5-6-module-runtime-dependency-guards-batch406.yml'
 
 permissions:
@@ -31,8 +35,8 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_calendar/helper.php
-            modules/mod_sportsmanagement_matchesslider/helper.php
+            modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php
+            modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -40,10 +44,11 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
           done
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::class' modules/mod_sportsmanagement_calendar/helper.php
-          grep -Fq -- 'CalendarHelper::class => __DIR__' modules/mod_sportsmanagement_calendar/helper.php
-          grep -Fq -- 'SiteRouteHelper::class' modules/mod_sportsmanagement_matchesslider/helper.php
-          grep -Fq -- 'SportsManagementDatabaseResolver::class' modules/mod_sportsmanagement_matchesslider/helper.php
-          grep -Fq -- 'MatchesSliderHelper::class => __DIR__' modules/mod_sportsmanagement_matchesslider/helper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve(' modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php
+          test ! -e modules/mod_sportsmanagement_calendar/helper.php
+          grep -Fq "getHelper('CalendarHelper')" modules/mod_sportsmanagement_calendar/src/Dispatcher/Dispatcher.php
+          grep -Fq -- 'SiteRouteHelper::view(' modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php
+          grep -Fq -- 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php
+          test ! -e modules/mod_sportsmanagement_matchesslider/helper.php
+          grep -Fq "getHelper('MatchesSliderHelper')" modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php

@@ -1187,6 +1187,15 @@ NATIVE_PLUGIN_BRIDGE_TRIAL = {
 # install/upgrade runs. Keep paths in verification inventories without adding
 # them to the production upgrade deletion list.
 SOURCE_RETIRED_NATIVE_BRIDGES = {
+    "admin/helpers/ical.php",
+    "modules/mod_sportsmanagement_navigation_menu/helper.php",
+    "modules/mod_sportsmanagement_top_tipper/helper.php",
+    "modules/mod_sportsmanagement_liveticker/helper.php",
+    "modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php",
+    "modules/mod_sportsmanagement_matches/helper.php",
+    "modules/mod_sportsmanagement_matchesslider/helper.php",
+    "modules/mod_sportsmanagement_calendar/helper.php",
+
     "admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.php",
     "modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php",
     "modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.php",

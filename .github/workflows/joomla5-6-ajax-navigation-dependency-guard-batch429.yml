@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php'
+      - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/src/**'
       - '.github/workflows/joomla5-6-ajax-navigation-dependency-guard-batch429.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php'
+      - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/src/**'
       - '.github/workflows/joomla5-6-ajax-navigation-dependency-guard-batch429.yml'
 
 permissions:
@@ -28,14 +30,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php
+          file=modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php
+          test ! -e modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"
           done
           grep -Fq -- '@version    5.6.0' "$file"
-          grep -Fq -- 'SiteRouteHelper::class' "$file"
-          grep -Fq -- 'SportsManagementDatabaseResolver::class' "$file"
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
-          grep -Fq -- 'NavigationDataHelper::class => __DIR__' "$file"
-          grep -Fq -- 'throw new \RuntimeException' "$file"
+          grep -Fq -- 'SiteRouteHelper::view(' "$file"
+          grep -Fq -- 'SportsManagementDatabaseResolver::resolve(' "$file"
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve(' "$file"
+          grep -Fq -- 'final class NavigationDataHelper' "$file"
+          grep -Fq "getHelper('AjaxTopNavigationHelper')" modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Dispatcher/Dispatcher.php

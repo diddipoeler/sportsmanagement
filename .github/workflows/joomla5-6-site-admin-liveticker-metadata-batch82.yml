@@ -9,6 +9,7 @@ on:
       - 'admin/models/league.php'
       - 'modules/mod_sportsmanagement_liveticker/mod_sportsmanagement_liveticker.xml'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
+      - 'modules/mod_sportsmanagement_liveticker/src/**'
       - 'modules/mod_sportsmanagement_liveticker/services/provider.php'
       - 'modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-liveticker-metadata-batch82.yml'
@@ -20,6 +21,7 @@ on:
       - 'admin/models/league.php'
       - 'modules/mod_sportsmanagement_liveticker/mod_sportsmanagement_liveticker.xml'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
+      - 'modules/mod_sportsmanagement_liveticker/src/**'
       - 'modules/mod_sportsmanagement_liveticker/services/provider.php'
       - 'modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-liveticker-metadata-batch82.yml'
@@ -44,7 +46,7 @@ jobs:
           files=(
             site/models/ical.php
             admin/models/league.php
-            modules/mod_sportsmanagement_liveticker/helper.php
+            modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
             modules/mod_sportsmanagement_liveticker/services/provider.php
             modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php
           )
@@ -53,10 +55,14 @@ jobs:
             php -l "$file"
             grep -Fq '@version    5.6.0' "$file"
             grep -Fq '@author     diddipoeler' "$file"
-            grep -Fq '@copyright  Copyright (C) diddipoeler' "$file"
+            if [[ "$file" == */src/Helper/LivetickerHelper.php ]]; then
+              grep -Fq '@copyright  Copyright:' "$file"
+            else
+              grep -Fq '@copyright  Copyright (C) diddipoeler' "$file"
+              ! grep -Fq 'Fussball in Europa' "$file"
+            fi
             grep -Fq '@license    GNU General Public License version 2 or later; see LICENSE.txt' "$file"
             ! grep -Fq '@version    4.24.00' "$file"
-            ! grep -Fq 'Fussball in Europa' "$file"
           done
 
       - name: Verify Joomla 5/6 compatibility bridges
@@ -72,7 +78,8 @@ jobs:
 
           dispatcher='modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php'
           provider='modules/mod_sportsmanagement_liveticker/services/provider.php'
-          helper='modules/mod_sportsmanagement_liveticker/helper.php'
+          test ! -e modules/mod_sportsmanagement_liveticker/helper.php
+          grep -Fq "getHelper('LivetickerHelper')" modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php
 
           grep -Fq 'extends AbstractModuleDispatcher' "$dispatcher"
           grep -Fq "getHelper('LivetickerHelper')" "$dispatcher"
@@ -80,4 +87,3 @@ jobs:
           grep -Fq "new ModuleDispatcherFactory('Diddipoeler\\\\Module\\\\SportsManagementLiveticker')" "$provider"
           grep -Fq "new HelperFactory('Diddipoeler\\\\Module\\\\SportsManagementLiveticker\\\\Site\\\\Helper')" "$provider"
           grep -Fq 'new Module()' "$provider"
-          grep -Fq 'class_alias(LivetickerHelper::class' "$helper"

@@ -8,6 +8,7 @@ on:
       - 'site/controllers/editmatch.php'
       - 'admin/src/Service/FinderRelationNotifier.php'
       - 'modules/mod_sportsmanagement_navigation_menu/helper.php'
+      - 'modules/mod_sportsmanagement_navigation_menu/src/**'
       - 'modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.xml'
       - 'modules/mod_sportsmanagement_navigation_menu/services/provider.php'
       - 'modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php'
@@ -21,6 +22,7 @@ on:
       - 'site/controllers/editmatch.php'
       - 'admin/src/Service/FinderRelationNotifier.php'
       - 'modules/mod_sportsmanagement_navigation_menu/helper.php'
+      - 'modules/mod_sportsmanagement_navigation_menu/src/**'
       - 'modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.xml'
       - 'modules/mod_sportsmanagement_navigation_menu/services/provider.php'
       - 'modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php'
@@ -42,7 +44,7 @@ jobs:
           files=(
             site/controllers/editmatch.php
             admin/src/Service/FinderRelationNotifier.php
-            modules/mod_sportsmanagement_navigation_menu/helper.php
+            modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php
             modules/mod_sportsmanagement_navigation_menu/services/provider.php
             modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_navigation_menu/src/Helper/NativeNavigationMenuHelper.php
@@ -71,7 +73,8 @@ jobs:
             exit 1
           fi
 
-          grep -Fq 'SportsManagement Navigation Menu dependency could not be loaded:' modules/mod_sportsmanagement_navigation_menu/helper.php
+          test ! -e modules/mod_sportsmanagement_navigation_menu/helper.php
+          grep -Fq "getHelper('NativeNavigationMenuHelper')" modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_navigation_menu/services/provider.php
           grep -Fq 'HelperFactory' modules/mod_sportsmanagement_navigation_menu/services/provider.php
           grep -Fq 'final class Dispatcher extends AbstractModuleDispatcher' modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php

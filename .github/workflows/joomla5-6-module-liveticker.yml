@@ -31,7 +31,7 @@ jobs:
             modules/mod_sportsmanagement_liveticker/services/provider.php \
             modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php \
-            modules/mod_sportsmanagement_liveticker/helper.php \
+            modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php \
             modules/mod_sportsmanagement_liveticker/tmpl/default.php; do
             test -f "$file"
             php -l "$file"
@@ -56,7 +56,7 @@ jobs:
             modules/mod_sportsmanagement_liveticker/services/provider.php \
             modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php \
-            modules/mod_sportsmanagement_liveticker/helper.php \
+            modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php \
             modules/mod_sportsmanagement_liveticker/tmpl/default.php; do
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file" || {
@@ -83,7 +83,8 @@ jobs:
           provider = Path('modules/mod_sportsmanagement_liveticker/services/provider.php').read_text(encoding='utf-8')
           dispatcher = Path('modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = Path('modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php').read_text(encoding='utf-8')
-          legacy = Path('modules/mod_sportsmanagement_liveticker/helper.php').read_text(encoding='utf-8')
+          if Path('modules/mod_sportsmanagement_liveticker/helper.php').exists():
+              raise SystemExit('Retired helper reappeared')
           if Path('modules/mod_sportsmanagement_liveticker/mod_sportsmanagement_liveticker.php').exists():
               raise SystemExit('Retired module entry point reappeared')
           template = Path('modules/mod_sportsmanagement_liveticker/tmpl/default.php').read_text(encoding='utf-8')
@@ -101,7 +102,6 @@ jobs:
               'factory import': (helper, 'use Joomla\\CMS\\Factory;'),
               'public database container': (helper, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'database resolver': (helper, 'SportsManagementDatabaseResolver::resolve('),
-              'legacy helper alias': (legacy, "class_alias(LivetickerHelper::class, 'modTurtushoutHelper')"),
               'passive template refresh data': (template, 'data-refresh-url'),
           }
           for name, (text, needle) in expected.items():
@@ -115,7 +115,6 @@ jobs:
               'provider': provider,
               'dispatcher': dispatcher,
               'helper': helper,
-              'legacy': legacy,
               'template': template,
           }.items():
               for needle in (

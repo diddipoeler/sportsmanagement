@@ -21,6 +21,7 @@ foreach ([
     'admin/src/Legacy/Scheduling/RoundRobin.php' => $admin . 'Scheduling\\RoundRobin',
     'admin/src/Legacy/Xml/SofeeXmlParser.php' => $admin . 'Xml\\SofeeXmlParser',
     'admin/src/Legacy/Diagnostics/TVarDumper.php' => $admin . 'Diagnostics\\TVarDumper',
+    'admin/src/Legacy/Calendar/IcalParser.php' => $admin . 'Calendar\\IcalParser',
     'admin/src/Legacy/Csv/ParseCsv.php' => $admin . 'Csv\\ParseCsv',
     'site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php' => $site . 'Geocoding\\JSMsimpleGMapGeocoder',
 ] as $entry => $native) {
@@ -31,7 +32,6 @@ foreach ([
 }
 foreach ([
     'admin/helpers/Event.php' => ['Event' => $admin . 'Calendar\\CalendarEvent'],
-    'admin/helpers/ical.php' => ['ical' => $admin . 'Calendar\\IcalParser'],
     'admin/helpers/icaljsm.php' => ['icaljsm' => $admin . 'Calendar\\IcalRecurrenceParser'],
 ] as $entry => $aliases) {
     require $root . '/' . $entry;
@@ -46,4 +46,4 @@ $event = new Event(['summary' => '<test>']);
 if (!str_contains($event->printData(), '&lt;test&gt;')) {
     throw new RuntimeException('Calendar event escaping changed.');
 }
-echo "Nine native importer classes and three calendar aliases verified.\n";
+echo "Ten native importer classes and two calendar aliases verified.\n";
