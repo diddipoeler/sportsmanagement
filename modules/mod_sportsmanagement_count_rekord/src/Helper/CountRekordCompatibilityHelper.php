@@ -12,7 +12,6 @@ namespace Diddipoeler\Module\SportsManagementCountRekord\Site\Helper;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Module\SportsManagementCountRekord\Site\Helper\CountRekordHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;

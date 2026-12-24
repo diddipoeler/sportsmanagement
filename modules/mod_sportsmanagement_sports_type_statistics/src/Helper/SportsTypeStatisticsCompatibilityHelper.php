@@ -13,7 +13,6 @@ namespace Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper;
 
 use Joomla\CMS\Factory;
 
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsHelper;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;

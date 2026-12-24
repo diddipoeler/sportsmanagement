@@ -12,8 +12,6 @@ namespace Diddipoeler\Module\SportsManagementRandomPlayer\Site\Helper;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Module\SportsManagementRandomPlayer\Site\Helper\RandomPlayerHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;

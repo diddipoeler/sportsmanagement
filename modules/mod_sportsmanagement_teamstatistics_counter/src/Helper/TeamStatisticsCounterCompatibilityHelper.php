@@ -11,10 +11,6 @@ namespace Diddipoeler\Module\SportsManagementTeamStatisticsCounter\Site\Helper;
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementModel;
-use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementProjectModel;
-use Diddipoeler\Component\SportsManagement\Site\Model\TeamstatsModel;
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Module\SportsManagementTeamStatisticsCounter\Site\Helper\TeamStatisticsCounterHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;

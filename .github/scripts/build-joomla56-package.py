@@ -1136,8 +1136,44 @@ def retired_import_helper_trial(root):
     })
 
 
+# All 29 no-op module entries and two plugin bridges passed the real Joomla
+# 5/6 reinstall and upgrade matrix (51558807930). Require exact reviewed bytes
+# for each source entry: a custom file, even one containing only modified
+# comments or a different guard literal, is not silently discarded.
+NATIVE_MODULE_ENTRYPOINTS = {
+    "modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php": "0ba648b93146df8e71dedceb06b48b5e53c7be1635310581034cf85ac260c237",
+    "modules/mod_sportsmanagement_ajax_top_navigation_menu/mod_sportsmanagement_ajax_top_navigation_menu.php": "fc0ed9aa81e4a51dfd9bc3870fa6f9a051278c6f12583230d2b565e585434f21",
+    "modules/mod_sportsmanagement_birthday/mod_sportsmanagement_birthday.php": "0ba648b93146df8e71dedceb06b48b5e53c7be1635310581034cf85ac260c237",
+    "modules/mod_sportsmanagement_calendar/mod_sportsmanagement_calendar.php": "0e76f923e8d560ee0e6c054cb1b8576b93947eb4afb1dc5cc412cc410f0744f7",
+    "modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.php": "4638722b29e421e043219a8d917267ec7218d1b367afa7bb2ed845b4a91cceb7",
+    "modules/mod_sportsmanagement_clubicons/mod_sportsmanagement_clubicons.php": "76eeef26bc8231d461e21911f9df6040c4e96c51ca7e71280eda023dce3ebea5",
+    "modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php": "0ba648b93146df8e71dedceb06b48b5e53c7be1635310581034cf85ac260c237",
+    "modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php": "0e76f923e8d560ee0e6c054cb1b8576b93947eb4afb1dc5cc412cc410f0744f7",
+    "modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.php": "32be03b0378a45f3c14eeefc76f12cfd21e3b6608c1a19d81ce70bc205a11fd2",
+    "modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php": "30cee38d88426380f1ca4deef12984a5303479bb1bc9c85ea17da608a4d2be2a",
+    "modules/mod_sportsmanagement_liveticker/mod_sportsmanagement_liveticker.php": "65a8dac926734a489b7b39cea59b384e41627f63a10107259c55356988b67c7a",
+    "modules/mod_sportsmanagement_matches/mod_sportsmanagement_matches.php": "16483654b01c76663d78eb00d0ce6603f78eb9d807efd51f1601ce3e1d4d9274",
+    "modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.php": "c4da99078d9cedb9aeee7c82d3f0a8ddba0cb0d7298c74f15777c25a8c5f2406",
+    "modules/mod_sportsmanagement_navigation_menu/mod_sportsmanagement_navigation_menu.php": "0ba648b93146df8e71dedceb06b48b5e53c7be1635310581034cf85ac260c237",
+    "modules/mod_sportsmanagement_new_project/mod_sportsmanagement_new_project.php": "1493c06cc0f9b0b46a580c9720046d872daec37ca661f0d32dda42de945e96c3",
+    "modules/mod_sportsmanagement_playground_ticker/mod_sportsmanagement_playground_ticker.php": "0ba648b93146df8e71dedceb06b48b5e53c7be1635310581034cf85ac260c237",
+    "modules/mod_sportsmanagement_playgroundplan/mod_sportsmanagement_playgroundplan.php": "0ba648b93146df8e71dedceb06b48b5e53c7be1635310581034cf85ac260c237",
+    "modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.php": "e590780ff29834bc1b060a43ca890685e85b0ac0c58a57aa45501d4bafbe92f7",
+    "modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.php": "30d1239bd0b7c772f2d21ab11166d561d356201b9f405463cfad4dd5abe088bf",
+    "modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.php": "0ba648b93146df8e71dedceb06b48b5e53c7be1635310581034cf85ac260c237",
+    "modules/mod_sportsmanagement_rquotes/mod_sportsmanagement_rquotes.php": "0ba648b93146df8e71dedceb06b48b5e53c7be1635310581034cf85ac260c237",
+    "modules/mod_sportsmanagement_sports_type_statistics/mod_sportsmanagement_sports_type_statistics.php": "0ba648b93146df8e71dedceb06b48b5e53c7be1635310581034cf85ac260c237",
+    "modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.php": "0b247c0a6468735fbf65f3b94a9e9d6f0323afbc0a823e579257a43e281a870c",
+    "modules/mod_sportsmanagement_teamstatistics_counter/mod_sportsmanagement_teamstatistics_counter.php": "41b4f26d44393f958c8979fd493822402fff2612bc85a0c07eda337340038d41",
+    "modules/mod_sportsmanagement_teamstats_ranking/mod_sportsmanagement_teamstats_ranking.php": "64c157d7a3465e8ce8d5eae8b28232e649b8d24c1921c52e11401b8e9c8cb9fc",
+    "modules/mod_sportsmanagement_top_tipper/mod_sportsmanagement_top_tipper.php": "b86e51535cbfd69f46f28c3d171f1b41e42613b54e76a3e8a12bf9cdf88c4ccb",
+    "modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.php": "5afd2689d4a67ddbfcbdc273d911adbac9f955e86bc8a12204f177ff4fe29414",
+    "modules/mod_sportsmanagement_uefawertung/mod_sportsmanagement_uefawertung.php": "c486b789646ef7304c4e71ebe5debe641ad5ce30d337e0a79271cadebd933e4c",
+    "admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.php": "cedaef57cf9ab7f23be47ee551901c116ac004cfe2f9035428184e74ab233f60",
+}
+
 # The two remaining plugin bridges still expose historical class aliases.
-# Trial their omission only when the reviewed bytes and native entry points match.
+# Retain their source files for compatibility tests; exclude only reviewed bytes.
 NATIVE_PLUGIN_BRIDGE_TRIAL = {
     "jsm_search": ("search_sportsmanagement.php", "650afc50807882c4c97b883151566d63eeaed0f755e2120a6a4f0af5bb89af30",
                    "src/Extension/Sportsmanagement.php"),
@@ -1147,10 +1183,12 @@ NATIVE_PLUGIN_BRIDGE_TRIAL = {
 
 
 def reviewed_native_entrypoint_trial(root, manifest):
-    """Omit only checked no-op module entries and reviewed plugin alias bridges.
+    """Select reviewed native entry-point exclusions for every Joomla 5/6 package.
 
-    Return both excluded files and replacement manifest bytes. Keep source
-    manifests, custom entry-point contents and existing installed copies intact.
+    Return excluded source paths and replacement manifest bytes. Never edit
+    source manifests or add these files to the component's upgrade deletion
+    inventory; Joomla's extension installer owns installed manifest updates.
+    The historical function name remains for callers of the earlier trial API.
     """
     omissions, replacements = set(), {}
     candidates = []
@@ -1160,8 +1198,11 @@ def reviewed_native_entrypoint_trial(root, manifest):
             continue
         group = "admin/modules" if client == "administrator" else "modules"
         element = str(relative_path(node.get("module", "")))
-        candidates.append(("module", group, element, element, element + ".php",
-                           None, "src/Dispatcher/Dispatcher.php"))
+        entry = element + ".php"
+        checksum = NATIVE_MODULE_ENTRYPOINTS.get(str(PurePosixPath(group) / element / entry))
+        if checksum is not None:
+            candidates.append(("module", group, element, element, entry,
+                               checksum, "src/Dispatcher/Dispatcher.php"))
     for node in manifest.findall("plugins/plugin"):
         name = node.get("plugin", "")
         if name in NATIVE_PLUGIN_BRIDGE_TRIAL:
@@ -1178,21 +1219,8 @@ def reviewed_native_entrypoint_trial(root, manifest):
         if not all((root / path).is_file() and not (root / path).is_symlink() for path in required):
             continue
         data = (root / entry_path).read_bytes()
-        if checksum is not None:
-            if hashlib.sha256(data).hexdigest() != checksum:
-                continue
-        else:
-            # Remove only a pure JEXEC guard; an executable legacy entry such
-            # as EventsRanking, or any customized entry, remains packaged.
-            try:
-                source = data.decode("utf-8")
-            except UnicodeDecodeError:
-                continue
-            source = re.sub(r"/\*[\s\S]*?\*/", "", source)
-            source = re.sub(r"(?m)^\s*//[^\n]*$", "", source)
-            source = re.sub(r"\s+", "", source)
-            if source not in ("<?php\\defined('_JEXEC')ordie;", "<?phpdefined('_JEXEC')ordie;"):
-                continue
+        if hashlib.sha256(data).hexdigest() != checksum:
+            continue
         raw = (root / manifest_path).read_bytes()
         tree = ET.fromstring(raw)
         files = tree.find("files")
@@ -1278,11 +1306,12 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     # All four reduced installation scenarios passed in run 50329610482.
     # Do not place these obsolete helpers in the upgrade deletion inventory.
     redundant.update(retired_import_helper_trial(root))
-    native_manifests = {}
-    if prune_native_entrypoints:
-        require(declared_only, 'Native entry-point trial requires a reduced package')
-        trial_entries, native_manifests = reviewed_native_entrypoint_trial(root, manifest)
-        redundant.update(trial_entries)
+    # Proven by the four real Joomla 5/6 reduced installation jobs (51558807930).
+    # All installers, including the independent module package derived from
+    # this ZIP, now omit the exact reviewed entries. Keep the old CLI flag
+    # accepted as a compatibility no-op.
+    native_entries, native_manifests = reviewed_native_entrypoint_trial(root, manifest)
+    redundant.update(native_entries)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -1328,10 +1357,9 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             validate_archived_manifest_files(manifest, names)
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
-                        f"Native trial manifest was not applied: {manifest_path}")
-            if prune_native_entrypoints:
-                require(not any(path.as_posix() in names for path in trial_entries),
-                        "Reviewed trial entry point leaked into ZIP")
+                        f"Native manifest was not applied: {manifest_path}")
+            require(not any(path.as_posix() in names for path in native_entries),
+                    "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
             require(archive.testzip() is None, "ZIP integrity check failed")
@@ -1398,7 +1426,7 @@ def main():
     parser.add_argument("--prune-retired-import-helpers", action="store_true",
                         help="Compatibility option: the reviewed XML parser and empty SEPA placeholder are now omitted by default")
     parser.add_argument("--prune-native-entrypoints", action="store_true",
-                        help="Trial removal of verified no-op module and two plugin bridges in reduced installers")
+                        help="Compatibility option: reviewed native entry points are omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

@@ -13,8 +13,6 @@ namespace Diddipoeler\Module\SportsManagementFirstLeagueOverview\Site\Helper;
 
 use Joomla\CMS\Factory;
 
-use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Module\SportsManagementFirstLeagueOverview\Site\Helper\FirstLeagueOverviewHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;

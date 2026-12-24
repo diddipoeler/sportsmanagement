@@ -11,7 +11,6 @@ namespace Diddipoeler\Module\SportsManagementTrainingsData\Site\Helper;
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Module\SportsManagementTrainingsData\Site\Helper\TrainingsDataHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;

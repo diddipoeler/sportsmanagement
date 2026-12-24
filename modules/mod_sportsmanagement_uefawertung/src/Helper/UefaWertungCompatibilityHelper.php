@@ -11,7 +11,6 @@ namespace Diddipoeler\Module\SportsManagementUefaWertung\Site\Helper;
 
 \defined('_JEXEC') or die;
 
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Module\SportsManagementUefaWertung\Site\Helper\UefaWertungHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;

@@ -1,0 +1,121 @@
+<?php
+/**
+ * Verify installed native module and plugin service providers without legacy entry files.
+ *
+ * @version 5.6.0
+ * @author diddipoeler
+ * @copyright Copyright (C) diddipoeler
+ * @license GNU General Public License version 2 or later; see LICENSE.txt
+ */
+declare(strict_types=1);
+
+use Joomla\CMS\Dispatcher\AbstractModuleDispatcher;
+use Joomla\CMS\Extension\ModuleInterface;
+use Joomla\CMS\Extension\PluginInterface;
+use Joomla\DI\Container;
+use Joomla\DI\ServiceProviderInterface;
+
+define('_JEXEC', 1);
+define('JPATH_BASE', '/var/www/html/administrator');
+require JPATH_BASE . '/includes/defines.php';
+require JPATH_LIBRARIES . '/bootstrap.php';
+
+$loader = new \Composer\Autoload\ClassLoader();
+// Isolated Joomla bootstrap: register the installed manifest namespaces
+// without executing the component bootstrap or any legacy entry file.
+$loader->addPsr4('Diddipoeler\\Component\\SportsManagement\\Administrator\\',
+    JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src');
+$loader->addPsr4('Diddipoeler\\Component\\SportsManagement\\Site\\',
+    JPATH_SITE . '/components/com_sportsmanagement/src');
+$loader->addPsr4('Joomla\\Component\\Finder\\Administrator\\',
+    JPATH_ADMINISTRATOR . '/components/com_finder/src');
+$loader->register(true);
+
+/**
+ * Read the installed XML namespace and register it with the isolated loader.
+ *
+ * @param \Composer\Autoload\ClassLoader $loader Installed class loader.
+ * @param string $base Extension directory.
+ * @param string $element Extension manifest basename.
+ * @param string $type Expected extension category.
+ * @param string $clientPrefix Module client namespace suffix, or empty for a plugin.
+ * @return string Installed extension namespace.
+ */
+function registerInstalledNamespace(
+    \Composer\Autoload\ClassLoader $loader,
+    string $base,
+    string $element,
+    string $type,
+    string $clientPrefix = ''
+): string {
+    $manifest = simplexml_load_file($base . '/' . $element . '.xml');
+    if (!$manifest || $manifest->getName() !== 'extension'
+        || (string) $manifest['type'] !== $type || (string) $manifest->namespace['path'] !== 'src') {
+        throw new RuntimeException('Invalid native manifest: ' . $element);
+    }
+    $namespace = trim((string) $manifest->namespace, "\\ \t\r\n");
+    if (str_starts_with($namespace, 'Diddipoeler\\') === false) {
+        throw new RuntimeException('Missing SportsManagement namespace: ' . $element);
+    }
+    $loader->addPsr4($namespace . '\\' . $clientPrefix, $base . '/src');
+
+    return $namespace;
+}
+
+/**
+ * Register the installed provider in its own DI container.
+ *
+ * @param string $base Extension directory.
+ * @return Container Container holding that extension's registered services.
+ */
+function registerInstalledProvider(string $base): Container
+{
+    $provider = require $base . '/services/provider.php';
+    if (!$provider instanceof ServiceProviderInterface) {
+        throw new RuntimeException('Invalid native service provider: ' . $base);
+    }
+    $container = new Container();
+    $container->registerServiceProvider($provider);
+
+    return $container;
+}
+
+foreach (['Site' => [JPATH_SITE, 29], 'Administrator' => [JPATH_ADMINISTRATOR, 1]]
+    as $client => [$root, $expectedCount]) {
+    $bases = glob($root . '/modules/mod_sportsmanagement_*', GLOB_ONLYDIR) ?: [];
+    if (count($bases) !== $expectedCount) {
+        throw new RuntimeException('Missing ' . $client . ' module packages: ' . count($bases));
+    }
+    foreach ($bases as $base) {
+        $element = basename($base);
+        $namespace = registerInstalledNamespace($loader, $base, $element, 'module', $client . '\\');
+        $class = $namespace . '\\' . $client . '\\Dispatcher\\Dispatcher';
+        if (!is_subclass_of($class, AbstractModuleDispatcher::class)) {
+            throw new RuntimeException('Native module dispatcher did not resolve: ' . $class);
+        }
+        $container = registerInstalledProvider($base);
+        if (!$container->get(ModuleInterface::class) instanceof ModuleInterface) {
+            throw new RuntimeException('Native module service did not resolve: ' . $element);
+        }
+        echo 'Resolved module service: ' . $element . PHP_EOL;
+    }
+}
+
+foreach (['system/jsm_bootstrap', 'system/jsm_ishupdate', 'system/jsm_registercomp',
+    'system/jsm_siscron', 'content/sportsmanagement_comments', 'user/jsmprofile',
+    'finder/jsm_search', 'extension/jsm_sportbootstrap'] as $name) {
+    $base = JPATH_ROOT . '/plugins/' . $name;
+    $element = basename($base);
+    $namespace = registerInstalledNamespace($loader, $base, $element, 'plugin');
+    $class = $namespace . '\\Extension\\' . substr($namespace, strrpos($namespace, '\\') + 1);
+    $container = registerInstalledProvider($base);
+    // Plugin factories require the real application, dispatcher and database.
+    // Check native class loading and registration here without dispatching
+    // operational events or invoking network/database writes.
+    if (!is_subclass_of($class, PluginInterface::class) || !$container->has(PluginInterface::class)) {
+        throw new RuntimeException('Native plugin service did not register: ' . $name);
+    }
+    echo 'Registered plugin service: ' . $name . PHP_EOL;
+}
+
+echo "Verified 30 module services and eight native plugin providers.\n";

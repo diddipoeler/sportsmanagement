@@ -47,6 +47,9 @@ class OptionalFilesTest(unittest.TestCase):
         omitted, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
         self.assertEqual(len(omitted), 31)
         self.assertEqual(len(replacements), 31)
+        self.assertEqual(len(BUILDER.NATIVE_MODULE_ENTRYPOINTS), 29)
+        self.assertEqual({str(path) for path in omitted if path.parts[0] != "plugins"},
+                         set(BUILDER.NATIVE_MODULE_ENTRYPOINTS))
         quickicon = PurePosixPath("admin/modules/mod_sportsmanagement_quickicon")
         self.assertIn(quickicon / "mod_sportsmanagement_quickicon.php", omitted)
         self.assertEqual(ET.fromstring(replacements[quickicon /
@@ -76,8 +79,17 @@ class OptionalFilesTest(unittest.TestCase):
                 source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_bytes((ROOT / base / name).read_bytes())
             source = root / base / "mod_sportsmanagement_ranking.php"
-            source.write_bytes(source.read_bytes() + b"\n echo 'custom';")
-            self.assertEqual(BUILDER.reviewed_native_entrypoint_trial(root, manifest), (set(), {}))
+            original = source.read_bytes()
+            # Even a modified guard literal or a comment-only change is not
+            # one of the reviewed source files.
+            for changed in (original + b"\n echo 'custom';",
+                            original.replace(b"'_JEXEC'", b"'_J EXEC'"),
+                            original + b"\n// custom metadata"):
+                source.write_bytes(changed)
+                self.assertEqual(BUILDER.reviewed_native_entrypoint_trial(root, manifest), (set(), {}))
+            source.write_bytes(original)
+            self.assertEqual(BUILDER.reviewed_native_entrypoint_trial(root, manifest)[0],
+                             {PurePosixPath(base / source.name)})
 
     def test_native_entrypoint_trial_rejects_wrong_module_client(self):
         manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
@@ -92,6 +104,58 @@ class OptionalFilesTest(unittest.TestCase):
             xml = root / base / "mod_sportsmanagement_quickicon.xml"
             xml.write_bytes(xml.read_bytes().replace(b'client="administrator"', b'client="site"'))
             self.assertEqual(BUILDER.reviewed_native_entrypoint_trial(root, manifest), (set(), {}))
+
+    def test_standard_and_compact_builds_omit_reviewed_native_entries(self):
+        import json
+        from zipfile import ZipFile
+        manifest = ET.fromstring("""<extension type="component" method="upgrade">
+            <element>com_sportsmanagement</element><version>5.6.0</version>
+            <scriptfile>script.joomla56.php</scriptfile>
+            <modules>
+                <module module="mod_sportsmanagement_ranking" client="site"/>
+                <module module="mod_sportsmanagement_quickicon" client="administrator"/>
+            </modules>
+            <plugins><plugin plugin="jsm_search" element="jsm_search" group="finder"/></plugins>
+            </extension>""")
+        entries, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
+        self.assertEqual(len(entries), 3)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("admin", "site", "media", "modules", "plugins", "plugins_cb"):
+                (root / name).mkdir()
+            for name in ("script.joomla56.php", "LICENSE.txt", "changelog.xml", "index.html"):
+                (root / name).write_bytes(b"fixture")
+            ET.ElementTree(manifest).write(root / "sportsmanagement.xml", encoding="utf-8")
+            for path in entries:
+                xml = next(p for p in replacements if p.parent == path.parent)
+                native = ("src/Extension/Sportsmanagement.php" if path.parts[0] == "plugins"
+                          else "src/Dispatcher/Dispatcher.php")
+                for source in (path, xml, path.parent / native, path.parent / "services/provider.php"):
+                    target = root / source
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes((ROOT / source).read_bytes())
+            for name, options in (("standard", {}), ("compact", {"declared_only": True}),
+                                  ("compat", {"prune_native_entrypoints": True})):
+                output = root / (name + ".zip")
+                BUILDER.build(root, output, **options)
+                with ZipFile(output) as archive:
+                    cleanup = json.loads(archive.read("jsm-legacy-cleanup.json"))
+                    for path in entries:
+                        self.assertNotIn(str(path), archive.namelist())
+                        self.assertNotIn(str(path), cleanup)
+                        self.assertTrue((root / path).is_file())
+                    for path, data in replacements.items():
+                        self.assertEqual(archive.read(str(path)), data)
+                        self.assertEqual((root / path).read_bytes(), (ROOT / path).read_bytes())
+            self.assertEqual((root / "standard.zip").read_bytes(),
+                             (root / "compat.zip").read_bytes())
+            custom = PurePosixPath("modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.php")
+            (root / custom).write_bytes(b"<?php echo 'custom';")
+            BUILDER.build(root, root / "custom.zip")
+            with ZipFile(root / "custom.zip") as archive:
+                self.assertEqual(archive.read(str(custom)), b"<?php echo 'custom';")
+                xml = custom.with_suffix(".xml")
+                self.assertEqual(archive.read(str(xml)), (ROOT / xml).read_bytes())
 
     def test_cleanup_inventory_only_hashes_reviewed_php_forwarders(self):
         import hashlib

@@ -13,9 +13,6 @@ namespace Diddipoeler\Module\SportsManagementBirthday\Site\Helper;
 
 use Joomla\CMS\Factory;
 
-use Diddipoeler\Component\SportsManagement\Site\Helper\PersonNameFormatter;
-use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
-use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Diddipoeler\Module\SportsManagementBirthday\Site\Helper\BirthdayHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
