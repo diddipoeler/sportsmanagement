@@ -45,7 +45,7 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq "class_alias(ClubModel::class, 'sportsmanagementModelclub')" admin/models/club.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('ClubModel', 'sportsmanagementModelclub')" admin/models/club.php
           grep -Fq 'final class ClubModel extends SportsManagementAdminModel' admin/src/Model/ClubModel.php
           grep -Fq 'RemoteImageDownloadHelper' admin/src/Model/ClubModel.php
           grep -Fq 'image_max_size' admin/src/Model/ClubModel.php
@@ -63,7 +63,7 @@ jobs:
           grep -Fq "['image/gif', 'image/jpeg', 'image/png', 'image/webp']" "$helper"
           grep -Fq '/images/com_sportsmanagement/database/' "$helper"
 
-          if grep -En 'file_get_contents\(|HttpFactory::getHttp\(\)->get\(' admin/src/Model/ClubModel.php; then
+          if grep -En 'file_get_contents\(|HttpFactory::getHttp\(\)->get\(|\(new HttpFactory\(\)\)->getHttp\(\)->get\(' admin/src/Model/ClubModel.php; then
             echo 'Direct remote download bypass remains in ClubModel.' >&2
             exit 1
           fi

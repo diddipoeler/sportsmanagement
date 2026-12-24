@@ -23,6 +23,11 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
     {
         public \Joomla\Database\DatabaseInterface $fixtureDatabase;
 
+        /**
+         * Return the fake database used by the quick-edit model.
+         *
+         * @return \Joomla\Database\DatabaseInterface Test database.
+         */
         protected function getDatabase(): \Joomla\Database\DatabaseInterface
         {
             return $this->fixtureDatabase;
@@ -52,6 +57,12 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
             return self::$response;
         }
 
+        /**
+         * Record a quick-edit geocoder lookup.
+         *
+         * @param string $address Search address.
+         * @return array Stubbed response.
+         */
         public function resolve(string $address): array
         {
             return $this->resolveDetailed($address);
@@ -369,13 +380,63 @@ namespace {
     $model = new \Diddipoeler\Component\SportsManagement\Administrator\Model\ClubModel();
     $model->fixtureDatabase = new class implements \Joomla\Database\DatabaseInterface {
         public int $lookups = 0;
+        /**
+         * Count the country-table query and return the query double.
+         *
+         * @return self Query double.
+         */
         public function createQuery(): self { ++$this->lookups; return $this; }
+        /**
+         * Pass through the requested identifier for the query double.
+         *
+         * @param string $name Database identifier.
+         * @return string Identifier.
+         */
         public function quoteName(string $name): string { return $name; }
+        /**
+         * Record the selected column in the query chain.
+         *
+         * @param string $name Selected column.
+         * @return self Query double.
+         */
         public function select(string $name): self { return $this; }
+        /**
+         * Accept the country table identifier.
+         *
+         * @param string $name Table identifier.
+         * @return self Query double.
+         */
         public function from(string $name): self { return $this; }
+        /**
+         * Accept the country filter.
+         *
+         * @param string $where Query condition.
+         * @return self Query double.
+         */
         public function where(string $where): self { return $this; }
+        /**
+         * Accept a bound country-code value.
+         *
+         * @param string $key Placeholder name.
+         * @param mixed $value Bound country code.
+         * @param string $type Parameter type.
+         * @return self Query double.
+         */
         public function bind(string $key, mixed &$value, string $type): self { return $this; }
+        /**
+         * Accept the query and its result limit.
+         *
+         * @param object $query Query double.
+         * @param int $offset Result offset.
+         * @param int $limit Result limit.
+         * @return void
+         */
         public function setQuery(object $query, int $offset, int $limit): void {}
+        /**
+         * Return the country name used in the test.
+         *
+         * @return string Country name.
+         */
         public function loadResult(): string { return 'Germany'; }
     };
     $applyCoordinates = new \ReflectionMethod($model, 'applyCoordinates');

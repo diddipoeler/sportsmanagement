@@ -6,12 +6,14 @@ on:
     paths:
       - 'admin/src/View/Club/HtmlView.php'
       - 'admin/assets/js/club-address-summary.js'
+      - '.github/tests/joomla56_club_address_summary.js'
       - '.github/workflows/joomla5-6-admin-club-runtime.yml'
   pull_request:
     branches: [master]
     paths:
       - 'admin/src/View/Club/HtmlView.php'
       - 'admin/assets/js/club-address-summary.js'
+      - '.github/tests/joomla56_club_address_summary.js'
       - '.github/workflows/joomla5-6-admin-club-runtime.yml'
 
 jobs:
@@ -33,6 +35,7 @@ jobs:
           test -f "$script"
           php -l "$view"
           node --check "$script"
+          node .github/tests/joomla56_club_address_summary.js
 
           grep -Fq 'final class HtmlView extends BaseHtmlView' "$view"
           grep -Fq 'CMSApplicationInterface $app' "$view"
@@ -46,7 +49,7 @@ jobs:
           from pathlib import Path
 
           view = Path('admin/src/View/Club/HtmlView.php').read_text(encoding='utf-8')
-          if view.count('Factory::getApplication()') != 1:
+          if view.count('Factory::getContainer()->get(AdministratorApplication::class)') != 1 or 'Factory::getApplication()' in view:
               raise SystemExit('Club view must reuse the application loaded by display()')
           PY
 
