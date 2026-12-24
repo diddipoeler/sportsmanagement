@@ -102,7 +102,7 @@ jobs:
           set -euo pipefail
           flags=()
           if [[ "$REDUCED" == "true" ]]; then
-            flags=(--declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers --prune-native-entrypoints --prune-native-helper-bridges)
+            flags=(--declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers --prune-native-entrypoints --prune-native-helper-bridges --prune-remaining-helper-bridges)
           fi
           python3 .github/scripts/build-joomla56-package.py "${flags[@]}" --output dist/com_sportsmanagement-joomla5-6.zip
       - name: Build split component and modules
@@ -885,8 +885,9 @@ jobs:
           spec.loader.exec_module(builder)
           manifest = ET.parse(root / 'sportsmanagement.xml').getroot()
           _, standard = builder.reviewed_native_entrypoint_trial(root, manifest)
-          omitted, trial = builder.experimental_native_helper_bridges(root, manifest, standard)
-          assert len(omitted) == 8, omitted
+          extended = '${{ inputs.reduced }}' == 'true'
+          omitted, trial = builder.experimental_native_helper_bridges(root, manifest, standard, extended=extended)
+          assert len(omitted) == (40 if extended else 8), omitted
           with ZipFile('dist/com_sportsmanagement-joomla5-6.zip') as archive:
               names = set(archive.namelist())
               for path in omitted:
@@ -895,13 +896,15 @@ jobs:
                   if '${{ matrix.scenario }}' != 'upgrade':
                       if path.parts[0] == 'modules':
                           installed = '/var/www/html/' + str(path)
+                      elif path.parts[:2] == ('admin', 'modules'):
+                          installed = '/var/www/html/administrator/' + str(path.relative_to('admin'))
                       else:
                           client = 'administrator/' if path.parts[0] == 'admin' else ''
                           installed = '/var/www/html/' + client + 'components/com_sportsmanagement/' + str(path.relative_to(path.parts[0]))
                       subprocess.run(['docker', 'exec', 'jsm-joomla', 'test', '!', '-e', installed], check=True)
               for path, data in trial.items():
                   assert archive.read(str(path)) == data, path
-          print('Verified eight promoted helper and module bridge exclusions.')
+          print(f'Verified {len(omitted)} reviewed helper and module bridge exclusions.')
           PY
       - name: Resolve installed native module and plugin service providers
         run: |

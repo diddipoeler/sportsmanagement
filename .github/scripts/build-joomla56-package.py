@@ -1293,7 +1293,82 @@ EXPERIMENTAL_COMPONENT_HELPERS = {
 }
 
 
-def experimental_native_helper_bridges(root, manifest, native_manifests):
+# Second-stage candidates: every remaining declared site's module helper and
+# the administrator quickicon helper dispatch through namespaced classes.
+# Retain source aliases for old template overrides and test the omissions only
+# in the reduced install matrix until both Joomla versions pass.
+NEXT_MODULE_HELPER_BRIDGES = {
+    "mod_sportsmanagement_ajax_top_navigation_menu": ("site", "AjaxTopNavigationHelper.php",
+        "1dd15c91d29222b73af310bd7b5e65df0dd2ffacad03b683cc9e45cc3641eafc"),
+    "mod_sportsmanagement_calendar": ("site", "CalendarHelper.php",
+        "38553602db96baefd9d18edcb7ad9370413d9cdf5ee0d3e4df614f756450a1a0"),
+    "mod_sportsmanagement_club_birthday": ("site", "ClubBirthdayHelper.php",
+        "ee383508caf66dc8cd9ef995104b3f1971296f57892995f9da95902697793441"),
+    "mod_sportsmanagement_clubicons": ("site", "ClubiconsHelper.php",
+        "3169557cfa678286d477daf01a1b99e2fcd15d889055d411776e637df78fdc66"),
+    "mod_sportsmanagement_count_rekord": ("site", "CountRekordHelper.php",
+        "8bcae36796ae96c7340876316820439638674c6efc645ab556b43c2221164f2e"),
+    "mod_sportsmanagement_firstleagueoverview": ("site", "FirstLeagueOverviewHelper.php",
+        "4733f33ed70af61c8605f27bc703e828bec890de617754b1a3d5a0eef306cd22"),
+    "mod_sportsmanagement_gcalendar": ("site", "GcalendarHelper.php",
+        "f91750486b179d6f61d4bbe7365d63b726e5e67a433cad27479d5cba70a1fb5d"),
+    "mod_sportsmanagement_google_calendar": ("site", "GoogleCalendarHelper.php",
+        "7d84321b4a2d024644231fa9016465bb37bc0d5d6ec6a218f1f56e6b7d023219"),
+    "mod_sportsmanagement_liveticker": ("site", "LivetickerHelper.php",
+        "de8348aa031a4b59f547527433496317a84b8104925b6243ff985aae43a648ec"),
+    "mod_sportsmanagement_matches": ("site", "MatchesHelper.php",
+        "0a9cae54052416b9f62c3e93c5e9e87d0c6ed4aa3b04218a400b604129759af8"),
+    "mod_sportsmanagement_matchesslider": ("site", "MatchesSliderHelper.php",
+        "632fdc2983afb79cd0d9cb6e67cd02f67dce7108644a084e342002a77f4a1660"),
+    "mod_sportsmanagement_navigation_menu": ("site", "NativeNavigationMenuHelper.php",
+        "27dd9836a5ed64850b63cff25781e66f4b61d6c139175c5c176064234e1f7fef"),
+    "mod_sportsmanagement_new_project": ("site", "NewProjectHelper.php",
+        "3f8d24d285fe09a0fe13754ce9a8caf09f9bd9b73e638af0a1623777acc14bd7"),
+    "mod_sportsmanagement_playground_ticker": ("site", "PlaygroundTickerHelper.php",
+        "e46dd6caa945a4b98526ce0518fe7803ac22740d7713f3c081ba06741734ae8c"),
+    "mod_sportsmanagement_playgroundplan": ("site", "PlaygroundPlanHelper.php",
+        "9a9ea0f05255fe1bd97e5c4033d9c1b5d13bdbb500f246fcba5dd83cc08777f0"),
+    "mod_sportsmanagement_projectmap": ("site", "ProjectMapHelper.php",
+        "11ef56d8b338775192df1c4de99690e359bfaa371ed9664526942ec5748a49a9"),
+    "mod_sportsmanagement_randomplayer": ("site", "RandomPlayerHelper.php",
+        "0d7898c5867915a03b6a00c2abcf847ed53150de51cd6acf3ad3f7c26564911a"),
+    "mod_sportsmanagement_rquotes": ("site", "RquotesHelper.php",
+        "f8eab9843de1c9d24aa7264b7d80d6d4b88da7f507223200d5ca559c0a062fee"),
+    "mod_sportsmanagement_sports_type_statistics": ("site", "SportsTypeStatisticsHelper.php",
+        "47c6ecffdda5b3306d8052ae3ae5de499985c67cdf80a9c2b5e6d546b46c1e4e"),
+    "mod_sportsmanagement_teamplayers": ("site", "TeamPlayersHelper.php",
+        "3215797ad9382d462393ed406dc86cca938dd76fe422e342013bc50b127ff815"),
+    "mod_sportsmanagement_teamstatistics_counter": ("site", "TeamStatisticsCounterHelper.php",
+        "522ff4ae4fde187791040a2aedd7ee533d7557a53fc12947914182d942299343"),
+    "mod_sportsmanagement_teamstats_ranking": ("site", "TeamStatsRankingHelper.php",
+        "762744fed26be6c0e4feba7bbfbed077962122fb06969c70d48bc8beb2d7fcb8"),
+    "mod_sportsmanagement_top_tipper": ("site", "TopTipperHelper.php",
+        "8985df8fa254c3449b0503300ea1a8f70ab30482189928caab0f40130f0fbaa4"),
+    "mod_sportsmanagement_trainingsdata": ("site", "TrainingsDataHelper.php",
+        "6d8ddb47c088eaaf3c2fc642a3998d9a7732d5dfa624536d381036c1ee3bec53"),
+    "mod_sportsmanagement_uefawertung": ("site", "UefaWertungHelper.php",
+        "3115966aa09c1271bce5376c6eb525fe331358d83980446aa6f2d403c5bbb0e4"),
+    "mod_sportsmanagement_quickicon": ("administrator", "QuickIconHelper.php",
+        "a0460965a1c0cb5e09790dd097b899f0545db8d38525ef9d2c7edad4391c4127"),
+}
+
+NEXT_COMPONENT_HELPER_BRIDGES = {
+    "admin/helpers/RRobin.class.php": ("3e2c63c4ed49d2943ecf6efb774d9259795da40071c22ba81c8db049d1d68297",
+        ("admin/src/Legacy/Scheduling/RRobin.php",)),
+    "admin/helpers/class.roundrobin.php": ("5ec028becf002d77d25c494a7e3c69b243e77ee674269bdc9d56cc5f4791d4e5",
+        ("admin/src/Legacy/Scheduling/RoundRobin.php",)),
+    "admin/helpers/XMLParser.class.php": ("6574653f2823a276b466cb0a59ef672391999d2d23d5ff7580b468adc61c8778",
+        ("admin/src/Legacy/Xml/SportsManagementLegacyXmlParser.php",)),
+    "admin/helpers/parser_php5.php": ("d72cd36c67f703af4b6a03750ab9289c6d45666549838ad100202e17473324bf",
+        ("admin/src/Legacy/Xml/XMLTag.php", "admin/src/Legacy/Xml/SportsManagementLegacyPhp5XmlParser.php",)),
+    "admin/helpers/ical.php": ("5830f883a9c8f9b71aa4a06d510dfde5f4bad9bc424fba89c06cd0bd41295f5e",
+        ("admin/src/Legacy/Calendar/IcalParser.php",)),
+    "admin/helpers/parsecsv.lib.php": ("895fbc9d0efb2e780a37a0e9416e2d040eb8ae4eb05b649dd6548425a161005b",
+        ("admin/src/Legacy/Csv/ParseCsv.php",)),
+}
+
+
+def experimental_native_helper_bridges(root, manifest, native_manifests, extended=False):
     """Select exact historical bridges reviewed in reduced installation tests.
 
     Start with the standard package's already rewritten manifest where one
@@ -1312,27 +1387,35 @@ def experimental_native_helper_bridges(root, manifest, native_manifests):
         return (node.tag, tuple(sorted(node.attrib.items())), (node.text or "").strip(),
                 tuple(signature(child) for child in node))
 
+    module_bridges = {element: ("site", EXPERIMENTAL_MODULE_NATIVE_HELPERS[element], candidates)
+                      for element, candidates in EXPERIMENTAL_MODULE_BRIDGES.items()}
+    if extended:
+        module_bridges.update({element: (client, native, {"helper.php": checksum})
+                               for element, (client, native, checksum) in NEXT_MODULE_HELPER_BRIDGES.items()})
     for node in manifest.findall("modules/module"):
         element = node.get("module", "")
-        if node.get("client", "site") != "site" or element not in EXPERIMENTAL_MODULE_BRIDGES:
+        if element not in module_bridges:
             continue
-        base = PurePosixPath("modules") / element
+        client, native, candidates = module_bridges[element]
+        if node.get("client", "site") != client:
+            continue
+        base = PurePosixPath("admin/modules" if client == "administrator" else "modules") / element
         manifest_path = base / (element + ".xml")
         if not all(regular(path) for path in (manifest_path, base / "services/provider.php",
                                             base / "src/Dispatcher/Dispatcher.php",
-                                            base / "src/Helper" / EXPERIMENTAL_MODULE_NATIVE_HELPERS[element])):
+                                            base / "src/Helper" / native)):
             continue
         raw = replacements.get(manifest_path, (root / manifest_path).read_bytes())
         tree = ET.fromstring(raw)
         files = tree.find("files")
-        if (tree.get("type") != "module" or tree.get("client", "site") != "site"
+        if (tree.get("type") != "module" or tree.get("client", "site") != client
                 or tree.find("namespace[@path='src']") is None
                 or not (tree.findtext("namespace") or "").strip() or files is None
                 or not any(n.get("module") == element and (n.text or "").strip() == "services"
                            for n in files.findall("folder"))
                 or not any((n.text or "").strip() == "src" for n in files.findall("folder"))):
             continue
-        for filename, checksum in EXPERIMENTAL_MODULE_BRIDGES[element].items():
+        for filename, checksum in candidates.items():
             entry = base / filename
             if not regular(entry) or hashlib.sha256((root / entry).read_bytes()).hexdigest() != checksum:
                 continue
@@ -1356,9 +1439,13 @@ def experimental_native_helper_bridges(root, manifest, native_manifests):
             raw = patched
             replacements[manifest_path] = raw
 
-    for name, (checksum, native) in EXPERIMENTAL_COMPONENT_HELPERS.items():
+    component_bridges = {name: (checksum, (native,)) for name, (checksum, native)
+                         in EXPERIMENTAL_COMPONENT_HELPERS.items()}
+    if extended:
+        component_bridges.update(NEXT_COMPONENT_HELPER_BRIDGES)
+    for name, (checksum, natives) in component_bridges.items():
         path = PurePosixPath(name)
-        if regular(path) and regular(PurePosixPath(native)) and hashlib.sha256(
+        if regular(path) and all(regular(PurePosixPath(native)) for native in natives) and hashlib.sha256(
                 (root / path).read_bytes()).hexdigest() == checksum:
             omissions.add(path)
     return omissions, replacements
@@ -1367,7 +1454,8 @@ def experimental_native_helper_bridges(root, manifest, native_manifests):
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False,
           prune_retired_installer=False, prune_retired_import_helpers=False,
-          prune_native_entrypoints=False, prune_native_helper_bridges=False):
+          prune_native_entrypoints=False, prune_native_helper_bridges=False,
+          prune_remaining_helper_bridges=False):
     """Create and verify a ZIP with no repository wrapper directory."""
     manifest = ET.parse(root / "sportsmanagement.xml").getroot()
     validate_manifest(root, manifest)
@@ -1424,7 +1512,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     native_entries, native_manifests = reviewed_native_entrypoint_trial(root, manifest)
     redundant.update(native_entries)
     experimental_entries, native_manifests = experimental_native_helper_bridges(
-        root, manifest, native_manifests)
+        root, manifest, native_manifests, extended=prune_remaining_helper_bridges)
     redundant.update(experimental_entries)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
@@ -1543,10 +1631,13 @@ def main():
                         help="Compatibility option: reviewed native entry points are omitted by default")
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
+    parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
+                        help="Experimental: omit the remaining reviewed module and historical helper bridges")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,
-          args.prune_retired_import_helpers, args.prune_native_entrypoints, args.prune_native_helper_bridges)
+          args.prune_retired_import_helpers, args.prune_native_entrypoints, args.prune_native_helper_bridges,
+          args.prune_remaining_helper_bridges)
 
 
 if __name__ == "__main__":

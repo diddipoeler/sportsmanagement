@@ -299,7 +299,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Build combined experimental reduced package
-        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers --prune-native-entrypoints --prune-native-helper-bridges --output dist/com_sportsmanagement-reduced-test.zip
+        run: python3 .github/scripts/build-joomla56-package.py --declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers --prune-native-entrypoints --prune-native-helper-bridges --prune-remaining-helper-bridges --output dist/com_sportsmanagement-reduced-test.zip
       - name: Verify combined reduced package footprint
         shell: bash
         run: |
@@ -338,8 +338,17 @@ jobs:
               for path in experimental:
                   assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
+              all_trial, reduced_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements, extended=True)
+              remaining = all_trial - experimental
+              assert len(remaining) == 32, remaining
+              for path in remaining:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              expected.difference_update(str(path) for path in remaining)
               for path, data in trial_manifests.items():
-                  assert full.read(str(path)) == compact.read(str(path)) == reduced.read(str(path)) == data, path
+                  assert full.read(str(path)) == compact.read(str(path)) == data, path
+              for path, data in reduced_manifests.items():
+                  assert reduced.read(str(path)) == data, path
               for exclusions in (builder.duplicate_legacy_menu_metadata(root),
                                  builder.legacy_agegroup_layout_bridges(root),
                                  builder.legacy_season_layout_bridges(root),
@@ -363,7 +372,7 @@ jobs:
               assert retained == expected, f"Unexpected combined exclusions: missing={sorted(expected - retained)}, extra={sorted(retained - expected)}"
               assert retained <= original, "Unexpected entries"
               for name in retained:
-                  if name not in {str(path) for path in trial_manifests}:
+                  if name not in {str(path) for path in reduced_manifests}:
                       assert full.read(name) == reduced.read(name), name
               assert json.loads(reduced.read("jsm-legacy-cleanup.json")) == cleanup
               removed = original - retained
@@ -372,8 +381,8 @@ jobs:
               print(f"- Files saved: {len(removed):,}")
               print(f"- Extracted bytes saved: {sum(full.getinfo(n).file_size for n in removed):,}")
               print(f"- ZIP bytes saved: {full_path.stat().st_size - reduced_path.stat().st_size:,}")
-              print("- Retained files and rewritten manifests are byte-identical across installer variants.")
-              print("- All 39 reviewed module, plugin and helper bridges are absent from every installer.")
+              print("- Retained files are byte-identical except the reviewed reduced module manifests.")
+              print("- 39 reviewed bridges are absent from every installer; 32 more are absent from the reduced test package.")
           PY
       - name: Verify native-only entries in standard split installers
         shell: bash

@@ -12,6 +12,7 @@ declare(strict_types=1);
 use Joomla\CMS\Dispatcher\AbstractModuleDispatcher;
 use Joomla\CMS\Extension\ModuleInterface;
 use Joomla\CMS\Extension\PluginInterface;
+use Joomla\CMS\Helper\HelperFactoryInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 
@@ -58,6 +59,16 @@ function registerInstalledNamespace(
         || (string) $manifest['type'] !== $type || (string) $manifest->namespace['path'] !== 'src') {
         throw new RuntimeException('Invalid native manifest: ' . $element);
     }
+    $serviceFolder = false;
+    $sourceFolder = false;
+    foreach ($manifest->files->folder as $folder) {
+        $serviceFolder = $serviceFolder || (trim((string) $folder) === 'services'
+            && (string) $folder[$type] === $element);
+        $sourceFolder = $sourceFolder || trim((string) $folder) === 'src';
+    }
+    if (!$serviceFolder || !$sourceFolder) {
+        throw new RuntimeException('Manifest does not declare native services/src: ' . $element);
+    }
     $namespace = trim((string) $manifest->namespace, "\\ \t\r\n");
     if (str_starts_with($namespace, 'Diddipoeler\\') === false) {
         throw new RuntimeException('Missing SportsManagement namespace: ' . $element);
@@ -86,6 +97,39 @@ function registerInstalledProvider(string $base): Container
     return $container;
 }
 
+// Explicit runtime helper inventory: instantiate through Joomla's own factory,
+// not through the source compatibility alias files.
+$siteHelpers = [
+    'mod_sportsmanagement_act_season' => 'ActSeasonHelper',
+    'mod_sportsmanagement_ajax_top_navigation_menu' => 'AjaxTopNavigationHelper',
+    'mod_sportsmanagement_birthday' => 'BirthdayHelper',
+    'mod_sportsmanagement_calendar' => 'CalendarHelper',
+    'mod_sportsmanagement_club_birthday' => 'ClubBirthdayHelper',
+    'mod_sportsmanagement_clubicons' => 'ClubiconsHelper',
+    'mod_sportsmanagement_count_rekord' => 'CountRekordHelper',
+    'mod_sportsmanagement_eventsranking' => 'EventsRankingHelper',
+    'mod_sportsmanagement_firstleagueoverview' => 'FirstLeagueOverviewHelper',
+    'mod_sportsmanagement_gcalendar' => 'GcalendarHelper',
+    'mod_sportsmanagement_google_calendar' => 'GoogleCalendarHelper',
+    'mod_sportsmanagement_liveticker' => 'LivetickerHelper',
+    'mod_sportsmanagement_matches' => 'MatchesHelper',
+    'mod_sportsmanagement_matchesslider' => 'MatchesSliderHelper',
+    'mod_sportsmanagement_navigation_menu' => 'NativeNavigationMenuHelper',
+    'mod_sportsmanagement_new_project' => 'NewProjectHelper',
+    'mod_sportsmanagement_playground_ticker' => 'PlaygroundTickerHelper',
+    'mod_sportsmanagement_playgroundplan' => 'PlaygroundPlanHelper',
+    'mod_sportsmanagement_projectmap' => 'ProjectMapHelper',
+    'mod_sportsmanagement_randomplayer' => 'RandomPlayerHelper',
+    'mod_sportsmanagement_ranking' => 'RankingHelper',
+    'mod_sportsmanagement_rquotes' => 'RquotesHelper',
+    'mod_sportsmanagement_sports_type_statistics' => 'SportsTypeStatisticsHelper',
+    'mod_sportsmanagement_teamplayers' => 'TeamPlayersHelper',
+    'mod_sportsmanagement_teamstatistics_counter' => 'TeamStatisticsCounterHelper',
+    'mod_sportsmanagement_teamstats_ranking' => 'TeamStatsRankingHelper',
+    'mod_sportsmanagement_top_tipper' => 'TopTipperHelper',
+    'mod_sportsmanagement_trainingsdata' => 'TrainingsDataHelper',
+    'mod_sportsmanagement_uefawertung' => 'UefaWertungHelper',
+];
 foreach (['Site' => [JPATH_SITE, 29], 'Administrator' => [JPATH_ADMINISTRATOR, 1]]
     as $client => [$root, $expectedCount]) {
     $bases = glob($root . '/modules/mod_sportsmanagement_*', GLOB_ONLYDIR) ?: [];
@@ -103,7 +147,20 @@ foreach (['Site' => [JPATH_SITE, 29], 'Administrator' => [JPATH_ADMINISTRATOR, 1
         if (!$container->get(ModuleInterface::class) instanceof ModuleInterface) {
             throw new RuntimeException('Native module service did not resolve: ' . $element);
         }
-        echo 'Resolved module service: ' . $element . PHP_EOL;
+        if ($client === 'Site') {
+            $helperName = $siteHelpers[$element] ?? '';
+            if ($helperName === '') {
+                throw new RuntimeException('No native helper inventory entry: ' . $element);
+            }
+            $helperClass = $namespace . '\\Site\\Helper\\' . $helperName;
+            $helper = $container->get(HelperFactoryInterface::class)->getHelper($helperName);
+            if (!$helper instanceof $helperClass) {
+                throw new RuntimeException('Native helper factory failed: ' . $helperClass);
+            }
+        } elseif (!class_exists($namespace . '\\Administrator\\Helper\\QuickIconHelper')) {
+            throw new RuntimeException('Native quickicon helper did not autoload.');
+        }
+        echo 'Resolved module service and native helper: ' . $element . PHP_EOL;
     }
 }
 

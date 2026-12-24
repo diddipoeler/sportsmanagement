@@ -16,6 +16,63 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class NativeHelperTrialTest(unittest.TestCase):
+    def test_remaining_modules_and_historical_helpers_are_reduced_only(self):
+        manifest = ET.fromstring("""<extension type="component" method="upgrade">
+            <element>com_sportsmanagement</element><version>5.6.0</version>
+            <scriptfile>script.joomla56.php</scriptfile><modules/></extension>""")
+        sources = set()
+        expected = set()
+        for element, (client, native, _) in BUILDER.NEXT_MODULE_HELPER_BRIDGES.items():
+            ET.SubElement(manifest.find("modules"), "module", module=element, client=client)
+            base = PurePosixPath("admin/modules" if client == "administrator" else "modules") / element
+            expected.add(base / "helper.php")
+            for name in ("helper.php", element + ".php", element + ".xml", "services/provider.php",
+                         "src/Dispatcher/Dispatcher.php", "src/Helper/" + native):
+                sources.add(base / name)
+        for name, (_, natives) in BUILDER.NEXT_COMPONENT_HELPER_BRIDGES.items():
+            expected.add(PurePosixPath(name))
+            sources.add(PurePosixPath(name))
+            sources.update(map(PurePosixPath, natives))
+        self.assertEqual(len(expected), 32)
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("admin", "site", "media", "modules", "plugins", "plugins_cb"):
+                (root / name).mkdir()
+            for name in ("script.joomla56.php", "LICENSE.txt", "changelog.xml", "index.html"):
+                (root / name).write_bytes(b"fixture")
+            ET.ElementTree(manifest).write(root / "sportsmanagement.xml", encoding="utf-8")
+            for path in sources:
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / path).read_bytes())
+            _, regular_xml = BUILDER.reviewed_native_entrypoint_trial(root, manifest)
+            standard, _ = BUILDER.experimental_native_helper_bridges(root, manifest, regular_xml)
+            self.assertEqual(standard, set())
+            omitted, reduced_xml = BUILDER.experimental_native_helper_bridges(
+                root, manifest, regular_xml, extended=True)
+            self.assertEqual(omitted, expected)
+            self.assertEqual(len(reduced_xml), 26)
+            BUILDER.build(root, root / "regular.zip")
+            BUILDER.build(root, root / "reduced.zip", prune_remaining_helper_bridges=True)
+            with ZipFile(root / "regular.zip") as full, ZipFile(root / "reduced.zip") as reduced:
+                self.assertEqual(set(full.namelist()) - set(reduced.namelist()), set(map(str, expected)))
+                for path, data in reduced_xml.items():
+                    self.assertEqual(reduced.read(str(path)), data)
+                    self.assertIn(b"helper.php", full.read(str(path)))
+                    self.assertNotIn(b">helper.php</filename>", data)
+                self.assertEqual(full.read("jsm-legacy-cleanup.json"), reduced.read("jsm-legacy-cleanup.json"))
+            for path in sources:
+                self.assertEqual((root / path).read_bytes(), (ROOT / path).read_bytes())
+
+            quickicon = PurePosixPath("admin/modules/mod_sportsmanagement_quickicon/helper.php")
+            (root / quickicon).write_bytes((root / quickicon).read_bytes() + b"\n// local override")
+            xml = PurePosixPath("admin/helpers/parser_php5.php")
+            (root / "admin/src/Legacy/Xml/XMLTag.php").unlink()
+            changed, _ = BUILDER.experimental_native_helper_bridges(
+                root, manifest, regular_xml, extended=True)
+            self.assertEqual(changed, expected - {quickicon, xml})
+
     def test_trial_changes_only_reviewed_files_and_manifests(self):
         manifest = ET.fromstring("""<extension type="component" method="upgrade">
             <element>com_sportsmanagement</element><version>5.6.0</version>

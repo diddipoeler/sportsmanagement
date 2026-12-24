@@ -32,7 +32,20 @@ $loader->addPsr4('Diddipoeler\\Component\\SportsManagement\\Site\\',
     JPATH_SITE . '/components/com_sportsmanagement/src');
 $loader->register(true);
 
-$db = Factory::getContainer()->get(DatabaseInterface::class);
+// Table constructors dispatch Joomla events through the active application.
+// Mirror administrator/includes/app.php without executing a web request.
+$_SERVER['HTTP_HOST'] ??= 'localhost';
+$_SERVER['REQUEST_URI'] ??= '/administrator/index.php';
+$_SERVER['REQUEST_METHOD'] ??= 'GET';
+$container = Factory::getContainer();
+$container->alias('session.web', 'session.web.administrator')
+    ->alias('session', 'session.web.administrator')
+    ->alias('JSession', 'session.web.administrator')
+    ->alias(\Joomla\CMS\Session\Session::class, 'session.web.administrator')
+    ->alias(\Joomla\Session\Session::class, 'session.web.administrator')
+    ->alias(\Joomla\Session\SessionInterface::class, 'session.web.administrator');
+Factory::$application = $container->get(\Joomla\CMS\Application\AdministratorApplication::class);
+$db = $container->get(DatabaseInterface::class);
 $address = ['country' => 'DEU', 'location' => 'Berlin', 'zipcode' => '10115', 'address' => 'Teststraße 1'];
 $request = ClubAddressHelper::buildRequest($address, $db);
 if ($request !== ['query' => 'Teststraße 1, 10115 Berlin', 'countryCode' => 'de']) {
