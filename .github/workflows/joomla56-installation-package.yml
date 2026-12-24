@@ -10,6 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Audit reviewed legacy source references
+        run: python3 .github/scripts/audit-joomla56-bridge-references.py --output /tmp/jsm-bridge-references.json
+      - name: Upload legacy source retirement inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: joomla56-legacy-source-references
+          path: /tmp/jsm-bridge-references.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Validate installation test shell syntax
         run: |
           bash -n .github/tests/joomla56_upgrade_fixture.sh
@@ -115,6 +124,7 @@ jobs:
           find modules admin/modules -path '*/src/Dispatcher/Dispatcher.php' -type f -print0 | xargs -0 -r -n 1 php -l
           php .github/tests/joomla56_match_modules_asset_reuse.php
           php .github/tests/joomla56_module_dispatcher_failure_isolation.php
+          php .github/tests/joomla56_navigation_helper_factory.php
       - name: Verify administrator save-as-copy source handling
         run: |
           php -l admin/src/Model/SportsManagementAdminModel.php

@@ -24,7 +24,7 @@ use Joomla\Registry\Registry;
 class NavigationMenuHelper
 {
     private Registry $params;
-    private CMSApplicationInterface $app;
+    private ?CMSApplicationInterface $app = null;
     private DatabaseInterface $db;
     private int $projectId = 0;
     private int $teamId = 0;
@@ -37,24 +37,29 @@ class NavigationMenuHelper
      * Initialise the navigation helper and optional Joomla dependencies.
      * Uses supplied params, site application and database when available
      * and derives selected navigation state for existing legacy callers.
-     * @param Registry|null $params Optional module configuration.
+     * Joomla's HelperFactory passes an array of factory options; the native
+     * dispatcher supplies module params and application later via getData().
+     * Legacy callers may still pass a Registry directly.
+     * @param array|Registry|null $params Factory options or legacy module configuration.
      * @param CMSApplicationInterface|null $app Optional active site application.
      * @param DatabaseInterface|null $db Optional database connection.
      * @return void
      */
     public function __construct(
-        ?Registry $params = null,
+        array|Registry|null $params = null,
         ?CMSApplicationInterface $app = null,
         ?DatabaseInterface $db = null
     ) {
-        $this->params = $params ?? new Registry();
-        $this->app = $app ?? self::siteApplication();
+        $this->params = $params instanceof Registry ? $params : new Registry();
+        // Factory construction must not resolve an application before the
+        // dispatcher supplies the request context. Preserve legacy behaviour.
+        $this->app = is_array($params) ? $app : ($app ?? self::siteApplication());
 
         if ($db !== null) {
             $this->db = $db;
         }
 
-        if ($params !== null) {
+        if ($params instanceof Registry) {
             $this->initialiseState();
         }
     }
@@ -192,7 +197,7 @@ class NavigationMenuHelper
      */
     private function initialiseState(): void
     {
-        $input = $this->app->getInput();
+        $input = ($this->app ??= self::siteApplication())->getInput();
         $defaultProject = self::normaliseMenuItemId($this->params->get('default_project_id', 0));
         $this->projectId = $input->getCmd('option') === 'com_sportsmanagement'
             ? max(0, $input->getInt('p', $defaultProject))
@@ -557,7 +562,7 @@ class NavigationMenuHelper
             return false;
         }
 
-        $input = $this->app->getInput();
+        $input = ($this->app ??= self::siteApplication())->getInput();
         $base = [
             'cfg_which_database' => self::databaseSelector(
                 $input->get('cfg_which_database', $this->params->get('cfg_which_database', 0), 'raw')

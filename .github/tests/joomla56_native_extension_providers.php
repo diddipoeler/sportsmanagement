@@ -153,9 +153,18 @@ foreach (['Site' => [JPATH_SITE, 29], 'Administrator' => [JPATH_ADMINISTRATOR, 1
                 throw new RuntimeException('No native helper inventory entry: ' . $element);
             }
             $helperClass = $namespace . '\\Site\\Helper\\' . $helperName;
-            $helper = $container->get(HelperFactoryInterface::class)->getHelper($helperName);
+            $factory = $container->get(HelperFactoryInterface::class);
+            $helper = $factory->getHelper($helperName);
             if (!$helper instanceof $helperClass) {
                 throw new RuntimeException('Native helper factory failed: ' . $helperClass);
+            }
+            // Joomla passes its configuration array even when no Registry or
+            // application has been supplied yet. Exercise non-empty options too.
+            if ($element === 'mod_sportsmanagement_navigation_menu') {
+                $configured = $factory->getHelper($helperName, ['probe' => true]);
+                if (!$configured instanceof $helperClass) {
+                    throw new RuntimeException('Navigation helper rejected factory options.');
+                }
             }
         } elseif (!class_exists($namespace . '\\Administrator\\Helper\\QuickIconHelper')) {
             throw new RuntimeException('Native quickicon helper did not autoload.');

@@ -872,6 +872,7 @@ jobs:
               print("Verified native form replacements:", ", ".join(p.name for p in sorted(forms)))
           PY
       - name: Verify promoted native helper bridge omissions
+        id: native_bridge_archive_check
         run: |
           python3 - <<'PY'
           import importlib.util
@@ -912,6 +913,7 @@ jobs:
           docker exec jsm-joomla php -l /tmp/jsm-native-extension-providers.php
           docker exec jsm-joomla php /tmp/jsm-native-extension-providers.php
       - name: Verify native club geodata persistence and readback
+        if: ${{ !cancelled() && steps.native_bridge_archive_check.outcome == 'success' }}
         run: |
           docker cp .github/tests/joomla56_club_geodata_persistence.php jsm-joomla:/tmp/jsm-club-geodata-persistence.php
           docker exec jsm-joomla php -l /tmp/jsm-club-geodata-persistence.php
