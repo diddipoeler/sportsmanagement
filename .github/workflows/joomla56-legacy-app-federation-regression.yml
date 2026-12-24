@@ -9,6 +9,7 @@ name: Joomla 5/6 legacy application and federation regression
       - 'admin/helpers/sportsmanagement.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - '.github/tests/joomla56-legacy-app-federation-regression.php'
       - '.github/workflows/joomla56-legacy-app-federation-regression.yml'
   pull_request:
@@ -44,5 +45,6 @@ jobs:
             site/src/Model/SportsmanagementLegacyModel.php \
             admin/helpers/sportsmanagement.php \
             modules/mod_sportsmanagement_act_season/helper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
       - name: Verify legacy resolvers and bounded federation IDs
         run: php .github/tests/joomla56-legacy-app-federation-regression.php

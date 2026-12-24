@@ -8,6 +8,8 @@ on:
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch532.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +18,8 @@ on:
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch532.yml'
 
 permissions:
@@ -39,6 +43,8 @@ jobs:
             admin/models/imagehandler.php
             modules/mod_sportsmanagement_eventsranking/helper.php
             modules/mod_sportsmanagement_birthday/helper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -55,5 +61,5 @@ jobs:
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_eventsranking/helper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           grep -Fq -- '(new EventsRankingHelper())->getData($registry, $database)' modules/mod_sportsmanagement_eventsranking/helper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
-          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_birthday/helper.php
-          grep -Fq -- 'public static function getData($params, ?DatabaseInterface $database = null): array' modules/mod_sportsmanagement_birthday/helper.php
+          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_birthday/helper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+          grep -Fq -- 'public static function getData($params, ?DatabaseInterface $database = null): array' modules/mod_sportsmanagement_birthday/helper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php

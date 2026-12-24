@@ -37,11 +37,16 @@ jobs:
         run: |
           php .github/scripts/check-php-function-docs.php \
             modules/mod_sportsmanagement_birthday/helper.php \
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php \
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php \
             modules/mod_sportsmanagement_eventsranking/helper.php \
             modules/mod_sportsmanagement_playgroundplan/helper.php \
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php \
             modules/mod_sportsmanagement_teamstats_ranking/helper.php \
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php \
             modules/mod_sportsmanagement_rquotes/helper.php \
             modules/mod_sportsmanagement_ranking/helper.php \
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php \
             site/helpers/comments.php \
             site/helpers/ranking.php \
             site/src/Legacy/Ranking/JSMRanking.php \

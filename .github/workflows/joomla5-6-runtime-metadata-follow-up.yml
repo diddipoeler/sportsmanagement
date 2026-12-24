@@ -108,6 +108,7 @@ jobs:
             modules/mod_sportsmanagement_new_project/tmpl/native.php
             modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php
             modules/mod_sportsmanagement_act_season/helper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
             modules/mod_sportsmanagement_act_season/services/provider.php
             modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
@@ -127,6 +128,7 @@ jobs:
             modules/mod_sportsmanagement_gcalendar/tmpl/default.php
             modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.php
             modules/mod_sportsmanagement_projectmap/helper.php
+            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
             modules/mod_sportsmanagement_projectmap/services/provider.php
             modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
@@ -134,6 +136,7 @@ jobs:
             modules/mod_sportsmanagement_projectmap/tmpl/vectormap.php
             modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
             modules/mod_sportsmanagement_firstleagueoverview/helper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
             modules/mod_sportsmanagement_firstleagueoverview/services/provider.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
@@ -256,7 +259,7 @@ jobs:
           grep -Fq 'getWebAssetManager()' modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
           grep -Fq "SiteRouteHelper::view('ranking'" modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
-          if grep -Fq '\Joomla\CMS\Factory::' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php; then
+          if grep -Fq '\Joomla\CMS\Factory::' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php; then
             echo 'First League Overview contains redundant fully qualified Factory access' >&2
             exit 1
           fi

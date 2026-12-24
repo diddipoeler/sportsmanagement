@@ -8,6 +8,7 @@ on:
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch649.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch649.yml'
 
 permissions:
@@ -40,6 +42,7 @@ jobs:
             admin/src/Model/MatchLegacyModel.php
             site/src/Model/NextmatchModel.php
             modules/mod_sportsmanagement_projectmap/helper.php
+            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -69,7 +72,7 @@ jobs:
           if '$team->team_slug =' not in segment or '$team->projectteam_slug =' not in segment:
               raise SystemExit('Nextmatch project-team slugs are not built in PHP')
 
-          projectmap = Path('modules/mod_sportsmanagement_projectmap/helper.php').read_text()
+          projectmap = Path('modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php').read_text()
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in projectmap:
               raise SystemExit('ProjectMap database helper is missing')
           if '$database = self::joomlaDatabase($database);' not in projectmap:

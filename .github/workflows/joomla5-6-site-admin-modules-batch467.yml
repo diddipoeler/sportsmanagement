@@ -10,7 +10,9 @@ on:
       - 'admin/models/fields/favteam.php'
       - 'admin/models/fields/acteventtype.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch467.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -21,7 +23,9 @@ on:
       - 'admin/models/fields/favteam.php'
       - 'admin/models/fields/acteventtype.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch467.yml'
 
 permissions:
@@ -48,7 +52,9 @@ jobs:
             admin/models/fields/favteam.php
             admin/models/fields/acteventtype.php
             modules/mod_sportsmanagement_teamplayers/helper.php
+            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
             modules/mod_sportsmanagement_ranking/helper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -77,8 +83,8 @@ jobs:
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamplan/view.html.php
 
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_teamplayers/helper.php
-          grep -Fq -- 'TeamPlayers database service is unavailable.' modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_teamplayers/helper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq -- 'TeamPlayers database service is unavailable.' modules/mod_sportsmanagement_teamplayers/helper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
 
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_ranking/helper.php
-          grep -Fq -- 'Ranking database service is unavailable.' modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq -- 'Ranking database service is unavailable.' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php

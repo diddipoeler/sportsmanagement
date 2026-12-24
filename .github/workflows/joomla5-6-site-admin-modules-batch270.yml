@@ -14,8 +14,12 @@ on:
       - 'admin/views/template/tmpl/default.php'
       - 'admin/views/templates/tmpl/default.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
@@ -37,8 +41,12 @@ on:
       - 'admin/views/template/tmpl/default.php'
       - 'admin/views/templates/tmpl/default.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
@@ -116,6 +124,9 @@ jobs:
           for file in "${helpers[@]}"; do
             sources=("$file")
             case "$file" in
+              modules/mod_sportsmanagement_act_season/helper.php) sources+=("modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_birthday/helper.php) sources+=("modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php" "modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_teamplayers/helper.php) sources+=("modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_trainingsdata/helper.php) sources+=("modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_teamstatistics_counter/helper.php) sources+=("modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_uefawertung/helper.php) sources+=("modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php") ;;
@@ -128,9 +139,9 @@ jobs:
             fi
             grep -Fq -- 'getContainer()->get(DatabaseInterface::class)' "${sources[@]}"
           done
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_act_season/helper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_birthday/helper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_teamplayers/helper.php
+          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_birthday/helper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_teamplayers/helper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_teamstatistics_counter/helper.php modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_trainingsdata/helper.php modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_uefawertung/helper.php modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php

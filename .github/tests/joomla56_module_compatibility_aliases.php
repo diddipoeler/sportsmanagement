@@ -37,6 +37,8 @@ namespace {
     require_once $root . '/site/src/Service/SportsManagementSiteApplicationResolver.php';
 
     require_once $root . '/site/src/Helper/SiteRouteHelper.php';
+    require_once $root . '/site/src/Helper/PersonNameFormatter.php';
+    require_once $root . '/site/src/Helper/CountryPresentationHelper.php';
     require_once $root . '/site/src/Service/RankingEngine.php';
 
     $modules = [
@@ -53,6 +55,15 @@ namespace {
         'eventsranking' => ['EventsRanking', 'EventsRankingCompatibilityHelper', ['modSMEventsrankingHelper']],
         'playground_ticker' => ['PlaygroundTicker', 'PlaygroundTickerCompatibilityHelper', ['modJSMPlaygroundTicker', 'modJSMPlaygroundTickerHelper', 'ModSportsmanagementPlaygroundTickerHelper']],
         'uefawertung' => ['UefaWertung', 'UefaWertungCompatibilityHelper', ['modJSMUefaWERTUNG']],
+        'act_season' => ['ActSeason', 'ActSeasonCompatibilityHelper', ['modJSMActSeasonHelper', 'ModSportsmanagementActSeasonHelper']],
+        'birthday' => ['Birthday', 'BirthdayCompatibilityHelper', ['modSportsmanagementBirthdayHelper']],
+        'firstleagueoverview' => ['FirstLeagueOverview', 'FirstLeagueOverviewCompatibilityHelper', ['modjsmfirstleagueoverview']],
+        'playgroundplan' => ['PlaygroundPlan', 'PlaygroundPlanCompatibilityHelper', ['modSportsmanagementPlaygroundplanHelper']],
+        'projectmap' => ['ProjectMap', 'ProjectMapCompatibilityHelper', ['modJSMprojectmaphelper']],
+        'ranking' => ['Ranking', 'RankingCompatibilityHelper', ['modJSMRankingHelper']],
+        'sports_type_statistics' => ['SportsTypeStatistics', 'SportsTypeStatisticsCompatibilityHelper', ['modJSMSportsHelper']],
+        'teamplayers' => ['TeamPlayers', 'TeamPlayersCompatibilityHelper', ['modSportsmanagementTeamPlayersHelper']],
+        'teamstats_ranking' => ['TeamStatsRanking', 'TeamStatsRankingCompatibilityHelper', ['modSportsmanagementTeamStatHelper']],
     ];
 
     foreach ($modules as $module => [$namespace, $class, $aliases]) {
@@ -60,6 +71,9 @@ namespace {
         $native = 'Diddipoeler\\Module\\SportsManagement' . $namespace . '\\Site\\Helper\\' . $class;
         if (($argv[1] ?? '') === 'native-first') {
             require_once $base . '/src/Helper/' . $class . '.php';
+            if ($module === 'birthday') {
+                require_once $base . '/src/Helper/BirthdayDataCompatibilityHelper.php';
+            }
         }
         // Direct historical includes must work even before Joomla's namespace map
         // is rebuilt, and repeated includes must not redeclare any class.
@@ -71,6 +85,17 @@ namespace {
                 throw new \RuntimeException('Historical module alias does not resolve to native class: ' . $alias);
             }
         }
+    }
+
+    // Birthday has an additional historical instance facade and a global sort function.
+    $birthdayNative = 'Diddipoeler\\Module\\SportsManagementBirthday\\Site\\Helper\\BirthdayDataCompatibilityHelper';
+    if (!class_exists('modSportsmanagementBirthdayDataHelper', false)
+        || (new \\ReflectionClass('modSportsmanagementBirthdayDataHelper'))->getName() !== $birthdayNative
+        || !function_exists('jsm_birthday_sort')) {
+        throw new \\RuntimeException('Historical Birthday facade or sort function is missing.');
+    }
+    if (!is_subclass_of('modJSMRankingHelper', \\stdClass::class)) {
+        throw new \\RuntimeException('Historical Ranking helper no longer extends stdClass.');
     }
 
     // Ensure the historical public method shape, including static and reference parameters.
@@ -85,12 +110,22 @@ namespace {
         'modSMEventsrankingHelper' => ['getData' => [true, true], 'getLogo' => [true, false], 'getTeamLink' => [true, false], 'printName' => [true, false], 'getEventIcon' => [true, false]],
         'modJSMPlaygroundTicker' => ['getData' => [true, false], 'getEstadios_Proyecto' => [true, false]],
         'modJSMUefaWERTUNG' => ['getData' => [true, false], 'getSeasonNames' => [true, false]],
+        'modJSMActSeasonHelper' => ['getData' => [true, false], 'getDataFederation' => [true, false], 'getDataCcountryFederation' => [true, false]],
+        'modSportsmanagementBirthdayHelper' => ['getData' => [true, false]],
+        'modjsmfirstleagueoverview' => ['getData' => [true, false], 'getfederations' => [true, false]],
+        'modSportsmanagementPlaygroundplanHelper' => ['getData' => [true, true], 'getTeams' => [true, false], 'getTeamLogo' => [true, false]],
+        'modJSMprojectmaphelper' => ['getmain_settings' => [true, false], 'getData' => [true, false], 'createregions' => [true, false], 'createstate_specific' => [true, false]],
+        'modJSMRankingHelper' => ['getData' => [true, true], 'getShrinkedDataAroundOneTeam' => [true, false], 'getCountGames' => [true, false], 'getColValue' => [true, false], 'getLogo' => [true, false], 'getTeamLink' => [true, false]],
+        'modJSMSportsHelper' => ['getData' => [true, true]],
+        'modSportsmanagementTeamPlayersHelper' => ['getData' => [true, true], 'getPlayerLink' => [true, false], 'getPlayerLinkAndFlag' => [true, false], 'getPlayerMinsPlayed' => [true, false]],
+        'modSportsmanagementTeamStatHelper' => ['getData' => [true, true], 'getLogo' => [true, false], 'getTeamLink' => [true, false], 'getStatIcon' => [true, false]],
+        'modSportsmanagementBirthdayDataHelper' => ['getData' => [false, false]],
     ];
     foreach ($publicContracts as $alias => $methods) {
         foreach ($methods as $method => [$static, $firstByReference]) {
             $reflection = new \ReflectionMethod($alias, $method);
             if (!$reflection->isPublic() || $reflection->isStatic() !== $static
-                || ($reflection->getParameters()[0]->isPassedByReference() ?? false) !== $firstByReference) {
+                || (($reflection->getParameters()[0] ?? null)?->isPassedByReference() ?? false) !== $firstByReference) {
                 throw new \RuntimeException('Historical module method signature changed: ' . $alias . '::' . $method);
             }
         }

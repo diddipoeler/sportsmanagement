@@ -90,8 +90,8 @@ jobs:
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$clubbirthday_helper"
           grep -Fq 'SiteRouteHelper::view(' "$clubbirthday_helper"
 
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$projectmap_bridge"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$projectmap_bridge"
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$projectmap_bridge" modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$projectmap_bridge" modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$projectmap_dispatcher"
           grep -Fq 'SiteRouteHelper::view(' "$projectmap_helper"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$rquotes_helper"

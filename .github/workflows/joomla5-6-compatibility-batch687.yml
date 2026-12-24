@@ -7,6 +7,8 @@ on:
       - 'admin/src/Helper/ExtraFieldsSaveHelper.php'
       - 'site/src/Model/SportsManagementListModel.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch687.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +16,8 @@ on:
       - 'admin/src/Helper/ExtraFieldsSaveHelper.php'
       - 'site/src/Model/SportsManagementListModel.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch687.yml'
 
 permissions:
@@ -38,6 +42,8 @@ jobs:
             admin/src/Helper/ExtraFieldsSaveHelper.php
             site/src/Model/SportsManagementListModel.php
             modules/mod_sportsmanagement_birthday/helper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -66,8 +72,8 @@ jobs:
           if list_model.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('SportsManagementListModel should have exactly one Joomla DB container access')
 
-          birthday = Path('modules/mod_sportsmanagement_birthday/helper.php').read_text()
-          facade = birthday.split("if (!class_exists('modSportsmanagementBirthdayHelper', false))", 1)[1]
+          birthday = Path('modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php').read_text()
+          facade = birthday
           if 'private static function siteApplication(): CMSApplicationInterface' not in facade:
               raise SystemExit('Birthday legacy facade site application helper is missing')
           if '$app = self::siteApplication();' not in facade:

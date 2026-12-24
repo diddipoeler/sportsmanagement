@@ -7,6 +7,7 @@ on:
       - 'admin/src/Model/AjaxModel.php'
       - 'site/src/Model/RosterModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch672.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Model/AjaxModel.php'
       - 'site/src/Model/RosterModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch672.yml'
 
 permissions:
@@ -38,6 +40,7 @@ jobs:
             admin/src/Model/AjaxModel.php
             site/src/Model/RosterModel.php
             modules/mod_sportsmanagement_ranking/helper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -66,7 +69,7 @@ jobs:
           if roster.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('RosterModel should have exactly one Joomla DB container access')
 
-          ranking = Path('modules/mod_sportsmanagement_ranking/helper.php').read_text()
+          ranking = Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php').read_text()
           if 'private static function siteApplication()' not in ranking:
               raise SystemExit('Ranking legacy site application helper is missing')
           if 'private static function joomlaDatabase(): DatabaseInterface' not in ranking:

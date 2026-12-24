@@ -42,8 +42,8 @@ jobs:
           grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
 
-          grep -Fq -- "grep -Fq -- 'switch (' modules/mod_sportsmanagement_ranking/helper.php" .github/workflows/joomla5-6-compatibility-batch542.yml
-          grep -Fq -- "grep -Fq -- 'teamlink' modules/mod_sportsmanagement_ranking/helper.php" .github/workflows/joomla5-6-compatibility-batch542.yml
+          grep -Fq -- "grep -Fq -- 'switch (' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php" .github/workflows/joomla5-6-compatibility-batch542.yml
+          grep -Fq -- "grep -Fq -- 'teamlink' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php" .github/workflows/joomla5-6-compatibility-batch542.yml
           if grep -Fq -- 'switch ($registry->get' .github/workflows/joomla5-6-compatibility-batch542.yml; then
             echo 'Unsafe shell expansion remains in batch 542 workflow.'
             exit 1

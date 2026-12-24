@@ -8,6 +8,7 @@ on:
       - 'site/src/View/Ical/HtmlView.php'
       - 'admin/src/View/Jlextdfbnetplayerimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'site/src/Service/SportsManagementSiteApplicationResolver.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch176.yml'
   pull_request:
@@ -17,6 +18,7 @@ on:
       - 'site/src/View/Ical/HtmlView.php'
       - 'admin/src/View/Jlextdfbnetplayerimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'site/src/Service/SportsManagementSiteApplicationResolver.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch176.yml'
 
@@ -41,6 +43,7 @@ jobs:
             site/src/View/Ical/HtmlView.php
             admin/src/View/Jlextdfbnetplayerimport/HtmlView.php
             modules/mod_sportsmanagement_ranking/helper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -69,11 +72,11 @@ jobs:
           grep -Fq -- 'SportsManagement DFB.net player import view requires the Joomla administrator application.' admin/src/View/Jlextdfbnetplayerimport/HtmlView.php
           grep -Fq -- 'administrator/components/com_sportsmanagement/assets/css/jlextusericons.css' admin/src/View/Jlextdfbnetplayerimport/HtmlView.php
 
-          grep -Fq -- 'SportsManagement Ranking legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_ranking/helper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq -- 'SportsManagement Ranking legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           grep -Fq -- 'Factory::getContainer()->get(SiteApplication::class)' site/src/Service/SportsManagementSiteApplicationResolver.php
           grep -Fq -- "!\$app instanceof SiteApplication || !\$app->isClient('site')" site/src/Service/SportsManagementSiteApplicationResolver.php
-          grep -Fq -- "!\$app->isClient('site')" modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq -- "!\$app->isClient('site')" modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           php -l site/src/Service/SportsManagementSiteApplicationResolver.php
 
           echo 'Joomla 5/6 batch 176 contracts OK.'

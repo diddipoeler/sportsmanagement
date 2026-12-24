@@ -7,6 +7,7 @@ on:
       - 'site/src/Legacy/LegacyBootstrap.php'
       - 'admin/tables/jsmgcalendarimport.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch104.yml'
   pull_request:
     branches: [joomla5-6]
@@ -14,6 +15,7 @@ on:
       - 'site/src/Legacy/LegacyBootstrap.php'
       - 'admin/tables/jsmgcalendarimport.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch104.yml'
 
 permissions:
@@ -38,6 +40,7 @@ jobs:
             site/src/Legacy/LegacyBootstrap.php
             admin/tables/jsmgcalendarimport.php
             modules/mod_sportsmanagement_teamplayers/helper.php
+            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -60,9 +63,9 @@ jobs:
           fi
 
           teamplayers=modules/mod_sportsmanagement_teamplayers/helper.php
-          grep -Fq 'Factory::getContainer()->get(SiteApplication::class)' "$teamplayers"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$teamplayers"
-          if grep -Fq 'Factory::getApplication()' "$teamplayers"; then
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$teamplayers" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$teamplayers" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          if grep -Fq 'Factory::getApplication()' "$teamplayers" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php; then
             echo 'TeamPlayers helper regressed to Factory::getApplication()' >&2
             exit 1
           fi

@@ -10,6 +10,7 @@ on:
       - 'site/legacy/resultsround.php'
       - 'admin/elements/projects.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch460.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -20,6 +21,7 @@ on:
       - 'site/legacy/resultsround.php'
       - 'admin/elements/projects.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch460.yml'
 
 permissions:
@@ -46,6 +48,7 @@ jobs:
             site/legacy/resultsround.php
             admin/elements/projects.php
             modules/mod_sportsmanagement_playgroundplan/helper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -78,5 +81,5 @@ jobs:
             grep -Fq -- 'throw new \RuntimeException' "$file"
           done
 
-          grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_playgroundplan/helper.php
-          grep -Fq -- 'PlaygroundPlan database service is unavailable.' modules/mod_sportsmanagement_playgroundplan/helper.php
+          grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_playgroundplan/helper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq -- 'PlaygroundPlan database service is unavailable.' modules/mod_sportsmanagement_playgroundplan/helper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php

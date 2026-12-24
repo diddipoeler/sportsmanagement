@@ -32,6 +32,7 @@ jobs:
             site/src/Model/HitlistModel.php
             site/src/Model/JsonfeedModel.php
             modules/mod_sportsmanagement_sports_type_statistics/helper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
             modules/mod_sportsmanagement_sports_type_statistics/mod_sportsmanagement_sports_type_statistics.php
             modules/mod_sportsmanagement_sports_type_statistics/services/provider.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
@@ -91,7 +92,7 @@ jobs:
           ! grep -Fq '$app->getContainer()' "$sts/src/Dispatcher/Dispatcher.php"
           ! grep -Fq -- '->getApplication()->getContainer()' "$sts/src/Dispatcher/Dispatcher.php"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$sts/src/Helper/SportsTypeStatisticsHelper.php"
-          grep -Fq 'class modJSMSportsHelper' "$sts/helper.php"
+          grep -Fq 'class SportsTypeStatisticsCompatibilityHelper' "$sts/helper.php"
 
           random=modules/mod_sportsmanagement_randomplayer
           grep -Fq 'ModuleDispatcherFactory' "$random/services/provider.php"

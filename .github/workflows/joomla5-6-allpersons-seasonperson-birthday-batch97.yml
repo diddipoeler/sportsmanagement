@@ -166,4 +166,4 @@ jobs:
           grep -Fq "getHelper('BirthdayHelper')" "$dispatcher"
           grep -Fq 'final class BirthdayHelper' "$module_helper"
           grep -Fq 'SportsManagementDatabaseResolver' "$module_helper"
-          grep -Fq 'use Diddipoeler\Module\SportsManagementBirthday\Site\Helper\BirthdayHelper;' "$helper_bridge"
+          grep -Fq 'use Diddipoeler\Module\SportsManagementBirthday\Site\Helper\BirthdayHelper;' "$helper_bridge" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php

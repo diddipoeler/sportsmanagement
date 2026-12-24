@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-teamplayers-dependency-guard-batch410.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-teamplayers-dependency-guard-batch410.yml'
 
 permissions:
@@ -31,11 +33,11 @@ jobs:
           file=modules/mod_sportsmanagement_teamplayers/helper.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
-            grep -Fq -- "$tag" "$file"
+            grep -Fq -- "$tag" "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           done
-          grep -Fq -- '@version    5.6.0' "$file"
-          grep -Fq -- 'SiteRouteHelper::class' "$file"
-          grep -Fq -- 'SportsManagementDatabaseResolver::class' "$file"
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file"
-          grep -Fq -- 'TeamPlayersHelper::class => __DIR__' "$file"
-          grep -Fq -- 'throw new \RuntimeException' "$file"
+          grep -Fq -- '@version    5.6.0' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq -- 'SiteRouteHelper::class' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementDatabaseResolver::class' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::class' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq -- 'TeamPlayersHelper::class => __DIR__' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+          grep -Fq -- 'throw new \RuntimeException' "$file" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php

@@ -11,6 +11,7 @@ on:
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch289.yml'
   pull_request:
@@ -24,6 +25,7 @@ on:
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch289.yml'
 
@@ -54,6 +56,7 @@ jobs:
           for file in "${files[@]}"; do
             sources=("$file")
             case "$file" in
+              modules/mod_sportsmanagement_sports_type_statistics/helper.php) sources+=("modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_count_rekord/helper.php) sources+=("modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_playground_ticker/helper.php) sources+=("modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php") ;;
             esac

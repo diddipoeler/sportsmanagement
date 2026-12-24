@@ -35,6 +35,7 @@ jobs:
           files=(
             modules/mod_sportsmanagement_sports_type_statistics/mod_sportsmanagement_sports_type_statistics.php
             modules/mod_sportsmanagement_sports_type_statistics/helper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
             modules/mod_sportsmanagement_sports_type_statistics/services/provider.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php

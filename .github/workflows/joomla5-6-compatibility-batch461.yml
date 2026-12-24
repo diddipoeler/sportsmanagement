@@ -7,6 +7,7 @@ on:
       - 'site/models/teamstree.php'
       - 'admin/models/teamplayer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch461.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/models/teamstree.php'
       - 'admin/models/teamplayer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch461.yml'
 
 permissions:
@@ -36,6 +38,7 @@ jobs:
             site/models/teamstree.php
             admin/models/teamplayer.php
             modules/mod_sportsmanagement_ranking/helper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -53,4 +56,4 @@ jobs:
           grep -Fq -- 'throw new \RuntimeException' admin/models/teamplayer.php
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/teamplayer.php
 
-          grep -Fq -- "if (!class_exists('modJSMRankingHelper', false))" modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq -- "if (!class_exists('modJSMRankingHelper', false))" modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php

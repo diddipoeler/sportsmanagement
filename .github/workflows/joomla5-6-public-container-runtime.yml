@@ -65,10 +65,10 @@ jobs:
 
           # Module compatibility paths use validated site applications plus public DI access.
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_matches"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$module_projectmap"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_projectmap"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$module_act_season"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_act_season"
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$module_projectmap" modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_projectmap" modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$module_act_season" modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_act_season" modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           # EventsRanking's native data facade does not need an application
           # resolver; its database dependency still comes from the public DI container.
           ! grep -Fq 'SportsManagementSiteApplicationResolver' "$module_eventsranking" "$module_eventsranking_compatibility"

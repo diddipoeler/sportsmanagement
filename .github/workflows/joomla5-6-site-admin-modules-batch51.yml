@@ -9,6 +9,7 @@ on:
       - 'admin/models/fields/categorylistk2.php'
       - 'admin/src/Field/Categorylistk2Field.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch51.yml'
   pull_request:
     branches:
@@ -18,6 +19,7 @@ on:
       - 'admin/models/fields/categorylistk2.php'
       - 'admin/src/Field/Categorylistk2Field.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch51.yml'
 
 jobs:
@@ -41,6 +43,7 @@ jobs:
             admin/models/fields/categorylistk2.php
             admin/src/Field/Categorylistk2Field.php
             modules/mod_sportsmanagement_act_season/helper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -60,8 +63,8 @@ jobs:
           grep -Fq 'SportsManagement native Categorylistk2 field could not be loaded.' admin/models/fields/categorylistk2.php
           grep -Fq "class_alias(Categorylistk2Field::class, 'JFormFieldcategorylistk2')" admin/models/fields/categorylistk2.php
 
-          grep -Fq 'is_file($nativeHelper)' modules/mod_sportsmanagement_act_season/helper.php
-          grep -Fq 'SportsManagement native ActSeason module helper could not be loaded.' modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq 'is_file($file)' modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          grep -Fq 'SportsManagement ActSeason dependency could not be loaded:' modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
       - name: Reject stale Batch 51 metadata
         run: |
@@ -70,3 +73,4 @@ jobs:
             admin/models/fields/categorylistk2.php \
             admin/src/Field/Categorylistk2Field.php \
             modules/mod_sportsmanagement_act_season/helper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php

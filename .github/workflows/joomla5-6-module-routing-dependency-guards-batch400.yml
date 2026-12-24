@@ -5,14 +5,18 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_top_tipper/helper.php'
       - '.github/workflows/joomla5-6-module-routing-dependency-guards-batch400.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_top_tipper/helper.php'
       - '.github/workflows/joomla5-6-module-routing-dependency-guards-batch400.yml'
 
@@ -46,6 +50,6 @@ jobs:
             grep -Fq -- 'SiteRouteHelper::class' "$file"
             grep -Fq -- 'throw new \RuntimeException' "$file"
           done
-          grep -Fq -- 'SportsManagementDatabaseResolver::class' modules/mod_sportsmanagement_playgroundplan/helper.php
-          grep -Fq -- 'ProjectMapHelper::class => __DIR__' modules/mod_sportsmanagement_projectmap/helper.php
+          grep -Fq -- 'SportsManagementDatabaseResolver::class' modules/mod_sportsmanagement_playgroundplan/helper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq -- 'ProjectMapHelper::class => __DIR__' modules/mod_sportsmanagement_projectmap/helper.php modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           grep -Fq -- 'TopTipperHelper::class => __DIR__' modules/mod_sportsmanagement_top_tipper/helper.php

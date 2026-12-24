@@ -7,6 +7,7 @@ on:
       - 'admin/src/Controller/ProjectteamsController.php'
       - 'site/src/Model/EventsrankingModel.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch676.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Controller/ProjectteamsController.php'
       - 'site/src/Model/EventsrankingModel.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch676.yml'
 
 permissions:
@@ -38,6 +40,7 @@ jobs:
             admin/src/Controller/ProjectteamsController.php
             site/src/Model/EventsrankingModel.php
             modules/mod_sportsmanagement_projectmap/helper.php
+            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,7 +71,7 @@ jobs:
           if events.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('EventsrankingModel should have exactly one Joomla DB container access')
 
-          projectmap = Path('modules/mod_sportsmanagement_projectmap/helper.php').read_text()
+          projectmap = Path('modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in projectmap:
               raise SystemExit('ProjectMap legacy site application helper is missing')
           if '$app = self::siteApplication();' not in projectmap:

@@ -11,6 +11,7 @@ on:
       - 'admin/services/provider.php'
       - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_act_season/services/provider.php'
       - 'modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
@@ -25,6 +26,7 @@ on:
       - 'admin/services/provider.php'
       - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_act_season/services/provider.php'
       - 'modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
@@ -48,6 +50,7 @@ jobs:
             admin/services/provider.php
             modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.php
             modules/mod_sportsmanagement_act_season/helper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
             modules/mod_sportsmanagement_act_season/services/provider.php
             modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php

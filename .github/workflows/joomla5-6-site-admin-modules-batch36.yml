@@ -9,6 +9,7 @@ on:
       - 'admin/src/Service/IndividualMatchViewService.php'
       - 'modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/services/provider.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php'
@@ -21,6 +22,7 @@ on:
       - 'admin/src/Service/IndividualMatchViewService.php'
       - 'modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/services/provider.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php'
@@ -42,6 +44,7 @@ jobs:
             admin/src/Service/IndividualMatchViewService.php
             modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.php
             modules/mod_sportsmanagement_projectmap/helper.php
+            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
             modules/mod_sportsmanagement_projectmap/services/provider.php
             modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
@@ -63,7 +66,7 @@ jobs:
           grep -Fq -- "->bind(':roundId', \$roundId, ParameterType::INTEGER)" admin/src/Service/IndividualMatchViewService.php
           grep -Fq -- "->bind(':matchId', \$matchId, ParameterType::INTEGER)" admin/src/Service/IndividualMatchViewService.php
 
-          grep -Fq 'SportsManagement ProjectMap dependency could not be loaded:' modules/mod_sportsmanagement_projectmap/helper.php
+          grep -Fq 'SportsManagement ProjectMap dependency could not be loaded:' modules/mod_sportsmanagement_projectmap/helper.php modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_projectmap/services/provider.php
           grep -Fq 'HelperFactory' modules/mod_sportsmanagement_projectmap/services/provider.php
           grep -Fq 'final class Dispatcher extends AbstractModuleDispatcher' modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php

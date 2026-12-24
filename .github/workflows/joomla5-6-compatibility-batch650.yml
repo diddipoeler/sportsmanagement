@@ -8,6 +8,7 @@ on:
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch650.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch650.yml'
 
 permissions:
@@ -40,6 +42,7 @@ jobs:
             admin/src/Model/MatchLegacyModel.php
             site/src/Model/NextmatchModel.php
             modules/mod_sportsmanagement_playgroundplan/helper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -67,7 +70,7 @@ jobs:
           if '$match->match_slug =' not in segment or '$match->project_slug =' not in segment:
               raise SystemExit('Highest-match slugs are not built in PHP')
 
-          playground = Path('modules/mod_sportsmanagement_playgroundplan/helper.php').read_text()
+          playground = Path('modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php').read_text()
           if 'private static function joomlaDatabase(): DatabaseInterface' not in playground:
               raise SystemExit('PlaygroundPlan Joomla DB helper is missing')
           if 'SportsManagementDatabaseResolver::resolve(self::joomlaDatabase(), $selector)' not in playground:

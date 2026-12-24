@@ -7,6 +7,8 @@ on:
       - 'site/views/treetonode/view.html.php'
       - 'admin/src/View/Jlextprofleagimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch175.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +16,8 @@ on:
       - 'site/views/treetonode/view.html.php'
       - 'admin/src/View/Jlextprofleagimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch175.yml'
 
 permissions:
@@ -37,6 +41,8 @@ jobs:
             site/views/treetonode/view.html.php
             admin/src/View/Jlextprofleagimport/HtmlView.php
             modules/mod_sportsmanagement_birthday/helper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -62,7 +68,7 @@ jobs:
           grep -Fq -- 'SportsManagement professional-league import view requires the Joomla administrator application.' admin/src/View/Jlextprofleagimport/HtmlView.php
           grep -Fq -- 'administrator/components/com_sportsmanagement/assets/css/jlextusericons.css' admin/src/View/Jlextprofleagimport/HtmlView.php
 
-          grep -Fq -- 'SportsManagement Birthday legacy facade requires the Joomla site application.' modules/mod_sportsmanagement_birthday/helper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_birthday/helper.php
+          grep -Fq -- 'SportsManagement Birthday legacy facade requires the Joomla site application.' modules/mod_sportsmanagement_birthday/helper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_birthday/helper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 175 contracts OK.'

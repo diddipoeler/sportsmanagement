@@ -16,6 +16,7 @@ on:
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch470.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -32,6 +33,7 @@ on:
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch470.yml'
 
 permissions:
@@ -62,6 +64,7 @@ jobs:
             modules/mod_sportsmanagement_club_birthday/helper.php
             modules/mod_sportsmanagement_clubicons/helper.php
             modules/mod_sportsmanagement_teamstats_ranking/helper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -94,6 +97,6 @@ jobs:
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_club_birthday/helper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_clubicons/helper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
 
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_teamstats_ranking/helper.php
-          grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_teamstats_ranking/helper.php
-          grep -Fq -- 'Team Stats Ranking database service is unavailable.' modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+          grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+          grep -Fq -- 'Team Stats Ranking database service is unavailable.' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php

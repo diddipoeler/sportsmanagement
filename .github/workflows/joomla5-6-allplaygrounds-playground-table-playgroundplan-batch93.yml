@@ -89,11 +89,11 @@ jobs:
           grep -Fq 'SportsManagementDatabaseResolver::resolve' "$helper"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$helper"
           grep -Fq 'SiteRouteHelper::view' "$helper"
-          grep -Fq 'final class modSportsmanagementPlaygroundplanHelper' "$legacy_helper"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$legacy_helper"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$legacy_helper"
+          grep -Fq 'final class PlaygroundPlanCompatibilityHelper' "$legacy_helper" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$legacy_helper" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$legacy_helper" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           ! grep -Fq '$app->getContainer()' "$helper"
-          ! grep -Fq '$app->getContainer()' "$legacy_helper"
+          ! grep -Fq '$app->getContainer()' "$legacy_helper" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           grep -Fq 'Text::_(' "$layout"
 
           echo 'Joomla 5/6 playground runtime contracts OK'

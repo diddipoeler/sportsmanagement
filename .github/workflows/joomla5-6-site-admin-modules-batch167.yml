@@ -7,6 +7,7 @@ on:
       - 'site/views/teamplan/view.html.php'
       - 'admin/src/View/Installhelper/HtmlView.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch167.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/views/teamplan/view.html.php'
       - 'admin/src/View/Installhelper/HtmlView.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch167.yml'
 
 permissions:
@@ -37,6 +39,7 @@ jobs:
             site/views/teamplan/view.html.php
             admin/src/View/Installhelper/HtmlView.php
             modules/mod_sportsmanagement_firstleagueoverview/helper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -57,7 +60,7 @@ jobs:
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Installhelper/HtmlView.php
           grep -Fq -- 'SportsManagement Installhelper view requires the Joomla administrator application.' admin/src/View/Installhelper/HtmlView.php
 
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_firstleagueoverview/helper.php
-          grep -Fq -- 'SportsManagement FirstLeagueOverview legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_firstleagueoverview/helper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+          grep -Fq -- 'SportsManagement FirstLeagueOverview legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 167 contracts OK.'

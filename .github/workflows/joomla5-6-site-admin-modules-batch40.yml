@@ -9,6 +9,7 @@ on:
       - 'admin/models/fields/teamlist.php'
       - 'admin/src/Service/GoogleCalendarMatchSynchronizer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch40.yml'
   pull_request:
     branches:
@@ -18,6 +19,7 @@ on:
       - 'admin/models/fields/teamlist.php'
       - 'admin/src/Service/GoogleCalendarMatchSynchronizer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch40.yml'
 
 jobs:
@@ -36,6 +38,7 @@ jobs:
             admin/models/fields/teamlist.php
             admin/src/Service/GoogleCalendarMatchSynchronizer.php
             modules/mod_sportsmanagement_ranking/helper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -60,12 +63,12 @@ jobs:
             exit 1
           fi
 
-          grep -Fq 'use Joomla\Database\ParameterType;' modules/mod_sportsmanagement_ranking/helper.php
-          grep -Fq '$db->createQuery()' modules/mod_sportsmanagement_ranking/helper.php
-          grep -Fq -- "->bind(':projectId', \$projectId, ParameterType::INTEGER)" modules/mod_sportsmanagement_ranking/helper.php
-          grep -Fq -- "->bind(':matchTimestamp', \$matchTimestamp, ParameterType::INTEGER)" modules/mod_sportsmanagement_ranking/helper.php
-          grep -Fq 'SportsManagement SiteRouteHelper could not be loaded.' modules/mod_sportsmanagement_ranking/helper.php
-          if grep -Fq -- '->getQuery(true)' modules/mod_sportsmanagement_ranking/helper.php; then
+          grep -Fq 'use Joomla\Database\ParameterType;' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq '$db->createQuery()' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq -- "->bind(':projectId', \$projectId, ParameterType::INTEGER)" modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq -- "->bind(':matchTimestamp', \$matchTimestamp, ParameterType::INTEGER)" modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq 'SportsManagement SiteRouteHelper could not be loaded.' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          if grep -Fq -- '->getQuery(true)' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php; then
             echo 'Legacy getQuery(true) remains in Ranking helper.' >&2
             exit 1
           fi

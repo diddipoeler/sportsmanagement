@@ -11,6 +11,7 @@ on:
       - 'admin/controllers/predictiontemplate.php'
       - 'admin/controllers/predictiontemplates.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch6.yml'
   pull_request:
@@ -23,6 +24,7 @@ on:
       - 'admin/controllers/predictiontemplate.php'
       - 'admin/controllers/predictiontemplates.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch6.yml'
 
@@ -46,6 +48,7 @@ jobs:
             admin/controllers/predictiontemplate.php
             admin/controllers/predictiontemplates.php
             modules/mod_sportsmanagement_firstleagueoverview/helper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
             modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
           )
 
@@ -77,7 +80,7 @@ jobs:
           grep -Fq 'class_alias(PredictionroundsController::class' admin/controllers/predictionrounds.php
           grep -Fq 'class_alias(PredictiontemplateController::class' admin/controllers/predictiontemplate.php
           grep -Fq 'class_alias(PredictiontemplatesController::class' admin/controllers/predictiontemplates.php
-          grep -Fq 'FirstLeagueOverviewHelper' modules/mod_sportsmanagement_firstleagueoverview/helper.php
+          grep -Fq 'FirstLeagueOverviewHelper' modules/mod_sportsmanagement_firstleagueoverview/helper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           grep -Fq 'services/provider.php' modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
 
           echo 'Joomla 5/6 site/admin/modules batch 6 contracts OK'

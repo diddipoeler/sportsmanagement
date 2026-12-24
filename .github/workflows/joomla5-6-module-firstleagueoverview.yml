@@ -28,6 +28,7 @@ jobs:
           files=(
             modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
             modules/mod_sportsmanagement_firstleagueoverview/helper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
             modules/mod_sportsmanagement_firstleagueoverview/services/provider.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
@@ -46,6 +47,7 @@ jobs:
           files=(
             modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
             modules/mod_sportsmanagement_firstleagueoverview/helper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
             modules/mod_sportsmanagement_firstleagueoverview/services/provider.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
@@ -83,7 +85,7 @@ jobs:
               if folder not in folders:
                   raise SystemExit(f'First League Overview manifest folder missing: {folder}')
 
-          facade = Path('modules/mod_sportsmanagement_firstleagueoverview/helper.php').read_text(encoding='utf-8')
+          facade = Path('modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php').read_text(encoding='utf-8')
           dispatcher = Path('modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = Path('modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php').read_text(encoding='utf-8')
           provider = Path('modules/mod_sportsmanagement_firstleagueoverview/services/provider.php').read_text(encoding='utf-8')
@@ -98,7 +100,9 @@ jobs:
               'false render guard': (dispatcher, 'if ($data === false)'),
               'dispatcher public database container': (dispatcher, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'dispatcher bootstrap tab': (dispatcher, "useScript('bootstrap.tab')"),
-              'dispatcher web assets': (dispatcher, 'registerAndUseStyle('),
+              'dispatcher stylesheet registration': (dispatcher, 'registerStyle('),
+              'dispatcher stylesheet existence guard': (dispatcher, "$wam->assetExists('style', $name)"),
+              'dispatcher stylesheet activation': (dispatcher, 'useStyle($name)'),
               'versioned stylesheet': (dispatcher, "['version' => 'auto']"),
               'database resolver': (helper, 'SportsManagementDatabaseResolver::resolve('),
               'native ranking route': (helper, "SiteRouteHelper::view('ranking'"),

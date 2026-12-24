@@ -34,6 +34,7 @@ jobs:
           files=(
             modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.php
             modules/mod_sportsmanagement_projectmap/helper.php
+            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
             modules/mod_sportsmanagement_projectmap/services/provider.php
             modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
@@ -70,11 +71,11 @@ jobs:
           grep -Fq 'useScript($worldMapAsset)' "$dispatcher"
           ! grep -Fq 'registerAndUseScript(' "$dispatcher"
           grep -Fq 'addScriptOptions(' "$dispatcher"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$bridge"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$bridge" modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           grep -Fq 'SiteRouteHelper::view(' "$helper"
           grep -Fq "require __DIR__ . '/default.php';" "$vector"
 
-          if grep -E -- 'sportsmanagementHelperRoute::|http_build_query\(|use Joomla\\CMS\\Router\\Route;|Factory::getDbo\(|Factory::getDBO\(|\$app->getContainer\(|JLoader::|jimport\(' "$dispatcher" "$helper" "$bridge"; then
+          if grep -E -- 'sportsmanagementHelperRoute::|http_build_query\(|use Joomla\\CMS\\Router\\Route;|Factory::getDbo\(|Factory::getDBO\(|\$app->getContainer\(|JLoader::|jimport\(' "$dispatcher" "$helper" "$bridge" modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php; then
             echo 'Project Map regressed to a legacy Joomla/runtime API' >&2
             exit 1
           fi

@@ -7,6 +7,7 @@ on:
       - 'admin/src/Service/MatchTimelineWriteService.php'
       - 'site/src/View/SportsManagementHtmlView.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch686.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Service/MatchTimelineWriteService.php'
       - 'site/src/View/SportsManagementHtmlView.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch686.yml'
 
 permissions:
@@ -38,6 +40,7 @@ jobs:
             admin/src/Service/MatchTimelineWriteService.php
             site/src/View/SportsManagementHtmlView.php
             modules/mod_sportsmanagement_sports_type_statistics/helper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -66,7 +69,7 @@ jobs:
           if base_view.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('SportsManagementHtmlView should resolve the site application only in its helper')
 
-          sports = Path('modules/mod_sportsmanagement_sports_type_statistics/helper.php').read_text()
+          sports = Path('modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php').read_text()
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in sports:
               raise SystemExit('SportsTypeStatistics legacy Joomla DB helper is missing')
           if '$database = self::joomlaDatabase($database);' not in sports:

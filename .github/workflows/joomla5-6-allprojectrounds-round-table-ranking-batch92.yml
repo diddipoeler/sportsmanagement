@@ -102,5 +102,5 @@ jobs:
           grep -Fq 'getWebAssetManager()' "$dispatcher"
           grep -Fq 'new RankingEngine' "$helper"
           grep -Fq 'SportsManagementDatabaseResolver' "$helper"
-          grep -Fq 'SiteRouteHelper' "$legacy_helper"
+          grep -Fq 'SiteRouteHelper' "$legacy_helper" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           grep -Fq 'Text::_(' "$layout"

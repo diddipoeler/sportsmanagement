@@ -8,6 +8,8 @@ on:
       - 'site/controllers/predictionranking.php'
       - 'admin/models/fields/userlist.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch43.yml'
   pull_request:
     branches:
@@ -16,6 +18,8 @@ on:
       - 'site/controllers/predictionranking.php'
       - 'admin/models/fields/userlist.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch43.yml'
 
 jobs:
@@ -33,6 +37,8 @@ jobs:
             site/controllers/predictionranking.php
             admin/models/fields/userlist.php
             modules/mod_sportsmanagement_birthday/helper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -52,9 +58,9 @@ jobs:
           grep -Fq 'is_file($nativeField)' admin/models/fields/userlist.php
 
           birthday='modules/mod_sportsmanagement_birthday/helper.php'
-          grep -Fq 'SportsManagement native Birthday module helper could not be loaded.' "$birthday"
-          grep -Fq 'is_file($nativeHelper)' "$birthday"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$birthday"
+          grep -Fq 'SportsManagement native Birthday module helper could not be loaded.' "$birthday" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+          grep -Fq 'is_file($file)' "$birthday" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$birthday" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
 
           if grep -n '@version[[:space:]]*4\.24' "${files[@]}"; then
             echo 'Old 4.24 metadata remains in Batch 43 PHP files.' >&2

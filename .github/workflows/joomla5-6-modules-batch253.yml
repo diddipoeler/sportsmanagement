@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
@@ -12,6 +13,7 @@ on:
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
@@ -21,6 +23,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
@@ -28,6 +31,7 @@ on:
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
@@ -63,6 +67,8 @@ jobs:
           for file in "${files[@]}"; do
             sources=("$file")
             case "$file" in
+              modules/mod_sportsmanagement_act_season/helper.php) sources+=("modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_teamplayers/helper.php) sources+=("modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_new_project/helper.php) sources+=("modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_randomplayer/helper.php) sources+=("modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_teamstatistics_counter/helper.php) sources+=("modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php") ;;

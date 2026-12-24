@@ -8,6 +8,7 @@ on:
       - 'admin/tables/agegroup.php'
       - 'admin/src/Table/AgegroupTable.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch105.yml'
   pull_request:
     branches: [joomla5-6]
@@ -16,6 +17,7 @@ on:
       - 'admin/tables/agegroup.php'
       - 'admin/src/Table/AgegroupTable.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch105.yml'
 
 permissions:
@@ -41,6 +43,7 @@ jobs:
             admin/tables/agegroup.php
             admin/src/Table/AgegroupTable.php
             modules/mod_sportsmanagement_sports_type_statistics/helper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -74,9 +77,9 @@ jobs:
           fi
 
           module_bridge=modules/mod_sportsmanagement_sports_type_statistics/helper.php
-          grep -Fq 'use Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsHelper;' "$module_bridge"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_bridge"
-          grep -Fq "throw new \\RuntimeException('SportsManagement native SportsTypeStatistics module helper could not be loaded.', 500);" "$module_bridge"
+          grep -Fq 'use Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsHelper;' "$module_bridge" modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_bridge" modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+          grep -Fq "SportsManagement Sports Type Statistics dependency could not be loaded:" "$module_bridge" modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           if grep -E -- 'JLoader::|jimport\(|Factory::getDbo\(' "$module_bridge"; then
             echo 'SportsTypeStatistics helper regressed to a legacy Joomla API' >&2
             exit 1

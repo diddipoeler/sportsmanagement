@@ -9,6 +9,7 @@ on:
       - 'admin/elements/predictiongame.php'
       - 'admin/elements/rounds.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch461.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'admin/elements/predictiongame.php'
       - 'admin/elements/rounds.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch461.yml'
 
 permissions:
@@ -43,6 +45,7 @@ jobs:
             admin/elements/predictiongame.php
             admin/elements/rounds.php
             modules/mod_sportsmanagement_playgroundplan/helper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,5 +71,5 @@ jobs:
             grep -Fq -- 'class_alias(' "$file"
           done
 
-          count=$(grep -Fc "if ($teamId <= 0)" modules/mod_sportsmanagement_playgroundplan/helper.php)
+          count=$(grep -Fc 'if ($teamId <= 0)' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php)
           test "$count" -ge 2

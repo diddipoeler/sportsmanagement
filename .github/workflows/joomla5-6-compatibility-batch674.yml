@@ -7,6 +7,7 @@ on:
       - 'admin/src/Controller/MatchController.php'
       - 'site/src/Model/TeamstatsModel.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch674.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Controller/MatchController.php'
       - 'site/src/Model/TeamstatsModel.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch674.yml'
 
 permissions:
@@ -38,6 +40,7 @@ jobs:
             admin/src/Controller/MatchController.php
             site/src/Model/TeamstatsModel.php
             modules/mod_sportsmanagement_teamstats_ranking/helper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -66,7 +69,7 @@ jobs:
           if teamstats.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('TeamstatsModel should have exactly one Joomla DB container access')
 
-          legacy = Path('modules/mod_sportsmanagement_teamstats_ranking/helper.php').read_text()
+          legacy = Path('modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in legacy:
               raise SystemExit('TeamStatsRanking legacy site application helper is missing')
           if 'self::siteApplication();' not in legacy:

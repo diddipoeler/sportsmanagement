@@ -5,23 +5,29 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-resolver-guards-batch343.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-resolver-guards-batch343.yml'
 
 permissions:
@@ -50,6 +56,9 @@ jobs:
           for file in "${files[@]}"; do
             sources=("$file")
             case "$file" in
+              modules/mod_sportsmanagement_act_season/helper.php) sources+=("modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_firstleagueoverview/helper.php) sources+=("modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_teamstats_ranking/helper.php) sources+=("modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_count_rekord/helper.php) sources+=("modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_teamstatistics_counter/helper.php) sources+=("modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php") ;;
             esac

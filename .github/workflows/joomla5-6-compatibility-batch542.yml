@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/models/projectposition.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch542.yml'
@@ -14,6 +15,7 @@ on:
     paths:
       - 'admin/models/projectposition.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch542.yml'
@@ -38,6 +40,7 @@ jobs:
           files=(
             admin/models/projectposition.php
             modules/mod_sportsmanagement_ranking/helper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
             modules/mod_sportsmanagement_rquotes/helper.php
           )
 
@@ -54,9 +57,9 @@ jobs:
           grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
 
-          grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_ranking/helper.php
-          grep -Fq -- 'switch (' modules/mod_sportsmanagement_ranking/helper.php
-          grep -Fq -- 'teamlink' modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq -- 'switch (' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq -- 'teamlink' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
 
           grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           grep -Fq -- 'self::legacyText($registry, (string) $filename, $module, false)' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php

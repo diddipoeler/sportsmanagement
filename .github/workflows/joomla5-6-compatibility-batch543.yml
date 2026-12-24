@@ -8,6 +8,7 @@ on:
       - 'admin/models/eventtype.php'
       - 'admin/models/season.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch543.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'admin/models/eventtype.php'
       - 'admin/models/season.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch543.yml'
 
 permissions:
@@ -40,6 +42,7 @@ jobs:
             admin/models/eventtype.php
             admin/models/season.php
             modules/mod_sportsmanagement_teamstats_ranking/helper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -58,5 +61,5 @@ jobs:
           grep -Fq -- 'DivisionModel::class =>' admin/models/division.php
           grep -Fq -- 'EventtypeModel::class =>' admin/models/eventtype.php
           grep -Fq -- 'SeasonModel::class =>' admin/models/season.php
-          grep -Fq -- 'public static function getTeamLink(object $item, $params, object $project): string' modules/mod_sportsmanagement_teamstats_ranking/helper.php
-          grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq -- 'public static function getTeamLink(object $item, $params, object $project): string' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+          grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php

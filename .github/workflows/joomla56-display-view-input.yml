@@ -9,6 +9,7 @@ on:
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - 'site/src/Helper/RoundPaginationHelper.php'
       - 'admin/src/Controller/ProjectsController.php'
       - 'admin/src/Controller/GithubController.php'
@@ -32,6 +33,7 @@ on:
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - 'site/src/Helper/RoundPaginationHelper.php'
       - 'admin/src/Controller/ProjectsController.php'
       - 'admin/src/Controller/GithubController.php'
@@ -84,6 +86,7 @@ jobs:
             modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php \
             modules/mod_sportsmanagement_sports_type_statistics/helper.php \
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php \
             site/src/Helper/RoundPaginationHelper.php \
             admin/src/Controller/ProjectsController.php \
             admin/src/Controller/GithubController.php \

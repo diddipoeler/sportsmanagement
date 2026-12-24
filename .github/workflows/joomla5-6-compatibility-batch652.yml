@@ -9,6 +9,7 @@ on:
       - 'site/helpers/countries.php'
       - 'site/src/Helper/CountriesHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch652.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'site/helpers/countries.php'
       - 'site/src/Helper/CountriesHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch652.yml'
 
 permissions:
@@ -42,6 +44,7 @@ jobs:
             admin/src/Model/MatchLegacyModel.php
             site/helpers/countries.php
             modules/mod_sportsmanagement_firstleagueoverview/helper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -76,7 +79,7 @@ jobs:
           if countries.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('Country helper should have exactly one Joomla DB container access')
 
-          league = Path('modules/mod_sportsmanagement_firstleagueoverview/helper.php').read_text()
+          league = Path('modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php').read_text()
           if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in league:
               raise SystemExit('FirstLeagueOverview Joomla DB helper is missing')
           if '$database = self::joomlaDatabase($database);' not in league:

@@ -37,6 +37,7 @@ jobs:
           files=(
             modules/mod_sportsmanagement_teamstats_ranking/mod_sportsmanagement_teamstats_ranking.php
             modules/mod_sportsmanagement_teamstats_ranking/helper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstats_ranking/services/provider.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php
@@ -71,13 +72,13 @@ jobs:
           grep -Fq 'getWebAssetManager()' "$dispatcher"
           grep -Fq 'catch (\Throwable $e)' "$dispatcher"
           grep -Fq '$payload['"'ranking'"'] = is_array' "$dispatcher"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$bridge"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$bridge" modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$helper"
           grep -Fq 'DatabaseInterface $fallbackDatabase' "$helper"
-          grep -Fq 'SiteRouteHelper::view(' "$bridge"
+          grep -Fq 'SiteRouteHelper::view(' "$bridge" modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           grep -Fq 'SiteRouteHelper::view(' "$template"
 
-          if grep -E -- 'sportsmanagementHelperRoute::|http_build_query\(|use Joomla\\CMS\\Router\\Route;|Factory::getApplication\(\)|Factory::getDbo\(|Factory::getDBO\(|\\Joomla\\CMS\\Factory::|\$app->getContainer\(|\$app->input|JLoader::|jimport\(' "$dispatcher" "$helper" "$bridge" "$template"; then
+          if grep -E -- 'sportsmanagementHelperRoute::|http_build_query\(|use Joomla\\CMS\\Router\\Route;|Factory::getApplication\(\)|Factory::getDbo\(|Factory::getDBO\(|\\Joomla\\CMS\\Factory::|\$app->getContainer\(|\$app->input|JLoader::|jimport\(' "$dispatcher" "$helper" "$bridge" modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php "$template"; then
             echo 'Team Stats Ranking regressed to a legacy Joomla/runtime API' >&2
             exit 1
           fi

@@ -15,11 +15,14 @@ on:
       - 'admin/views/clubs/tmpl/default.php'
       - 'admin/views/matches/tmpl/default.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch257.yml'
@@ -37,11 +40,14 @@ on:
       - 'admin/views/clubs/tmpl/default.php'
       - 'admin/views/matches/tmpl/default.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch257.yml'
@@ -101,6 +107,8 @@ jobs:
           for file in "${helpers[@]}"; do
             sources=("$file")
             case "$file" in
+              modules/mod_sportsmanagement_birthday/helper.php) sources+=("modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php" "modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_firstleagueoverview/helper.php) sources+=("modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_clubicons/helper.php) sources+=("modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_count_rekord/helper.php) sources+=("modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php") ;;
             esac

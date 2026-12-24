@@ -16,7 +16,9 @@ on:
       - 'admin/views/projectpositions/tmpl/default.php'
       - 'admin/views/projectreferees/tmpl/default.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch267.yml'
   pull_request:
     branches:
@@ -34,7 +36,9 @@ on:
       - 'admin/views/projectpositions/tmpl/default.php'
       - 'admin/views/projectreferees/tmpl/default.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch267.yml'
 
 permissions:
@@ -66,7 +70,9 @@ jobs:
             admin/views/projectpositions/tmpl/default.php
             admin/views/projectreferees/tmpl/default.php
             modules/mod_sportsmanagement_teamstats_ranking/helper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
             modules/mod_sportsmanagement_sports_type_statistics/helper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
             modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
           )
 
@@ -103,8 +109,8 @@ jobs:
           fi
 
           helpers=(
-            modules/mod_sportsmanagement_teamstats_ranking/helper.php
-            modules/mod_sportsmanagement_sports_type_statistics/helper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           )
 
           for file in "${helpers[@]}"; do

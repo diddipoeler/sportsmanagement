@@ -8,6 +8,7 @@ on:
       - 'site/tmpl/predictionentry/default_view_tippentry_do.php'
       - 'admin/views/match/view.html.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch624.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/tmpl/predictionentry/default_view_tippentry_do.php'
       - 'admin/views/match/view.html.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch624.yml'
 
 permissions:
@@ -39,6 +41,7 @@ jobs:
             site/views/predictionentry/tmpl/default_view_tippentry_do.php
             admin/views/match/view.html.php
             modules/mod_sportsmanagement_act_season/helper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -61,4 +64,4 @@ jobs:
           grep -Fq -- '$positionOptions = [HTMLHelper::_(' admin/src/View/Match/HtmlView.php
 
           module_file=modules/mod_sportsmanagement_act_season/helper.php
-          grep -Fq -- "class_alias('modJSMActSeasonHelper', 'ModSportsmanagementActSeasonHelper');" "$module_file"
+          grep -Fq -- "class_alias('modJSMActSeasonHelper', 'ModSportsmanagementActSeasonHelper');" "$module_file" modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php

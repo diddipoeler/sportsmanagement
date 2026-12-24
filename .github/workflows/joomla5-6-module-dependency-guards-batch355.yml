@@ -5,15 +5,21 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-dependency-guards-batch355.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-dependency-guards-batch355.yml'
 
 permissions:
@@ -34,8 +40,11 @@ jobs:
           set -euo pipefail
           files=(
             modules/mod_sportsmanagement_birthday/helper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
             modules/mod_sportsmanagement_club_birthday/helper.php
             modules/mod_sportsmanagement_playgroundplan/helper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -45,6 +54,6 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
           done
-          grep -Fq -- 'SportsManagement Birthday dependencies could not be loaded:' modules/mod_sportsmanagement_birthday/helper.php
+          grep -Fq -- 'SportsManagement Birthday dependencies could not be loaded:' modules/mod_sportsmanagement_birthday/helper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           grep -Fq -- 'SportsManagement Club Birthday dependency could not be loaded:' modules/mod_sportsmanagement_club_birthday/helper.php
-          grep -Fq -- 'SportsManagement PlaygroundPlan dependency could not be loaded:' modules/mod_sportsmanagement_playgroundplan/helper.php
+          grep -Fq -- 'SportsManagement PlaygroundPlan dependency could not be loaded:' modules/mod_sportsmanagement_playgroundplan/helper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php

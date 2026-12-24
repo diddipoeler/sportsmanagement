@@ -8,6 +8,7 @@ on:
       - 'site/controllers/predictionusers.php'
       - 'admin/models/fields/agegrouplist.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch45.yml'
   pull_request:
     branches:
@@ -16,6 +17,7 @@ on:
       - 'site/controllers/predictionusers.php'
       - 'admin/models/fields/agegrouplist.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch45.yml'
 
 jobs:
@@ -33,6 +35,7 @@ jobs:
             site/controllers/predictionusers.php
             admin/models/fields/agegrouplist.php
             modules/mod_sportsmanagement_playgroundplan/helper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -52,12 +55,12 @@ jobs:
           grep -Fq 'is_file($nativeField)' admin/models/fields/agegrouplist.php
 
           playground='modules/mod_sportsmanagement_playgroundplan/helper.php'
-          grep -Fq 'SportsManagement native PlaygroundPlan module helper could not be loaded.' "$playground"
-          grep -Fq 'final class modSportsmanagementPlaygroundplanHelper' "$playground"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$playground"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$playground"
-          ! grep -Fq '$app->getContainer()' "$playground"
-          grep -Fq 'is_file($nativeHelper)' "$playground"
+          grep -Fq 'SportsManagement PlaygroundPlan dependency could not be loaded:' "$playground" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq 'final class PlaygroundPlanCompatibilityHelper' "$playground" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$playground" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$playground" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          ! grep -Fq '$app->getContainer()' "$playground" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          grep -Fq 'is_file($file)' "$playground" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
 
           if grep -n '@version[[:space:]]*4\.24' "${files[@]}"; then
             echo 'Old 4.24 metadata remains in Batch 45 PHP files.' >&2

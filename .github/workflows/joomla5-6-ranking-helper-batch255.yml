@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-ranking-helper-batch255.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-ranking-helper-batch255.yml'
 
 permissions:
@@ -31,11 +33,11 @@ jobs:
           file=modules/mod_sportsmanagement_ranking/helper.php
           php -l "$file"
           for tag in '@version' '@author' '@copyright' '@license'; do
-            grep -Fq -- "$tag" "$file"
+            grep -Fq -- "$tag" "$file" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           done
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           for forbidden in             'use Joomla\CMS\Application\SiteApplication;'             'instanceof SiteApplication'             'SiteApplication::class'; do
-            if grep -Fq -- "$forbidden" "$file"; then
+            if grep -Fq -- "$forbidden" "$file" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php; then
               echo "Ranking helper contains obsolete coupling: $forbidden" >&2
               exit 1
             fi

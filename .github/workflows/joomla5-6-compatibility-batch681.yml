@@ -7,6 +7,7 @@ on:
       - 'admin/src/Model/AjaxModel.php'
       - 'site/src/Model/ImagehandlerModel.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch681.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/Model/AjaxModel.php'
       - 'site/src/Model/ImagehandlerModel.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch681.yml'
 
 permissions:
@@ -38,6 +40,7 @@ jobs:
             admin/src/Model/AjaxModel.php
             site/src/Model/ImagehandlerModel.php
             modules/mod_sportsmanagement_teamplayers/helper.php
+            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -64,7 +67,7 @@ jobs:
           if imagehandler.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('ImagehandlerModel should resolve the site application only in its centralized helper')
 
-          teamplayers = Path('modules/mod_sportsmanagement_teamplayers/helper.php').read_text()
+          teamplayers = Path('modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in teamplayers:
               raise SystemExit('TeamPlayers legacy site application helper is missing')
           if '$app = self::siteApplication();' not in teamplayers:

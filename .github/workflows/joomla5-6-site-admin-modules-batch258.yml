@@ -17,7 +17,9 @@ on:
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
       - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch258.yml'
@@ -37,7 +39,9 @@ on:
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
       - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch258.yml'
@@ -95,6 +99,8 @@ jobs:
           for file in "${helpers[@]}"; do
             sources=("$file")
             case "$file" in
+              modules/mod_sportsmanagement_playgroundplan/helper.php) sources+=("modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php") ;;
+              modules/mod_sportsmanagement_projectmap/helper.php) sources+=("modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_playground_ticker/helper.php) sources+=("modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php") ;;
               modules/mod_sportsmanagement_uefawertung/helper.php) sources+=("modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php") ;;
             esac
@@ -108,5 +114,5 @@ jobs:
               exit 1
             fi
           done
-          grep -Fq -- 'CMSApplicationInterface' modules/mod_sportsmanagement_playgroundplan/helper.php
+          grep -Fq -- 'CMSApplicationInterface' modules/mod_sportsmanagement_playgroundplan/helper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           echo 'Joomla 5/6 batch 258 contracts OK.'

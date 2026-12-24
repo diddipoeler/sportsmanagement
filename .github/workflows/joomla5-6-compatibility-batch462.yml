@@ -7,6 +7,7 @@ on:
       - 'site/models/treetonode.php'
       - 'admin/models/teamstaff.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch462.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/models/treetonode.php'
       - 'admin/models/teamstaff.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch462.yml'
 
 permissions:
@@ -36,6 +38,7 @@ jobs:
             site/models/treetonode.php
             admin/models/teamstaff.php
             modules/mod_sportsmanagement_act_season/helper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -53,5 +56,5 @@ jobs:
           grep -Fq -- 'throw new \RuntimeException' admin/models/teamstaff.php
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/teamstaff.php
 
-          grep -Fq -- "if (!class_exists('modJSMActSeasonHelper', false))" modules/mod_sportsmanagement_act_season/helper.php
-          grep -Fq -- 'final class modJSMActSeasonHelper' modules/mod_sportsmanagement_act_season/helper.php
+          grep -Fq -- "if (!class_exists('modJSMActSeasonHelper', false))" modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          grep -Fq -- 'final class ActSeasonCompatibilityHelper' modules/mod_sportsmanagement_act_season/helper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php

@@ -19,6 +19,7 @@ on:
       - 'admin/src/Controller/JsmgcalendarimportController.php'
       - 'admin/src/Controller/JsmgcalendarsController.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-xml-joomleague-calendar-batch14.yml'
   pull_request:
     branches: [master]
@@ -38,6 +39,7 @@ on:
       - 'admin/src/Controller/JsmgcalendarimportController.php'
       - 'admin/src/Controller/JsmgcalendarsController.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-xml-joomleague-calendar-batch14.yml'
 
 jobs:
@@ -68,6 +70,7 @@ jobs:
             admin/src/Controller/JsmgcalendarimportController.php
             admin/src/Controller/JsmgcalendarsController.php
             modules/mod_sportsmanagement_ranking/helper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -112,8 +115,8 @@ jobs:
           grep -Fq 'public function import(): void' admin/src/Controller/JsmgcalendarimportController.php
           grep -Fq "getModel('Jsmgcalendarimport'" admin/src/Controller/JsmgcalendarimportController.php
           grep -Fq "getModel(\$name = 'Jsmgcalendar'" admin/src/Controller/JsmgcalendarsController.php
-          grep -Fq 'class modJSMRankingHelper extends stdClass' modules/mod_sportsmanagement_ranking/helper.php
-          grep -Fq 'Factory::getContainer()' modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq 'class RankingCompatibilityHelper extends \stdClass' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
 
           php -l admin/src/Service/LegacyImportZipService.php
           php .github/tests/phpdoc_metadata.php admin/src/Service/LegacyImportZipService.php

@@ -22,7 +22,9 @@ on:
       - 'admin/views/jlextindividualsportes/tmpl/default_generate.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_matches.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch271.yml'
   pull_request:
     branches:
@@ -46,7 +48,9 @@ on:
       - 'admin/views/jlextindividualsportes/tmpl/default_generate.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_matches.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch271.yml'
 
 permissions:
@@ -84,7 +88,9 @@ jobs:
             admin/views/jlextindividualsportes/tmpl/default_generate.php
             admin/views/jlextindividualsportes/tmpl/default_matches.php
             modules/mod_sportsmanagement_sports_type_statistics/helper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstats_ranking/helper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -118,8 +124,8 @@ jobs:
         run: |
           set -euo pipefail
           helpers=(
-            modules/mod_sportsmanagement_sports_type_statistics/helper.php
-            modules/mod_sportsmanagement_teamstats_ranking/helper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
           for file in "${helpers[@]}"; do
             if grep -Fq -- 'Factory::getApplication()' "$file"; then
@@ -130,5 +136,5 @@ jobs:
             ! grep -Fq -- '$app->getContainer()' "$file"
             grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' "$file"
           done
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           echo 'Joomla 5/6 batch 271 contracts OK.'

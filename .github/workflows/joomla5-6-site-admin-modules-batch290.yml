@@ -7,6 +7,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-playground-ticker.yml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch290.yml'
   pull_request:
@@ -16,6 +17,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-playground-ticker.yml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch290.yml'
 
@@ -39,6 +41,7 @@ jobs:
           files=(
             modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
             modules/mod_sportsmanagement_sports_type_statistics/helper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -53,6 +56,6 @@ jobs:
         run: |
           set -euo pipefail
           grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
-          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_sports_type_statistics/helper.php
-          ! grep -Fq -- 'SiteApplication' modules/mod_sportsmanagement_sports_type_statistics/helper.php
+          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_sports_type_statistics/helper.php modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+          ! grep -Fq -- 'SiteApplication' modules/mod_sportsmanagement_sports_type_statistics/helper.php modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           echo 'Joomla 5/6 batch 290 contracts OK.'

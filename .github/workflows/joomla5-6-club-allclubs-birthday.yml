@@ -28,6 +28,8 @@ jobs:
             site/src/Model/AllclubsModel.php
             site/src/Service/SportsManagementSiteApplicationResolver.php
             modules/mod_sportsmanagement_birthday/helper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
             modules/mod_sportsmanagement_birthday/mod_sportsmanagement_birthday.php
             modules/mod_sportsmanagement_birthday/services/provider.php
             modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
@@ -89,19 +91,19 @@ jobs:
           ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$birthday_dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$birthday_helper"
           grep -Fq 'SiteRouteHelper::view(' "$birthday_helper"
-          grep -Fq 'BirthdayHelper::sortPersons' "$birthday_facade"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$birthday_facade"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$birthday_facade"
-          ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$birthday_facade"
+          grep -Fq 'BirthdayHelper::sortPersons' "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+          ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
 
           if grep -E -- 'sportsmanagementHelperRoute::|Factory::getApplication\(|Factory::getDbo\(|Factory::getDBO\(|JFactory::|JRequest::|JLoader::|jimport\(' \
-            "$birthday_provider" "$birthday_dispatcher" "$birthday_helper" "$birthday_facade"; then
+            "$birthday_provider" "$birthday_dispatcher" "$birthday_helper" "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php; then
             echo 'Birthday module regressed to a legacy Joomla runtime API' >&2
             exit 1
           fi
 
           if grep -E -- '\$[A-Za-z_][A-Za-z0-9_]*app[A-Za-z0-9_]*->getContainer\(|->getApplication\(\)->getContainer\(' \
-            "$birthday_dispatcher" "$birthday_facade"; then
+            "$birthday_dispatcher" "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php; then
             echo 'Birthday module calls protected CMSApplication::getContainer().' >&2
             exit 1
           fi

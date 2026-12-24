@@ -42,6 +42,7 @@ jobs:
             admin/src/Table/TeamTable.php
             modules/mod_sportsmanagement_teamstats_ranking/mod_sportsmanagement_teamstats_ranking.php
             modules/mod_sportsmanagement_teamstats_ranking/helper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstats_ranking/services/provider.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
           )
@@ -98,6 +99,6 @@ jobs:
           grep -Fq "getHelper('TeamStatsRankingHelper')" "$dispatcher"
           grep -Fq 'getWebAssetManager()' "$dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve' "$helper"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$legacy_helper"
-          grep -Fq 'SiteRouteHelper::view' "$legacy_helper"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$legacy_helper" modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+          grep -Fq 'SiteRouteHelper::view' "$legacy_helper" modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           grep -Fq 'Text::_(' "$layout"

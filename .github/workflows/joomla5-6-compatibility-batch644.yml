@@ -7,6 +7,8 @@ on:
       - 'admin/src/Model/PlaygroundModel.php'
       - 'site/src/Model/ClubplanModel.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch644.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +16,8 @@ on:
       - 'admin/src/Model/PlaygroundModel.php'
       - 'site/src/Model/ClubplanModel.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch644.yml'
 
 permissions:
@@ -38,6 +42,8 @@ jobs:
             admin/src/Model/PlaygroundModel.php
             site/src/Model/ClubplanModel.php
             modules/mod_sportsmanagement_birthday/helper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -73,7 +79,7 @@ jobs:
           if '$match->time_present = substr($timePresent, 0, 5);' not in matches_segment:
               raise SystemExit('Clubplan match time is not normalized in PHP')
 
-          birthday = Path('modules/mod_sportsmanagement_birthday/helper.php').read_text()
+          birthday = Path('modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php').read_text()
           if birthday.count('private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface') != 2:
               raise SystemExit('Birthday helper facades do not centralize their database fallback')
           if birthday.count('Factory::getContainer()->get(DatabaseInterface::class)') != 2:

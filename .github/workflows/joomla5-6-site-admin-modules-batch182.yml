@@ -8,6 +8,7 @@ on:
       - 'site/src/View/Matchreport/HtmlView.php'
       - 'admin/src/View/Predictiongames/HtmlView.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch182.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/View/Matchreport/HtmlView.php'
       - 'admin/src/View/Predictiongames/HtmlView.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch182.yml'
 
 permissions:
@@ -39,6 +41,7 @@ jobs:
             site/src/View/Matchreport/HtmlView.php
             admin/src/View/Predictiongames/HtmlView.php
             modules/mod_sportsmanagement_teamstats_ranking/helper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -64,8 +67,8 @@ jobs:
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/View/Predictiongames/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Predictiongames/HtmlView.php
 
-          grep -Fq -- "JPATH_SITE . '/components/com_sportsmanagement/src/Helper/SiteRouteHelper.php'" modules/mod_sportsmanagement_teamstats_ranking/helper.php
-          grep -Fq -- 'SportsManagement Team Stats Ranking dependency could not be loaded:' modules/mod_sportsmanagement_teamstats_ranking/helper.php
-          grep -Fq -- 'if (!class_exists($requiredClass))' modules/mod_sportsmanagement_teamstats_ranking/helper.php
+          grep -Fq -- "JPATH_SITE . '/components/com_sportsmanagement/src/Helper/SiteRouteHelper.php'" modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+          grep -Fq -- 'SportsManagement Team Stats Ranking dependency could not be loaded:' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+          grep -Fq -- 'if (!class_exists($requiredClass))' modules/mod_sportsmanagement_teamstats_ranking/helper.php modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 182 contracts OK.'

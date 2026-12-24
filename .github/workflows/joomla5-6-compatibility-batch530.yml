@@ -7,6 +7,7 @@ on:
       - 'site/controllers/ajax.php'
       - 'admin/models/github.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch530.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/controllers/ajax.php'
       - 'admin/models/github.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch530.yml'
 
 permissions:
@@ -37,6 +39,7 @@ jobs:
             site/controllers/ajax.php
             admin/models/github.php
             modules/mod_sportsmanagement_ranking/helper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -49,11 +52,11 @@ jobs:
 
           grep -Fq -- "is_file(\$legacyAjaxController)" site/controllers/ajax.php
           grep -Fq -- "is_file(\$nativeModel)" admin/models/github.php
-          grep -Fq -- 'SportsManagementDatabaseResolver::resolve($joomlaDatabase)' modules/mod_sportsmanagement_ranking/helper.php
+          grep -Fq -- 'SportsManagementDatabaseResolver::resolve($database)' modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
 
           python3 - <<'PY'
           from pathlib import Path
-          text = Path('modules/mod_sportsmanagement_ranking/helper.php').read_text()
+          text = Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php').read_text()
           start = text.index('function getCountGames')
           end = text.find('\n    /**', start + 10)
           segment = text[start:end]

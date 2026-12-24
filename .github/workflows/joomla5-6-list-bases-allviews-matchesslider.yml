@@ -49,6 +49,7 @@ jobs:
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php
             modules/mod_sportsmanagement_playground_ticker/tmpl/default.php
             modules/mod_sportsmanagement_playgroundplan/helper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
             modules/mod_sportsmanagement_playgroundplan/mod_sportsmanagement_playgroundplan.php
             modules/mod_sportsmanagement_playgroundplan/services/provider.php
             modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
@@ -96,7 +97,7 @@ jobs:
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$slider_helper"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$playground_dispatcher"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$plan_helper"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$plan_legacy"
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$plan_legacy" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$random_dispatcher"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$random_legacy" "$random_legacy_compatibility"
 

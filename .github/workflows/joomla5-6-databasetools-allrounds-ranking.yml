@@ -26,6 +26,7 @@ jobs:
             admin/src/Model/DatabasetoolsModel.php
             site/src/Model/AllprojectroundsModel.php
             modules/mod_sportsmanagement_ranking/helper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
             modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.php
             modules/mod_sportsmanagement_ranking/services/provider.php
             modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
@@ -92,7 +93,7 @@ jobs:
           grep -Fq "require __DIR__ . '/native.php';" "$ranking_default"
           grep -Fq 'Session::getFormToken()' "$ranking_native"
           grep -Fq "body.set('module_id'" "$ranking_native"
-          grep -Fq 'class modJSMRankingHelper' "$ranking_legacy_helper"
+          grep -Fq 'class RankingCompatibilityHelper' "$ranking_legacy_helper" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
 
           active_ranking_files=(
             "$ranking_entry"
