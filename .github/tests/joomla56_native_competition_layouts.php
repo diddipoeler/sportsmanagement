@@ -88,8 +88,7 @@ namespace {
     }
 
     $nativeXml = file_get_contents($root . '/site/tmpl/rankingmatrix/default.xml');
-    $legacyXml = file_get_contents($root . '/site/views/rankingmatrix/tmpl/default.xml');
-    if ($nativeXml !== $legacyXml || !str_contains($nativeXml, 'name="show_projectinfo" type="radio" default="1"')) {
+    if (!is_string($nativeXml) || file_exists($root . '/site/views/rankingmatrix/tmpl/default.xml') || !str_contains($nativeXml, 'name="show_projectinfo" type="radio" default="1"')) {
         throw new RuntimeException('RankingMatrix project information menu options do not match.');
     }
 

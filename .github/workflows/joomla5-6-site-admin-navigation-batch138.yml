@@ -101,7 +101,8 @@ jobs:
 
           grep -Fq 'version="5.6.0"' site/tmpl/allclubs/default.xml
           for menu in allplaygrounds allteams allclubs; do
-            cmp "site/tmpl/$menu/default.xml" "site/views/$menu/tmpl/default.xml"
+            test -f "site/tmpl/$menu/default.xml"
+            test ! -e "site/views/$menu/tmpl/default.xml"
           done
 
           admin_bridge=admin/views/clubs/view.html.php

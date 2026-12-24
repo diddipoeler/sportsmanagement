@@ -273,10 +273,10 @@ namespace {
     foreach (['person', 'team', 'projectteam', 'match'] as $entity) {
         $path = '/forms/edit' . $entity . '.xml';
         $native = file_get_contents($root . '/site' . $path);
-        verify($native === file_get_contents($root . '/site/models' . $path)
+        verify(is_string($native) && !file_exists($root . '/site/models' . $path)
             && str_contains($native, 'addfieldprefix="Diddipoeler\\Component\\SportsManagement\\Administrator\\Field"')
             && !str_contains($native, 'addfieldpath=') && !str_contains($native, 'addrulepath=')
-            && simplexml_load_string($native) !== false, 'Native form or historical copy is invalid.');
+            && simplexml_load_string($native) !== false, 'Native form is invalid or retired copy still exists.');
         $model = file_get_contents($root . '/site/src/Model/Edit' . $entity . 'Model.php');
         verify(str_contains($model, '/components/com_sportsmanagement/forms')
             && !str_contains($model, '/components/com_sportsmanagement/models/forms'), 'Editor still uses legacy form directory.');
@@ -284,7 +284,7 @@ namespace {
 
     $sample = file_get_contents($root . '/site/forms/updsportsmanagement.xml');
     $sampleModel = file_get_contents($root . '/site/src/Model/UpdsportsmanagementModel.php');
-    verify($sample === file_get_contents($root . '/site/models/forms/updsportsmanagement.xml')
+    verify(is_string($sample) && !file_exists($root . '/site/models/forms/updsportsmanagement.xml')
         && simplexml_load_string($sample) !== false
         && str_contains($sampleModel, "FormHelper::addFormPath(JPATH_SITE . '/components/com_sportsmanagement/forms')")
         && !str_contains($sampleModel, '/components/com_sportsmanagement/models/forms'),

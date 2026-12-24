@@ -109,7 +109,8 @@ jobs:
           update=modules/mod_sportsmanagement_playground_ticker/update-server.xml
 
           for menu in allleagues allprojects allpersons allprojectrounds; do
-            cmp "site/tmpl/$menu/default.xml" "site/views/$menu/tmpl/default.xml"
+            test -f "site/tmpl/$menu/default.xml"
+            test ! -e "site/views/$menu/tmpl/default.xml"
           done
           grep -Fq "LegacyAdministratorViewAliases::load('League', 'sportsmanagementViewleague')" "$admin_bridge"
           grep -Fq 'class_alias($native, $legacy);' admin/src/Legacy/LegacyAdministratorViewAliases.php

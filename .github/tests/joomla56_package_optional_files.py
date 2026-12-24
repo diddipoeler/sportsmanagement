@@ -28,18 +28,18 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertEqual(BUILDER.retired_installer_helper_trial(root), set())
 
     def test_retired_import_helpers_are_hash_guarded(self):
-        retired = PurePosixPath("admin/helpers/sepa_helper.php")
-        self.assertFalse((ROOT / retired).exists())
-        paths = {PurePosixPath("admin/helpers/xml_parser.php")}
-        self.assertEqual(BUILDER.retired_import_helper_trial(ROOT), paths)
-        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, {retired}), {})
+        paths = {PurePosixPath("admin/helpers/sepa_helper.php"),
+                 PurePosixPath("admin/helpers/xml_parser.php")}
+        for path in paths:
+            self.assertFalse((ROOT / path).exists())
+        self.assertEqual(BUILDER.retired_import_helper_trial(ROOT), set())
         self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, paths), {})
         with TemporaryDirectory() as directory:
             root = Path(directory)
             for path in paths:
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes((ROOT / path).read_bytes() + b"\n// local customisation")
+                target.write_bytes(b"<?php // local customisation")
             self.assertEqual(BUILDER.retired_import_helper_trial(root), set())
 
     def test_source_retired_native_bridges_have_no_stale_manifest_entries(self):
@@ -844,13 +844,15 @@ class OptionalFilesTest(unittest.TestCase):
                             self.assertTrue(native_fields[field_type].is_file())
 
     def test_reviewed_menu_metadata_now_has_single_native_definition(self):
-        names = ("allclubs", "allleagues", "allpersons", "allplaygrounds", "allprojectrounds", "allprojects", "allteams", "billardlivegames", "predictionentry", "ranking", "rankingalltime", "results", "resultsmatrix", "resultsranking", "rivals", "sishandball", "uefawertung")
+        self.assertEqual(len(BUILDER.SOURCE_RETIRED_MENU_METADATA), 60)
         omitted = BUILDER.duplicate_legacy_menu_metadata(ROOT)
-        for name in names:
-            relative = PurePosixPath("site/views") / name / "tmpl/default.xml"
-            native = ROOT / "site/tmpl" / name / "default.xml"
-            self.assertEqual((ROOT / relative).read_bytes(), native.read_bytes())
-            self.assertIn(relative, omitted)
+        for old, new in BUILDER.SOURCE_RETIRED_MENU_METADATA.items():
+            relative = PurePosixPath(old)
+            self.assertFalse((ROOT / relative).exists(), old)
+            self.assertNotIn(relative, omitted)
+            self.assertEqual(ET.parse(ROOT / new).getroot().tag, "metadata", new)
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(
+            ROOT, {PurePosixPath(path) for path in BUILDER.SOURCE_RETIRED_MENU_METADATA}), {})
         for name in ("allclubs", "allleagues", "allpersons", "allplaygrounds",
                      "allprojectrounds", "allprojects", "allteams"):
             xml = ET.parse(ROOT / "site/tmpl" / name / "default.xml")
@@ -918,14 +920,20 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_configuration_only_template_metadata(self):
         names = ("flash", "map", "overall", "predictionflash", "predictionoverall", "tree")
-        old = {PurePosixPath("site/views") / name / "tmpl/default.xml" for name in names}
-        self.assertTrue(old <= BUILDER.duplicate_legacy_menu_metadata(ROOT))
         for name in names:
-            self.assertEqual((ROOT / "site/views" / name / "tmpl/default.xml").read_bytes(),
-                             (ROOT / "site/src/Metadata/Template" / (name + ".xml")).read_bytes())
+            old = PurePosixPath("site/views") / name / "tmpl/default.xml"
+            native = PurePosixPath("site/src/Metadata/Template") / (name + ".xml")
+            self.assertFalse((ROOT / old).exists())
             self.assertFalse((ROOT / "site/tmpl" / name / "default.xml").exists())
-            self.assertEqual(BUILDER.native_legacy_menu_metadata_path(ROOT, PurePosixPath("site/views") / name / "tmpl/default.xml"),
-                             PurePosixPath("site/src/Metadata/Template") / (name + ".xml"))
+            self.assertEqual(BUILDER.SOURCE_RETIRED_MENU_METADATA[str(old)], str(native))
+            self.assertEqual(ET.parse(ROOT / native).getroot().tag, "metadata")
+            with TemporaryDirectory() as directory:
+                root = Path(directory)
+                for path in (old, native):
+                    file = root / path
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_bytes((ROOT / native).read_bytes())
+                self.assertEqual(BUILDER.native_legacy_menu_metadata_path(root, old), native)
 
     def test_agegroup_layout_bridge_requires_native_files_and_exact_code(self):
         with TemporaryDirectory() as directory:

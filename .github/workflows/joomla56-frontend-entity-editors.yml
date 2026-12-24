@@ -13,8 +13,6 @@ on:
       - 'site/forms/**'
       - 'site/models/forms/**'
       - 'sportsmanagement.xml'
-      - 'admin/helpers/xml_parser.php'
-      - '.github/tests/joomla56-admin-legacy-xml-cache.php'
       - '.github/tests/joomla56_frontend_entity_editors.php'
       - '.github/tests/joomla56_projectteam_trainingsdata_security.php'
       - '.github/tests/fixtures/frontend_entity_editor.php'
@@ -41,7 +39,7 @@ jobs:
           coverage: none
       - name: PHP syntax and documentation metadata
         run: |
-          files=(site/src/Service/FrontendEntityEditContext.php admin/helpers/xml_parser.php site/src/Model/EditmatchModel.php site/src/Model/UpdsportsmanagementModel.php)
+          files=(site/src/Service/FrontendEntityEditContext.php site/src/Model/EditmatchModel.php site/src/Model/UpdsportsmanagementModel.php)
           for entity in club person team projectteam; do
             files+=("site/src/Controller/Edit${entity}Controller.php" "site/src/Model/Edit${entity}Model.php" "site/src/View/Edit${entity}/HtmlView.php" "site/tmpl/edit${entity}/default.php")
           done
@@ -61,5 +59,3 @@ jobs:
           php .github/tests/joomla56_team_edit_admin_statistics_security.php
           php .github/tests/joomla56_editor_admin_module_contract.php
           php .github/tests/joomla56_projectteam_trainingsdata_security.php
-      - name: XML cache rejection without PHP warnings
-        run: php .github/tests/joomla56-admin-legacy-xml-cache.php

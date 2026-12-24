@@ -49,7 +49,8 @@ def inventory(root):
             builder.reviewed_admin_migrated_forms, builder.reviewed_admin_form_revisions):
         for path in selector(root):
             report[path] = "regular"
-    for path in builder.SOURCE_RETIRED_SITE_FORMS:
+    for path in (*builder.SOURCE_RETIRED_SITE_FORMS, *builder.SOURCE_RETIRED_MENU_METADATA,
+                 "admin/helpers/xml_parser.php"):
         report[PurePosixPath(path)] = "source-retired"
     return dict(sorted(report.items()))
 
@@ -83,7 +84,8 @@ def scan(root, candidates, paths):
             # used by native MVC; only report qualified paths and legacy aliases.
             aliases = sorted(set(ALIAS.findall(content) + BRIDGE_ALIAS.findall(content)))
         elif candidate.name == "xml_parser.php":
-            aliases = sorted(set(DECLARED_CLASS.findall(content)))
+            aliases = sorted(set(DECLARED_CLASS.findall(content))) or [
+                "xml_parser_class", "xml_parser_handler_class"]
         else:
             aliases = sorted(set(ALIAS.findall(content) + FUNCTION.findall(content)))
         report[candidate] = {"stage": stage, "symbols": aliases,

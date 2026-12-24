@@ -210,6 +210,28 @@ def optional_media_roots(manifest):
     return excluded
 
 
+# Byte-identical menu metadata omitted by the standard installer and reviewed
+# against the full source inventory (51607260344). Preserve installed custom
+# copies; these XML files never enter the automatic upgrade deletion inventory.
+SOURCE_RETIRED_MENU_METADATA = {
+    **{f"site/views/{name}/tmpl/default.xml": f"site/tmpl/{name}/default.xml"
+       for name in (
+           'about', 'allclubs', 'allleagues', 'allpersons', 'allplaygrounds',
+           'allprojectrounds', 'allprojects', 'allteams', 'billardlivegames', 'clubinfo',
+           'clubplan', 'clubs', 'curve', 'eventsranking', 'hitlist',
+           'jltournamenttree', 'jlxmlexports', 'matchreport', 'matrix', 'nextmatch',
+           'player', 'playground', 'predictionentry', 'predictionranking', 'predictionresults',
+           'predictionrules', 'predictionuser', 'predictionusers', 'ranking', 'rankingalltime',
+           'rankingmatrix', 'rankingplayerbillard', 'referee', 'referees', 'results',
+           'resultsmatrix', 'resultsranking', 'rivals', 'roster', 'rosteralltime',
+           'sishandball', 'sportsmanagement', 'staff', 'stats', 'statsranking',
+           'statsrankingteams', 'teaminfo', 'teamplan', 'teams', 'teamstats',
+           'teamstree', 'tournamentbracket', 'treetonode', 'uefawertung',
+       )},
+    **{f"site/views/{name}/tmpl/default.xml": f"site/src/Metadata/Template/{name}.xml"
+       for name in ('flash', 'map', 'overall', 'predictionflash', 'predictionoverall', 'tree')},
+}
+
 def native_legacy_menu_metadata_path(root, relative):
     """Return the reviewed byte-identical native replacement for legacy XML."""
     relative = PurePosixPath(relative)
@@ -1142,7 +1164,7 @@ def retired_installer_helper_trial(root):
 
 
 def retired_import_helper_trial(root):
-    """Omit two reviewed legacy helper entry points after reduced CI passed."""
+    """Omit restored exact historical helper files after reduced CI passed."""
     return reviewed_retired_helpers(root, {
         "admin/helpers/xml_parser.php": "422e1a2bf4e49c68abd6526ed39216360061d5bf7c5bb70cda870f264b4e83e5",
         "admin/helpers/sepa_helper.php": "d4c1a5bfab6acf3dfa677611beea893d507b4160b0db66a87aa779e2dba54f2c",
