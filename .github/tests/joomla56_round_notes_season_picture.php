@@ -124,7 +124,7 @@ namespace {
         && str_contains($seasonSchema[1], '`picture` VARCHAR(250) NULL DEFAULT NULL'),
         'Fresh installation must contain all three nullable columns.');
 
-    foreach (['admin/forms', 'admin/models/forms'] as $formFolder) {
+    foreach (['admin/forms'] as $formFolder) {
         $roundXml = file_get_contents($root . '/' . $formFolder . '/round.xml');
         $seasonXml = file_get_contents($root . '/' . $formFolder . '/season.xml');
         $expect(is_string($roundXml)

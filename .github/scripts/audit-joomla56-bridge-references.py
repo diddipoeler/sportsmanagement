@@ -50,6 +50,7 @@ def inventory(root):
         for path in selector(root):
             report[path] = "regular"
     for path in (*builder.SOURCE_RETIRED_SITE_FORMS, *builder.SOURCE_RETIRED_MENU_METADATA,
+                 *builder.SOURCE_RETIRED_ADMIN_FORMS,
                  "admin/helpers/xml_parser.php"):
         report[PurePosixPath(path)] = "source-retired"
     return dict(sorted(report.items()))
@@ -71,6 +72,7 @@ def scan(root, candidates, paths):
     """Report each matching tracked path once per candidate and category."""
     terms = defaultdict(set)
     mvc_paths = defaultdict(set)
+    directories = defaultdict(set)
     symbols = defaultdict(set)
     local_helpers = {}
     report = {}
@@ -90,10 +92,13 @@ def scan(root, candidates, paths):
             aliases = sorted(set(ALIAS.findall(content) + FUNCTION.findall(content)))
         report[candidate] = {"stage": stage, "symbols": aliases,
                              "source": [], "manifest": [], "ci": [],
-                             "documentation": [], "bridge": []}
+                             "documentation": [], "bridge": [], "dynamic_source": [], "dynamic_ci": []}
         if qualified_path:
             mvc_paths[candidate.as_posix().lower()].add(candidate)
             mvc_paths[PurePosixPath(*candidate.parts[1:]).as_posix().lower()].add(candidate)
+            for parent in candidate.parents:
+                if len(parent.parts) >= 2:
+                    directories[parent.as_posix().lower()].add(candidate)
         elif candidate.name == "helper.php":
             terms[str(PurePosixPath(candidate.parent.name) / candidate.name).lower()].add(candidate)
             local_helpers[candidate.parent] = candidate
@@ -109,6 +114,12 @@ def scan(root, candidates, paths):
                                   sorted(terms, key=len, reverse=True)), re.IGNORECASE) if terms else None
     mvc_pattern = re.compile(
         r"(?:admin/|site/)?(?:views|models|controllers|tables)/[a-z0-9_./-]+\.(?:php|xml)\b",
+        re.IGNORECASE)
+    # Report directory literals followed by interpolation/globs or by a
+    # closing quote (for example ["admin/forms", "admin/models/forms"]).
+    # These are advisory because a directory use may target only one sibling.
+    dynamic_pattern = re.compile(
+        r"""(?:admin|site)/(?:views|models|controllers|tables)(?:/[a-z0-9_-]+)*(?=/[$*{]|['"])""",
         re.IGNORECASE)
     symbol_pattern = re.compile(r"\b[a-zA-Z_]\w*\b")
     for path in sorted(set(paths)):
@@ -132,6 +143,18 @@ def scan(root, candidates, paths):
             for parent in path.parents:
                 if parent in local_helpers:
                     matches.add(local_helpers[parent])
+        dynamic_matches = set()
+        for item in dynamic_pattern.finditer(content):
+            dynamic_matches.update(directories.get(item.group().lower(), ()))
+        if path.parts[0] == ".github":
+            dynamic_kind = "dynamic_ci"
+        elif path.suffix.lower() not in {".md", ".txt"}:
+            dynamic_kind = "dynamic_source"
+        else:
+            dynamic_kind = None
+        if dynamic_kind:
+            for candidate in dynamic_matches - {path} - matches:
+                report[candidate][dynamic_kind].append(str(path))
         for candidate in matches - {path}:
             kind = "bridge" if path in candidates else category(path, candidate)
             report[candidate][kind].append(str(path))
@@ -150,12 +173,13 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     lines = ["### Legacy source retirement inventory",
-             "Potential textual references (including native namesakes); no files deleted.",
-             "| Bridge | Package | Source | CI | Manifest | Other bridges |",
-             "|---|---|---:|---:|---:|---:|"]
+             "Potential textual and dynamic-directory references (including native namesakes); no files deleted.",
+             "| Bridge | Package | Source | CI | Manifest | Other bridges | Dynamic source | Dynamic CI |",
+             "|---|---|---:|---:|---:|---:|---:|---:|"]
     for path, item in report.items():
         lines.append(f"| {path} | {item['stage']} | {len(item['source'])} | "
-                     f"{len(item['ci'])} | {len(item['manifest'])} | {len(item['bridge'])} |")
+                     f"{len(item['ci'])} | {len(item['manifest'])} | {len(item['bridge'])} | "
+                     f"{len(item['dynamic_source'])} | {len(item['dynamic_ci'])} |")
     text = "\n".join(lines) + "\n"
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):

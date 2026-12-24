@@ -1113,19 +1113,61 @@ def reviewed_admin_form_bridges(root):
     return excluded
 
 
+# SHA-256 values from the verified standard installer cleanup inventory.
+# Retain the exact pre-retirement hashes so an upgrade still deletes only
+# unchanged installed files. A modified/restored source file is never covered
+# by the absent-source inventory.
+SOURCE_RETIRED_ADMIN_FORMS = {
+    'admin/models/forms/agegroup.xml': 'cc9218bd080ae7565870fc6025241c7557f9d566f38a05bb7265a28a129b2424',
+    'admin/models/forms/club.xml': 'cf19af9b8dbc7ba25be85356df624826cdbb02517082026d0afb2cbcb90a2949',
+    'admin/models/forms/division.xml': 'c8e24bb794dcf707dbfef299da89c220942c71eea024ddda55a4e62fb5af535a',
+    'admin/models/forms/eventtype.xml': '187e5b2b540719c70da933f66191f526a4fce32d280968cce1ca86bcccc2c1a5',
+    'admin/models/forms/extrafield.xml': '5991c8d2b9cba6d1cbdc7cd83aaa56fb1d7d7d396eb72b5e50675183da11c036',
+    'admin/models/forms/jlextcountry.xml': '8b659d31d58c66c2fefda9f055df111c297341ed38d919bcdaa5b0d4a5a1d0a6',
+    'admin/models/forms/jsmgcalendar.xml': 'a79a4c0826dcfa2ec73220434b728511cb76f17b492a7a7538d29673e2db6732',
+    'admin/models/forms/league.xml': '37b81d664027058820cb3d20ad58230d68720d1c4c1eeee39045931f10cf75ed',
+    'admin/models/forms/player.xml': '7575ec6568741aa045c4cb1e685c2ca74017282d19ea5d529a1354a450ba22ca',
+    'admin/models/forms/playground.xml': '61fce5a9f9fb3eb4587bbd503bf2f8e88c13debafa51184011a50a1654e17ca2',
+    'admin/models/forms/position.xml': 'f2c00f69a6d73ca334e5472bc790119fba1a0d62c8aa49b4ecd2f35180d664dc',
+    'admin/models/forms/predictiongroup.xml': '69f41afa6213f6f1f1c4374143c1791c0b66301be116886cc3b19716084b3adb',
+    'admin/models/forms/predictionmember.xml': '95648ca5073187cd315213493ba3753f745b1f710fd4ed173055f82c45106ef8',
+    'admin/models/forms/predictionproject.xml': 'f53883428fbeab25d2d1267aacb85e1a828554d5d5998074f7bd2f58123a752a',
+    'admin/models/forms/predictionround.xml': '9a60f4e4e937e7803f3e3f51364d14fdc8b2396cf7e0ce8d8446379b16715138',
+    'admin/models/forms/predictiontemplate.xml': '1fb9e11e4b8d3ae0d050eae02fc771e28d907076623438791e4e9211b244a8df',
+    'admin/models/forms/project.xml': '52e4afacfa58ed04f0b0685df0b4a42a95b45f1a13dbec98b1e6bf2ef618b459',
+    'admin/models/forms/projectposition.xml': '0f1403c355ef52924e200ed42e8bde1ade30f075c9a86fda6404c9e8a73e8406',
+    'admin/models/forms/projectreferee.xml': '94d43b2429a5c71fc555c27a224805f29bf354a49826af4abaae489bd915acb3',
+    'admin/models/forms/projectteam.xml': 'b861c2ce3fba34f072b2a3a5154b3ee682b9c13b5da993425d1bfeda7fe016f0',
+    'admin/models/forms/rosterposition.xml': '7ad2843e565ed6b9c19b0004b1644328228723f15e6177a2bb58675d0c33d2fe',
+    'admin/models/forms/round.xml': '5071d37e2e8b1b0b5b451221f02b6285f7098727b16144740360c89fcf9cc119',
+    'admin/models/forms/season.xml': '695037beff02628cc17eb2c443fc0d0a2e452749b4f822db20564fa9c45933e6',
+    'admin/models/forms/sportstype.xml': 'fbf317208a68794f2656b4c10b71abd883cc5b07ce037bc9e4640369830dc144',
+    'admin/models/forms/team.xml': '1d7ddf19f9cb2c5c5112a049a0089a8a656dfe6493cb5d7d1f215f0449596ffa',
+}
+
+
 def standard_admin_form_exclusions(root):
-    """Promote twenty-five verified native forms (50007322546)."""
+    """Select restored reviewed form copies using the original guards."""
     return ((reviewed_admin_form_duplicates(root) | reviewed_admin_migrated_forms(root)
              | reviewed_admin_form_revisions(root))
-            & {PurePosixPath("admin/models/forms/jsmgcalendar.xml"),
-               PurePosixPath("admin/models/forms/projectteam.xml"),
-               *(PurePosixPath("admin/models/forms") / (name + ".xml") for name in
-                 ("division", "jlextcountry", "position", "predictionproject",
-                  "predictiontemplate", "rosterposition",
-                  "agegroup", "club", "eventtype", "extrafield", "league", "playground",
-                  "predictionround", "season", "sportstype", "team",
-                  "player", "predictiongroup", "predictionmember", "project",
-                  "projectposition", "projectreferee", "round"))})
+            & {PurePosixPath(path) for path in SOURCE_RETIRED_ADMIN_FORMS})
+
+
+def source_retired_cleanup_inventory(root):
+    """Keep cleanup hashes for source-retired files with valid native targets."""
+    inventory = {}
+    for path, digest in SOURCE_RETIRED_ADMIN_FORMS.items():
+        old, native = root / path, root / "admin/forms" / PurePosixPath(path).name
+        if old.exists() or old.is_symlink() or not native.is_file() or native.is_symlink():
+            continue
+        try:
+            form = ET.parse(native).getroot()
+        except ET.ParseError:
+            continue
+        if form.tag == "form" and not any(
+                "addfieldpath" in node.attrib or "addrulepath" in node.attrib for node in form.iter()):
+            inventory[path] = digest
+    return inventory
 
 
 def legacy_cleanup_inventory(root, redundant):
@@ -1667,7 +1709,9 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             info = zipfile.ZipInfo("jsm-legacy-cleanup.json", (1980, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
-            archive.writestr(info, json.dumps(legacy_cleanup_inventory(root, standard), sort_keys=True),
+            cleanup = legacy_cleanup_inventory(root, standard)
+            cleanup.update(source_retired_cleanup_inventory(root))
+            archive.writestr(info, json.dumps(cleanup, sort_keys=True),
                              compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
             for name in sources:
                 source = root / name

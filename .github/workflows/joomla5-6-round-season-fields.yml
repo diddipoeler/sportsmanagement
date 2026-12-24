@@ -94,11 +94,11 @@ jobs:
         run: |
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
+          from pathlib import Path
+          assert not any(Path('admin/models/forms', name + '.xml').exists() for name in ('round', 'season'))
           for path in [
               'admin/forms/round.xml',
               'admin/forms/season.xml',
-              'admin/models/forms/round.xml',
-              'admin/models/forms/season.xml',
               'sportsmanagement.xml',
           ]:
               ET.parse(path)

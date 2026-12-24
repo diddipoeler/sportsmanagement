@@ -338,6 +338,12 @@ jobs:
                   assert str(path) not in original, f"Legacy site form in standard ZIP: {path}"
                   assert "site/forms/" + path.name in original, f"Native site form missing: {path.name}"
                   assert str(path) not in cleanup, f"Existing site form must not be deleted: {path}"
+              assert len(builder.SOURCE_RETIRED_ADMIN_FORMS) == 25
+              for old, digest in builder.SOURCE_RETIRED_ADMIN_FORMS.items():
+                  assert not (root / old).exists(), old
+                  native = "admin/forms/" + Path(old).name
+                  assert old not in original and cleanup.get(old) == digest, old
+                  assert native in original and ET.fromstring(full.read(native)).tag == "form", native
               assert len(builder.SOURCE_RETIRED_MENU_METADATA) == 60
               for old, new in builder.SOURCE_RETIRED_MENU_METADATA.items():
                   assert not (root / old).exists(), old

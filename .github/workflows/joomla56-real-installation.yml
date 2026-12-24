@@ -466,8 +466,9 @@ jobs:
           docker exec --user www-data jsm-joomla sh -c 'printf "\\n// CI custom legacy marker\\n" >> "$1"' sh "$base/views/season/view.html.php"
           docker exec jsm-joomla sha256sum "$base/views/season/view.html.php" > legacy-custom-before.txt
           docker exec --user www-data jsm-joomla mkdir -p "$base/models/forms"
+          docker cp .github/tests/fixtures/retired-admin-forms/projectteam.xml "jsm-joomla:$base/models/forms/projectteam.xml"
+          docker cp admin/forms/jsmgcalendar.xml "jsm-joomla:$base/models/forms/jsmgcalendar.xml"
           for form in projectteam jsmgcalendar; do
-            docker cp "admin/models/forms/$form.xml" "jsm-joomla:$base/models/forms/$form.xml"
             docker exec jsm-joomla chown www-data:www-data "$base/models/forms/$form.xml"
           done
           docker exec --user www-data jsm-joomla sh -c 'printf "\\n<!-- CI custom legacy form -->\\n" >> "$1"' sh "$base/models/forms/jsmgcalendar.xml"

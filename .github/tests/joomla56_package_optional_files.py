@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Regression checks for explicit installer payload exclusions."""
+import hashlib
+import json
 import importlib.util
 from pathlib import Path, PurePosixPath
 import unittest
@@ -10,6 +12,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
     "package_builder", ROOT / ".github/scripts/build-joomla56-package.py")
+FORM_FIXTURES = ROOT / ".github/tests/fixtures/retired-admin-forms"
 BUILDER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BUILDER)
 
@@ -211,13 +214,9 @@ class OptionalFilesTest(unittest.TestCase):
             })
 
     def test_reviewed_admin_form_duplicates_are_byte_identical(self):
-        excluded = BUILDER.reviewed_admin_form_duplicates(ROOT)
-        self.assertIn(PurePosixPath("admin/models/forms/jsmgcalendar.xml"), excluded)
-        self.assertTrue({PurePosixPath("admin/models/forms/team.xml"),
-                         PurePosixPath("admin/models/forms/playground.xml")} <= excluded)
-        for path in excluded:
-            self.assertEqual((ROOT / path).read_bytes(),
-                             (ROOT / "admin/forms" / path.name).read_bytes())
+        for name in ("jsmgcalendar", "team", "playground"):
+            self.assertFalse((ROOT / "admin/models/forms" / (name + ".xml")).exists())
+            self.assertTrue((ROOT / "admin/forms" / (name + ".xml")).is_file())
         with TemporaryDirectory() as directory:
             root = Path(directory)
             old = root / "admin/models/forms/jsmgcalendar.xml"
@@ -247,6 +246,7 @@ class OptionalFilesTest(unittest.TestCase):
                 PurePosixPath("site/src/Model/Native.php"): "<?php // site/forms/editmatch.xml TeamController team.php",
                 PurePosixPath("site/src/Model/Legacy.php"): "<?php // models/forms/editmatch.xml sportsmanagementControllerteam xml_parser_class",
                 PurePosixPath(".github/tests/parser.php"): "<?php // admin/helpers/xml_parser.php",
+                PurePosixPath(".github/tests/dynamic.php"): "<?php foreach (['site/models/forms'] as $folder) {}",
             }
             for path, content in paths.items():
                 target = root / path
@@ -258,6 +258,7 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertEqual(report[str(bridge)]["source"], [legacy])
             self.assertEqual(report[str(parser)]["source"], [legacy])
             self.assertEqual(report[str(parser)]["ci"], [".github/tests/parser.php"])
+            self.assertEqual(report[str(form)]["dynamic_ci"], [".github/tests/dynamic.php"])
 
     def test_reviewed_site_form_duplicates_only_when_native_and_identical(self):
         names = ("editperson", "editteam", "editprojectteam", "editmatch", "updsportsmanagement")
@@ -293,13 +294,12 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertEqual(BUILDER.reviewed_site_form_duplicates(root), set())
 
     def test_reviewed_migrated_forms_preserve_xml_semantics(self):
-        excluded = BUILDER.reviewed_admin_migrated_forms(ROOT)
-        self.assertIn(PurePosixPath("admin/models/forms/projectteam.xml"), excluded)
-        for path in excluded:
-            legacy = ET.parse(ROOT / path).getroot()
-            native = ET.parse(ROOT / "admin/forms" / path.name).getroot()
-            self.assertEqual(BUILDER.form_signature(legacy, root=True),
-                             BUILDER.form_signature(native, root=True))
+        path = PurePosixPath("admin/models/forms/projectteam.xml")
+        self.assertFalse((ROOT / path).exists())
+        legacy = ET.parse(FORM_FIXTURES / path.name).getroot()
+        native = ET.parse(ROOT / "admin/forms" / path.name).getroot()
+        self.assertEqual(BUILDER.form_signature(legacy, root=True),
+                         BUILDER.form_signature(native, root=True))
         with TemporaryDirectory() as directory:
             root = Path(directory)
             old = root / "admin/models/forms/predictionround.xml"
@@ -314,35 +314,50 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertEqual(BUILDER.reviewed_admin_migrated_forms(root), set())
 
     def test_additional_native_form_candidates(self):
-        names = ("predictiongroup", "projectposition", "projectreferee")
-        for name in names:
-            old = ET.parse(ROOT / "admin/models/forms" / (name + ".xml")).getroot()
+        # Normalized legacy field metadata captured before removing the copies.
+        expected = {
+            'predictiongroup': '054af8d33d67d7558121bc91def9a20909ff557e04f5d2be8f8fcaa98ccc6fd7',
+            'projectposition': 'f6b2653eb9c6ec295669126db86dfd9aea3e215ab0ca4e29cd71ae01b7ad89ab',
+            'projectreferee': '4d45e56a31ce35c70943509258811576494cf7033cd59d1a53e7a63686d06daf',
+        }
+        for name, signature in expected.items():
             new = ET.parse(ROOT / "admin/forms" / (name + ".xml")).getroot()
-            old_fields = {field.get("name"): dict(field.attrib) for field in old.iter("field")}
-            new_fields = {field.get("name"): dict(field.attrib) for field in new.iter("field")}
-            self.assertEqual(old_fields, new_fields)
-        self.assertIn(PurePosixPath("admin/models/forms/predictionmember.xml"),
-                      BUILDER.reviewed_admin_form_revisions(ROOT))
+            fields = {field.get("name"): dict(field.attrib) for field in new.iter("field")}
+            self.assertEqual(hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest(),
+                             signature, name)
+        self.assertFalse((ROOT / "admin/models/forms/predictionmember.xml").exists())
 
     def test_standard_form_exclusions_are_in_cleanup_inventory(self):
-        forms = BUILDER.standard_admin_form_exclusions(ROOT)
-        self.assertEqual(forms, {
-            PurePosixPath("admin/models/forms/projectteam.xml"),
-            PurePosixPath("admin/models/forms/jsmgcalendar.xml"),
-            *(PurePosixPath("admin/models/forms") / (name + ".xml") for name in
-              ("division", "jlextcountry", "position", "predictionproject",
-               "predictiontemplate", "rosterposition",
-               "agegroup", "club", "eventtype", "extrafield", "league", "playground",
-               "predictionround", "season", "sportstype", "team",
-               "player", "predictiongroup", "predictionmember", "project",
-               "projectposition", "projectreferee", "round")),
-        })
-        import hashlib
+        forms = BUILDER.SOURCE_RETIRED_ADMIN_FORMS
+        self.assertEqual(len(forms), 25)
+        self.assertEqual(BUILDER.standard_admin_form_exclusions(ROOT), set())
+        for path in forms:
+            self.assertFalse((ROOT / path).exists(), path)
+            self.assertTrue((ROOT / "admin/forms" / PurePosixPath(path).name).is_file())
+        self.assertEqual(BUILDER.source_retired_cleanup_inventory(ROOT), forms)
+        for name in ("eventtype", "projectteam"):
+            self.assertEqual(hashlib.sha256((FORM_FIXTURES / (name + ".xml")).read_bytes()).hexdigest(),
+                             forms["admin/models/forms/" + name + ".xml"])
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = "admin/models/forms/projectteam.xml"
+            native = root / "admin/forms/projectteam.xml"
+            native.parent.mkdir(parents=True)
+            self.assertEqual(BUILDER.source_retired_cleanup_inventory(root), {})
+            native.write_text("<form/>")
+            self.assertEqual(BUILDER.source_retired_cleanup_inventory(root), {path: forms[path]})
+            old = root / path
+            old.parent.mkdir(parents=True)
+            old.write_text("<form><!-- local change --></form>")
+            self.assertEqual(BUILDER.source_retired_cleanup_inventory(root), {})
+            old.unlink()
+            native.write_text("<form addfieldpath='legacy'/>")
+            self.assertEqual(BUILDER.source_retired_cleanup_inventory(root), {})
         bridges = BUILDER.reviewed_admin_form_bridges(ROOT)
         self.assertEqual(len(bridges), 22)
-        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, forms | bridges), {
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, bridges), {
             path.as_posix(): hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-            for path in forms | bridges
+            for path in bridges
         })
 
     def test_migrated_form_requires_native_field_and_namespace(self):
@@ -375,7 +390,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_native_eventtype_form_uses_namespaced_fields(self):
         native = ET.parse(ROOT / "admin/forms/eventtype.xml").getroot()
-        legacy = ET.parse(ROOT / "admin/models/forms/eventtype.xml").getroot()
+        legacy = ET.parse(FORM_FIXTURES / "eventtype.xml").getroot()
         self.assertEqual(native.get("addfieldprefix"),
                          r"Diddipoeler\Component\SportsManagement\Administrator\Field")
         for form in (native, legacy):
@@ -390,33 +405,28 @@ class OptionalFilesTest(unittest.TestCase):
     def test_reviewed_form_revisions_require_exact_pairs(self):
         expected = {PurePosixPath("admin/models/forms") / (name + ".xml")
                     for name in BUILDER.REVIEWED_NATIVE_FORM_REVISIONS}
-        self.assertEqual(BUILDER.reviewed_admin_form_revisions(ROOT), expected)
+        self.assertFalse(any((ROOT / path).exists() for path in expected))
         with TemporaryDirectory() as directory:
             root = Path(directory)
             path = PurePosixPath("admin/models/forms/eventtype.xml")
             old, new = root / path, root / "admin/forms/eventtype.xml"
             old.parent.mkdir(parents=True)
             new.parent.mkdir(parents=True)
-            old.write_bytes((ROOT / path).read_bytes())
+            old.write_bytes((FORM_FIXTURES / path.name).read_bytes())
             new.write_bytes((ROOT / "admin/forms/eventtype.xml").read_bytes())
             self.assertEqual(BUILDER.reviewed_admin_form_revisions(root), {path})
             new.write_bytes(new.read_bytes() + b"\n")
             self.assertEqual(BUILDER.reviewed_admin_form_revisions(root), set())
 
     def test_native_project_form_preserves_fields_and_rules(self):
-        old = ET.parse(ROOT / "admin/models/forms/project.xml").getroot()
         new = ET.parse(ROOT / "admin/forms/project.xml").getroot()
         self.assertEqual(new.get("addfieldprefix"),
                          r"Diddipoeler\Component\SportsManagement\Administrator\Field")
         self.assertEqual(new.attrib.pop("addruleprefix"),
                          r"Diddipoeler\Component\SportsManagement\Administrator\Rule")
-        for field in old.iter("field"):
-            if field.get("type") == "kunenacategorylist":
-                field.set("type", "KunenaCategoryList")
-            if field.get("name") == "editorgroup" and field.get("type") == "usergroup":
-                field.set("type", "usergrouplist")
-        self.assertEqual(BUILDER.form_signature(old, root=True),
-                         BUILDER.form_signature(new, root=True))
+        signature = hashlib.sha256(json.dumps(BUILDER.form_signature(new, root=True),
+                                               sort_keys=True).encode()).hexdigest()
+        self.assertEqual(signature, "2a23a5463c921a94535417424e88d1537c3934eeadfa1c658cdfb01a4c51e15d")
         for rule in ("SuperiorzeroRule", "TimeRule"):
             self.assertTrue((ROOT / "admin/src/Rule" / (rule + ".php")).is_file())
         for field in ("Leaguelist", "Seasonlist", "Templatelist", "KunenaCategoryList",
@@ -445,11 +455,10 @@ class OptionalFilesTest(unittest.TestCase):
             form = ET.parse(ROOT / "admin/forms" / (name + ".xml")).getroot()
             self.assertEqual(form.find(".//field[@name='" + field + "']").get("targetfolder"),
                              folder)
-        self.assertIn(PurePosixPath("admin/models/forms/round.xml"),
-                      BUILDER.reviewed_admin_migrated_forms(ROOT))
+        self.assertFalse((ROOT / "admin/models/forms/round.xml").exists())
 
     def test_native_projectteam_form_preserves_legacy_fields(self):
-        legacy = ET.parse(ROOT / "admin/models/forms/projectteam.xml").getroot()
+        legacy = ET.parse(FORM_FIXTURES / "projectteam.xml").getroot()
         native = ET.parse(ROOT / "admin/forms/projectteam.xml").getroot()
         self.assertEqual(native.get("addfieldprefix"),
                          r"Diddipoeler\Component\SportsManagement\Administrator\Field")
