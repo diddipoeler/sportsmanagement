@@ -35,7 +35,7 @@ jobs:
           base=modules/mod_sportsmanagement_ranking
           manifest="$base/mod_sportsmanagement_ranking.xml"
           entry="$base/mod_sportsmanagement_ranking.php"
-          facade="$base/helper.php"
+          facade="$base/src/Helper/RankingCompatibilityHelper.php"
           provider="$base/services/provider.php"
           dispatcher="$base/src/Dispatcher/Dispatcher.php"
           helper="$base/src/Helper/RankingHelper.php"

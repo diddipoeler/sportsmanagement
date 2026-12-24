@@ -4,6 +4,8 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyModelAliases.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/teamstree.php'
       - 'admin/models/teamplayer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
@@ -12,6 +14,8 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyModelAliases.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/teamstree.php'
       - 'admin/models/teamplayer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
@@ -48,12 +52,17 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- 'is_file($nativeModel)' site/models/teamstree.php
-          grep -Fq -- 'throw new \RuntimeException' site/models/teamstree.php
+          grep -Fq "LegacySiteModelAliases::load('teamstree')" site/models/teamstree.php
+          grep -Fq "'teamstree' => 'TeamstreeModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
+
           ! grep -Fq -- 'require_once JPATH_SITE' site/models/teamstree.php
 
-          grep -Fq -- 'is_file($nativeModel)' admin/models/teamplayer.php
-          grep -Fq -- 'throw new \RuntimeException' admin/models/teamplayer.php
+          grep -Fq "LegacyModelAliases::loadAdminBridge('TeamplayerModel', 'sportsmanagementModelteamplayer')" admin/models/teamplayer.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'SportsManagement native model could not be loaded:' admin/src/Legacy/LegacyModelAliases.php
+
           ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/teamplayer.php
 
           grep -Fq -- "if (!class_exists('modJSMRankingHelper', false))" modules/mod_sportsmanagement_ranking/helper.php modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php

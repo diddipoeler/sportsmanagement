@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/eventsranking.php'
       - 'site/controllers/jlxmlexports.php'
       - 'admin/models/fields/actseason.php'
@@ -15,6 +16,7 @@ on:
     branches:
       - master
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/eventsranking.php'
       - 'site/controllers/jlxmlexports.php'
       - 'admin/models/fields/actseason.php'
@@ -49,10 +51,16 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq 'SportsManagement native Eventsranking controller could not be loaded.' site/controllers/eventsranking.php
-          grep -Fq 'class_alias(EventsrankingController::class' site/controllers/eventsranking.php
-          grep -Fq 'SportsManagement native Jlxmlexports controller could not be loaded.' site/controllers/jlxmlexports.php
-          grep -Fq 'class_alias(JlxmlexportsController::class' site/controllers/jlxmlexports.php
+          grep -Fq "LegacySiteControllerAliases::load('eventsranking')" site/controllers/eventsranking.php
+          grep -Fq "'eventsranking' => 'EventsrankingController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
+
+          grep -Fq "LegacySiteControllerAliases::load('jlxmlexports')" site/controllers/jlxmlexports.php
+          grep -Fq "'jlxmlexports' => 'JlxmlexportsController'" site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
+          grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
+
           grep -Fq 'SportsManagement native Actseason field could not be loaded.' admin/models/fields/actseason.php
           grep -Fq 'class_alias(ActseasonField::class' admin/models/fields/actseason.php
           grep -Fq 'SportsManagement TeamPlayers dependency could not be loaded:' modules/mod_sportsmanagement_teamplayers/helper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php

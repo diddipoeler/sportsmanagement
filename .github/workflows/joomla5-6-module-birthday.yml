@@ -69,7 +69,7 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/BirthdayHelper.php').read_text(encoding='utf-8')
-          facade = (base / 'helper.php').read_text(encoding='utf-8')
+          facade = '\n'.join((base / name).read_text(encoding='utf-8') for name in ('helper.php', 'src/Helper/BirthdayCompatibilityHelper.php', 'src/Helper/BirthdayDataCompatibilityHelper.php'))
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
           resolver = Path('site/src/Service/SportsManagementSiteApplicationResolver.php').read_text(encoding='utf-8')
 
