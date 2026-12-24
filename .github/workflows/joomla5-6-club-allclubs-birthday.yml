@@ -30,7 +30,6 @@ jobs:
             modules/mod_sportsmanagement_birthday/helper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
-            modules/mod_sportsmanagement_birthday/mod_sportsmanagement_birthday.php
             modules/mod_sportsmanagement_birthday/services/provider.php
             modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php

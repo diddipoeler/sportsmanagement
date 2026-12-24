@@ -34,7 +34,6 @@ jobs:
           set -euo pipefail
 
           files=(
-            modules/mod_sportsmanagement_playgroundplan/mod_sportsmanagement_playgroundplan.php
             modules/mod_sportsmanagement_playgroundplan/helper.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
             modules/mod_sportsmanagement_playgroundplan/services/provider.php

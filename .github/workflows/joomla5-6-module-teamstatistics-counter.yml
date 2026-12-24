@@ -31,7 +31,6 @@ jobs:
           set -euo pipefail
 
           files=(
-            modules/mod_sportsmanagement_teamstatistics_counter/mod_sportsmanagement_teamstatistics_counter.php
             modules/mod_sportsmanagement_teamstatistics_counter/helper.php
             modules/mod_sportsmanagement_teamstatistics_counter/services/provider.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php

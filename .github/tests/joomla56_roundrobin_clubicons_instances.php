@@ -53,7 +53,7 @@ namespace {
 
     define('_JEXEC', 1);
     define('JPATH_SITE', dirname(__DIR__, 2));
-    require JPATH_SITE . '/admin/helpers/RRobin.class.php';
+    require JPATH_SITE . '/admin/src/Legacy/Scheduling/RRobin.php';
     require JPATH_SITE . '/modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php';
 
     /**
@@ -70,7 +70,7 @@ namespace {
         }
     }
 
-    $generator = new \RRobin();
+    $generator = new \Diddipoeler\Component\SportsManagement\Administrator\Legacy\Scheduling\RRobin();
     verify($generator->create(range(1, 8)), 'Eight-team schedule failed');
     verify(count($generator->getSchedule()) === 7, 'Eight-team schedule must have seven rounds');
     verify($generator->create(range(1, 4)), 'Four-team schedule failed');

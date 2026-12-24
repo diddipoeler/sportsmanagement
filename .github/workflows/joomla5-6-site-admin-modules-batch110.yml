@@ -5,7 +5,8 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/tmpl/allclubs/default.php'
-      - 'admin/views/match/tmpl/editstats.php'
+      - 'site/assets/js/allclubs.js'
+      - 'admin/tmpl/match/editstats.php'
       - 'admin/assets/js/matchstats.js'
       - 'admin/assets/js/matchstats.js'
       - 'modules/mod_sportsmanagement_rquotes/mod_sportsmanagement_rquotes.xml'
@@ -15,7 +16,8 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/tmpl/allclubs/default.php'
-      - 'admin/views/match/tmpl/editstats.php'
+      - 'site/assets/js/allclubs.js'
+      - 'admin/tmpl/match/editstats.php'
       - 'modules/mod_sportsmanagement_rquotes/mod_sportsmanagement_rquotes.xml'
       - 'modules/mod_sportsmanagement_rquotes/update-server.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch110.yml'
@@ -39,7 +41,7 @@ jobs:
           set -euo pipefail
 
           site_layout=site/tmpl/allclubs/default.php
-          admin_layout=admin/views/match/tmpl/editstats.php
+          admin_layout=admin/tmpl/match/editstats.php
           module_xml=modules/mod_sportsmanagement_rquotes/mod_sportsmanagement_rquotes.xml
           update_xml=modules/mod_sportsmanagement_rquotes/update-server.xml
 
@@ -50,7 +52,9 @@ jobs:
 
           grep -Fq "useScript('keepalive')" "$site_layout"
           grep -Fq 'data-character-filter' "$site_layout"
-          grep -Fq "addEventListener('click'" "$site_layout"
+          grep -Fq 'components/com_sportsmanagement/assets/js/allclubs.js' "$site_layout"
+          grep -Fq "addEventListener('click'" site/assets/js/allclubs.js
+          node --check site/assets/js/allclubs.js
           if grep -Fq 'href="javascript:' "$site_layout" || \
              grep -Fq 'javascript:searchPerson' "$site_layout" || \
              grep -Fq 'jquery.framework' "$site_layout"; then

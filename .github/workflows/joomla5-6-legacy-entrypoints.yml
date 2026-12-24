@@ -51,7 +51,6 @@ jobs:
             site/helpers/scoresheet.php
             site/helpers/predictionroute.php
             site/helpers/countries.php
-            site/helpers/simpleGMapGeocoder.php
             site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php
             site/legacy/matchreportplayer.php
             site/legacy/resultsmatch.php
@@ -103,18 +102,12 @@ jobs:
             admin/sportsmanagement.php
             admin/helpers/Event.php
             admin/src/Legacy/Calendar/CalendarEvent.php
-            admin/helpers/XMLParser.class.php
             admin/src/Legacy/Xml/SportsManagementLegacyXmlParser.php
-            admin/helpers/parser_php5.php
             admin/src/Legacy/Xml/SportsManagementLegacyPhp5XmlParser.php
             admin/src/Legacy/Xml/XMLTag.php
-            admin/helpers/RRobin.class.php
             admin/src/Legacy/Scheduling/RRobin.php
-            admin/helpers/TVarDumper.php
             admin/src/Legacy/Diagnostics/TVarDumper.php
-            admin/helpers/SofeeXmlParser.php
             admin/src/Legacy/Xml/SofeeXmlParser.php
-            admin/helpers/class.roundrobin.php
             admin/src/Legacy/Scheduling/RoundRobin.php
             admin/helpers/SepaDirectDebit.php
             admin/helpers/transifex.php

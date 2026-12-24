@@ -18,7 +18,9 @@ if (!function_exists('xml_parse_into_struct')) {
     exit(2);
 }
 
-require_once dirname(__DIR__, 2) . '/admin/helpers/SofeeXmlParser.php';
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Xml\SofeeXmlParser;
+
+require_once dirname(__DIR__, 2) . '/admin/src/Legacy/Xml/SofeeXmlParser.php';
 
 $parser = new SofeeXmlParser();
 $parser->parseString('<root><club id="42">Team</club></root>');

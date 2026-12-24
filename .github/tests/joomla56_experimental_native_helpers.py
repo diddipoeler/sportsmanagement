@@ -107,7 +107,10 @@ class NativeHelperTrialTest(unittest.TestCase):
             for path in sources:
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes((ROOT / path).read_bytes())
+                if (ROOT / path).is_file():
+                    target.write_bytes((ROOT / path).read_bytes())
+                else:
+                    self.assertIn(str(path), BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES)
             standard_entries, standard_xml = BUILDER.reviewed_native_entrypoint_trial(root, manifest)
             self.assertEqual(len(standard_entries), 3)
             extra, trial_xml = BUILDER.experimental_native_helper_bridges(root, manifest, standard_xml)
@@ -129,9 +132,12 @@ class NativeHelperTrialTest(unittest.TestCase):
                     self.assertNotIn("helper.php", names)
                     self.assertNotIn(element + ".php", names)
                 for path in extra:
-                    self.assertTrue((root / path).is_file())
+                    self.assertEqual((root / path).is_file(), (ROOT / path).is_file())
                 for path in sources:
-                    self.assertEqual((root / path).read_bytes(), (ROOT / path).read_bytes())
+                    if (ROOT / path).is_file():
+                        self.assertEqual((root / path).read_bytes(), (ROOT / path).read_bytes())
+                    else:
+                        self.assertFalse((root / path).exists())
 
             # A local bridge edit or missing native replacement prevents its exclusion.
             candidate = PurePosixPath("modules/mod_sportsmanagement_ranking/helper.php")

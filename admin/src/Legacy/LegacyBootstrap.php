@@ -47,7 +47,6 @@ final class LegacyBootstrap
             self::import('helpers.sportsmanagement', JPATH_ADMINISTRATOR);
         }
 
-        self::requireFile(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/TVarDumper.php');
         self::requireFile(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/browser.php');
 
         foreach ([

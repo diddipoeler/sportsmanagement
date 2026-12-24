@@ -50,7 +50,6 @@ jobs:
 
           module_files=(
             modules/mod_sportsmanagement_matches/helper.php
-            modules/mod_sportsmanagement_matches/mod_sportsmanagement_matches.php
             modules/mod_sportsmanagement_matches/services/provider.php
             modules/mod_sportsmanagement_matches/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php

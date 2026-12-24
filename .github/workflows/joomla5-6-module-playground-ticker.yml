@@ -36,7 +36,6 @@ jobs:
             modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php
             modules/mod_sportsmanagement_playground_ticker/helper.php
-            modules/mod_sportsmanagement_playground_ticker/mod_sportsmanagement_playground_ticker.php
             modules/mod_sportsmanagement_playground_ticker/tmpl/default.php
           )
 

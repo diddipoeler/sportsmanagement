@@ -44,7 +44,6 @@ jobs:
             site/models/allteams.php
             admin/tables/team.php
             admin/src/Table/TeamTable.php
-            modules/mod_sportsmanagement_teamstats_ranking/mod_sportsmanagement_teamstats_ranking.php
             modules/mod_sportsmanagement_teamstats_ranking/helper.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstats_ranking/services/provider.php

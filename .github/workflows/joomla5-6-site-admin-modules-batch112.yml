@@ -5,7 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/tmpl/allleagues/default.php'
-      - 'admin/views/match/tmpl/editeventsbb.php'
+      - 'admin/tmpl/match/editeventsbb.php'
       - 'modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.xml'
       - 'modules/mod_sportsmanagement_teamplayers/update-server.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch112.yml'
@@ -13,7 +13,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/tmpl/allleagues/default.php'
-      - 'admin/views/match/tmpl/editeventsbb.php'
+      - 'admin/tmpl/match/editeventsbb.php'
       - 'modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.xml'
       - 'modules/mod_sportsmanagement_teamplayers/update-server.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch112.yml'
@@ -37,7 +37,7 @@ jobs:
           set -euo pipefail
 
           site_layout=site/tmpl/allleagues/default.php
-          admin_layout=admin/views/match/tmpl/editeventsbb.php
+          admin_layout=admin/tmpl/match/editeventsbb.php
           manifest_xml=modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.xml
           update_xml=modules/mod_sportsmanagement_teamplayers/update-server.xml
 
@@ -56,8 +56,8 @@ jobs:
             exit 1
           fi
 
-          grep -Fq "bootstrap.startTabSet" "$admin_layout"
-          grep -Fq "bootstrap.addTab" "$admin_layout"
+          grep -Fq "uitab.startTabSet" "$admin_layout"
+          grep -Fq "uitab.addTab" "$admin_layout"
           grep -Fq 'value="com_sportsmanagement"' "$admin_layout"
           if grep -Fq 'version_compare' "$admin_layout" || \
              grep -Fq 'behavior.modal' "$admin_layout" || \

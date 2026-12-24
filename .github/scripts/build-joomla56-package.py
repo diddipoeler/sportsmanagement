@@ -1187,6 +1187,22 @@ NATIVE_PLUGIN_BRIDGE_TRIAL = {
 # install/upgrade runs. Keep paths in verification inventories without adding
 # them to the production upgrade deletion list.
 SOURCE_RETIRED_NATIVE_BRIDGES = {
+    "modules/mod_sportsmanagement_birthday/mod_sportsmanagement_birthday.php",
+    "modules/mod_sportsmanagement_matches/mod_sportsmanagement_matches.php",
+    "modules/mod_sportsmanagement_playground_ticker/mod_sportsmanagement_playground_ticker.php",
+    "modules/mod_sportsmanagement_playgroundplan/mod_sportsmanagement_playgroundplan.php",
+    "modules/mod_sportsmanagement_sports_type_statistics/mod_sportsmanagement_sports_type_statistics.php",
+    "modules/mod_sportsmanagement_teamstatistics_counter/mod_sportsmanagement_teamstatistics_counter.php",
+    "modules/mod_sportsmanagement_teamstats_ranking/mod_sportsmanagement_teamstats_ranking.php",
+    "modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.php",
+    "admin/helpers/RRobin.class.php",
+    "admin/helpers/SofeeXmlParser.php",
+    "admin/helpers/TVarDumper.php",
+    "admin/helpers/XMLParser.class.php",
+    "admin/helpers/class.roundrobin.php",
+    "admin/helpers/parser_php5.php",
+    "admin/helpers/parsecsv.lib.php",
+    "site/helpers/simpleGMapGeocoder.php",
     "modules/mod_sportsmanagement_calendar/mod_sportsmanagement_calendar.php",
     "modules/mod_sportsmanagement_ajax_top_navigation_menu/mod_sportsmanagement_ajax_top_navigation_menu.php",
     "modules/mod_sportsmanagement_clubicons/mod_sportsmanagement_clubicons.php",
@@ -1481,8 +1497,10 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
     component_bridges.update(NEXT_COMPONENT_HELPER_BRIDGES)
     for name, (checksum, natives) in component_bridges.items():
         path = PurePosixPath(name)
-        if regular(path) and all(regular(PurePosixPath(native)) for native in natives) and hashlib.sha256(
-                (root / path).read_bytes()).hexdigest() == checksum:
+        if not all(regular(PurePosixPath(native)) for native in natives):
+            continue
+        if source_retired_bridge(root, path) or (regular(path) and hashlib.sha256(
+                (root / path).read_bytes()).hexdigest() == checksum):
             omissions.add(path)
     return omissions, replacements
 

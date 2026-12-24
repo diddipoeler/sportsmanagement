@@ -12,7 +12,7 @@
     <namespace path="src">Diddipoeler\Module\SportsManagementMatches</namespace>
 
     <files>
-        <filename module="mod_sportsmanagement_matches">mod_sportsmanagement_matches.php</filename>
+        
         <filename>index.html</filename>
         <filename>helper.php</filename>
         <filename>mod_sportsmanagement_matches.xml</filename>

@@ -18,8 +18,12 @@ if (!function_exists('xml_parser_create')) {
     exit(2);
 }
 
-require_once dirname(__DIR__, 2) . '/admin/helpers/XMLParser.class.php';
-require_once dirname(__DIR__, 2) . '/admin/helpers/parser_php5.php';
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Xml\SportsManagementLegacyXmlParser;
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Xml\SportsManagementLegacyPhp5XmlParser;
+
+require_once dirname(__DIR__, 2) . '/admin/src/Legacy/Xml/SportsManagementLegacyXmlParser.php';
+require_once dirname(__DIR__, 2) . '/admin/src/Legacy/Xml/XMLTag.php';
+require_once dirname(__DIR__, 2) . '/admin/src/Legacy/Xml/SportsManagementLegacyPhp5XmlParser.php';
 
 $fixture = tempnam(sys_get_temp_dir(), 'jsm-xml-');
 if ($fixture === false) {

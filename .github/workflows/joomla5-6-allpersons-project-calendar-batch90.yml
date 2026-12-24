@@ -6,6 +6,8 @@ on:
       - joomla5-6
     paths:
       - 'site/models/allpersons.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/project.php'
       - 'admin/src/Table/ProjectTable.php'
       - 'modules/mod_sportsmanagement_calendar/**/*.php'
@@ -15,6 +17,8 @@ on:
       - master
     paths:
       - 'site/models/allpersons.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/project.php'
       - 'admin/src/Table/ProjectTable.php'
       - 'modules/mod_sportsmanagement_calendar/**/*.php'
@@ -74,11 +78,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\Model\AllpersonsModel;' site/models/allpersons.php
-          grep -Fq "class_alias(AllpersonsModel::class, 'sportsmanagementModelallpersons')" site/models/allpersons.php
+          grep -Fq "LegacySiteModelAliases::load('allpersons')" site/models/allpersons.php
+          grep -Fq "'allpersons' => 'AllpersonsModel'" site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Table\ProjectTable;' admin/tables/project.php
-          grep -Fq "class_alias(ProjectTable::class, 'sportsmanagementTableProject')" admin/tables/project.php
+          grep -Fq "LegacyTableAliases::loadBridge('ProjectTable', 'sportsmanagementTableProject')" admin/tables/project.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
           grep -Fq 'DatabaseInterface' admin/src/Table/ProjectTable.php
           grep -Fq "#__sportsmanagement_project" admin/src/Table/ProjectTable.php
           grep -Fq 'OutputFilter::stringURLSafe' admin/src/Table/ProjectTable.php

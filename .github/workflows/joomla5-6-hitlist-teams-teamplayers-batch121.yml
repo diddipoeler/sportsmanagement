@@ -9,6 +9,7 @@ on:
       - 'site/tmpl/hitlist/default_items.php'
       - 'site/assets/js/hitlist.js'
       - 'admin/tmpl/teams/default.php'
+      - 'admin/tmpl/teams/default_data.php'
       - 'admin/assets/js/teams.js'
       - 'modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.xml'
       - 'modules/mod_sportsmanagement_teamplayers/update-server.xml'
@@ -21,6 +22,7 @@ on:
       - 'site/tmpl/hitlist/default_items.php'
       - 'site/assets/js/hitlist.js'
       - 'admin/tmpl/teams/default.php'
+      - 'admin/tmpl/teams/default_data.php'
       - 'admin/assets/js/teams.js'
       - 'modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.xml'
       - 'modules/mod_sportsmanagement_teamplayers/update-server.xml'
@@ -57,7 +59,10 @@ jobs:
           ! grep -Eiq '<script|onclick=|onchange=' site/tmpl/hitlist/default.php
           grep -Fq "com_sportsmanagement.admin.teams" admin/tmpl/teams/default.php
           grep -Fq "administrator/components/com_sportsmanagement/assets/js/teams.js" admin/tmpl/teams/default.php
-          grep -Fq "data-jsm-mark-row" admin/tmpl/teams/default.php
+          grep -Fq "default_data.php" admin/tmpl/teams/default.php
+          grep -Fq "data-jsm-mark-row" admin/tmpl/teams/default_data.php
+          grep -Fq "data-jsm-mark-row" admin/assets/js/teams.js
+          ! grep -Eiq '<script|onclick=|onchange=' admin/tmpl/teams/default_data.php
           ! grep -Eiq '<script|onclick=|onchange=' admin/tmpl/teams/default.php
 
       - name: Check Joomla 5/6 module metadata

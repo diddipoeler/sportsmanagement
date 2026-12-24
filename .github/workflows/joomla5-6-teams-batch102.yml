@@ -52,7 +52,6 @@ jobs:
             site/views/teams/tmpl/default_teams.php
             admin/tmpl/teams/default.php
             admin/views/teams/tmpl/default.php
-            modules/mod_sportsmanagement_teamstatistics_counter/mod_sportsmanagement_teamstatistics_counter.php
             modules/mod_sportsmanagement_teamstatistics_counter/helper.php
             modules/mod_sportsmanagement_teamstatistics_counter/services/provider.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php

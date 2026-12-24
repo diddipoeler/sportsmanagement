@@ -13,14 +13,16 @@ declare(strict_types=1);
 
 defined('_JEXEC') || define('_JEXEC', 1);
 
-require_once dirname(__DIR__, 2) . '/admin/helpers/parsecsv.lib.php';
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Csv\ParseCsv;
+
+require_once dirname(__DIR__, 2) . '/admin/src/Legacy/Csv/ParseCsv.php';
 
 set_error_handler(static function (int $severity, string $message): never {
     throw new ErrorException($message, 0, $severity);
 });
 
 try {
-    $parser = new parseCSV(null, 2, 10, null);
+    $parser = new ParseCsv(null, 2, 10, null);
 
     if ($parser->offset !== 2 || $parser->limit !== 10) {
         throw new RuntimeException('Legacy CSV constructor did not initialise parser options.');
@@ -33,14 +35,14 @@ try {
         throw new RuntimeException('Legacy CSV constructor alias regressed.');
     }
 
-    $parser = new parseCSV(null, null, null, ['status' => 'active']);
+    $parser = new ParseCsv(null, null, null, ['status' => 'active']);
 
     if ($parser->conditions !== ['status' => 'active']) {
         throw new RuntimeException('Legacy CSV conditions were not stored.');
     }
     // A quoted field followed by whitespace at EOF must not access the
     // nonexistent next byte, nor need the deprecated Joomla Factory API.
-    $parser = new parseCSV();
+    $parser = new ParseCsv();
     $parser->heading = false;
     $parser->parse_string('"fixture"  ');
 

@@ -15,7 +15,7 @@ on:
       - 'admin/src/Model/TrainingsdataModel.php'
       - 'admin/src/Table/TeamTrainingDataTable.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
-      - 'modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/services/provider.php'
       - 'modules/mod_sportsmanagement_trainingsdata/services/provider.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php'
@@ -35,7 +35,7 @@ on:
       - 'admin/src/Model/TrainingsdataModel.php'
       - 'admin/src/Table/TeamTrainingDataTable.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
-      - 'modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/services/provider.php'
       - 'modules/mod_sportsmanagement_trainingsdata/services/provider.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php'
@@ -66,7 +66,6 @@ jobs:
             admin/src/Model/TrainingsdataModel.php
             admin/src/Table/TeamTrainingDataTable.php
             modules/mod_sportsmanagement_trainingsdata/helper.php
-            modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.php
             modules/mod_sportsmanagement_trainingsdata/services/provider.php
             modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php
@@ -106,7 +105,8 @@ jobs:
           grep -Fq "LegacyModelAliases::loadAdminBridge('TrainingdataModel', 'sportsmanagementModeltrainingdata');" admin/models/trainingdata.php
           grep -Fq "LegacyModelAliases::loadAdminBridge('TrainingsdataModel', 'sportsmanagementModeltrainingsdata');" admin/models/trainingsdata.php
           grep -Fq "LegacyTableAliases::loadBridge('TeamTrainingDataTable', 'sportsmanagementTableTeamTrainingData');" admin/tables/teamtrainingdata.php
-          grep -Fq 'services/provider.php' modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.php
+          test ! -e modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.php
+          grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_trainingsdata/services/provider.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_trainingsdata/services/provider.php
           grep -Fq 'AbstractModuleDispatcher' modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php
           grep -Fq 'SportsManagementDatabaseResolver' modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php

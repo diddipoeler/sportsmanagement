@@ -47,14 +47,21 @@ class OptionalFilesTest(unittest.TestCase):
         entries, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
         helpers, replacements = BUILDER.experimental_native_helper_bridges(ROOT, manifest, replacements)
         retired = {PurePosixPath(path) for path in BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES}
-        self.assertEqual(len(retired), 10)
+        self.assertEqual(len(retired), 26)
         self.assertTrue(retired <= entries | helpers)
         for path in retired:
             self.assertFalse((ROOT / path).exists())
-            xml = path.parent / (path.parent.name + ".xml")
-            tree = ET.parse(ROOT / xml).getroot()
-            self.assertNotIn(path.name, [(node.text or "").strip() for node in tree.findall("files/filename")])
-            self.assertTrue((ROOT / path.parent / "services/provider.php").is_file())
+            if path.parts[:2] in (("admin", "helpers"), ("site", "helpers")):
+                if str(path) in BUILDER.NEXT_COMPONENT_HELPER_BRIDGES:
+                    natives = BUILDER.NEXT_COMPONENT_HELPER_BRIDGES[str(path)][1]
+                else:
+                    natives = (BUILDER.EXPERIMENTAL_COMPONENT_HELPERS[str(path)][1],)
+                self.assertTrue(all((ROOT / native).is_file() for native in natives))
+            else:
+                xml = path.parent / (path.parent.name + ".xml")
+                tree = ET.parse(ROOT / xml).getroot()
+                self.assertNotIn(path.name, [(node.text or "").strip() for node in tree.findall("files/filename")])
+                self.assertTrue((ROOT / path.parent / "services/provider.php").is_file())
             self.assertNotIn(str(path), BUILDER.legacy_cleanup_inventory(ROOT, retired))
 
     def test_native_entrypoint_trial_preserves_all_other_manifest_data(self):
