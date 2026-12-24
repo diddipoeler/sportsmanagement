@@ -28,10 +28,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/gcalendar.php
 
           files=(
             site/controllers/predictiongame.php
-            admin/models/fields/gcalendar.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php
           )
 
@@ -46,8 +46,6 @@ jobs:
           grep -Fq 'SportsManagement native Predictiongame controller could not be loaded.' site/controllers/predictiongame.php
           grep -Fq 'class_alias(PredictiongameController::class' site/controllers/predictiongame.php
 
-          grep -Fq 'SportsManagement native Gcalendar field could not be loaded.' admin/models/fields/gcalendar.php
-          grep -Fq 'class_alias(GcalendarField::class' admin/models/fields/gcalendar.php
 
           helper='modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
           grep -Fq 'use Joomla\Database\ParameterType;' "$helper"

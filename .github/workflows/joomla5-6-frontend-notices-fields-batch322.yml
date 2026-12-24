@@ -42,13 +42,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/extensionradiobutton.php admin/models/fields/playgroundlist2.php
           files=(
             site/views/globalviews/tmpl/default_jsm_tips.php
             site/views/globalviews/tmpl/default_jsm_warnings.php
             site/views/results/tmpl/form.php
-            admin/models/fields/playgroundlist2.php
             admin/models/fields/userfields.php
-            admin/models/fields/extensionradiobutton.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -62,6 +61,4 @@ jobs:
             ! grep -Fq -- 'Restricted access' "$file"
           done
           ! grep -Fq -- 'Restricted access' site/views/results/tmpl/form.php
-          grep -Fq -- 'native Playgroundlist2 field could not be loaded' admin/models/fields/playgroundlist2.php
           grep -Fq -- 'native Userfields field could not be loaded' admin/models/fields/userfields.php
-          grep -Fq -- 'native Extensionradiobutton field could not be loaded' admin/models/fields/extensionradiobutton.php

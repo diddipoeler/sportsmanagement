@@ -33,17 +33,17 @@ jobs:
 
       - name: Lint Batch 55 PHP files
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/currentround.php
           php -l site/src/Controller/PredictionrankingController.php
-          php -l admin/models/fields/currentround.php
           php -l admin/src/Field/CurrentroundField.php
           php -l modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           php -l modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php
 
       - name: Verify required PHP metadata
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/currentround.php
           files=(
             site/src/Controller/PredictionrankingController.php
-            admin/models/fields/currentround.php
             admin/src/Field/CurrentroundField.php
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php
@@ -58,9 +58,7 @@ jobs:
 
       - name: Verify guarded Joomla 5/6 compatibility bridges
         run: |
-          grep -Fq 'is_file($nativeField)' admin/models/fields/currentround.php
-          grep -Fq 'SportsManagement native Currentround field could not be loaded.' admin/models/fields/currentround.php
-          grep -Fq "class_alias(CurrentroundField::class, 'JFormFieldCurrentround')" admin/models/fields/currentround.php
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/currentround.php
 
           # The Joomla 5/6 bridge loads a dependency map instead of a single
           # obsolete $nativeHelper variable.
@@ -70,9 +68,9 @@ jobs:
 
       - name: Reject stale Batch 55 metadata
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/currentround.php
           ! grep -R -n '@version[[:space:]]\+4\.24' \
             site/src/Controller/PredictionrankingController.php \
-            admin/models/fields/currentround.php \
             admin/src/Field/CurrentroundField.php \
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php \
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php

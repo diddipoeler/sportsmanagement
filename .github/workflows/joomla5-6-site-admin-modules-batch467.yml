@@ -45,11 +45,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/currentround.php admin/models/fields/favteam.php admin/models/fields/templatelist.php
           files=(
             site/views/teamplan/view.html.php
-            admin/models/fields/templatelist.php
-            admin/models/fields/currentround.php
-            admin/models/fields/favteam.php
             admin/models/fields/acteventtype.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
@@ -67,16 +65,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/currentround.php admin/models/fields/favteam.php admin/models/fields/templatelist.php
 
-          for file in             admin/models/fields/templatelist.php             admin/models/fields/currentround.php             admin/models/fields/favteam.php             admin/models/fields/acteventtype.php; do
+          for file in                                                    admin/models/fields/acteventtype.php; do
             grep -Fq -- 'SportsManagementDatabaseTrait.php' "$file"
             grep -Fq -- 'SportsManagementListField.php' "$file"
             grep -Fq -- 'is_file($nativeField)' "$file"
             grep -Fq -- 'throw new \RuntimeException' "$file"
           done
 
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/currentround.php
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/favteam.php
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/acteventtype.php
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamplan/view.html.php

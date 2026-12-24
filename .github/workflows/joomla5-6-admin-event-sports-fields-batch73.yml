@@ -30,19 +30,19 @@ jobs:
           php-version: '8.3'
       - name: PHP lint
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/sportstypelist.php
           php -l admin/src/Field/ActeventtypeField.php
           php -l admin/models/fields/eventtypelist.php
           php -l admin/src/Field/EventtypelistField.php
-          php -l admin/models/fields/sportstypelist.php
           php -l admin/src/Field/SportstypelistField.php
       - name: Required file metadata
         shell: bash
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/sportstypelist.php
           files=(
             admin/src/Field/ActeventtypeField.php
             admin/models/fields/eventtypelist.php
             admin/src/Field/EventtypelistField.php
-            admin/models/fields/sportstypelist.php
             admin/src/Field/SportstypelistField.php
           )
           for file in "${files[@]}"; do
@@ -56,12 +56,10 @@ jobs:
       - name: Bridge and native logic markers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/sportstypelist.php
           grep -Fq 'is_file($nativeField)' admin/models/fields/eventtypelist.php
           grep -Fq 'RuntimeException' admin/models/fields/eventtypelist.php
           grep -Fq "class_alias(EventtypelistField::class, 'JFormFieldeventtypelist')" admin/models/fields/eventtypelist.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/sportstypelist.php
-          grep -Fq 'RuntimeException' admin/models/fields/sportstypelist.php
-          grep -Fq "class_alias(SportstypelistField::class, 'JFormFieldsportstypelist')" admin/models/fields/sportstypelist.php
           grep -Fq "#__sportsmanagement_eventtype" admin/src/Field/EventtypelistField.php
           grep -Fq 'Log::add' admin/src/Field/EventtypelistField.php
           grep -Fq "#__sportsmanagement_sports_type" admin/src/Field/SportstypelistField.php

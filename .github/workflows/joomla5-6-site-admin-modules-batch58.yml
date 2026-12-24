@@ -33,15 +33,15 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/federationslist.php
           php -l site/src/Controller/UpdsportsmanagementController.php
-          php -l admin/models/fields/federationslist.php
           php -l admin/src/Field/FederationslistField.php
           php -l modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
       - name: Required migration metadata
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/federationslist.php
           files=(
             site/src/Controller/UpdsportsmanagementController.php
-            admin/models/fields/federationslist.php
             admin/src/Field/FederationslistField.php
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
           )
@@ -53,18 +53,16 @@ jobs:
           done
       - name: Compatibility bridge assertions
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/federationslist.php
           grep -F 'is_file($modelFile)' site/src/Controller/UpdsportsmanagementController.php
           grep -F 'SportsManagement native Updsportsmanagement model could not be loaded.' site/src/Controller/UpdsportsmanagementController.php
-          grep -F 'is_file($nativeField)' admin/models/fields/federationslist.php
-          grep -F 'SportsManagement native Federationslist field could not be loaded.' admin/models/fields/federationslist.php
-          grep -F "class_alias(FederationslistField::class, 'JFormFieldFederationsList')" admin/models/fields/federationslist.php
           test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
           grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
           grep -Fq 'class CountRekordCompatibilityHelper' modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
       - name: Reject stale metadata
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/federationslist.php
           ! grep -R '@version[[:space:]]\+4\.24' \
             site/src/Controller/UpdsportsmanagementController.php \
-            admin/models/fields/federationslist.php \
             admin/src/Field/FederationslistField.php \
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php

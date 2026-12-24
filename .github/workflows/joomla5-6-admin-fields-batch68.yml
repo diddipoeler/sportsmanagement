@@ -31,18 +31,18 @@ jobs:
 
       - name: PHP syntax
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/statstypelist.php
           php -l admin/models/fields/projectdivisionlist.php
           php -l admin/src/Field/ProjectdivisionField.php
-          php -l admin/models/fields/statstypelist.php
           php -l admin/src/Field/StatstypelistField.php
 
       - name: Required PHPDoc metadata
         shell: bash
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/statstypelist.php
           files=(
             admin/models/fields/projectdivisionlist.php
             admin/src/Field/ProjectdivisionField.php
-            admin/models/fields/statstypelist.php
             admin/src/Field/StatstypelistField.php
           )
           for file in "${files[@]}"; do
@@ -54,13 +54,12 @@ jobs:
 
       - name: Legacy field bridges are guarded
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/statstypelist.php
           grep -Fq 'is_file($nativeField)' admin/models/fields/projectdivisionlist.php
           grep -Fq "SportsManagement native Projectdivision field could not be loaded." admin/models/fields/projectdivisionlist.php
           grep -Fq "class_alias(ProjectdivisionField::class, 'JFormFieldprojectdivisionlist')" admin/models/fields/projectdivisionlist.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/statstypelist.php
-          grep -Fq "SportsManagement native Statstypelist field could not be loaded." admin/models/fields/statstypelist.php
-          grep -Fq "class_alias(StatstypelistField::class, 'JFormFieldStatstypelist')" admin/models/fields/statstypelist.php
 
       - name: Reject stale metadata
         run: |
-          ! grep -Eq '@version[[:space:]]+5\.6\.0 sportsmanagement' admin/models/fields/projectdivisionlist.php admin/src/Field/ProjectdivisionField.php admin/models/fields/statstypelist.php admin/src/Field/StatstypelistField.php
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/statstypelist.php
+          ! grep -Eq '@version[[:space:]]+5\.6\.0 sportsmanagement' admin/models/fields/projectdivisionlist.php admin/src/Field/ProjectdivisionField.php  admin/src/Field/StatstypelistField.php

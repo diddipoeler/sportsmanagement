@@ -36,11 +36,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/extensionlist.php admin/models/fields/jlgcolor.php
           files=(
             admin/models/fields/playgrounds.php
-            admin/models/fields/extensionlist.php
             admin/models/fields/languagecharacter.php
-            admin/models/fields/jlgcolor.php
             admin/models/fields/personagegroup.php
           )
           for file in "${files[@]}"; do

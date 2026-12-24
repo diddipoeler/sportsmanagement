@@ -50,7 +50,7 @@ def inventory(root):
         for path in selector(root):
             report[path] = "regular"
     for path in (*builder.SOURCE_RETIRED_SITE_FORMS, *builder.SOURCE_RETIRED_MENU_METADATA,
-                 *builder.SOURCE_RETIRED_ADMIN_FORMS,
+                 *builder.SOURCE_RETIRED_ADMIN_FORMS, *builder.SOURCE_RETIRED_FORM_BRIDGE_HASHES,
                  "admin/helpers/xml_parser.php"):
         report[PurePosixPath(path)] = "source-retired"
     return dict(sorted(report.items()))
@@ -85,6 +85,9 @@ def scan(root, candidates, paths):
             # Generic names like default.php, team.php and edit.xml are also
             # used by native MVC; only report qualified paths and legacy aliases.
             aliases = sorted(set(ALIAS.findall(content) + BRIDGE_ALIAS.findall(content)))
+            if (not content and candidate.parts[1:3] in (("models", "fields"), ("models", "rules"))
+                    and stage == "source-retired"):
+                aliases = ["JForm" + candidate.parts[2][:-1] + candidate.stem]
         elif candidate.name == "xml_parser.php":
             aliases = sorted(set(DECLARED_CLASS.findall(content))) or [
                 "xml_parser_class", "xml_parser_handler_class"]

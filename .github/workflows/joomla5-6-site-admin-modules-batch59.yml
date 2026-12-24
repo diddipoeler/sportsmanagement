@@ -33,15 +33,15 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
           php -l site/controllers/updsportsmanagement.php
-          php -l admin/models/fields/parentdivision.php
           php -l admin/src/Field/ParentdivisionField.php
           php -l modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
       - name: Required migration metadata
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
           files=(
             site/controllers/updsportsmanagement.php
-            admin/models/fields/parentdivision.php
             admin/src/Field/ParentdivisionField.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           )
@@ -53,21 +53,19 @@ jobs:
           done
       - name: Compatibility bridge assertions
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
           grep -Fq -- "LegacySiteControllerAliases::load('updsportsmanagement');" site/controllers/updsportsmanagement.php
           grep -Fq -- "'updsportsmanagement' => 'UpdsportsmanagementController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
-          grep -F 'is_file($nativeField)' admin/models/fields/parentdivision.php
-          grep -F 'SportsManagement native Parentdivision field could not be loaded.' admin/models/fields/parentdivision.php
-          grep -F "class_alias(ParentdivisionField::class, 'JFormFieldparentdivision')" admin/models/fields/parentdivision.php
           test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
           grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
           grep -Fq 'class ClubBirthdayCompatibilityHelper' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
       - name: Reject stale metadata
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
           ! grep -R '@version[[:space:]]\+4\.24' \
             site/controllers/updsportsmanagement.php \
-            admin/models/fields/parentdivision.php \
             admin/src/Field/ParentdivisionField.php \
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php

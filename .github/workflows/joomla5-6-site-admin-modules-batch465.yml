@@ -51,13 +51,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/playgroundlist2.php admin/models/fields/projectteamlist.php
           files=(
             site/src/View/Resultsmatrix/HtmlView.php
             site/src/View/Rankingmatrix/HtmlView.php
             site/src/View/Resultsranking/HtmlView.php
             admin/models/fields/seasoncheckbox.php
-            admin/models/fields/playgroundlist2.php
-            admin/models/fields/projectteamlist.php
             admin/models/fields/userfields.php
             modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
           )
@@ -74,16 +73,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/playgroundlist2.php admin/models/fields/projectteamlist.php
 
           grep -Fq -- 'SportsManagementDatabaseTrait.php' admin/models/fields/seasoncheckbox.php
 
-          for file in             admin/models/fields/playgroundlist2.php             admin/models/fields/projectteamlist.php             admin/models/fields/userfields.php; do
+          for file in                                       admin/models/fields/userfields.php; do
             grep -Fq -- 'SportsManagementDatabaseTrait.php' "$file"
             grep -Fq -- 'SportsManagementListField.php' "$file"
             grep -Fq -- 'is_file($nativeField)' "$file"
           done
 
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/projectteamlist.php
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/userfields.php
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsmatrix/view.html.php Resultsmatrix sportsmanagementViewResultsmatrix

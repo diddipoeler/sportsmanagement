@@ -32,15 +32,15 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
-          php -l admin/models/fields/templatelist.php
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/templatelist.php
           php -l admin/src/Field/TemplatelistField.php
           php -l admin/src/Field/TeamlistField.php
           php -l admin/src/Field/PersonlistField.php
           php -l admin/src/Field/UserlistField.php
       - name: Required file metadata
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/templatelist.php
           files=(
-            admin/models/fields/templatelist.php
             admin/src/Field/TemplatelistField.php
             admin/src/Field/TeamlistField.php
             admin/src/Field/PersonlistField.php
@@ -55,9 +55,7 @@ jobs:
           done
       - name: Template-list bridge assertions
         run: |
-          grep -Fq 'is_file($nativeField)' admin/models/fields/templatelist.php
-          grep -Fq "throw new \\RuntimeException('SportsManagement native Templatelist field could not be loaded.', 500);" admin/models/fields/templatelist.php
-          grep -Fq "class_alias(TemplatelistField::class, 'JFormFieldtemplatelist');" admin/models/fields/templatelist.php
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/templatelist.php
       - name: Native field assertions
         run: |
           grep -Fq "final class TemplatelistField extends SportsManagementListField" admin/src/Field/TemplatelistField.php

@@ -30,16 +30,16 @@ jobs:
           php-version: '8.3'
       - name: Lint PHP files
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/country.php
           php -l admin/models/fields/color.php
-          php -l admin/models/fields/country.php
           php -l admin/src/Field/ActseasonField.php
           php -l admin/src/Field/ColorField.php
           php -l admin/src/Field/CountryField.php
       - name: Verify required metadata
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/country.php
           for file in \
             admin/models/fields/color.php \
-            admin/models/fields/country.php \
             admin/src/Field/ActseasonField.php \
             admin/src/Field/ColorField.php \
             admin/src/Field/CountryField.php; do
@@ -51,12 +51,10 @@ jobs:
           done
       - name: Verify legacy bridges
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/country.php
           grep -Fq 'is_file($nativeField)' admin/models/fields/color.php
           grep -Fq "SportsManagement native Color field could not be loaded." admin/models/fields/color.php
           grep -Fq "class_alias(ColorField::class, 'JFormFieldColor')" admin/models/fields/color.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/country.php
-          grep -Fq "SportsManagement native Country field could not be loaded." admin/models/fields/country.php
-          grep -Fq "class_alias(CountryField::class, 'JFormFieldCountry')" admin/models/fields/country.php
       - name: Preserve native field logic markers
         run: |
           grep -Fq "#__sportsmanagement_season" admin/src/Field/ActseasonField.php

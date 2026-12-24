@@ -30,7 +30,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(admin/models/projectteam.php admin/models/fields/dependsql.php)
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/dependsql.php
+          files=(admin/models/projectteam.php )
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -41,4 +42,3 @@ jobs:
             ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' "$file"
           done
           grep -Fq -- 'is_file($nativeModel)' admin/models/projectteam.php
-          grep -Fq -- 'is_file($nativeField)' admin/models/fields/dependsql.php

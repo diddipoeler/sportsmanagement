@@ -39,21 +39,21 @@ jobs:
 
       - name: Lint PHP
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/finaltablerank.php
           php -l admin/models/fields/seasonteamperson.php
           php -l admin/src/Field/SeasonteampersonField.php
           php -l admin/models/fields/nameformat.php
           php -l admin/src/Field/NameformatField.php
-          php -l admin/models/fields/finaltablerank.php
           php -l admin/src/Field/FinaltablerankField.php
 
       - name: Verify required metadata
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/finaltablerank.php
           for file in \
             admin/models/fields/seasonteamperson.php \
             admin/src/Field/SeasonteampersonField.php \
             admin/models/fields/nameformat.php \
             admin/src/Field/NameformatField.php \
-            admin/models/fields/finaltablerank.php \
             admin/src/Field/FinaltablerankField.php
           do
             grep -Fq '@version    5.6.0' "$file"
@@ -65,15 +65,13 @@ jobs:
 
       - name: Verify compatibility bridges
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/finaltablerank.php
           grep -Fq 'is_file($nativeField)' admin/models/fields/seasonteamperson.php
           grep -Fq 'RuntimeException' admin/models/fields/seasonteamperson.php
           grep -Fq "class_alias(SeasonteampersonField::class, 'JFormFieldseasonteamperson')" admin/models/fields/seasonteamperson.php
           grep -Fq 'is_file($nativeField)' admin/models/fields/nameformat.php
           grep -Fq 'RuntimeException' admin/models/fields/nameformat.php
           grep -Fq "class_alias(NameformatField::class, 'JFormFieldNameFormat')" admin/models/fields/nameformat.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/finaltablerank.php
-          grep -Fq 'RuntimeException' admin/models/fields/finaltablerank.php
-          grep -Fq "class_alias(FinaltablerankField::class, 'JFormFieldfinaltablerank')" admin/models/fields/finaltablerank.php
 
       - name: Verify preserved field behavior
         run: |

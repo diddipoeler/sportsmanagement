@@ -1091,24 +1091,63 @@ REVIEWED_FORM_BRIDGES = {
 }
 
 
-def reviewed_admin_form_bridges(root):
-    """Trial legacy field/rule forwarders with verified native alias targets."""
+# Exact source hashes from the verified installer cleanup inventory. The
+# original Git blob identities above still guard a restored source copy.
+SOURCE_RETIRED_FORM_BRIDGE_HASHES = {
+    'admin/models/fields/clublist.php': '820a88e5abdc5747b45e162bc26907af5a23c54b9b0bddd080fc3bfa759a0d7c',
+    'admin/models/fields/country.php': 'c98c8593bf2f0f385c897897ef2348bd6812d3a8fb50e62d4af601e201aabd59',
+    'admin/models/fields/currentround.php': 'a6c23c177ecdc2665cb013f2ef73dbefe8dc372d8f41a0a1f67b70bddc4bb7d7',
+    'admin/models/fields/dependsql.php': 'bf995db91426028d1e8398c9c3cf2880ccff36ef4d82b0cb58eeff4b2608487b',
+    'admin/models/fields/extensionlist.php': '7ca827e37f99fbb18058c8319b7db401e9fa86b10e32f1386ceaa180839c01a5',
+    'admin/models/fields/extensionradiobutton.php': '9f27b4a1406ef7661c33af690217bdbe775d502f34ea519fbcbd3cf468d7f653',
+    'admin/models/fields/favteam.php': 'f6b969fabdeeda4389f9417518973f0add29eb4a237a8cda7a69b7e484b0cc84',
+    'admin/models/fields/federationslist.php': 'f880def19bb87e39e2d80d109198c008c4822dba6a9ef522060b8bf0842f61a4',
+    'admin/models/fields/finaltablerank.php': 'c70bab3f01a29031ba911b9a836d8df69f056fcee6f2d7443303739963fe4eb1',
+    'admin/models/fields/gcalendar.php': 'de9342fab60e1483bcf0166793f5ffe0df267496a52eb7a05c5beb832e3044ab',
+    'admin/models/fields/jlgcolor.php': '4509cda66cae762408b48aff1ab0c152aa5182e2064c91cb98051d0656711dc8',
+    'admin/models/fields/kunenacategorylist.php': '9847f7dcd4d62dcf865a6f3962f319d4ab5a8d94b32bf782db14e7063bb09b4e',
+    'admin/models/fields/leaguelist.php': 'cc4382e2d80a523082c4322825a6a9caa42a5e8c7f1143550c968a50fb5cf1e3',
+    'admin/models/fields/parentdivision.php': '9d6dc19a3ac3ffa0dbb89b163c14fd601518bd176a3696acd294121243861e2b',
+    'admin/models/fields/playgroundlist2.php': 'f13aceaec2221ceda197c6daf100907ab504abbf901575ec8a3f6d4926009aae',
+    'admin/models/fields/projectteamlist.php': 'f1c5b1509e4b5398f926bfc88951a59552653c44f5fc702bc70d8212dc70d3ec',
+    'admin/models/fields/seasonlist.php': 'dd70710ac1e2cf0cf722e8dddc26c8dfc5e715bd0752138b9b9fb6e67149d227',
+    'admin/models/fields/sportstypelist.php': '513244158c7fc24779a5bf10f9aa5d4f1dc1adb39ce4b1173fb97042cd629e79',
+    'admin/models/fields/statstypelist.php': '9c97d9af433e8741abeb61e5e890a9d2c01c737a49bf603b5d7d40d81e07a756',
+    'admin/models/fields/templatelist.php': 'e58dd09fa7d79892bc6824fce649d09feefde024d600547490ed686b04618773',
+    'admin/models/rules/superiorzero.php': '2d3418d0ed73adb422939b1cf175159695856067ccc3042a9a801c3cb6e806d2',
+    'admin/models/rules/time.php': '4803ff841aeeb0216f16dfe52b11be1f0e745ad1e2e715b443b5e7a7b0f85fc5',
+}
+
+
+def native_form_bridge_target(root, relative):
+    """Return a verified PSR-4 field/rule target and alias registry mapping."""
+    relative = PurePosixPath(relative)
+    reviewed = REVIEWED_FORM_BRIDGES.get(relative.stem)
+    if reviewed is None:
+        return None
+    target, _ = reviewed
+    kind = "Rule" if target.endswith("Rule") else "Field"
+    if relative != PurePosixPath("admin/models") / (kind.lower() + "s") / (relative.stem + ".php"):
+        return None
     registry = root / "admin/src/Legacy/LegacyFormAliases.php"
-    if not registry.is_file() or registry.is_symlink():
-        return set()
+    native = PurePosixPath("admin/src") / kind / (target + ".php")
+    if any(not p.is_file() or p.is_symlink() for p in (registry, root / native)):
+        return None
     mapping = registry.read_text(encoding="utf-8")
+    expected = "'jform" + kind.lower() + relative.stem + "' => '" + kind + r"\\" + target + "'"
+    return native if expected in mapping else None
+
+
+def reviewed_admin_form_bridges(root):
+    """Select restored exact legacy field/rule forwarders with native aliases."""
     excluded = set()
-    for name, (target, identity) in REVIEWED_FORM_BRIDGES.items():
-        kind = "Rule" if target.endswith("Rule") else "Field"
-        relative = PurePosixPath("admin/models") / (kind.lower() + "s") / (name + ".php")
+    for path in SOURCE_RETIRED_FORM_BRIDGE_HASHES:
+        relative = PurePosixPath(path)
         source = root / relative
-        native = root / "admin/src" / kind / (target + ".php")
-        if any(not p.is_file() or p.is_symlink() for p in (source, native)):
+        if not source.is_file() or source.is_symlink() or native_form_bridge_target(root, relative) is None:
             continue
-        if git_blob_identity(source.read_bytes()) != identity:
-            continue
-        expected = "'jform" + kind.lower() + name + "' => '" + kind + r"\\" + target + "'"
-        if expected in mapping:
+        _, identity = REVIEWED_FORM_BRIDGES[relative.stem]
+        if git_blob_identity(source.read_bytes()) == identity:
             excluded.add(relative)
     return excluded
 
@@ -1166,6 +1205,10 @@ def source_retired_cleanup_inventory(root):
             continue
         if form.tag == "form" and not any(
                 "addfieldpath" in node.attrib or "addrulepath" in node.attrib for node in form.iter()):
+            inventory[path] = digest
+    for path, digest in SOURCE_RETIRED_FORM_BRIDGE_HASHES.items():
+        old = root / path
+        if not old.exists() and not old.is_symlink() and native_form_bridge_target(root, path) is not None:
             inventory[path] = digest
     return inventory
 

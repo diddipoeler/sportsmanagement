@@ -47,11 +47,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clublist.php admin/models/fields/leaguelist.php
           files=(
             site/views/nextmatch/view.html.php
             site/views/teaminfo/view.html.php
-            admin/models/fields/leaguelist.php
-            admin/models/fields/clublist.php
             admin/models/fields/projectdivisionlist.php
             admin/models/fields/projectpositionlist.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
@@ -70,8 +69,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clublist.php admin/models/fields/leaguelist.php
 
-          for file in             admin/models/fields/leaguelist.php             admin/models/fields/clublist.php             admin/models/fields/projectdivisionlist.php             admin/models/fields/projectpositionlist.php; do
+          for file in                                       admin/models/fields/projectdivisionlist.php             admin/models/fields/projectpositionlist.php; do
             grep -Fq -- 'SportsManagementDatabaseTrait.php' "$file"
             grep -Fq -- 'SportsManagementListField.php' "$file"
             grep -Fq -- 'is_file($nativeField)' "$file"

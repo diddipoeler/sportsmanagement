@@ -34,10 +34,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clublist.php
 
           files=(
             site/controllers/ajax.json.php
-            admin/models/fields/clublist.php
             admin/src/Field/ClublistField.php
             modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
             modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php
@@ -60,9 +60,6 @@ jobs:
           grep -Fq 'if (class_exists($class))' site/controllers/ajax.json.php
           grep -Fq 'if (!is_file($file) || !is_readable($file))' site/controllers/ajax.json.php
 
-          grep -Fq 'SportsManagement native Clublist field could not be loaded.' admin/models/fields/clublist.php
-          grep -Fq 'class_alias(ClublistField::class' admin/models/fields/clublist.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/clublist.php
 
           clubicons='modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
           clubicons_compatibility='modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'

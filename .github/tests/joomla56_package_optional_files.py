@@ -334,7 +334,8 @@ class OptionalFilesTest(unittest.TestCase):
         for path in forms:
             self.assertFalse((ROOT / path).exists(), path)
             self.assertTrue((ROOT / "admin/forms" / PurePosixPath(path).name).is_file())
-        self.assertEqual(BUILDER.source_retired_cleanup_inventory(ROOT), forms)
+        self.assertEqual(BUILDER.source_retired_cleanup_inventory(ROOT),
+                         forms | BUILDER.SOURCE_RETIRED_FORM_BRIDGE_HASHES)
         for name in ("eventtype", "projectteam"):
             self.assertEqual(hashlib.sha256((FORM_FIXTURES / (name + ".xml")).read_bytes()).hexdigest(),
                              forms["admin/models/forms/" + name + ".xml"])
@@ -353,12 +354,13 @@ class OptionalFilesTest(unittest.TestCase):
             old.unlink()
             native.write_text("<form addfieldpath='legacy'/>")
             self.assertEqual(BUILDER.source_retired_cleanup_inventory(root), {})
-        bridges = BUILDER.reviewed_admin_form_bridges(ROOT)
+        bridges = BUILDER.SOURCE_RETIRED_FORM_BRIDGE_HASHES
         self.assertEqual(len(bridges), 22)
-        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, bridges), {
-            path.as_posix(): hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-            for path in bridges
-        })
+        self.assertEqual(BUILDER.reviewed_admin_form_bridges(ROOT), set())
+        for path, digest in bridges.items():
+            self.assertFalse((ROOT / path).exists(), path)
+            self.assertIsNotNone(BUILDER.native_form_bridge_target(ROOT, path), path)
+            self.assertEqual(BUILDER.source_retired_cleanup_inventory(ROOT)[path], digest)
 
     def test_migrated_form_requires_native_field_and_namespace(self):
         with TemporaryDirectory() as directory:
@@ -435,8 +437,7 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertTrue((ROOT / "admin/src/Field" / (field + "Field.php")).is_file())
 
     def test_reviewed_form_bridges_require_exact_source_and_alias(self):
-        bridges = BUILDER.reviewed_admin_form_bridges(ROOT)
-        self.assertEqual(len(bridges), 22)
+        self.assertEqual(BUILDER.reviewed_admin_form_bridges(ROOT), set())
         with TemporaryDirectory() as directory:
             root = Path(directory)
             path = PurePosixPath("admin/models/rules/time.php")
@@ -444,10 +445,20 @@ class OptionalFilesTest(unittest.TestCase):
             native = Path("admin/src/Rule/TimeRule.php")
             for relative in (path, registry, native):
                 (root / relative).parent.mkdir(parents=True, exist_ok=True)
-                (root / relative).write_bytes((ROOT / relative).read_bytes())
+                source = (ROOT / ".github/tests/fixtures/retired-form-bridges/time.php"
+                          if relative == path else ROOT / relative)
+                (root / relative).write_bytes(source.read_bytes())
             self.assertEqual(BUILDER.reviewed_admin_form_bridges(root), {path})
+            digest = BUILDER.SOURCE_RETIRED_FORM_BRIDGE_HASHES[str(path)]
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {str(path): digest})
+            self.assertEqual(BUILDER.source_retired_cleanup_inventory(root), {})
             (root / path).write_bytes((root / path).read_bytes() + b"\n")
             self.assertEqual(BUILDER.reviewed_admin_form_bridges(root), set())
+            self.assertEqual(BUILDER.source_retired_cleanup_inventory(root), {})
+            (root / path).unlink()
+            self.assertEqual(BUILDER.source_retired_cleanup_inventory(root), {str(path): digest})
+            (root / registry).write_text("<?php // alias removed")
+            self.assertEqual(BUILDER.source_retired_cleanup_inventory(root), {})
 
     def test_native_round_and_statistic_media_targets(self):
         for name, field, folder in (("round", "picture", "rounds"),

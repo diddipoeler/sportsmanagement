@@ -30,15 +30,15 @@ jobs:
           php-version: '8.3'
       - name: PHP lint
         run: |
-          php -l admin/models/fields/leaguelist.php
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/leaguelist.php
           php -l admin/src/Field/LeaguelistField.php
           php -l admin/models/fields/matchdaylist.php
           php -l admin/src/Field/MatchdaylistField.php
           php -l admin/src/Field/AssociationslistField.php
       - name: Required metadata
         run: |
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/leaguelist.php
           for file in \
-            admin/models/fields/leaguelist.php \
             admin/src/Field/LeaguelistField.php \
             admin/models/fields/matchdaylist.php \
             admin/src/Field/MatchdaylistField.php \
@@ -51,9 +51,7 @@ jobs:
           done
       - name: Legacy bridge guards
         run: |
-          grep -Fq 'is_file($nativeField)' admin/models/fields/leaguelist.php
-          grep -Fq 'RuntimeException' admin/models/fields/leaguelist.php
-          grep -Fq "class_alias(LeaguelistField::class, 'JFormFieldleaguelist')" admin/models/fields/leaguelist.php
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/leaguelist.php
           grep -Fq 'is_file($nativeField)' admin/models/fields/matchdaylist.php
           grep -Fq 'RuntimeException' admin/models/fields/matchdaylist.php
           grep -Fq "class_alias(MatchdaylistField::class, 'JFormFieldMatchdaylist')" admin/models/fields/matchdaylist.php
