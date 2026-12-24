@@ -727,6 +727,52 @@ def reviewed_site_layout_bridges(root, extended=False):
     return excluded
 
 
+# Verified installer hashes for retired native HTML-view forwarding files.
+SOURCE_RETIRED_VIEW_HASHES = {
+    'admin/views/databasetool/view.html.php': 'fb1b1654dd952d557121924c0adb6d9d64e6b3a7856c2399649490250e7b3d1e',
+    'admin/views/imagehandler/view.html.php': '29a28c827e0015c2fd4cd35dbddf3155eb885e00aa4bd92761cd535013a3c7d7',
+    'admin/views/imagelist/view.html.php': 'addee811b205b87cf5b64f475333f6ff182910783a51686422f960c1eef3bb7b',
+    'admin/views/installhelper/view.html.php': 'd2f8b6a5e0b2a9aa57f5dca949ecb62edf34c710660cdc6379054fd089306751',
+    'admin/views/jlextassociation/view.html.php': 'e492293d547fab15dd11c4c9c7ac30eb9c8c8750feb9e92a9787c8782f03c60a',
+    'admin/views/jlextassociations/view.html.php': '42aa847f08a935861a76d868945dba726c410a6533e811b8d0f1ded23ff70d7e',
+    'admin/views/jlextdbbimport/view.html.php': '5c38daf74086d9f5a93c87c7b396179e8e0ad0007223499d7ab61a14be83386d',
+    'admin/views/jlextdfbkeyimport/view.html.php': '87f558a72a60be0a748d6393b03b38f4e1f4741339b3be4e8048ace11a72b2cf',
+    'admin/views/jlextdfbnetplayerimport/view.html.php': 'ec4fb6468ecd70cd86370fb788beda68c4efd1f194d39e5368ff41035c80b3ab',
+    'admin/views/jlextfederation/view.html.php': '079bc990b9514854b975283f073736fba25d75d2a939318c6e96c7039ab4a896',
+    'admin/views/jlextfederations/view.html.php': '853db43d7e3fe69af08554810df902702c67dc7955a980015d3a1e977f17e831',
+    'admin/views/jlexthandballnet/view.html.php': '38fe1197fc466c43b203bc1018d23fbc70b87008dd92b857dcc00319ffaa7401',
+    'admin/views/jlextindividualsportes/view.html.php': 'b2868c0bae7c395b73437224e2bd017e5bd5aaed5b6556ee8021fdcf65e0788e',
+    'admin/views/jlextlmoimports/view.html.php': '2f800a50fef90ea611980bcbd2c04e112e8b0b3f2c6ed5de68671362ccebd090',
+    'admin/views/jlextprofleagimport/view.html.php': 'b7d77b78b55fc9f8d1795c2d50ae06e2419a768657618434e76e8c46687eae69',
+    'admin/views/jlextsisimport/view.html.php': '0888d0c7bbb7264d8806d4c8a5439f99f6a2b82c639607fb6c7a1c66656412e0',
+    'admin/views/jlxmlimport/view.html.php': '7c40e72f2aea198a2425e050b6085c581e1e6240f07b056e724195ff7d0311cf',
+    'admin/views/joomleagueimport/view.html.php': '24d93f48150b39024875343c2b6eecd586d02bc8f7a44ef2e7535ea0e5afee71',
+    'admin/views/joomleagueimports/view.html.php': '1e5aec04cb0860f53ab2dd42a1470193e255439fb8647c8d7af781b073ecef91',
+    'admin/views/jsmgcalendar/view.html.php': 'f732715691ba206fa473eabbc91edf6a3d0ea9dd16108971d9aca7a4eb4321f8',
+    'admin/views/jsmgcalendarimport/view.html.php': 'eeffc663b88140a90d2dd3706329582259a81b07b933fa360cd6aa699611ee17',
+    'admin/views/jsmgooglecalendar/view.html.php': '45b335da22f5b150ee464ab89b2c5bf17c59431e24cff4dd5ea532281cb11460',
+    'admin/views/predictiongroup/view.html.php': '85eb0e889909acdad853e703cbd8b9d83274df6e9905ae861de3cccbeb5aec38',
+    'admin/views/predictionmember/view.html.php': '11574cd5825a23262cff5d45ee346a8f8132a148771053cdf6b2a3fb3d04f0cb',
+    'admin/views/predictionproject/view.html.php': '7d859c2978172d9f73217e0367d0551e9bc4f3f2541d789ed7ca9761c2c97c23',
+    'admin/views/predictions/view.html.php': 'd3f338c9d155c7fd6f8bc2aa2b82e6030e0081d6157d6a10c5ac920211674a9f',
+    'admin/views/predictiontemplate/view.html.php': '0fcd0a952f950ce9b1926405440cf8f094a48b6794aa524f5555acd002e7a7cd',
+    'admin/views/projectpositions/view.html.php': 'ace9f65e284123cc9cc7facf41915c511a07420c6c5ca09b51ff3253d52cb8f2',
+    'admin/views/projectreferee/view.html.php': 'd72d1acde79c53afbede02bf10d6b0de1d29e936c5377cb11c21efd94bad92f1',
+    'admin/views/projectreferees/view.html.php': 'ffd20265bf342c9ae2f58007e396d6a2d65ebb6ecc24e1201bd966a99f2105df',
+    'admin/views/projectteam/view.html.php': '1e94ca8d94cc426dfc4d7cda2445fd32a51bb5ae5e0822976c7b163066088620',
+    'admin/views/rosterposition/view.html.php': '31beccd12e626a7008274280e35d0d69d7cffa8084b73cc72389e15c5b39b868',
+    'admin/views/rosterpositions/view.html.php': '5d7f5dadcefe248cf025abb50ff6f27893d8a615149dcf2d1010e38a81ea81ef',
+    'admin/views/smextxmleditor/view.html.php': 'a34871fbf0e5e5295f23b0ce83902af48e1570276f74b7d5c73995b159936a18',
+    'admin/views/smextxmleditors/view.html.php': 'f3df25e35ede37e71190e4ba0fb5d4ef06a4651767684187e77d70f26eb1ce0e',
+    'admin/views/smquotestxt/view.html.php': 'a7d3e945f703441537784b625be33db8bb76cc9458bb14c04f32d6deca8f73f9',
+    'admin/views/smquotetxt/view.html.php': '5613d1c3e67c3f2fa531561270dbc635680c94ed5779bf7414e1a565e5b63952',
+    'admin/views/teamplayer/view.html.php': 'f08b9cc5049b79e9ca6a18f9d1f381359881737967f3c5581a74b49833739e28',
+    'admin/views/treetomatchs/view.html.php': '7ae5cf2c9b6a788db5dd11dfea03cec378e6f0a252e90d960cede450c270578b',
+    'admin/views/treetos/view.html.php': '418ea9437bbebd75829f78d05b7dcef9d103ec52f79abf772c66d48e3c153f6d',
+    'site/views/jlxmlexports/view.html.php': 'e5e7ee2857889f89886689d2298cb9388cd673a830229d9a392add21f4a432d3',
+}
+
+
 def reviewed_site_view_bridges(root, extended=False):
     """Select proven frontend HTML bridge files with unambiguous lazy aliases."""
     # All 14 initial aliases passed 50171929574; eight more passed 50260902452.
@@ -754,11 +800,16 @@ def reviewed_site_view_bridges(root, extended=False):
         relative = PurePosixPath("site/views") / view.lower() / "view.html.php"
         source = root / relative
         native = root / "site/src/View" / view / "HtmlView.php"
-        if view not in registered or any(not p.is_file() or p.is_symlink() for p in (source, native)):
+        if view not in registered or not native.is_file() or native.is_symlink():
             continue
         # A future RAW/PDF view or alternate entry point invalidates the omission.
         if (any(p != source for p in source.parent.glob("view.*.php"))
                 or any(p != native for p in native.parent.glob("*View.php"))):
+            continue
+        if not source.exists() and not source.is_symlink() and str(relative) in SOURCE_RETIRED_VIEW_HASHES:
+            excluded.add(relative)
+            continue
+        if not source.is_file() or source.is_symlink():
             continue
         code = source.read_text(encoding="utf-8")
         code = re.sub(r"\A<\?php\s*", "", code, count=1)
@@ -825,7 +876,12 @@ def reviewed_administrator_view_bridges(root, extended=False):
         relative = PurePosixPath("admin/views") / name / "view.html.php"
         source = root / relative
         target = root / "admin/src/View" / name.capitalize() / "HtmlView.php"
-        if any(not p.is_file() or p.is_symlink() for p in (source, target)):
+        if not target.is_file() or target.is_symlink():
+            continue
+        if not source.exists() and not source.is_symlink() and str(relative) in SOURCE_RETIRED_VIEW_HASHES:
+            excluded.add(relative)
+            continue
+        if not source.is_file() or source.is_symlink():
             continue
         code = source.read_text(encoding="utf-8")
         code = re.sub(r"\A<\?php\s*", "", code, count=1)
@@ -1252,6 +1308,9 @@ def legacy_cleanup_inventory(root, redundant):
     retired_layouts = set()
     if any(str(path) in SOURCE_RETIRED_ADMIN_LAYOUTS for path in redundant):
         retired_layouts = legacy_agegroup_layout_bridges(root) | reviewed_admin_list_layout_bridges(root)
+    retired_views = set()
+    if any(str(path) in SOURCE_RETIRED_VIEW_HASHES for path in redundant):
+        retired_views = reviewed_administrator_view_bridges(root) | reviewed_site_view_bridges(root)
     for path in sorted(redundant):
         parts = path.parts
         if len(parts) < 3 or parts[0] not in ("admin", "site"):
@@ -1265,6 +1324,9 @@ def legacy_cleanup_inventory(root, redundant):
         elif (str(path) in SOURCE_RETIRED_ADMIN_LAYOUTS and path in retired_layouts
               and not source.exists() and not source.is_symlink()):
             inventory[str(path)] = SOURCE_RETIRED_ADMIN_LAYOUTS[str(path)]
+        elif (str(path) in SOURCE_RETIRED_VIEW_HASHES and path in retired_views
+              and not source.exists() and not source.is_symlink()):
+            inventory[str(path)] = SOURCE_RETIRED_VIEW_HASHES[str(path)]
     return inventory
 
 

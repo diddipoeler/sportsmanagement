@@ -51,7 +51,9 @@ jobs:
             python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
             n=$((n+1))
           done
-          test "$n" -eq 34
+          test "$n" -eq 33
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/jlxmlexports/view.html.php
+          php -l site/src/View/Jlxmlexports/HtmlView.php
           php -l .github/tests/joomla56_site_view_alias_loader.php
           php .github/tests/joomla56_site_view_alias_loader.php
           php .github/tests/joomla56_site_view_alias_loader.php --jsonfeed-html

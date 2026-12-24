@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check that a historical PHP entry point forwards to its native class."""
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import importlib.util
 import re
 import sys
 
@@ -9,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def verify(relative, expected_target=None, expected_alias=None):
     source = ROOT / relative
+    if source.name == 'view.html.php' and not source.exists() and not source.is_symlink():
+        return verify_retired_view(relative, expected_target, expected_alias)
     if source.name == 'view.html.php' and source.parent.parent == ROOT / 'admin/views':
         return verify_view(source, expected_target, expected_alias)
     if source.parent.parent == ROOT / 'site/views' and source.name in ('view.html.php', 'view.raw.php', 'view.pdf.php'):
@@ -39,6 +42,24 @@ def verify(relative, expected_target=None, expected_alias=None):
     if method == "loadSpecialBridge":
         assert "'" + target + "' => [" in loader_code and "'" + alias + "'" in loader_code
     print(f"{relative}: {alias} -> {target} ({method})")
+
+
+def verify_retired_view(relative, expected_target=None, expected_alias=None):
+    """Require the reviewed retirement, native view, registry and cleanup hash."""
+    spec = importlib.util.spec_from_file_location("builder", ROOT / ".github/scripts/build-joomla56-package.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    relative = PurePosixPath(relative)
+    assert str(relative) in builder.SOURCE_RETIRED_VIEW_HASHES, relative
+    client, _, name, _ = relative.parts
+    selector = (builder.reviewed_administrator_view_bridges if client == "admin"
+                else builder.reviewed_site_view_bridges)
+    assert relative in selector(ROOT), relative
+    assert builder.legacy_cleanup_inventory(ROOT, {relative}) == {
+        str(relative): builder.SOURCE_RETIRED_VIEW_HASHES[str(relative)]}, relative
+    assert expected_target is None or expected_target == name.capitalize(), relative
+    assert expected_alias is None or expected_alias.lower() == ("sportsmanagementView" + name).lower(), relative
+    print(f"{relative}: source retired; native {name.capitalize()}/HtmlView and upgrade hash verified")
 
 
 def verify_site_model(source, expected_target=None, expected_alias=None):

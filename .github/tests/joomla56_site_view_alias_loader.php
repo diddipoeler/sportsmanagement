@@ -97,9 +97,18 @@ namespace {
                 throw new \RuntimeException('Alias was registered eagerly: ' . $alias);
             }
             $file = $root . '/site/views/' . strtolower($view) . '/view.' . strtolower($format) . '.php';
-            // No Joomla or Composer autoloader: exercise the direct include fallback.
-            require $file;
-            require $file;
+            // The retired XML export bridge uses the central loader directly.
+            // Other view formats must still exercise the direct include fallback.
+            if ($view === 'Jlxmlexports' && $format === 'Html') {
+                if (file_exists($file) || is_link($file)) {
+                    throw new \RuntimeException('Retired XML export bridge unexpectedly exists.');
+                }
+                LegacySiteViewAliases::load($view, $format, $alias);
+                LegacySiteViewAliases::load($view, $format, $alias);
+            } else {
+                require $file;
+                require $file;
+            }
             if (!class_exists($alias, false) || (new \ReflectionClass($alias))->getName() !== $native) {
                 throw new \RuntimeException('Wrong native view for ' . $alias);
             }

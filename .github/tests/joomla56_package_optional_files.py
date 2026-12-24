@@ -546,11 +546,53 @@ class OptionalFilesTest(unittest.TestCase):
         all_native_bridges = {PurePosixPath(path.relative_to(ROOT).as_posix())
                               for path in (ROOT / "admin/views").glob("*/view.html.php")
                               if path.parent.name != "match"}
+        all_native_bridges.update(PurePosixPath(path) for path in BUILDER.SOURCE_RETIRED_VIEW_HASHES
+                                  if path.startswith("admin/"))
         self.assertEqual(len(all_native_bridges), 110)
         self.assertEqual(excluded, all_native_bridges)
         self.assertEqual(extended, all_native_bridges)
         self.assertNotIn(PurePosixPath("admin/views/match/view.html.php"), extended)
         self.assertNotIn(PurePosixPath("site/views/matrix/view.html.php"), extended)
+
+    def test_source_retired_views_preserve_alias_and_cleanup_hash(self):
+        retired = BUILDER.SOURCE_RETIRED_VIEW_HASHES
+        self.assertEqual(len(retired), 41)
+        paths = {PurePosixPath(path) for path in retired}
+        selected = BUILDER.reviewed_administrator_view_bridges(ROOT) | BUILDER.reviewed_site_view_bridges(ROOT)
+        self.assertTrue(paths <= selected)
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, paths), retired)
+        for path in paths:
+            self.assertFalse((ROOT / path).exists(), path)
+            client, _, view, _ = path.parts
+            self.assertTrue((ROOT / client / "src/View" / view.capitalize() / "HtmlView.php").is_file(), path)
+
+    def test_retired_view_rejects_missing_native_or_registry_and_restored_custom_code(self):
+        path = PurePosixPath("admin/views/projectteam/view.html.php")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "admin/src/View/Projectteam/HtmlView.php"
+            loader = root / "admin/src/Legacy/LegacyAdministratorViewAliases.php"
+            registry = root / "admin/src/Legacy/LegacyAdministratorMvcAliases.php"
+            source = root / path
+            for file in (target, loader, registry, source):
+                file.parent.mkdir(parents=True, exist_ok=True)
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            target.touch()
+            loader.touch()
+            registry.write_text("foreach (['Projectteam'] as $name) {}")
+            self.assertFalse(BUILDER.reviewed_administrator_view_bridges(root))
+            registry.write_text("// Native HTML views replace\nforeach (['Projectteam'] as $name) {}")
+            self.assertEqual(BUILDER.reviewed_administrator_view_bridges(root), {path})
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {str(path): BUILDER.SOURCE_RETIRED_VIEW_HASHES[str(path)]})
+            target.unlink()
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            target.touch()
+            source.write_text("<?php echo 'custom';")
+            self.assertFalse(BUILDER.reviewed_administrator_view_bridges(root))
+            source.unlink()
+            source.symlink_to(target)
+            self.assertFalse(BUILDER.reviewed_administrator_view_bridges(root))
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
 
     def test_admin_view_omission_requires_registry_target_and_pure_bridge(self):
         relative = PurePosixPath("admin/views/agegroups/view.html.php")

@@ -56,6 +56,8 @@ jobs:
             php -l "admin/src/View/${view^}/HtmlView.php"
             python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done
+          # Lint all native targets, including the views whose legacy entry is absent.
+          find admin/src/View -name HtmlView.php -print0 | xargs -0 -r -n1 php -l
           python3 .github/tests/joomla56_package_optional_files.py
           python3 .github/tests/joomla56_admin_match_native_contract.py
           php .github/tests/joomla56_admin_match_native_alias.php

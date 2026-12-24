@@ -52,7 +52,7 @@ jobs:
           expected = {
               'native view': (native, 'final class HtmlView extends BaseHtmlView'),
               'native toolbar': (native, "ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_TITLE')"),
-              'legacy alias': (legacy, "class_alias(HtmlView::class, 'sportsmanagementViewDatabaseTools')"),
+              'legacy alias': (legacy, "LegacyAdministratorViewAliases::load('Databasetools', 'sportsmanagementViewDatabaseTools')"),
               'native route': (template, "Route::_('index.php?option=com_sportsmanagement&view=databasetools')"),
               'native data template': (template, "$this->loadTemplate('data')"),
               'legacy template bridge': (bridge, 'components/com_sportsmanagement/tmpl/databasetools/default.php'),

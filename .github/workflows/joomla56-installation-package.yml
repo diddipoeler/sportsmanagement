@@ -357,6 +357,13 @@ jobs:
                   native = f"admin/tmpl/{view}/{filename}"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
+              assert len(builder.SOURCE_RETIRED_VIEW_HASHES) == 41
+              for old, digest in builder.SOURCE_RETIRED_VIEW_HASHES.items():
+                  assert not (root / old).exists(), old
+                  client, _, view, _ = Path(old).parts
+                  native = f"{client}/src/View/{view.capitalize()}/HtmlView.php"
+                  assert old not in original and cleanup.get(old) == digest, old
+                  assert native in original, native
               assert len(builder.SOURCE_RETIRED_MENU_METADATA) == 60
               for old, new in builder.SOURCE_RETIRED_MENU_METADATA.items():
                   assert not (root / old).exists(), old

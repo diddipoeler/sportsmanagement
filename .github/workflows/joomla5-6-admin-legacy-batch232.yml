@@ -5,16 +5,22 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/views/installhelper/view.html.php'
+      - 'admin/src/View/Installhelper/HtmlView.php'
       - 'admin/views/jlextassociation/view.html.php'
+      - 'admin/src/View/Jlextassociation/HtmlView.php'
       - 'admin/views/jlextassociations/view.html.php'
+      - 'admin/src/View/Jlextassociations/HtmlView.php'
       - 'admin/views/jlextcountries/view.html.php'
       - '.github/workflows/joomla5-6-admin-legacy-batch232.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/views/installhelper/view.html.php'
+      - 'admin/src/View/Installhelper/HtmlView.php'
       - 'admin/views/jlextassociation/view.html.php'
+      - 'admin/src/View/Jlextassociation/HtmlView.php'
       - 'admin/views/jlextassociations/view.html.php'
+      - 'admin/src/View/Jlextassociations/HtmlView.php'
       - 'admin/views/jlextcountries/view.html.php'
       - '.github/workflows/joomla5-6-admin-legacy-batch232.yml'
 
@@ -41,6 +47,11 @@ jobs:
             admin/views/jlextcountries/view.html.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              view=$(basename "$(dirname "$file")")
+              file="admin/src/View/${view^}/HtmlView.php"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"

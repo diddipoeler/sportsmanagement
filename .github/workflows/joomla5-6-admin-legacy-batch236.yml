@@ -6,16 +6,20 @@ on:
     paths:
       - 'admin/views/predictiongroups/view.html.php'
       - 'admin/views/predictionmember/view.html.php'
+      - 'admin/src/View/Predictionmember/HtmlView.php'
       - 'admin/views/predictionmembers/view.html.php'
       - 'admin/views/predictionproject/view.html.php'
+      - 'admin/src/View/Predictionproject/HtmlView.php'
       - '.github/workflows/joomla5-6-admin-legacy-batch236.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/views/predictiongroups/view.html.php'
       - 'admin/views/predictionmember/view.html.php'
+      - 'admin/src/View/Predictionmember/HtmlView.php'
       - 'admin/views/predictionmembers/view.html.php'
       - 'admin/views/predictionproject/view.html.php'
+      - 'admin/src/View/Predictionproject/HtmlView.php'
       - '.github/workflows/joomla5-6-admin-legacy-batch236.yml'
 
 permissions:
@@ -41,6 +45,11 @@ jobs:
             admin/views/predictionproject/view.html.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              view=$(basename "$(dirname "$file")")
+              file="admin/src/View/${view^}/HtmlView.php"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
