@@ -11,17 +11,23 @@ declare(strict_types=1);
 define('_JEXEC', 1);
 $root = dirname(__DIR__, 2);
 $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\Legacy\\Ranking\\';
-$bridge = $root . '/site/helpers/ranking.php';
+define('JPATH_SITE', $root . '/site');
+define('JPATH_ADMINISTRATOR', $root . '/admin');
+require_once $root . '/site/src/Service/LegacyPresentationLoader.php';
+$loader = \Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader::class;
 
 if (($argv[1] ?? '') === 'native-first') {
     require_once $root . '/site/src/Legacy/Ranking/JSMRanking.php';
     $engine = ($native . 'JSMRanking')::getInstance();
-    require $bridge;
+    $loader::register();
 } else {
-    require $bridge;
+    $loader::register();
     $engine = JSMRanking::getInstance();
 }
-require $bridge;
+$loader::register();
+if (!class_exists('JSMRanking') || !class_exists('JSMRankingTeamClass', false)) {
+    throw new RuntimeException('Ranking aliases not registered.');
+}
 
 foreach (['JSMRanking', 'JSMRankingTeamClass'] as $name) {
     if ((new ReflectionClass($name))->getName() !== $native . $name) {

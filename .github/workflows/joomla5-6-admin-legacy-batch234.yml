@@ -41,6 +41,11 @@ jobs:
             admin/views/player/view.html.php
           )
           for file in "${files[@]}"; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ ! -e "$file" ]]; then
+              view=$(basename "$(dirname "$file")")
+              file="admin/src/View/${view^}/HtmlView.php"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"

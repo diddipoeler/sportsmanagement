@@ -44,9 +44,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/playground/view.html.php
 
           files=(
-            admin/views/playground/view.html.php
+            admin/src/View/Playground/HtmlView.php
             admin/src/Legacy/LegacyAdministratorViewAliases.php
             admin/src/View/Playground/HtmlView.php
             admin/tmpl/playground/edit.php
@@ -103,7 +104,7 @@ jobs:
           admin_layout=admin/tmpl/playground/edit.php
           dispatcher=modules/mod_sportsmanagement_uefawertung/src/Dispatcher/Dispatcher.php
 
-          grep -Fq "LegacyAdministratorViewAliases::load('Playground', 'sportsmanagementViewplayground')" "$admin_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$admin_bridge"
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
           grep -Fq 'SportsManagement native administrator view could not be loaded:' admin/src/Legacy/LegacyAdministratorViewAliases.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Playground edit view.' "$admin_native"

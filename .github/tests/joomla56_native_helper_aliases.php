@@ -34,9 +34,7 @@ if (!str_contains($adminLegacyModel, 'ImageSelectHelper::sanitize(')
 require_once JPATH_SITE . '/src/Helper/RouteHelper.php';
 require JPATH_ADMINISTRATOR . '/src/Helper/Select2FormBehaviorHelper.php';
 require JPATH_ADMINISTRATOR . '/helpers/sportsmanagement.php';
-require JPATH_SITE . '/helpers/route.php';
 require JPATH_SITE . '/helpers/comments.php';
-require JPATH_SITE . '/helpers/predictionroute.php';
 require_once JPATH_SITE . '/src/Helper/HtmlPresentationHelper.php';
 require JPATH_SITE . '/helpers/html.php';
 require_once JPATH_SITE . '/src/Service/SportsManagementDatabaseResolver.php';

@@ -43,12 +43,13 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ ! -e "$file" ]]; then
+              view=$(basename "$(dirname "$file")")
+              file="admin/src/View/${view^}/HtmlView.php"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- '$nativeView =' "$file"
-            grep -Fq -- 'if (is_file($nativeView)) {' "$file"
-            grep -Fq -- 'throw new \RuntimeException(' "$file"
           done

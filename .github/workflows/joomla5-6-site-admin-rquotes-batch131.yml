@@ -51,11 +51,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/smquotes/view.html.php
 
           files=(
             admin/models/smquote.php
             admin/models/smquotes.php
-            admin/views/smquotes/view.html.php
+            admin/src/View/Smquotes/HtmlView.php
             admin/src/Legacy/LegacyModelAliases.php
             admin/src/Legacy/LegacyAdministratorViewAliases.php
             admin/src/View/Smquotes/HtmlView.php
@@ -105,7 +106,7 @@ jobs:
           grep -Fq "\defined('_JEXEC') or die;" admin/models/smquotes.php
           grep -Fq "LegacyModelAliases::loadListBridge('SmquotesModel', 'sportsmanagementModelsmquotes')" admin/models/smquotes.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement quotes list view.' admin/src/View/Smquotes/HtmlView.php
-          grep -Fq "LegacyAdministratorViewAliases::load('Smquotes', 'sportsmanagementViewsmquotes')" admin/views/smquotes/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/smquotes/view.html.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
 

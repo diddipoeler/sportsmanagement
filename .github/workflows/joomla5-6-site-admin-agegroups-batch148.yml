@@ -48,11 +48,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/agegroup/view.html.php
 
           files=(
             site/src/View/Predictionresults/HtmlView.php
             site/src/View/Predictionentry/HtmlView.php
-            admin/views/agegroup/view.html.php
+            admin/src/View/Agegroup/HtmlView.php
             admin/src/View/Agegroup/HtmlView.php
             admin/tmpl/agegroup/edit.php
             admin/views/agegroups/view.html.php

@@ -48,6 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/smimageimports/view.html.php
 
           files=(
             site/src/Model/TournamentbracketModel.php
@@ -55,7 +56,7 @@ jobs:
             site/views/tournamentbracket/view.html.php
             site/views/tournamentbracket/tmpl/default.php
             admin/src/View/Smimageimports/HtmlView.php
-            admin/views/smimageimports/view.html.php
+            admin/src/View/Smimageimports/HtmlView.php
             modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
             modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php
           )

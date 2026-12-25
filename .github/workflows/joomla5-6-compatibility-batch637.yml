@@ -38,7 +38,7 @@ jobs:
 
           files=(
             admin/assets/updates/jsm_install_jcomments_j3.php
-            site/helpers/route.php
+            site/src/Helper/RouteHelper.php
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           )
 
@@ -60,7 +60,7 @@ jobs:
           fi
 
           for legacy_import in             'use Joomla\CMS\Router\Router;'             'use Joomla\CMS\Component\Router\RouterBase;'             'use Joomla\CMS\Language\Text;'; do
-            if grep -Fq -- "$legacy_import" site/helpers/route.php; then
+            if grep -Fq -- "$legacy_import" site/src/Helper/RouteHelper.php; then
               echo "Unused route import remains: $legacy_import"
               exit 1
             fi

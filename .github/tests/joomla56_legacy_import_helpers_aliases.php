@@ -1,6 +1,6 @@
 <?php
 /**
- * Verify native importer and geocoding classes and remaining calendar aliases.
+ * Verify native importer and geocoding classes and native calendar classes.
  * @version    5.6.0
  * @author     diddipoeler
  * @copyright  Copyright (C) diddipoeler
@@ -21,6 +21,9 @@ foreach ([
     'admin/src/Legacy/Scheduling/RoundRobin.php' => $admin . 'Scheduling\\RoundRobin',
     'admin/src/Legacy/Xml/SofeeXmlParser.php' => $admin . 'Xml\\SofeeXmlParser',
     'admin/src/Legacy/Diagnostics/TVarDumper.php' => $admin . 'Diagnostics\\TVarDumper',
+    'admin/src/Legacy/Calendar/CalendarEvent.php' => $admin . 'Calendar\\CalendarEvent',
+    'admin/src/Legacy/Calendar/IcalRecurrenceParser.php' => $admin . 'Calendar\\IcalRecurrenceParser',
+    'admin/src/Helper/CsvParser.php' => 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Helper\\CsvParser',
     'admin/src/Legacy/Calendar/IcalParser.php' => $admin . 'Calendar\\IcalParser',
     'admin/src/Legacy/Csv/ParseCsv.php' => $admin . 'Csv\\ParseCsv',
     'site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php' => $site . 'Geocoding\\JSMsimpleGMapGeocoder',
@@ -30,20 +33,9 @@ foreach ([
         throw new RuntimeException('Incorrect native importer class: ' . $native);
     }
 }
-foreach ([
-    'admin/helpers/Event.php' => ['Event' => $admin . 'Calendar\\CalendarEvent'],
-    'admin/helpers/icaljsm.php' => ['icaljsm' => $admin . 'Calendar\\IcalRecurrenceParser'],
-] as $entry => $aliases) {
-    require $root . '/' . $entry;
-    require $root . '/' . $entry;
-    foreach ($aliases as $alias => $native) {
-        if ((new ReflectionClass($alias))->getName() !== $native) {
-            throw new RuntimeException('Incorrect historical importer alias: ' . $alias);
-        }
-    }
-}
-$event = new Event(['summary' => '<test>']);
+$eventClass = $admin . 'Calendar\\CalendarEvent';
+$event = new $eventClass(['summary' => '<test>']);
 if (!str_contains($event->printData(), '&lt;test&gt;')) {
     throw new RuntimeException('Calendar event escaping changed.');
 }
-echo "Ten native importer classes and two calendar aliases verified.\n";
+echo "Thirteen native importer and calendar classes verified.\n";

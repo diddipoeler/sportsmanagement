@@ -15,8 +15,9 @@ $source = dirname(__DIR__, 2) . '/site';
 
 // Configuration-only templates must retain their titles without a fake MVC view.
 foreach (['flash', 'map', 'overall', 'predictionflash', 'predictionoverall', 'tree'] as $name) {
-    $old = simplexml_load_file($source . '/views/' . $name . '/tmpl/default.xml');
-    $expected = (string) $old->layout->attributes()->title;
+    $file = $source . '/src/Metadata/Template/' . $name . '.xml';
+    $metadata = is_file($file) ? simplexml_load_file($file, SimpleXMLElement::class, LIBXML_NONET) : false;
+    $expected = $metadata && isset($metadata->layout) ? (string) $metadata->layout->attributes()->title : '';
     if ($expected === '' || TemplateMetadataHelper::title($source, $name) !== $expected) {
         throw new RuntimeException('Template metadata title missing: ' . $name);
     }

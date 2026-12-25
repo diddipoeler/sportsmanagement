@@ -50,15 +50,18 @@ class OptionalFilesTest(unittest.TestCase):
         entries, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
         helpers, replacements = BUILDER.experimental_native_helper_bridges(ROOT, manifest, replacements)
         retired = {PurePosixPath(path) for path in BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES}
-        self.assertEqual(len(retired), 71)
+        self.assertEqual(len(retired), 81)
         self.assertTrue(retired <= entries | helpers)
         for path in retired:
             self.assertFalse((ROOT / path).exists())
             if path.parts[:2] in (("admin", "helpers"), ("site", "helpers")):
                 if str(path) in BUILDER.NEXT_COMPONENT_HELPER_BRIDGES:
                     natives = BUILDER.NEXT_COMPONENT_HELPER_BRIDGES[str(path)][1]
-                else:
+                elif str(path) in BUILDER.EXPERIMENTAL_COMPONENT_HELPERS:
                     natives = (BUILDER.EXPERIMENTAL_COMPONENT_HELPERS[str(path)][1],)
+                else:
+                    natives = next(targets for group, targets in (BUILDER.REVIEWED_COMPONENT_HELPER_GROUPS + BUILDER.REVIEWED_PRESENTATION_HELPER_GROUPS)
+                                   if str(path) in group)
                 self.assertTrue(all((ROOT / native).is_file() for native in natives))
             else:
                 xml = path.parent / (path.parent.name + ".xml")
@@ -595,7 +598,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_views_preserve_alias_and_cleanup_hash(self):
         retired = BUILDER.SOURCE_RETIRED_VIEW_HASHES
-        self.assertEqual(len(retired), 57)
+        self.assertEqual(len(retired), 89)
         paths = {PurePosixPath(path) for path in retired}
         selected = BUILDER.reviewed_administrator_view_bridges(ROOT) | BUILDER.reviewed_site_view_bridges(ROOT)
         self.assertTrue(paths <= selected)

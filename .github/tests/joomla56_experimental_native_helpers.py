@@ -159,9 +159,9 @@ class NativeHelperTrialTest(unittest.TestCase):
             self.assertEqual((root / candidate).read_bytes(), b"<?php // custom")
 
 
-    def test_new_reduced_component_helper_groups_are_atomic(self):
+    def test_promoted_presentation_helper_groups_are_atomic(self):
         manifest = ET.fromstring('<extension type="component" method="upgrade"/>')
-        groups = BUILDER.REDUCED_COMPONENT_HELPER_TRIAL_GROUPS
+        groups = BUILDER.REVIEWED_PRESENTATION_HELPER_GROUPS
         with TemporaryDirectory() as directory:
             root = Path(directory)
             expected = set()
@@ -169,25 +169,31 @@ class NativeHelperTrialTest(unittest.TestCase):
                 for name in (*group, *natives):
                     path = root / name
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_bytes((ROOT / name).read_bytes())
+                    if name in group:
+                        self.assertFalse((ROOT / name).exists(), name)
+                        self.assertIn(name, BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES)
+                    else:
+                        path.write_bytes((ROOT / name).read_bytes())
                 expected.update(map(PurePosixPath, group))
             self.assertEqual(len(expected), 3)
-            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], set())
+            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], expected)
             self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0], expected)
             for group, natives in groups:
                 name = next(iter(group))
                 path = root / name
-                original = path.read_bytes()
                 path.write_bytes(b'<?php // local modification')
                 self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0],
                                  expected - set(map(PurePosixPath, group)))
-                path.write_bytes(original)
+                path.unlink()
                 native = root / natives[0]
                 original = native.read_bytes()
                 native.unlink()
                 self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0],
                                  expected - set(map(PurePosixPath, group)))
                 native.write_bytes(original)
+            loader = root / BUILDER.PRESENTATION_HELPER_TRIAL_LOADER
+            loader.write_bytes(b'<?php // different alias loader')
+            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], set())
 
 
     def test_promoted_component_helper_groups_are_atomic(self):
@@ -200,18 +206,21 @@ class NativeHelperTrialTest(unittest.TestCase):
                 for name in (*group, *natives):
                     path = root / name
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_bytes((ROOT / name).read_bytes())
+                    if name in group:
+                        self.assertFalse((ROOT / name).exists(), name)
+                        self.assertIn(name, BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES)
+                    else:
+                        path.write_bytes((ROOT / name).read_bytes())
                 expected.update(map(PurePosixPath, group))
             self.assertEqual(len(expected), 7)
             self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], expected)
             self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0], expected)
             for group, natives in groups:
                 old = root / next(iter(group))
-                original = old.read_bytes()
                 old.write_bytes(b'<?php // overridden helper')
                 self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0],
                                  expected - set(map(PurePosixPath, group)))
-                old.write_bytes(original)
+                old.unlink()
                 native = root / natives[0]
                 original = native.read_bytes()
                 native.unlink()

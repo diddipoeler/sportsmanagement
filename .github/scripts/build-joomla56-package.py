@@ -1109,6 +1109,38 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 # Verified installer hashes for retired native HTML-view forwarding files.
 SOURCE_RETIRED_VIEW_HASHES = {
+    'admin/views/agegroup/view.html.php': '473d3d4ca2c45f26c00535c5c5275f63aa20aaf18fa2b58db5f69c97103eaae0',
+    'admin/views/close/view.html.php': 'ae86624e49fd832026d857efa6b89ec28c6dabc63150cfb0683759f92f141a1c',
+    'admin/views/club/view.html.php': 'fb4a5320b7d876b65cd65015dffe729b2edadb9b4b28e64795c093f9feaafa3c',
+    'admin/views/clubname/view.html.php': '0f2f6cbd4a1f79758e82654ba5fb5a7956368b870523f8f0e63c774286a05f21',
+    'admin/views/division/view.html.php': 'ea6b8b5ab60f9b8d59d8ff751fa743716955c5e4a282d486817779f1b095a41e',
+    'admin/views/eventtype/view.html.php': 'b8986b3a9978b59b49cebded421cb8132972ae73f1696e2cc2ab484a883e21d6',
+    'admin/views/extrafield/view.html.php': 'c25e03fa48541d45b4c801416434ee5cb19072237d76edafaa6068c9a0e51b79',
+    'admin/views/extrafields/view.html.php': 'ad6119b4ae3ad615efefa44dcd6fc3e80992c93e97a974bbdeca1c390ac6d794',
+    'admin/views/fieldsets/view.html.php': '31307b103167423ce2025161d4487ab52176d7190181c91efab35219aa98185c',
+    'admin/views/footer/view.html.php': '5ac16ad7b80ad6a4947adb7d35c6bf1b1859a1f202acdbae363e2bc6f57bae58',
+    'admin/views/github/view.html.php': 'ff3a6a5501c0f7959b8f0ee2469140209e4a5bfa62426d16905585382c135dc8',
+    'admin/views/githubinstall/view.html.php': '727e02e7d8296b87137e581175b270c9be7ca01f29a176d0d3eaa53ae8c899d0',
+    'admin/views/jlextcountry/view.html.php': '26d625e5b97ecde7ca9875727ee1a7d3e9b0e27c7dbd9af2653109b22967ca02',
+    'admin/views/league/view.html.php': '0a1308ae67b3a29456a89b58a7a32169fcbd1437f406ace65b3a0bb7525af77b',
+    'admin/views/listheader/view.html.php': '3736070dd9abbd407813a09b8353dcee6eea6d2a0745ff16e81b1815d36f854c',
+    'admin/views/matches/view.html.php': 'c5944025a52f1f529d6269e7920c4e6d9d0f15ae295b16ec287988dd62b25a5b',
+    'admin/views/playground/view.html.php': '272c875e53c4053b72ddbba7ec53a95e198fe0a9a584fac6a55e6c7a6856b35c',
+    'admin/views/playgrounds/view.html.php': '9219611c68e1c8a140c8f88037201642327e823b3487a6eb0dcb087cce3c49b2',
+    'admin/views/position/view.html.php': '2bdc43e0023d5cda4f053a755afd5ab127861ec9f9fd65d6a463dea4f23784c5',
+    'admin/views/seasons/view.html.php': '456227b24d1d6471cf85cd53e6c7e412e94f2e06b1b8760eae63c4a5596d196d',
+    'admin/views/smimageimports/view.html.php': '707c0d21b58fea9545aa4da680cb924d500d6c78efe356eee21db0157474398f',
+    'admin/views/smquote/view.html.php': '164cc469271fe33b03b936c57a699adcd36741d26fee05c38abf75ba2701b102',
+    'admin/views/smquotes/view.html.php': '90b9d1dcdbe76c83d0394251687d8d52f8b333c69042f6367e9f15ab00afd08b',
+    'admin/views/sportstype/view.html.php': '2f4a7ac0664881709fe22fcfb9eebf9194443e3f4090308de715d5ed08cfdd90',
+    'admin/views/sportstypes/view.html.php': '8d84b3abdbc141435617220d1fac462a80c2425c28c9b41565b00a842c4f0fb0',
+    'admin/views/statistic/view.html.php': '5f44a522738c455c627ce8d284359a054fdb44c2e17d30de1fd11c2968e8f977',
+    'admin/views/statistics/view.html.php': 'a2926f4fc9dfdc9082613ef22cca55269a0a41f5292bee7f1b68f5423cbb75d3',
+    'admin/views/team/view.html.php': '8d448b31f923477568e14b70a1b179bf83eb586dbe7e11de64f0375b7f22c160',
+    'admin/views/template/view.html.php': '82b583c9a9ba645bbe4960a1f513e2c3bee74f0f4b94aa48a2ae1c1b30633701',
+    'admin/views/templates/view.html.php': '3ff0f3abee316621cfb3c63a1462a60d5a17534ad6f75632c5a64b6ac66a200a',
+    'admin/views/update/view.html.php': 'd37a575b4eb78d1ae291600300ed5ad706532257b0f78d3e33f004e5f18399c8',
+    'admin/views/updates/view.html.php': 'd5c2ab13549927f50587aeb0ecade001b14d1cc80146f07e08600d3d12f4d612',
     "admin/views/jlextcountries/view.html.php": "d414e07adc31010e78ddc8fbfa056b15486bc6ef29c09a259cb437e804454c96",
     "admin/views/project/view.html.php": "f6d1fbff7727134783b05d95236e1d66fb676a92de4df669f963028e78334e47",
     "admin/views/projectteams/view.html.php": "156524f1b31dbd2ce2f18d1b9217094f65523f8e1d98e8b8ecfd1b5c27945ffb",
@@ -1818,6 +1850,16 @@ NATIVE_PLUGIN_BRIDGE_TRIAL = {
 # install/upgrade runs. Keep paths in verification inventories without adding
 # them to the production upgrade deletion list.
 SOURCE_RETIRED_NATIVE_BRIDGES = {
+    "site/helpers/route.php",
+    "site/helpers/predictionroute.php",
+    "site/helpers/ranking.php",
+    "admin/helpers/csv_parser.php",
+    "admin/helpers/csvhelper.php",
+    "admin/helpers/icaljsm.php",
+    "admin/helpers/Event.php",
+    "admin/helpers/transifex.php",
+    "site/helpers/jsmpagination.php",
+    "site/helpers/pagination.php",
     "modules/mod_sportsmanagement_act_season/helper.php",
     "modules/mod_sportsmanagement_birthday/helper.php",
     "modules/mod_sportsmanagement_club_birthday/helper.php",
@@ -2127,10 +2169,11 @@ REVIEWED_COMPONENT_HELPER_GROUPS = (
 )
 
 
-# New reduced-only trial after native presentation alias registration.
+# All three presentation helpers passed the reduced Joomla 5/6 installation
+# matrix (51759484771). The registered native loader must match the reviewed bytes.
 PRESENTATION_HELPER_TRIAL_LOADER = "site/src/Service/LegacyPresentationLoader.php"
 PRESENTATION_HELPER_TRIAL_LOADER_SHA = "86dc243fd408186deddf6a50c6dc1904625385fdaf4bb43462d6f8467015dab3"
-REDUCED_COMPONENT_HELPER_TRIAL_GROUPS = (
+REVIEWED_PRESENTATION_HELPER_GROUPS = (
     ({"site/helpers/route.php": "d5a169c9c17f2862655b5e4dab9b21cea7a0a03fd16cf1b5ecd4b8cede50a189"}, (
         "site/src/Helper/RouteHelper.php",
         "site/src/Service/LegacyPresentationLoader.php",
@@ -2151,8 +2194,8 @@ REDUCED_COMPONENT_HELPER_TRIAL_GROUPS = (
 def experimental_native_helper_bridges(root, manifest, native_manifests, extended=False):
     """Select exact historical bridges confirmed in reduced installation tests.
 
-    All 47 previously reviewed candidates apply to every package. The
-    extended option also tries three native presentation helper wrappers.
+    All 50 reviewed candidates apply to every package. The historical
+    extended option is retained for compatibility.
 
     Start with the standard package's already rewritten manifest where one
     exists; never reintroduce a removed entry. Require native providers,
@@ -2239,14 +2282,15 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
             omissions.add(path)
     helper_groups = list(REVIEWED_COMPONENT_HELPER_GROUPS)
     loader = PurePosixPath(PRESENTATION_HELPER_TRIAL_LOADER)
-    if (extended and regular(loader) and hashlib.sha256(
+    if (regular(loader) and hashlib.sha256(
             (root / loader).read_bytes()).hexdigest() == PRESENTATION_HELPER_TRIAL_LOADER_SHA):
-        helper_groups.extend(REDUCED_COMPONENT_HELPER_TRIAL_GROUPS)
+        helper_groups.extend(REVIEWED_PRESENTATION_HELPER_GROUPS)
     for group, natives in helper_groups:
         if not all(regular(PurePosixPath(native)) for native in natives):
             continue
-        if all(regular(PurePosixPath(name)) and hashlib.sha256(
-                (root / name).read_bytes()).hexdigest() == checksum
+        if all(source_retired_bridge(root, PurePosixPath(name)) or (
+                regular(PurePosixPath(name)) and hashlib.sha256(
+                    (root / name).read_bytes()).hexdigest() == checksum)
                for name, checksum in group.items()):
             omissions.update(map(PurePosixPath, group))
     return omissions, replacements
@@ -2435,7 +2479,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Reduced-only trial: also omit three native presentation helper wrappers")
+                        help="Compatibility option: reviewed presentation helper bridges are omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

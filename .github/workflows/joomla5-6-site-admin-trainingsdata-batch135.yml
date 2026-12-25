@@ -43,9 +43,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/team/view.html.php
 
           files=(
-            admin/views/team/view.html.php
+            admin/src/View/Team/HtmlView.php
             admin/src/View/Team/HtmlView.php
             admin/tmpl/team/edit.php
             modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php
@@ -100,7 +101,7 @@ jobs:
           manifest=modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.xml
           dispatcher=modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php
 
-          grep -Fq "LegacyAdministratorViewAliases::load('Team', 'sportsmanagementViewteam')" "$admin_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$admin_bridge"
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Team edit view.' "$admin_native"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Team edit layout.' "$admin_layout"

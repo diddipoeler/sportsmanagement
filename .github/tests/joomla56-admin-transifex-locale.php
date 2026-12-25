@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 defined('_JEXEC') || define('_JEXEC', 1);
 
-require_once dirname(__DIR__, 2) . '/admin/helpers/transifex.php';
+require_once dirname(__DIR__, 2) . '/admin/src/Helper/TransifexHelper.php';
 
-$class = sportsmanagementHelperTransifex::class;
+$class = \Diddipoeler\Component\SportsManagement\Administrator\Helper\TransifexHelper::class;
 
 set_error_handler(static function (int $severity, string $message): never {
     throw new ErrorException($message, 0, $severity);

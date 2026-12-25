@@ -39,17 +39,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test ! -e site/helpers/ranking.php
+          test ! -e site/helpers/predictionroute.php
+          test ! -e site/helpers/route.php
+          test ! -e admin/helpers/csv_parser.php
+          test ! -e admin/helpers/csvhelper.php
+          test ! -e admin/helpers/icaljsm.php
+          test ! -e admin/helpers/Event.php
+          test ! -e admin/helpers/transifex.php
+          test ! -e site/helpers/jsmpagination.php
+          test ! -e site/helpers/pagination.php
 
           files=(
             site/sportsmanagement.php
             site/router.php
-            site/helpers/route.php
+            site/src/Helper/RouteHelper.php
             site/helpers/imageselect.php
-            site/helpers/pagination.php
-            site/helpers/jsmpagination.php
+            site/src/Helper/RoundPaginationHelper.php
+            site/src/Pagination/JSMSportsmanagementPagination.php
             site/helpers/comments.php
             site/helpers/scoresheet.php
-            site/helpers/predictionroute.php
+            site/src/Helper/PredictionRouteCompatibilityHelper.php
             site/helpers/countries.php
             site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php
             site/legacy/matchreportplayer.php
@@ -100,7 +110,6 @@ jobs:
             site/models/clubs.php
             site/models/matrix.php
             admin/sportsmanagement.php
-            admin/helpers/Event.php
             admin/src/Legacy/Calendar/CalendarEvent.php
             admin/src/Legacy/Xml/SportsManagementLegacyXmlParser.php
             admin/src/Legacy/Xml/SportsManagementLegacyPhp5XmlParser.php
@@ -110,7 +119,6 @@ jobs:
             admin/src/Legacy/Xml/SofeeXmlParser.php
             admin/src/Legacy/Scheduling/RoundRobin.php
             admin/helpers/SepaDirectDebit.php
-            admin/helpers/transifex.php
             admin/src/Helper/TransifexHelper.php
             admin/src/Legacy/Calendar/IcalParser.php
             admin/models/ajax.php
@@ -165,13 +173,12 @@ jobs:
 
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/sportsmanagement.php
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/router.php
-          grep -Fq "class_alias(RouteHelper::class, 'sportsmanagementHelperRoute')" site/helpers/route.php
+          grep -Fq "'sportsmanagementhelperroute' =>" site/src/Service/LegacyPresentationLoader.php
           grep -Fq 'Factory::getContainer()->get(SiteApplication::class)' site/src/Helper/RouteHelper.php
-          grep -Fq 'class_alias(JSMSportsmanagementPagination::class' site/helpers/jsmpagination.php
+          grep -Fq 'class JSMSportsmanagementPagination extends Pagination' site/src/Pagination/JSMSportsmanagementPagination.php
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/legacy/resultsmatch.php
           ! grep -Fq 'Factory::getApplication()' site/legacy/resultsmatch.php
           grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/sportsmanagement.php
-          grep -Fq 'class_alias($native,' admin/helpers/transifex.php
           grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/Helper/TransifexHelper.php
           grep -Fq 'use Joomla\Filesystem\File;' admin/src/Helper/TransifexHelper.php
           grep -Fq 'use Joomla\Filesystem\Folder;' admin/src/Helper/TransifexHelper.php
@@ -182,7 +189,7 @@ jobs:
           grep -Fq "__DIR__ . '/scoresheet/fpdm.php'" site/helpers/scoresheet.php
           grep -Fq 'if (!class_exists($class, false) && is_file($file))' site/helpers/scoresheet.php
           grep -Fq 'require_once $file;' site/helpers/scoresheet.php
-          grep -Fq 'class_alias(PredictionRouteCompatibilityHelper::class' site/helpers/predictionroute.php
+          grep -Fq "'jsmpredictionhelperroute' =>" site/src/Service/LegacyPresentationLoader.php
           grep -Fq 'Uri::buildQuery($parts)' site/src/Helper/PredictionRouteCompatibilityHelper.php
           grep -Fq 'public function __construct($xml = ' admin/src/Legacy/Xml/SportsManagementLegacyPhp5XmlParser.php
           grep -Fq 'public function __construct($passed_teams = null)' admin/src/Legacy/Scheduling/RoundRobin.php
@@ -213,17 +220,17 @@ jobs:
           if grep -Fq 'Factory::getApplication()' \
             site/sportsmanagement.php \
             site/router.php \
-            site/helpers/route.php \
-            site/helpers/predictionroute.php \
+            site/src/Helper/RouteHelper.php \
+            site/src/Helper/PredictionRouteCompatibilityHelper.php \
             site/helpers/countries.php \
             site/legacy/resultsmatch.php \
             admin/sportsmanagement.php \
-            admin/helpers/transifex.php; then
+            admin/src/Helper/TransifexHelper.php; then
             echo 'Legacy component entrypoint/router/helper regressed to Factory::getApplication()' >&2
             exit 1
           fi
 
-          if grep -Fq 'Factory::getApplication();' site/helpers/jsmpagination.php; then
+          if grep -Fq 'Factory::getApplication();' site/src/Pagination/JSMSportsmanagementPagination.php; then
             echo 'Pagination helper regressed to the static application accessor' >&2
             exit 1
           fi
@@ -238,7 +245,7 @@ jobs:
             exit 1
           fi
 
-          if grep -Fq 'Joomla\CMS\Filesystem\' admin/helpers/transifex.php site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php; then
+          if grep -Fq 'Joomla\CMS\Filesystem\' admin/src/Helper/TransifexHelper.php site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php; then
             echo 'Legacy helper regressed to the removed CMS filesystem namespace' >&2
             exit 1
           fi

@@ -50,6 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/footer/view.html.php
 
           files=(
             site/src/View/Json/HtmlView.php
@@ -59,7 +60,7 @@ jobs:
             site/src/View/Jsonfeed/HtmlView.php
             site/views/sishandball/view.html.php
             admin/src/View/Footer/HtmlView.php
-            admin/views/footer/view.html.php
+            admin/src/View/Footer/HtmlView.php
             modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php
           )
 

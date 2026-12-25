@@ -38,9 +38,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/playgrounds/view.html.php
 
           files=(
-            admin/views/playgrounds/view.html.php
+            admin/src/View/Playgrounds/HtmlView.php
             modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php
           )
 
@@ -86,8 +87,7 @@ jobs:
           manifest=modules/mod_sportsmanagement_liveticker/mod_sportsmanagement_liveticker.xml
           update=modules/mod_sportsmanagement_liveticker/update-server.xml
 
-          grep -Fq 'SportsManagement native administrator Playgrounds view could not be loaded.' "$admin_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewPlaygrounds')" "$admin_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$admin_bridge"
 
           grep -Fq "if (!\$app->isClient('site'))" "$dispatcher"
           grep -Fq 'SportsManagement Liveticker requires the Joomla site application.' "$dispatcher"

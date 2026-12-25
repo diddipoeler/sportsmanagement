@@ -40,11 +40,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/eventtype/view.html.php
 
           files=(
             site/src/View/Results/HtmlView.php
             site/src/View/Predictionranking/HtmlView.php
-            admin/views/eventtype/view.html.php
+            admin/src/View/Eventtype/HtmlView.php
             admin/src/View/Eventtype/HtmlView.php
             admin/tmpl/eventtype/edit.php
             admin/views/eventtypes/view.html.php
@@ -70,8 +71,8 @@ jobs:
           eventtype_layout=admin/tmpl/eventtype/edit.php
           eventtypes_bridge=admin/views/eventtypes/view.html.php
 
-          grep -Fq "\defined('_JEXEC') or die;" "$eventtype_bridge"
-          if grep -Fq "die('Restricted access')" "$eventtype_bridge"; then
+          grep -Fq "\defined('_JEXEC') or die;" admin/src/View/Eventtype/HtmlView.php
+          if grep -Fq "die('Restricted access')" admin/src/View/Eventtype/HtmlView.php; then
             echo 'Eventtype bridge regressed to legacy restricted-access guard.' >&2
             exit 1
           fi

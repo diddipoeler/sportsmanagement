@@ -46,6 +46,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/githubinstall/view.html.php
 
           files=(
             site/src/View/Editclub/HtmlView.php
@@ -53,7 +54,7 @@ jobs:
             site/src/View/Editperson/HtmlView.php
             site/src/View/Editprojectteam/HtmlView.php
             site/src/View/Editteam/HtmlView.php
-            admin/views/githubinstall/view.html.php
+            admin/src/View/Githubinstall/HtmlView.php
             admin/src/View/Githubinstall/HtmlView.php
             admin/tmpl/githubinstall/default.php
           )

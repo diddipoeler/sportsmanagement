@@ -40,19 +40,13 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
             if [[ ! -e "$file" ]]; then
-              case "$file" in
-                admin/views/predictionmembers/view.html.php)
-                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
-                  php -l admin/src/View/Predictionmembers/HtmlView.php
-                  continue
-                  ;;
-              esac
+              view=$(basename "$(dirname "$file")")
+              file="admin/src/View/${view^}/HtmlView.php"
             fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
-            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done

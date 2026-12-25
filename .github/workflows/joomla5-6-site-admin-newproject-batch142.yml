@@ -40,13 +40,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/seasons/view.html.php
 
           files=(
             site/src/View/Referee/HtmlView.php
             site/src/View/Teamplan/HtmlView.php
             site/src/View/Clubplan/HtmlView.php
             site/src/View/Hitlist/HtmlView.php
-            admin/views/seasons/view.html.php
+            admin/src/View/Seasons/HtmlView.php
             modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php
           )
 
@@ -70,9 +71,9 @@ jobs:
           seasons=admin/views/seasons/view.html.php
           dispatcher=modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php
 
-          grep -Fq '@version    5.6.0' "$seasons"
-          grep -Fq "\defined('_JEXEC') or die;" "$seasons"
-          if grep -Fq "die('Restricted access')" "$seasons"; then
+          grep -Fq '@version    5.6.0' admin/src/View/Seasons/HtmlView.php
+          grep -Fq "\defined('_JEXEC') or die;" admin/src/View/Seasons/HtmlView.php
+          if grep -Fq "die('Restricted access')" admin/src/View/Seasons/HtmlView.php; then
             echo 'Seasons view regressed to the legacy restricted-access guard.' >&2
             exit 1
           fi

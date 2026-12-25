@@ -44,10 +44,8 @@ jobs:
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php \
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php \
             site/helpers/comments.php \
-            site/helpers/ranking.php \
             site/src/Legacy/Ranking/JSMRanking.php \
             site/src/Legacy/Ranking/JSMRankingTeamClass.php \
-            site/helpers/route.php \
             site/src/Service/RankingEngine.php \
             admin/src/Service/IndividualMatchPairingService.php \
             admin/src/Service/IndividualMatchAdminService.php \

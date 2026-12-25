@@ -44,10 +44,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/clubname/view.html.php
 
           files=(
             site/src/View/Statsrankingteams/HtmlView.php
-            admin/views/clubname/view.html.php
+            admin/src/View/Clubname/HtmlView.php
             admin/tmpl/clubname/edit.php
             admin/views/clubnames/view.html.php
             admin/tmpl/clubnames/default.php
