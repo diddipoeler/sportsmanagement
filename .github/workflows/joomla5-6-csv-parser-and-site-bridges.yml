@@ -8,6 +8,8 @@ on:
       - 'admin/helpers/csvhelper.php'
       - 'admin/helpers/csv_parser.php'
       - 'admin/src/Helper/CsvParser.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/models/ical.php'
       - 'site/models/jltournamenttree.php'
       - 'site/models/leaguechampionoverview.php'
@@ -23,6 +25,8 @@ on:
       - 'admin/helpers/csvhelper.php'
       - 'admin/helpers/csv_parser.php'
       - 'admin/src/Helper/CsvParser.php'
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/models/ical.php'
       - 'site/models/jltournamenttree.php'
       - 'site/models/leaguechampionoverview.php'
@@ -133,13 +137,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq 'class_alias(IcalModel::class' site/models/ical.php
-          grep -Fq 'JltournamenttreeModel::class' site/models/jltournamenttree.php
-          grep -Fq "'sportsmanagementModeljltournamenttree'" site/models/jltournamenttree.php
-          grep -Fq 'class_alias(LeaguechampionoverviewModel::class' site/models/leaguechampionoverview.php
-          grep -Fq 'class_alias(NextmatchModel::class' site/models/nextmatch.php
-          grep -Fq 'class_alias(PlayerLegacyModel::class' site/models/player.php
-          grep -Fq 'class_alias(PredictionrulesModel::class' site/models/predictionrules.php
-          grep -Fq 'class_alias(RankingalltimeCalculatorModel::class' site/models/rankingalltime.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/ical.php IcalModel sportsmanagementModelical
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/jltournamenttree.php JltournamenttreeModel sportsmanagementModeljltournamenttree
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/leaguechampionoverview.php LeaguechampionoverviewModel sportsmanagementModelleaguechampionoverview
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/nextmatch.php NextmatchModel sportsmanagementModelnextmatch
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/player.php PlayerLegacyModel sportsmanagementModelplayer
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionrules.php PredictionrulesModel sportsmanagementModelpredictionrules
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/rankingalltime.php RankingalltimeCalculatorModel sportsmanagementModelrankingalltime
 
           echo 'Site model bridge contracts OK'

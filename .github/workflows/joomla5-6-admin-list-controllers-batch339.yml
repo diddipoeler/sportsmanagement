@@ -7,8 +7,11 @@ on:
       - 'admin/controllers/matches.php'
       - 'admin/controllers/projects.php'
       - 'admin/controllers/positions.php'
+      - 'admin/src/Controller/PositionsController.php'
       - 'admin/controllers/divisions.php'
+      - 'admin/src/Controller/DivisionsController.php'
       - 'admin/controllers/eventtypes.php'
+      - 'admin/src/Controller/EventtypesController.php'
       - '.github/workflows/joomla5-6-admin-list-controllers-batch339.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,8 +19,11 @@ on:
       - 'admin/controllers/matches.php'
       - 'admin/controllers/projects.php'
       - 'admin/controllers/positions.php'
+      - 'admin/src/Controller/PositionsController.php'
       - 'admin/controllers/divisions.php'
+      - 'admin/src/Controller/DivisionsController.php'
       - 'admin/controllers/eventtypes.php'
+      - 'admin/src/Controller/EventtypesController.php'
       - '.github/workflows/joomla5-6-admin-list-controllers-batch339.yml'
 
 permissions:
@@ -44,6 +50,11 @@ jobs:
             admin/controllers/eventtypes.php
           )
           for file in "${files[@]}"; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ ! -e "$file" ]]; then
+              name=$(basename "$file" .php)
+              file="admin/src/Controller/${name^}Controller.php"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -51,5 +62,4 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
-            grep -Fq -- 'throw new \\RuntimeException' "$file"
           done

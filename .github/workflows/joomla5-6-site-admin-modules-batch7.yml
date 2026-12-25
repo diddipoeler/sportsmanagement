@@ -6,13 +6,17 @@ on:
     paths:
       - 'site/controllers/updsportsmanagement.php'
       - 'admin/controllers/league.php'
+      - 'admin/src/Controller/LeagueController.php'
       - 'admin/controllers/leagues.php'
+      - 'admin/src/Controller/LeaguesController.php'
       - 'admin/controllers/player.php'
       - 'admin/controllers/players.php'
       - 'admin/controllers/playground.php'
       - 'admin/controllers/playgrounds.php'
       - 'admin/controllers/position.php'
+      - 'admin/src/Controller/PositionController.php'
       - 'admin/controllers/positions.php'
+      - 'admin/src/Controller/PositionsController.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.xml'
@@ -22,13 +26,17 @@ on:
     paths:
       - 'site/controllers/updsportsmanagement.php'
       - 'admin/controllers/league.php'
+      - 'admin/src/Controller/LeagueController.php'
       - 'admin/controllers/leagues.php'
+      - 'admin/src/Controller/LeaguesController.php'
       - 'admin/controllers/player.php'
       - 'admin/controllers/players.php'
       - 'admin/controllers/playground.php'
       - 'admin/controllers/playgrounds.php'
       - 'admin/controllers/position.php'
+      - 'admin/src/Controller/PositionController.php'
       - 'admin/controllers/positions.php'
+      - 'admin/src/Controller/PositionsController.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.xml'
@@ -60,6 +68,11 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" == admin/controllers/* && ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              name=$(basename "$file" .php)
+              file="admin/src/Controller/${name^}Controller.php"
+            fi
             test -f "$file"
             php -l "$file"
 
@@ -81,14 +94,14 @@ jobs:
             fi
           done
 
-          grep -Fq "LegacyControllerAliases::loadFormBridge('LeagueController', 'sportsmanagementControllerleague')" admin/controllers/league.php
-          grep -Fq "LegacyControllerAliases::loadAdminBridge('LeaguesController', 'sportsmanagementControllerleagues')" admin/controllers/leagues.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/league.php LeagueController sportsmanagementControllerleague
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/leagues.php LeaguesController sportsmanagementControllerleagues
           grep -Fq "LegacyControllerAliases::loadFormBridge('PlayerController', 'sportsmanagementControllerplayer')" admin/controllers/player.php
           grep -Fq "LegacyControllerAliases::loadAdminBridge('PlayersController', 'sportsmanagementControllerplayers')" admin/controllers/players.php
           grep -Fq "LegacyControllerAliases::loadFormBridge('PlaygroundController', 'sportsmanagementControllerplayground')" admin/controllers/playground.php
           grep -Fq "LegacyControllerAliases::loadAdminBridge('PlaygroundsController', 'sportsmanagementControllerPlaygrounds')" admin/controllers/playgrounds.php
-          grep -Fq "LegacyControllerAliases::loadFormBridge('PositionController', 'sportsmanagementControllerposition')" admin/controllers/position.php
-          grep -Fq "LegacyControllerAliases::loadAdminBridge('PositionsController', 'sportsmanagementControllerPositions')" admin/controllers/positions.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/position.php PositionController sportsmanagementControllerposition
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/positions.php PositionsController sportsmanagementControllerpositions
           grep -Fq "LegacySiteControllerAliases::load('updsportsmanagement')" site/controllers/updsportsmanagement.php
           grep -Fq "'updsportsmanagement' => 'UpdsportsmanagementController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'GcalendarHelper' modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php

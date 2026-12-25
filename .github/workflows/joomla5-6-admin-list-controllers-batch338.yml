@@ -9,6 +9,7 @@ on:
       - 'admin/controllers/seasons.php'
       - 'admin/controllers/clubs.php'
       - 'admin/controllers/leagues.php'
+      - 'admin/src/Controller/LeaguesController.php'
       - '.github/workflows/joomla5-6-admin-list-controllers-batch338.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'admin/controllers/seasons.php'
       - 'admin/controllers/clubs.php'
       - 'admin/controllers/leagues.php'
+      - 'admin/src/Controller/LeaguesController.php'
       - '.github/workflows/joomla5-6-admin-list-controllers-batch338.yml'
 
 permissions:
@@ -44,6 +46,11 @@ jobs:
             admin/controllers/leagues.php
           )
           for file in "${files[@]}"; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ ! -e "$file" ]]; then
+              name=$(basename "$file" .php)
+              file="admin/src/Controller/${name^}Controller.php"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -51,5 +58,4 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
-            grep -Fq -- 'throw new \\RuntimeException' "$file"
           done

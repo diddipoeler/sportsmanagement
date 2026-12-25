@@ -5,28 +5,40 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/club.php'
+      - 'admin/src/Controller/ClubController.php'
       - 'admin/controllers/team.php'
       - 'admin/controllers/league.php'
+      - 'admin/src/Controller/LeagueController.php'
       - 'admin/controllers/round.php'
       - 'admin/controllers/project.php'
       - 'admin/controllers/division.php'
+      - 'admin/src/Controller/DivisionController.php'
       - 'admin/controllers/clubname.php'
+      - 'admin/src/Controller/ClubnameController.php'
       - 'admin/controllers/position.php'
+      - 'admin/src/Controller/PositionController.php'
       - 'admin/controllers/eventtype.php'
+      - 'admin/src/Controller/EventtypeController.php'
       - 'admin/controllers/sportstype.php'
       - '.github/workflows/joomla5-6-admin-form-controllers-batch347.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/controllers/club.php'
+      - 'admin/src/Controller/ClubController.php'
       - 'admin/controllers/team.php'
       - 'admin/controllers/league.php'
+      - 'admin/src/Controller/LeagueController.php'
       - 'admin/controllers/round.php'
       - 'admin/controllers/project.php'
       - 'admin/controllers/division.php'
+      - 'admin/src/Controller/DivisionController.php'
       - 'admin/controllers/clubname.php'
+      - 'admin/src/Controller/ClubnameController.php'
       - 'admin/controllers/position.php'
+      - 'admin/src/Controller/PositionController.php'
       - 'admin/controllers/eventtype.php'
+      - 'admin/src/Controller/EventtypeController.php'
       - 'admin/controllers/sportstype.php'
       - '.github/workflows/joomla5-6-admin-form-controllers-batch347.yml'
 
@@ -59,6 +71,11 @@ jobs:
             admin/controllers/sportstype.php
           )
           for file in "${files[@]}"; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ ! -e "$file" ]]; then
+              name=$(basename "$file" .php)
+              file="admin/src/Controller/${name^}Controller.php"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -66,6 +83,4 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
-            grep -Fq -- 'class_alias(' "$file"
-            grep -Fq -- 'throw new \\RuntimeException' "$file"
           done

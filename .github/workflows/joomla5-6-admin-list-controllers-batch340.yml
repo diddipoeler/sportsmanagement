@@ -5,7 +5,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/agegroups.php'
+      - 'admin/src/Controller/AgegroupsController.php'
       - 'admin/controllers/clubnames.php'
+      - 'admin/src/Controller/ClubnamesController.php'
       - 'admin/controllers/playgrounds.php'
       - 'admin/controllers/projectpositions.php'
       - 'admin/controllers/templates.php'
@@ -17,7 +19,9 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/controllers/agegroups.php'
+      - 'admin/src/Controller/AgegroupsController.php'
       - 'admin/controllers/clubnames.php'
+      - 'admin/src/Controller/ClubnamesController.php'
       - 'admin/controllers/playgrounds.php'
       - 'admin/controllers/projectpositions.php'
       - 'admin/controllers/templates.php'
@@ -53,6 +57,11 @@ jobs:
             admin/controllers/statistics.php
           )
           for file in "${files[@]}"; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ ! -e "$file" ]]; then
+              name=$(basename "$file" .php)
+              file="admin/src/Controller/${name^}Controller.php"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -60,6 +69,4 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
-            grep -Fq -- 'class_alias(' "$file"
-            grep -Fq -- 'throw new \\RuntimeException' "$file"
           done

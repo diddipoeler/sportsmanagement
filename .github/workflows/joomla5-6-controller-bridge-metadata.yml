@@ -13,15 +13,22 @@ on:
       - 'admin/controllers/ajax.php'
       - 'admin/controllers/ajax.json.php'
       - 'admin/controllers/agegroup.php'
+      - 'admin/src/Controller/AgegroupController.php'
       - 'admin/controllers/agegroups.php'
+      - 'admin/src/Controller/AgegroupsController.php'
       - 'admin/controllers/club.php'
+      - 'admin/src/Controller/ClubController.php'
       - 'admin/controllers/clubname.php'
+      - 'admin/src/Controller/ClubnameController.php'
       - 'admin/controllers/clubnames.php'
+      - 'admin/src/Controller/ClubnamesController.php'
       - 'admin/controllers/clubs.php'
       - 'admin/controllers/cpanel.php'
       - 'admin/controllers/currentseason.php'
       - 'admin/controllers/division.php'
+      - 'admin/src/Controller/DivisionController.php'
       - 'admin/controllers/divisions.php'
+      - 'admin/src/Controller/DivisionsController.php'
       - 'admin/src/Controller/AjaxController.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
@@ -41,15 +48,22 @@ on:
       - 'admin/controllers/ajax.php'
       - 'admin/controllers/ajax.json.php'
       - 'admin/controllers/agegroup.php'
+      - 'admin/src/Controller/AgegroupController.php'
       - 'admin/controllers/agegroups.php'
+      - 'admin/src/Controller/AgegroupsController.php'
       - 'admin/controllers/club.php'
+      - 'admin/src/Controller/ClubController.php'
       - 'admin/controllers/clubname.php'
+      - 'admin/src/Controller/ClubnameController.php'
       - 'admin/controllers/clubnames.php'
+      - 'admin/src/Controller/ClubnamesController.php'
       - 'admin/controllers/clubs.php'
       - 'admin/controllers/cpanel.php'
       - 'admin/controllers/currentseason.php'
       - 'admin/controllers/division.php'
+      - 'admin/src/Controller/DivisionController.php'
       - 'admin/controllers/divisions.php'
+      - 'admin/src/Controller/DivisionsController.php'
       - 'admin/src/Controller/AjaxController.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
@@ -95,6 +109,11 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" == admin/controllers/* && ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              name=$(basename "$file" .php)
+              file="admin/src/Controller/${name^}Controller.php"
+            fi
             test -f "$file"
             php -l "$file"
 
@@ -120,16 +139,16 @@ jobs:
           grep -Fq "'editperson' => 'EditpersonController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Eq 'class_alias\(AjaxController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.AjaxController.,' admin/controllers/ajax.php
           grep -Fq "LegacyControllerAliases::loadNativeBridge('AjaxController', 'sportsmanagementControllerAjax')" admin/controllers/ajax.json.php
-          grep -Eq 'class_alias\(AgegroupController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.AgegroupController.,' admin/controllers/agegroup.php
-          grep -Eq 'class_alias\(AgegroupsController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.AgegroupsController.,' admin/controllers/agegroups.php
-          grep -Eq 'class_alias\(ClubController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.ClubController.,' admin/controllers/club.php
-          grep -Eq 'class_alias\(ClubnameController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.ClubnameController.,' admin/controllers/clubname.php
-          grep -Eq 'class_alias\(ClubnamesController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.ClubnamesController.,' admin/controllers/clubnames.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/agegroup.php AgegroupController sportsmanagementControlleragegroup
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/agegroups.php AgegroupsController sportsmanagementControlleragegroups
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/club.php ClubController sportsmanagementControllerclub
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/clubname.php ClubnameController sportsmanagementControllerclubname
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/clubnames.php ClubnamesController sportsmanagementControllerclubnames
           grep -Eq 'class_alias\(ClubsController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.ClubsController.,' admin/controllers/clubs.php
           grep -Eq 'class_alias\(CpanelController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.CpanelController.,' admin/controllers/cpanel.php
           grep -Eq 'class_alias\(CurrentseasonController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.CurrentseasonController.,' admin/controllers/currentseason.php
-          grep -Eq 'class_alias\(DivisionController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.DivisionController.,' admin/controllers/division.php
-          grep -Eq 'class_alias\(DivisionsController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.DivisionsController.,' admin/controllers/divisions.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/division.php DivisionController sportsmanagementControllerdivision
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/divisions.php DivisionsController sportsmanagementControllerdivisions
           test ! -e modules/mod_sportsmanagement_liveticker/helper.php
           grep -Fq "getHelper('LivetickerHelper')" modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php
           grep -Fq 'ActSeasonHelper' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php

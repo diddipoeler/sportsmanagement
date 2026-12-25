@@ -60,6 +60,19 @@ $validatedBridges = [
 ];
 
 $retiredBridges = [
+    'agegroup.php',
+    'agegroups.php',
+    'club.php',
+    'clubname.php',
+    'clubnames.php',
+    'division.php',
+    'divisions.php',
+    'eventtype.php',
+    'eventtypes.php',
+    'league.php',
+    'leagues.php',
+    'position.php',
+    'positions.php',
     'installhelper.php',
     'jlextdbbimport.php',
     'jlextdfbkeyimport.php',

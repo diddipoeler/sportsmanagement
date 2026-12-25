@@ -591,6 +591,19 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    'admin/controllers/agegroup.php': '4c1509348354a19dc7196e282dd96db884b4c769b8848058f289d2579e03847a',
+    'admin/controllers/agegroups.php': 'ef6cd05c69fbf150526ceaa9592451d55f20011cdedaa7a1b8eef65bf338d5be',
+    'admin/controllers/club.php': '1dd503fc36575b5c7158274eec28fac8b60a104ebbdd20dc7e8a0832f650d553',
+    'admin/controllers/clubname.php': '64c7651a94c51513314dfcf615e938363ba835eb0daeedf75f9d9510576fd83c',
+    'admin/controllers/clubnames.php': 'c8590f43ff64faccaa1bf4b5ae6b521fc6614225cb9e2f477f5f26db733a7cd5',
+    'admin/controllers/division.php': 'a18420639d68b7c40cfc8eb805fa0b728a6a86fc63967db18bd415d9a3264ef5',
+    'admin/controllers/divisions.php': 'ed59595eab82b566b39ee48f0c3447e84a53e1e9ff7640bea8b9b3853979f68e',
+    'admin/controllers/eventtype.php': 'b85ec62ff5dcf89033fc22687eb6428ba74e467bc69043b36723c942430cb509',
+    'admin/controllers/eventtypes.php': '702ffd15d8741cb1a83fd33bda86a9a44995eaff55c9916ef51dccb320a8246f',
+    'admin/controllers/league.php': 'ed899e12c8ddc704d317deb94ae0e2e8270b8c1e2a8daa3cba01684951099827',
+    'admin/controllers/leagues.php': '2c6b19e39f6091afa664dacccc78b4c5fc271d0c8326ad3a8cb5ac3c5d59fd1c',
+    'admin/controllers/position.php': 'a19da91c5cbad1ec6c3cd041a00da74949f4b59caebcbc24126c39c5b15b30b7',
+    'admin/controllers/positions.php': '488ce2e2c06e3a9a1bb870423bb6fdc996053b9f1f292ae4d8b182c00144e336',
     'admin/tables/jsmgcalendarap.php': '76b684011611e403228fbd0555754089bbba7e080270e2e7e125b4661fc7447f',
     'admin/tables/matchcommentary.php': 'b5d70ded09e235965710d91ab043ce9f3ccdc601b6c7e0a0bfe21a42b536917b',
     'admin/tables/matchevent.php': '68ec7db64d71086720559fccdabd170063d720548eb0c8e1034c0d41d697b453',
