@@ -263,6 +263,7 @@ def duplicate_legacy_menu_metadata(root):
 # Previously reviewed exact administrator layout forwarders physically retired
 # from source. Keep their installer upgrade hashes while native targets exist.
 SOURCE_RETIRED_ADMIN_LAYOUTS = {
+    "admin/views/project/tmpl/panel.php": "49c76425e0f01b7abccd6d641dc5c6aa472b8d218c7e2ee5409d37155016425d",
     'admin/views/agegroups/tmpl/default_data.php': 'de8c97901fa842dca26df7944ca5d2345a0219abad2ad38f5fec880ef0e314b7',
     'admin/views/databasetools/tmpl/default_data.php': '96f0b9f5fbed74825e389ee84415113669333db6c60e93169f3e49fce12f3a32',
     'admin/views/extrafields/tmpl/default.php': '4f0de5587eb696b76f58d87126b1f484dcadb68a84b36fb26c206e761ac6934f',
@@ -1080,6 +1081,9 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 # Verified installer hashes for retired native HTML-view forwarding files.
 SOURCE_RETIRED_VIEW_HASHES = {
+    "admin/views/jlextcountries/view.html.php": "d414e07adc31010e78ddc8fbfa056b15486bc6ef29c09a259cb437e804454c96",
+    "admin/views/project/view.html.php": "f6d1fbff7727134783b05d95236e1d66fb676a92de4df669f963028e78334e47",
+    "admin/views/projectteams/view.html.php": "156524f1b31dbd2ce2f18d1b9217094f65523f8e1d98e8b8ecfd1b5c27945ffb",
     'admin/views/databasetool/view.html.php': 'fb1b1654dd952d557121924c0adb6d9d64e6b3a7856c2399649490250e7b3d1e',
     'admin/views/imagehandler/view.html.php': '29a28c827e0015c2fd4cd35dbddf3155eb885e00aa4bd92761cd535013a3c7d7',
     'admin/views/imagelist/view.html.php': 'addee811b205b87cf5b64f475333f6ff182910783a51686422f960c1eef3bb7b',
@@ -2060,11 +2064,45 @@ NEXT_COMPONENT_HELPER_BRIDGES = {
 }
 
 
+# New reduced-only experiment. Dependent wrappers are selected atomically;
+# never omit a dependency of a locally modified compatibility entry.
+REDUCED_COMPONENT_HELPER_TRIAL_GROUPS = (
+    ({
+        "admin/helpers/csv_parser.php": "dfaa0f6fd6478fe322810f6d57203126474d9b4fdb64c670aa4572c1d3d24e5d",
+        "admin/helpers/csvhelper.php": "09bedb619e5df94fdcc5026e46596029e751f80e57f564eb37d27d4949724c00",
+    }, (
+        "admin/src/Helper/CsvParser.php",
+    )),
+    ({
+        "admin/helpers/icaljsm.php": "95f04b39f08bb90871c18947dca2873acb9fbd6ae926957614bd953388ef4f9b",
+        "admin/helpers/Event.php": "a1f8a9b1a59327167ba99fb3ec0a8c808075fcf10cb6a1076e80ee3c57117339",
+    }, (
+        "admin/src/Legacy/Calendar/CalendarEvent.php",
+        "admin/src/Legacy/Calendar/IcalRecurrenceParser.php",
+    )),
+    ({
+        "admin/helpers/transifex.php": "1da006729552260ba5adfde07c5884ddcc6976b28811d6c8ac179eff93aad42f",
+    }, (
+        "admin/src/Helper/TransifexHelper.php",
+    )),
+    ({
+        "site/helpers/jsmpagination.php": "d86839b84300d16aa93ff2d8abb8148b16e7fe2028db886284d9b2072b13d433",
+    }, (
+        "site/src/Pagination/JSMSportsmanagementPagination.php",
+    )),
+    ({
+        "site/helpers/pagination.php": "42961c0d070d829f4ebb5d1712edc6726ae49a70a0957e4bfdf87b0b6727d955",
+    }, (
+        "site/src/Helper/RoundPaginationHelper.php",
+    )),
+)
+
+
 def experimental_native_helper_bridges(root, manifest, native_manifests, extended=False):
     """Select exact historical bridges confirmed in reduced installation tests.
 
-    The historical extended option is retained for compatibility; all 40
-    reviewed candidates now apply to every package.
+    All 40 previously reviewed candidates apply to every package. The
+    extended option also tries seven new historical helper wrappers.
 
     Start with the standard package's already rewritten manifest where one
     exists; never reintroduce a removed entry. Require native providers,
@@ -2149,6 +2187,14 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
         if source_retired_bridge(root, path) or (regular(path) and hashlib.sha256(
                 (root / path).read_bytes()).hexdigest() == checksum):
             omissions.add(path)
+    if extended:
+        for group, natives in REDUCED_COMPONENT_HELPER_TRIAL_GROUPS:
+            if not all(regular(PurePosixPath(native)) for native in natives):
+                continue
+            if all(regular(PurePosixPath(name)) and hashlib.sha256(
+                    (root / name).read_bytes()).hexdigest() == checksum
+                   for name, checksum in group.items()):
+                omissions.update(map(PurePosixPath, group))
     return omissions, replacements
 
 
@@ -2335,7 +2381,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Compatibility option: all reviewed remaining helper bridges are now omitted by default")
+                        help="Reduced-only trial: also omit seven reviewed historical component helper wrappers")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

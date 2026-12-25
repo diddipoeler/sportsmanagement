@@ -45,6 +45,11 @@ jobs:
           for file in "${files[@]}"; do
             if [[ ! -e "$file" ]]; then
               case "$file" in
+                admin/views/projectteams/view.html.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/View/Projectteams/HtmlView.php
+                  continue
+                  ;;
                 admin/views/players/view.html.php)
                   python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
                   php -l admin/src/View/Players/HtmlView.php

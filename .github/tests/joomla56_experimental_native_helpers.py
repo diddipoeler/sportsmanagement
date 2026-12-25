@@ -159,5 +159,36 @@ class NativeHelperTrialTest(unittest.TestCase):
             self.assertEqual((root / candidate).read_bytes(), b"<?php // custom")
 
 
+    def test_new_reduced_component_helper_groups_are_atomic(self):
+        manifest = ET.fromstring('<extension type="component" method="upgrade"/>')
+        groups = BUILDER.REDUCED_COMPONENT_HELPER_TRIAL_GROUPS
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            expected = set()
+            for group, natives in groups:
+                for name in (*group, *natives):
+                    path = root / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes((ROOT / name).read_bytes())
+                expected.update(map(PurePosixPath, group))
+            self.assertEqual(len(expected), 7)
+            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], set())
+            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0], expected)
+            for group, natives in groups:
+                name = next(iter(group))
+                path = root / name
+                original = path.read_bytes()
+                path.write_bytes(b'<?php // local modification')
+                self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0],
+                                 expected - set(map(PurePosixPath, group)))
+                path.write_bytes(original)
+                native = root / natives[0]
+                original = native.read_bytes()
+                native.unlink()
+                self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0],
+                                 expected - set(map(PurePosixPath, group)))
+                native.write_bytes(original)
+
+
 if __name__ == "__main__":
     unittest.main()

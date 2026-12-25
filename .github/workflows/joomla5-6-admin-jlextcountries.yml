@@ -38,7 +38,6 @@ jobs:
             admin/controllers/jlextcountry.php
             admin/controllers/jlextcountries.php
             admin/views/jlextcountry/view.html.php
-            admin/views/jlextcountries/view.html.php
             admin/tmpl/jlextcountries/default.php
             admin/tmpl/jlextcountries/default_data.php
             admin/tmpl/jlextcountries/default.php

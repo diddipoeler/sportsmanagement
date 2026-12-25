@@ -57,7 +57,7 @@ jobs:
             site/views/results/tmpl/form_dfcday.php
             site/views/results/tmpl/form_dfcday_row.php
             site/tmpl/teaminfo/default_teaminfo.php
-            admin/views/project/tmpl/panel.php
+            admin/tmpl/project/panel.php
             admin/tmpl/players/default.php
           )
           for file in "${files[@]}"; do
@@ -86,6 +86,6 @@ jobs:
           grep -Fq -- "require __DIR__ . '/form_row.php';" site/tmpl/results/form_dfcday_row.php
           grep -Fq -- "require __DIR__ . '/form.php';" site/tmpl/results/form_dfcday.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teaminfo/tmpl/default_teaminfo.php
-          grep -Fq -- "require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/tmpl/project/panel.php';" admin/views/project/tmpl/panel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/project/tmpl/panel.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/players/tmpl/default.php
           echo 'Joomla 5/6 batch 252 contracts OK.'

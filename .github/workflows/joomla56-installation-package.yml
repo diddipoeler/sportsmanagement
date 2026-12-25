@@ -350,7 +350,7 @@ jobs:
                   native = builder.native_form_bridge_target(root, old)
                   assert native is not None and str(native) in original, old
                   assert old not in original and cleanup.get(old) == digest, old
-              assert len(builder.SOURCE_RETIRED_ADMIN_LAYOUTS) == 163
+              assert len(builder.SOURCE_RETIRED_ADMIN_LAYOUTS) == 164
               assert len(builder.SOURCE_RETIRED_SITE_LAYOUTS) == 113
               for old, digest in (builder.SOURCE_RETIRED_ADMIN_LAYOUTS | builder.SOURCE_RETIRED_SITE_LAYOUTS).items():
                   assert not (root / old).exists(), old
@@ -358,7 +358,7 @@ jobs:
                   native = f"{client}/tmpl/{view}/{filename}"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
-              assert len(builder.SOURCE_RETIRED_VIEW_HASHES) == 54
+              assert len(builder.SOURCE_RETIRED_VIEW_HASHES) == 57
               for old, digest in builder.SOURCE_RETIRED_VIEW_HASHES.items():
                   assert not (root / old).exists(), old
                   client, _, view, _ = Path(old).parts
@@ -395,7 +395,12 @@ jobs:
                   assert str(path) not in retained and str(path) not in cleanup, path
               all_trial, reduced_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements, extended=True)
               remaining = all_trial - experimental
-              assert not remaining, remaining
+              assert remaining == {builder.PurePosixPath(path) for group, _ in builder.REDUCED_COMPONENT_HELPER_TRIAL_GROUPS for path in group}, remaining
+              assert len(remaining) == 7
+              for path in remaining:
+                  assert str(path) in original and str(path) in expected
+                  assert str(path) not in retained and str(path) not in cleanup
+              expected.difference_update(map(str, remaining))
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path
@@ -434,7 +439,7 @@ jobs:
               print(f"- Extracted bytes saved: {sum(full.getinfo(n).file_size for n in removed):,}")
               print(f"- ZIP bytes saved: {full_path.stat().st_size - reduced_path.stat().st_size:,}")
               print("- Retained files are byte-identical except the reviewed reduced module manifests.")
-              print("- 39 reviewed bridges are absent from every installer; 32 more are absent from the reduced test package.")
+              print("- 71 reviewed bridges are absent from every installer; seven additional component helpers are excluded only in the reduced test package.")
           PY
       - name: Verify native-only entries in standard split installers
         shell: bash
