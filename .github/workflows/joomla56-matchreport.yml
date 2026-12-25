@@ -78,6 +78,7 @@ jobs:
           coverage: none
       - name: Syntax checks
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/matchreport/view.html.php
           php -l site/src/Service/MatchResultFormatter.php
           php -l site/src/Service/MatchNameFormatter.php
           php -l site/src/Service/MatchPictureResolver.php
@@ -89,7 +90,7 @@ jobs:
           php -l .github/scripts/test-match-extended-data.php
           php -l site/src/Service/MatchTimelineFormatter.php
           php -l site/src/Service/MatchTooltipFormatter.php
-          php -l site/views/matchreport/view.html.php
+          php -l site/src/View/Matchreport/HtmlView.php
           php -l site/src/View/Matchreport/MatchReportPresentationTrait.php
           php -l site/src/View/Matchreport/HtmlView.php
           php -l site/src/Dispatcher/Dispatcher.php

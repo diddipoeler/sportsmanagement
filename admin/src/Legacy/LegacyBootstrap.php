@@ -45,14 +45,13 @@ final class LegacyBootstrap
         self::bridgeRemovedFilesystemClasses();
         self::bridgeRemovedDatabaseClasses();
 
-        if (!class_exists('sportsmanagementHelper')) {
-            self::import('helpers.sportsmanagement', JPATH_ADMINISTRATOR);
-        }
-
         // Keep historical helper class names available without loading retired
         // files. The site loader also preserves lazy presentation aliases.
         require_once JPATH_SITE . '/components/com_sportsmanagement/src/Service/LegacyPresentationLoader.php';
         LegacyPresentationLoader::register();
+        if (!class_exists('sportsmanagementHelper') || !class_exists('JSMCountries')) {
+            throw new \RuntimeException('SportsManagement native compatibility helpers could not be loaded.', 500);
+        }
 
         if (!class_exists('JSMparseCSV', false)) {
             require_once dirname(__DIR__) . '/Helper/CsvParser.php';
@@ -68,7 +67,6 @@ final class LegacyBootstrap
             ['libraries.sportsmanagement.controller', JPATH_ADMINISTRATOR],
             ['libraries.sportsmanagement.table', JPATH_ADMINISTRATOR],
             ['libraries.sportsmanagement.formbehavior2', JPATH_ADMINISTRATOR],
-            ['helpers.countries', JPATH_SITE],
             ['helpers.JSON', JPATH_SITE],
             ['models.databasetool', JPATH_ADMINISTRATOR],
         ] as [$path, $base]) {

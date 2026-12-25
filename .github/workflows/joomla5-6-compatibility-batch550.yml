@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/models/cpanel.php'
       - 'admin/models/projectreferees.php'
+      - 'admin/src/Model/ProjectrefereesModel.php'
       - 'admin/models/treetos.php'
       - 'admin/src/Model/TreetosModel.php'
       - 'admin/models/databasetool.php'
@@ -15,6 +16,7 @@ on:
     paths:
       - 'admin/models/cpanel.php'
       - 'admin/models/projectreferees.php'
+      - 'admin/src/Model/ProjectrefereesModel.php'
       - 'admin/models/treetos.php'
       - 'admin/src/Model/TreetosModel.php'
       - 'admin/models/databasetool.php'
@@ -35,6 +37,7 @@ jobs:
       - name: Validate Joomla 5/6 compatibility
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectreferees.php
           set -euo pipefail
 
           files=(

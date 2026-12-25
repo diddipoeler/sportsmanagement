@@ -357,14 +357,14 @@ jobs:
                   native = f"{client}/tmpl/{view}/{filename}"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
-              assert len(builder.SOURCE_RETIRED_VIEW_HASHES) == 110
+              assert len(builder.SOURCE_RETIRED_VIEW_HASHES) == 112
               for old, digest in builder.SOURCE_RETIRED_VIEW_HASHES.items():
                   assert not (root / old).exists(), old
                   client, _, view, _ = Path(old).parts
                   native = f"{client}/src/View/{view.capitalize()}/HtmlView.php"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
-              assert len(builder.SOURCE_RETIRED_MVC_HASHES) == 185
+              assert len(builder.SOURCE_RETIRED_MVC_HASHES) == 186
               for old, digest in builder.SOURCE_RETIRED_MVC_HASHES.items():
                   assert not (root / old).exists(), old
                   client, directory, filename = Path(old).parts
@@ -394,7 +394,9 @@ jobs:
                   assert str(path) not in retained and str(path) not in cleanup, path
               all_trial, reduced_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements, extended=True)
               remaining = all_trial - experimental
-              assert not remaining, remaining
+              assert {str(path) for path in remaining} == {"admin/helpers/sportsmanagement.php", "site/helpers/countries.php"}, remaining
+              assert all(str(path) in original and str(path) in expected
+                         and str(path) not in retained and str(path) not in cleanup for path in remaining)
               expected.difference_update(str(path) for path in remaining)
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():

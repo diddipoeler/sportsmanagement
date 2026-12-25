@@ -43,6 +43,9 @@ final class LegacyBootstrap
         LegacySiteModelAliases::register();
         require_once dirname(__DIR__) . '/Service/LegacyPresentationLoader.php';
         LegacyPresentationLoader::register();
+        if (!class_exists('sportsmanagementHelper') || !class_exists('JSMCountries')) {
+            throw new \RuntimeException('SportsManagement native compatibility helpers could not be loaded.', 500);
+        }
         // Initialise the historical HTML class through its native alias, not a helper file.
         if (!class_exists('sportsmanagementHelperHtml')) {
             throw new \RuntimeException('SportsManagement native HTML helper could not be loaded.', 500);
@@ -52,16 +55,11 @@ final class LegacyBootstrap
             \define('JSM_PATH', 'components/com_sportsmanagement');
         }
 
-        if (!class_exists('sportsmanagementHelper')) {
-            self::import('helpers.sportsmanagement', JPATH_ADMINISTRATOR);
-        }
-
         foreach ([
             ['libraries.sportsmanagement.model', JPATH_SITE],
             ['libraries.sportsmanagement.controller', JPATH_SITE],
             ['libraries.sportsmanagement.table', JPATH_ADMINISTRATOR],
             ['libraries.sportsmanagement.formbehavior2', JPATH_ADMINISTRATOR],
-            ['helpers.countries', JPATH_SITE],
             // project.php still contains a historical bootstrap block guarded by
             // sportsmanagementModeldatabasetool. Preload the Joomla 5/6 bridge so
             // that block, including its removed static config helper, is skipped.

@@ -254,7 +254,13 @@ jobs:
       - name: Verify installed import dependencies
         run: |
           set -euo pipefail
-          docker exec jsm-joomla test -f /var/www/html/components/com_sportsmanagement/helpers/countries.php
+          countries=/var/www/html/components/com_sportsmanagement/helpers/countries.php
+          if [[ "${{ matrix.scenario }}" == "upgrade" ]] || [[ "${{ inputs.reduced }}" != "true" ]]; then
+            docker exec jsm-joomla test -f "$countries"
+          else
+            docker exec jsm-joomla test ! -e "$countries"
+            docker exec jsm-joomla php -l /var/www/html/components/com_sportsmanagement/src/Helper/CountriesHelper.php
+          fi
           base=/var/www/html/administrator/components/com_sportsmanagement
           unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-import-entries
           for model in jlextdfbnetplayerimport jlextdbbimport jlextsisimport; do
@@ -889,7 +895,7 @@ jobs:
           _, standard = builder.reviewed_native_entrypoint_trial(root, manifest)
           extended = '${{ inputs.reduced }}' == 'true'
           omitted, trial = builder.experimental_native_helper_bridges(root, manifest, standard, extended=extended)
-          assert len(omitted) == 53, omitted
+          assert len(omitted) == (55 if extended else 53), omitted
           with ZipFile('dist/com_sportsmanagement-joomla5-6.zip') as archive:
               names = set(archive.namelist())
               for path in omitted:
@@ -908,6 +914,27 @@ jobs:
                   assert archive.read(str(path)) == data, path
           print(f'Verified {len(omitted)} reviewed helper and module bridge exclusions.')
           PY
+      - name: Load installed native administrator and country helper aliases
+        run: |
+          docker exec jsm-joomla php -r '
+            define("_JEXEC", 1);
+            define("JPATH_SITE", "/var/www/html");
+            define("JPATH_ADMINISTRATOR", JPATH_SITE . "/administrator");
+            $site = JPATH_SITE . "/components/com_sportsmanagement";
+            $admin = JPATH_ADMINISTRATOR . "/components/com_sportsmanagement";
+            require $site . "/src/Service/LegacyPresentationLoader.php";
+            \Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader::register();
+            if (!class_exists("SPORTSMANAGEMENTHELPER") || !class_exists("JSMCountries")
+                || !is_a("sportsmanagementHelper", \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper::class, true)
+                || !is_a("JSMCountries", \Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper::class, true)
+                || !class_exists(\Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver::class, false)
+                || sportsmanagementHelper::time_to_sec("12:34:56") !== 45296
+                || in_array($admin . "/helpers/sportsmanagement.php", get_included_files(), true)
+                || in_array($site . "/helpers/countries.php", get_included_files(), true)) {
+                throw new \RuntimeException("Installed native presentation alias regression");
+            }
+            echo "Both installed native presentation aliases passed.\n";
+          '
       - name: Resolve installed native module and plugin service providers
         run: |
           docker cp .github/tests/joomla56_native_extension_providers.php jsm-joomla:/tmp/jsm-native-extension-providers.php

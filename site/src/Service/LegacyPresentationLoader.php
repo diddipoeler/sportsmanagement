@@ -23,8 +23,8 @@ final class LegacyPresentationLoader
 
     /**
      * Register a lazy autoloader for legacy global presentation helper classes.
-     * Maps a bounded set of historical helper names to native classes (or
-     * retained compatibility paths where initialization is still required) and registers the SPL loader only once. The registered
+     * Maps a bounded set of historical helper names to native classes and
+     * registers the SPL loader only once. The registered
      * flag is set after a successful SPL call so failures remain retryable.
      *
      * @return void
@@ -35,12 +35,8 @@ final class LegacyPresentationLoader
             return;
         }
 
-        $classes = [
-            'sportsmanagementHelper' => JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/sportsmanagement.php',
-            'JSMCountries' => JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php',
-        ];
-
         $native = [
+            'jsmcountries' => [\Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper::class, 'Helper/CountriesHelper.php'],
             'sportsmanagementhelperhtml' => [\Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper::class, 'Helper/HtmlPresentationHelper.php'],
             'sportsmanagementhelperroute' => [\Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper::class, 'Helper/RouteHelper.php'],
             'jsmpredictionhelperroute' => [\Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteCompatibilityHelper::class, 'Helper/PredictionRouteCompatibilityHelper.php'],
@@ -52,11 +48,40 @@ final class LegacyPresentationLoader
         ];
 
         // PHP class names are case-insensitive during SPL autoloading.
-        $classes = array_change_key_case($classes, CASE_LOWER);
 
         spl_autoload_register(
-            static function (string $class) use ($classes, $native): void {
+            static function (string $class) use ($native): void {
                 $key = strtolower($class);
+                if ($key === 'sportsmanagementhelper') {
+                    $target = \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper::class;
+                    if (!class_exists($target)) {
+                        $source = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Helper/SportsManagementHelper.php';
+                        if (is_file($source)) {
+                            require_once $source;
+                        }
+                    }
+                    if (class_exists($target, false) && !class_exists($class, false)) {
+                        class_alias($target, $class, false);
+                    }
+                    return;
+                }
+
+                if ($key === 'jsmcountries') {
+                    // Preserve the initialization performed by the former country wrapper.
+                    if (!class_exists(SportsManagementDatabaseResolver::class)) {
+                        $source = __DIR__ . '/SportsManagementDatabaseResolver.php';
+                        if (is_file($source)) {
+                            require_once $source;
+                        }
+                    }
+                    if (!class_exists(SportsManagementDatabaseResolver::class)) {
+                        throw new \RuntimeException('SportsManagement database resolver could not be loaded.', 500);
+                    }
+                    if ((int) ini_get('max_execution_time') < 480) {
+                        @set_time_limit(480);
+                    }
+                }
+
                 if (isset($native[$key])) {
                     // The old ranking bridge exposed both aliases together.
                     $aliases = in_array($key, ['jsmranking', 'jsmrankingteamclass'], true)
@@ -74,16 +99,6 @@ final class LegacyPresentationLoader
                         }
                     }
                     return;
-                }
-
-                $path = $classes[$key] ?? null;
-
-                if ($path === null) {
-                    return;
-                }
-
-                if (is_file($path)) {
-                    require_once $path;
                 }
             }
         );

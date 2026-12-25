@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/projectreferees.php'
+      - 'admin/src/Model/ProjectrefereesModel.php'
       - 'admin/models/predictiontemplates.php'
       - 'admin/src/Model/PredictiontemplatesModel.php'
       - 'admin/models/seasons.php'
@@ -14,6 +15,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/projectreferees.php'
+      - 'admin/src/Model/ProjectrefereesModel.php'
       - 'admin/models/predictiontemplates.php'
       - 'admin/src/Model/PredictiontemplatesModel.php'
       - 'admin/models/seasons.php'
@@ -35,6 +37,7 @@ jobs:
       - name: Validate administrator list model loaders
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectreferees.php
           set -euo pipefail
           files=(
             admin/models/projectreferees.php

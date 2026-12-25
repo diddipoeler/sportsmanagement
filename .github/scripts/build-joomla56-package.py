@@ -642,6 +642,7 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "admin/models/projectreferees.php": "1f640c43a40981a81d9d3fa10cdda46868dbde8887cf19d2212061f6989be118",
     "admin/models/predictionmembers.php": "e05619f1ed60b88fe63cab8e578de0750ef97217facc459b8e2012a728591af9",
     "admin/models/projectreferee.php": "805b258584ec734f2d7400eabc61ba171d0a91816ab27d55b76371243da749a8",
     "admin/models/templates.php": "eaa0dc273ef4cb80e1725abcc6407cef9bcac5ab17e3a8968d688b95c58a7c49",
@@ -1275,6 +1276,8 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 # Verified installer hashes for retired native HTML-view forwarding files.
 SOURCE_RETIRED_VIEW_HASHES = {
+    "site/views/matchreport/view.html.php": "fd5664bed13bf89cc72b6dcb55f71d2b8166c7f0470352bb8daf6a9752ace9c0",
+    "site/views/rankingplayerbillard/view.html.php": "b1c1ee825413b31f5d750599dac2ccf37642ec84f160c98e6c3b654374ff606e",
     "admin/views/currentseasons/view.html.php": "dbb1bbd098ba6d9f1542394ffffaecc5aa1997bfae12e0ae9347bd64220cbeac",
     "admin/views/extensions/view.html.php": "9ad9b04547f132d4182c3c181f673d09083b0cede5b904ff1da45ae6aba1e433",
     "admin/views/projects/view.html.php": "45cc14ab8aa58772f8516e69fc41b0ebfe4c1290d26e230c0d8f9237be5c13cc",
@@ -2362,7 +2365,7 @@ REVIEWED_COMPONENT_HELPER_GROUPS = (
 # All three presentation helpers passed the reduced Joomla 5/6 installation
 # matrix (51759484771). The registered native loader must match the reviewed bytes.
 PRESENTATION_HELPER_TRIAL_LOADER = "site/src/Service/LegacyPresentationLoader.php"
-PRESENTATION_HELPER_TRIAL_LOADER_SHA = "0618bf7eefd40fc149ed926493973e817503e7c17a5103835d58f89de7f40569"
+PRESENTATION_HELPER_TRIAL_LOADER_SHA = "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500"
 REVIEWED_PRESENTATION_HELPER_GROUPS = (
     ({"site/helpers/route.php": "d5a169c9c17f2862655b5e4dab9b21cea7a0a03fd16cf1b5ecd4b8cede50a189"}, (
         "site/src/Helper/RouteHelper.php",
@@ -2393,15 +2396,36 @@ REVIEWED_PRESENTATION_HELPER_GROUPS = (
 # change cannot silently remove a compatibility entry from a test archive.
 PROMOTED_PRESENTATION_HELPERS = {
     "site/helpers/html.php": ("ccc54b9caa8296e44250b346263c2ca73eac8d709d72e422c3d8096359e4fda5", {
-        "site/src/Legacy/LegacyBootstrap.php": "67dbf6df5a47e3e2e6dcacd47421362855c081f136abbba7fb65b212d9c6e395",
-        "site/src/Service/LegacyPresentationLoader.php": "0618bf7eefd40fc149ed926493973e817503e7c17a5103835d58f89de7f40569",
+        "site/src/Legacy/LegacyBootstrap.php": "572774ce2d580e3db1ee3f4adb41cdc582584a61dca91a7252291b57ea367061",
+        "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
         "site/src/Helper/HtmlPresentationHelper.php": "99421205af6852c8df22ae7564f447486eb12cfe1250fdb714cd015dd0f465aa",
     }),
     "site/helpers/comments.php": ("ef234221a964895e5f58accd7a8b287db4183f2f5eb8c5b84df2cc0b63784ec3", {
-        "site/src/Legacy/LegacyBootstrap.php": "67dbf6df5a47e3e2e6dcacd47421362855c081f136abbba7fb65b212d9c6e395",
-        "site/src/View/Results/HtmlView.php": "7a1ef6faf5e8a871edaa709530278c66946119a8db690c5558f441f07691c55f",
+        "site/src/Legacy/LegacyBootstrap.php": "572774ce2d580e3db1ee3f4adb41cdc582584a61dca91a7252291b57ea367061",
+        "site/src/View/Results/HtmlView.php": "876f5cb64e6bdb8fb56eb74a8f08bd5032cda4465d370673143b0fba073be4c7",
         "site/src/Helper/LegacyCommentsFacade.php": "45f6469fd600cc7d584a9f59aea97a935dfcbeb67aa44bc7396f6fae0a3db584",
         "site/src/Helper/MatchCommentsHelper.php": "73fdf5b4b604cf58564b43b2e98906dc6c418166986b4cf09e68b4f7ba40fda2",
+        "site/src/Service/SportsManagementDatabaseResolver.php": "e07e60fd3f6fbeaff97bd34d26da61d2a255c739e0f8b0b3f1d2355cb57355c8",
+    }),
+}
+
+
+# Experimental only: the two remaining native presentation aliases are tested
+# without their legacy files. Preserve the standard installer until real reduced
+# Joomla 5 and 6 installations have verified both clients.
+NEXT_PRESENTATION_HELPER_TRIALS = {
+    "admin/helpers/sportsmanagement.php": ("03c8ba39ccaa3a7422e39ec6acef7e1281358bf41dd6768292d61ee13713ee14", {
+        "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
+        "site/src/Legacy/LegacyBootstrap.php": "572774ce2d580e3db1ee3f4adb41cdc582584a61dca91a7252291b57ea367061",
+        "admin/src/Legacy/LegacyBootstrap.php": "e4b855372036dbca58d7d2d1cf19dc7cb1c051486733b2879bc932c70e07fc5c",
+        "admin/src/Helper/SportsManagementHelper.php": "329aff52f3682775f377e9bc020b37ac17282e44a3dfb1605bd0335b3e6e01f2",
+    }),
+    "site/helpers/countries.php": ("43455a49154edee2d13821b4f603af062f6935f1db77bb7b3680de971dd32af5", {
+        "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
+        "site/src/Legacy/LegacyBootstrap.php": "572774ce2d580e3db1ee3f4adb41cdc582584a61dca91a7252291b57ea367061",
+        "admin/src/Legacy/LegacyBootstrap.php": "e4b855372036dbca58d7d2d1cf19dc7cb1c051486733b2879bc932c70e07fc5c",
+        "site/src/View/Results/HtmlView.php": "876f5cb64e6bdb8fb56eb74a8f08bd5032cda4465d370673143b0fba073be4c7",
+        "site/src/Helper/CountriesHelper.php": "25465f1d81c911007de91b408a8fb6508b9a76fd4721e7fe3d119d7b6b70c548",
         "site/src/Service/SportsManagementDatabaseResolver.php": "e07e60fd3f6fbeaff97bd34d26da61d2a255c739e0f8b0b3f1d2355cb57355c8",
     }),
 }
@@ -2411,7 +2435,7 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
     """Select exact historical bridges confirmed in reduced installation tests.
 
     All 53 promoted candidates apply to every package. The extended
-    option is retained for compatibility.
+    option additionally trials both remaining native presentation aliases.
 
     Start with the standard package's already rewritten manifest where one
     exists; never reintroduce a removed entry. Require native providers,
@@ -2518,6 +2542,13 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
                 (root / dep).read_bytes()).hexdigest() == digest
                for dep, digest in dependencies.items()):
             omissions.add(path)
+    if extended:
+        for name, (checksum, dependencies) in NEXT_PRESENTATION_HELPER_TRIALS.items():
+            reviewed = {name: checksum, **dependencies}
+            if all(regular(PurePosixPath(path)) and hashlib.sha256(
+                    (root / path).read_bytes()).hexdigest() == digest
+                   for path, digest in reviewed.items()):
+                omissions.add(PurePosixPath(name))
     return omissions, replacements
 
 
@@ -2704,7 +2735,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Compatibility option: confirmed HTML and comments helper bridges are omitted by default")
+                        help="Reduced-only trial: also omit the administrator and countries helper bridges")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

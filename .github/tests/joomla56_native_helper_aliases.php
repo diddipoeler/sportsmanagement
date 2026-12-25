@@ -14,6 +14,7 @@ require_once JPATH_SITE . '/src/Service/LegacyPresentationLoader.php';
 \Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader::register();
 if (!class_exists('SPORTSMANAGEMENTHELPERROUTE')
     || !class_exists('sportsmanagementHelperHtml')
+    || !class_exists('JSMCountries')
     || !class_exists('JSMPredictionHelperRoute')
     || !class_exists('JSMRanking')
     || !class_exists('JSMRankingTeamClass', false)
@@ -27,14 +28,14 @@ if (!class_exists('SPORTSMANAGEMENTHELPERROUTE')
     || class_exists('SportsManagementUnknownPresentationHelper')) {
     throw new RuntimeException('Native presentation aliases failed.');
 }
-foreach (['route.php', 'html.php', 'predictionroute.php', 'ranking.php', 'imageselect.php', 'pagination.php', 'simpleGMapGeocoder.php'] as $name) {
+foreach (['route.php', 'html.php', 'predictionroute.php', 'ranking.php', 'imageselect.php', 'pagination.php', 'simpleGMapGeocoder.php', 'countries.php'] as $name) {
     if (in_array(JPATH_SITE . '/helpers/' . $name, get_included_files(), true)) {
         throw new RuntimeException('Native presentation alias loaded an old helper: ' . $name);
     }
 }
 foreach ([
-    JPATH_SITE . '/src/Legacy/LegacyBootstrap.php' => ['helpers.html', 'helpers.comments', 'helpers.route', 'helpers.ranking', 'helpers.predictionroute', 'helpers.pagination', 'helpers.simpleGMapGeocoder', 'helpers.imageselect'],
-    JPATH_ADMINISTRATOR . '/src/Legacy/LegacyBootstrap.php' => ['helpers.csvhelper', 'helpers.imageselect'],
+    JPATH_SITE . '/src/Legacy/LegacyBootstrap.php' => ['helpers.html', 'helpers.comments', 'helpers.route', 'helpers.ranking', 'helpers.predictionroute', 'helpers.pagination', 'helpers.simpleGMapGeocoder', 'helpers.imageselect', 'helpers.sportsmanagement', 'helpers.countries'],
+    JPATH_ADMINISTRATOR . '/src/Legacy/LegacyBootstrap.php' => ['helpers.csvhelper', 'helpers.imageselect', 'helpers.sportsmanagement', 'helpers.countries'],
 ] as $bootstrap => $oldImports) {
     $source = file_get_contents($bootstrap);
     if (!str_contains($source, 'LegacyPresentationLoader::register()')) {
@@ -53,7 +54,10 @@ if (!str_contains($adminLegacyModel, 'ImageSelectHelper::sanitize(')
 }
 require_once JPATH_SITE . '/src/Helper/RouteHelper.php';
 require JPATH_ADMINISTRATOR . '/src/Helper/Select2FormBehaviorHelper.php';
-require JPATH_ADMINISTRATOR . '/helpers/sportsmanagement.php';
+require_once JPATH_ADMINISTRATOR . '/src/Helper/SportsManagementHelper.php';
+if (!class_exists('SPORTSMANAGEMENTHELPER') || in_array(JPATH_ADMINISTRATOR . '/helpers/sportsmanagement.php', get_included_files(), true)) {
+    throw new RuntimeException('Native administrator helper alias loaded an old entry file.');
+}
 require_once JPATH_SITE . '/src/Helper/LegacyCommentsFacade.php';
 \Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsFacade::registerAliases();
 \Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsFacade::registerAliases();
@@ -69,7 +73,9 @@ if (is_file(JPATH_SITE . '/helpers/comments.php') || is_file(JPATH_SITE . '/help
 require_once JPATH_SITE . '/src/Helper/HtmlPresentationHelper.php';
 require_once JPATH_SITE . '/src/Service/SportsManagementDatabaseResolver.php';
 require_once JPATH_SITE . '/src/Helper/CountriesHelper.php';
-require JPATH_SITE . '/helpers/countries.php';
+if (!is_a('JSMCountries', \Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper::class, true)) {
+    throw new RuntimeException('Native countries helper alias failed.');
+}
 require JPATH_ADMINISTRATOR . '/libraries/sportsmanagement/formbehavior2.php';
 $route = \Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper::class;
 $select = \Diddipoeler\Component\SportsManagement\Administrator\Helper\Select2FormBehaviorHelper::class;

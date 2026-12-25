@@ -18,6 +18,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\ResultsLegacyViewCompatib
 use Diddipoeler\Component\SportsManagement\Site\Model\ResultsModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\ResultsViewDataModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementHtmlView;
+use Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Language\Text;
@@ -264,14 +265,10 @@ final class HtmlView extends SportsManagementHtmlView
             \Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsFacade::registerAliases();
         }
 
-        $legacyFacades = [
-            'JSMCountries' => JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php',
-        ];
-
-        foreach ($legacyFacades as $className => $file) {
-            if (!class_exists($className, false) && is_file($file)) {
-                require_once $file;
-            }
+        require_once dirname(__DIR__, 2) . '/Service/LegacyPresentationLoader.php';
+        LegacyPresentationLoader::register();
+        if (!class_exists('JSMCountries')) {
+            throw new \RuntimeException('SportsManagement native country helper could not be loaded.', 500);
         }
     }
 
