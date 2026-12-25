@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/helpers/sportsmanagement.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'site/src/Helper/ResultsLegacyHtmlCompatibility.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/helpers/sportsmanagement.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'site/src/Helper/ResultsLegacyHtmlCompatibility.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php'
@@ -34,10 +36,11 @@ jobs:
       - name: Validate Joomla 5/6 compatibility
         shell: bash
         run: |
+          test ! -e admin/helpers/sportsmanagement.php
           set -euo pipefail
 
           files=(
-            admin/helpers/sportsmanagement.php
+            site/src/Service/LegacyPresentationLoader.php
             admin/src/Helper/SportsManagementHelper.php
             site/src/Helper/ResultsLegacyHtmlCompatibility.php
             modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php
@@ -53,8 +56,8 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          admin_wrapper = Path('admin/helpers/sportsmanagement.php').read_text()
-          if 'class_alias(SportsManagementHelper::class,' not in admin_wrapper:
+          admin_wrapper = Path('site/src/Service/LegacyPresentationLoader.php').read_text()
+          if any(needle not in admin_wrapper for needle in ("$key === 'sportsmanagementhelper'", 'SportsManagementHelper::class', 'class_alias($target, $class, false)')):
               raise SystemExit('Historical administrator helper must delegate to the native helper')
           admin = Path('admin/src/Helper/SportsManagementHelper.php').read_text()
           if 'private static function joomlaDatabase(): DatabaseInterface' not in admin:

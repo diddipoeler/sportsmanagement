@@ -61,7 +61,12 @@ namespace {
     define('_JEXEC', 1);
     define('JPATH_ADMINISTRATOR', dirname(__DIR__, 2) . '/admin');
     require_once JPATH_ADMINISTRATOR . '/src/Helper/LocationHelper.php';
-    require_once JPATH_ADMINISTRATOR . '/helpers/sportsmanagement.php';
+    require_once JPATH_ADMINISTRATOR . '/src/Helper/SportsManagementHelper.php';
+    require_once dirname(JPATH_ADMINISTRATOR) . '/site/src/Service/LegacyPresentationLoader.php';
+    \Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader::register();
+    if (!class_exists('sportsmanagementHelper')) {
+        throw new \RuntimeException('Native administrator helper alias failed.');
+    }
 
     final class LegacyAdminGeocoderFixture extends \sportsmanagementHelper {}
 

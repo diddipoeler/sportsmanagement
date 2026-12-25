@@ -6,6 +6,7 @@ name: Joomla 5/6 site admin module continuation (geocoder, iCal, seasons)
     paths:
       - 'site/src/View/Ical/RawView.php'
       - 'admin/helpers/sportsmanagement.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - '.github/tests/joomla56-compat-continuation-*.php'
       - '.github/workflows/joomla56-compat-continuation.yml'
@@ -31,13 +32,14 @@ jobs:
           coverage: none
       - name: Validate source and regression-test syntax
         run: |
-          for file in site/src/View/Ical/RawView.php admin/helpers/sportsmanagement.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php .github/tests/joomla56-compat-continuation-*.php; do
+          test ! -e admin/helpers/sportsmanagement.php
+          for file in site/src/View/Ical/RawView.php site/src/Service/LegacyPresentationLoader.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php .github/tests/joomla56-compat-continuation-*.php; do
             php -l "$file"
           done
       - name: Require file metadata and meaningful documentation for every touched function
         run: |
-          php .github/scripts/check-php-headers.php site/src/View/Ical/RawView.php admin/helpers/sportsmanagement.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
-          php .github/scripts/check-php-function-docs.php site/src/View/Ical/RawView.php admin/helpers/sportsmanagement.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
+          php .github/scripts/check-php-headers.php site/src/View/Ical/RawView.php site/src/Service/LegacyPresentationLoader.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
+          php .github/scripts/check-php-function-docs.php site/src/View/Ical/RawView.php site/src/Service/LegacyPresentationLoader.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
       - name: Regression tests without external Joomla or HTTP
         run: |
           php .github/tests/joomla56-compat-continuation-admin.php

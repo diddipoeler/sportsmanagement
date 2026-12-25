@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/helpers/sportsmanagement.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'admin/src/Helper/SportsManagementDatabaseResolver.php'
       - '.github/tests/joomla56_database_selector_boundaries.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/helpers/sportsmanagement.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'admin/src/Helper/SportsManagementDatabaseResolver.php'
       - '.github/tests/joomla56_database_selector_boundaries.php'
@@ -33,10 +35,11 @@ jobs:
       - name: Validate administrator helper APIs
         shell: bash
         run: |
+          test ! -e admin/helpers/sportsmanagement.php
           set -euo pipefail
           file=admin/src/Helper/SportsManagementHelper.php
           php -l "$file"
-          php -l admin/helpers/sportsmanagement.php
+          php -l site/src/Service/LegacyPresentationLoader.php
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"
           done

@@ -364,7 +364,7 @@ jobs:
                   native = f"{client}/src/View/{view.capitalize()}/HtmlView.php"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
-              assert len(builder.SOURCE_RETIRED_MVC_HASHES) == 191
+              assert len(builder.SOURCE_RETIRED_MVC_HASHES) == 193
               for old, digest in builder.SOURCE_RETIRED_MVC_HASHES.items():
                   assert not (root / old).exists(), old
                   client, directory, filename = Path(old).parts

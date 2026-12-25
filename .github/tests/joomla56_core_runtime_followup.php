@@ -12,7 +12,7 @@ declare(strict_types=1);
 $root = dirname(__DIR__, 2);
 $files = [
     'site/src/Model/RankingModel.php',
-    'admin/helpers/sportsmanagement.php',
+    'site/src/Service/LegacyPresentationLoader.php',
     'admin/src/Helper/SportsManagementHelper.php',
     'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php',
     'modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php',
@@ -48,7 +48,7 @@ if (str_contains($matchQuery, 'CONCAT_WS(') || str_contains($matchQuery, 'CHAR_L
     throw new RuntimeException('Ranking match slugs must not use MySQL-only functions.');
 }
 
-// The historical path is now only an alias; inspect the native implementation.
+// Inspect the native implementation; the historical class is registered by the shared loader.
 $administrator = $sources['admin/src/Helper/SportsManagementHelper.php'];
 foreach (["->bootComponent('com_actionlogs')", '->getMVCFactory()->createModel('] as $required) {
     if (!str_contains($administrator, $required)) {
@@ -71,7 +71,12 @@ if (!str_contains($moduleHelper, 'catch (\Throwable)')
 
 // Pure date formatting can be exercised without booting Joomla.
 defined('_JEXEC') || define('_JEXEC', 1);
-require_once $root . '/admin/helpers/sportsmanagement.php';
+require_once $root . '/admin/src/Helper/SportsManagementHelper.php';
+require_once $root . '/site/src/Service/LegacyPresentationLoader.php';
+\Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader::register();
+if (!class_exists('sportsmanagementHelper')) {
+    throw new \RuntimeException('Native administrator helper alias failed.');
+}
 $nativeHelper = \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper::class;
 $legacyHelper = new ReflectionClass('sportsmanagementHelper');
 if ($legacyHelper->getName() !== $nativeHelper

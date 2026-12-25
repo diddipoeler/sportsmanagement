@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/src/Model/RankingModel.php'
       - 'admin/helpers/sportsmanagement.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php'
@@ -34,10 +35,11 @@ jobs:
       - name: Lint source and regression tests
         shell: bash
         run: |
+          test ! -e admin/helpers/sportsmanagement.php
           set -euo pipefail
           for file in \
             site/src/Model/RankingModel.php \
-            admin/helpers/sportsmanagement.php \
+            site/src/Service/LegacyPresentationLoader.php \
             admin/src/Helper/SportsManagementHelper.php \
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php \
             modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php \

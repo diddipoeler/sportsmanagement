@@ -5,6 +5,7 @@ name: Joomla 5/6 legacy time live-match and UEFA runtime gate
     branches: [joomla5-6]
     paths:
       - 'admin/helpers/sportsmanagement.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Helper/MatchTimeHelper.php'
       - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php'
       - '.github/tests/joomla56-time-uefa-runtime.php'
@@ -32,16 +33,17 @@ jobs:
       - name: Syntax and original PHP file header attribution
         shell: bash
         run: |
+          test ! -e admin/helpers/sportsmanagement.php
           set -euo pipefail
           for file in \
-            admin/helpers/sportsmanagement.php \
+            site/src/Service/LegacyPresentationLoader.php \
             site/src/Helper/MatchTimeHelper.php \
             modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php \
             .github/tests/joomla56-time-uefa-runtime.php; do
             php -l "$file"
           done
           php .github/scripts/check-php-headers.php \
-            admin/helpers/sportsmanagement.php \
+            site/src/Service/LegacyPresentationLoader.php \
             site/src/Helper/MatchTimeHelper.php \
             modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php \
             .github/tests/joomla56-time-uefa-runtime.php
@@ -50,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           php .github/scripts/check-php-function-docs.php \
-            admin/helpers/sportsmanagement.php \
+            site/src/Service/LegacyPresentationLoader.php \
             site/src/Helper/MatchTimeHelper.php \
             modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php \
             .github/tests/joomla56-time-uefa-runtime.php

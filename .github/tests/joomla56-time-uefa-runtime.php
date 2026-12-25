@@ -124,7 +124,12 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
 namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
-    require_once $root . '/admin/helpers/sportsmanagement.php';
+    require_once $root . '/admin/src/Helper/SportsManagementHelper.php';
+    require_once $root . '/site/src/Service/LegacyPresentationLoader.php';
+    \Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader::register();
+    if (!class_exists('sportsmanagementHelper')) {
+        throw new \RuntimeException('Native administrator helper alias failed.');
+    }
     require_once $root . '/site/src/Helper/MatchTimeHelper.php';
     require_once $root . '/modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php';
 

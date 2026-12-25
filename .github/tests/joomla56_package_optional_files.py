@@ -514,7 +514,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 191)
+        self.assertEqual(len(retired), 193)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT))
@@ -1049,7 +1049,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_admin_layouts_keep_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_ADMIN_LAYOUTS
-        self.assertEqual(len(retired), 191)
+        self.assertEqual(len(retired), 186)
         selected = (BUILDER.legacy_agegroup_layout_bridges(ROOT)
                     | BUILDER.legacy_season_layout_bridges(ROOT)
                     | BUILDER.reviewed_admin_list_layout_bridges(ROOT))

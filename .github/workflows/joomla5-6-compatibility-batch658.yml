@@ -7,6 +7,7 @@ on:
       - 'admin/models/match.php'
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/helpers/countries.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Helper/CountriesHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch658.yml'
@@ -16,6 +17,7 @@ on:
       - 'admin/models/match.php'
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/helpers/countries.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Helper/CountriesHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch658.yml'
@@ -36,11 +38,12 @@ jobs:
       - name: Validate Joomla 5/6 compatibility
         shell: bash
         run: |
+          test ! -e site/helpers/countries.php
           set -euo pipefail
 
           files=(
             admin/src/Model/MatchLegacyModel.php
-            site/helpers/countries.php
+            site/src/Service/LegacyPresentationLoader.php
             modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php
           )
 

@@ -642,6 +642,8 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "admin/controllers/update.php": "fc984ee4ae3c7ae674124a5c47f24f823ca534ab387f301b940d725104c24ddb",
+    "site/models/predictionranking.php": "8a79f244cf9c1e929ef572358d5428f0fb3a7fdf4a5ff0d669c5b396b21c251b",
     "admin/models/predictionmember.php": "76f9ed4438ade01f0138e4c079b00b1b569e3e7e7bdca240a5f53d2989b33850",
     "admin/models/trainingdata.php": "32dd031957d53f15f7f4b9e9763f7cafcb5ebeca8f600ac5d8c2d89c2f8ae50a",
     "admin/models/trainingsdata.php": "20c0847a81ee6f3a9a39ce1e9c0d5d4a6c801fcebd05790e455aa3154cd9c0be",

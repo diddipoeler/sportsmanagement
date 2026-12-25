@@ -8,6 +8,7 @@ on:
       - 'site/src/Model/PredictionuserModel.php'
       - 'site/models/predictionusers.php'
       - 'site/models/predictionranking.php'
+      - 'site/src/Model/PredictionrankingModel.php'
       - 'site/models/predictionresults.php'
       - 'site/src/Model/PredictionresultsModel.php'
       - 'site/models/predictionentry.php'
@@ -19,6 +20,7 @@ on:
       - 'site/src/Model/PredictionuserModel.php'
       - 'site/models/predictionusers.php'
       - 'site/models/predictionranking.php'
+      - 'site/src/Model/PredictionrankingModel.php'
       - 'site/models/predictionresults.php'
       - 'site/src/Model/PredictionresultsModel.php'
       - 'site/models/predictionentry.php'
@@ -39,6 +41,7 @@ jobs:
       - name: Validate prediction model dependency bridges
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionranking.php
           set -euo pipefail
           files=(
             site/models/predictionuser.php

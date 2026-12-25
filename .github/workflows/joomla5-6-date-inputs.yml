@@ -6,6 +6,7 @@ name: Joomla 5/6 site admin module date compatibility
     paths:
       - 'site/src/Helper/SportsManagementDateHelper.php'
       - 'admin/helpers/sportsmanagement.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - '.github/tests/joomla56_date_input_normalisation.php'
@@ -16,6 +17,7 @@ name: Joomla 5/6 site admin module date compatibility
     paths:
       - 'site/src/Helper/SportsManagementDateHelper.php'
       - 'admin/helpers/sportsmanagement.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - '.github/tests/joomla56_date_input_normalisation.php'
@@ -38,10 +40,11 @@ jobs:
 
       - name: Lint and check first-party PHPDoc metadata
         run: |
+          test ! -e admin/helpers/sportsmanagement.php
           set -euo pipefail
           for file in \
             site/src/Helper/SportsManagementDateHelper.php \
-            admin/helpers/sportsmanagement.php \
+            site/src/Service/LegacyPresentationLoader.php \
             admin/src/Helper/SportsManagementHelper.php \
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php \
             .github/tests/joomla56_date_input_normalisation.php; do
@@ -49,7 +52,7 @@ jobs:
           done
           php .github/tests/phpdoc_metadata.php \
             site/src/Helper/SportsManagementDateHelper.php \
-            admin/helpers/sportsmanagement.php \
+            site/src/Service/LegacyPresentationLoader.php \
             admin/src/Helper/SportsManagementHelper.php \
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
 

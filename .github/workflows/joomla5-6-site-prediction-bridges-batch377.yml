@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/predictionranking.php'
+      - 'site/src/Model/PredictionrankingModel.php'
       - 'site/models/predictionusers.php'
       - 'site/models/predictionresults.php'
       - 'site/src/Model/PredictionresultsModel.php'
@@ -14,6 +15,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/predictionranking.php'
+      - 'site/src/Model/PredictionrankingModel.php'
       - 'site/models/predictionusers.php'
       - 'site/models/predictionresults.php'
       - 'site/src/Model/PredictionresultsModel.php'
@@ -35,6 +37,7 @@ jobs:
       - name: Validate site prediction bridges
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionranking.php
           set -euo pipefail
           files=(
             site/models/predictionranking.php

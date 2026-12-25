@@ -70,6 +70,7 @@ jobs:
       - name: Validate migrated PHP runtime files
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/update.php
           set -euo pipefail
 
           files=(
@@ -80,7 +81,6 @@ jobs:
             site/controllers/predictionentry.php
             site/views/json/view.html.php
             admin/src/Controller/UpdateController.php
-            admin/controllers/update.php
             admin/models/fields/color.php
             admin/src/Field/DependsqlField.php
             admin/src/Field/ImageselectField.php

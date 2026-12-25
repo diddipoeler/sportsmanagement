@@ -6,12 +6,14 @@ on:
       - joomla5-6
     paths:
       - 'site/helpers/countries.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Helper/CountriesHelper.php'
       - 'site/src/Service/SportsManagementDatabaseResolver.php'
       - '.github/workflows/joomla5-6-countries-helper-boundary.yml'
   pull_request:
     paths:
       - 'site/helpers/countries.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Helper/CountriesHelper.php'
       - 'site/src/Service/SportsManagementDatabaseResolver.php'
       - '.github/workflows/joomla5-6-countries-helper-boundary.yml'
@@ -25,10 +27,11 @@ jobs:
       - name: Verify native country helper boundary
         shell: bash
         run: |
+          test ! -e site/helpers/countries.php
           set -euo pipefail
 
           helper='site/src/Helper/CountriesHelper.php'
-          bridge='site/helpers/countries.php'
+          bridge='site/src/Service/LegacyPresentationLoader.php'
           resolver='site/src/Service/SportsManagementDatabaseResolver.php'
           failures=0
 
@@ -56,7 +59,9 @@ jobs:
             exit 1
           fi
 
-          grep -Fq "class_alias(CountriesHelper::class" "$bridge"
+          grep -Fq "'jsmcountries' =>" "$bridge"
+          grep -Fq 'CountriesHelper::class' "$bridge"
+          grep -Fq 'class_alias($target, $alias, false)' "$bridge"
           php -l "$bridge"
           php -l "$helper"
           php -l "$resolver"
