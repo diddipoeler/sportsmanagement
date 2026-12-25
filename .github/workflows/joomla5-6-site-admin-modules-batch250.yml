@@ -38,10 +38,11 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/event/tmpl/default.php
           set -euo pipefail
           files=(
             site/tmpl/jsonfeed/module.php
-            site/views/event/tmpl/default.php
+            site/tmpl/event/default.php
             site/sportsmanagement.php
             admin/layouts/joomla/searchtools/defaultjsm/filters.php
             modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-events.php
@@ -60,7 +61,7 @@ jobs:
           ! grep -Fq -- 'Factory::getApplication()' site/tmpl/jsonfeed/module.php
           grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' site/tmpl/jsonfeed/module.php
 
-          grep -Fq -- "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/event/default.php';" site/views/event/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/event/tmpl/default.php
           grep -Fq -- '$this->getDocument()->getWebAssetManager()' site/tmpl/event/default.php
           grep -Fq -- 'registerAndUseStyle(' site/tmpl/event/default.php
 

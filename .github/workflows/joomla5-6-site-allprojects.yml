@@ -30,6 +30,8 @@ jobs:
       - name: Lint Allprojects stack
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allprojects/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allprojects/tmpl/default_items.php
           set -euo pipefail
           test ! -f site/views/allprojects/view.html.php
           for file in \
@@ -37,8 +39,8 @@ jobs:
             site/src/View/Allprojects/HtmlView.php \
             site/tmpl/allprojects/default.php \
             site/tmpl/allprojects/default_items.php \
-            site/views/allprojects/tmpl/default.php \
-            site/views/allprojects/tmpl/default_items.php; do
+            site/tmpl/allprojects/default.php \
+            site/tmpl/allprojects/default_items.php; do
             test -f "$file"
             php -l "$file"
           done
@@ -53,8 +55,6 @@ jobs:
           view = Path('site/src/View/Allprojects/HtmlView.php').read_text(encoding='utf-8')
           template = Path('site/tmpl/allprojects/default.php').read_text(encoding='utf-8')
           items = Path('site/tmpl/allprojects/default_items.php').read_text(encoding='utf-8')
-          legacy_template = Path('site/views/allprojects/tmpl/default.php').read_text(encoding='utf-8')
-          legacy_items = Path('site/views/allprojects/tmpl/default_items.php').read_text(encoding='utf-8')
 
           expected = {
               'typed allprojects model': (view, 'instanceof AllprojectsModel'),
@@ -64,14 +64,12 @@ jobs:
               'current season normalisation': (model, 'normaliseIds'),
               'native country flag': (items, 'CountryPresentationHelper::flag'),
               'native modal image helper': (items, 'ModalImageHelper::render'),
-              'legacy default bridge': (legacy_template, 'tmpl/allprojects/default.php'),
-              'legacy items bridge': (legacy_items, 'tmpl/allprojects/default_items.php'),
           }
           for name, (text, needle) in expected.items():
               if needle not in text:
                   raise SystemExit(f'{name} contract missing: {needle}')
 
-          active = '\n'.join((model, view, template, items, legacy_template, legacy_items))
+          active = '\n'.join((model, view, template, items))
           for needle in (
               'BaseDatabaseModel::getInstance(', 'Factory::getDbo()', 'Factory::getContainer()',
               'JLoader::import(', 'jimport(', 'JError::', 'JSMCountries::',

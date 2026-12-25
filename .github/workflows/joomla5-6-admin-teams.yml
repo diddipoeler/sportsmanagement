@@ -36,13 +36,14 @@ jobs:
       - name: Lint native teams stack
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/teams/tmpl/default.php
           set -euo pipefail
           for file in \
             admin/src/Model/TeamsModel.php \
             admin/src/View/Teams/HtmlView.php \
             admin/tmpl/teams/default.php \
             admin/views/teams/view.html.php \
-            admin/views/teams/tmpl/default.php; do
+            admin/tmpl/teams/default.php; do
             test -f "$file"
             php -l "$file"
           done
@@ -58,7 +59,6 @@ jobs:
           view = Path('admin/src/View/Teams/HtmlView.php').read_text(encoding='utf-8')
           template = Path('admin/tmpl/teams/default.php').read_text(encoding='utf-8')
           legacy_view = Path('admin/views/teams/view.html.php').read_text(encoding='utf-8')
-          legacy_template = Path('admin/views/teams/tmpl/default.php').read_text(encoding='utf-8')
 
           expected = {
               'native model database': (model, '$this->getDatabase()'),
@@ -67,13 +67,12 @@ jobs:
               'direct inline options': (view, '$model->getInlineOptions()'),
               'native searchtools': (template, "joomla.searchtools.default"),
 
-              'legacy template bridge': (legacy_template, "tmpl/teams/default.php"),
           }
           for name, (text, needle) in expected.items():
               if needle not in text:
                   raise SystemExit(f'{name} contract missing: {needle}')
 
-          active = '\n'.join((model, view, template, legacy_view, legacy_template))
+          active = '\n'.join((model, view, template, legacy_view))
           for needle in (
               'BaseDatabaseModel::getInstance(', 'Factory::getDbo()', 'Factory::getContainer()',
               'JLoader::import(', 'jimport(', 'JError::', 'sportsmanagementHelper::addTemplatePaths('

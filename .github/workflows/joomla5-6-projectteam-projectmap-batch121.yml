@@ -44,13 +44,13 @@ jobs:
       - name: Validate Joomla 5/6 batch 121
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteam/tmpl/edit.php
           set -euo pipefail
 
           site_layout=site/tmpl/editprojectteam/default.php
           site_details=site/tmpl/editprojectteam/default_details.php
           site_picture=site/tmpl/editprojectteam/default_picture.php
           site_js=site/assets/js/editprojectteam.js
-          admin_bridge=admin/views/projectteam/tmpl/edit.php
           admin_layout=admin/tmpl/projectteam/edit.php
           admin_js=admin/assets/js/projectteam.js
           manifest=modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.xml
@@ -59,9 +59,7 @@ jobs:
           php -l "$site_layout"
           php -l "$site_details"
           php -l "$site_picture"
-          php -l "$admin_bridge"
           php -l "$admin_layout"
-          grep -Fq "/components/com_sportsmanagement/tmpl/projectteam/edit.php" "$admin_bridge"
           node --check "$site_js"
           node --check "$admin_js"
           php -r '$xml = simplexml_load_file($argv[1]); if ($xml === false) { exit(1); }' "$manifest"

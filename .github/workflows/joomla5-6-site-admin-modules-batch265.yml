@@ -70,12 +70,13 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/event/tmpl/default.php
           set -euo pipefail
           files=(
             site/tmpl/event/default.php
             site/tmpl/ical/default.php
             site/tmpl/scoresheet/default.php
-            site/views/event/tmpl/default.php
+            site/tmpl/event/default.php
             site/views/ical/tmpl/default.php
             site/views/scoresheet/tmpl/default.php
             admin/tmpl/predictiongroups/default.php
@@ -112,7 +113,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/event/default.php" site/views/event/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/event/tmpl/default.php
           grep -Fq -- "/components/com_sportsmanagement/tmpl/ical/default.php" site/views/ical/tmpl/default.php
           grep -Fq -- "/components/com_sportsmanagement/tmpl/scoresheet/default.php" site/views/scoresheet/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/predictiongroups/tmpl/default.php

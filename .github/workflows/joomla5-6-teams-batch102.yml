@@ -42,6 +42,7 @@ jobs:
       - name: Validate Joomla 5/6 teams batch 102
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/teams/tmpl/default.php
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teams/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teams/tmpl/default_teams.php
@@ -53,7 +54,7 @@ jobs:
             site/tmpl/teams/default.php
             site/tmpl/teams/default_teams.php
             admin/tmpl/teams/default.php
-            admin/views/teams/tmpl/default.php
+            admin/tmpl/teams/default.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstatistics_counter/services/provider.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php

@@ -263,6 +263,18 @@ def duplicate_legacy_menu_metadata(root):
 # Previously reviewed exact administrator layout forwarders physically retired
 # from source. Keep their installer upgrade hashes while native targets exist.
 SOURCE_RETIRED_ADMIN_LAYOUTS = {
+    "admin/views/clubnames/tmpl/default.php": "869c89f7997069bc23e79c1dc0a0f242005d0c169bb58cbc65fc7e609a289dff",
+    "admin/views/clubs/tmpl/default.php": "c9a10f1cb34994e5d67df4b7fb38e2037e15d755b0b281dfaa29aabe7a99910a",
+    "admin/views/eventtypes/tmpl/default.php": "179c3c047abcce2c220b1a9609b78a04f6937a5527e17811147347e8ce77a156",
+    "admin/views/extensions/tmpl/default.php": "86563ef4d46447e1d646a24fd4f502256ef409bd6f878c135af42c65dfbc0398",
+    "admin/views/match/tmpl/edit_matchpicture.php": "f148d8de8d46c89b23a5c7e06328f9a1c9de856128f0493215d89304d8d639f0",
+    "admin/views/match/tmpl/editstats.php": "6ae783c9a1d8acbb19e2672d177c0a19282f081e760c8b1c90e70f331b4b20d2",
+    "admin/views/projects/tmpl/default.php": "c035ce2e880fc288d0955da9c397b1bea587e631b5b6c8906daa9d0c06da0026",
+    "admin/views/projectteam/tmpl/edit.php": "36856af75a4ac9879166606ab6953cdf296bf7163425f4b928f97b3964457aa2",
+    "admin/views/seasons/tmpl/default.php": "13754cb00f8077e4f6b699c18a0da695176890e859cc6fd35f4fef03e5387112",
+    "admin/views/teams/tmpl/default.php": "81df50bcf513706a9477d71100620a308ca06cb137ffeac18436e82aa6cf7620",
+    "admin/views/transifex/tmpl/default.php": "417ed26b0aedf7b8d2ad711bb2aa8df43d792ac4301a8acb092bb8b52fb792cb",
+    "admin/views/transifex/tmpl/default_data.php": "cafe4e69660091241313c2cc854d54c427c3a0b9b9073813c34398bc4a262f88",
     "admin/views/project/tmpl/panel.php": "49c76425e0f01b7abccd6d641dc5c6aa472b8d218c7e2ee5409d37155016425d",
     'admin/views/agegroups/tmpl/default_data.php': 'de8c97901fa842dca26df7944ca5d2345a0219abad2ad38f5fec880ef0e314b7',
     'admin/views/databasetools/tmpl/default_data.php': '96f0b9f5fbed74825e389ee84415113669333db6c60e93169f3e49fce12f3a32',
@@ -432,6 +444,12 @@ SOURCE_RETIRED_ADMIN_LAYOUTS = {
 
 # Previously packaged frontend forwarding layouts, now deleted from source.
 SOURCE_RETIRED_SITE_LAYOUTS = {
+    "site/views/allprojects/tmpl/default.php": "97743c56be1ef21db7f51358280dc3497943df18a1dd7d4d412cc02d93cdd77c",
+    "site/views/allprojects/tmpl/default_items.php": "c0541ab293880a679a9cc3a6085097efafb4c9a2da76c5b90e1bc7314d0c711f",
+    "site/views/event/tmpl/default.php": "b88fbe0e94de7ee451a054a42ccaab770300e179e139cfed5f882def9bd3fc65",
+    "site/views/rankingplayerbillard/tmpl/default.php": "f8b7bd3440531a5d11908b9c6d82cf1ff09e7c26556450f4f147ceb147b7d0d9",
+    "site/views/teaminfo/tmpl/default_history.php": "89fa43e55b8e0a7360f4f5a054d78672b1556b164d79fb45f4c3af22ddddae53",
+    "site/views/teamplan/tmpl/default.php": "d6111c29016ff18fb80aa0d9edc1e297d5c4174109d5ff647070da054edc9345",
     'site/views/about/tmpl/default.php': '595065de9ad4dbb76a977a13625275223d4c0397d210ea4cfd37fb6a5033c443',
     'site/views/allclubs/tmpl/default_items.php': 'cfa4ec9278139681ce9b553b4f63c22666bacd497211eec9ae96bf079e1afa0b',
     'site/views/allleagues/tmpl/default_items.php': 'ac9837f20e387ba75a21ac7e36af112d91a9d9aa1504f98fd643a9a06a9ae117',

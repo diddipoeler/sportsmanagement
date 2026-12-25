@@ -38,6 +38,8 @@ jobs:
       - name: Validate Transifex migration and security contracts
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/transifex/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/transifex/tmpl/default_data.php
           set -euo pipefail
 
           files=(
@@ -47,8 +49,8 @@ jobs:
             admin/src/View/Transifex/HtmlView.php
             admin/tmpl/transifex/default.php
             admin/views/transifex/view.html.php
-            admin/views/transifex/tmpl/default.php
-            admin/views/transifex/tmpl/default_data.php
+            admin/tmpl/transifex/default.php
+            admin/tmpl/transifex/default_data.php
           )
 
           for file in "${files[@]}"; do
@@ -94,7 +96,7 @@ jobs:
 
           test ! -e admin/helpers/transifex.php
           grep -Fq 'class TransifexHelper' admin/src/Helper/TransifexHelper.php
-          grep -Fq '/tmpl/transifex/default.php' admin/views/transifex/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/transifex/tmpl/default.php
           grep -Fq 'SPORTSMANAGEMENT_TRANSIFEX_USERNAME' admin/src/Helper/TransifexHelper.php
           grep -Fq 'SPORTSMANAGEMENT_TRANSIFEX_PASSWORD' admin/src/Helper/TransifexHelper.php
           grep -Fq 'HttpFactory::getHttp()->get' admin/src/Helper/TransifexHelper.php

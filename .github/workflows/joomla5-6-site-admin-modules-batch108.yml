@@ -42,6 +42,7 @@ jobs:
       - name: Validate Joomla 5/6 batch 108
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/match/tmpl/editstats.php
           set -euo pipefail
 
           php_files=(

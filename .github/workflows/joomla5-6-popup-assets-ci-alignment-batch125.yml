@@ -48,6 +48,7 @@ jobs:
       - name: Validate PHP metadata and syntax
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/match/tmpl/editstats.php
           set -euo pipefail
           files=(
             site/tmpl/editperson/assignperson.php

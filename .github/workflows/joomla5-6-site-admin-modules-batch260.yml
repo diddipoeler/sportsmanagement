@@ -72,6 +72,7 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/extensions/tmpl/default.php
           set -euo pipefail
           files=(
             site/views/editclub/tmpl/default.php
@@ -79,7 +80,7 @@ jobs:
             site/views/editperson/tmpl/default.php
             site/views/editprojectteam/tmpl/default.php
             site/views/editteam/tmpl/default.php
-            admin/views/extensions/tmpl/default.php
+            admin/tmpl/extensions/default.php
             admin/views/github/tmpl/default.php
             admin/views/githubinstall/tmpl/default.php
             admin/views/imagehandler/tmpl/default.php

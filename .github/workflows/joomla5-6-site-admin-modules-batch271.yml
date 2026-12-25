@@ -93,12 +93,13 @@ jobs:
       - name: Validate PHP syntax and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allprojects/tmpl/default_items.php
           set -euo pipefail
           files=(
             site/views/allleagues/tmpl/default_items.php
             site/views/allplaygrounds/tmpl/default_items.php
             site/views/allprojectrounds/tmpl/default_results_all.php
-            site/views/allprojects/tmpl/default_items.php
+            site/tmpl/allprojects/default_items.php
             site/views/allteams/tmpl/default_items.php
             site/views/clubs/tmpl/default_clubs.php
             site/views/curve/tmpl/default_colorlegend.php
@@ -134,7 +135,7 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allleagues/tmpl/default_items.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allplaygrounds/tmpl/default_items.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allprojectrounds/tmpl/default_results_all.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/allprojects/default_items.php' site/views/allprojects/tmpl/default_items.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allprojects/tmpl/default_items.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allteams/tmpl/default_items.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/clubs/tmpl/default_clubs.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/curve/tmpl/default_colorlegend.php

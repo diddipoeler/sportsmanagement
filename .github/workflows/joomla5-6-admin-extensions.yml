@@ -28,12 +28,13 @@ jobs:
       - name: Lint native extensions stack
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/extensions/tmpl/default.php
           set -euo pipefail
           for file in \
             admin/src/View/Extensions/HtmlView.php \
             admin/views/extensions/view.html.php \
             admin/tmpl/extensions/default.php \
-            admin/views/extensions/tmpl/default.php; do
+            admin/tmpl/extensions/default.php; do
             test -f "$file"
             php -l "$file"
           done
@@ -48,7 +49,6 @@ jobs:
           native = Path('admin/src/View/Extensions/HtmlView.php').read_text(encoding='utf-8')
           legacy = Path('admin/views/extensions/view.html.php').read_text(encoding='utf-8')
           template = Path('admin/tmpl/extensions/default.php').read_text(encoding='utf-8')
-          bridge = Path('admin/views/extensions/tmpl/default.php').read_text(encoding='utf-8')
 
           expected = {
               'native view': (native, 'final class HtmlView extends BaseHtmlView'),
@@ -58,7 +58,6 @@ jobs:
               'title toolbar': (native, "ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_MANAGER')"),
               'icon renderer': (native, 'public function addIcon('),
               'application resolver': (native, 'SportsManagementAdministratorApplicationResolver::resolve()'),
-              'legacy template bridge': (bridge, 'components/com_sportsmanagement/tmpl/extensions/default.php'),
               'native icon map': (template, '$sportTypeIcons = ['),
               'native icon output': (template, '$this->addIcon('),
           }
@@ -82,7 +81,6 @@ jobs:
               'native view': native,
               'legacy view': legacy,
               'native template': template,
-              'legacy template bridge': bridge,
           }.items():
               for needle in forbidden:
                   if needle in text:

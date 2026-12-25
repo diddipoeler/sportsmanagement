@@ -20,6 +20,7 @@ jobs:
       - name: Validate Joomla 5/6 controller model and module migration
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teaminfo/tmpl/default_history.php
           set -euo pipefail
 
           site_controller_files=(
@@ -81,7 +82,7 @@ jobs:
           files=(
             "${site_controller_files[@]}"
             site/src/Helper/PredictionRouteHelper.php
-            site/views/teaminfo/tmpl/default_history.php
+            site/tmpl/teaminfo/default_history.php
             "${admin_controller_files[@]}"
             "${admin_model_files[@]}"
             "${module_files[@]}"
