@@ -58,7 +58,7 @@ jobs:
             site/src/Helper/ImageSelectHelper.php
             site/src/Helper/RoundPaginationHelper.php
             site/src/Pagination/JSMSportsmanagementPagination.php
-            site/helpers/comments.php
+            site/src/Helper/LegacyCommentsFacade.php
             site/helpers/scoresheet.php
             site/src/Helper/PredictionRouteCompatibilityHelper.php
             site/helpers/countries.php

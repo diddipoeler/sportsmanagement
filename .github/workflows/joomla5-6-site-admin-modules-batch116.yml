@@ -44,6 +44,7 @@ jobs:
       - name: Validate Joomla 5/6 batch 116
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/match/tmpl/editlineup.php
           set -euo pipefail
 
           site_layout=site/tmpl/teaminfo/default_teamseasons.php

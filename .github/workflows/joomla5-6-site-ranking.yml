@@ -57,6 +57,7 @@ jobs:
       - name: Lint ranking stack
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/ranking/tmpl/default.php
           set -euo pipefail
 
           for file in \
@@ -64,7 +65,7 @@ jobs:
             site/src/Model/RankingModel.php \
             site/src/Model/RankingMapModel.php \
             site/views/ranking/view.html.php \
-            site/views/ranking/tmpl/default.php \
+            site/tmpl/ranking/default.php \
             site/tmpl/ranking/default.php \
             site/tmpl/ranking/default_legend.php \
             site/tmpl/ranking/default_map.php \
@@ -93,7 +94,6 @@ jobs:
 
           view = Path('site/src/View/Ranking/HtmlView.php').read_text(encoding='utf-8')
           legacy_view = Path('site/views/ranking/view.html.php').read_text(encoding='utf-8')
-          legacy_template = Path('site/views/ranking/tmpl/default.php').read_text(encoding='utf-8')
           default = Path('site/tmpl/ranking/default.php').read_text(encoding='utf-8')
           map_template = Path('site/tmpl/ranking/default_map.php').read_text(encoding='utf-8')
           table = Path('site/tmpl/ranking/default_table.php').read_text(encoding='utf-8')
@@ -129,13 +129,6 @@ jobs:
 
           if 'LegacySiteViewAliases::load(' not in legacy_view:
               raise SystemExit('ranking legacy view is not a centralized alias')
-          if "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/ranking/default.php';" not in legacy_template:
-              raise SystemExit('ranking legacy template is not a native bridge')
-
-          for needle in ('sportsmanagementHelper::addTemplatePaths', 'version_compare(JVERSION', 'JVERSION'):
-              if needle in legacy_template:
-                  raise SystemExit(f'legacy ranking template regression: {needle}')
-
           for needle in (
               'Factory::getContainer()',
               'Factory::getDbo()',

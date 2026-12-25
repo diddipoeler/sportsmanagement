@@ -50,6 +50,8 @@ jobs:
       - name: PHP 8.3 syntax
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allpersons/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allpersons/tmpl/default_items.php
           set -euo pipefail
           files=(
             site/models/allpersons.php
@@ -122,8 +124,6 @@ jobs:
 
           site_bridge='site/models/allpersons.php'
           site_model='site/src/Model/AllpersonsModel.php'
-          legacy_layout='site/views/allpersons/tmpl/default.php'
-          legacy_items='site/views/allpersons/tmpl/default_items.php'
           native_layout='site/tmpl/allpersons/default.php'
           native_items='site/tmpl/allpersons/default_items.php'
           player_bridge='admin/tables/player.php'
@@ -141,8 +141,6 @@ jobs:
 
           grep -Fq 'final class AllpersonsModel extends SportsManagementListModel' "$site_model"
           grep -Fq -- "->from(\$db->quoteName('#__sportsmanagement_person', 'v'))" "$site_model"
-          grep -Fq "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/allpersons/default.php';" "$legacy_layout"
-          grep -Fq "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/allpersons/default_items.php';" "$legacy_items"
           grep -Fq "registerAndUseScript(" "$native_layout"
           grep -Fq "'com_sportsmanagement.site.allpersons'" "$native_layout"
           grep -Fq 'data-jsm-allpersons-form' "$native_layout"

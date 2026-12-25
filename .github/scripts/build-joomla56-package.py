@@ -263,6 +263,12 @@ def duplicate_legacy_menu_metadata(root):
 # Previously reviewed exact administrator layout forwarders physically retired
 # from source. Keep their installer upgrade hashes while native targets exist.
 SOURCE_RETIRED_ADMIN_LAYOUTS = {
+    "admin/views/cpanel/tmpl/default_4.php": "b0eea481c12ca43f25c9d0e8e81721f4fe9d3ec1ba52583d35e4bfbe4dacc314",
+    "admin/views/cpanel/tmpl/default_4_start_menu.php": "449cf61d69148a055b2b4ef56fc6c95e4adbcc45d82a22d2bb0016bc80307ab6",
+    "admin/views/cpanel/tmpl/default_start_menu.php": "3d5e19feb24a97b15fbce0311d90f0597b7edb7ab73966ef14bbedebae6fb907",
+    "admin/views/leagues/tmpl/default.php": "bf286aca7819f8c0f80431a7ea65565537c357846611e421b9ef4d9bbdad1ab3",
+    "admin/views/match/tmpl/editevents.php": "196f4f5ff9880655345a7e8aad93f3426a420cf540ecf029cc02754c3a067620",
+    "admin/views/match/tmpl/editlineup.php": "600cc5c2b512e3c0430e2edf469fc47d654146227526ea1fc5f35d9ac0b2f382",
     "admin/views/agegroups/tmpl/default.php": "b1db1932c02e45fe5c801b9d2b5a60d82378fdb89ab2f540856dfbef31a74a2c",
     "admin/views/divisions/tmpl/default.php": "c04950c8ce81edc245b8f7ccea41d34703a472d9ce2aa007539396128132e1b5",
     "admin/views/divisions/tmpl/massadd.php": "2538ab9f349c3a71bad2e961db91b42ee31bd7cee7271fc9bf99f5a48643e5e1",
@@ -448,6 +454,16 @@ SOURCE_RETIRED_ADMIN_LAYOUTS = {
 
 # Previously packaged frontend forwarding layouts, now deleted from source.
 SOURCE_RETIRED_SITE_LAYOUTS = {
+    "site/views/allpersons/tmpl/default.php": "efed69bae8526e15d580f55a18168d2117162d6420afe34ddfb24f1beaf303c0",
+    "site/views/allpersons/tmpl/default_items.php": "2a39f484f12e94d37899b0c4df2eefd59d65ca2344a6ddc8c86ab9db472b3eaf",
+    "site/views/clubinfo/tmpl/default.php": "93dbf0d5f77be18b0a2ec71a9a1f251cd69f9b9bae54e3dea956e31ca5f650db",
+    "site/views/playground/tmpl/default_teams.php": "7b7634a199cdb5b112e6c2bed482a25f6bf640aa1d005cc93bfe31858d8c513b",
+    "site/views/ranking/tmpl/default.php": "02878f7127ee3ae38ae5a95ff7e729ccaf548bc24862768231c2134cad96ce67",
+    "site/views/referee/tmpl/default_info.php": "1128c8d8cd89cb32e7e2848fe21b2cbc0b68edffb637001ee169fd5d144265c1",
+    "site/views/rivals/tmpl/default_rivals.php": "0abe5407013d57b4424e8bbb11976c7988223cdf84b57c6ebbbcfadeb0d50d2c",
+    "site/views/staff/tmpl/default_career.php": "574496c1f8cf7b6f04c3c0bc9eb57ddf5b9841baa877ae1148e8a22243e4e81c",
+    "site/views/staff/tmpl/default_info.php": "66bff96b77e029df95e081d9ac8ff114c912e7ac4abfc7fe691ab51d71cd856f",
+    "site/views/teaminfo/tmpl/default.php": "f8277de7a736aab7837d1fe2cff46c0ee3e1147a5534c1dca440bdedd2deaf83",
     "site/views/clubplan/tmpl/default.php": "fb6414f79f78609ed8145102c19a1a33a6f543fb23e0155e0db5a151638c9131",
     "site/views/clubplan/tmpl/default_datenav.php": "4c9d9da32351ee2924eb4bfb997351571c0476f46cc386b3996f0e2660df864d",
     "site/views/clubplan/tmpl/default_matches.php": "1bc79d3984a2b25966656971df79adb7f02805389ad9285f862491d179c7d7b1",
@@ -1994,6 +2010,8 @@ NATIVE_PLUGIN_BRIDGE_TRIAL = {
 # install/upgrade runs. Keep paths in verification inventories without adding
 # them to the production upgrade deletion list.
 SOURCE_RETIRED_NATIVE_BRIDGES = {
+    "site/helpers/html.php",
+    "site/helpers/comments.php",
     "site/helpers/imageselect.php",
     "site/helpers/route.php",
     "site/helpers/predictionroute.php",
@@ -2343,10 +2361,10 @@ REVIEWED_PRESENTATION_HELPER_GROUPS = (
 )
 
 
-# Experimental only: source-reviewed native HTML and comments registration.
+# Passed all four reduced Joomla 5/6 installation scenarios (51830846656).
 # Match the exact reviewed dependency bytes so an unreviewed loader or alias
 # change cannot silently remove a compatibility entry from a test archive.
-NEXT_PRESENTATION_HELPER_TRIALS = {
+PROMOTED_PRESENTATION_HELPERS = {
     "site/helpers/html.php": ("ccc54b9caa8296e44250b346263c2ca73eac8d709d72e422c3d8096359e4fda5", {
         "site/src/Legacy/LegacyBootstrap.php": "67dbf6df5a47e3e2e6dcacd47421362855c081f136abbba7fb65b212d9c6e395",
         "site/src/Service/LegacyPresentationLoader.php": "0618bf7eefd40fc149ed926493973e817503e7c17a5103835d58f89de7f40569",
@@ -2365,8 +2383,8 @@ NEXT_PRESENTATION_HELPER_TRIALS = {
 def experimental_native_helper_bridges(root, manifest, native_manifests, extended=False):
     """Select exact historical bridges confirmed in reduced installation tests.
 
-    All 51 promoted candidates apply to every package. The extended
-    option additionally trials the latest HTML and comments entry files.
+    All 53 promoted candidates apply to every package. The extended
+    option is retained for compatibility.
 
     Start with the standard package's already rewritten manifest where one
     exists; never reintroduce a removed entry. Require native providers,
@@ -2464,13 +2482,15 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
                     (root / name).read_bytes()).hexdigest() == checksum)
                for name, checksum in group.items()):
             omissions.update(map(PurePosixPath, group))
-    if extended:
-        for name, (checksum, dependencies) in NEXT_PRESENTATION_HELPER_TRIALS.items():
-            reviewed = {name: checksum, **dependencies}
-            if all(regular(PurePosixPath(path)) and hashlib.sha256(
-                    (root / path).read_bytes()).hexdigest() == digest
-                   for path, digest in reviewed.items()):
-                omissions.add(PurePosixPath(name))
+    for name, (checksum, dependencies) in PROMOTED_PRESENTATION_HELPERS.items():
+        path = PurePosixPath(name)
+        if not (source_retired_bridge(root, path) or (
+                regular(path) and hashlib.sha256((root / path).read_bytes()).hexdigest() == checksum)):
+            continue
+        if all(regular(PurePosixPath(dep)) and hashlib.sha256(
+                (root / dep).read_bytes()).hexdigest() == digest
+               for dep, digest in dependencies.items()):
+            omissions.add(path)
     return omissions, replacements
 
 
@@ -2657,7 +2677,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Reduced-only trial: also omit the reviewed HTML and comments helper entry files")
+                        help="Compatibility option: confirmed HTML and comments helper bridges are omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

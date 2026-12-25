@@ -7,7 +7,9 @@ on:
     paths:
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/cpanel/tmpl/default_start_menu.php'
+      - 'admin/tmpl/cpanel/default_start_menu.php'
       - 'admin/views/cpanel/tmpl/default_4_start_menu.php'
+      - 'admin/tmpl/cpanel/default_4_start_menu.php'
       - 'admin/views/listheader/tmpl/default_4_start_menu.php'
       - 'admin/tmpl/listheader/default_4_start_menu.php'
       - 'admin/views/listheader/tmpl/default_5_start_menu.php'
@@ -30,7 +32,9 @@ on:
     paths:
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/cpanel/tmpl/default_start_menu.php'
+      - 'admin/tmpl/cpanel/default_start_menu.php'
       - 'admin/views/cpanel/tmpl/default_4_start_menu.php'
+      - 'admin/tmpl/cpanel/default_4_start_menu.php'
       - 'admin/views/listheader/tmpl/default_4_start_menu.php'
       - 'admin/tmpl/listheader/default_4_start_menu.php'
       - 'admin/views/listheader/tmpl/default_5_start_menu.php'
@@ -57,11 +61,13 @@ jobs:
       - name: Validate Joomla 5/6 cPanel view shortcuts
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/cpanel/tmpl/default_4_start_menu.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/cpanel/tmpl/default_start_menu.php
           set -euo pipefail
 
           files=(
-            admin/views/cpanel/tmpl/default_start_menu.php
-            admin/views/cpanel/tmpl/default_4_start_menu.php
+            admin/tmpl/cpanel/default_start_menu.php
+            admin/tmpl/cpanel/default_4_start_menu.php
             admin/views/listheader/tmpl/default_4_start_menu.php
             admin/tmpl/listheader/default_4_start_menu.php
             admin/views/listheader/tmpl/default_5_start_menu.php
@@ -87,10 +93,7 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          wrapper='admin/views/cpanel/tmpl/default_start_menu.php'
-          grep -Fq 'tmpl/cpanel/default_start_menu.php' "$wrapper"
           grep -Fq 'default_4_start_menu.php' admin/tmpl/cpanel/default_start_menu.php
-          grep -Fq 'tmpl/cpanel/default_4_start_menu.php' admin/views/cpanel/tmpl/default_4_start_menu.php
           grep -Fq 'tmpl/listheader/default_4_start_menu.php' admin/tmpl/cpanel/default_4_start_menu.php
           grep -Fq 'tmpl/listheader/default_4_start_menu.php' admin/views/listheader/tmpl/default_4_start_menu.php
           grep -Fq 'is_file($startMenu)' admin/tmpl/cpanel/default_start_menu.php

@@ -42,7 +42,6 @@ jobs:
 
           files=(
             admin/src/Model/MatchLegacyModel.php
-            site/helpers/comments.php
             site/src/Helper/LegacyCommentsFacade.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )

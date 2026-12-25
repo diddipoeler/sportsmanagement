@@ -32,6 +32,7 @@ jobs:
       - name: Lint Teaminfo PHP and JavaScript
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teaminfo/tmpl/default.php
           set -euo pipefail
           for file in \
             site/src/View/Teaminfo/HtmlView.php \
@@ -44,7 +45,7 @@ jobs:
             site/tmpl/teaminfo/default_simple_league.php \
             site/tmpl/teaminfo/default_teamseasons.php \
             site/tmpl/teaminfo/default_history.php \
-            site/views/teaminfo/tmpl/default.php; do
+            site/tmpl/teaminfo/default.php; do
             test -f "$file"
             php -l "$file"
           done
@@ -64,7 +65,6 @@ jobs:
           team_seasons = Path('site/tmpl/teaminfo/default_teamseasons.php').read_text(encoding='utf-8')
           history = Path('site/tmpl/teaminfo/default_history.php').read_text(encoding='utf-8')
           mediawiki = Path('site/assets/js/teaminfo-mediawiki.js').read_text(encoding='utf-8')
-          bridge = Path('site/views/teaminfo/tmpl/default.php').read_text(encoding='utf-8')
 
           expected_view = (
               r'namespace Diddipoeler\Component\SportsManagement\Site\View\Teaminfo;',
@@ -196,10 +196,6 @@ jobs:
               if needle not in mediawiki:
                   raise SystemExit(f'Teaminfo MediaWiki asset contract missing: {needle}')
 
-          if 'tmpl/teaminfo/default.php' not in bridge:
-              raise SystemExit('Teaminfo compatibility bridge no longer targets native template')
-          if 'sportsmanagementHelper::addTemplatePaths' in bridge:
-              raise SystemExit('Teaminfo compatibility bridge regressed to legacy template paths')
 
           print('Native Teaminfo presentation contracts OK')
           PY

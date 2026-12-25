@@ -34,9 +34,10 @@ jobs:
       - name: Lint staff info layouts
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/staff/tmpl/default_info.php
           set -euo pipefail
           php -l site/tmpl/staff/default_info.php
-          php -l site/views/staff/tmpl/default_info.php
+          php -l site/tmpl/staff/default_info.php
 
       - name: Validate staff info migration contract
         shell: bash
@@ -46,9 +47,8 @@ jobs:
           from pathlib import Path
 
           native = Path('site/tmpl/staff/default_info.php')
-          bridge = Path('site/views/staff/tmpl/default_info.php')
 
-          for file in (native, bridge):
+          for file in (native,):
               content = file.read_text(encoding='utf-8')
               for tag in ('@version', '@author', '@copyright', '@license'):
                   if tag not in content:
@@ -80,11 +80,6 @@ jobs:
           ):
               if needle not in content:
                   raise SystemExit(f'Staff info native presentation contract missing: {needle}')
-
-          bridge_content = bridge.read_text(encoding='utf-8')
-          target = "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/staff/default_info.php';"
-          if target not in bridge_content:
-              raise SystemExit('Staff info compatibility bridge target missing')
 
           print('Joomla 5/6 staff info contract OK')
           PY

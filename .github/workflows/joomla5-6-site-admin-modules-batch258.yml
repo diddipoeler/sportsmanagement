@@ -9,6 +9,7 @@ on:
       - 'site/views/hitlist/tmpl/default.php'
       - 'site/tmpl/hitlist/default.php'
       - 'site/views/ranking/tmpl/default.php'
+      - 'site/tmpl/ranking/default.php'
       - 'site/views/referees/tmpl/default.php'
       - 'site/tmpl/referees/default.php'
       - 'site/views/allprojects/tmpl/default.php'
@@ -34,6 +35,7 @@ on:
       - 'site/views/hitlist/tmpl/default.php'
       - 'site/tmpl/hitlist/default.php'
       - 'site/views/ranking/tmpl/default.php'
+      - 'site/tmpl/ranking/default.php'
       - 'site/views/referees/tmpl/default.php'
       - 'site/tmpl/referees/default.php'
       - 'site/views/allprojects/tmpl/default.php'
@@ -68,6 +70,7 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/ranking/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/clubnames/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/seasons/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allprojects/tmpl/default.php
@@ -75,7 +78,7 @@ jobs:
           files=(
             site/views/referee/tmpl/default.php
             site/views/hitlist/tmpl/default.php
-            site/views/ranking/tmpl/default.php
+            site/tmpl/ranking/default.php
             site/views/referees/tmpl/default.php
             site/tmpl/allprojects/default.php
             admin/tmpl/seasons/default.php

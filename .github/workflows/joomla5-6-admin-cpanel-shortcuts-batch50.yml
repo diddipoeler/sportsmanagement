@@ -6,18 +6,24 @@ on:
       - joomla5-6
     paths:
       - 'admin/views/cpanel/tmpl/default_4_start_menu.php'
+      - 'admin/tmpl/cpanel/default_4_start_menu.php'
       - 'admin/views/cpanel/tmpl/default_start_menu.php'
+      - 'admin/tmpl/cpanel/default_start_menu.php'
       - 'admin/views/listheader/tmpl/default_4_start_menu.php'
       - 'admin/views/cpanel/tmpl/default_4.php'
+      - 'admin/tmpl/cpanel/default_4.php'
       - '.github/workflows/joomla5-6-admin-cpanel-shortcuts-batch50.yml'
   pull_request:
     branches:
       - master
     paths:
       - 'admin/views/cpanel/tmpl/default_4_start_menu.php'
+      - 'admin/tmpl/cpanel/default_4_start_menu.php'
       - 'admin/views/cpanel/tmpl/default_start_menu.php'
+      - 'admin/tmpl/cpanel/default_start_menu.php'
       - 'admin/views/listheader/tmpl/default_4_start_menu.php'
       - 'admin/views/cpanel/tmpl/default_4.php'
+      - 'admin/tmpl/cpanel/default_4.php'
       - '.github/workflows/joomla5-6-admin-cpanel-shortcuts-batch50.yml'
 
 jobs:
@@ -29,16 +35,19 @@ jobs:
 
       - name: Lint cPanel shortcut PHP files
         run: |
-          php -l admin/views/cpanel/tmpl/default_4_start_menu.php
-          php -l admin/views/cpanel/tmpl/default_start_menu.php
-          php -l admin/views/listheader/tmpl/default_4_start_menu.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/cpanel/tmpl/default_4.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/cpanel/tmpl/default_4_start_menu.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/cpanel/tmpl/default_start_menu.php
+          php -l admin/tmpl/cpanel/default_4_start_menu.php
+          php -l admin/tmpl/cpanel/default_start_menu.php
+          php -l admin/tmpl/listheader/default_4_start_menu.php
 
       - name: Verify required PHP metadata
         run: |
           files=(
-            admin/views/cpanel/tmpl/default_4_start_menu.php
-            admin/views/cpanel/tmpl/default_start_menu.php
-            admin/views/listheader/tmpl/default_4_start_menu.php
+            admin/tmpl/cpanel/default_4_start_menu.php
+            admin/tmpl/cpanel/default_start_menu.php
+            admin/tmpl/listheader/default_4_start_menu.php
           )
 
           for file in "${files[@]}"; do
@@ -50,13 +59,13 @@ jobs:
 
       - name: Verify active default_4 start menu resolution
         run: |
-          grep -Fq "loadTemplate('start_menu')" admin/views/cpanel/tmpl/default_4.php
-          grep -Fq "views/listheader/tmpl/default_4_start_menu.php" admin/views/cpanel/tmpl/default_4_start_menu.php
-          grep -Fq "__DIR__ . '/default_4_start_menu.php'" admin/views/cpanel/tmpl/default_start_menu.php
+          grep -Fq "loadTemplate('start_menu')" admin/tmpl/cpanel/default_4.php
+          grep -Fq "tmpl/listheader/default_4_start_menu.php" admin/tmpl/cpanel/default_4_start_menu.php
+          grep -Fq "__DIR__ . '/default_4_start_menu.php'" admin/tmpl/cpanel/default_start_menu.php
 
       - name: Verify required cPanel view shortcuts
         run: |
-          file=admin/views/listheader/tmpl/default_4_start_menu.php
+          file=admin/tmpl/listheader/default_4_start_menu.php
           grep -Fq 'view=extensions' "$file"
           grep -Fq 'view=projects' "$file"
           grep -Fq 'view=specialextensions' "$file"

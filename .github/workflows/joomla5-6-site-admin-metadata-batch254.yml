@@ -9,6 +9,7 @@ on:
       - 'admin/views/players/tmpl/players_upload.php'
       - 'admin/views/project/tmpl/panel_3.php'
       - 'site/views/teaminfo/tmpl/default.php'
+      - 'site/tmpl/teaminfo/default.php'
       - 'site/views/teaminfo/tmpl/default_description.php'
       - 'site/views/teaminfo/tmpl/default_teamseasons.php'
       - 'site/views/teaminfo/tmpl/default_training.php'
@@ -21,6 +22,7 @@ on:
       - 'admin/views/players/tmpl/players_upload.php'
       - 'admin/views/project/tmpl/panel_3.php'
       - 'site/views/teaminfo/tmpl/default.php'
+      - 'site/tmpl/teaminfo/default.php'
       - 'site/views/teaminfo/tmpl/default_description.php'
       - 'site/views/teaminfo/tmpl/default_teamseasons.php'
       - 'site/views/teaminfo/tmpl/default_training.php'
@@ -41,6 +43,7 @@ jobs:
       - name: Validate bridges and metadata
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teaminfo/tmpl/default.php
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/players/tmpl/assignconfirm.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/players/tmpl/default_data.php
@@ -53,7 +56,7 @@ jobs:
             admin/tmpl/players/assignconfirm.php
             admin/tmpl/players/players_upload.php
             admin/views/project/tmpl/panel_3.php
-            site/views/teaminfo/tmpl/default.php
+            site/tmpl/teaminfo/default.php
             site/tmpl/teaminfo/default_description.php
             site/tmpl/teaminfo/default_teamseasons.php
             site/tmpl/teaminfo/default_training.php

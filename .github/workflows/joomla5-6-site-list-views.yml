@@ -55,6 +55,7 @@ jobs:
       - name: Lint native site list stack
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allpersons/tmpl/default.php
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allclubs/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allleagues/tmpl/default.php
@@ -67,7 +68,7 @@ jobs:
             site/tmpl/allclubs/default.php
             site/src/View/Allpersons/HtmlView.php
             site/src/Model/AllpersonsModel.php
-            site/views/allpersons/tmpl/default.php
+            site/tmpl/allpersons/default.php
             site/src/View/Allplaygrounds/HtmlView.php
             site/src/Model/AllplaygroundsModel.php
             site/tmpl/allplaygrounds/default.php

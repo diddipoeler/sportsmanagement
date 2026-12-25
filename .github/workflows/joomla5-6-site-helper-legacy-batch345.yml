@@ -57,7 +57,6 @@ jobs:
           files=(
             site/src/Helper/RouteHelper.php
             site/src/Service/LegacyPresentationLoader.php
-            site/helpers/comments.php
             site/src/Helper/LegacyCommentsFacade.php
             site/helpers/countries.php
             site/src/Helper/ImageSelectHelper.php

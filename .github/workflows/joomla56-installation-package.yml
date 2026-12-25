@@ -348,8 +348,8 @@ jobs:
                   native = builder.native_form_bridge_target(root, old)
                   assert native is not None and str(native) in original, old
                   assert old not in original and cleanup.get(old) == digest, old
-              assert len(builder.SOURCE_RETIRED_ADMIN_LAYOUTS) == 180
-              assert len(builder.SOURCE_RETIRED_SITE_LAYOUTS) == 132
+              assert len(builder.SOURCE_RETIRED_ADMIN_LAYOUTS) == 186
+              assert len(builder.SOURCE_RETIRED_SITE_LAYOUTS) == 142
               for old, digest in (builder.SOURCE_RETIRED_ADMIN_LAYOUTS | builder.SOURCE_RETIRED_SITE_LAYOUTS).items():
                   assert not (root / old).exists(), old
                   client, _, view, _, filename = Path(old).parts
@@ -387,15 +387,14 @@ jobs:
                   assert str(path) not in original and str(path) not in cleanup, path
                   assert str(path) not in expected and str(path) not in retained, path
               experimental, trial_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements)
-              assert len(experimental) == 51, experimental
+              assert len(experimental) == 53, experimental
               for path in experimental:
                   assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               all_trial, reduced_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements, extended=True)
               remaining = all_trial - experimental
-              assert {str(path) for path in remaining} == {"site/helpers/html.php", "site/helpers/comments.php"}, remaining
-              assert all(str(path) in original and str(path) in expected
-                         and str(path) not in retained and str(path) not in cleanup for path in remaining)
+              assert not remaining, remaining
+              expected.difference_update(str(path) for path in remaining)
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path
@@ -434,7 +433,7 @@ jobs:
               print(f"- Extracted bytes saved: {sum(full.getinfo(n).file_size for n in removed):,}")
               print(f"- ZIP bytes saved: {full_path.stat().st_size - reduced_path.stat().st_size:,}")
               print("- Retained files are byte-identical except the reviewed reduced module manifests.")
-              print("- 82 reviewed bridges are absent from every installer.")
+              print("- 84 reviewed bridges are absent from every installer.")
           PY
       - name: Verify native-only entries in standard split installers
         shell: bash
@@ -453,7 +452,7 @@ jobs:
           component_manifest = ET.parse(root / 'sportsmanagement.xml').getroot()
           entries, replacements = builder.reviewed_native_entrypoint_trial(root, component_manifest)
           helpers, replacements = builder.experimental_native_helper_bridges(root, component_manifest, replacements)
-          assert len(entries | helpers) == 82
+          assert len(entries | helpers) == 84
           with ZipFile('dist/pkg_sportsmanagement_modules-joomla5-6.zip') as modules, \
                ZipFile('dist/com_sportsmanagement-component-only-joomla5-6.zip') as component:
               for path in entries | helpers:
@@ -472,7 +471,7 @@ jobs:
                           assert nested.read(manifest.name) == replacements[manifest], manifest
                           assert 'services/provider.php' in nested.namelist(), path
                           assert 'src/Dispatcher/Dispatcher.php' in nested.namelist(), path
-          print('Verified 82 native-only entries and manifests in split packages.')
+          print('Verified 84 native-only entries and manifests in split packages.')
           PY
       - name: Upload combined experimental reduced package
         uses: actions/upload-artifact@v4
