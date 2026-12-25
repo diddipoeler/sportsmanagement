@@ -17,13 +17,33 @@ if (!class_exists('SPORTSMANAGEMENTHELPERROUTE')
     || !class_exists('JSMPredictionHelperRoute')
     || !class_exists('JSMRanking')
     || !class_exists('JSMRankingTeamClass', false)
+    || !class_exists('ImageSelectSM')
+    || !is_a('ImageSelectSM', \Diddipoeler\Component\SportsManagement\Site\Helper\ImageSelectHelper::class, true)
+    || !class_exists('sportsmanagementModelPagination')
+    || !is_a('sportsmanagementModelPagination', \Diddipoeler\Component\SportsManagement\Site\Helper\RoundPaginationHelper::class, true)
+    || !class_exists('JSMsimpleGMapGeocoder')
+    || !is_a('JSMsimpleGMapGeocoder', \Diddipoeler\Component\SportsManagement\Site\Legacy\Geocoding\JSMsimpleGMapGeocoder::class, true)
     || !is_a('JSMRanking', \Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking::class, true)
     || class_exists('SportsManagementUnknownPresentationHelper')) {
     throw new RuntimeException('Native presentation aliases failed.');
 }
-foreach (['route.php', 'html.php', 'predictionroute.php', 'ranking.php'] as $name) {
+foreach (['route.php', 'html.php', 'predictionroute.php', 'ranking.php', 'imageselect.php', 'pagination.php', 'simpleGMapGeocoder.php'] as $name) {
     if (in_array(JPATH_SITE . '/helpers/' . $name, get_included_files(), true)) {
         throw new RuntimeException('Native presentation alias loaded an old helper: ' . $name);
+    }
+}
+foreach ([
+    JPATH_SITE . '/src/Legacy/LegacyBootstrap.php' => ['helpers.route', 'helpers.ranking', 'helpers.predictionroute', 'helpers.pagination', 'helpers.simpleGMapGeocoder', 'helpers.imageselect'],
+    JPATH_ADMINISTRATOR . '/src/Legacy/LegacyBootstrap.php' => ['helpers.csvhelper', 'helpers.imageselect'],
+] as $bootstrap => $oldImports) {
+    $source = file_get_contents($bootstrap);
+    if (!str_contains($source, 'LegacyPresentationLoader::register()')) {
+        throw new RuntimeException('Native presentation aliases are not registered: ' . $bootstrap);
+    }
+    foreach ($oldImports as $oldImport) {
+        if (str_contains($source, "'" . $oldImport . "'")) {
+            throw new RuntimeException('Obsolete helper import: ' . $oldImport);
+        }
     }
 }
 $adminLegacyModel = file_get_contents(JPATH_ADMINISTRATOR . '/src/Legacy/JSMModelAdmin.php');

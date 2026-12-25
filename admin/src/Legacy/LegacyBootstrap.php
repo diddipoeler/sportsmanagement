@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Legacy;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser;
+use Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Table\Table;
@@ -47,6 +49,16 @@ final class LegacyBootstrap
             self::import('helpers.sportsmanagement', JPATH_ADMINISTRATOR);
         }
 
+        // Keep historical helper class names available without loading retired
+        // files. The site loader also preserves lazy presentation aliases.
+        require_once JPATH_SITE . '/components/com_sportsmanagement/src/Service/LegacyPresentationLoader.php';
+        LegacyPresentationLoader::register();
+
+        if (!class_exists('JSMparseCSV', false)) {
+            require_once dirname(__DIR__) . '/Helper/CsvParser.php';
+            class_alias(CsvParser::class, 'JSMparseCSV');
+        }
+
         self::requireFile(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/browser.php');
 
         foreach ([
@@ -57,9 +69,7 @@ final class LegacyBootstrap
             ['libraries.sportsmanagement.table', JPATH_ADMINISTRATOR],
             ['libraries.sportsmanagement.formbehavior2', JPATH_ADMINISTRATOR],
             ['helpers.countries', JPATH_SITE],
-            ['helpers.imageselect', JPATH_SITE],
             ['helpers.JSON', JPATH_SITE],
-            ['helpers.csvhelper', JPATH_ADMINISTRATOR],
             ['models.databasetool', JPATH_ADMINISTRATOR],
         ] as [$path, $base]) {
             self::import($path, $base);

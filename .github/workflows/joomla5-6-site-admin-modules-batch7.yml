@@ -10,9 +10,13 @@ on:
       - 'admin/controllers/leagues.php'
       - 'admin/src/Controller/LeaguesController.php'
       - 'admin/controllers/player.php'
+      - 'admin/src/Controller/PlayerController.php'
       - 'admin/controllers/players.php'
+      - 'admin/src/Controller/PlayersController.php'
       - 'admin/controllers/playground.php'
+      - 'admin/src/Controller/PlaygroundController.php'
       - 'admin/controllers/playgrounds.php'
+      - 'admin/src/Controller/PlaygroundsController.php'
       - 'admin/controllers/position.php'
       - 'admin/src/Controller/PositionController.php'
       - 'admin/controllers/positions.php'
@@ -30,9 +34,13 @@ on:
       - 'admin/controllers/leagues.php'
       - 'admin/src/Controller/LeaguesController.php'
       - 'admin/controllers/player.php'
+      - 'admin/src/Controller/PlayerController.php'
       - 'admin/controllers/players.php'
+      - 'admin/src/Controller/PlayersController.php'
       - 'admin/controllers/playground.php'
+      - 'admin/src/Controller/PlaygroundController.php'
       - 'admin/controllers/playgrounds.php'
+      - 'admin/src/Controller/PlaygroundsController.php'
       - 'admin/controllers/position.php'
       - 'admin/src/Controller/PositionController.php'
       - 'admin/controllers/positions.php'
@@ -96,10 +104,10 @@ jobs:
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/league.php LeagueController sportsmanagementControllerleague
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/leagues.php LeaguesController sportsmanagementControllerleagues
-          grep -Fq "LegacyControllerAliases::loadFormBridge('PlayerController', 'sportsmanagementControllerplayer')" admin/controllers/player.php
-          grep -Fq "LegacyControllerAliases::loadAdminBridge('PlayersController', 'sportsmanagementControllerplayers')" admin/controllers/players.php
-          grep -Fq "LegacyControllerAliases::loadFormBridge('PlaygroundController', 'sportsmanagementControllerplayground')" admin/controllers/playground.php
-          grep -Fq "LegacyControllerAliases::loadAdminBridge('PlaygroundsController', 'sportsmanagementControllerPlaygrounds')" admin/controllers/playgrounds.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/player.php PlayerController sportsmanagementControllerplayer
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/players.php PlayersController sportsmanagementControllerplayers
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/playground.php PlaygroundController sportsmanagementControllerplayground
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/playgrounds.php PlaygroundsController sportsmanagementControllerplaygrounds
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/position.php PositionController sportsmanagementControllerposition
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/positions.php PositionsController sportsmanagementControllerpositions
           grep -Fq "LegacySiteControllerAliases::load('updsportsmanagement')" site/controllers/updsportsmanagement.php

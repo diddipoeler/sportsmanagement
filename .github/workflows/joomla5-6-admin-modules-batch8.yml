@@ -5,13 +5,19 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/round.php'
+      - 'admin/src/Controller/RoundController.php'
       - 'admin/controllers/rounds.php'
       - 'admin/controllers/season.php'
       - 'admin/controllers/seasons.php'
+      - 'admin/src/Controller/SeasonsController.php'
       - 'admin/controllers/sportstype.php'
+      - 'admin/src/Controller/SportstypeController.php'
       - 'admin/controllers/sportstypes.php'
+      - 'admin/src/Controller/SportstypesController.php'
       - 'admin/controllers/statistic.php'
+      - 'admin/src/Controller/StatisticController.php'
       - 'admin/controllers/statistics.php'
+      - 'admin/src/Controller/StatisticsController.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.xml'
@@ -20,13 +26,19 @@ on:
     branches: [master]
     paths:
       - 'admin/controllers/round.php'
+      - 'admin/src/Controller/RoundController.php'
       - 'admin/controllers/rounds.php'
       - 'admin/controllers/season.php'
       - 'admin/controllers/seasons.php'
+      - 'admin/src/Controller/SeasonsController.php'
       - 'admin/controllers/sportstype.php'
+      - 'admin/src/Controller/SportstypeController.php'
       - 'admin/controllers/sportstypes.php'
+      - 'admin/src/Controller/SportstypesController.php'
       - 'admin/controllers/statistic.php'
+      - 'admin/src/Controller/StatisticController.php'
       - 'admin/controllers/statistics.php'
+      - 'admin/src/Controller/StatisticsController.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.xml'
@@ -57,6 +69,11 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" == admin/controllers/* && ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              name=$(basename "$file" .php)
+              file="admin/src/Controller/${name^}Controller.php"
+            fi
             test -f "$file"
             php -l "$file"
 
@@ -78,14 +95,14 @@ jobs:
             fi
           done
 
-          grep -Fq "LegacyControllerAliases::loadFormBridge('RoundController', 'sportsmanagementControllerround')" admin/controllers/round.php
-          grep -Fq "LegacyControllerAliases::loadAdminBridge('RoundsController', 'sportsmanagementControllerrounds')" admin/controllers/rounds.php
-          grep -Fq "LegacyControllerAliases::loadFormBridge('SeasonController', 'sportsmanagementControllerseason')" admin/controllers/season.php
-          grep -Fq "LegacyControllerAliases::loadAdminBridge('SeasonsController', 'sportsmanagementControllerseasons')" admin/controllers/seasons.php
-          grep -Fq "LegacyControllerAliases::loadFormBridge('SportstypeController', 'sportsmanagementControllersportstype')" admin/controllers/sportstype.php
-          grep -Fq "LegacyControllerAliases::loadAdminBridge('SportstypesController', 'sportsmanagementControllersportstypes')" admin/controllers/sportstypes.php
-          grep -Fq "LegacyControllerAliases::loadFormBridge('StatisticController', 'sportsmanagementControllerstatistic')" admin/controllers/statistic.php
-          grep -Fq "LegacyControllerAliases::loadAdminBridge('StatisticsController', 'sportsmanagementControllerstatistics')" admin/controllers/statistics.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/round.php RoundController sportsmanagementControllerround
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/rounds.php RoundsController sportsmanagementControllerrounds
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/season.php SeasonController sportsmanagementControllerseason
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/seasons.php SeasonsController sportsmanagementControllerseasons
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/sportstype.php SportstypeController sportsmanagementControllersportstype
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/sportstypes.php SportstypesController sportsmanagementControllersportstypes
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/statistic.php StatisticController sportsmanagementControllerstatistic
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/statistics.php StatisticsController sportsmanagementControllerstatistics
           grep -Fq 'GoogleCalendarHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_google_calendar/services/provider.php

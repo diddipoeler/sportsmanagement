@@ -11,11 +11,16 @@ on:
       - 'admin/controllers/transifex.php'
       - 'admin/controllers/ajaxcalls.php'
       - 'admin/controllers/extrafields.php'
+      - 'admin/src/Controller/ExtrafieldsController.php'
       - 'admin/controllers/jlextcountries.php'
       - 'admin/controllers/jlextfederations.php'
+      - 'admin/src/Controller/JlextfederationsController.php'
       - 'admin/controllers/rosterpositions.php'
+      - 'admin/src/Controller/RosterpositionsController.php'
       - 'admin/controllers/predictiongroups.php'
+      - 'admin/src/Controller/PredictiongroupsController.php'
       - 'admin/controllers/predictionrounds.php'
+      - 'admin/src/Controller/PredictionroundsController.php'
       - '.github/workflows/joomla5-6-admin-controller-bridges-batch380.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -27,11 +32,16 @@ on:
       - 'admin/controllers/transifex.php'
       - 'admin/controllers/ajaxcalls.php'
       - 'admin/controllers/extrafields.php'
+      - 'admin/src/Controller/ExtrafieldsController.php'
       - 'admin/controllers/jlextcountries.php'
       - 'admin/controllers/jlextfederations.php'
+      - 'admin/src/Controller/JlextfederationsController.php'
       - 'admin/controllers/rosterpositions.php'
+      - 'admin/src/Controller/RosterpositionsController.php'
       - 'admin/controllers/predictiongroups.php'
+      - 'admin/src/Controller/PredictiongroupsController.php'
       - 'admin/controllers/predictionrounds.php'
+      - 'admin/src/Controller/PredictionroundsController.php'
       - '.github/workflows/joomla5-6-admin-controller-bridges-batch380.yml'
 
 permissions:

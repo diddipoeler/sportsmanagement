@@ -36,7 +36,6 @@ use Exception;
 use InvalidArgumentException;
 use RuntimeException;
 use stdClass;
-use ImageSelectSM;
 use sportsmanagementModeldatabasetool;
 
 /**

@@ -5,29 +5,41 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/extrafield.php'
+      - 'admin/src/Controller/ExtrafieldController.php'
       - 'admin/controllers/playground.php'
+      - 'admin/src/Controller/PlaygroundController.php'
       - 'admin/controllers/projectteam.php'
       - 'admin/controllers/currentseason.php'
       - 'admin/controllers/smimageimport.php'
       - 'admin/src/Controller/SmimageimportController.php'
       - 'admin/controllers/rosterposition.php'
+      - 'admin/src/Controller/RosterpositionController.php'
       - 'admin/controllers/projectposition.php'
+      - 'admin/src/Controller/ProjectpositionController.php'
       - 'admin/controllers/teamplayer.php'
+      - 'admin/src/Controller/TeamplayerController.php'
       - 'admin/controllers/treeto.php'
+      - 'admin/src/Controller/TreetoController.php'
       - '.github/workflows/joomla5-6-admin-special-controllers-batch349.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/controllers/extrafield.php'
+      - 'admin/src/Controller/ExtrafieldController.php'
       - 'admin/controllers/playground.php'
+      - 'admin/src/Controller/PlaygroundController.php'
       - 'admin/controllers/projectteam.php'
       - 'admin/controllers/currentseason.php'
       - 'admin/controllers/smimageimport.php'
       - 'admin/src/Controller/SmimageimportController.php'
       - 'admin/controllers/rosterposition.php'
+      - 'admin/src/Controller/RosterpositionController.php'
       - 'admin/controllers/projectposition.php'
+      - 'admin/src/Controller/ProjectpositionController.php'
       - 'admin/controllers/teamplayer.php'
+      - 'admin/src/Controller/TeamplayerController.php'
       - 'admin/controllers/treeto.php'
+      - 'admin/src/Controller/TreetoController.php'
       - '.github/workflows/joomla5-6-admin-special-controllers-batch349.yml'
 
 permissions:

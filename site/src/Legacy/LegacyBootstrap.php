@@ -12,6 +12,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Table\Table;
@@ -40,6 +41,8 @@ final class LegacyBootstrap
         self::$booted = true;
         require_once __DIR__ . '/LegacySiteModelAliases.php';
         LegacySiteModelAliases::register();
+        require_once dirname(__DIR__) . '/Service/LegacyPresentationLoader.php';
+        LegacyPresentationLoader::register();
 
         if (!\defined('JSM_PATH')) {
             \define('JSM_PATH', 'components/com_sportsmanagement');
@@ -54,10 +57,8 @@ final class LegacyBootstrap
             ['libraries.sportsmanagement.controller', JPATH_SITE],
             ['libraries.sportsmanagement.table', JPATH_ADMINISTRATOR],
             ['libraries.sportsmanagement.formbehavior2', JPATH_ADMINISTRATOR],
-            ['helpers.route', JPATH_SITE],
             ['helpers.html', JPATH_SITE],
             ['helpers.countries', JPATH_SITE],
-            ['helpers.simpleGMapGeocoder', JPATH_SITE],
             // project.php still contains a historical bootstrap block guarded by
             // sportsmanagementModeldatabasetool. Preload the Joomla 5/6 bridge so
             // that block, including its removed static config helper, is skipped.
@@ -106,7 +107,6 @@ final class LegacyBootstrap
             case 'leaguechampionoverview':
                 $imports = [
                     ['models.ranking', JPATH_SITE],
-                    ['helpers.ranking', JPATH_SITE],
                     ['models.clubnames', JPATH_ADMINISTRATOR],
                     ['models.rounds', JPATH_ADMINISTRATOR],
                     ['models.projectteams', JPATH_ADMINISTRATOR],
@@ -118,7 +118,6 @@ final class LegacyBootstrap
             case 'results':
                 $imports = [
                     ['helpers.comments', JPATH_SITE],
-                    ['helpers.pagination', JPATH_SITE],
                     ['legacy.resultsround', JPATH_SITE],
                     ['legacy.resultsmatch', JPATH_SITE],
                     ['models.pagination', JPATH_SITE],
@@ -166,7 +165,6 @@ final class LegacyBootstrap
                     ['models.ranking', JPATH_SITE],
                     ['models.results', JPATH_SITE],
                     ['models.matrix', JPATH_SITE],
-                    ['helpers.ranking', JPATH_SITE],
                     ['models.rounds', JPATH_ADMINISTRATOR],
                     ['models.round', JPATH_ADMINISTRATOR],
                     ['models.projectteams', JPATH_ADMINISTRATOR],
@@ -203,11 +201,11 @@ final class LegacyBootstrap
                 break;
 
             case 'editclub':
-                $imports = [['models.clubinfo', JPATH_SITE], ['helpers.imageselect', JPATH_SITE], ['helpers.JSON', JPATH_SITE]];
+                $imports = [['models.clubinfo', JPATH_SITE], ['helpers.JSON', JPATH_SITE]];
                 break;
 
             case 'editperson':
-                $imports = [['models.person', JPATH_SITE], ['helpers.imageselect', JPATH_SITE]];
+                $imports = [['models.person', JPATH_SITE]];
                 break;
 
             case 'player':
@@ -224,7 +222,7 @@ final class LegacyBootstrap
                 break;
 
             case 'teaminfo':
-                $imports = [['helpers.ranking', JPATH_SITE]];
+                $imports = [];
                 break;
 
             case 'playground':
@@ -239,7 +237,6 @@ final class LegacyBootstrap
                 $imports = [
                     ['models.nextmatch', JPATH_SITE],
                     ['helpers.comments', JPATH_SITE],
-                    ['helpers.ranking', JPATH_SITE],
                     ['models.playground', JPATH_ADMINISTRATOR],
                     ['models.match', JPATH_ADMINISTRATOR],
                 ];
@@ -259,7 +256,7 @@ final class LegacyBootstrap
             case 'predictionuser':
             case 'predictionentry':
             case 'predictionresults':
-                $imports = [['helpers.predictionroute', JPATH_SITE]];
+                $imports = [];
                 break;
         }
 

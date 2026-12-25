@@ -5,7 +5,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/sportsmanagement.php'
+      - 'admin/src/Controller/SportsmanagementController.php'
       - 'admin/controllers/sportsmanagements.php'
+      - 'admin/src/Controller/SportsmanagementsController.php'
       - 'admin/controllers/update.php'
       - 'admin/src/Controller/SportsmanagementController.php'
       - 'admin/src/Controller/SportsmanagementsController.php'
@@ -15,7 +17,9 @@ on:
     branches: [master]
     paths:
       - 'admin/controllers/sportsmanagement.php'
+      - 'admin/src/Controller/SportsmanagementController.php'
       - 'admin/controllers/sportsmanagements.php'
+      - 'admin/src/Controller/SportsmanagementsController.php'
       - 'admin/controllers/update.php'
       - 'admin/src/Controller/SportsmanagementController.php'
       - 'admin/src/Controller/SportsmanagementsController.php'
@@ -44,6 +48,11 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" == admin/controllers/* && ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              name=$(basename "$file" .php)
+              file="admin/src/Controller/${name^}Controller.php"
+            fi
             test -f "$file"
             php -l "$file"
 
@@ -65,9 +74,9 @@ jobs:
             fi
           done
 
-          grep -Fq "class_alias(SportsmanagementController::class, 'sportsmanagementControllersportsmanagement')" admin/controllers/sportsmanagement.php
-          grep -Fq "class_alias(SportsmanagementsController::class, 'sportsmanagementControllersportsmanagements')" admin/controllers/sportsmanagements.php
-          grep -Fq "class_alias(UpdateController::class, 'sportsmanagementControllerUpdate')" admin/controllers/update.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/sportsmanagement.php SportsmanagementController sportsmanagementControllersportsmanagement
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/sportsmanagements.php SportsmanagementsController sportsmanagementControllersportsmanagements
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/update.php UpdateController sportsmanagementControllerupdate
 
           grep -Fq 'final class SportsmanagementController extends SportsManagementFormController' admin/src/Controller/SportsmanagementController.php
           grep -Fq 'final class SportsmanagementsController extends SportsManagementAdminController' admin/src/Controller/SportsmanagementsController.php

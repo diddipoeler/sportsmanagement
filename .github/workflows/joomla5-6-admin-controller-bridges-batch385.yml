@@ -5,10 +5,14 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/sportsmanagement.php'
+      - 'admin/src/Controller/SportsmanagementController.php'
       - 'admin/controllers/sportsmanagements.php'
+      - 'admin/src/Controller/SportsmanagementsController.php'
       - 'admin/controllers/predictiongames.php'
+      - 'admin/src/Controller/PredictiongamesController.php'
       - 'admin/controllers/projectteams.php'
       - 'admin/controllers/teamplayers.php'
+      - 'admin/src/Controller/TeamplayersController.php'
       - 'admin/controllers/teamtrainingsdata.php'
       - 'admin/controllers/teamtrainingsdatas.php'
       - 'admin/controllers/smimageimports.php'
@@ -17,10 +21,14 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/controllers/sportsmanagement.php'
+      - 'admin/src/Controller/SportsmanagementController.php'
       - 'admin/controllers/sportsmanagements.php'
+      - 'admin/src/Controller/SportsmanagementsController.php'
       - 'admin/controllers/predictiongames.php'
+      - 'admin/src/Controller/PredictiongamesController.php'
       - 'admin/controllers/projectteams.php'
       - 'admin/controllers/teamplayers.php'
+      - 'admin/src/Controller/TeamplayersController.php'
       - 'admin/controllers/teamtrainingsdata.php'
       - 'admin/controllers/teamtrainingsdatas.php'
       - 'admin/controllers/smimageimports.php'
@@ -53,13 +61,25 @@ jobs:
             admin/controllers/smimageimports.php
           )
           for file in "${files[@]}"; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ ! -e "$file" ]]; then
+              client=${file%%/*}
+              rest=${file#*/}
+              directory=${rest%%/*}
+              name=$(basename "$file" .php)
+              case "$directory" in
+                controllers) kind=Controller ;;
+                models) kind=Model ;;
+                tables) kind=Table ;;
+                *) exit 1 ;;
+              esac
+              file="$client/src/$kind/${name^}$kind.php"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
-            grep -Fq -- 'class_alias(' "$file"
-            grep -Fq -- 'throw new \\RuntimeException' "$file"
           done

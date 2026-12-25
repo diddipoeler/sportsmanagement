@@ -46,6 +46,9 @@ final class LegacyPresentationLoader
             'jsmpredictionhelperroute' => [\Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteCompatibilityHelper::class, 'Helper/PredictionRouteCompatibilityHelper.php'],
             'jsmranking' => [\Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking::class, 'Legacy/Ranking/JSMRanking.php'],
             'jsmrankingteamclass' => [\Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRankingTeamClass::class, 'Legacy/Ranking/JSMRankingTeamClass.php'],
+            'imageselectsm' => [\Diddipoeler\Component\SportsManagement\Site\Helper\ImageSelectHelper::class, 'Helper/ImageSelectHelper.php'],
+            'sportsmanagementmodelpagination' => [\Diddipoeler\Component\SportsManagement\Site\Helper\RoundPaginationHelper::class, 'Helper/RoundPaginationHelper.php'],
+            'jsmsimplegmapgeocoder' => [\Diddipoeler\Component\SportsManagement\Site\Legacy\Geocoding\JSMsimpleGMapGeocoder::class, 'Legacy/Geocoding/JSMsimpleGMapGeocoder.php'],
         ];
 
         // PHP class names are case-insensitive during SPL autoloading.

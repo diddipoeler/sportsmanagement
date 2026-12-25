@@ -7,6 +7,7 @@ on:
       - 'admin/controllers/predictiontemplates.php'
       - 'admin/controllers/rounds.php'
       - 'admin/controllers/seasons.php'
+      - 'admin/src/Controller/SeasonsController.php'
       - 'admin/controllers/clubs.php'
       - 'admin/controllers/leagues.php'
       - 'admin/src/Controller/LeaguesController.php'
@@ -17,6 +18,7 @@ on:
       - 'admin/controllers/predictiontemplates.php'
       - 'admin/controllers/rounds.php'
       - 'admin/controllers/seasons.php'
+      - 'admin/src/Controller/SeasonsController.php'
       - 'admin/controllers/clubs.php'
       - 'admin/controllers/leagues.php'
       - 'admin/src/Controller/LeaguesController.php'
@@ -55,7 +57,7 @@ jobs:
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
           done

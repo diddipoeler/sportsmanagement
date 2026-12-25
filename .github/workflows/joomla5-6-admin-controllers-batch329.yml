@@ -7,9 +7,11 @@ on:
       - 'admin/controllers/predictionmembers.php'
       - 'admin/controllers/imagehandler.php'
       - 'admin/controllers/player.php'
+      - 'admin/src/Controller/PlayerController.php'
       - 'admin/controllers/season.php'
       - 'admin/controllers/update.php'
       - 'admin/controllers/teams.php'
+      - 'admin/src/Controller/TeamsController.php'
       - '.github/workflows/joomla5-6-admin-controllers-batch329.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -17,9 +19,11 @@ on:
       - 'admin/controllers/predictionmembers.php'
       - 'admin/controllers/imagehandler.php'
       - 'admin/controllers/player.php'
+      - 'admin/src/Controller/PlayerController.php'
       - 'admin/controllers/season.php'
       - 'admin/controllers/update.php'
       - 'admin/controllers/teams.php'
+      - 'admin/src/Controller/TeamsController.php'
       - '.github/workflows/joomla5-6-admin-controllers-batch329.yml'
 
 permissions:
@@ -47,13 +51,25 @@ jobs:
             admin/controllers/teams.php
           )
           for file in "${files[@]}"; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ ! -e "$file" ]]; then
+              client=${file%%/*}
+              rest=${file#*/}
+              directory=${rest%%/*}
+              name=$(basename "$file" .php)
+              case "$directory" in
+                controllers) kind=Controller ;;
+                models) kind=Model ;;
+                tables) kind=Table ;;
+                *) exit 1 ;;
+              esac
+              file="$client/src/$kind/${name^}$kind.php"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
-            grep -Fq -- 'class_alias(' "$file"
-            grep -Fq -- 'throw new \\RuntimeException' "$file"
           done

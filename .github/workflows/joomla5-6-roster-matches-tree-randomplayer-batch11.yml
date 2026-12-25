@@ -5,12 +5,16 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/rosterposition.php'
+      - 'admin/src/Controller/RosterpositionController.php'
       - 'admin/controllers/rosterpositions.php'
+      - 'admin/src/Controller/RosterpositionsController.php'
       - 'admin/controllers/matches.php'
       - 'admin/controllers/treeto.php'
+      - 'admin/src/Controller/TreetoController.php'
       - 'admin/controllers/treetomatch.php'
       - 'admin/controllers/treetonode.php'
       - 'admin/controllers/treetos.php'
+      - 'admin/src/Controller/TreetosController.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.xml'
@@ -21,12 +25,16 @@ on:
     branches: [master]
     paths:
       - 'admin/controllers/rosterposition.php'
+      - 'admin/src/Controller/RosterpositionController.php'
       - 'admin/controllers/rosterpositions.php'
+      - 'admin/src/Controller/RosterpositionsController.php'
       - 'admin/controllers/matches.php'
       - 'admin/controllers/treeto.php'
+      - 'admin/src/Controller/TreetoController.php'
       - 'admin/controllers/treetomatch.php'
       - 'admin/controllers/treetonode.php'
       - 'admin/controllers/treetos.php'
+      - 'admin/src/Controller/TreetosController.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.xml'
@@ -60,6 +68,11 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" == admin/controllers/* && ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              name=$(basename "$file" .php)
+              file="admin/src/Controller/${name^}Controller.php"
+            fi
             test -f "$file"
             php -l "$file"
 
@@ -81,16 +94,16 @@ jobs:
             fi
           done
 
-          grep -Fq -- "LegacyControllerAliases::loadFormBridge('RosterpositionController', 'sportsmanagementControllerrosterposition');" admin/controllers/rosterposition.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/rosterposition.php RosterpositionController sportsmanagementControllerrosterposition
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyControllerAliases.php
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyControllerAliases.php
-          grep -Fq -- "LegacyControllerAliases::loadAdminBridge('RosterpositionsController', 'sportsmanagementControllerrosterpositions');" admin/controllers/rosterpositions.php
-          grep -Fq -- "LegacyControllerAliases::loadAdminBridge('MatchesController', 'sportsmanagementControllermatches');" admin/controllers/matches.php
-          grep -Fq -- "LegacyControllerAliases::loadFormBridge('TreetoController', 'sportsmanagementControllerTreeto');" admin/controllers/treeto.php
-          grep -Fq -- "LegacyControllerAliases::loadFormBridge('TreetomatchController', 'sportsmanagementControllerTreetomatch');" admin/controllers/treetomatch.php
-          grep -Fq -- "LegacyControllerAliases::loadFormBridge('TreetonodeController', 'sportsmanagementControllerTreetonode');" admin/controllers/treetonode.php
-          grep -Fq -- "LegacyControllerAliases::loadAdminBridge('TreetosController', 'sportsmanagementControllertreetos');" admin/controllers/treetos.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/rosterpositions.php RosterpositionsController sportsmanagementControllerrosterpositions
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/matches.php MatchesController sportsmanagementControllermatches
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/treeto.php TreetoController sportsmanagementControllertreeto
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/treetomatch.php TreetomatchController sportsmanagementControllertreetomatch
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/treetonode.php TreetonodeController sportsmanagementControllertreetonode
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/treetos.php TreetosController sportsmanagementControllertreetos
           grep -Fq 'RandomPlayerHelper' modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_randomplayer/services/provider.php
           grep -Fq 'AbstractModuleDispatcher' modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php

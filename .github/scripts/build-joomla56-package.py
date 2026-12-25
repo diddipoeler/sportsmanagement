@@ -591,6 +591,42 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    'admin/controllers/extrafield.php': 'd816075428ecd9f00741f8fd1c39398238cde5706ac3a7d719280656e92aa26c',
+    'admin/controllers/extrafields.php': 'e4e3e6aeb5630b29754dc69193cea26f0b1e5b41bd63efe048c7fd4196d56413',
+    'admin/controllers/jlextassociation.php': '14b22db9a37593539b4092c4e3b786a05295c0cf5bc0e5b110e04d575f5462da',
+    'admin/controllers/jlextassociations.php': '06d0f076565d567e8412a8a96d92954a82b0cf9f0856ce9a287f4694f1b71733',
+    'admin/controllers/jlextfederation.php': '5149a3fedc02f785492a407e60bd0c316fea2a0805f02a476192b9acd1c8ccbb',
+    'admin/controllers/jlextfederations.php': 'e4ee5a659b522028eb20a36b5042405d7a2966bab65848520e4889a5507d09ec',
+    'admin/controllers/jsmgcalendars.php': '36f2f13a469ca1746af842c2b02d83a64e31a34b9dfdd9371b44cdbd4812ee17',
+    'admin/controllers/player.php': 'f8d7c2b9aa477670bd22e61b7fe9ffe942b1d86cdd640381fc9cee3011314771',
+    'admin/controllers/players.php': 'bfad38e73dbf48379cb8db271f16e993a07085a11d758e8f0c270916f3f8ae0c',
+    'admin/controllers/playground.php': 'bd7da4f19269661125bf483268664407adb6334678e68368dbc228371390c453',
+    'admin/controllers/playgrounds.php': 'a4232da6ed45d3e02c44b037b59b3781a614c9d2ddce566f53abe765ce337980',
+    'admin/controllers/predictiongame.php': '3b88d05d1df21c48e3f0a69289a6dace4fecf09994530139a8fe527270d1421d',
+    'admin/controllers/predictiongames.php': 'ef57f6e8f3d3af9ac8454ddfdd5b02da592b3c9fcb7ff719a70d7310eb7e02b1',
+    'admin/controllers/predictiongroups.php': '74ecd057a83098635bc5cecff1b05db9c862883072a65ab80ea92db8102c2ba0',
+    'admin/controllers/predictionrounds.php': 'c7a82faf44ef2125e7f1ffee8eb62ce4ed5f2a7e28c42ba69e3effbd630d3521',
+    'admin/controllers/projectposition.php': '6f77fcfbc132833fe88563c438b058067300a18a14685faa1df752831c584e1c',
+    'admin/controllers/projectpositions.php': '86ce509887fc3ad329b4ae0836a28ebac38eaf3890319c5d0ba32366897865b5',
+    'admin/controllers/projectreferee.php': '3563b4a08412e0f4b0dbdba2e835284350d44c49ca5d0991f2b03684f91249b7',
+    'admin/controllers/projectreferees.php': '6296b794ea77b10a58436f55b17c466dc2f4346c1da815abbfec0472cb4b4e36',
+    'admin/controllers/rosterposition.php': 'c19bedb00afe5482d72744ec05f7ea7c52db9348bcf841111d746fd808b81eea',
+    'admin/controllers/rosterpositions.php': 'cb618cd8d38b982a9cadcc9d55e0c0cacb3a8ef86f39768393d483dcf54569ba',
+    'admin/controllers/round.php': '664dcbf657b112916634cf5135132e5c6e4d79303a035cffda19b62155e01add',
+    'admin/controllers/seasons.php': '32adbc4ce6f7881db29631b89c9605de71fb911f836173e96e036742f5cf66c5',
+    'admin/controllers/sportsmanagement.php': '86e036c29d53aac7359fd29614155afb5cc801fb9fbb45ab87541632bb0fb5a9',
+    'admin/controllers/sportsmanagements.php': '0df46fe931a3bdef0fd02d906db06fb5a8c1d3b0450cb721ddb051b5e230b8cb',
+    'admin/controllers/sportstype.php': '0cfa77e950def845f466cf229019d8640c723c2ffe68f1e748d63dc8f25890da',
+    'admin/controllers/sportstypes.php': 'e27cd7d6894fa09add5e357aae30fdb82e7194fa36c8af86322c41699bf15732',
+    'admin/controllers/statistic.php': '9833137f5055f6f8d003b27d058bd2a1650b449b1fb832ee1602ffde7828cebf',
+    'admin/controllers/statistics.php': 'f2f597a1df76c4549fa62ddb6a4fc74f2eb42025d96f335a649f2bf194028cb5',
+    'admin/controllers/teamplayer.php': 'd32d6605fe094ecec8233114efcb9fe2ca9a23d1cb97d0778b7ba32a53eaf707',
+    'admin/controllers/teamplayers.php': 'c38ab4f1db6dd35421053cc86d4b563c3b94bfd3ac5509142c6bdecd2517967d',
+    'admin/controllers/teams.php': '1948936490b842cde35b88acd99e1a91f3343a6241d9dad04d60e646ad40e8db',
+    'admin/controllers/template.php': 'a8c6277a8637f7688756c3f4df736d5a70cacc729f357963e3f7d4600fedd570',
+    'admin/controllers/templates.php': 'f284dd40331a7d4276a56c534084447d7cb11593cad02f98c5990aab214dcbce',
+    'admin/controllers/treeto.php': '428ebbcfc7e2929294b58097caea88d549f541d5eeabc930a7cefaea17a52801',
+    'admin/controllers/treetos.php': '9651d1bdb24bf3624be013fc55ebedacf23162f13f8acd5319c5a3c0b43c4498',
     'admin/controllers/agegroup.php': '4c1509348354a19dc7196e282dd96db884b4c769b8848058f289d2579e03847a',
     'admin/controllers/agegroups.php': 'ef6cd05c69fbf150526ceaa9592451d55f20011cdedaa7a1b8eef65bf338d5be',
     'admin/controllers/club.php': '1dd503fc36575b5c7158274eec28fac8b60a104ebbdd20dc7e8a0832f650d553',
@@ -2185,7 +2221,7 @@ REVIEWED_COMPONENT_HELPER_GROUPS = (
 # All three presentation helpers passed the reduced Joomla 5/6 installation
 # matrix (51759484771). The registered native loader must match the reviewed bytes.
 PRESENTATION_HELPER_TRIAL_LOADER = "site/src/Service/LegacyPresentationLoader.php"
-PRESENTATION_HELPER_TRIAL_LOADER_SHA = "86dc243fd408186deddf6a50c6dc1904625385fdaf4bb43462d6f8467015dab3"
+PRESENTATION_HELPER_TRIAL_LOADER_SHA = "0618bf7eefd40fc149ed926493973e817503e7c17a5103835d58f89de7f40569"
 REVIEWED_PRESENTATION_HELPER_GROUPS = (
     ({"site/helpers/route.php": "d5a169c9c17f2862655b5e4dab9b21cea7a0a03fd16cf1b5ecd4b8cede50a189"}, (
         "site/src/Helper/RouteHelper.php",

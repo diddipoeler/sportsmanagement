@@ -14,7 +14,9 @@ on:
       - 'admin/controllers/eventtypes.php'
       - 'admin/src/Controller/EventtypesController.php'
       - 'admin/controllers/extrafield.php'
+      - 'admin/src/Controller/ExtrafieldController.php'
       - 'admin/controllers/extrafields.php'
+      - 'admin/src/Controller/ExtrafieldsController.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch3.yml'
@@ -31,7 +33,9 @@ on:
       - 'admin/controllers/eventtypes.php'
       - 'admin/src/Controller/EventtypesController.php'
       - 'admin/controllers/extrafield.php'
+      - 'admin/src/Controller/ExtrafieldController.php'
       - 'admin/controllers/extrafields.php'
+      - 'admin/src/Controller/ExtrafieldsController.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch3.yml'
@@ -106,8 +110,8 @@ jobs:
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyControllerAliases.php
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyControllerAliases.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/eventtypes.php EventtypesController sportsmanagementControllereventtypes
-          grep -Fq -- "LegacyControllerAliases::loadFormBridge('ExtrafieldController', 'sportsmanagementControllerextrafield');" admin/controllers/extrafield.php
-          grep -Fq -- "LegacyControllerAliases::loadAdminBridge('ExtrafieldsController', 'sportsmanagementControllerextrafields');" admin/controllers/extrafields.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/extrafield.php ExtrafieldController sportsmanagementControllerextrafield
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/extrafields.php ExtrafieldsController sportsmanagementControllerextrafields
           grep -Fq 'ClubiconsHelper' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
 
           echo 'Joomla 5/6 site/admin/modules batch 3 contracts OK'
