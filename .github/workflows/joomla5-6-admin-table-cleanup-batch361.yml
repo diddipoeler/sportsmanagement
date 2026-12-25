@@ -32,6 +32,14 @@ jobs:
             admin/tables/sportsmanagement.php
           )
           for file in "${files[@]}"; do
+            if [[ "$file" == admin/tables/* ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                name=$(basename "$file" .php)
+                php -l "admin/src/Table/${name^}Table.php"
+                continue
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -45,5 +53,12 @@ jobs:
           grep -Fq -- "parent::__construct('#__sportsmanagement_user_extra_fields_values', 'id', \$db)" admin/src/Table/UserextrafieldsvaluesTable.php
           grep -Fq -- 'class SmquotestxtCompatibilityTable' admin/src/Table/SmquotestxtCompatibilityTable.php
           for file in admin/tables/smquotestxt.php admin/tables/userextrafieldsvalues.php admin/tables/predictionmember.php admin/tables/predictionresult.php admin/tables/smquote.php admin/tables/sportsmanagement.php; do
-            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ "$file" == admin/tables/* ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                name=$(basename "$file" .php)
+                php -l "admin/src/Table/${name^}Table.php"
+                continue
+              fi
+            fi
           done

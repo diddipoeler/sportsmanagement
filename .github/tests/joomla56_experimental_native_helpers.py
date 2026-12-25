@@ -171,7 +171,7 @@ class NativeHelperTrialTest(unittest.TestCase):
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes((ROOT / name).read_bytes())
                 expected.update(map(PurePosixPath, group))
-            self.assertEqual(len(expected), 7)
+            self.assertEqual(len(expected), 3)
             self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], set())
             self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0], expected)
             for group, natives in groups:
@@ -186,6 +186,36 @@ class NativeHelperTrialTest(unittest.TestCase):
                 original = native.read_bytes()
                 native.unlink()
                 self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0],
+                                 expected - set(map(PurePosixPath, group)))
+                native.write_bytes(original)
+
+
+    def test_promoted_component_helper_groups_are_atomic(self):
+        manifest = ET.fromstring('<extension type="component" method="upgrade"/>')
+        groups = BUILDER.REVIEWED_COMPONENT_HELPER_GROUPS
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            expected = set()
+            for group, natives in groups:
+                for name in (*group, *natives):
+                    path = root / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes((ROOT / name).read_bytes())
+                expected.update(map(PurePosixPath, group))
+            self.assertEqual(len(expected), 7)
+            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], expected)
+            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0], expected)
+            for group, natives in groups:
+                old = root / next(iter(group))
+                original = old.read_bytes()
+                old.write_bytes(b'<?php // overridden helper')
+                self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0],
+                                 expected - set(map(PurePosixPath, group)))
+                old.write_bytes(original)
+                native = root / natives[0]
+                original = native.read_bytes()
+                native.unlink()
+                self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0],
                                  expected - set(map(PurePosixPath, group)))
                 native.write_bytes(original)
 

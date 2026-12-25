@@ -50,6 +50,14 @@ jobs:
             admin/tables/trainingdata.php
           )
           for file in "${files[@]}"; do
+            if [[ "$file" == admin/tables/* ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                name=$(basename "$file" .php)
+                php -l "admin/src/Table/${name^}Table.php"
+                continue
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -59,11 +67,17 @@ jobs:
             ! grep -Fq -- 'Restricted access' "$file"
           done
           for file in admin/tables/projectposition.php admin/tables/rosterposition.php admin/tables/teamplayer.php admin/tables/trainingdata.php; do
-            grep -Fq -- 'class_alias(' "$file"
-            grep -Fq -- 'throw new \\RuntimeException' "$file"
+            if [[ "$file" == admin/tables/* ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                name=$(basename "$file" .php)
+                php -l "admin/src/Table/${name^}Table.php"
+                continue
+              fi
+            fi
             ! grep -Fq -- 'extends JSMTable' "$file"
             ! grep -Fq -- 'sportsmanagementHelper::getDBConnection' "$file"
           done
-          grep -Fq -- "parent::__construct('#__sportsmanagement_project_position', 'id', $db)" admin/src/Table/ProjectpositionTable.php
-          grep -Fq -- "parent::__construct('#__sportsmanagement_season_team_person_id', 'id', $db)" admin/src/Table/TeamplayerTable.php
-          grep -Fq -- "parent::__construct('#__sportsmanagement_team_trainingdata', 'id', $db)" admin/src/Table/TrainingdataTable.php
+          grep -Fq -- "parent::__construct('#__sportsmanagement_project_position', 'id', \$db, \$resolved)" admin/src/Table/ProjectpositionTable.php
+          grep -Fq -- "parent::__construct('#__sportsmanagement_season_team_person_id', 'id', \$db, \$resolved)" admin/src/Table/TeamplayerTable.php
+          grep -Fq -- "parent::__construct('#__sportsmanagement_team_trainingdata', 'id', \$db)" admin/src/Table/TrainingdataTable.php

@@ -9,6 +9,28 @@
 define('_JEXEC', 1);
 define('JPATH_SITE', dirname(__DIR__, 2) . '/site');
 define('JPATH_ADMINISTRATOR', dirname(__DIR__, 2) . '/admin');
+require_once JPATH_SITE . '/src/Service/LegacyPresentationLoader.php';
+\Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader::register();
+\Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader::register();
+if (!class_exists('SPORTSMANAGEMENTHELPERROUTE')
+    || !class_exists('sportsmanagementHelperHtml')
+    || !class_exists('JSMPredictionHelperRoute')
+    || !class_exists('JSMRanking')
+    || !class_exists('JSMRankingTeamClass', false)
+    || !is_a('JSMRanking', \Diddipoeler\Component\SportsManagement\Site\Legacy\Ranking\JSMRanking::class, true)
+    || class_exists('SportsManagementUnknownPresentationHelper')) {
+    throw new RuntimeException('Native presentation aliases failed.');
+}
+foreach (['route.php', 'html.php', 'predictionroute.php', 'ranking.php'] as $name) {
+    if (in_array(JPATH_SITE . '/helpers/' . $name, get_included_files(), true)) {
+        throw new RuntimeException('Native presentation alias loaded an old helper: ' . $name);
+    }
+}
+$adminLegacyModel = file_get_contents(JPATH_ADMINISTRATOR . '/src/Legacy/JSMModelAdmin.php');
+if (!str_contains($adminLegacyModel, 'ImageSelectHelper::sanitize(')
+    || str_contains($adminLegacyModel, 'ImageSelectSM::')) {
+    throw new RuntimeException('Legacy administrator model did not use the native image helper.');
+}
 require_once JPATH_SITE . '/src/Helper/RouteHelper.php';
 require JPATH_ADMINISTRATOR . '/src/Helper/Select2FormBehaviorHelper.php';
 require JPATH_ADMINISTRATOR . '/helpers/sportsmanagement.php';

@@ -38,7 +38,7 @@ use Exception;
 use InvalidArgumentException;
 use RuntimeException;
 use stdClass;
-use ImageSelectSM;
+use Diddipoeler\Component\SportsManagement\Site\Helper\ImageSelectHelper;
 use sportsmanagementModeldatabasetool;
 
 /**
@@ -2188,7 +2188,7 @@ $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' jsmjinput id '.$
                 throw new \RuntimeException('Unsupported remote image format.');
             }
 
-            $filename = ImageSelectSM::sanitize($directory, pathinfo($filename, PATHINFO_FILENAME) . '.' . $extension);
+            $filename = ImageSelectHelper::sanitize($directory, pathinfo($filename, PATHINFO_FILENAME) . '.' . $extension);
             if (!is_string($filename) || $filename === '' || basename($filename) !== $filename)
             {
                 throw new \RuntimeException('Invalid local image filename.');

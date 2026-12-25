@@ -35,6 +35,14 @@ jobs:
             admin/tables/predictionadmin.php
           )
           for file in "${files[@]}"; do
+            if [[ "$file" == admin/tables/* ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                name=$(basename "$file" .php)
+                php -l "admin/src/Table/${name^}Table.php"
+                continue
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -42,5 +50,4 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
-            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done
