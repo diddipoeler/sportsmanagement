@@ -64,5 +64,4 @@ jobs:
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treetonode.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treetomatch.php
-          grep -Fq -- 'SportsManagementAdminModel::class =>' admin/models/smquote.php
-          grep -Fq -- 'SmquoteModel::class =>' admin/models/smquote.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/smquote.php SmquoteModel sportsmanagementModelsmquote
