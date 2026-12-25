@@ -255,7 +255,7 @@ jobs:
         run: |
           set -euo pipefail
           countries=/var/www/html/components/com_sportsmanagement/helpers/countries.php
-          if [[ "${{ matrix.scenario }}" == "upgrade" ]] || [[ "${{ inputs.reduced }}" != "true" ]]; then
+          if [[ "${{ matrix.scenario }}" == "upgrade" ]]; then
             docker exec jsm-joomla test -f "$countries"
           else
             docker exec jsm-joomla test ! -e "$countries"
@@ -895,7 +895,7 @@ jobs:
           _, standard = builder.reviewed_native_entrypoint_trial(root, manifest)
           extended = '${{ inputs.reduced }}' == 'true'
           omitted, trial = builder.experimental_native_helper_bridges(root, manifest, standard, extended=extended)
-          assert len(omitted) == (55 if extended else 53), omitted
+          assert len(omitted) == 55, omitted
           with ZipFile('dist/com_sportsmanagement-joomla5-6.zip') as archive:
               names = set(archive.namelist())
               for path in omitted:

@@ -7,6 +7,7 @@ name: Joomla 5/6 legacy application and federation regression
       - 'site/models/sportsmanagement.php'
       - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'admin/helpers/sportsmanagement.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
@@ -35,15 +36,17 @@ jobs:
       - name: Syntax and required PHP metadata
         run: |
           php -l site/src/Model/SportsmanagementLegacyModel.php
-          php -l admin/helpers/sportsmanagement.php
+          test ! -e admin/helpers/sportsmanagement.php
+          php -l admin/src/Helper/SportsManagementHelper.php
+          php -l site/src/Service/LegacyPresentationLoader.php
           php -l modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           php -l .github/tests/joomla56-legacy-app-federation-regression.php
-          php .github/scripts/check-php-headers.php site/src/Model/SportsmanagementLegacyModel.php admin/helpers/sportsmanagement.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          php .github/scripts/check-php-headers.php site/src/Model/SportsmanagementLegacyModel.php site/src/Service/LegacyPresentationLoader.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
       - name: Confirm full function descriptions in site, admin and module
         run: |
           php .github/scripts/check-php-function-docs.php \
             site/src/Model/SportsmanagementLegacyModel.php \
-            admin/helpers/sportsmanagement.php \
+            site/src/Service/LegacyPresentationLoader.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
       - name: Verify legacy resolvers and bounded federation IDs

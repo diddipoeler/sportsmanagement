@@ -6,14 +6,18 @@ on:
     paths:
       - 'site/models/jsonfeed.php'
       - 'site/models/jltournamenttree.php'
+      - 'site/src/Model/JltournamenttreeModel.php'
       - 'site/models/leaguechampionoverview.php'
+      - 'site/src/Model/LeaguechampionoverviewModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch475.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/jsonfeed.php'
       - 'site/models/jltournamenttree.php'
+      - 'site/src/Model/JltournamenttreeModel.php'
       - 'site/models/leaguechampionoverview.php'
+      - 'site/src/Model/LeaguechampionoverviewModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch475.yml'
 
 permissions:
@@ -31,30 +35,20 @@ jobs:
       - name: Validate Joomla 5/6 compatibility
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/jltournamenttree.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/leaguechampionoverview.php
           set -euo pipefail
-          files=(
-            site/models/jsonfeed.php
-            site/models/jltournamenttree.php
-            site/models/leaguechampionoverview.php
-          )
-          for file in "${files[@]}"; do
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/jsonfeed.php
+          for name in Jsonfeed Jltournamenttree Leaguechampionoverview; do
+            file="site/src/Model/${name}Model.php"
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
           done
-
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/jsonfeed.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/jsonfeed.php
-          grep -Fq -- 'GoogleCalendarReadService.php' site/models/jsonfeed.php
-          ! grep -Fq -- 'require_once JPATH_SITE' site/models/jsonfeed.php
-
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/jltournamenttree.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/jltournamenttree.php
-          grep -Fq -- 'SportsManagementProjectModel.php' site/models/jltournamenttree.php
-
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/leaguechampionoverview.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/leaguechampionoverview.php
-          grep -Fq -- 'SportsManagementProjectModel.php' site/models/leaguechampionoverview.php
+          loader=site/src/Legacy/LegacySiteModelAliases.php
+          php -l "$loader"
+          for dependency in SportsManagementDatabaseResolver.php SportsManagementSiteApplicationResolver.php GoogleCalendarReadService.php SportsManagementProjectModel; do
+            grep -Fq -- "$dependency" "$loader"
+          done
+          grep -Fq -- 'throw new \RuntimeException' "$loader"

@@ -8,6 +8,7 @@ on:
       - 'admin/src/View/Teams/**'
       - 'admin/tmpl/teams/**'
       - 'admin/views/teams/view.html.php'
+      - 'admin/src/View/Teams/HtmlView.php'
       - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
@@ -20,6 +21,7 @@ on:
       - 'admin/src/View/Teams/**'
       - 'admin/tmpl/teams/**'
       - 'admin/views/teams/view.html.php'
+      - 'admin/src/View/Teams/HtmlView.php'
       - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
@@ -36,13 +38,14 @@ jobs:
       - name: Lint native teams stack
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/teams/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/teams/tmpl/default.php
           set -euo pipefail
           for file in \
             admin/src/Model/TeamsModel.php \
             admin/src/View/Teams/HtmlView.php \
             admin/tmpl/teams/default.php \
-            admin/views/teams/view.html.php \
+            admin/src/View/Teams/HtmlView.php \
             admin/tmpl/teams/default.php; do
             test -f "$file"
             php -l "$file"
@@ -58,7 +61,6 @@ jobs:
           model = Path('admin/src/Model/TeamsModel.php').read_text(encoding='utf-8')
           view = Path('admin/src/View/Teams/HtmlView.php').read_text(encoding='utf-8')
           template = Path('admin/tmpl/teams/default.php').read_text(encoding='utf-8')
-          legacy_view = Path('admin/views/teams/view.html.php').read_text(encoding='utf-8')
 
           expected = {
               'native model database': (model, '$this->getDatabase()'),
@@ -72,7 +74,7 @@ jobs:
               if needle not in text:
                   raise SystemExit(f'{name} contract missing: {needle}')
 
-          active = '\n'.join((model, view, template, legacy_view))
+          active = '\n'.join((model, view, template))
           for needle in (
               'BaseDatabaseModel::getInstance(', 'Factory::getDbo()', 'Factory::getContainer()',
               'JLoader::import(', 'jimport(', 'JError::', 'sportsmanagementHelper::addTemplatePaths('

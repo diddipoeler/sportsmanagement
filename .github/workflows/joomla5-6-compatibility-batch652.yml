@@ -7,6 +7,7 @@ on:
       - 'admin/models/match.php'
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/helpers/countries.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Helper/CountriesHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
@@ -17,6 +18,7 @@ on:
       - 'admin/models/match.php'
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/helpers/countries.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Helper/CountriesHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
@@ -38,11 +40,13 @@ jobs:
       - name: Validate Joomla 5/6 compatibility
         shell: bash
         run: |
+          test ! -e site/helpers/countries.php
           set -euo pipefail
 
           files=(
             admin/src/Model/MatchLegacyModel.php
-            site/helpers/countries.php
+            site/src/Service/LegacyPresentationLoader.php
+            site/src/Helper/CountriesHelper.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           )
 

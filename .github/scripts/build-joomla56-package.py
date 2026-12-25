@@ -642,6 +642,11 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "admin/models/predictionmember.php": "76f9ed4438ade01f0138e4c079b00b1b569e3e7e7bdca240a5f53d2989b33850",
+    "admin/models/trainingdata.php": "32dd031957d53f15f7f4b9e9763f7cafcb5ebeca8f600ac5d8c2d89c2f8ae50a",
+    "admin/models/trainingsdata.php": "20c0847a81ee6f3a9a39ce1e9c0d5d4a6c801fcebd05790e455aa3154cd9c0be",
+    "site/models/jltournamenttree.php": "88fa44efa7120e9278878470654d4d9ad1d4d56a469ba59d5c1e1a22289b9774",
+    "site/models/leaguechampionoverview.php": "166c3fa2185882604c51b5784413f6e514037f89d1f65eeb34f7e460eda040d0",
     "admin/models/projectreferees.php": "1f640c43a40981a81d9d3fa10cdda46868dbde8887cf19d2212061f6989be118",
     "admin/models/predictionmembers.php": "e05619f1ed60b88fe63cab8e578de0750ef97217facc459b8e2012a728591af9",
     "admin/models/projectreferee.php": "805b258584ec734f2d7400eabc61ba171d0a91816ab27d55b76371243da749a8",
@@ -1276,6 +1281,7 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 # Verified installer hashes for retired native HTML-view forwarding files.
 SOURCE_RETIRED_VIEW_HASHES = {
+    "admin/views/teams/view.html.php": "1bfdffd0498fc672779f4faa5fa3a2875cdf3be463bfbdd047307018fe6a7faf",
     "site/views/matchreport/view.html.php": "fd5664bed13bf89cc72b6dcb55f71d2b8166c7f0470352bb8daf6a9752ace9c0",
     "site/views/rankingplayerbillard/view.html.php": "b1c1ee825413b31f5d750599dac2ccf37642ec84f160c98e6c3b654374ff606e",
     "admin/views/currentseasons/view.html.php": "dbb1bbd098ba6d9f1542394ffffaecc5aa1997bfae12e0ae9347bd64220cbeac",
@@ -2040,6 +2046,8 @@ NATIVE_PLUGIN_BRIDGE_TRIAL = {
 # install/upgrade runs. Keep paths in verification inventories without adding
 # them to the production upgrade deletion list.
 SOURCE_RETIRED_NATIVE_BRIDGES = {
+    "admin/helpers/sportsmanagement.php",
+    "site/helpers/countries.php",
     "site/helpers/html.php",
     "site/helpers/comments.php",
     "site/helpers/imageselect.php",
@@ -2407,13 +2415,7 @@ PROMOTED_PRESENTATION_HELPERS = {
         "site/src/Helper/MatchCommentsHelper.php": "73fdf5b4b604cf58564b43b2e98906dc6c418166986b4cf09e68b4f7ba40fda2",
         "site/src/Service/SportsManagementDatabaseResolver.php": "e07e60fd3f6fbeaff97bd34d26da61d2a255c739e0f8b0b3f1d2355cb57355c8",
     }),
-}
-
-
-# Experimental only: the two remaining native presentation aliases are tested
-# without their legacy files. Preserve the standard installer until real reduced
-# Joomla 5 and 6 installations have verified both clients.
-NEXT_PRESENTATION_HELPER_TRIALS = {
+    # Passed reduced Joomla 5 and 6 reinstall and upgrade run 51846705144.
     "admin/helpers/sportsmanagement.php": ("03c8ba39ccaa3a7422e39ec6acef7e1281358bf41dd6768292d61ee13713ee14", {
         "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
         "site/src/Legacy/LegacyBootstrap.php": "572774ce2d580e3db1ee3f4adb41cdc582584a61dca91a7252291b57ea367061",
@@ -2430,12 +2432,11 @@ NEXT_PRESENTATION_HELPER_TRIALS = {
     }),
 }
 
-
 def experimental_native_helper_bridges(root, manifest, native_manifests, extended=False):
     """Select exact historical bridges confirmed in reduced installation tests.
 
-    All 53 promoted candidates apply to every package. The extended
-    option additionally trials both remaining native presentation aliases.
+    All 55 promoted candidates apply to every package. The extended
+    option is retained for compatibility.
 
     Start with the standard package's already rewritten manifest where one
     exists; never reintroduce a removed entry. Require native providers,
@@ -2542,13 +2543,6 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
                 (root / dep).read_bytes()).hexdigest() == digest
                for dep, digest in dependencies.items()):
             omissions.add(path)
-    if extended:
-        for name, (checksum, dependencies) in NEXT_PRESENTATION_HELPER_TRIALS.items():
-            reviewed = {name: checksum, **dependencies}
-            if all(regular(PurePosixPath(path)) and hashlib.sha256(
-                    (root / path).read_bytes()).hexdigest() == digest
-                   for path, digest in reviewed.items()):
-                omissions.add(PurePosixPath(name))
     return omissions, replacements
 
 
@@ -2735,7 +2729,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Reduced-only trial: also omit the administrator and countries helper bridges")
+                        help="Compatibility option: reviewed presentation helper bridges are omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

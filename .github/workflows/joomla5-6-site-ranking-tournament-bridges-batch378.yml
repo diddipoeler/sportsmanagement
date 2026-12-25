@@ -8,6 +8,7 @@ on:
       - 'site/models/tournamentbracket.php'
       - 'site/src/Model/TournamentbracketModel.php'
       - 'site/models/leaguechampionoverview.php'
+      - 'site/src/Model/LeaguechampionoverviewModel.php'
       - '.github/workflows/joomla5-6-site-ranking-tournament-bridges-batch378.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/models/tournamentbracket.php'
       - 'site/src/Model/TournamentbracketModel.php'
       - 'site/models/leaguechampionoverview.php'
+      - 'site/src/Model/LeaguechampionoverviewModel.php'
       - '.github/workflows/joomla5-6-site-ranking-tournament-bridges-batch378.yml'
 
 permissions:
@@ -33,6 +35,7 @@ jobs:
       - name: Validate site ranking and tournament bridges
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/leaguechampionoverview.php
           set -euo pipefail
           files=(
             site/models/rankingalltime.php

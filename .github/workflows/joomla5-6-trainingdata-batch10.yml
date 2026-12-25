@@ -58,6 +58,8 @@ jobs:
       - name: Validate training data migration
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/trainingdata.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/trainingsdata.php
           set -euo pipefail
 
           files=(
@@ -123,8 +125,6 @@ jobs:
           grep -Fq 'administratorApplication()->enqueueMessage' admin/src/Model/TrainingdataModel.php
           grep -Fq 'administratorApplication()->getIdentity()' admin/src/Model/TrainingsdataModel.php
           grep -Fq "#__sportsmanagement_team_trainingdata" admin/src/Table/TeamTrainingDataTable.php
-          grep -Fq "LegacyModelAliases::loadAdminBridge('TrainingdataModel', 'sportsmanagementModeltrainingdata');" admin/models/trainingdata.php
-          grep -Fq "LegacyModelAliases::loadAdminBridge('TrainingsdataModel', 'sportsmanagementModeltrainingsdata');" admin/models/trainingsdata.php
           grep -Fq "LegacyTableAliases::loadBridge('TeamTrainingDataTable', 'sportsmanagementTableTeamTrainingData');" admin/tables/teamtrainingdata.php
           test ! -e modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_trainingsdata/services/provider.php

@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/models/sportstype.php'
       - 'admin/models/trainingsdata.php'
+      - 'admin/src/Model/TrainingsdataModel.php'
       - 'admin/models/predictiongame.php'
       - 'admin/src/Model/PredictiongameModel.php'
       - 'admin/models/predictiongames.php'
@@ -19,6 +20,7 @@ on:
     paths:
       - 'admin/models/sportstype.php'
       - 'admin/models/trainingsdata.php'
+      - 'admin/src/Model/TrainingsdataModel.php'
       - 'admin/models/predictiongame.php'
       - 'admin/src/Model/PredictiongameModel.php'
       - 'admin/models/predictiongames.php'
@@ -43,6 +45,7 @@ jobs:
       - name: Validate Joomla 5/6 compatibility
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/trainingsdata.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictionmembers.php
           set -euo pipefail
 

@@ -8,6 +8,7 @@ on:
       - 'site/settings/default/results.xml'
       - 'site/settings/default/teamplan.xml'
       - 'admin/views/teams/view.html.php'
+      - 'admin/src/View/Teams/HtmlView.php'
       - 'modules/mod_sportsmanagement_playgroundplan/mod_sportsmanagement_playgroundplan.xml'
       - 'modules/mod_sportsmanagement_playgroundplan/update-server.xml'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php'
@@ -19,6 +20,7 @@ on:
       - 'site/settings/default/results.xml'
       - 'site/settings/default/teamplan.xml'
       - 'admin/views/teams/view.html.php'
+      - 'admin/src/View/Teams/HtmlView.php'
       - 'modules/mod_sportsmanagement_playgroundplan/**'
       - '.github/workflows/joomla5-6-site-admin-playgroundplan-batch136.yml'
 
@@ -39,10 +41,11 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/teams/view.html.php
           set -euo pipefail
 
           files=(
-            admin/views/teams/view.html.php
+            admin/src/View/Teams/HtmlView.php
             modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
           )
 
@@ -83,13 +86,10 @@ jobs:
             fi
           done
 
-          admin_bridge=admin/views/teams/view.html.php
           manifest=modules/mod_sportsmanagement_playgroundplan/mod_sportsmanagement_playgroundplan.xml
           update=modules/mod_sportsmanagement_playgroundplan/update-server.xml
           dispatcher=modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
 
-          grep -Fq 'LegacyAdministratorViewAliases.php' "$admin_bridge"
-          grep -Fq "LegacyAdministratorViewAliases::load('Teams', 'sportsmanagementViewTeams')" "$admin_bridge"
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
 
           grep -Fq '<version>5.6.0</version>' "$manifest"

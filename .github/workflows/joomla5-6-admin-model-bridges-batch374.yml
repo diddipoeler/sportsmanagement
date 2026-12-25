@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/trainingsdata.php'
+      - 'admin/src/Model/TrainingsdataModel.php'
       - 'admin/models/teamstaffs.php'
       - 'admin/src/Model/TeamstaffsModel.php'
       - 'admin/models/currentseasons.php'
@@ -17,6 +18,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/trainingsdata.php'
+      - 'admin/src/Model/TrainingsdataModel.php'
       - 'admin/models/teamstaffs.php'
       - 'admin/src/Model/TeamstaffsModel.php'
       - 'admin/models/currentseasons.php'
@@ -41,6 +43,7 @@ jobs:
       - name: Validate administrator model bridges
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/trainingsdata.php
           set -euo pipefail
           files=(
             admin/models/trainingsdata.php

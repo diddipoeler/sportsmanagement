@@ -67,7 +67,8 @@ if (!class_exists('sportsmanagementModelComments', false)
     || in_array(JPATH_SITE . '/helpers/comments.php', get_included_files(), true)) {
     throw new RuntimeException('Native comments aliases failed.');
 }
-if (is_file(JPATH_SITE . '/helpers/comments.php') || is_file(JPATH_SITE . '/helpers/html.php')) {
+if (is_file(JPATH_SITE . '/helpers/comments.php') || is_file(JPATH_SITE . '/helpers/html.php')
+    || is_file(JPATH_SITE . '/helpers/countries.php') || is_file(JPATH_ADMINISTRATOR . '/helpers/sportsmanagement.php')) {
     throw new RuntimeException('Retired helper entry file is still present.');
 }
 require_once JPATH_SITE . '/src/Helper/HtmlPresentationHelper.php';

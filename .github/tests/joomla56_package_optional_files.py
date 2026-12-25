@@ -50,7 +50,7 @@ class OptionalFilesTest(unittest.TestCase):
         entries, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
         helpers, replacements = BUILDER.experimental_native_helper_bridges(ROOT, manifest, replacements)
         retired = {PurePosixPath(path) for path in BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES}
-        self.assertEqual(len(retired), 84)
+        self.assertEqual(len(retired), 86)
         self.assertTrue(retired <= entries | helpers)
         for path in retired:
             self.assertFalse((ROOT / path).exists())
@@ -71,6 +71,12 @@ class OptionalFilesTest(unittest.TestCase):
                 self.assertNotIn(path.name, [(node.text or "").strip() for node in tree.findall("files/filename")])
                 self.assertTrue((ROOT / path.parent / "services/provider.php").is_file())
             self.assertNotIn(str(path), BUILDER.legacy_cleanup_inventory(ROOT, retired))
+
+    def test_orphan_world_navigation_module_is_not_packaged(self):
+        manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
+        name = "mod_sportsmanagement_world_navigation_menu"
+        self.assertNotIn(name, {node.get("module") for node in manifest.findall("modules/module")})
+        self.assertFalse((ROOT / "modules" / name).exists())
 
     def test_native_entrypoint_trial_preserves_all_other_manifest_data(self):
         manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
@@ -508,7 +514,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 186)
+        self.assertEqual(len(retired), 191)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT))
@@ -600,7 +606,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_views_preserve_alias_and_cleanup_hash(self):
         retired = BUILDER.SOURCE_RETIRED_VIEW_HASHES
-        self.assertEqual(len(retired), 112)
+        self.assertEqual(len(retired), 113)
         paths = {PurePosixPath(path) for path in retired}
         selected = BUILDER.reviewed_administrator_view_bridges(ROOT) | BUILDER.reviewed_site_view_bridges(ROOT)
         self.assertTrue(paths <= selected)
@@ -1043,7 +1049,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_admin_layouts_keep_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_ADMIN_LAYOUTS
-        self.assertEqual(len(retired), 186)
+        self.assertEqual(len(retired), 191)
         selected = (BUILDER.legacy_agegroup_layout_bridges(ROOT)
                     | BUILDER.legacy_season_layout_bridges(ROOT)
                     | BUILDER.reviewed_admin_list_layout_bridges(ROOT))

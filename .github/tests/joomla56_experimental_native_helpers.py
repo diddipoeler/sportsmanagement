@@ -260,7 +260,7 @@ class NativeHelperTrialTest(unittest.TestCase):
                 self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0], set())
                 path.write_bytes(original)
 
-    def test_retired_html_and_comments_omissions_require_native_dependencies(self):
+    def test_retired_presentation_aliases_require_native_dependencies(self):
         manifest = ET.fromstring('<extension type="component" method="upgrade"/>')
         for old, (_, dependencies) in BUILDER.PROMOTED_PRESENTATION_HELPERS.items():
             with self.subTest(old=old), TemporaryDirectory() as directory:
@@ -282,27 +282,6 @@ class NativeHelperTrialTest(unittest.TestCase):
                 (root / old).parent.mkdir(parents=True, exist_ok=True)
                 (root / old).write_bytes(b"<?php // locally customised wrapper")
                 self.assertNotIn(path, BUILDER.experimental_native_helper_bridges(root, manifest, {})[0])
-
-    def test_remaining_native_presentation_aliases_are_reduced_only(self):
-        manifest = ET.fromstring('<extension type="component" method="upgrade"/>')
-        for old, (_, dependencies) in BUILDER.NEXT_PRESENTATION_HELPER_TRIALS.items():
-            with self.subTest(old=old), TemporaryDirectory() as directory:
-                root = Path(directory)
-                for name in (old, *dependencies):
-                    path = root / name
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_bytes((ROOT / name).read_bytes())
-                path = PurePosixPath(old)
-                self.assertNotIn(path, BUILDER.experimental_native_helper_bridges(root, manifest, {})[0])
-                self.assertIn(path, BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0])
-                for name in (old, *dependencies):
-                    source = root / name
-                    original = source.read_bytes()
-                    source.write_bytes(original + b"\n// locally changed")
-                    self.assertNotIn(path, BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0])
-                    source.write_bytes(original)
-                (root / old).unlink()
-                self.assertNotIn(path, BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0])
 
 
 if __name__ == "__main__":

@@ -5,12 +5,14 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/views/teams/view.html.php'
+      - 'admin/src/View/Teams/HtmlView.php'
       - 'admin/views/predictiongroups/view.html.php'
       - '.github/workflows/joomla5-6-compatibility-batch584.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/views/teams/view.html.php'
+      - 'admin/src/View/Teams/HtmlView.php'
       - 'admin/views/predictiongroups/view.html.php'
       - '.github/workflows/joomla5-6-compatibility-batch584.yml'
 
@@ -29,6 +31,7 @@ jobs:
       - name: Validate Joomla 5/6 compatibility
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/teams/view.html.php
           set -euo pipefail
 
           files=(
@@ -39,6 +42,11 @@ jobs:
           for file in "${files[@]}"; do
             if [[ ! -e "$file" ]]; then
               case "$file" in
+                admin/views/teams/view.html.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/View/Teams/HtmlView.php
+                  continue
+                  ;;
                 admin/views/predictiongroups/view.html.php)
                   python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
                   php -l admin/src/View/Predictiongroups/HtmlView.php
