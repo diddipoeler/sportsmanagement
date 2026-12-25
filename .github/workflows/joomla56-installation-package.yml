@@ -348,7 +348,7 @@ jobs:
                   native = builder.native_form_bridge_target(root, old)
                   assert native is not None and str(native) in original, old
                   assert old not in original and cleanup.get(old) == digest, old
-              assert len(builder.SOURCE_RETIRED_ADMIN_LAYOUTS) == 177
+              assert len(builder.SOURCE_RETIRED_ADMIN_LAYOUTS) == 180
               assert len(builder.SOURCE_RETIRED_SITE_LAYOUTS) == 132
               for old, digest in (builder.SOURCE_RETIRED_ADMIN_LAYOUTS | builder.SOURCE_RETIRED_SITE_LAYOUTS).items():
                   assert not (root / old).exists(), old
@@ -393,7 +393,9 @@ jobs:
                   assert str(path) not in retained and str(path) not in cleanup, path
               all_trial, reduced_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements, extended=True)
               remaining = all_trial - experimental
-              assert not remaining, remaining
+              assert {str(path) for path in remaining} == {"site/helpers/html.php", "site/helpers/comments.php"}, remaining
+              assert all(str(path) in original and str(path) in expected
+                         and str(path) not in retained and str(path) not in cleanup for path in remaining)
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path
@@ -470,7 +472,7 @@ jobs:
                           assert nested.read(manifest.name) == replacements[manifest], manifest
                           assert 'services/provider.php' in nested.namelist(), path
                           assert 'src/Dispatcher/Dispatcher.php' in nested.namelist(), path
-          print('Verified 71 native-only entries and manifests in split packages.')
+          print('Verified 82 native-only entries and manifests in split packages.')
           PY
       - name: Upload combined experimental reduced package
         uses: actions/upload-artifact@v4

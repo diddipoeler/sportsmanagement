@@ -263,6 +263,9 @@ def duplicate_legacy_menu_metadata(root):
 # Previously reviewed exact administrator layout forwarders physically retired
 # from source. Keep their installer upgrade hashes while native targets exist.
 SOURCE_RETIRED_ADMIN_LAYOUTS = {
+    "admin/views/agegroups/tmpl/default.php": "b1db1932c02e45fe5c801b9d2b5a60d82378fdb89ab2f540856dfbef31a74a2c",
+    "admin/views/divisions/tmpl/default.php": "c04950c8ce81edc245b8f7ccea41d34703a472d9ce2aa007539396128132e1b5",
+    "admin/views/divisions/tmpl/massadd.php": "2538ab9f349c3a71bad2e961db91b42ee31bd7cee7271fc9bf99f5a48643e5e1",
     "admin/views/predictiongame/tmpl/edit.php": "66296bf6a9a040f13e8b801a9103c549322b76ab1483882787c325e8681a7f95",
     "admin/views/clubnames/tmpl/default.php": "869c89f7997069bc23e79c1dc0a0f242005d0c169bb58cbc65fc7e609a289dff",
     "admin/views/clubs/tmpl/default.php": "c9a10f1cb34994e5d67df4b7fb38e2037e15d755b0b281dfaa29aabe7a99910a",
@@ -2340,11 +2343,30 @@ REVIEWED_PRESENTATION_HELPER_GROUPS = (
 )
 
 
+# Experimental only: source-reviewed native HTML and comments registration.
+# Match the exact reviewed dependency bytes so an unreviewed loader or alias
+# change cannot silently remove a compatibility entry from a test archive.
+NEXT_PRESENTATION_HELPER_TRIALS = {
+    "site/helpers/html.php": ("ccc54b9caa8296e44250b346263c2ca73eac8d709d72e422c3d8096359e4fda5", {
+        "site/src/Legacy/LegacyBootstrap.php": "67dbf6df5a47e3e2e6dcacd47421362855c081f136abbba7fb65b212d9c6e395",
+        "site/src/Service/LegacyPresentationLoader.php": "0618bf7eefd40fc149ed926493973e817503e7c17a5103835d58f89de7f40569",
+        "site/src/Helper/HtmlPresentationHelper.php": "99421205af6852c8df22ae7564f447486eb12cfe1250fdb714cd015dd0f465aa",
+    }),
+    "site/helpers/comments.php": ("ef234221a964895e5f58accd7a8b287db4183f2f5eb8c5b84df2cc0b63784ec3", {
+        "site/src/Legacy/LegacyBootstrap.php": "67dbf6df5a47e3e2e6dcacd47421362855c081f136abbba7fb65b212d9c6e395",
+        "site/src/View/Results/HtmlView.php": "7a1ef6faf5e8a871edaa709530278c66946119a8db690c5558f441f07691c55f",
+        "site/src/Helper/LegacyCommentsFacade.php": "45f6469fd600cc7d584a9f59aea97a935dfcbeb67aa44bc7396f6fae0a3db584",
+        "site/src/Helper/MatchCommentsHelper.php": "73fdf5b4b604cf58564b43b2e98906dc6c418166986b4cf09e68b4f7ba40fda2",
+        "site/src/Service/SportsManagementDatabaseResolver.php": "e07e60fd3f6fbeaff97bd34d26da61d2a255c739e0f8b0b3f1d2355cb57355c8",
+    }),
+}
+
+
 def experimental_native_helper_bridges(root, manifest, native_manifests, extended=False):
     """Select exact historical bridges confirmed in reduced installation tests.
 
-    All 51 reviewed candidates apply to every package. The historical
-    extended option remains available for compatibility.
+    All 51 promoted candidates apply to every package. The extended
+    option additionally trials the latest HTML and comments entry files.
 
     Start with the standard package's already rewritten manifest where one
     exists; never reintroduce a removed entry. Require native providers,
@@ -2442,6 +2464,13 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
                     (root / name).read_bytes()).hexdigest() == checksum)
                for name, checksum in group.items()):
             omissions.update(map(PurePosixPath, group))
+    if extended:
+        for name, (checksum, dependencies) in NEXT_PRESENTATION_HELPER_TRIALS.items():
+            reviewed = {name: checksum, **dependencies}
+            if all(regular(PurePosixPath(path)) and hashlib.sha256(
+                    (root / path).read_bytes()).hexdigest() == digest
+                   for path, digest in reviewed.items()):
+                omissions.add(PurePosixPath(name))
     return omissions, replacements
 
 
@@ -2628,7 +2657,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Compatibility option: reviewed presentation helper bridges are omitted by default")
+                        help="Reduced-only trial: also omit the reviewed HTML and comments helper entry files")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

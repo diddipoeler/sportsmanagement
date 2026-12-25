@@ -140,7 +140,7 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/clubs/tmpl/default_clubs.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/curve/tmpl/default_colorlegend.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/curve/tmpl/default_curvejs.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/divisions/massadd.php' admin/views/divisions/tmpl/massadd.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/divisions/tmpl/massadd.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/imagehandler/tmpl/default_image.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/imagehandler/tmpl/upload.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/imagehandler/tmpl/uploaddraganddrop.php

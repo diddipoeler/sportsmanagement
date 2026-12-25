@@ -9,6 +9,10 @@
         <change>
             <item>Prepare the Joomla 5 and 6 development release with independently versioned component and module packages.</item>
             <item>Include the existing season reference validation and administrator persistence improvements.</item>
+            <item>Migrate 30 bundled modules and eight plugins to native Joomla service providers and namespaced entry points.</item>
+            <item>Replace reviewed historical MVC, layout and form forwarding files with native implementations; remove unchanged obsolete copies during upgrades.</item>
+            <item>Keep native HTML and comments compatibility aliases available without eagerly loading historical helper files.</item>
+            <item>Verify full and split installation, reinstall and upgrade scenarios on Joomla 5 and 6 before preparing a development release.</item>
         </change>
         <note>
             <item>Installation and upgrade verification required before public release.</item>

@@ -4,6 +4,12 @@ on:
     branches: [joomla5-6]
     paths:
       - '.github/workflows/joomla56-publish-installation-package.yml'
+      - 'sportsmanagement.xml'
+      - 'changelog.xml'
+      - 'package/modules/version.txt'
+      - '.github/scripts/build-joomla56-package.py'
+      - '.github/scripts/build-joomla56-split-packages.py'
+      - '.github/scripts/build-joomla56-update-feeds.py'
       - '.github/workflows/joomla56-real-installation.yml'
       - '.github/tests/joomla56_upgrade_fixture.sh'
       - '.github/tests/joomla56_frontend_http.sh'
@@ -148,6 +154,7 @@ jobs:
           Back up website files and the SQL database before updating.
           Do not uninstall the existing component to prepare an upgrade.
           The module package is optional and contains the 30 declared modules.
+          The component includes eight plugins with native Joomla service providers.
           It requires the enabled SportsManagement component version 4.24.03 or newer.
           The component and module package have independently tracked release versions.
           This development draft has a commit-specific tag; package versions are unchanged.

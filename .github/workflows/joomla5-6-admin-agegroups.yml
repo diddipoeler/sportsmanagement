@@ -114,7 +114,6 @@ jobs:
 
           files=(
             admin/views/agegroups/view.html.php
-            admin/views/agegroups/tmpl/default.php
             admin/tmpl/agegroups/default.php
             admin/src/View/Agegroups/HtmlView.php
             admin/src/Model/AgegroupsModel.php
@@ -127,12 +126,11 @@ jobs:
           done
 
           legacy_view=admin/views/agegroups/view.html.php
-          legacy_template=admin/views/agegroups/tmpl/default.php
           native_view=admin/src/View/Agegroups/HtmlView.php
           native_template=admin/tmpl/agegroups/default.php
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py "$legacy_view"
-          grep -q 'components/com_sportsmanagement/tmpl/agegroups/default.php' "$legacy_template"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/agegroups/tmpl/default.php
 
           php -l admin/src/Dispatcher/Dispatcher.php
           php -r '
@@ -204,7 +202,7 @@ jobs:
           grep -q 'function insertAgegroup' admin/src/Model/DatabasetoolModel.php
           grep -q "HTMLHelper::_('form.token')" "$native_template"
 
-          if grep -E -- 'JSMCountries::|JHtmlSelect::|BaseDatabaseModel::getInstance\(|Table::getInstance\(|Factory::getDbo\(|Factory::getDBO\(|Factory::getContainer\(|->getDbo\(|->setDbo\(|JLoader::import\(|jimport\(|JError::|jexit\(|joomla_version' "$legacy_view" "$legacy_template" "$native_view" "$native_template"; then
+          if grep -E -- 'JSMCountries::|JHtmlSelect::|BaseDatabaseModel::getInstance\(|Table::getInstance\(|Factory::getDbo\(|Factory::getDBO\(|Factory::getContainer\(|->getDbo\(|->setDbo\(|JLoader::import\(|jimport\(|JError::|jexit\(|joomla_version' "$legacy_view" "$native_view" "$native_template"; then
             echo 'Age groups active view stack regressed to a removed/deprecated Joomla or legacy API' >&2
             exit 1
           fi
