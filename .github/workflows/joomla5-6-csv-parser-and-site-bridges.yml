@@ -14,8 +14,10 @@ on:
       - 'site/models/jltournamenttree.php'
       - 'site/models/leaguechampionoverview.php'
       - 'site/models/nextmatch.php'
+      - 'site/src/Model/NextmatchModel.php'
       - 'site/models/player.php'
       - 'site/models/predictionrules.php'
+      - 'site/src/Model/PredictionrulesModel.php'
       - 'site/models/rankingalltime.php'
       - '.github/workflows/joomla5-6-csv-parser-and-site-bridges.yml'
   pull_request:
@@ -31,8 +33,10 @@ on:
       - 'site/models/jltournamenttree.php'
       - 'site/models/leaguechampionoverview.php'
       - 'site/models/nextmatch.php'
+      - 'site/src/Model/NextmatchModel.php'
       - 'site/models/player.php'
       - 'site/models/predictionrules.php'
+      - 'site/src/Model/PredictionrulesModel.php'
       - 'site/models/rankingalltime.php'
       - '.github/workflows/joomla5-6-csv-parser-and-site-bridges.yml'
 
@@ -46,6 +50,8 @@ jobs:
       - name: Validate PHP syntax and metadata
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/nextmatch.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionrules.php
           set -euo pipefail
 
           files=(
@@ -53,9 +59,9 @@ jobs:
             site/models/ical.php
             site/models/jltournamenttree.php
             site/models/leaguechampionoverview.php
-            site/models/nextmatch.php
+            site/src/Model/NextmatchModel.php
             site/models/player.php
-            site/models/predictionrules.php
+            site/src/Model/PredictionrulesModel.php
             site/models/rankingalltime.php
           )
 

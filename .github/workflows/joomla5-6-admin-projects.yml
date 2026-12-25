@@ -60,6 +60,7 @@ jobs:
           coverage: none
       - name: Lint PHP
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projects/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projects/tmpl/default.php
           php -l admin/src/View/Project/HtmlView.php
           php -l admin/src/View/Projects/HtmlView.php
@@ -68,7 +69,7 @@ jobs:
           php -l admin/tmpl/project/edit.php
           php -l admin/tmpl/project/panel.php
           php -l admin/tmpl/projects/default.php
-          php -l admin/views/projects/view.html.php
+          php -l admin/src/View/Projects/HtmlView.php
           php -l admin/tmpl/projects/default.php
       - name: Verify Projects controller ACL and successful save feedback
         run: |

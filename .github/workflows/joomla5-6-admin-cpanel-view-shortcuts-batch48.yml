@@ -61,6 +61,9 @@ jobs:
       - name: Validate Joomla 5/6 cPanel view shortcuts
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/currentseasons/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/extensions/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projects/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jsmgcalendars/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/predictiongames/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/specialextensions/view.html.php
@@ -74,11 +77,11 @@ jobs:
             admin/views/listheader/tmpl/default_4_start_menu.php
             admin/tmpl/listheader/default_4_start_menu.php
             admin/views/listheader/tmpl/default_5_start_menu.php
-            admin/views/extensions/view.html.php
-            admin/views/projects/view.html.php
+            admin/src/View/Extensions/HtmlView.php
+            admin/src/View/Projects/HtmlView.php
             admin/src/View/Specialextensions/HtmlView.php
             admin/src/View/Predictiongames/HtmlView.php
-            admin/views/currentseasons/view.html.php
+            admin/src/View/Currentseasons/HtmlView.php
             admin/src/View/Jsmgcalendars/HtmlView.php
             admin/src/View/Extensions/HtmlView.php
             admin/src/View/Projects/HtmlView.php

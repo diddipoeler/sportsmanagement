@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/teamstats/view.html.php'
+      - 'site/src/View/Teamstats/HtmlView.php'
       - 'admin/src/View/Jsmgcalendarimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/teamstats/view.html.php'
+      - 'site/src/View/Teamstats/HtmlView.php'
       - 'admin/src/View/Jsmgcalendarimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
@@ -34,9 +36,10 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamstats/view.html.php
           set -euo pipefail
           files=(
-            site/views/teamstats/view.html.php
+            site/src/View/Teamstats/HtmlView.php
             admin/src/View/Jsmgcalendarimport/HtmlView.php
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
@@ -52,7 +55,6 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- 'Legacy compatibility bridge for the native Joomla 5/6 frontend Teamstats view.' site/views/teamstats/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamstats/view.html.php
 
           grep -Fq -- 'Native Joomla 5/6 administrator Google Calendar import login view.' admin/src/View/Jsmgcalendarimport/HtmlView.php

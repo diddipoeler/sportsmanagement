@@ -8,6 +8,7 @@ on:
       - 'site/models/teamplan.php'
       - 'site/src/Model/TeamplanModel.php'
       - 'site/models/nextmatch.php'
+      - 'site/src/Model/NextmatchModel.php'
       - 'site/models/person.php'
       - 'site/models/clubinfo.php'
       - '.github/workflows/joomla5-6-site-project-model-resolvers-batch448.yml'
@@ -18,6 +19,7 @@ on:
       - 'site/models/teamplan.php'
       - 'site/src/Model/TeamplanModel.php'
       - 'site/models/nextmatch.php'
+      - 'site/src/Model/NextmatchModel.php'
       - 'site/models/person.php'
       - 'site/models/clubinfo.php'
       - '.github/workflows/joomla5-6-site-project-model-resolvers-batch448.yml'
@@ -35,6 +37,7 @@ jobs:
       - name: Validate site project model resolver loaders
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/nextmatch.php
           set -euo pipefail
           files=(site/models/clubplan.php site/models/teamplan.php site/models/nextmatch.php site/models/person.php site/models/clubinfo.php)
           for file in "${files[@]}"; do

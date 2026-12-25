@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/rivals/view.html.php'
+      - 'site/src/View/Rivals/HtmlView.php'
       - 'admin/src/View/Jlextlmoimports/HtmlView.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/rivals/view.html.php'
+      - 'site/src/View/Rivals/HtmlView.php'
       - 'admin/src/View/Jlextlmoimports/HtmlView.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
@@ -34,9 +36,10 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rivals/view.html.php
           set -euo pipefail
           files=(
-            site/views/rivals/view.html.php
+            site/src/View/Rivals/HtmlView.php
             admin/src/View/Jlextlmoimports/HtmlView.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           )
@@ -52,9 +55,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- '@version    5.6.0' site/views/rivals/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rivals/view.html.php
-          ! grep -Fq -- '->addScript(' site/views/rivals/view.html.php
+          ! grep -Fq -- '->addScript(' site/src/View/Rivals/HtmlView.php
 
           grep -Fq -- 'private static function administratorApplication(): AdministratorApplication' admin/src/View/Jlextlmoimports/HtmlView.php
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Jlextlmoimports/HtmlView.php

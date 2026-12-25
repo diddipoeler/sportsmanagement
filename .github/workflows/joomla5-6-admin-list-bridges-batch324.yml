@@ -6,8 +6,10 @@ on:
     paths:
       - 'admin/models/githubinstall.php'
       - 'admin/models/templates.php'
+      - 'admin/src/Model/TemplatesModel.php'
       - 'admin/models/predictiongames.php'
       - 'admin/models/predictionmembers.php'
+      - 'admin/src/Model/PredictionmembersModel.php'
       - 'admin/models/predictiontemplates.php'
       - 'admin/src/Model/PredictiontemplatesModel.php'
       - '.github/workflows/joomla5-6-admin-list-bridges-batch324.yml'
@@ -16,8 +18,10 @@ on:
     paths:
       - 'admin/models/githubinstall.php'
       - 'admin/models/templates.php'
+      - 'admin/src/Model/TemplatesModel.php'
       - 'admin/models/predictiongames.php'
       - 'admin/models/predictionmembers.php'
+      - 'admin/src/Model/PredictionmembersModel.php'
       - 'admin/models/predictiontemplates.php'
       - 'admin/src/Model/PredictiontemplatesModel.php'
       - '.github/workflows/joomla5-6-admin-list-bridges-batch324.yml'
@@ -37,6 +41,8 @@ jobs:
       - name: Validate administrator list bridges
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictionmembers.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/templates.php
           set -euo pipefail
           files=(
             admin/models/githubinstall.php

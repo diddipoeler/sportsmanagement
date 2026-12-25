@@ -13,6 +13,7 @@ on:
       - 'admin/models/teams.php'
       - 'admin/src/Model/TeamsModel.php'
       - 'admin/models/templates.php'
+      - 'admin/src/Model/TemplatesModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch547.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -26,6 +27,7 @@ on:
       - 'admin/models/teams.php'
       - 'admin/src/Model/TeamsModel.php'
       - 'admin/models/templates.php'
+      - 'admin/src/Model/TemplatesModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch547.yml'
 
 permissions:
@@ -43,6 +45,7 @@ jobs:
       - name: Validate Joomla 5/6 compatibility
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/templates.php
           set -euo pipefail
 
           files=(

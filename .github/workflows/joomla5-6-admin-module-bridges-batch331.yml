@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/projectreferee.php'
+      - 'admin/src/Model/ProjectrefereeModel.php'
       - 'admin/controllers/projectreferee.php'
       - 'admin/src/Controller/ProjectrefereeController.php'
       - 'admin/controllers/predictiongame.php'
@@ -22,6 +23,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/projectreferee.php'
+      - 'admin/src/Model/ProjectrefereeModel.php'
       - 'admin/controllers/projectreferee.php'
       - 'admin/src/Controller/ProjectrefereeController.php'
       - 'admin/controllers/predictiongame.php'
@@ -51,6 +53,7 @@ jobs:
       - name: Validate administrator and module bridges
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectreferee.php
           set -euo pipefail
           files=(
             admin/models/projectreferee.php

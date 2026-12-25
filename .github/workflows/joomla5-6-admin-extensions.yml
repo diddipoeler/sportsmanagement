@@ -28,11 +28,12 @@ jobs:
       - name: Lint native extensions stack
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/extensions/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/extensions/tmpl/default.php
           set -euo pipefail
           for file in \
             admin/src/View/Extensions/HtmlView.php \
-            admin/views/extensions/view.html.php \
+            admin/src/View/Extensions/HtmlView.php \
             admin/tmpl/extensions/default.php \
             admin/tmpl/extensions/default.php; do
             test -f "$file"
@@ -47,7 +48,6 @@ jobs:
           from pathlib import Path
 
           native = Path('admin/src/View/Extensions/HtmlView.php').read_text(encoding='utf-8')
-          legacy = Path('admin/views/extensions/view.html.php').read_text(encoding='utf-8')
           template = Path('admin/tmpl/extensions/default.php').read_text(encoding='utf-8')
 
           expected = {
@@ -79,7 +79,6 @@ jobs:
           )
           for name, text in {
               'native view': native,
-              'legacy view': legacy,
               'native template': template,
           }.items():
               for needle in forbidden:

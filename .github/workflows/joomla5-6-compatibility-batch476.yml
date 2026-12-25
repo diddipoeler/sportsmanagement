@@ -8,6 +8,7 @@ on:
       - 'site/src/Service/SiteModelFactory.php'
       - 'site/models/prediction.php'
       - 'site/models/predictionrules.php'
+      - 'site/src/Model/PredictionrulesModel.php'
       - 'site/models/sishandball.php'
       - 'site/src/Model/SishandballModel.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
@@ -19,6 +20,7 @@ on:
       - 'site/src/Service/SiteModelFactory.php'
       - 'site/models/prediction.php'
       - 'site/models/predictionrules.php'
+      - 'site/src/Model/PredictionrulesModel.php'
       - 'site/models/sishandball.php'
       - 'site/src/Model/SishandballModel.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
@@ -39,6 +41,7 @@ jobs:
       - name: Validate Joomla 5/6 compatibility
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionrules.php
           set -euo pipefail
           files=(
             site/src/Model/PredictionModel.php

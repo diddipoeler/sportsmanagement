@@ -88,6 +88,8 @@ namespace {
         'Predictionuser', 'Rankingmatrix', 'Resultsmatrix', 'Resultsranking', 'Jlxmlexports', 'Json', 'Matrix', 'Nextmatch', 'Player', 'Ranking', 'Rankingalltime',
         'Results', 'Rivals', 'Sishandball', 'Sportsmanagement', 'Teaminfo', 'Teamplan', 'Teamstats',
         'Tournamentbracket', 'Treetonode', 'Uefawertung'];
+    $retiredHtml = ['Billardlivegames', 'Jltournamenttree', 'Jlxmlexports', 'Nextmatch', 'Predictionuser', 'Rankingalltime',
+        'Rankingmatrix', 'Resultsmatrix', 'Resultsranking', 'Rivals', 'Teamstats', 'Treetonode', 'Uefawertung'];
     $raw = ['Curve', 'Ical', 'Jsonfeed', 'Scoresheet'];
     foreach (['Html' => $html, 'Raw' => $raw] as $format => $views) {
         foreach ($views as $view) {
@@ -97,11 +99,11 @@ namespace {
                 throw new \RuntimeException('Alias was registered eagerly: ' . $alias);
             }
             $file = $root . '/site/views/' . strtolower($view) . '/view.' . strtolower($format) . '.php';
-            // The retired XML export bridge uses the central loader directly.
+            // Reviewed source-retired HTML bridges use the central loader directly.
             // Other view formats must still exercise the direct include fallback.
-            if ($view === 'Jlxmlexports' && $format === 'Html') {
+            if ($format === 'Html' && in_array($view, $retiredHtml, true)) {
                 if (file_exists($file) || is_link($file)) {
-                    throw new \RuntimeException('Retired XML export bridge unexpectedly exists.');
+                    throw new \RuntimeException('Retired HTML bridge unexpectedly exists: ' . $view);
                 }
                 LegacySiteViewAliases::load($view, $format, $alias);
                 LegacySiteViewAliases::load($view, $format, $alias);

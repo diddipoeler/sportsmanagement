@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/predictionrules.php'
+      - 'site/src/Model/PredictionrulesModel.php'
       - 'site/models/updsportsmanagement.php'
       - 'site/src/Model/UpdsportsmanagementModel.php'
       - 'site/models/imagehandler.php'
@@ -16,6 +17,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/predictionrules.php'
+      - 'site/src/Model/PredictionrulesModel.php'
       - 'site/models/updsportsmanagement.php'
       - 'site/src/Model/UpdsportsmanagementModel.php'
       - 'site/models/imagehandler.php'
@@ -39,6 +41,7 @@ jobs:
       - name: Validate site model bridges
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionrules.php
           set -euo pipefail
           files=(
             site/models/predictionrules.php
@@ -74,4 +77,3 @@ jobs:
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
           done
-          ! grep -Fq -- '@version    4.24.00' site/models/predictionrules.php

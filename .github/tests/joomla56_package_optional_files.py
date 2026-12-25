@@ -508,7 +508,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 180)
+        self.assertEqual(len(retired), 185)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT))
@@ -600,7 +600,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_views_preserve_alias_and_cleanup_hash(self):
         retired = BUILDER.SOURCE_RETIRED_VIEW_HASHES
-        self.assertEqual(len(retired), 101)
+        self.assertEqual(len(retired), 110)
         paths = {PurePosixPath(path) for path in retired}
         selected = BUILDER.reviewed_administrator_view_bridges(ROOT) | BUILDER.reviewed_site_view_bridges(ROOT)
         self.assertTrue(paths <= selected)
@@ -799,8 +799,8 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertNotIn(PurePosixPath("admin/models/match.php"), excluded)
 
     def test_specialist_mvc_requires_exact_bridge_and_alias(self):
-        relative = PurePosixPath("admin/controllers/github.php")
-        files = (relative, PurePosixPath("admin/src/Controller/GithubController.php"),
+        relative = PurePosixPath("admin/controllers/githubinstall.php")
+        files = (relative, PurePosixPath("admin/src/Controller/GithubinstallController.php"),
                  PurePosixPath("admin/src/Legacy/LegacyControllerAliases.php"),
                  PurePosixPath("admin/src/Legacy/LegacyAdministratorMvcAliases.php"))
         with TemporaryDirectory() as directory:
@@ -820,7 +820,7 @@ class OptionalFilesTest(unittest.TestCase):
             source.write_text(code, encoding="utf-8")
             registry = root / files[3]
             original = registry.read_text(encoding="utf-8")
-            registry.write_text(original.replace("'Github', 'Githubinstall'", "'Githubinstall'"), encoding="utf-8")
+            registry.write_text(original.replace("'Github', 'Githubinstall'", "'Github'"), encoding="utf-8")
             self.assertNotIn(relative, BUILDER.reviewed_administrator_mvc_bridges(root, extended=True))
             registry.write_text(original, encoding="utf-8")
             (root / files[1]).unlink()
@@ -1647,7 +1647,12 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertFalse((src / "LegacyView.php").exists(), view)
             relative = PurePosixPath("site/views") / view.lower() / "view.html.php"
             bridge = ROOT / relative
-            self.assertIn("LegacySiteViewAliases::load('" + view + "', 'Html',", bridge.read_text())
+            if str(relative) in BUILDER.SOURCE_RETIRED_VIEW_HASHES:
+                self.assertFalse(bridge.exists())
+                self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, {relative}),
+                                 {str(relative): BUILDER.SOURCE_RETIRED_VIEW_HASHES[str(relative)]})
+            else:
+                self.assertIn("LegacySiteViewAliases::load('" + view + "', 'Html',", bridge.read_text())
             if view not in ('Ical', 'Globalviews'):
                 self.assertIn(relative, BUILDER.reviewed_site_view_bridges(ROOT))
                 self.assertIn(relative, BUILDER.reviewed_site_view_bridges(ROOT, extended=True))

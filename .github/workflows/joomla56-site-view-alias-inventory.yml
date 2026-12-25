@@ -9,6 +9,7 @@ on:
       - 'site/sportsmanagement.php'
       - 'admin/services/provider.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - '.github/tests/joomla56_site_view_alias_loader.php'
       - '.github/tests/joomla56_scoresheet_native_pdf.php'
       - 'site/src/Service/Scoresheet*Service.php'
@@ -22,6 +23,7 @@ on:
       - 'site/sportsmanagement.php'
       - 'admin/services/provider.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - '.github/tests/joomla56_site_view_alias_loader.php'
       - '.github/tests/joomla56_scoresheet_native_pdf.php'
       - 'site/src/Service/Scoresheet*Service.php'
@@ -51,7 +53,13 @@ jobs:
             python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
             n=$((n+1))
           done
-          test "$n" -eq 33
+          mapfile -t retired < <(python3 -c 'import runpy; print("\n".join(sorted(p for p in runpy.run_path(".github/scripts/build-joomla56-package.py")["SOURCE_RETIRED_VIEW_HASHES"] if p.startswith("site/"))))')
+          for file in "${retired[@]}"; do
+            test ! -e "$file"
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            n=$((n+1))
+          done
+          test "$n" -eq 34
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/jlxmlexports/view.html.php
           php -l site/src/View/Jlxmlexports/HtmlView.php
           php -l .github/tests/joomla56_site_view_alias_loader.php

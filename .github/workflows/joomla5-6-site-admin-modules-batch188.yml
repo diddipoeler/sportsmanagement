@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/rivals/view.html.php'
+      - 'site/src/View/Rivals/HtmlView.php'
       - 'admin/src/View/Jlextdbbimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch188.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/rivals/view.html.php'
+      - 'site/src/View/Rivals/HtmlView.php'
       - 'admin/src/View/Jlextdbbimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch188.yml'
@@ -32,9 +34,10 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rivals/view.html.php
           set -euo pipefail
           files=(
-            site/views/rivals/view.html.php
+            site/src/View/Rivals/HtmlView.php
             admin/src/View/Jlextdbbimport/HtmlView.php
             modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php
           )

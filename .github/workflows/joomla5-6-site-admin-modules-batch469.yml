@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/nextmatch/view.html.php'
+      - 'site/src/View/Nextmatch/HtmlView.php'
       - 'site/views/teaminfo/view.html.php'
       - 'admin/models/fields/leaguelist.php'
       - 'admin/models/fields/clublist.php'
@@ -19,6 +20,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/nextmatch/view.html.php'
+      - 'site/src/View/Nextmatch/HtmlView.php'
       - 'site/views/teaminfo/view.html.php'
       - 'admin/models/fields/leaguelist.php'
       - 'admin/models/fields/clublist.php'
@@ -46,10 +48,11 @@ jobs:
       - name: Validate migrated PHP files
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/nextmatch/view.html.php
           set -euo pipefail
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clublist.php admin/models/fields/leaguelist.php
           files=(
-            site/views/nextmatch/view.html.php
+            site/src/View/Nextmatch/HtmlView.php
             site/views/teaminfo/view.html.php
             admin/models/fields/projectdivisionlist.php
             admin/models/fields/projectpositionlist.php

@@ -9,6 +9,7 @@ on:
       - 'site/models/person.php'
       - 'site/models/editprojectteam.php'
       - 'site/models/nextmatch.php'
+      - 'site/src/Model/NextmatchModel.php'
       - 'site/models/matchreport.php'
       - 'site/src/Model/MatchreportLegacyModel.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
@@ -21,6 +22,7 @@ on:
       - 'site/models/person.php'
       - 'site/models/editprojectteam.php'
       - 'site/models/nextmatch.php'
+      - 'site/src/Model/NextmatchModel.php'
       - 'site/models/matchreport.php'
       - 'site/src/Model/MatchreportLegacyModel.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
@@ -41,6 +43,7 @@ jobs:
       - name: Validate site model bridges
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/nextmatch.php
           set -euo pipefail
           files=(
             site/models/editclub.php
@@ -53,6 +56,11 @@ jobs:
           for file in "${files[@]}"; do
             if [[ ! -e "$file" ]]; then
               case "$file" in
+                site/models/nextmatch.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/NextmatchModel.php
+                  continue
+                  ;;
                 site/models/statsrankingteams.php)
                   python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
                   php -l site/src/Model/StatsrankingteamsModel.php

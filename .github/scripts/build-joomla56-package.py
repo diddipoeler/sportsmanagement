@@ -642,6 +642,11 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "admin/models/predictionmembers.php": "e05619f1ed60b88fe63cab8e578de0750ef97217facc459b8e2012a728591af9",
+    "admin/models/projectreferee.php": "805b258584ec734f2d7400eabc61ba171d0a91816ab27d55b76371243da749a8",
+    "admin/models/templates.php": "eaa0dc273ef4cb80e1725abcc6407cef9bcac5ab17e3a8968d688b95c58a7c49",
+    "site/models/nextmatch.php": "170586d4438f3b1bb00f3ed74a88b9a436baed10e9e380ce8a22b2a8c6ed4394",
+    "site/models/predictionrules.php": "1a1fa51a6748103ecca2dd76963199bc23c698c349cfaef496b3d14b05be268e",
     "admin/controllers/github.php": "a4c5e0be1cf8592a2ac2f1cdd38dac7bf7998f1648a22da384c6c9b131323985",
     'admin/controllers/clubs.php': '9bd250013296915f8eac5cc6b3ed044147bd2fc39fa26a7b6d2a9e69566050b2',
     'admin/controllers/currentseason.php': 'bafc625e62628e2575f3e1e56bf1a18b32427cad924e09a17ae6ecd0340bc8e2',
@@ -1270,6 +1275,15 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 # Verified installer hashes for retired native HTML-view forwarding files.
 SOURCE_RETIRED_VIEW_HASHES = {
+    "admin/views/currentseasons/view.html.php": "dbb1bbd098ba6d9f1542394ffffaecc5aa1997bfae12e0ae9347bd64220cbeac",
+    "admin/views/extensions/view.html.php": "9ad9b04547f132d4182c3c181f673d09083b0cede5b904ff1da45ae6aba1e433",
+    "admin/views/projects/view.html.php": "45cc14ab8aa58772f8516e69fc41b0ebfe4c1290d26e230c0d8f9237be5c13cc",
+    "site/views/nextmatch/view.html.php": "eec7756a30b8d110a332f47edd034c23db992ce5bb48ea18ab9fd6556a3f8e3f",
+    "site/views/rankingmatrix/view.html.php": "901e2fa86015696aaa7ad8e952f813a4f72d6ae721b93cdfdc7dbeff7947a383",
+    "site/views/resultsmatrix/view.html.php": "0e9586246779c9e41b5dfdc0bc868489745894dde3b6cf3f5da9f9ba86b6a2b5",
+    "site/views/resultsranking/view.html.php": "d316ef6be07aedfb35e516d234a01870ba513087c8bc7d37837557db827025ee",
+    "site/views/rivals/view.html.php": "5eff79b6c6dcf3ca37f1ff86ac53bf77bc03cb99cfb2de796af2a4ff4c88266b",
+    "site/views/teamstats/view.html.php": "0ebaeb03ff46c2d7e234ec608b8eb29c732353e88bfa706344d805489ca81552",
     "admin/views/cpanel/view.html.php": "3e105502b48e00eb15b38901ee46aff95a00af47d4765b0f1d12bd1ec5bb6165",
     "admin/views/divisions/view.html.php": "dd36584d95d515f465b26d7c674bb380fb33e3499ba3f863547f6524628abb27",
     "admin/views/jsmgcalendars/view.html.php": "9469f3b5546256ec988130514340656ed446cff022de283df7a4f4f74d0039a0",

@@ -12,6 +12,7 @@ on:
       - 'admin/models/predictiongroups.php'
       - 'admin/src/Model/PredictiongroupsModel.php'
       - 'admin/models/predictionmembers.php'
+      - 'admin/src/Model/PredictionmembersModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch553.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -24,6 +25,7 @@ on:
       - 'admin/models/predictiongroups.php'
       - 'admin/src/Model/PredictiongroupsModel.php'
       - 'admin/models/predictionmembers.php'
+      - 'admin/src/Model/PredictionmembersModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch553.yml'
 
 permissions:
@@ -41,6 +43,7 @@ jobs:
       - name: Validate Joomla 5/6 compatibility
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictionmembers.php
           set -euo pipefail
 
           files=(

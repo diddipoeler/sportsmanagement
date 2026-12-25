@@ -32,12 +32,13 @@ jobs:
       - name: Lint current seasons stack
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/currentseasons/view.html.php
           set -euo pipefail
           for file in \
             admin/src/Model/CurrentseasonsModel.php \
             admin/src/View/Currentseasons/HtmlView.php \
             admin/models/currentseasons.php \
-            admin/views/currentseasons/view.html.php \
+            admin/src/View/Currentseasons/HtmlView.php \
             admin/tmpl/currentseasons/default.php; do
             test -f "$file"
             php -l "$file"
@@ -53,7 +54,6 @@ jobs:
           model = Path('admin/src/Model/CurrentseasonsModel.php').read_text(encoding='utf-8')
           view = Path('admin/src/View/Currentseasons/HtmlView.php').read_text(encoding='utf-8')
           legacy_model = Path('admin/models/currentseasons.php').read_text(encoding='utf-8')
-          legacy_view = Path('admin/views/currentseasons/view.html.php').read_text(encoding='utf-8')
           template = Path('admin/tmpl/currentseasons/default.php').read_text(encoding='utf-8')
 
           expected = {
@@ -69,7 +69,6 @@ jobs:
               'direct model items': (view, '$model->getItems()'),
               'direct model pagination': (view, '$model->getPagination()'),
               'legacy model alias': (legacy_model, "LegacyModelAliases::loadListBridge('CurrentseasonsModel', 'sportsmanagementModelcurrentseasons')"),
-              'legacy view alias': (legacy_view, "LegacyAdministratorViewAliases::load('Currentseasons', 'sportsmanagementViewCurrentseasons')"),
               'native template counts': (template, 'count_projectteams'),
           }
           for name, (text, needle) in expected.items():

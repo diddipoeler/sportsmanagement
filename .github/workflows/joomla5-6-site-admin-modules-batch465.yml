@@ -50,6 +50,9 @@ jobs:
       - name: Validate migrated PHP files
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rankingmatrix/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsmatrix/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsranking/view.html.php
           set -euo pipefail
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/playgroundlist2.php admin/models/fields/projectteamlist.php
           files=(
