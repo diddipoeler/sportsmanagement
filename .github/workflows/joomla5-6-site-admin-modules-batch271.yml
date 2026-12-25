@@ -6,21 +6,33 @@ on:
       - joomla5-6
     paths:
       - 'site/views/allleagues/tmpl/default_items.php'
+      - 'site/tmpl/allleagues/default_items.php'
       - 'site/views/allplaygrounds/tmpl/default_items.php'
+      - 'site/tmpl/allplaygrounds/default_items.php'
       - 'site/views/allprojectrounds/tmpl/default_results_all.php'
       - 'site/views/allprojects/tmpl/default_items.php'
       - 'site/views/allteams/tmpl/default_items.php'
+      - 'site/tmpl/allteams/default_items.php'
       - 'site/views/clubs/tmpl/default_clubs.php'
+      - 'site/tmpl/clubs/default_clubs.php'
       - 'site/views/curve/tmpl/default_colorlegend.php'
+      - 'site/tmpl/curve/default_colorlegend.php'
       - 'site/views/curve/tmpl/default_curvejs.php'
+      - 'site/tmpl/curve/default_curvejs.php'
       - 'admin/views/divisions/tmpl/massadd.php'
       - 'admin/views/imagehandler/tmpl/default_image.php'
+      - 'admin/tmpl/imagehandler/default_image.php'
       - 'admin/views/imagehandler/tmpl/upload.php'
+      - 'admin/tmpl/imagehandler/upload.php'
       - 'admin/views/imagehandler/tmpl/uploaddraganddrop.php'
+      - 'admin/tmpl/imagehandler/uploaddraganddrop.php'
       - 'admin/views/imagelist/tmpl/default_image.php'
+      - 'admin/tmpl/imagelist/default_image.php'
       - 'admin/views/imagelist/tmpl/default_image_4.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_generate.php'
+      - 'admin/tmpl/jlextindividualsportes/default_generate.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_matches.php'
+      - 'admin/tmpl/jlextindividualsportes/default_matches.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
@@ -32,21 +44,33 @@ on:
       - master
     paths:
       - 'site/views/allleagues/tmpl/default_items.php'
+      - 'site/tmpl/allleagues/default_items.php'
       - 'site/views/allplaygrounds/tmpl/default_items.php'
+      - 'site/tmpl/allplaygrounds/default_items.php'
       - 'site/views/allprojectrounds/tmpl/default_results_all.php'
       - 'site/views/allprojects/tmpl/default_items.php'
       - 'site/views/allteams/tmpl/default_items.php'
+      - 'site/tmpl/allteams/default_items.php'
       - 'site/views/clubs/tmpl/default_clubs.php'
+      - 'site/tmpl/clubs/default_clubs.php'
       - 'site/views/curve/tmpl/default_colorlegend.php'
+      - 'site/tmpl/curve/default_colorlegend.php'
       - 'site/views/curve/tmpl/default_curvejs.php'
+      - 'site/tmpl/curve/default_curvejs.php'
       - 'admin/views/divisions/tmpl/massadd.php'
       - 'admin/views/imagehandler/tmpl/default_image.php'
+      - 'admin/tmpl/imagehandler/default_image.php'
       - 'admin/views/imagehandler/tmpl/upload.php'
+      - 'admin/tmpl/imagehandler/upload.php'
       - 'admin/views/imagehandler/tmpl/uploaddraganddrop.php'
+      - 'admin/tmpl/imagehandler/uploaddraganddrop.php'
       - 'admin/views/imagelist/tmpl/default_image.php'
+      - 'admin/tmpl/imagelist/default_image.php'
       - 'admin/views/imagelist/tmpl/default_image_4.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_generate.php'
+      - 'admin/tmpl/jlextindividualsportes/default_generate.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_matches.php'
+      - 'admin/tmpl/jlextindividualsportes/default_matches.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
@@ -91,6 +115,12 @@ jobs:
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              client=${file%%/*}
+              view=$(basename "$(dirname "$(dirname "$file")")")
+              file="$client/tmpl/$view/$(basename "$file")"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -101,21 +131,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/allleagues/default_items.php' site/views/allleagues/tmpl/default_items.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/allplaygrounds/default_items.php' site/views/allplaygrounds/tmpl/default_items.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allleagues/tmpl/default_items.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allplaygrounds/tmpl/default_items.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/allprojectrounds/default_results_all.php' site/views/allprojectrounds/tmpl/default_results_all.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/allprojects/default_items.php' site/views/allprojects/tmpl/default_items.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/allteams/default_items.php' site/views/allteams/tmpl/default_items.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/clubs/default_clubs.php' site/views/clubs/tmpl/default_clubs.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/curve/default_colorlegend.php' site/views/curve/tmpl/default_colorlegend.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/curve/default_curvejs.php' site/views/curve/tmpl/default_curvejs.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allteams/tmpl/default_items.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/clubs/tmpl/default_clubs.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/curve/tmpl/default_colorlegend.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/curve/tmpl/default_curvejs.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/divisions/massadd.php' admin/views/divisions/tmpl/massadd.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/imagehandler/default_image.php' admin/views/imagehandler/tmpl/default_image.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/imagehandler/upload.php' admin/views/imagehandler/tmpl/upload.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/imagehandler/uploaddraganddrop.php' admin/views/imagehandler/tmpl/uploaddraganddrop.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/imagelist/default_image.php' admin/views/imagelist/tmpl/default_image.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/jlextindividualsportes/default_generate.php' admin/views/jlextindividualsportes/tmpl/default_generate.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/jlextindividualsportes/default_matches.php' admin/views/jlextindividualsportes/tmpl/default_matches.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/imagehandler/tmpl/default_image.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/imagehandler/tmpl/upload.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/imagehandler/tmpl/uploaddraganddrop.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/imagelist/tmpl/default_image.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextindividualsportes/tmpl/default_generate.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextindividualsportes/tmpl/default_matches.php
 
       - name: Validate Joomla 5/6 module application contracts
         shell: bash

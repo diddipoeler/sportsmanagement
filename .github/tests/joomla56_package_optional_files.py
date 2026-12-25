@@ -1038,7 +1038,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_admin_layouts_keep_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_ADMIN_LAYOUTS
-        self.assertEqual(len(retired), 22)
+        self.assertEqual(len(retired), 73)
         selected = (BUILDER.legacy_agegroup_layout_bridges(ROOT)
                     | BUILDER.reviewed_admin_list_layout_bridges(ROOT))
         self.assertTrue({PurePosixPath(path) for path in retired} <= selected)
@@ -1048,6 +1048,44 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertEqual(cleanup[path], digest)
             _, _, view, _, filename = PurePosixPath(path).parts
             self.assertTrue((ROOT / "admin/tmpl" / view / filename).is_file())
+
+    def test_source_retired_site_layouts_keep_upgrade_hashes(self):
+        retired = BUILDER.SOURCE_RETIRED_SITE_LAYOUTS
+        self.assertEqual(len(retired), 61)
+        selected = BUILDER.reviewed_site_layout_bridges(ROOT)
+        paths = {PurePosixPath(path) for path in retired}
+        self.assertTrue(paths <= selected)
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, paths), retired)
+        for path in paths:
+            self.assertFalse((ROOT / path).exists(), path)
+            _, _, view, _, filename = path.parts
+            self.assertTrue((ROOT / "site/tmpl" / view / filename).is_file())
+
+    def test_source_retired_site_layout_requires_native_view_and_target(self):
+        path = PurePosixPath("site/views/about/tmpl/default.php")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "site/tmpl/about/default.php"
+            view = root / "site/src/View/About/HtmlView.php"
+            source = root / path
+            for file in (target, view, source):
+                file.parent.mkdir(parents=True, exist_ok=True)
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            target.touch()
+            self.assertFalse(BUILDER.reviewed_site_layout_bridges(root))
+            view.touch()
+            self.assertEqual(BUILDER.reviewed_site_layout_bridges(root), {path})
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}),
+                             {str(path): BUILDER.SOURCE_RETIRED_SITE_LAYOUTS[str(path)]})
+            target.unlink()
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            target.touch()
+            source.write_text("<?php echo 'custom layout';")
+            self.assertFalse(BUILDER.reviewed_site_layout_bridges(root))
+            source.unlink()
+            source.symlink_to(target)
+            self.assertFalse(BUILDER.reviewed_site_layout_bridges(root))
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
 
     def test_source_retired_admin_layout_requires_native_view_and_target(self):
         path = PurePosixPath("admin/views/agegroups/tmpl/default_data.php")

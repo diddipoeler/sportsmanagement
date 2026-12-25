@@ -31,8 +31,7 @@ jobs:
             admin/src/View/Databasetools/HtmlView.php \
             admin/views/databasetools/view.html.php \
             admin/tmpl/databasetools/default.php \
-            admin/tmpl/databasetools/default_data.php \
-            admin/views/databasetools/tmpl/default.php; do
+            admin/tmpl/databasetools/default_data.php; do
             test -f "$file"
             php -l "$file"
           done
@@ -40,13 +39,13 @@ jobs:
       - name: Validate native database tools contracts
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/databasetools/tmpl/default.php
           python3 - <<'PY'
           from pathlib import Path
 
           native = Path('admin/src/View/Databasetools/HtmlView.php').read_text(encoding='utf-8')
           legacy = Path('admin/views/databasetools/view.html.php').read_text(encoding='utf-8')
           template = Path('admin/tmpl/databasetools/default.php').read_text(encoding='utf-8')
-          bridge = Path('admin/views/databasetools/tmpl/default.php').read_text(encoding='utf-8')
           data = Path('admin/tmpl/databasetools/default_data.php').read_text(encoding='utf-8')
 
           expected = {
@@ -55,7 +54,6 @@ jobs:
               'legacy alias': (legacy, "LegacyAdministratorViewAliases::load('Databasetools', 'sportsmanagementViewDatabaseTools')"),
               'native route': (template, "Route::_('index.php?option=com_sportsmanagement&view=databasetools')"),
               'native data template': (template, "$this->loadTemplate('data')"),
-              'legacy template bridge': (bridge, 'components/com_sportsmanagement/tmpl/databasetools/default.php'),
               'database tools tasks': (data, "'databasetool.optimize'"),
           }
           for name, (text, needle) in expected.items():
@@ -76,7 +74,6 @@ jobs:
               'native view': native,
               'legacy view': legacy,
               'native template': template,
-              'legacy template bridge': bridge,
           }.items():
               for needle in forbidden:
                   if needle in text:

@@ -285,6 +285,123 @@ SOURCE_RETIRED_ADMIN_LAYOUTS = {
     'admin/views/rosterpositions/tmpl/default.php': 'db2a5eaeb9cae4f2e770ece618d1af266476dd5b8686de1395d842a1a623e72a',
     'admin/views/smimageimports/tmpl/default_data.php': '495952c6d703891fcf42f25d5e40c2451f831fd198cd1aa8612e9adae5a44661',
     'admin/views/sportsmanagements/tmpl/default.php': '356c15c08277cdb9a8e219aa55817db2179b49218eac4f7178efce05a740429c',
+    'admin/views/close/tmpl/default.php': 'f14c2bc694f5756deb00d946b9d3c566fb107cdefe072efed765c765e26be8ec',
+    'admin/views/cpanel/tmpl/default.php': 'e8032e454842c0e3102535508da37c987a669c0ec9363e0cf9f7be8f8471bfa8',
+    'admin/views/cpanel/tmpl/default_3.php': 'cea7127aef13c440032314c46073f22cb2d2b4c64a21e299a4bbe51e9dc21a92',
+    'admin/views/currentseasons/tmpl/default_3.php': '7709f3ea75c2236048bbed9bc28a809d1dadf29cfa337187ca8afd3f2ac28dac',
+    'admin/views/databasetool/tmpl/default.php': '63ece74ee38a93542726ad74f1795795fd8577ad9638053684cf53e2b3142799',
+    'admin/views/databasetools/tmpl/default.php': '6b7975ff060b94446dcc40268222190878b6605ddf38ef9195cf633e12a66aa7',
+    'admin/views/extensions/tmpl/default_3.php': '69cf5705d10579dd15ea82deb7728cb22ff66269e958a1af92bfe2b3d1ec86e9',
+    'admin/views/extensions/tmpl/default_4.php': 'fb6ebc312c25ab5299885f59596ae545d20568a0b7e758cbd008258f1ef73961',
+    'admin/views/github/tmpl/add_issue.php': '493b50e31b662e5afe8b051e25701e4aea15e28c3fefb49ce18ef6ce6248bb74',
+    'admin/views/github/tmpl/github_result.php': '075656a88a57227df356a9398cf08c7ca6162215471384dc3667bc53143f71e9',
+    'admin/views/imagehandler/tmpl/default_image.php': '09dac77511cf729f78c43735dc52a227382f5c3ba6c89909f60407374ff1831b',
+    'admin/views/imagehandler/tmpl/upload.php': 'be7bc9393fda44a7618629babff4c64b3ee1514268cf6311aa18abcb9bd5fcd7',
+    'admin/views/imagehandler/tmpl/uploaddraganddrop.php': '2aa504cd818c2bd3b28376b8cd9cd50cf445bbf6fc933b68377f0214680a9711',
+    'admin/views/imagelist/tmpl/default_image.php': '1ff0000a7bef6eddb268bd674dee4732b40274423d4a07332d772dde4b7642fb',
+    'admin/views/jlextdfbkeyimport/tmpl/default_getdivision.php': '9cb25a2e1df79e987396878f182decc45eb41fa9c77c7855e2970814e3d4731a',
+    'admin/views/jlextdfbnetplayerimport/tmpl/default_update.php': '7627d7e1098dcc83d1d487d3bdc45e07d792dfe2b5c56e16f024c55f55503ddc',
+    'admin/views/jlextindividualsportes/tmpl/default_generate.php': '0887cbbc5cc0f23ac9239d7492253370d163202d57cbc65ce7a92dfeef86601a',
+    'admin/views/jlextindividualsportes/tmpl/default_massadd.php': '0291a5ae1440ede23778583c447883d5b5429c9affb61a730d2f6d665f795d57',
+    'admin/views/jlextindividualsportes/tmpl/default_matches.php': 'e660cd2dbcdca7a3d0d4119054bcb2f09c6a7e80ffd9628145f19711bb069a26',
+    'admin/views/jlextindividualsportes/tmpl/default_matches_small_bore_rifle.php': '01da13565db0dd939633c6c84d12629b8e11c42053b7a914abb686bfe81b5ce8',
+    'admin/views/jlextindividualsportes/tmpl/default_matrix.php': '35a5d43f66a590d26e7c23845d74b4c61d83af5728da39ec09d3e2d82c1208fb',
+    'admin/views/jlextsisimport/tmpl/default_update.php': '966c934e13437318f684bd33a4716e2a1f307702c77f308996fd88386602be32',
+    'admin/views/jlxmlimport/tmpl/default.php': '8cc7b6957856332e6eab3b7be6087eac2409b4a4eba1e3db64d30c8e27694489',
+    'admin/views/jlxmlimports/tmpl/info.php': '3f4986c6da136000e8b4ea434d9604d8a537e4d4709e5b33b1a65102b636b2a2',
+    'admin/views/jlxmlimports/tmpl/selectpage.php': '3d4ab4206d8f3ff5cc82586322934c77391de324e39602d00f149c0b386af368',
+    'admin/views/jlxmlimports/tmpl/update.php': '00a4264f523cdf24c7d3e3a03f89d7ceb14492beec10d6d4e939d44530597548',
+    'admin/views/joomleagueimport/tmpl/positions.php': '8b37f56fe645050558acd0822dc2610c0afe63afb50a51f538549919884b3135',
+    'admin/views/joomleagueimports/tmpl/default.php': '1ade2e5c5d09857922a7c09b05a91890285c5fb641eb92c6fba06d56b6b435b3',
+    'admin/views/joomleagueimports/tmpl/import.php': '7fd1ee63db1178bd8ff58b057428eaa198bd910cdfa75bc7bd10724223f6c86d',
+    'admin/views/joomleagueimports/tmpl/infofield.php': '5780df05d3ee449150ecf8de72e15f0cb914cb89da753409936057da1fd0e958',
+    'admin/views/jsmgcalendarimport/tmpl/default_25.php': '1715322b206356e49fd52b6b160dcd2079e6b68330ffefca1a7e67a98a4a28c4',
+    'admin/views/jsmgcalendarimport/tmpl/login.php': 'fb5bbf37284523a68cd24735e4ea7a054bb2651b22f85e0e83fa10518065615f',
+    'admin/views/jsmgcalendarimport/tmpl/login_25.php': 'd30fa3636220ac04c0637092fbe5aca58484e22f12c3a20eb3d02e4e25fd2698',
+    'admin/views/jsmgcalendarimport/tmpl/login_3.php': '6a7c5e5458fa53591d28af6c54f3b82d0751f79612a7d20fc2a627c1edc128fa',
+    'admin/views/jsmgooglecalendar/tmpl/default_3.php': '6efddc52ec44532029d4f9e80e7a7f74b337cd199c0d5532eca7211e4076dfd3',
+    'admin/views/player/tmpl/assignperson.php': '6211b4ba2805ebb19f9eb12a3662bbf99c5734a3903eb4b24098bbcae55a23b5',
+    'admin/views/player/tmpl/edit_assign.php': 'd3728cac3a741cf162635f07d0d7b43226509521bd66ea84b881910ae5b81a68',
+    'admin/views/player/tmpl/player_upload.php': 'f53c588ceac8da9fa32372c84c0b07daf8a1cc8ddf67240604e7094eeba9814e',
+    'admin/views/predictiontemplates/tmpl/default_import.php': '535cb7aa3941d8c3280b55db13b9ae2145d0093855bafec07be04c7683f858f8',
+    'admin/views/projectpositions/tmpl/editlist.php': '55915f33cc33d85162e0dc5ee5f214c9991af467cc0178114a3976765b0df1fd',
+    'admin/views/projectteam/tmpl/edit_3.php': '04d957dc543dcff4cba105f83be036cff435e79158df0fbc8e5a84536cc21c3f',
+    'admin/views/sportsmanagement/tmpl/edit.php': 'd46d78808f04c7a1a8333ad3ca8bd03482f327d426b35096364b3fbab61fb8af',
+    'admin/views/sportsmanagements/tmpl/default_body.php': 'd09425a7a2c75b03e5e857b57da5953834eb59858cd8f319d837aad4c6a702a4',
+    'admin/views/sportsmanagements/tmpl/default_head.php': 'b8b7995400ae0571fb310695fe84c058b2408f862cea8a347239c9117c586414',
+    'admin/views/treeto/tmpl/edit.php': '6fae1fc564a394ba392d1463db8cfbd5e701301ed34c952f6f52138b3c91fc2f',
+    'admin/views/treeto/tmpl/gennode.php': '2b8403b696d72fc0f03000d914288ba3548eef503707ae5d8cb104c09aa9c7bf',
+    'admin/views/treeto/tmpl/gennode_data.php': 'df55b045c493006ec24f79c7cb8a969f06a99948f7c196481d7180dd3e49b2b9',
+    'admin/views/treetomatchs/tmpl/default.php': '9463b6f921febe2fd07d1609193133416688ff980523687e1f33c6e53fa22807',
+    'admin/views/treetomatchs/tmpl/default_data.php': 'cc8a84f976c1cd69bee87abaca49730ba0b9488ff5cc1a0f11bc7526de2f5f0e',
+    'admin/views/treetomatchs/tmpl/editlist.php': '5277fe4e4f31395c34cadd07386e96d336843f0850a6652ebb846a75574e7a7c',
+    'admin/views/treetomatchs/tmpl/editlist_data.php': 'a62d3821a9ca92011012389c304f592bb05917cd8e0d5a0d2b1263d39f9c34c4',
+}
+
+
+# Previously packaged frontend forwarding layouts, now deleted from source.
+SOURCE_RETIRED_SITE_LAYOUTS = {
+    'site/views/about/tmpl/default.php': '595065de9ad4dbb76a977a13625275223d4c0397d210ea4cfd37fb6a5033c443',
+    'site/views/allclubs/tmpl/default_items.php': 'cfa4ec9278139681ce9b553b4f63c22666bacd497211eec9ae96bf079e1afa0b',
+    'site/views/allleagues/tmpl/default_items.php': 'ac9837f20e387ba75a21ac7e36af112d91a9d9aa1504f98fd643a9a06a9ae117',
+    'site/views/allplaygrounds/tmpl/default_items.php': 'c0bc04a30e04a0519b6f60a1bc047f4413787ab276173730fb9a7d6b5d460316',
+    'site/views/allteams/tmpl/default_items.php': 'a895e85a2396e2103d42f18146556cc7e6730c12ae076324f92c763a88604fac',
+    'site/views/billardlivegames/tmpl/default.php': '72b8f12fbfa5245a2829454b62e6e1e857a8e1ba88daa991bd13f53e9f6e7a45',
+    'site/views/clubinfo/tmpl/default_clubinfo.php': 'fb5e216d0414a28af4af02242c968ea016b22e21cc24940a6a0ee091fd5200de',
+    'site/views/clubinfo/tmpl/default_fusion.php': '8d5888f2f2dac8982bf23bedc5863f5affc2a7217d936013253bdf6c0446579d',
+    'site/views/clubinfo/tmpl/default_googlemap.php': 'cd78246253bf6d87453ba2860cebefb7a867f2a2b0222d7ec16d06e938474d3b',
+    'site/views/clubinfo/tmpl/default_rssfeed-table.php': '0ce1f34f4581a043f35004fe138eb7df912dc980603c7e03292ea7f2565f7928',
+    'site/views/clubinfo/tmpl/default_rssfeed.php': '674cba132264aea65620048f27f86c07c0411d82defe4dfdc9a7b0e2b513f673',
+    'site/views/clubinfo/tmpl/default_rssfeed_4.php': 'f69d660d49f8d7d8298572511288daf0a3a3999aaed2e75b59ba42020d6e83ec',
+    'site/views/clubinfo/tmpl/default_teams.php': '9e8087e830cf36066bb42739e8e5870c0f744836984034133c4b3fcc65036a93',
+    'site/views/clubs/tmpl/default_clubs.php': 'b1bb75f0e5d6b6b9aef735d5f9e5171033d7d51dae611b4bf23d5476376e3b6f',
+    'site/views/curve/tmpl/default_colorlegend.php': '8476b6046dc911f1a9245efcf03f5024406b77afa5c2aeeeb6c12d9b78323759',
+    'site/views/curve/tmpl/default_curvejs.php': '2f821d1b0e4c2fe997a13d9a6e8ac9f32e6711e8a0681f46e5ee94245c9a58f4',
+    'site/views/nextmatch/tmpl/default.php': '786d4d846cfb4442da951deff4d5689ba34a6f681b4b225c49df5b5d5a4bb097',
+    'site/views/nextmatch/tmpl/default_alloverevents.php': 'c68d7a986e5c6b5f9b116e0dea667ec360cfc5429f037754cafc1bd2343a5100',
+    'site/views/nextmatch/tmpl/default_allovereventsranking.php': 'ff4e26662bc9f32b37c48e3d58de61c43ceb2542929569f81c29f39dfd317b27',
+    'site/views/nextmatch/tmpl/default_commentary.php': '1c867cff4b23945711b75d0fac060b4385d8563ff800d419cd1a9d1144222673',
+    'site/views/nextmatch/tmpl/default_comments.php': 'e042b2bef331c3b9ee043eb7dc6ea387f50a3ffc9b820287a13a147dc51ee1ba',
+    'site/views/nextmatch/tmpl/default_details.php': 'b99bedf5a0abc3f4fc0411cb1db1b42621ed0c85a1d2da2e9b3dd3c46dc6044e',
+    'site/views/nextmatch/tmpl/default_history.php': '94fb757a37a18ff41ac26267fefee4cc6db58900c2c38e51f6cdcbccc480fb25',
+    'site/views/nextmatch/tmpl/default_nextmatch.php': '43d9c7514661d0c63e99ded1329f12cd3a4e69388f39f3400e4f60aba99b0e96',
+    'site/views/nextmatch/tmpl/default_preview.php': '682c3f16a54d6fdc8344c4d8e2db6e1f6af768bcdf9f51ff94ac9dfef3e931ff',
+    'site/views/nextmatch/tmpl/default_previousx.php': '62f46bb8d509a11f461e30082598df16d922039aec7e60ad5ba54428dad8ae39',
+    'site/views/nextmatch/tmpl/default_stats.php': '107077bc961f3a72a3c3b9ae9d7e086363124bafa45908f40b6023adb870b9f2',
+    'site/views/playground/tmpl/default_picture.php': 'c2c02499213078f485f5b7529abaec08422ad553a4a27635dff2a6743848ebae',
+    'site/views/playground/tmpl/default_played_matches.php': '9892ff02225dbdc18fcff24177dc48e014f42bc7e25964b97be7fbb0844eeb22',
+    'site/views/playground/tmpl/default_playground.php': 'e4da4d000743b28870bf27a7879bae873c157fd6b48ccce3effd49d88df6d4cd',
+    'site/views/referee/tmpl/default_career.php': '8ca62cd95d2c4c3878325efe0b77cdb0f2fc133b86081c92348f6264377d03ad',
+    'site/views/referee/tmpl/default_description.php': '4bb10ede32285cb901090b6b6a4f89970e059e62c96e86d5a1b3588eda393638',
+    'site/views/referee/tmpl/default_gameshistory.php': '13872e8ce9a423b88c8ebebe949d383edafda1a58656c910a79ed1a5a5ecf72f',
+    'site/views/referees/tmpl/default_referees.php': 'c5a97d364a85d981efa1abd691521963c6235b24dc23c238a11ac9a966364091',
+    'site/views/roster/tmpl/default_description.php': '819155902b758288964f0bd55f8a8a31dc37bb457e85ac499ad42a2b2fd695a4',
+    'site/views/roster/tmpl/default_person_player.php': '0b4e471e7e31544d94785db4ed024114b71bc4cff2cfb50951d0111fb9322c83',
+    'site/views/roster/tmpl/default_person_staff.php': '7ddfbb07abc9e2c1a471aba3e9ef1d6d2b6f1276250206c785ace453572de801',
+    'site/views/roster/tmpl/default_picture.php': '9972413894564fa03f645743757d519d5b6a22f4169a2a0549b90de78f527f4e',
+    'site/views/roster/tmpl/default_players_card.php': '2000d0a58d534338a24d1bf0a29fbe02918f0a9ad940dc6d7084e2407b379d4e',
+    'site/views/roster/tmpl/default_players_johncage.php': '6e12b7700655ba309c4b9f4246f66a07d4c32bbc43cb95468bcbecfef5562082',
+    'site/views/roster/tmpl/default_players_small_bore_rifle.php': '1747ef58958daef5274f8b038093fb5c2b0f3a553e51963606503b6233131488',
+    'site/views/roster/tmpl/default_players_tabletennis.php': '57d9e8aa9d0cbcd58cbba67567fd4c23d134f39d145f632fe16217fa5d76a728',
+    'site/views/roster/tmpl/default_staff.php': 'f1243a3fed371280408e9a673d9a9fe9845ec517068dd9dbf22b83b58b6ce0df',
+    'site/views/roster/tmpl/default_staff_card.php': '31f06368a02cdb77060b44382d22ca0be5482fc7258189ab2eb708d2efa58ffe',
+    'site/views/roster/tmpl/default_staff_johncage.php': '8f2b37a6e33bbd8377b67df5524f7d88813812fd56396775cd04d28bb584e5fe',
+    'site/views/rosteralltime/tmpl/default.php': 'a4fb8748d05e5ab7c1975d8f8e9f6e93375d9b7214cd23def93fb28d4d7ea1b0',
+    'site/views/rosteralltime/tmpl/default_players.php': 'ccec06cb12aef00690201606cbf269d54c380f2b77211cdbf36b39b4d13d6f31',
+    'site/views/rosteralltime/tmpl/default_players_tab.php': '08f0a1344a507dfab9c355493716dfa5480e59eabcb95f240ac85cb756684d94',
+    'site/views/staff/tmpl/default_careerstats.php': 'c521432e1f9c91fd29d0493f67f68eb0d70a6c055200626d5bba06700d497afb',
+    'site/views/staff/tmpl/default_description.php': '63af380122875f8c06da85b52a98ac2be54c915626969b2aa68508da6701130f',
+    'site/views/staff/tmpl/default_status.php': '782be6c406b592da1e564892e27660d2dad21e3626498e0700f714fe0d17e4e2',
+    'site/views/stats/tmpl/default_attendance_stats.php': 'eae73498517ed7e0ed2bbe19d07c42b680400257e1c1d3ac8ea5ad8afb620d23',
+    'site/views/stats/tmpl/default_flashchart.php': '6744e0ea15106b63f94fd0fbaed4da7f3f85861b2de6d355016cca1a144335a1',
+    'site/views/stats/tmpl/default_goals_stats.php': '4ffe0cc51d7b2201e46823e39db136ee03015d23aec222471315ef8e3a6eba1e',
+    'site/views/stats/tmpl/default_ranking.php': '71765f61ef735f3aab951a4b2ccb636a21fa72fbd4ad08718fd881ed176bada7',
+    'site/views/teaminfo/tmpl/default_history_leagues.php': 'e39d04f9cb389109d3b27f38345b26daf99322e81e9558f0481d8c1e7ed3daa6',
+    'site/views/teaminfo/tmpl/default_simple_league.php': '4342eb01225792a4738a8c231d840d7b41a319d793b7fd6bec752c0466d5e931',
+    'site/views/teaminfo/tmpl/default_tournament.php': 'dcb3defbaa9078b7dcca3f9d814410bcac150a3487bd77bf2c89a9d728f3e228',
+    'site/views/teamstats/tmpl/default_attendance_stats.php': 'f7a7edd49029d818550ed397b23a03115e2ff26b33aa33272cc5b20b9fd2d09c',
+    'site/views/teamstats/tmpl/default_flashchart.php': '71c050e9e8b19bb5a658ec6dd07b8b47c41024eb95cdcb1c1af52c511ccb4f04',
+    'site/views/teamstats/tmpl/default_homeaway_goals.php': '2270c66a71cb428cbe0fb6302e41eea4a16e90bea35288c2ac90edf333e681d2',
 }
 
 
@@ -303,7 +420,7 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
         target = root / client / "tmpl" / view / name
         if not target.is_file() or target.is_symlink():
             continue
-        if not source.exists() and not source.is_symlink() and str(relative) in SOURCE_RETIRED_ADMIN_LAYOUTS:
+        if not source.exists() and not source.is_symlink() and str(relative) in (SOURCE_RETIRED_ADMIN_LAYOUTS if client == "admin" else SOURCE_RETIRED_SITE_LAYOUTS):
             excluded.add(relative)
             continue
         if not source.is_file() or source.is_symlink():
@@ -1388,8 +1505,11 @@ def legacy_cleanup_inventory(root, redundant):
     inventory = {}
     approved_forms = standard_admin_form_exclusions(root)
     retired_layouts = set()
+    retired_layout_hashes = SOURCE_RETIRED_ADMIN_LAYOUTS | SOURCE_RETIRED_SITE_LAYOUTS
     if any(str(path) in SOURCE_RETIRED_ADMIN_LAYOUTS for path in redundant):
-        retired_layouts = legacy_agegroup_layout_bridges(root) | reviewed_admin_list_layout_bridges(root)
+        retired_layouts = legacy_agegroup_layout_bridges(root) | legacy_season_layout_bridges(root) | reviewed_admin_list_layout_bridges(root)
+    if any(str(path) in SOURCE_RETIRED_SITE_LAYOUTS for path in redundant):
+        retired_layouts.update(reviewed_site_layout_bridges(root))
     retired_views = set()
     if any(str(path) in SOURCE_RETIRED_VIEW_HASHES for path in redundant):
         retired_views = reviewed_administrator_view_bridges(root) | reviewed_site_view_bridges(root)
@@ -1407,9 +1527,9 @@ def legacy_cleanup_inventory(root, redundant):
         source = root / path
         if source.is_file() and not source.is_symlink():
             inventory[path.as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
-        elif (str(path) in SOURCE_RETIRED_ADMIN_LAYOUTS and path in retired_layouts
+        elif (str(path) in retired_layout_hashes and path in retired_layouts
               and not source.exists() and not source.is_symlink()):
-            inventory[str(path)] = SOURCE_RETIRED_ADMIN_LAYOUTS[str(path)]
+            inventory[str(path)] = retired_layout_hashes[str(path)]
         elif (str(path) in SOURCE_RETIRED_VIEW_HASHES and path in retired_views
               and not source.exists() and not source.is_symlink()):
             inventory[str(path)] = SOURCE_RETIRED_VIEW_HASHES[str(path)]

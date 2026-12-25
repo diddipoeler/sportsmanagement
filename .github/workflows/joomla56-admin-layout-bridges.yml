@@ -7,12 +7,16 @@ on:
       - 'admin/views/*/tmpl/**'
       - 'admin/tmpl/**'
       - '.github/tests/joomla56_admin_layout_bridges.php'
+      - '.github/scripts/build-joomla56-package.py'
+      - '.github/tests/joomla56_package_optional_files.py'
       - '.github/workflows/joomla56-admin-layout-bridges.yml'
   pull_request:
     paths:
       - 'admin/views/*/tmpl/**'
       - 'admin/tmpl/**'
       - '.github/tests/joomla56_admin_layout_bridges.php'
+      - '.github/scripts/build-joomla56-package.py'
+      - '.github/tests/joomla56_package_optional_files.py'
       - '.github/workflows/joomla56-admin-layout-bridges.yml'
   workflow_dispatch:
 
@@ -31,6 +35,9 @@ jobs:
           coverage: none
       - name: Validate single-source layouts and direct partial rendering
         run: php -d error_reporting=-1 .github/tests/joomla56_admin_layout_bridges.php
+      - name: Verify retired layouts and upgrade hashes
+        run: |
+          python3 .github/tests/joomla56_package_optional_files.py OptionalFilesTest.test_source_retired_admin_layouts_keep_upgrade_hashes
       - name: Lint native and compatibility layouts
         shell: bash
         run: |

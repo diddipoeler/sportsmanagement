@@ -8,6 +8,8 @@ on:
       - 'site/src/View/*/tmpl/**'
       - 'site/tmpl/**'
       - '.github/tests/joomla56_frontend_layout_bridges.php'
+      - '.github/scripts/build-joomla56-package.py'
+      - '.github/tests/joomla56_package_optional_files.py'
       - '.github/tests/joomla56_frontend_descriptions.php'
       - 'site/src/Helper/DescriptionPresentationHelper.php'
       - 'site/src/Helper/LayoutPanelHelper.php'
@@ -20,6 +22,8 @@ on:
       - 'site/src/View/*/tmpl/**'
       - 'site/tmpl/**'
       - '.github/tests/joomla56_frontend_layout_bridges.php'
+      - '.github/scripts/build-joomla56-package.py'
+      - '.github/tests/joomla56_package_optional_files.py'
       - '.github/tests/joomla56_frontend_descriptions.php'
       - 'site/src/Helper/DescriptionPresentationHelper.php'
       - 'site/src/Helper/LayoutPanelHelper.php'
@@ -46,6 +50,9 @@ jobs:
           php .github/tests/joomla56_frontend_layout_bridges.php
           php .github/tests/joomla56_frontend_descriptions.php
           php .github/tests/joomla56_frontend_layout_panels.php
+      - name: Verify retired layouts and upgrade hashes
+        run: |
+          python3 .github/tests/joomla56_package_optional_files.py OptionalFilesTest.test_source_retired_site_layouts_keep_upgrade_hashes
       - name: Lint native and compatibility layouts
         shell: bash
         run: |

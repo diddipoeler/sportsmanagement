@@ -6,22 +6,39 @@ on:
       - joomla5-6
     paths:
       - 'site/views/playground/tmpl/default_picture.php'
+      - 'site/tmpl/playground/default_picture.php'
       - 'site/views/playground/tmpl/default_played_matches.php'
+      - 'site/tmpl/playground/default_played_matches.php'
       - 'site/views/playground/tmpl/default_playground.php'
+      - 'site/tmpl/playground/default_playground.php'
       - 'site/views/referee/tmpl/default_career.php'
+      - 'site/tmpl/referee/default_career.php'
       - 'site/views/referee/tmpl/default_description.php'
+      - 'site/tmpl/referee/default_description.php'
       - 'site/views/referee/tmpl/default_gameshistory.php'
+      - 'site/tmpl/referee/default_gameshistory.php'
       - 'site/views/referees/tmpl/default_referees.php'
+      - 'site/tmpl/referees/default_referees.php'
       - 'site/views/staff/tmpl/default_careerstats.php'
+      - 'site/tmpl/staff/default_careerstats.php'
       - 'site/views/staff/tmpl/default_description.php'
+      - 'site/tmpl/staff/default_description.php'
       - 'site/views/staff/tmpl/default_status.php'
+      - 'site/tmpl/staff/default_status.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_massadd.php'
+      - 'admin/tmpl/jlextindividualsportes/default_massadd.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_matches_small_bore_rifle.php'
+      - 'admin/tmpl/jlextindividualsportes/default_matches_small_bore_rifle.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_matrix.php'
+      - 'admin/tmpl/jlextindividualsportes/default_matrix.php'
       - 'admin/views/jlxmlimport/tmpl/default.php'
+      - 'admin/tmpl/jlxmlimport/default.php'
       - 'admin/views/joomleagueimports/tmpl/default.php'
+      - 'admin/tmpl/joomleagueimports/default.php'
       - 'admin/views/joomleagueimports/tmpl/import.php'
+      - 'admin/tmpl/joomleagueimports/import.php'
       - 'admin/views/joomleagueimports/tmpl/infofield.php'
+      - 'admin/tmpl/joomleagueimports/infofield.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/AjaxTopNavigationHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch275.yml'
@@ -31,22 +48,39 @@ on:
       - master
     paths:
       - 'site/views/playground/tmpl/default_picture.php'
+      - 'site/tmpl/playground/default_picture.php'
       - 'site/views/playground/tmpl/default_played_matches.php'
+      - 'site/tmpl/playground/default_played_matches.php'
       - 'site/views/playground/tmpl/default_playground.php'
+      - 'site/tmpl/playground/default_playground.php'
       - 'site/views/referee/tmpl/default_career.php'
+      - 'site/tmpl/referee/default_career.php'
       - 'site/views/referee/tmpl/default_description.php'
+      - 'site/tmpl/referee/default_description.php'
       - 'site/views/referee/tmpl/default_gameshistory.php'
+      - 'site/tmpl/referee/default_gameshistory.php'
       - 'site/views/referees/tmpl/default_referees.php'
+      - 'site/tmpl/referees/default_referees.php'
       - 'site/views/staff/tmpl/default_careerstats.php'
+      - 'site/tmpl/staff/default_careerstats.php'
       - 'site/views/staff/tmpl/default_description.php'
+      - 'site/tmpl/staff/default_description.php'
       - 'site/views/staff/tmpl/default_status.php'
+      - 'site/tmpl/staff/default_status.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_massadd.php'
+      - 'admin/tmpl/jlextindividualsportes/default_massadd.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_matches_small_bore_rifle.php'
+      - 'admin/tmpl/jlextindividualsportes/default_matches_small_bore_rifle.php'
       - 'admin/views/jlextindividualsportes/tmpl/default_matrix.php'
+      - 'admin/tmpl/jlextindividualsportes/default_matrix.php'
       - 'admin/views/jlxmlimport/tmpl/default.php'
+      - 'admin/tmpl/jlxmlimport/default.php'
       - 'admin/views/joomleagueimports/tmpl/default.php'
+      - 'admin/tmpl/joomleagueimports/default.php'
       - 'admin/views/joomleagueimports/tmpl/import.php'
+      - 'admin/tmpl/joomleagueimports/import.php'
       - 'admin/views/joomleagueimports/tmpl/infofield.php'
+      - 'admin/tmpl/joomleagueimports/infofield.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/AjaxTopNavigationHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch275.yml'
@@ -90,6 +124,12 @@ jobs:
             modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              client=${file%%/*}
+              view=$(basename "$(dirname "$(dirname "$file")")")
+              file="$client/tmpl/$view/$(basename "$file")"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -100,12 +140,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/playground/default_picture.php' site/views/playground/tmpl/default_picture.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/referee/default_gameshistory.php' site/views/referee/tmpl/default_gameshistory.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/staff/default_status.php' site/views/staff/tmpl/default_status.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/jlextindividualsportes/default_matrix.php' admin/views/jlextindividualsportes/tmpl/default_matrix.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/jlxmlimport/default.php' admin/views/jlxmlimport/tmpl/default.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/joomleagueimports/infofield.php' admin/views/joomleagueimports/tmpl/infofield.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/playground/tmpl/default_picture.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/referee/tmpl/default_gameshistory.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/staff/tmpl/default_status.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextindividualsportes/tmpl/default_matrix.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlxmlimport/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/joomleagueimports/tmpl/infofield.php
 
       - name: Validate Joomla application container usage
         shell: bash

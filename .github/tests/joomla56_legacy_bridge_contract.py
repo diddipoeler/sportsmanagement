@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def verify(relative, expected_target=None, expected_alias=None):
     source = ROOT / relative
+    if source.parent.name == "tmpl" and not source.exists() and not source.is_symlink():
+        return verify_retired_layout(relative)
     if not source.exists() and not source.is_symlink() and source.parent.name in ("models", "controllers", "tables"):
         return verify_retired_mvc(relative, expected_target, expected_alias)
     if source.name == 'view.html.php' and not source.exists() and not source.is_symlink():
@@ -44,6 +46,20 @@ def verify(relative, expected_target=None, expected_alias=None):
     if method == "loadSpecialBridge":
         assert "'" + target + "' => [" in loader_code and "'" + alias + "'" in loader_code
     print(f"{relative}: {alias} -> {target} ({method})")
+
+
+def verify_retired_layout(relative):
+    spec = importlib.util.spec_from_file_location("builder", ROOT / ".github/scripts/build-joomla56-package.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    relative = PurePosixPath(relative)
+    hashes = builder.SOURCE_RETIRED_ADMIN_LAYOUTS | builder.SOURCE_RETIRED_SITE_LAYOUTS
+    assert str(relative) in hashes, relative
+    assert builder.legacy_cleanup_inventory(ROOT, {relative}) == {str(relative): hashes[str(relative)]}, relative
+    client, _, view, _, filename = relative.parts
+    native = ROOT / client / "tmpl" / view / filename
+    assert native.is_file() and "_JEXEC" in native.read_text(encoding="utf-8"), native
+    print(f"{relative}: source retired; native {native.relative_to(ROOT)} and upgrade hash verified")
 
 
 def verify_retired_mvc(relative, expected_target=None, expected_alias=None):
