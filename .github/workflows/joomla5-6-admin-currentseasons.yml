@@ -69,8 +69,8 @@ jobs:
               'typed native view': (view, 'instanceof CurrentseasonsModel'),
               'direct model items': (view, '$model->getItems()'),
               'direct model pagination': (view, '$model->getPagination()'),
-              'legacy model alias': (legacy_model, "class_alias(CurrentseasonsModel::class, 'sportsmanagementModelcurrentseasons')"),
-              'legacy view alias': (legacy_view, "class_alias(HtmlView::class, 'sportsmanagementViewCurrentseasons')"),
+              'legacy model alias': (legacy_model, "LegacyModelAliases::loadListBridge('CurrentseasonsModel', 'sportsmanagementModelcurrentseasons')"),
+              'legacy view alias': (legacy_view, "LegacyAdministratorViewAliases::load('Currentseasons', 'sportsmanagementViewCurrentseasons')"),
               'template bridge': (bridge, 'components/com_sportsmanagement/tmpl/currentseasons/default.php'),
               'native template counts': (template, 'count_projectteams'),
           }

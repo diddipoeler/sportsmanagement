@@ -102,6 +102,12 @@ jobs:
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              client=${file%%/*}
+              view=$(basename "$(dirname "$(dirname "$file")")")
+              file="$client/tmpl/$view/$(basename "$file")"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -112,16 +118,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/predictionentry/default.php" site/views/predictionentry/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/predictionresults/default.php" site/views/predictionresults/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/predictionrules/default.php" site/views/predictionrules/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/predictionusers/default.php" site/views/predictionusers/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/predictionentry/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/predictionresults/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/predictionrules/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/predictionusers/tmpl/default.php
           grep -Fq -- "/components/com_sportsmanagement/tmpl/jsonfeed/default.php" site/views/jsonfeed/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/jlexthandballnet/default.php" admin/views/jlexthandballnet/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/jlextindividualsportes/default.php" admin/views/jlextindividualsportes/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/jlextlmoimports/default.php" admin/views/jlextlmoimports/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/jlextprofleagimport/default.php" admin/views/jlextprofleagimport/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/jlextsisimport/default.php" admin/views/jlextsisimport/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlexthandballnet/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextindividualsportes/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextlmoimports/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextprofleagimport/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextsisimport/tmpl/default.php
 
       - name: Validate Joomla 5/6 dispatcher contracts
         shell: bash

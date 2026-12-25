@@ -6,13 +6,17 @@ on:
       - joomla5-6
     paths:
       - 'site/views/hitlist/tmpl/default_items.php'
+      - 'site/tmpl/hitlist/default_items.php'
       - 'admin/views/installhelper/tmpl/install_step_1.php'
+      - 'admin/tmpl/installhelper/install_step_1.php'
       - 'admin/views/installhelper/tmpl/install_step_2.php'
+      - 'admin/tmpl/installhelper/install_step_2.php'
       - 'admin/views/predictionproject/tmpl/edit_3.php'
       - 'admin/views/predictions/tmpl/default_3.php'
       - 'admin/views/predictions/tmpl/default_4.php'
       - 'admin/views/predictiontemplate/tmpl/edit_3.php'
       - 'admin/views/template/tmpl/edit.php'
+      - 'admin/tmpl/template/edit.php'
       - 'modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php'
       - 'modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
@@ -24,13 +28,17 @@ on:
       - master
     paths:
       - 'site/views/hitlist/tmpl/default_items.php'
+      - 'site/tmpl/hitlist/default_items.php'
       - 'admin/views/installhelper/tmpl/install_step_1.php'
+      - 'admin/tmpl/installhelper/install_step_1.php'
       - 'admin/views/installhelper/tmpl/install_step_2.php'
+      - 'admin/tmpl/installhelper/install_step_2.php'
       - 'admin/views/predictionproject/tmpl/edit_3.php'
       - 'admin/views/predictions/tmpl/default_3.php'
       - 'admin/views/predictions/tmpl/default_4.php'
       - 'admin/views/predictiontemplate/tmpl/edit_3.php'
       - 'admin/views/template/tmpl/edit.php'
+      - 'admin/tmpl/template/edit.php'
       - 'modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php'
       - 'modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
@@ -69,6 +77,12 @@ jobs:
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              client=${file%%/*}
+              view=$(basename "$(dirname "$(dirname "$file")")")
+              file="$client/tmpl/$view/$(basename "$file")"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -79,11 +93,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/hitlist/default_items.php' site/views/hitlist/tmpl/default_items.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/installhelper/install_step_1.php' admin/views/installhelper/tmpl/install_step_1.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/hitlist/tmpl/default_items.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/installhelper/tmpl/install_step_1.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/predictions/default_4.php' admin/views/predictions/tmpl/default_4.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/predictions/default.php' admin/tmpl/predictions/default_4.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/template/edit.php' admin/views/template/tmpl/edit.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/template/tmpl/edit.php
 
       - name: Validate application-container module services
         shell: bash

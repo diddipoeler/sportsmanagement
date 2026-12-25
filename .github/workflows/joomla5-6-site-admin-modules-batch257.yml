@@ -5,15 +5,24 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/clubs/tmpl/default.php'
+      - 'site/tmpl/clubs/default.php'
       - 'site/views/curve/tmpl/default.php'
+      - 'site/tmpl/curve/default.php'
       - 'site/views/staff/tmpl/default.php'
+      - 'site/tmpl/staff/default.php'
       - 'site/views/stats/tmpl/default.php'
+      - 'site/tmpl/stats/default.php'
       - 'site/views/rivals/tmpl/default.php'
+      - 'site/tmpl/rivals/default.php'
       - 'admin/views/club/tmpl/edit.php'
+      - 'admin/tmpl/club/edit.php'
       - 'admin/views/team/tmpl/edit.php'
+      - 'admin/tmpl/team/edit.php'
       - 'admin/views/player/tmpl/edit.php'
+      - 'admin/tmpl/player/edit.php'
       - 'admin/views/clubs/tmpl/default.php'
       - 'admin/views/matches/tmpl/default.php'
+      - 'admin/tmpl/matches/default.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
@@ -30,15 +39,24 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/clubs/tmpl/default.php'
+      - 'site/tmpl/clubs/default.php'
       - 'site/views/curve/tmpl/default.php'
+      - 'site/tmpl/curve/default.php'
       - 'site/views/staff/tmpl/default.php'
+      - 'site/tmpl/staff/default.php'
       - 'site/views/stats/tmpl/default.php'
+      - 'site/tmpl/stats/default.php'
       - 'site/views/rivals/tmpl/default.php'
+      - 'site/tmpl/rivals/default.php'
       - 'admin/views/club/tmpl/edit.php'
+      - 'admin/tmpl/club/edit.php'
       - 'admin/views/team/tmpl/edit.php'
+      - 'admin/tmpl/team/edit.php'
       - 'admin/views/player/tmpl/edit.php'
+      - 'admin/tmpl/player/edit.php'
       - 'admin/views/clubs/tmpl/default.php'
       - 'admin/views/matches/tmpl/default.php'
+      - 'admin/tmpl/matches/default.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
@@ -87,6 +105,12 @@ jobs:
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              client=${file%%/*}
+              view=$(basename "$(dirname "$(dirname "$file")")")
+              file="$client/tmpl/$view/$(basename "$file")"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"

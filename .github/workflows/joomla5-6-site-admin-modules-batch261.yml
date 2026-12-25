@@ -16,9 +16,11 @@ on:
       - 'admin/tmpl/jlextdfbnetplayerimport/default.php'
       - 'admin/tmpl/jlextfederations/default.php'
       - 'admin/views/jlextassociations/tmpl/default.php'
+      - 'admin/tmpl/jlextassociations/default.php'
       - 'admin/views/jlextcountries/tmpl/default.php'
       - 'admin/views/jlextdbbimport/tmpl/default.php'
       - 'admin/views/jlextdfbkeyimport/tmpl/default.php'
+      - 'admin/tmpl/jlextdfbkeyimport/default.php'
       - 'admin/views/jlextdfbnetplayerimport/tmpl/default.php'
       - 'admin/views/jlextfederations/tmpl/default.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php'
@@ -39,9 +41,11 @@ on:
       - 'admin/tmpl/jlextdfbnetplayerimport/default.php'
       - 'admin/tmpl/jlextfederations/default.php'
       - 'admin/views/jlextassociations/tmpl/default.php'
+      - 'admin/tmpl/jlextassociations/default.php'
       - 'admin/views/jlextcountries/tmpl/default.php'
       - 'admin/views/jlextdbbimport/tmpl/default.php'
       - 'admin/views/jlextdfbkeyimport/tmpl/default.php'
+      - 'admin/tmpl/jlextdfbkeyimport/default.php'
       - 'admin/views/jlextdfbnetplayerimport/tmpl/default.php'
       - 'admin/views/jlextfederations/tmpl/default.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php'
@@ -87,6 +91,12 @@ jobs:
             modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              client=${file%%/*}
+              view=$(basename "$(dirname "$(dirname "$file")")")
+              file="$client/tmpl/$view/$(basename "$file")"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -97,12 +107,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/eventsranking/default.php" site/views/eventsranking/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/leaguechampionoverview/default.php" site/views/leaguechampionoverview/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/playground/default.php" site/views/playground/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/results/default.php" site/views/results/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/jlextdbbimport/default.php" admin/views/jlextdbbimport/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/jlextdfbnetplayerimport/default.php" admin/views/jlextdfbnetplayerimport/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/eventsranking/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/leaguechampionoverview/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/playground/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/results/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextdbbimport/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextdfbnetplayerimport/tmpl/default.php
 
       - name: Validate Joomla 5/6 application contracts
         shell: bash

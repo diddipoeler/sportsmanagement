@@ -37,7 +37,8 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t files < <(printf '%s\n' site/src/Model/RosterModel.php; find site/tmpl/roster site/views/roster/tmpl -type f -name '*.php' | sort)
-          test "${#files[@]}" -eq 27
+          test "${#files[@]}" -eq 16
+          python3 .github/tests/joomla56_package_optional_files.py OptionalFilesTest.test_source_retired_site_layouts_keep_upgrade_hashes
 
           for file in "${files[@]}"; do
             php -l "$file" >/dev/null

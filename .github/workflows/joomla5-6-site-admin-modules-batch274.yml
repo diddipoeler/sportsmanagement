@@ -12,17 +12,29 @@ on:
       - 'site/views/editmatch/tmpl/editstats_away.php'
       - 'site/views/editmatch/tmpl/editstats_home.php'
       - 'site/views/playground/tmpl/default_description.php'
+      - 'site/tmpl/playground/default_description.php'
       - 'site/views/playground/tmpl/default_googlemap.php'
+      - 'site/tmpl/playground/default_googlemap.php'
       - 'site/views/playground/tmpl/default_googlemap_route.php'
+      - 'site/tmpl/playground/default_googlemap_route.php'
       - 'site/views/playground/tmpl/default_matches.php'
+      - 'site/tmpl/playground/default_matches.php'
       - 'admin/views/league/tmpl/edit.php'
+      - 'admin/tmpl/league/edit.php'
       - 'admin/views/match/tmpl/edit.php'
+      - 'admin/tmpl/match/edit.php'
       - 'admin/views/match/tmpl/editreferees.php'
+      - 'admin/tmpl/match/editreferees.php'
       - 'admin/views/playground/tmpl/edit.php'
+      - 'admin/tmpl/playground/edit.php'
       - 'admin/views/position/tmpl/edit.php'
+      - 'admin/tmpl/position/edit.php'
       - 'admin/views/positions/tmpl/default.php'
+      - 'admin/tmpl/positions/default.php'
       - 'admin/views/rosterposition/tmpl/edit.php'
+      - 'admin/tmpl/rosterposition/edit.php'
       - 'admin/views/rounds/tmpl/default_data.php'
+      - 'admin/tmpl/rounds/default_data.php'
       - 'admin/views/rounds/tmpl/default_4_data.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch274.yml'
@@ -38,17 +50,29 @@ on:
       - 'site/views/editmatch/tmpl/editstats_away.php'
       - 'site/views/editmatch/tmpl/editstats_home.php'
       - 'site/views/playground/tmpl/default_description.php'
+      - 'site/tmpl/playground/default_description.php'
       - 'site/views/playground/tmpl/default_googlemap.php'
+      - 'site/tmpl/playground/default_googlemap.php'
       - 'site/views/playground/tmpl/default_googlemap_route.php'
+      - 'site/tmpl/playground/default_googlemap_route.php'
       - 'site/views/playground/tmpl/default_matches.php'
+      - 'site/tmpl/playground/default_matches.php'
       - 'admin/views/league/tmpl/edit.php'
+      - 'admin/tmpl/league/edit.php'
       - 'admin/views/match/tmpl/edit.php'
+      - 'admin/tmpl/match/edit.php'
       - 'admin/views/match/tmpl/editreferees.php'
+      - 'admin/tmpl/match/editreferees.php'
       - 'admin/views/playground/tmpl/edit.php'
+      - 'admin/tmpl/playground/edit.php'
       - 'admin/views/position/tmpl/edit.php'
+      - 'admin/tmpl/position/edit.php'
       - 'admin/views/positions/tmpl/default.php'
+      - 'admin/tmpl/positions/default.php'
       - 'admin/views/rosterposition/tmpl/edit.php'
+      - 'admin/tmpl/rosterposition/edit.php'
       - 'admin/views/rounds/tmpl/default_data.php'
+      - 'admin/tmpl/rounds/default_data.php'
       - 'admin/views/rounds/tmpl/default_4_data.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch274.yml'
@@ -93,6 +117,12 @@ jobs:
             modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              client=${file%%/*}
+              view=$(basename "$(dirname "$(dirname "$file")")")
+              file="$client/tmpl/$view/$(basename "$file")"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -105,9 +135,9 @@ jobs:
           set -euo pipefail
           grep -Fq -- '/components/com_sportsmanagement/tmpl/editmatch/editlineup_staff.php' site/views/editmatch/tmpl/editlineup_staff.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/editmatch/editstats_home.php' site/views/editmatch/tmpl/editstats_home.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/playground/default_googlemap_route.php' site/views/playground/tmpl/default_googlemap_route.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/match/edit.php' admin/views/match/tmpl/edit.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/rosterposition/edit.php' admin/views/rosterposition/tmpl/edit.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/playground/tmpl/default_googlemap_route.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/match/tmpl/edit.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/rosterposition/tmpl/edit.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/rounds/default_4_data.php' admin/views/rounds/tmpl/default_4_data.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/rounds/default_data.php' admin/tmpl/rounds/default_4_data.php
 

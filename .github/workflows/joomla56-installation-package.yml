@@ -350,8 +350,8 @@ jobs:
                   native = builder.native_form_bridge_target(root, old)
                   assert native is not None and str(native) in original, old
                   assert old not in original and cleanup.get(old) == digest, old
-              assert len(builder.SOURCE_RETIRED_ADMIN_LAYOUTS) == 73
-              assert len(builder.SOURCE_RETIRED_SITE_LAYOUTS) == 61
+              assert len(builder.SOURCE_RETIRED_ADMIN_LAYOUTS) == 145
+              assert len(builder.SOURCE_RETIRED_SITE_LAYOUTS) == 99
               for old, digest in (builder.SOURCE_RETIRED_ADMIN_LAYOUTS | builder.SOURCE_RETIRED_SITE_LAYOUTS).items():
                   assert not (root / old).exists(), old
                   client, _, view, _, filename = Path(old).parts

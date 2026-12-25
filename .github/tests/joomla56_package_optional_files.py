@@ -1038,7 +1038,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_admin_layouts_keep_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_ADMIN_LAYOUTS
-        self.assertEqual(len(retired), 73)
+        self.assertEqual(len(retired), 145)
         selected = (BUILDER.legacy_agegroup_layout_bridges(ROOT)
                     | BUILDER.reviewed_admin_list_layout_bridges(ROOT))
         self.assertTrue({PurePosixPath(path) for path in retired} <= selected)
@@ -1051,7 +1051,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_site_layouts_keep_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_SITE_LAYOUTS
-        self.assertEqual(len(retired), 61)
+        self.assertEqual(len(retired), 99)
         selected = BUILDER.reviewed_site_layout_bridges(ROOT)
         paths = {PurePosixPath(path) for path in retired}
         self.assertTrue(paths <= selected)
