@@ -10,6 +10,7 @@ on:
       - 'admin/views/sportsmanagements/view.html.php'
       - 'admin/src/View/Sportsmanagements/HtmlView.php'
       - 'admin/models/sportsmanagements.php'
+      - 'admin/src/Model/SportsmanagementsModel.php'
       - 'modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.xml'
       - 'modules/mod_sportsmanagement_ranking/update-server.xml'
       - 'modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php'
@@ -23,6 +24,7 @@ on:
       - 'admin/views/sportsmanagements/view.html.php'
       - 'admin/src/View/Sportsmanagements/HtmlView.php'
       - 'admin/models/sportsmanagements.php'
+      - 'admin/src/Model/SportsmanagementsModel.php'
       - 'modules/mod_sportsmanagement_ranking/**'
       - '.github/workflows/joomla5-6-site-admin-ranking-batch129.yml'
 
@@ -53,6 +55,21 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
 
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -86,13 +103,11 @@ jobs:
 
           admin_bridge=admin/views/sportsmanagements/view.html.php
           admin_native=admin/src/View/Sportsmanagements/HtmlView.php
-          admin_model=admin/models/sportsmanagements.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/sportsmanagements.php
 
           grep -Fq 'LegacyAdministratorViewAliases.php' "$admin_bridge"
           grep -Fq "LegacyAdministratorViewAliases::load('Sportsmanagements', 'sportsmanagementViewsportsmanagements')" "$admin_bridge"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement list view.' "$admin_native"
-          grep -Fq "\\defined('_JEXEC') or die;" "$admin_model"
-          grep -Fq "LegacyModelAliases::loadListBridge('SportsmanagementsModel', 'sportsmanagementModelsportsmanagements')" "$admin_model"
 
           manifest=modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.xml
           update=modules/mod_sportsmanagement_ranking/update-server.xml

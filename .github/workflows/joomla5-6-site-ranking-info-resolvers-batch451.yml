@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/teaminfo.php'
+      - 'site/src/Model/TeaminfoModel.php'
       - 'site/models/statsranking.php'
       - 'site/models/statsrankingteams.php'
       - 'site/models/eventsranking.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/teaminfo.php'
+      - 'site/src/Model/TeaminfoModel.php'
       - 'site/models/statsranking.php'
       - 'site/models/statsrankingteams.php'
       - 'site/models/eventsranking.php'
@@ -34,11 +36,27 @@ jobs:
           set -euo pipefail
           files=(site/models/teaminfo.php site/models/statsranking.php site/models/statsrankingteams.php site/models/eventsranking.php)
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
-            for tag in '@version' '@author' '@copyright' '@license'; do grep -Fq -- "$tag" "$file"; done
-            grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'SportsManagementDatabaseResolver.php' "$file"
-            grep -Fq -- 'SportsManagementSiteApplicationResolver.php' "$file"
-            grep -Fq -- 'is_file(' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
+            for tag in '@version' '@author' '@copyright' '@license'; do
+              grep -Fq -- "$tag" "$file"
+            done
           done
+          grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/src/Legacy/LegacySiteModelAliases.php

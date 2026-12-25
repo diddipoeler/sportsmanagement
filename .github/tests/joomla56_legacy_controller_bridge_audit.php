@@ -59,9 +59,24 @@ $validatedBridges = [
     'teamtrainingsdatas.php', 'update.php',
 ];
 
+$retiredBridges = [
+    'installhelper.php',
+    'jlextdbbimport.php',
+    'jlextdfbkeyimport.php',
+    'jlextdfbnetplayerimport.php',
+    'jlexthandballnet.php',
+    'jlextlmoimports.php',
+    'jlextprofleagimport.php',
+    'jlextsisimport.php',
+    'smextxmleditors.php',
+    'smimageimport.php',
+    'smquote.php',
+    'smquotes.php',
+];
+
 $availableFiles = array_map('basename', glob($controllerDirectory . '/*.php') ?: []);
 $missingFromAudit = array_diff($availableFiles, $validatedBridges);
-$missingFromDirectory = array_diff($validatedBridges, $availableFiles);
+$missingFromDirectory = array_diff($validatedBridges, $availableFiles, $retiredBridges);
 
 foreach ($missingFromAudit as $name) {
     $errors[] = "$name: controller missing from bridge audit";
@@ -72,6 +87,13 @@ foreach ($missingFromDirectory as $name) {
 
 foreach ($validatedBridges as $name) {
     $file = $controllerDirectory . '/' . $name;
+    if (in_array($name, $retiredBridges, true)) {
+        if (file_exists($file) || is_link($file)) {
+            $errors[] = "$name: retired controller unexpectedly exists";
+            continue;
+        }
+        $file = dirname($controllerDirectory) . '/src/Controller/' . ucfirst(pathinfo($name, PATHINFO_FILENAME)) . 'Controller.php';
+    }
     $source = @file_get_contents($file);
 
     if ($source === false) {

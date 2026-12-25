@@ -7,6 +7,7 @@ on:
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/teamstree.php'
+      - 'site/src/Model/TeamstreeModel.php'
       - 'admin/models/teamplayer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
@@ -17,6 +18,7 @@ on:
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/teamstree.php'
+      - 'site/src/Model/TeamstreeModel.php'
       - 'admin/models/teamplayer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
@@ -44,6 +46,21 @@ jobs:
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -51,12 +68,11 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq "LegacySiteModelAliases::load('teamstree')" site/models/teamstree.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/teamstree.php
           grep -Fq "'teamstree' => 'TeamstreeModel'" site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
 
-          ! grep -Fq -- 'require_once JPATH_SITE' site/models/teamstree.php
 
           grep -Fq "LegacyModelAliases::loadAdminBridge('TeamplayerModel', 'sportsmanagementModelteamplayer')" admin/models/teamplayer.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php

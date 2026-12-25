@@ -364,6 +364,14 @@ jobs:
                   native = f"{client}/src/View/{view.capitalize()}/HtmlView.php"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
+              assert len(builder.SOURCE_RETIRED_MVC_HASHES) == 27
+              for old, digest in builder.SOURCE_RETIRED_MVC_HASHES.items():
+                  assert not (root / old).exists(), old
+                  client, directory, filename = Path(old).parts
+                  kind = {"models": "Model", "controllers": "Controller", "tables": "Table"}[directory]
+                  native = f"{client}/src/{kind}/{Path(filename).stem.capitalize()}{kind}.php"
+                  assert old not in original and cleanup.get(old) == digest, old
+                  assert native in original, native
               assert len(builder.SOURCE_RETIRED_MENU_METADATA) == 60
               for old, new in builder.SOURCE_RETIRED_MENU_METADATA.items():
                   assert not (root / old).exists(), old

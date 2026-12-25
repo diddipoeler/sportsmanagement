@@ -86,6 +86,21 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             test -f "$file"
             php -l "$file"
 
@@ -107,16 +122,16 @@ jobs:
             fi
           done
 
-          grep -Fq "class_alias(GithubController::class, 'sportsmanagementControllergithub')" admin/controllers/github.php
-          grep -Fq "class_alias(GithubinstallController::class, 'sportsmanagementControllergithubinstall')" admin/controllers/githubinstall.php
-          grep -Fq "class_alias(InstallhelperController::class, 'sportsmanagementControllerinstallhelper')" admin/controllers/installhelper.php
-          grep -Fq "class_alias(SmextxmleditorController::class, 'sportsmanagementControllersmextxmleditor')" admin/controllers/smextxmleditor.php
-          grep -Fq "class_alias(SmextxmleditorsController::class, 'sportsmanagementControllersmextxmleditors')" admin/controllers/smextxmleditors.php
-          grep -Fq "class_alias(SmimageimportController::class, 'sportsmanagementControllersmimageimport')" admin/controllers/smimageimport.php
-          grep -Fq "class_alias(SmimageimportsController::class, 'sportsmanagementControllersmimageimports')" admin/controllers/smimageimports.php
-          grep -Fq "class_alias(SmquoteController::class, 'sportsmanagementControllersmquote')" admin/controllers/smquote.php
-          grep -Fq "class_alias(SmquotesController::class, 'sportsmanagementControllersmquotes')" admin/controllers/smquotes.php
-          grep -Fq "class_alias(SmquotetxtController::class, 'sportsmanagementControllersmquotetxt')" admin/controllers/smquotetxt.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/github.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/githubinstall.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/installhelper.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/smextxmleditor.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/smextxmleditors.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/smimageimport.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/smimageimports.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/smquote.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/smquotes.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/smquotetxt.php
 
           grep -Fq 'public function addissue(): void' admin/src/Controller/GithubController.php
           grep -Fq 'public function CopyGithubLink(): void' admin/src/Controller/GithubinstallController.php

@@ -68,6 +68,21 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             test -f "$file"
             php -l "$file"
 
@@ -89,13 +104,13 @@ jobs:
             fi
           done
 
-          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextdbbimportController', 'sportsmanagementControllerjlextdbbimport')" admin/controllers/jlextdbbimport.php
-          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextdfbkeyimportController', 'sportsmanagementControllerjlextdfbkeyimport')" admin/controllers/jlextdfbkeyimport.php
-          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextdfbnetplayerimportController', 'sportsmanagementControllerjlextdfbnetplayerimport')" admin/controllers/jlextdfbnetplayerimport.php
-          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlexthandballnetController', 'sportsmanagementControllerjlexthandballnet')" admin/controllers/jlexthandballnet.php
-          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextlmoimportsController', 'sportsmanagementControllerjlextlmoimports')" admin/controllers/jlextlmoimports.php
-          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextprofleagimportController', 'sportsmanagementControllerjlextprofleagimport')" admin/controllers/jlextprofleagimport.php
-          grep -Fq "LegacyControllerAliases::loadNativeBridge('JlextsisimportController', 'sportsmanagementControllerjlextsisimport')" admin/controllers/jlextsisimport.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/jlextdbbimport.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/jlextdfbkeyimport.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/jlextdfbnetplayerimport.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/jlexthandballnet.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/jlextlmoimports.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/jlextprofleagimport.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/jlextsisimport.php
 
           grep -Fq 'final class JlextdbbimportController extends BaseController' admin/src/Controller/JlextdbbimportController.php
           grep -Fq 'final class JlextdfbkeyimportController extends BaseController' admin/src/Controller/JlextdfbkeyimportController.php

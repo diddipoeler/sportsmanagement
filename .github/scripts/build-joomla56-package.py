@@ -329,6 +329,69 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
     return excluded
 
 
+# Exact hashes of reviewed MVC/table forwarders removed from source.
+SOURCE_RETIRED_MVC_HASHES = {
+    'admin/controllers/installhelper.php': 'f19276405e5d0bd331f0d0047dcee8f1597ad32f007c0dc2bf804c78415a15ca',
+    'admin/controllers/jlextdbbimport.php': 'eb66f61f89b94a6d2c6a8d7eb0a4ec14ad68092f8e0af6b65cf228f9738f4213',
+    'admin/controllers/jlextdfbkeyimport.php': 'a6d976a6724710f15bad3060d7f06826e8a527660bdb9022cc89f940c0a74dd8',
+    'admin/controllers/jlextdfbnetplayerimport.php': '87a2098309eaf1cfe11986dd398ef7460d2dcd1dcbf994650643f447c438a24f',
+    'admin/controllers/jlexthandballnet.php': '191bcb824ca65c4da3d984a4ae3b028ef4b3dbfcda11e28b4341f95081cf6c50',
+    'admin/controllers/jlextlmoimports.php': 'b0bfc359ca8018793c06bf3c79f5c49902bd5268a3d67bd188c65b1cc709001e',
+    'admin/controllers/jlextprofleagimport.php': 'ad5c71f655f6978e75fdfb80d31b450323d892ea7955dac82f318c748ac32c90',
+    'admin/controllers/jlextsisimport.php': '2938c90dcaef0dc9e43b87c74e1acf9368b68d93e4ee9cf4a7468066bc3c4c21',
+    'admin/controllers/smextxmleditors.php': 'cb3210256fcef783a7e512680dfad7c043856f3bc0a16e06db0a8b618e2b1565',
+    'admin/controllers/smimageimport.php': '6d3bede83cd049ff099946c43502c58d37b60247cacb070ced3e17d8c854930f',
+    'admin/controllers/smquote.php': 'ec7c169c1b42647ffcd861c7eab82aa6a6c7f6a4ee5b30ef85a3291e8199a59b',
+    'admin/controllers/smquotes.php': '40302a0e55d631012c022ebaab15673494b7fe4d56c49a5da4e542260055a428',
+    'admin/models/jlextfederations.php': '7a79b2b7dc925efb436348c1360c0758d89b9d651111d1778daf53cdd018f54f',
+    'admin/models/leagues.php': 'a45552a38ae3a8475fc8cd921e4a3a6e8f931594684f47208d776bf0c51cac52',
+    'admin/models/predictionrounds.php': 'f48bfa8262dda0635eefb03b613017f4adad415469e90f6004c646fc90bb910c',
+    'admin/models/smquotetxt.php': '81fc947a5c2f63a6486f6b84fce05a35dfe84d9574d544119c2563fd8807f5a1',
+    'admin/models/sportsmanagements.php': '252127b478788d3bd5fc3d02661c6e0700c5c214280fd5b3f808545a1789ed76',
+    'admin/models/treetomatchs.php': '61b065decc5ae83f00779f8a5034c0ad22067e8389b164429fcdabfc88985446',
+    'admin/models/treetonodes.php': '9c1ae1d59f77b403b0a7fe190c59f2cf2ebc60e39b2e0e0e0862b1043a542c4e',
+    'admin/tables/confidential.php': 'ff4bd66c76fd4dff77f43223b8ccaf6fd07b59d6a02be588000af167e70beb7c',
+    'admin/tables/extrafield.php': '7f3fbcf9ffaff0fef6e1349f63fd6047dbbcebb4e27badd7544e7dd683be512e',
+    'site/models/referees.php': '6bead296e9c4a51ff2fd54fbfbed2b267ccecc4d5004582d92495093213344c4',
+    'site/models/rivals.php': '1db4b8104adebcce030455c8f4b1df224eb7124212b36c3858084ba77a233250',
+    'site/models/teaminfo.php': 'd4cea2f06ede82b2c9319ad38209208681520d1a630d22ec4c0d32d5b5186f0a',
+    'site/models/teamstats.php': 'd3da66cfc9019bb930b356ca85db9834fb4642cf359b1e9044cd4b8ba3239edc',
+    'site/models/teamstree.php': '68761b97a87ecfa5387da078ab2770d4348f83f823d9f8ac05f58ae63fd19713',
+    'site/models/uefawertung.php': '917cec42e7ee98e282732ae84897a315c4a121827bd47911449d47d9cb25379e',
+}
+
+
+def retired_mvc_alias_registered(root, relative, target):
+    """Ensure absent-source cleanup remains tied to its native alias registration."""
+    if str(relative) not in SOURCE_RETIRED_MVC_HASHES:
+        return False
+    client, directory, _ = relative.parts
+    kind = {"models": "model", "controllers": "controller", "tables": "table"}[directory]
+    name = relative.stem
+    if client == "site":
+        registry = root / "site/src/Legacy/LegacySiteModelAliases.php"
+        if not registry.is_file() or registry.is_symlink():
+            return False
+        code = registry.read_text(encoding="utf-8")
+        reviewed = re.search(r"in_array\(\$name, \[(.*?)\], true\)", code, re.S)
+        return bool(reviewed and f"'{name}'" in reviewed.group(1)
+                    and f"'{name}' => '{target}'" in code)
+    registry = root / "admin/src/Legacy" / (
+        "LegacyTableAliases.php" if kind == "table" else "LegacyAdministratorMvcAliases.php")
+    if not registry.is_file() or registry.is_symlink():
+        return False
+    code = registry.read_text(encoding="utf-8")
+    # Match the alias loop, not an unrelated entry with the same class name.
+    for names, body in re.findall(r"foreach \(\[([^\]]*)\] as \$name\) \{([^}]+)\}", code, re.S):
+        assignment = f"$aliases['sportsmanagement{kind}' . strtolower($name)] = "
+        rhs = ("$name . 'Table';" if kind == "table" else
+               "'" + kind.capitalize() + r"\\" + "' . $name . '" + kind.capitalize() + "';")
+        if (f"'{name.capitalize()}'" in names and assignment + rhs in body
+                and target == name.capitalize() + kind.capitalize()):
+            return True
+    return False
+
+
 def reviewed_table_bridges(root, extended=False):
     """Select only exact forwarding files with native targets and alias registry."""
     registry = root / "admin/src/Legacy/LegacyTableAliases.php"
@@ -366,7 +429,12 @@ def reviewed_table_bridges(root, extended=False):
         }.get(name, name.capitalize() + "Table")
         alias = "GCalendarTableImport" if name == "jsmgcalendarimport" else "sportsmanagementTable" + name
         native = root / "admin/src/Table" / (target + ".php")
-        if not source.is_file() or source.is_symlink() or not native.is_file() or native.is_symlink():
+        if not native.is_file() or native.is_symlink():
+            continue
+        if not source.exists() and not source.is_symlink() and retired_mvc_alias_registered(root, relative, target):
+            excluded.add(relative)
+            continue
+        if not source.is_file() or source.is_symlink():
             continue
         code = source.read_text(encoding="utf-8")
         code = re.sub(r"\A<\?php\s*", "", code, count=1)
@@ -425,7 +493,12 @@ def reviewed_administrator_mvc_bridges(root, extended=False):
                 target = "JoomLeagueConversionEngine"
                 native = root / "admin/src/Service" / (target + ".php")
             loader = root / "admin/src/Legacy" / ("Legacy" + kind + "Aliases.php")
-            if any(not p.is_file() or p.is_symlink() for p in (source, native, loader)):
+            if any(not p.is_file() or p.is_symlink() for p in (native, loader)):
+                continue
+            if not source.exists() and not source.is_symlink() and retired_mvc_alias_registered(root, relative, target):
+                excluded.add(relative)
+                continue
+            if not source.is_file() or source.is_symlink():
                 continue
             code = source.read_text(encoding="utf-8")
             code = re.sub(r"\A<\?php\s*", "", code, count=1)
@@ -502,8 +575,12 @@ def reviewed_specialist_administrator_mvc_bridges(root):
                 relative = PurePosixPath("admin") / directory / (name + ".php")
                 source = root / relative
                 native = root / "admin/src" / kind / (target + ".php")
-                if name.capitalize() not in registered or any(
-                        not path.is_file() or path.is_symlink() for path in (source, native)):
+                if name.capitalize() not in registered or not native.is_file() or native.is_symlink():
+                    continue
+                if not source.exists() and not source.is_symlink() and retired_mvc_alias_registered(root, relative, target):
+                    excluded.add(relative)
+                    continue
+                if not source.is_file() or source.is_symlink():
                     continue
                 code = source.read_text(encoding="utf-8")
                 code = re.sub(r"\A<\?php\s*", "", code, count=1)
@@ -927,7 +1004,12 @@ def reviewed_site_model_bridges(root, extended=False):
         source = root / relative
         target_name = "RankingalltimeCalculatorModel.php" if name == "rankingalltime" else name.capitalize() + "Model.php"
         target = root / "site/src/Model" / target_name
-        if any(not p.is_file() or p.is_symlink() for p in (source, target)):
+        if not target.is_file() or target.is_symlink():
+            continue
+        if not source.exists() and not source.is_symlink() and retired_mvc_alias_registered(root, relative, target.stem):
+            excluded.add(relative)
+            continue
+        if not source.is_file() or source.is_symlink():
             continue
         code = source.read_text(encoding="utf-8")
         code = re.sub(r"\A<\?php\s*", "", code, count=1)
@@ -1311,6 +1393,10 @@ def legacy_cleanup_inventory(root, redundant):
     retired_views = set()
     if any(str(path) in SOURCE_RETIRED_VIEW_HASHES for path in redundant):
         retired_views = reviewed_administrator_view_bridges(root) | reviewed_site_view_bridges(root)
+    retired_mvc = set()
+    if any(str(path) in SOURCE_RETIRED_MVC_HASHES for path in redundant):
+        retired_mvc = (reviewed_administrator_mvc_bridges(root) | reviewed_table_bridges(root)
+                       | reviewed_site_model_bridges(root))
     for path in sorted(redundant):
         parts = path.parts
         if len(parts) < 3 or parts[0] not in ("admin", "site"):
@@ -1327,6 +1413,9 @@ def legacy_cleanup_inventory(root, redundant):
         elif (str(path) in SOURCE_RETIRED_VIEW_HASHES and path in retired_views
               and not source.exists() and not source.is_symlink()):
             inventory[str(path)] = SOURCE_RETIRED_VIEW_HASHES[str(path)]
+        elif (str(path) in SOURCE_RETIRED_MVC_HASHES and path in retired_mvc
+              and not source.exists() and not source.is_symlink()):
+            inventory[str(path)] = SOURCE_RETIRED_MVC_HASHES[str(path)]
     return inventory
 
 

@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/referees.php'
+      - 'site/src/Model/RefereesModel.php'
       - '.github/workflows/joomla5-6-site-referees-loader-batch436.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/referees.php'
+      - 'site/src/Model/RefereesModel.php'
       - '.github/workflows/joomla5-6-site-referees-loader-batch436.yml'
 
 permissions:
@@ -28,13 +30,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=site/models/referees.php
-          php -l "$file"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/referees.php
+          php -l site/src/Model/RefereesModel.php
           for tag in '@version' '@author' '@copyright' '@license'; do
-            grep -Fq -- "$tag" "$file"
+            grep -Fq -- "$tag" site/src/Model/RefereesModel.php
           done
-          grep -Fq -- '@version    5.6.0' "$file"
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' "$file"
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' "$file"
-          grep -Fq -- 'is_file($nativeFile)' "$file"
-          ! grep -Fq -- 'require_once JPATH_SITE' "$file"
+          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php

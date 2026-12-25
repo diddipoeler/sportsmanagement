@@ -501,6 +501,45 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual(len(seen), 259)
         self.assertTrue({"DEU", "AUT", "CHE", "DDR", "MNE"} <= seen)
 
+    def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
+        retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
+        self.assertEqual(len(retired), 27)
+        paths = {PurePosixPath(path) for path in retired}
+        selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
+                    BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT))
+        self.assertTrue(paths <= selected)
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, paths), retired)
+        for path in paths:
+            self.assertFalse((ROOT / path).exists(), path)
+            client, directory, _ = path.parts
+            kind = {"models": "Model", "tables": "Table", "controllers": "Controller"}[directory]
+            self.assertTrue((ROOT / client / "src" / kind / (path.stem.capitalize() + kind + ".php")).is_file())
+
+    def test_retired_mvc_requires_registration_and_native_class(self):
+        path = PurePosixPath("admin/tables/confidential.php")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            native = root / "admin/src/Table/ConfidentialTable.php"
+            registry = root / "admin/src/Legacy/LegacyTableAliases.php"
+            source = root / path
+            for file in (native, registry, source):
+                file.parent.mkdir(parents=True, exist_ok=True)
+            registry.write_bytes((ROOT / registry.relative_to(root)).read_bytes())
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            native.touch()
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}),
+                             {str(path): BUILDER.SOURCE_RETIRED_MVC_HASHES[str(path)]})
+            original = registry.read_text()
+            registry.write_text(original.replace("'Confidential',", ""))
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            registry.write_text(original)
+            source.write_text("<?php echo 'custom';")
+            self.assertFalse(BUILDER.reviewed_table_bridges(root))
+            source.unlink()
+            source.symlink_to(native)
+            self.assertFalse(BUILDER.reviewed_table_bridges(root))
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+
     def test_reviewed_table_bridges_require_exact_forwarder_and_target(self):
         relative = PurePosixPath("admin/tables/player.php")
         with TemporaryDirectory() as directory:

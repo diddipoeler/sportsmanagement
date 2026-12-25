@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def verify(relative, expected_target=None, expected_alias=None):
     source = ROOT / relative
+    if not source.exists() and not source.is_symlink() and source.parent.name in ("models", "controllers", "tables"):
+        return verify_retired_mvc(relative, expected_target, expected_alias)
     if source.name == 'view.html.php' and not source.exists() and not source.is_symlink():
         return verify_retired_view(relative, expected_target, expected_alias)
     if source.name == 'view.html.php' and source.parent.parent == ROOT / 'admin/views':
@@ -42,6 +44,23 @@ def verify(relative, expected_target=None, expected_alias=None):
     if method == "loadSpecialBridge":
         assert "'" + target + "' => [" in loader_code and "'" + alias + "'" in loader_code
     print(f"{relative}: {alias} -> {target} ({method})")
+
+
+def verify_retired_mvc(relative, expected_target=None, expected_alias=None):
+    spec = importlib.util.spec_from_file_location("builder", ROOT / ".github/scripts/build-joomla56-package.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    relative = PurePosixPath(relative)
+    assert str(relative) in builder.SOURCE_RETIRED_MVC_HASHES, relative
+    client, directory, _ = relative.parts
+    kind = {"models": "Model", "controllers": "Controller", "tables": "Table"}[directory]
+    target = relative.stem.capitalize() + kind
+    assert expected_target is None or expected_target == target, relative
+    assert expected_alias is None or expected_alias.lower() == ("sportsmanagement" + kind + relative.stem).lower(), relative
+    assert builder.legacy_cleanup_inventory(ROOT, {relative}) == {
+        str(relative): builder.SOURCE_RETIRED_MVC_HASHES[str(relative)]}, relative
+    assert (ROOT / client / "src" / kind / (target + ".php")).is_file(), relative
+    print(f"{relative}: source retired; native {target}, lazy alias and upgrade hash verified")
 
 
 def verify_retired_view(relative, expected_target=None, expected_alias=None):

@@ -9,6 +9,7 @@ on:
       - 'admin/controllers/projectteam.php'
       - 'admin/controllers/currentseason.php'
       - 'admin/controllers/smimageimport.php'
+      - 'admin/src/Controller/SmimageimportController.php'
       - 'admin/controllers/rosterposition.php'
       - 'admin/controllers/projectposition.php'
       - 'admin/controllers/teamplayer.php'
@@ -22,6 +23,7 @@ on:
       - 'admin/controllers/projectteam.php'
       - 'admin/controllers/currentseason.php'
       - 'admin/controllers/smimageimport.php'
+      - 'admin/src/Controller/SmimageimportController.php'
       - 'admin/controllers/rosterposition.php'
       - 'admin/controllers/projectposition.php'
       - 'admin/controllers/teamplayer.php'
@@ -56,13 +58,23 @@ jobs:
             admin/controllers/treeto.php
           )
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
-            ! grep -Fq -- 'Restricted access' "$file"
-            grep -Fq -- 'class_alias(' "$file"
-            grep -Fq -- 'throw new \\RuntimeException' "$file"
           done
