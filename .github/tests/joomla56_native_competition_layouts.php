@@ -76,7 +76,7 @@ namespace {
     }
 
     // Retired forwarding layouts are checked against the native source instead.
-    foreach (['eventsranking', 'results', 'statsranking', 'statsrankingteams'] as $view) {
+    foreach (['eventsranking', 'results', 'ranking', 'statsranking', 'statsrankingteams'] as $view) {
         $old = $root . '/site/views/' . $view . '/tmpl/default.php';
         $native = $root . '/site/tmpl/' . $view . '/default.php';
         if (file_exists($old) || !is_file($native)

@@ -9,9 +9,12 @@ on:
       - 'admin/views/extensions/view.html.php'
       - 'admin/views/projects/view.html.php'
       - 'admin/views/specialextensions/view.html.php'
+      - 'admin/src/View/Specialextensions/HtmlView.php'
       - 'admin/views/predictiongames/view.html.php'
+      - 'admin/src/View/Predictiongames/HtmlView.php'
       - 'admin/views/currentseasons/view.html.php'
       - 'admin/views/jsmgcalendars/view.html.php'
+      - 'admin/src/View/Jsmgcalendars/HtmlView.php'
       - '.github/workflows/joomla5-6-admin-cpanel-target-views-batch61.yml'
   pull_request:
     branches:
@@ -21,9 +24,12 @@ on:
       - 'admin/views/extensions/view.html.php'
       - 'admin/views/projects/view.html.php'
       - 'admin/views/specialextensions/view.html.php'
+      - 'admin/src/View/Specialextensions/HtmlView.php'
       - 'admin/views/predictiongames/view.html.php'
+      - 'admin/src/View/Predictiongames/HtmlView.php'
       - 'admin/views/currentseasons/view.html.php'
       - 'admin/views/jsmgcalendars/view.html.php'
+      - 'admin/src/View/Jsmgcalendars/HtmlView.php'
       - '.github/workflows/joomla5-6-admin-cpanel-target-views-batch61.yml'
 
 jobs:
@@ -37,12 +43,15 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jsmgcalendars/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/predictiongames/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/specialextensions/view.html.php
           php -l admin/views/extensions/view.html.php
           php -l admin/views/projects/view.html.php
-          php -l admin/views/specialextensions/view.html.php
-          php -l admin/views/predictiongames/view.html.php
+          php -l admin/src/View/Specialextensions/HtmlView.php
+          php -l admin/src/View/Predictiongames/HtmlView.php
           php -l admin/views/currentseasons/view.html.php
-          php -l admin/views/jsmgcalendars/view.html.php
+          php -l admin/src/View/Jsmgcalendars/HtmlView.php
       - name: Required migration metadata
         run: |
           files=(
@@ -54,6 +63,10 @@ jobs:
             admin/views/jsmgcalendars/view.html.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              continue
+            fi
             grep -F '@version    5.6.0' "$file"
             grep -F '@author     diddipoeler' "$file"
             grep -F '@copyright  Copyright (C) diddipoeler' "$file"
@@ -73,7 +86,7 @@ jobs:
           ! grep -R '@version[[:space:]]\+5\.6\.0 sportsmanagement\|@version[[:space:]]\+4\.24' \
             admin/views/extensions/view.html.php \
             admin/views/projects/view.html.php \
-            admin/views/specialextensions/view.html.php \
-            admin/views/predictiongames/view.html.php \
+            admin/src/View/Specialextensions/HtmlView.php \
+            admin/src/View/Predictiongames/HtmlView.php \
             admin/views/currentseasons/view.html.php \
             admin/views/jsmgcalendars/view.html.php

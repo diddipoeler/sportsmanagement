@@ -43,9 +43,10 @@ jobs:
 
       - name: Lint native cPanel PHP files
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/cpanel/view.html.php
           php -l admin/src/View/Cpanel/HtmlView.php
           php -l admin/tmpl/cpanel/native.php
-          php -l admin/views/cpanel/view.html.php
+          php -l admin/src/View/Cpanel/HtmlView.php
           php -l admin/views/cpanel/tmpl/native.php
 
       - name: Verify administrator GitHub updater button and confirmation
@@ -60,7 +61,7 @@ jobs:
           files=(
             admin/src/View/Cpanel/HtmlView.php
             admin/tmpl/cpanel/native.php
-            admin/views/cpanel/view.html.php
+            admin/src/View/Cpanel/HtmlView.php
             admin/views/cpanel/tmpl/native.php
           )
 
@@ -90,5 +91,5 @@ jobs:
           ! grep -R -n '@version[[:space:]]\+4\.24\|@version[[:space:]]\+1\.0\.05' \
             admin/src/View/Cpanel/HtmlView.php \
             admin/tmpl/cpanel/native.php \
-            admin/views/cpanel/view.html.php \
+            admin/src/View/Cpanel/HtmlView.php \
             admin/views/cpanel/tmpl/native.php

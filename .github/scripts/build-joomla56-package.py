@@ -642,6 +642,7 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "admin/controllers/github.php": "a4c5e0be1cf8592a2ac2f1cdd38dac7bf7998f1648a22da384c6c9b131323985",
     'admin/controllers/clubs.php': '9bd250013296915f8eac5cc6b3ed044147bd2fc39fa26a7b6d2a9e69566050b2',
     'admin/controllers/currentseason.php': 'bafc625e62628e2575f3e1e56bf1a18b32427cad924e09a17ae6ecd0340bc8e2',
     'admin/controllers/imagehandler.php': '402c2d5e479ce4436a27ffe3f41ab5aab3e46c414ce8e92613531a614854baa9',
@@ -1269,6 +1270,18 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 # Verified installer hashes for retired native HTML-view forwarding files.
 SOURCE_RETIRED_VIEW_HASHES = {
+    "admin/views/cpanel/view.html.php": "3e105502b48e00eb15b38901ee46aff95a00af47d4765b0f1d12bd1ec5bb6165",
+    "admin/views/divisions/view.html.php": "dd36584d95d515f465b26d7c674bb380fb33e3499ba3f863547f6524628abb27",
+    "admin/views/jsmgcalendars/view.html.php": "9469f3b5546256ec988130514340656ed446cff022de283df7a4f4f74d0039a0",
+    "admin/views/predictiongames/view.html.php": "e078d7afe6cc0becc5b93b4e5c105d9395bc724e39988f04e01338c4a1540fbc",
+    "admin/views/specialextensions/view.html.php": "d268e4c8520c64a404355be1d6eea8edb7fe5055b79644447a347c989c1cfa61",
+    "admin/views/transifex/view.html.php": "5b42dba0a826e8b570d415dfbefe2f5ed856a95e9dde604bed4ead026f536135",
+    "site/views/billardlivegames/view.html.php": "a5b4d6e90d1f80cfe5d3916373f395178be78a4d7e2d8bc5bf552c92f7526059",
+    "site/views/jltournamenttree/view.html.php": "08888099abc413044df87282f6bff22ead3d66ede9533e05a493976f546fe19b",
+    "site/views/predictionuser/view.html.php": "a9661c1bd8c2858db7a59c97c6ddbc91e977acf734539c517d14ca5255f33536",
+    "site/views/rankingalltime/view.html.php": "770b639653a51c0d05265a8734a126a539589a270ecd95ebe1d9abcfeefe7fec",
+    "site/views/treetonode/view.html.php": "33ba294dfa2c3752689006b3e525ff0e1352e2d05f5e56c90e5b913f2bba8d7e",
+    "site/views/uefawertung/view.html.php": "d4ad9a157cd63e2f5ca0a56447eb9ad8c8080f9fbfa9e2c01341a69666c6829e",
     'admin/views/agegroup/view.html.php': '473d3d4ca2c45f26c00535c5c5275f63aa20aaf18fa2b58db5f69c97103eaae0',
     'admin/views/close/view.html.php': 'ae86624e49fd832026d857efa6b89ec28c6dabc63150cfb0683759f92f141a1c',
     'admin/views/club/view.html.php': 'fb4a5320b7d876b65cd65015dffe729b2edadb9b4b28e64795c093f9feaafa3c',

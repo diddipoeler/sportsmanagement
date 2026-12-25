@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           file=site/src/Helper/LegacyCommentsFacade.php
           php -l "$file"
-          php -l site/helpers/comments.php
+          test ! -e site/helpers/comments.php
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"
           done

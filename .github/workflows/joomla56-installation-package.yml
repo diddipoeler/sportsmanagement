@@ -54,7 +54,8 @@ jobs:
           php -l admin/libraries/sportsmanagement/formbehavior2.php
           php -l site/src/Helper/RouteHelper.php
           php -l site/src/Helper/LegacyCommentsFacade.php
-          php -l site/helpers/comments.php
+          test ! -e site/helpers/comments.php
+          test ! -e site/helpers/html.php
           php -l site/src/Helper/PredictionRouteCompatibilityHelper.php
           php -l site/src/Helper/HtmlPresentationHelper.php
           php -l site/src/Helper/CountriesHelper.php
@@ -356,14 +357,14 @@ jobs:
                   native = f"{client}/tmpl/{view}/{filename}"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
-              assert len(builder.SOURCE_RETIRED_VIEW_HASHES) == 89
+              assert len(builder.SOURCE_RETIRED_VIEW_HASHES) == 101
               for old, digest in builder.SOURCE_RETIRED_VIEW_HASHES.items():
                   assert not (root / old).exists(), old
                   client, _, view, _ = Path(old).parts
                   native = f"{client}/src/View/{view.capitalize()}/HtmlView.php"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
-              assert len(builder.SOURCE_RETIRED_MVC_HASHES) == 179
+              assert len(builder.SOURCE_RETIRED_MVC_HASHES) == 180
               for old, digest in builder.SOURCE_RETIRED_MVC_HASHES.items():
                   assert not (root / old).exists(), old
                   client, directory, filename = Path(old).parts

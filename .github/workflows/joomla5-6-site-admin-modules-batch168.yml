@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/rankingalltime/view.html.php'
+      - 'site/src/View/Rankingalltime/HtmlView.php'
       - 'admin/src/View/Transifex/HtmlView.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/rankingalltime/view.html.php'
+      - 'site/src/View/Rankingalltime/HtmlView.php'
       - 'admin/src/View/Transifex/HtmlView.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
@@ -34,9 +36,10 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rankingalltime/view.html.php
           set -euo pipefail
           files=(
-            site/views/rankingalltime/view.html.php
+            site/src/View/Rankingalltime/HtmlView.php
             admin/src/View/Transifex/HtmlView.php
             modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
           )
@@ -57,8 +60,8 @@ jobs:
           grep -Fq -- '$wa = $document->getWebAssetManager();' site/src/View/Rankingalltime/HtmlView.php
           grep -Fq -- '$wa->registerAndUseScript(' site/src/View/Rankingalltime/HtmlView.php
           grep -Fq -- '$document instanceof HtmlDocument' site/src/View/Rankingalltime/HtmlView.php
-          ! grep -Fq -- 'Factory::getApplication()' site/views/rankingalltime/view.html.php
-          ! grep -Fq -- '->addScript(' site/views/rankingalltime/view.html.php
+          ! grep -Fq -- 'Factory::getApplication()' site/src/View/Rankingalltime/HtmlView.php
+          ! grep -Fq -- '->addScript(' site/src/View/Rankingalltime/HtmlView.php
 
           grep -Fq -- 'Native Joomla 5/6 administrator translation overview.' admin/src/View/Transifex/HtmlView.php
 

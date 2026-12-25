@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           file=site/src/Helper/HtmlPresentationHelper.php
           php -l "$file"
-          php -l site/helpers/html.php
+          test ! -e site/helpers/html.php
           for tag in '@version' '@author' '@copyright' '@license'; do
             grep -Fq -- "$tag" "$file"
           done

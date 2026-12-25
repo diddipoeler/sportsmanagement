@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/uefawertung/view.html.php'
+      - 'site/src/View/Uefawertung/HtmlView.php'
       - 'admin/src/View/Jlxmlexports/HtmlView.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/uefawertung/view.html.php'
+      - 'site/src/View/Uefawertung/HtmlView.php'
       - 'admin/src/View/Jlxmlexports/HtmlView.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
@@ -34,9 +36,10 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/uefawertung/view.html.php
           set -euo pipefail
           files=(
-            site/views/uefawertung/view.html.php
+            site/src/View/Uefawertung/HtmlView.php
             admin/src/View/Jlxmlexports/HtmlView.php
             modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
           )
@@ -52,10 +55,6 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- '@version    5.6.0' site/views/uefawertung/view.html.php
-          grep -Fq -- '@author     diddipoeler' site/views/uefawertung/view.html.php
-          grep -Fq -- '@copyright  Copyright (C) diddipoeler' site/views/uefawertung/view.html.php
-          grep -Fq -- "\\defined('_JEXEC') or die;" site/views/uefawertung/view.html.php
 
           grep -Fq -- 'Native Joomla 5/6 administrator XML export view.' admin/src/View/Jlxmlexports/HtmlView.php
 

@@ -41,10 +41,11 @@ jobs:
       - name: Lint native divisions stack
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/divisions/view.html.php
           set -euo pipefail
 
           files=(
-            admin/views/divisions/view.html.php
+            admin/src/View/Divisions/HtmlView.php
             admin/src/View/Divisions/HtmlView.php
             admin/src/Model/DivisionsModel.php
             admin/tmpl/divisions/default.php
@@ -71,7 +72,6 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          legacy_view = Path('admin/views/divisions/view.html.php').read_text(encoding='utf-8')
           native_view = Path('admin/src/View/Divisions/HtmlView.php').read_text(encoding='utf-8')
           native_default = Path('admin/tmpl/divisions/default.php').read_text(encoding='utf-8')
           native_massadd = Path('admin/tmpl/divisions/massadd.php').read_text(encoding='utf-8')
@@ -113,7 +113,6 @@ jobs:
           )
 
           for path, text in {
-              'legacy view': legacy_view,
               'native view': native_view,
               'native default': native_default,
               'native massadd': native_massadd,

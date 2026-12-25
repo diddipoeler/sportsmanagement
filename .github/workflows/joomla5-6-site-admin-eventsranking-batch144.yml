@@ -7,6 +7,7 @@ on:
       - 'site/src/View/Referees/HtmlView.php'
       - 'site/src/View/Teamstats/HtmlView.php'
       - 'admin/views/divisions/view.html.php'
+      - 'admin/src/View/Divisions/HtmlView.php'
       - 'admin/tmpl/divisions/default.php'
       - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-site-admin-eventsranking-batch144.yml'
@@ -16,6 +17,7 @@ on:
       - 'site/src/View/Referees/HtmlView.php'
       - 'site/src/View/Teamstats/HtmlView.php'
       - 'admin/views/divisions/view.html.php'
+      - 'admin/src/View/Divisions/HtmlView.php'
       - 'admin/tmpl/divisions/default.php'
       - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-site-admin-eventsranking-batch144.yml'
@@ -37,12 +39,13 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/divisions/view.html.php
           set -euo pipefail
 
           files=(
             site/src/View/Referees/HtmlView.php
             site/src/View/Teamstats/HtmlView.php
-            admin/views/divisions/view.html.php
+            admin/src/View/Divisions/HtmlView.php
             admin/tmpl/divisions/default.php
           )
 
@@ -61,13 +64,10 @@ jobs:
           grep -Fq 'Native Joomla 5/6 frontend SportsManagement Referees view.' site/src/View/Referees/HtmlView.php
           grep -Fq 'Native Joomla 5/6 frontend SportsManagement Teamstats view.' site/src/View/Teamstats/HtmlView.php
 
-          admin_bridge=admin/views/divisions/view.html.php
           admin_layout=admin/tmpl/divisions/default.php
           test ! -e modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php
           entry=modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
 
-          grep -Fq 'LegacyAdministratorViewAliases.php' "$admin_bridge"
-          grep -Fq "LegacyAdministratorViewAliases::load('Divisions', 'sportsmanagementViewDivisions')" "$admin_bridge"
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Divisions list layout.' "$admin_layout"
 

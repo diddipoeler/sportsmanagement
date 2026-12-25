@@ -38,7 +38,6 @@ jobs:
 
           files=(
             admin/src/View/Matches/HtmlView.php
-            site/helpers/html.php
             site/src/Helper/HtmlPresentationHelper.php
             modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
           )

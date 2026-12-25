@@ -34,6 +34,7 @@ jobs:
       - name: Validate PHP and required headers
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/predictionuser/view.html.php
           set -euo pipefail
           files=(
             site/src/View/Predictionuser/HtmlView.php

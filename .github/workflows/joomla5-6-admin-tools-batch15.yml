@@ -64,10 +64,11 @@ jobs:
       - name: Validate migrated admin tool files
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/github.php
           set -euo pipefail
 
           files=(
-            admin/controllers/github.php
+            admin/src/Controller/GithubController.php
             admin/controllers/githubinstall.php
             admin/controllers/installhelper.php
             admin/controllers/smextxmleditor.php

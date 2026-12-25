@@ -50,7 +50,7 @@ class OptionalFilesTest(unittest.TestCase):
         entries, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
         helpers, replacements = BUILDER.experimental_native_helper_bridges(ROOT, manifest, replacements)
         retired = {PurePosixPath(path) for path in BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES}
-        self.assertEqual(len(retired), 82)
+        self.assertEqual(len(retired), 84)
         self.assertTrue(retired <= entries | helpers)
         for path in retired:
             self.assertFalse((ROOT / path).exists())
@@ -59,6 +59,8 @@ class OptionalFilesTest(unittest.TestCase):
                     natives = BUILDER.NEXT_COMPONENT_HELPER_BRIDGES[str(path)][1]
                 elif str(path) in BUILDER.EXPERIMENTAL_COMPONENT_HELPERS:
                     natives = (BUILDER.EXPERIMENTAL_COMPONENT_HELPERS[str(path)][1],)
+                elif str(path) in BUILDER.PROMOTED_PRESENTATION_HELPERS:
+                    natives = BUILDER.PROMOTED_PRESENTATION_HELPERS[str(path)][1]
                 else:
                     natives = next(targets for group, targets in (BUILDER.REVIEWED_COMPONENT_HELPER_GROUPS + BUILDER.REVIEWED_PRESENTATION_HELPER_GROUPS)
                                    if str(path) in group)
@@ -506,7 +508,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 179)
+        self.assertEqual(len(retired), 180)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT))
@@ -598,7 +600,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_views_preserve_alias_and_cleanup_hash(self):
         retired = BUILDER.SOURCE_RETIRED_VIEW_HASHES
-        self.assertEqual(len(retired), 89)
+        self.assertEqual(len(retired), 101)
         paths = {PurePosixPath(path) for path in retired}
         selected = BUILDER.reviewed_administrator_view_bridges(ROOT) | BUILDER.reviewed_site_view_bridges(ROOT)
         self.assertTrue(paths <= selected)

@@ -55,7 +55,8 @@ jobs:
             find site/views/clubinfo/tmpl -maxdepth 1 -type f -name '*.php' -print | sort; \
             printf '%s\n' site/tmpl/globalviews/default_extrafields.php)
 
-          test "${#files[@]}" -eq 14
+          test "${#files[@]}" -eq 13
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/clubinfo/tmpl/default.php
           python3 .github/tests/joomla56_package_optional_files.py OptionalFilesTest.test_source_retired_site_layouts_keep_upgrade_hashes
 
           for file in "${files[@]}"; do

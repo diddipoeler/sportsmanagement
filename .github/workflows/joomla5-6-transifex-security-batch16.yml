@@ -11,6 +11,7 @@ on:
       - 'admin/helpers/transifex.php'
       - 'admin/src/Helper/TransifexHelper.php'
       - 'admin/views/transifex/view.html.php'
+      - 'admin/src/View/Transifex/HtmlView.php'
       - 'admin/views/transifex/tmpl/default.php'
       - 'admin/views/transifex/tmpl/default_data.php'
       - '.github/workflows/joomla5-6-transifex-security-batch16.yml'
@@ -24,6 +25,7 @@ on:
       - 'admin/helpers/transifex.php'
       - 'admin/src/Helper/TransifexHelper.php'
       - 'admin/views/transifex/view.html.php'
+      - 'admin/src/View/Transifex/HtmlView.php'
       - 'admin/views/transifex/tmpl/default.php'
       - 'admin/views/transifex/tmpl/default_data.php'
       - '.github/workflows/joomla5-6-transifex-security-batch16.yml'
@@ -38,6 +40,7 @@ jobs:
       - name: Validate Transifex migration and security contracts
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/transifex/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/transifex/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/transifex/tmpl/default_data.php
           set -euo pipefail
@@ -48,7 +51,7 @@ jobs:
             admin/src/Helper/TransifexHelper.php
             admin/src/View/Transifex/HtmlView.php
             admin/tmpl/transifex/default.php
-            admin/views/transifex/view.html.php
+            admin/src/View/Transifex/HtmlView.php
             admin/tmpl/transifex/default.php
             admin/tmpl/transifex/default_data.php
           )

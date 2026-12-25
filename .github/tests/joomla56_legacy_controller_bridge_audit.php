@@ -60,6 +60,7 @@ $validatedBridges = [
 ];
 
 $retiredBridges = [
+    'github.php',
     'clubs.php',
     'currentseason.php',
     'imagehandler.php',
