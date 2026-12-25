@@ -36,16 +36,16 @@ jobs:
       - name: Lint clubplan PHP files
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/clubplan/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/clubplan/tmpl/default_datenav.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/clubplan/tmpl/default_matches.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/clubplan/tmpl/default_matches_sorted_by_date.php
           set -euo pipefail
           for file in \
             site/tmpl/clubplan/default.php \
             site/tmpl/clubplan/default_datenav.php \
             site/tmpl/clubplan/default_matches.php \
             site/tmpl/clubplan/default_matches_sorted_by_date.php \
-            site/views/clubplan/tmpl/default.php \
-            site/views/clubplan/tmpl/default_datenav.php \
-            site/views/clubplan/tmpl/default_matches.php \
-            site/views/clubplan/tmpl/default_matches_sorted_by_date.php \
             site/src/View/Clubplan/HtmlView.php; do
             test -f "$file"
             php -l "$file"
@@ -64,15 +64,9 @@ jobs:
               Path('site/tmpl/clubplan/default_matches.php'),
               Path('site/tmpl/clubplan/default_matches_sorted_by_date.php'),
           ]
-          bridge_files = [
-              Path('site/views/clubplan/tmpl/default.php'),
-              Path('site/views/clubplan/tmpl/default_datenav.php'),
-              Path('site/views/clubplan/tmpl/default_matches.php'),
-              Path('site/views/clubplan/tmpl/default_matches_sorted_by_date.php'),
-          ]
           view = Path('site/src/View/Clubplan/HtmlView.php')
 
-          for file in native_files + bridge_files:
+          for file in native_files:
               content = file.read_text(encoding='utf-8')
               for tag in ('@version', '@author', '@copyright', '@license'):
                   if tag not in content:
@@ -86,7 +80,7 @@ jobs:
               'Factory::getApplication()',
               "die('Restricted access')",
           )
-          for file in native_files + bridge_files:
+          for file in native_files:
               content = file.read_text(encoding='utf-8')
               for legacy in forbidden:
                   if legacy in content:
@@ -141,16 +135,6 @@ jobs:
           ):
               if needle not in sorted_matches:
                   raise SystemExit(f'Clubplan sorted matches native contract missing: {needle}')
-
-          bridge_targets = {
-              bridge_files[0]: "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/clubplan/default.php';",
-              bridge_files[1]: "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/clubplan/default_datenav.php';",
-              bridge_files[2]: "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/clubplan/default_matches.php';",
-              bridge_files[3]: "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/clubplan/default_matches_sorted_by_date.php';",
-          }
-          for file, target in bridge_targets.items():
-              if target not in file.read_text(encoding='utf-8'):
-                  raise SystemExit(f'{file}: compatibility bridge target missing')
 
           view_content = view.read_text(encoding='utf-8')
           for needle in (

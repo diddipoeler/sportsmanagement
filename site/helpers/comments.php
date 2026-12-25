@@ -11,12 +11,4 @@
 
 require_once dirname(__DIR__) . '/src/Helper/LegacyCommentsFacade.php';
 
-foreach ([
-    'sportsmanagementModelComments' => \Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsFacade::class,
-    'sportsmanagementModelCommentsKunena' => \Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsKunena::class,
-    'sportsmanagementModelCommentsJSMJComments' => \Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsJComments::class,
-] as $legacy => $native) {
-    if (!class_exists($legacy, false)) {
-        class_alias($native, $legacy);
-    }
-}
+\Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsFacade::registerAliases();

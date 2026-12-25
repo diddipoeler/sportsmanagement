@@ -36,8 +36,8 @@ jobs:
 
       - name: Validate PHP syntax
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/tmpl/default.php
           php -l site/tmpl/player/default.php
-          php -l site/views/player/tmpl/default.php
           php -l admin/tmpl/playgrounds/default.php
           php -l admin/tmpl/playgrounds/default_data.php
 
@@ -50,7 +50,6 @@ jobs:
           grep -q "alert alert-danger" site/tmpl/player/default.php
           ! grep -q "sportsmanagementHelper::addTemplatePaths" site/tmpl/player/default.php
           grep -Fq "\$this->loadTemplate(" site/tmpl/player/default.php
-          grep -q "components/com_sportsmanagement/tmpl/player/default.php" site/views/player/tmpl/default.php
           ! grep -q "alert-error" site/tmpl/player/default.php
           ! grep -q "Restricted access" site/tmpl/player/default.php
 

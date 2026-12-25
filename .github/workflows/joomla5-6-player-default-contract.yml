@@ -28,6 +28,15 @@ jobs:
       - name: Validate player rendering path
         shell: bash
         run: |
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/tmpl/default_description.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/tmpl/default_gameshistory.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/tmpl/default_info.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/tmpl/default_playercareer.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/tmpl/default_playerstaffcareer.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/tmpl/default_playerstats.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/tmpl/default_playfield.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/tmpl/default_status.php
           set -euo pipefail
           files=(
             site/tmpl/player/default.php
@@ -39,15 +48,6 @@ jobs:
             site/tmpl/player/default_playercareer.php
             site/tmpl/player/default_playerstaffcareer.php
             site/tmpl/player/default_playerstats.php
-            site/views/player/tmpl/default.php
-            site/views/player/tmpl/default_description.php
-            site/views/player/tmpl/default_gameshistory.php
-            site/views/player/tmpl/default_info.php
-            site/views/player/tmpl/default_playfield.php
-            site/views/player/tmpl/default_status.php
-            site/views/player/tmpl/default_playercareer.php
-            site/views/player/tmpl/default_playerstaffcareer.php
-            site/views/player/tmpl/default_playerstats.php
             site/src/View/Player/HtmlView.php
             site/src/Helper/ExtraFieldsReadHelper.php
             site/tmpl/globalviews/default_extrafields.php
@@ -69,15 +69,6 @@ jobs:
               Path('site/tmpl/player/default_playercareer.php'),
               Path('site/tmpl/player/default_playerstaffcareer.php'),
               Path('site/tmpl/player/default_playerstats.php'),
-              Path('site/views/player/tmpl/default.php'),
-              Path('site/views/player/tmpl/default_description.php'),
-              Path('site/views/player/tmpl/default_gameshistory.php'),
-              Path('site/views/player/tmpl/default_info.php'),
-              Path('site/views/player/tmpl/default_playfield.php'),
-              Path('site/views/player/tmpl/default_status.php'),
-              Path('site/views/player/tmpl/default_playercareer.php'),
-              Path('site/views/player/tmpl/default_playerstaffcareer.php'),
-              Path('site/views/player/tmpl/default_playerstats.php'),
               Path('site/src/View/Player/HtmlView.php'),
               Path('site/src/Helper/ExtraFieldsReadHelper.php'),
               Path('site/tmpl/globalviews/default_extrafields.php'),
@@ -136,24 +127,6 @@ jobs:
               for needle in needles:
                   if needle not in content:
                       raise SystemExit(f'{file}: native contract missing: {needle}')
-
-          bridges = {
-              'default.php': 'default.php',
-              'default_description.php': 'default_description.php',
-              'default_gameshistory.php': 'default_gameshistory.php',
-              'default_info.php': 'default_info.php',
-              'default_playfield.php': 'default_playfield.php',
-              'default_status.php': 'default_status.php',
-              'default_playercareer.php': 'default_playercareer.php',
-              'default_playerstaffcareer.php': 'default_playerstaffcareer.php',
-              'default_playerstats.php': 'default_playerstats.php',
-          }
-          for source, target in bridges.items():
-              file = Path('site/views/player/tmpl') / source
-              content = file.read_text(encoding='utf-8')
-              expected = f'/tmpl/player/{target}'
-              if 'require JPATH_SITE' not in content or expected not in content:
-                  raise SystemExit(f'{file}: compatibility bridge target missing: {expected}')
 
           view = Path('site/src/View/Player/HtmlView.php').read_text(encoding='utf-8')
           if 'sportsmanagementHelper::' in view:

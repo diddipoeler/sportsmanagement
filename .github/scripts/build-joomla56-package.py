@@ -263,6 +263,7 @@ def duplicate_legacy_menu_metadata(root):
 # Previously reviewed exact administrator layout forwarders physically retired
 # from source. Keep their installer upgrade hashes while native targets exist.
 SOURCE_RETIRED_ADMIN_LAYOUTS = {
+    "admin/views/predictiongame/tmpl/edit.php": "66296bf6a9a040f13e8b801a9103c549322b76ab1483882787c325e8681a7f95",
     "admin/views/clubnames/tmpl/default.php": "869c89f7997069bc23e79c1dc0a0f242005d0c169bb58cbc65fc7e609a289dff",
     "admin/views/clubs/tmpl/default.php": "c9a10f1cb34994e5d67df4b7fb38e2037e15d755b0b281dfaa29aabe7a99910a",
     "admin/views/eventtypes/tmpl/default.php": "179c3c047abcce2c220b1a9609b78a04f6937a5527e17811147347e8ce77a156",
@@ -444,6 +445,19 @@ SOURCE_RETIRED_ADMIN_LAYOUTS = {
 
 # Previously packaged frontend forwarding layouts, now deleted from source.
 SOURCE_RETIRED_SITE_LAYOUTS = {
+    "site/views/clubplan/tmpl/default.php": "fb6414f79f78609ed8145102c19a1a33a6f543fb23e0155e0db5a151638c9131",
+    "site/views/clubplan/tmpl/default_datenav.php": "4c9d9da32351ee2924eb4bfb997351571c0476f46cc386b3996f0e2660df864d",
+    "site/views/clubplan/tmpl/default_matches.php": "1bc79d3984a2b25966656971df79adb7f02805389ad9285f862491d179c7d7b1",
+    "site/views/clubplan/tmpl/default_matches_sorted_by_date.php": "a435f719ea7338471b63029694917c348eba6951fc17e95da453f532bc0ef0ac",
+    "site/views/player/tmpl/default.php": "657bd3797073876a77547be656fc3f5cf2bada17318ab50883c8c882ce7602f8",
+    "site/views/player/tmpl/default_description.php": "594a8eda4260948bec42db6574cf21bf8e195cfcd58050f7ff1728172b512fd9",
+    "site/views/player/tmpl/default_gameshistory.php": "f9df84b67c046f3b211e853945c1db3294dc488187c71ba42679326ec1c7c788",
+    "site/views/player/tmpl/default_info.php": "eaf178a96f4de253c675131928bc80e30ebbdc338e0ebed97da5072a3ca9b00f",
+    "site/views/player/tmpl/default_playercareer.php": "fb5ad86bb334778fa97aa2ffbd427f3cdf042fc9aaae37007ba2022357a2a1e8",
+    "site/views/player/tmpl/default_playerstaffcareer.php": "cf90222e65c5d2b07a871d92f2cbf8c97763a5c1bf4423118c6e6302f19ef1ae",
+    "site/views/player/tmpl/default_playerstats.php": "7ccd5bba85cb353acc35166e4504c3b865b70cd3e8bc28d843559ca73cb5d9a7",
+    "site/views/player/tmpl/default_playfield.php": "c794c6673ec0cc56cf56b140322dfc81c463c0f2b1b366e4666d2b3aee85e8d5",
+    "site/views/player/tmpl/default_status.php": "42603d1f52df52ad1bba8b76ffdb78c2a5065edc20c039f8bce105dc69f5b42b",
     "site/views/allprojects/tmpl/default.php": "97743c56be1ef21db7f51358280dc3497943df18a1dd7d4d412cc02d93cdd77c",
     "site/views/allprojects/tmpl/default_items.php": "c0541ab293880a679a9cc3a6085097efafb4c9a2da76c5b90e1bc7314d0c711f",
     "site/views/event/tmpl/default.php": "b88fbe0e94de7ee451a054a42ccaab770300e179e139cfed5f882def9bd3fc65",

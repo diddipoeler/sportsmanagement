@@ -33,7 +33,7 @@ foreach (['route.php', 'html.php', 'predictionroute.php', 'ranking.php', 'images
     }
 }
 foreach ([
-    JPATH_SITE . '/src/Legacy/LegacyBootstrap.php' => ['helpers.route', 'helpers.ranking', 'helpers.predictionroute', 'helpers.pagination', 'helpers.simpleGMapGeocoder', 'helpers.imageselect'],
+    JPATH_SITE . '/src/Legacy/LegacyBootstrap.php' => ['helpers.html', 'helpers.comments', 'helpers.route', 'helpers.ranking', 'helpers.predictionroute', 'helpers.pagination', 'helpers.simpleGMapGeocoder', 'helpers.imageselect'],
     JPATH_ADMINISTRATOR . '/src/Legacy/LegacyBootstrap.php' => ['helpers.csvhelper', 'helpers.imageselect'],
 ] as $bootstrap => $oldImports) {
     $source = file_get_contents($bootstrap);
@@ -54,6 +54,15 @@ if (!str_contains($adminLegacyModel, 'ImageSelectHelper::sanitize(')
 require_once JPATH_SITE . '/src/Helper/RouteHelper.php';
 require JPATH_ADMINISTRATOR . '/src/Helper/Select2FormBehaviorHelper.php';
 require JPATH_ADMINISTRATOR . '/helpers/sportsmanagement.php';
+require_once JPATH_SITE . '/src/Helper/LegacyCommentsFacade.php';
+\Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsFacade::registerAliases();
+\Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsFacade::registerAliases();
+if (!class_exists('sportsmanagementModelComments', false)
+    || !class_exists('sportsmanagementModelCommentsKunena', false)
+    || !class_exists('sportsmanagementModelCommentsJSMJComments', false)
+    || in_array(JPATH_SITE . '/helpers/comments.php', get_included_files(), true)) {
+    throw new RuntimeException('Native comments aliases failed.');
+}
 require JPATH_SITE . '/helpers/comments.php';
 require_once JPATH_SITE . '/src/Helper/HtmlPresentationHelper.php';
 require JPATH_SITE . '/helpers/html.php';

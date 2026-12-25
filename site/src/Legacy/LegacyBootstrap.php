@@ -43,6 +43,10 @@ final class LegacyBootstrap
         LegacySiteModelAliases::register();
         require_once dirname(__DIR__) . '/Service/LegacyPresentationLoader.php';
         LegacyPresentationLoader::register();
+        // Initialise the historical HTML class through its native alias, not a helper file.
+        if (!class_exists('sportsmanagementHelperHtml')) {
+            throw new \RuntimeException('SportsManagement native HTML helper could not be loaded.', 500);
+        }
 
         if (!\defined('JSM_PATH')) {
             \define('JSM_PATH', 'components/com_sportsmanagement');
@@ -57,7 +61,6 @@ final class LegacyBootstrap
             ['libraries.sportsmanagement.controller', JPATH_SITE],
             ['libraries.sportsmanagement.table', JPATH_ADMINISTRATOR],
             ['libraries.sportsmanagement.formbehavior2', JPATH_ADMINISTRATOR],
-            ['helpers.html', JPATH_SITE],
             ['helpers.countries', JPATH_SITE],
             // project.php still contains a historical bootstrap block guarded by
             // sportsmanagementModeldatabasetool. Preload the Joomla 5/6 bridge so
@@ -117,7 +120,7 @@ final class LegacyBootstrap
 
             case 'results':
                 $imports = [
-                    ['helpers.comments', JPATH_SITE],
+                    ['src.Helper.LegacyCommentsFacade', JPATH_SITE],
                     ['legacy.resultsround', JPATH_SITE],
                     ['legacy.resultsmatch', JPATH_SITE],
                     ['models.pagination', JPATH_SITE],
@@ -151,7 +154,7 @@ final class LegacyBootstrap
             case 'rankingplayerbillard':
                 $imports = [
                     ['models.matchreport', JPATH_SITE],
-                    ['helpers.comments', JPATH_SITE],
+                    ['src.Helper.LegacyCommentsFacade', JPATH_SITE],
                     ['models.playground', JPATH_ADMINISTRATOR],
                     ['models.match', JPATH_ADMINISTRATOR],
                     ['models.round', JPATH_ADMINISTRATOR],
@@ -169,7 +172,7 @@ final class LegacyBootstrap
                     ['models.round', JPATH_ADMINISTRATOR],
                     ['models.projectteams', JPATH_ADMINISTRATOR],
                     ['models.clubnames', JPATH_ADMINISTRATOR],
-                    ['helpers.comments', JPATH_SITE],
+                    ['src.Helper.LegacyCommentsFacade', JPATH_SITE],
                     ['models.club', JPATH_ADMINISTRATOR],
                     ['models.league', JPATH_ADMINISTRATOR],
                     ['models.pagination', JPATH_SITE],
@@ -181,7 +184,7 @@ final class LegacyBootstrap
                     ['models.projectteams', JPATH_ADMINISTRATOR],
                     ['models.matrix', JPATH_SITE],
                     ['models.results', JPATH_SITE],
-                    ['helpers.comments', JPATH_SITE],
+                    ['src.Helper.LegacyCommentsFacade', JPATH_SITE],
                     ['models.round', JPATH_ADMINISTRATOR],
                     ['models.pagination', JPATH_SITE],
                 ];
@@ -197,7 +200,7 @@ final class LegacyBootstrap
                 break;
 
             case 'teamplan':
-                $imports = [['models.teamplan', JPATH_SITE], ['helpers.comments', JPATH_SITE]];
+                $imports = [['models.teamplan', JPATH_SITE], ['src.Helper.LegacyCommentsFacade', JPATH_SITE]];
                 break;
 
             case 'editclub':
@@ -236,7 +239,7 @@ final class LegacyBootstrap
             case 'nextmatch':
                 $imports = [
                     ['models.nextmatch', JPATH_SITE],
-                    ['helpers.comments', JPATH_SITE],
+                    ['src.Helper.LegacyCommentsFacade', JPATH_SITE],
                     ['models.playground', JPATH_ADMINISTRATOR],
                     ['models.match', JPATH_ADMINISTRATOR],
                 ];
@@ -360,6 +363,9 @@ final class LegacyBootstrap
 
         if (is_file($file)) {
             require_once $file;
+            if ($base === JPATH_SITE && $path === 'components.com_sportsmanagement.src.Helper.LegacyCommentsFacade') {
+                \Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsFacade::registerAliases();
+            }
         } elseif ($base === JPATH_SITE && str_starts_with($path, 'components.com_sportsmanagement.models.')) {
             LegacySiteModelAliases::loadReviewed(substr($path, strlen('components.com_sportsmanagement.models.')));
         }

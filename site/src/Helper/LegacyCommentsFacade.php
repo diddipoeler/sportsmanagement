@@ -40,6 +40,20 @@ class LegacyCommentsFacade
 {
     protected array $config = [];
 
+    /** Register historical comments names without the old helper entry file. */
+    public static function registerAliases(): void
+    {
+        foreach ([
+            'sportsmanagementModelComments' => self::class,
+            'sportsmanagementModelCommentsKunena' => LegacyCommentsKunena::class,
+            'sportsmanagementModelCommentsJSMJComments' => LegacyCommentsJComments::class,
+        ] as $legacy => $native) {
+            if (!class_exists($legacy, false)) {
+                class_alias($native, $legacy, false);
+            }
+        }
+    }
+
     /**
      * Initialise the legacy comment facade with configuration supplied by a site view.
      * Stores a defensive array copy so later calls can choose the active integration without depending on external array mutations.

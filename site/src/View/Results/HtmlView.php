@@ -258,8 +258,13 @@ final class HtmlView extends SportsManagementHtmlView
             class_alias(ResultsModel::class, 'sportsmanagementModelResults');
         }
 
+        $commentsFacade = JPATH_SITE . '/components/com_sportsmanagement/src/Helper/LegacyCommentsFacade.php';
+        if (!class_exists('sportsmanagementModelComments', false) && is_file($commentsFacade)) {
+            require_once $commentsFacade;
+            \Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsFacade::registerAliases();
+        }
+
         $legacyFacades = [
-            'sportsmanagementModelComments' => JPATH_SITE . '/components/com_sportsmanagement/helpers/comments.php',
             'JSMCountries' => JPATH_SITE . '/components/com_sportsmanagement/helpers/countries.php',
         ];
 

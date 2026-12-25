@@ -33,7 +33,7 @@ jobs:
 
       - name: Lint player info PHP
         run: |
-          php -l site/views/player/tmpl/default_info.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/tmpl/default_info.php
           php -l site/tmpl/player/default_info.php
 
       - name: Validate player info migration contract
@@ -42,16 +42,6 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-
-          # The legacy layout only forwards to the native Joomla 5/6 file.
-          bridge = Path('site/views/player/tmpl/default_info.php')
-          bridge_content = bridge.read_text(encoding='utf-8')
-          if "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/player/default_info.php';" not in bridge_content:
-              raise SystemExit(f'{bridge}: native player info layout bridge missing')
-
-          for tag in ('@version', '@author', '@copyright', '@license'):
-              if tag not in bridge_content:
-                  raise SystemExit(f'{bridge}: required metadata missing: {tag}')
 
           path = Path('site/tmpl/player/default_info.php')
           content = path.read_text(encoding='utf-8')
