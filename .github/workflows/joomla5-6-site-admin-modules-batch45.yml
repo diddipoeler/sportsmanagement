@@ -7,6 +7,7 @@ on:
     paths:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionusers.php'
+      - 'site/src/Controller/PredictionusersController.php'
       - 'admin/models/fields/agegrouplist.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
@@ -17,6 +18,7 @@ on:
     paths:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionusers.php'
+      - 'site/src/Controller/PredictionusersController.php'
       - 'admin/models/fields/agegrouplist.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
@@ -32,9 +34,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionusers.php
 
           files=(
-            site/controllers/predictionusers.php
+            site/src/Controller/PredictionusersController.php
             admin/models/fields/agegrouplist.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
@@ -47,7 +50,6 @@ jobs:
             grep -Fq '@license' "$file"
           done
 
-          grep -Fq "LegacySiteControllerAliases::load('predictionusers')" site/controllers/predictionusers.php
           grep -Fq "'predictionusers' => 'PredictionusersController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php

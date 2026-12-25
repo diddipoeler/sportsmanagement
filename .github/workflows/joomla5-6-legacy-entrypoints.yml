@@ -40,6 +40,12 @@ jobs:
         run: |
           test ! -e site/helpers/countries.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionuser.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editperson.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/allpersons.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictiongame.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/imagehandler.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionresults.php
           test ! -e site/helpers/imageselect.php
           test ! -e site/helpers/ranking.php
           test ! -e site/helpers/predictionroute.php
@@ -69,16 +75,16 @@ jobs:
             site/legacy/resultsround.php
             site/legacy/rosterplayer.php
             site/controllers/ajax.json.php
-            site/controllers/allpersons.php
+            site/src/Controller/AllpersonsController.php
             site/controllers/editmatch.php
-            site/controllers/editperson.php
+            site/src/Controller/EditpersonController.php
             site/controllers/eventsranking.php
-            site/controllers/imagehandler.php
+            site/src/Controller/ImagehandlerController.php
             site/controllers/jlxmlexports.php
-            site/controllers/predictiongame.php
+            site/src/Controller/PredictiongameController.php
             site/controllers/predictionranking.php
-            site/controllers/predictionresults.php
-            site/controllers/predictionuser.php
+            site/src/Controller/PredictionresultsController.php
+            site/src/Controller/PredictionusersController.php
             site/controllers/results.php
             site/models/ajax.php
             site/models/about.php

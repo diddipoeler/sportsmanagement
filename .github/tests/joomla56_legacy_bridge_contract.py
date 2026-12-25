@@ -70,9 +70,12 @@ def verify_retired_mvc(relative, expected_target=None, expected_alias=None):
     assert str(relative) in builder.SOURCE_RETIRED_MVC_HASHES, relative
     client, directory, _ = relative.parts
     kind = {"models": "Model", "controllers": "Controller", "tables": "Table"}[directory]
-    target = relative.stem.capitalize() + kind
+    name = relative.stem
+    if client == "site" and kind == "Controller" and name == "predictionuser":
+        name = "predictionusers"
+    target = name.capitalize() + kind
     assert expected_target is None or expected_target == target, relative
-    assert expected_alias is None or expected_alias.lower() == ("sportsmanagement" + kind + relative.stem).lower(), relative
+    assert expected_alias is None or expected_alias.lower() == ("sportsmanagement" + kind + name).lower(), relative
     assert builder.legacy_cleanup_inventory(ROOT, {relative}) == {
         str(relative): builder.SOURCE_RETIRED_MVC_HASHES[str(relative)]}, relative
     assert (ROOT / client / "src" / kind / (target + ".php")).is_file(), relative

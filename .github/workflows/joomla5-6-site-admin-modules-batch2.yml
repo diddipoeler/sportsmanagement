@@ -6,8 +6,10 @@ on:
     paths:
       - 'site/controllers/eventsranking.php'
       - 'site/controllers/imagehandler.php'
+      - 'site/src/Controller/ImagehandlerController.php'
       - 'site/controllers/jlxmlexports.php'
       - 'site/controllers/predictionentry.php'
+      - 'site/src/Controller/PredictionentryController.php'
       - 'admin/controllers/databasetool.php'
       - 'admin/controllers/databasetools.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
@@ -18,8 +20,10 @@ on:
     paths:
       - 'site/controllers/eventsranking.php'
       - 'site/controllers/imagehandler.php'
+      - 'site/src/Controller/ImagehandlerController.php'
       - 'site/controllers/jlxmlexports.php'
       - 'site/controllers/predictionentry.php'
+      - 'site/src/Controller/PredictionentryController.php'
       - 'admin/controllers/databasetool.php'
       - 'admin/controllers/databasetools.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
@@ -37,12 +41,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionentry.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/imagehandler.php
 
           files=(
             site/controllers/eventsranking.php
-            site/controllers/imagehandler.php
+            site/src/Controller/ImagehandlerController.php
             site/controllers/jlxmlexports.php
-            site/controllers/predictionentry.php
+            site/src/Controller/PredictionentryController.php
             admin/controllers/databasetool.php
             admin/controllers/databasetools.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
@@ -74,11 +80,9 @@ jobs:
           grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq -- "LegacySiteControllerAliases::load('imagehandler');" site/controllers/imagehandler.php
           grep -Fq -- "'imagehandler' => 'ImagehandlerController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- "LegacySiteControllerAliases::load('jlxmlexports');" site/controllers/jlxmlexports.php
           grep -Fq -- "'jlxmlexports' => 'JlxmlexportsController'" site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq -- "LegacySiteControllerAliases::load('predictionentry');" site/controllers/predictionentry.php
           grep -Fq -- "'predictionentry' => 'PredictionentryController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- "LegacyControllerAliases::loadNativeBridge('DatabasetoolController', 'sportsmanagementControllerDatabaseTool');" admin/controllers/databasetool.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php

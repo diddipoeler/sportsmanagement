@@ -5,9 +5,12 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/controllers/predictiongame.php'
+      - 'site/src/Controller/PredictiongameController.php'
       - 'site/controllers/predictionranking.php'
       - 'site/controllers/predictionresults.php'
+      - 'site/src/Controller/PredictionresultsController.php'
       - 'site/controllers/predictionuser.php'
+      - 'site/src/Controller/PredictionusersController.php'
       - 'site/controllers/predictionusers.php'
       - 'admin/controllers/eventtype.php'
       - 'admin/src/Controller/EventtypeController.php'
@@ -24,9 +27,12 @@ on:
     branches: [master]
     paths:
       - 'site/controllers/predictiongame.php'
+      - 'site/src/Controller/PredictiongameController.php'
       - 'site/controllers/predictionranking.php'
       - 'site/controllers/predictionresults.php'
+      - 'site/src/Controller/PredictionresultsController.php'
       - 'site/controllers/predictionuser.php'
+      - 'site/src/Controller/PredictionusersController.php'
       - 'site/controllers/predictionusers.php'
       - 'admin/controllers/eventtype.php'
       - 'admin/src/Controller/EventtypeController.php'
@@ -51,13 +57,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionusers.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionuser.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictiongame.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionresults.php
 
           files=(
-            site/controllers/predictiongame.php
+            site/src/Controller/PredictiongameController.php
             site/controllers/predictionranking.php
-            site/controllers/predictionresults.php
-            site/controllers/predictionuser.php
-            site/controllers/predictionusers.php
+            site/src/Controller/PredictionresultsController.php
+            site/src/Controller/PredictionusersController.php
             admin/controllers/eventtype.php
             admin/controllers/eventtypes.php
             admin/controllers/extrafield.php
@@ -92,18 +101,14 @@ jobs:
             fi
           done
 
-          grep -Fq -- "LegacySiteControllerAliases::load('predictiongame');" site/controllers/predictiongame.php
           grep -Fq -- "'predictiongame' => 'PredictiongameController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- "LegacySiteControllerAliases::load('predictionranking');" site/controllers/predictionranking.php
           grep -Fq -- "'predictionranking' => 'PredictionrankingController'" site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq -- "LegacySiteControllerAliases::load('predictionresults');" site/controllers/predictionresults.php
           grep -Fq -- "'predictionresults' => 'PredictionresultsController'" site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq -- "LegacySiteControllerAliases::load('predictionuser');" site/controllers/predictionuser.php
           grep -Fq -- "'predictionuser' => 'PredictionusersController'" site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq -- "LegacySiteControllerAliases::load('predictionusers');" site/controllers/predictionusers.php
           grep -Fq -- "'predictionusers' => 'PredictionusersController'" site/src/Legacy/LegacySiteControllerAliases.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/eventtype.php EventtypeController sportsmanagementControllereventtype
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php

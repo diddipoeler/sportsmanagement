@@ -6,6 +6,7 @@ on:
       - joomla5-6
     paths:
       - 'site/controllers/imagehandler.php'
+      - 'site/src/Controller/ImagehandlerController.php'
       - 'admin/models/fields/clubs.php'
       - 'admin/src/Field/ClubsField.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
@@ -16,6 +17,7 @@ on:
       - master
     paths:
       - 'site/controllers/imagehandler.php'
+      - 'site/src/Controller/ImagehandlerController.php'
       - 'admin/models/fields/clubs.php'
       - 'admin/src/Field/ClubsField.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
@@ -31,7 +33,8 @@ jobs:
 
       - name: Lint Batch 52 PHP files
         run: |
-          php -l site/controllers/imagehandler.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/imagehandler.php
+          php -l site/src/Controller/ImagehandlerController.php
           php -l admin/models/fields/clubs.php
           php -l admin/src/Field/ClubsField.php
           php -l modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
@@ -39,7 +42,7 @@ jobs:
       - name: Verify required PHP metadata
         run: |
           files=(
-            site/controllers/imagehandler.php
+            site/src/Controller/ImagehandlerController.php
             admin/models/fields/clubs.php
             admin/src/Field/ClubsField.php
             modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
@@ -54,7 +57,6 @@ jobs:
 
       - name: Verify guarded Joomla 5/6 compatibility bridges
         run: |
-          grep -Fq "LegacySiteControllerAliases::load('imagehandler')" site/controllers/imagehandler.php
           grep -Fq "'imagehandler' => 'ImagehandlerController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
@@ -73,7 +75,7 @@ jobs:
       - name: Reject stale Batch 52 metadata
         run: |
           ! grep -R -n '@version[[:space:]]\+4\.24' \
-            site/controllers/imagehandler.php \
+            site/src/Controller/ImagehandlerController.php \
             admin/models/fields/clubs.php \
             admin/src/Field/ClubsField.php \
             modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php

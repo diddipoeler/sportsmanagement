@@ -514,17 +514,21 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 193)
+        self.assertEqual(len(retired), 201)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
-                    BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT))
+                    BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT) |
+                    BUILDER.reviewed_site_controller_bridges(ROOT))
         self.assertTrue(paths <= selected)
         self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, paths), retired)
         for path in paths:
             self.assertFalse((ROOT / path).exists(), path)
             client, directory, _ = path.parts
             kind = {"models": "Model", "tables": "Table", "controllers": "Controller"}[directory]
-            self.assertTrue((ROOT / client / "src" / kind / (path.stem.capitalize() + kind + ".php")).is_file())
+            name = path.stem
+            if client == "site" and kind == "Controller" and name == "predictionuser":
+                name = "predictionusers"
+            self.assertTrue((ROOT / client / "src" / kind / (name.capitalize() + kind + ".php")).is_file())
 
     def test_retired_mvc_requires_registration_and_native_class(self):
         path = PurePosixPath("admin/tables/confidential.php")
@@ -577,6 +581,30 @@ class OptionalFilesTest(unittest.TestCase):
     def test_current_reviewed_table_bridges(self):
         self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT)), 63)
         self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT, extended=True)), 63)
+
+    def test_retired_site_controller_requires_native_map_and_exact_upgrade_hash(self):
+        path = PurePosixPath("site/controllers/predictionuser.php")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry = root / "site/src/Legacy/LegacySiteControllerAliases.php"
+            native = root / "site/src/Controller/PredictionusersController.php"
+            source = root / path
+            for file in (registry, native, source):
+                file.parent.mkdir(parents=True, exist_ok=True)
+            original = (ROOT / registry.relative_to(root)).read_bytes()
+            registry.write_bytes(original)
+            self.assertFalse(BUILDER.reviewed_site_controller_bridges(root))
+            native.touch()
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}),
+                             {str(path): BUILDER.SOURCE_RETIRED_MVC_HASHES[str(path)]})
+            registry.write_bytes(original.replace(b"'predictionuser' => 'PredictionusersController',", b""))
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            registry.write_bytes(original)
+            source.write_text("<?php echo 'custom';")
+            self.assertNotIn(path, BUILDER.reviewed_site_controller_bridges(root))
+            source.unlink()
+            source.symlink_to(native)
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
 
     def test_current_reviewed_site_controller_bridges(self):
         excluded = BUILDER.reviewed_site_controller_bridges(ROOT)

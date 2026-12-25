@@ -7,6 +7,7 @@ on:
     paths:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/editperson.php'
+      - 'site/src/Controller/EditpersonController.php'
       - 'admin/models/fields/categorylistk2.php'
       - 'admin/src/Field/Categorylistk2Field.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
@@ -18,6 +19,7 @@ on:
     paths:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/editperson.php'
+      - 'site/src/Controller/EditpersonController.php'
       - 'admin/models/fields/categorylistk2.php'
       - 'admin/src/Field/Categorylistk2Field.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
@@ -33,7 +35,8 @@ jobs:
 
       - name: Lint Batch 51 PHP files
         run: |
-          php -l site/controllers/editperson.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editperson.php
+          php -l site/src/Controller/EditpersonController.php
           php -l admin/models/fields/categorylistk2.php
           php -l admin/src/Field/Categorylistk2Field.php
           php -l modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
@@ -41,7 +44,7 @@ jobs:
       - name: Verify required PHP metadata
         run: |
           files=(
-            site/controllers/editperson.php
+            site/src/Controller/EditpersonController.php
             admin/models/fields/categorylistk2.php
             admin/src/Field/Categorylistk2Field.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
@@ -57,7 +60,6 @@ jobs:
 
       - name: Verify guarded Joomla 5/6 compatibility bridges
         run: |
-          grep -Fq "LegacySiteControllerAliases::load('editperson')" site/controllers/editperson.php
           grep -Fq "'editperson' => 'EditpersonController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
@@ -74,7 +76,7 @@ jobs:
       - name: Reject stale Batch 51 metadata
         run: |
           ! grep -R -n '@version[[:space:]]\+4\.24' \
-            site/controllers/editperson.php \
+            site/src/Controller/EditpersonController.php \
             admin/models/fields/categorylistk2.php \
             admin/src/Field/Categorylistk2Field.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \

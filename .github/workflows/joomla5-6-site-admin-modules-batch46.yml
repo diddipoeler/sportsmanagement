@@ -6,6 +6,7 @@ on:
       - joomla5-6
     paths:
       - 'site/controllers/predictionuser.php'
+      - 'site/src/Controller/PredictionusersController.php'
       - 'admin/models/fields/associationslist.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
@@ -15,6 +16,7 @@ on:
       - master
     paths:
       - 'site/controllers/predictionuser.php'
+      - 'site/src/Controller/PredictionusersController.php'
       - 'admin/models/fields/associationslist.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
@@ -30,9 +32,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionuser.php
 
           files=(
-            site/controllers/predictionuser.php
+            site/src/Controller/PredictionusersController.php
             admin/models/fields/associationslist.php
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           )
@@ -45,7 +48,6 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq -- "LegacySiteControllerAliases::load('predictionuser');" site/controllers/predictionuser.php
           grep -Fq -- "'predictionuser' => 'PredictionusersController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteControllerAliases.php

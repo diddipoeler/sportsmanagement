@@ -6,6 +6,7 @@ on:
       - joomla5-6
     paths:
       - 'site/controllers/allpersons.php'
+      - 'site/src/Controller/AllpersonsController.php'
       - 'admin/models/fields/countrylist.php'
       - 'admin/src/Field/CountrylistField.php'
       - 'modules/mod_sportsmanagement_calendar/helper.php'
@@ -16,6 +17,7 @@ on:
       - master
     paths:
       - 'site/controllers/allpersons.php'
+      - 'site/src/Controller/AllpersonsController.php'
       - 'admin/models/fields/countrylist.php'
       - 'admin/src/Field/CountrylistField.php'
       - 'modules/mod_sportsmanagement_calendar/helper.php'
@@ -31,7 +33,8 @@ jobs:
 
       - name: Lint Batch 49 PHP files
         run: |
-          php -l site/controllers/allpersons.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/allpersons.php
+          php -l site/src/Controller/AllpersonsController.php
           php -l admin/models/fields/countrylist.php
           php -l admin/src/Field/CountrylistField.php
           php -l modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php
@@ -39,7 +42,7 @@ jobs:
       - name: Verify required PHP metadata
         run: |
           files=(
-            site/controllers/allpersons.php
+            site/src/Controller/AllpersonsController.php
             admin/models/fields/countrylist.php
             admin/src/Field/CountrylistField.php
             modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php
@@ -54,7 +57,6 @@ jobs:
 
       - name: Verify guarded Joomla 5/6 compatibility bridges
         run: |
-          grep -Fq "LegacySiteControllerAliases::load('allpersons')" site/controllers/allpersons.php
 
           grep -Fq 'is_file($nativeField)' admin/models/fields/countrylist.php
           grep -Fq 'SportsManagement native Countrylist field could not be loaded.' admin/models/fields/countrylist.php
@@ -66,7 +68,7 @@ jobs:
       - name: Reject stale Batch 49 metadata
         run: |
           ! grep -R -n '@version[[:space:]]\+4\.24' \
-            site/controllers/allpersons.php \
+            site/src/Controller/AllpersonsController.php \
             admin/models/fields/countrylist.php \
             admin/src/Field/CountrylistField.php \
             modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php

@@ -7,6 +7,7 @@ on:
     paths:
       - 'site/models/about.php'
       - 'site/controllers/allpersons.php'
+      - 'site/src/Controller/AllpersonsController.php'
       - 'admin/src/Service/IndividualMatchPairingService.php'
       - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
@@ -21,6 +22,7 @@ on:
     paths:
       - 'site/models/about.php'
       - 'site/controllers/allpersons.php'
+      - 'site/src/Controller/AllpersonsController.php'
       - 'admin/src/Service/IndividualMatchPairingService.php'
       - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
@@ -40,10 +42,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/allpersons.php
 
           files=(
             site/models/about.php
-            site/controllers/allpersons.php
+            site/src/Controller/AllpersonsController.php
             admin/src/Service/IndividualMatchPairingService.php
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
             modules/mod_sportsmanagement_count_rekord/services/provider.php
@@ -62,7 +65,6 @@ jobs:
           grep -Fq "LegacySiteModelAliases::load('about')" site/models/about.php
           grep -Fq "'about' => 'AboutModel'" site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
-          grep -Fq "LegacySiteControllerAliases::load('allpersons')" site/controllers/allpersons.php
           grep -Fq "'allpersons' => 'AllpersonsController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
           test ! -e modules/mod_sportsmanagement_count_rekord/helper.php

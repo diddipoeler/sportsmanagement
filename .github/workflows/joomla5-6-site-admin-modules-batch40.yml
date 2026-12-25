@@ -7,6 +7,7 @@ on:
     paths:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionentry.php'
+      - 'site/src/Controller/PredictionentryController.php'
       - 'admin/models/fields/teamlist.php'
       - 'admin/src/Service/GoogleCalendarMatchSynchronizer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
@@ -18,6 +19,7 @@ on:
     paths:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionentry.php'
+      - 'site/src/Controller/PredictionentryController.php'
       - 'admin/models/fields/teamlist.php'
       - 'admin/src/Service/GoogleCalendarMatchSynchronizer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
@@ -34,9 +36,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionentry.php
 
           files=(
-            site/controllers/predictionentry.php
+            site/src/Controller/PredictionentryController.php
             admin/models/fields/teamlist.php
             admin/src/Service/GoogleCalendarMatchSynchronizer.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
@@ -50,7 +53,6 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq "LegacySiteControllerAliases::load('predictionentry')" site/controllers/predictionentry.php
           grep -Fq "'predictionentry' => 'PredictionentryController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php

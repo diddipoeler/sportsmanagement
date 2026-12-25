@@ -6,6 +6,7 @@ on:
       - joomla5-6
     paths:
       - 'site/controllers/predictionresults.php'
+      - 'site/src/Controller/PredictionresultsController.php'
       - 'admin/models/fields/acteventtype.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch44.yml'
@@ -14,6 +15,7 @@ on:
       - master
     paths:
       - 'site/controllers/predictionresults.php'
+      - 'site/src/Controller/PredictionresultsController.php'
       - 'admin/models/fields/acteventtype.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch44.yml'
@@ -28,9 +30,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionresults.php
 
           files=(
-            site/controllers/predictionresults.php
+            site/src/Controller/PredictionresultsController.php
             admin/models/fields/acteventtype.php
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php
           )
@@ -43,9 +46,6 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq 'SportsManagement native Predictionresults controller could not be loaded.' site/controllers/predictionresults.php
-          grep -Fq 'class_alias(PredictionresultsController::class' site/controllers/predictionresults.php
-          grep -Fq 'is_file($nativeController)' site/controllers/predictionresults.php
 
           grep -Fq 'SportsManagement native Acteventtype field could not be loaded.' admin/models/fields/acteventtype.php
           grep -Fq 'class_alias(ActeventtypeField::class' admin/models/fields/acteventtype.php

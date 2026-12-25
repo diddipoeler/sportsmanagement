@@ -7,9 +7,11 @@ on:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'admin/src/Legacy/LegacyControllerAliases.php'
       - 'site/controllers/allpersons.php'
+      - 'site/src/Controller/AllpersonsController.php'
       - 'site/controllers/ajax.json.php'
       - 'site/controllers/editmatch.php'
       - 'site/controllers/editperson.php'
+      - 'site/src/Controller/EditpersonController.php'
       - 'admin/controllers/ajax.php'
       - 'admin/controllers/ajax.json.php'
       - 'admin/controllers/agegroup.php'
@@ -44,9 +46,11 @@ on:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'admin/src/Legacy/LegacyControllerAliases.php'
       - 'site/controllers/allpersons.php'
+      - 'site/src/Controller/AllpersonsController.php'
       - 'site/controllers/ajax.json.php'
       - 'site/controllers/editmatch.php'
       - 'site/controllers/editperson.php'
+      - 'site/src/Controller/EditpersonController.php'
       - 'admin/controllers/ajax.php'
       - 'admin/controllers/ajax.json.php'
       - 'admin/controllers/agegroup.php'
@@ -87,14 +91,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editperson.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/allpersons.php
 
           files=(
             site/src/Legacy/LegacySiteControllerAliases.php
             admin/src/Legacy/LegacyControllerAliases.php
-            site/controllers/allpersons.php
+            site/src/Controller/AllpersonsController.php
             site/controllers/ajax.json.php
             site/controllers/editmatch.php
-            site/controllers/editperson.php
+            site/src/Controller/EditpersonController.php
             admin/controllers/ajax.php
             admin/controllers/ajax.json.php
             admin/controllers/agegroup.php
@@ -134,12 +140,10 @@ jobs:
             fi
           done
 
-          grep -Fq "LegacySiteControllerAliases::load('allpersons')" site/controllers/allpersons.php
           grep -Fq "'allpersons' => 'AllpersonsController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias(AjaxController::class' site/controllers/ajax.json.php
           grep -Fq "LegacySiteControllerAliases::load('editmatch')" site/controllers/editmatch.php
           grep -Fq "'editmatch' => 'EditmatchController'" site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq "LegacySiteControllerAliases::load('editperson')" site/controllers/editperson.php
           grep -Fq "'editperson' => 'EditpersonController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Eq 'class_alias\(AjaxController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.AjaxController.,' admin/controllers/ajax.php
           grep -Fq "LegacyControllerAliases::loadNativeBridge('AjaxController', 'sportsmanagementControllerAjax')" admin/controllers/ajax.json.php
@@ -166,10 +170,10 @@ jobs:
           grep -Fq "respondModel('getassociationsoptions'" admin/src/Controller/AjaxController.php
 
           if grep -Fq '@version    4.24.00' \
-            site/controllers/allpersons.php \
+            site/src/Controller/AllpersonsController.php \
             site/controllers/ajax.json.php \
             site/controllers/editmatch.php \
-            site/controllers/editperson.php \
+            site/src/Controller/EditpersonController.php \
             admin/controllers/ajax.json.php \
             admin/src/Controller/AjaxController.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \

@@ -642,6 +642,14 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "site/controllers/allpersons.php": "1a23b9f473f0bc1426b3403a2428e1ec06b0515d9b34ac6c76baff23c43c3cd9",
+    "site/controllers/editperson.php": "49efbbf3b89474081349e167f3bfd4324c0142d6ecadf94b39889a39217262d9",
+    "site/controllers/imagehandler.php": "195db5c4baf971e9bad4aa886c18958f85012c863ba7e716a1373a86ab6e2a8d",
+    "site/controllers/predictionentry.php": "cda797a1299f9bb58da7eebcbdc69c47931f1b40ccd2363f2e726b9f1474810f",
+    "site/controllers/predictiongame.php": "d3a05d6aee50e5bdc2a54638468455c6904d952e95de1b72c45ef348923cdd19",
+    "site/controllers/predictionresults.php": "6674612cf520fc0db13c9fd4d9090a3dfd7972a571e5a7c0d761a67d1278dfea",
+    "site/controllers/predictionuser.php": "45e9b9df0ce638db31870127cd28401ab6fdbcc0479464c00108ef3269bb9268",
+    "site/controllers/predictionusers.php": "abd0f42fe8c2bb09d3b7e4e93ef2472a382372268f0524f08bcdc468afc564fb",
     "admin/controllers/update.php": "fc984ee4ae3c7ae674124a5c47f24f823ca534ab387f301b940d725104c24ddb",
     "site/models/predictionranking.php": "8a79f244cf9c1e929ef572358d5428f0fb3a7fdf4a5ff0d669c5b396b21c251b",
     "admin/models/predictionmember.php": "76f9ed4438ade01f0138e4c079b00b1b569e3e7e7bdca240a5f53d2989b33850",
@@ -845,6 +853,16 @@ def retired_mvc_alias_registered(root, relative, target):
     client, directory, _ = relative.parts
     kind = {"models": "model", "controllers": "controller", "tables": "table"}[directory]
     name = relative.stem
+    if client == "site" and kind == "controller":
+        registry = root / "site/src/Legacy/LegacySiteControllerAliases.php"
+        if not registry.is_file() or registry.is_symlink():
+            return False
+        code = registry.read_text(encoding="utf-8")
+        reviewed = re.search(r"private const CONTROLLERS = \[(.*?)\];", code, re.S)
+        return bool(reviewed and f"'{name}' => '{target}'" in reviewed.group(1)
+                    and "isset(self::CONTROLLERS[$name])" in code
+                    and "self::load($name);" in code
+                    and "class_alias($native, $legacy);" in code)
     if client == "site":
         registry = root / "site/src/Legacy/LegacySiteModelAliases.php"
         if not registry.is_file() or registry.is_symlink():
@@ -1591,7 +1609,12 @@ def reviewed_site_controller_bridges(root, extended=False):
         source = root / relative
         target_name = "PredictionusersController.php" if name == "predictionuser" else name.capitalize() + "Controller.php"
         target = root / "site/src/Controller" / target_name
-        if any(not p.is_file() or p.is_symlink() for p in (source, target)):
+        if not target.is_file() or target.is_symlink():
+            continue
+        if not source.exists() and not source.is_symlink() and retired_mvc_alias_registered(root, relative, target.stem):
+            excluded.add(relative)
+            continue
+        if not source.is_file() or source.is_symlink():
             continue
         code = source.read_text(encoding="utf-8")
         code = re.sub(r"\A<\?php\s*", "", code, count=1)
@@ -1948,7 +1971,7 @@ def legacy_cleanup_inventory(root, redundant):
     retired_mvc = set()
     if any(str(path) in SOURCE_RETIRED_MVC_HASHES for path in redundant):
         retired_mvc = (reviewed_administrator_mvc_bridges(root) | reviewed_table_bridges(root)
-                       | reviewed_site_model_bridges(root))
+                       | reviewed_site_model_bridges(root) | reviewed_site_controller_bridges(root))
     for path in sorted(redundant):
         parts = path.parts
         if len(parts) < 3 or parts[0] not in ("admin", "site"):

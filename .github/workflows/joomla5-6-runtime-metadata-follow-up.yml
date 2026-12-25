@@ -72,13 +72,13 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/update.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionusers.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionentry.php
 
           files=(
             site/src/Helper/PredictionRouteHelper.php
             site/src/Controller/PredictionusersController.php
-            site/controllers/predictionusers.php
             site/src/Controller/PredictionentryController.php
-            site/controllers/predictionentry.php
             site/views/json/view.html.php
             admin/src/Controller/UpdateController.php
             admin/models/fields/color.php
