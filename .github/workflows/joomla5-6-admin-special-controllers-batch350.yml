@@ -8,11 +8,14 @@ on:
       - 'admin/controllers/githubinstall.php'
       - 'admin/controllers/databasetools.php'
       - 'admin/controllers/predictionround.php'
+      - 'admin/src/Controller/PredictionroundController.php'
       - 'admin/controllers/predictiongroup.php'
       - 'admin/controllers/jlextfederation.php'
       - 'admin/src/Controller/JlextfederationController.php'
       - 'admin/controllers/predictionproject.php'
+      - 'admin/src/Controller/PredictionprojectController.php'
       - 'admin/controllers/predictiontemplate.php'
+      - 'admin/src/Controller/PredictiontemplateController.php'
       - '.github/workflows/joomla5-6-admin-special-controllers-batch350.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -21,11 +24,14 @@ on:
       - 'admin/controllers/githubinstall.php'
       - 'admin/controllers/databasetools.php'
       - 'admin/controllers/predictionround.php'
+      - 'admin/src/Controller/PredictionroundController.php'
       - 'admin/controllers/predictiongroup.php'
       - 'admin/controllers/jlextfederation.php'
       - 'admin/src/Controller/JlextfederationController.php'
       - 'admin/controllers/predictionproject.php'
+      - 'admin/src/Controller/PredictionprojectController.php'
       - 'admin/controllers/predictiontemplate.php'
+      - 'admin/src/Controller/PredictiontemplateController.php'
       - '.github/workflows/joomla5-6-admin-special-controllers-batch350.yml'
 
 permissions:

@@ -23,8 +23,10 @@ on:
       - 'admin/controllers/clubnames.php'
       - 'admin/src/Controller/ClubnamesController.php'
       - 'admin/controllers/clubs.php'
+      - 'admin/src/Controller/ClubsController.php'
       - 'admin/controllers/cpanel.php'
       - 'admin/controllers/currentseason.php'
+      - 'admin/src/Controller/CurrentseasonController.php'
       - 'admin/controllers/division.php'
       - 'admin/src/Controller/DivisionController.php'
       - 'admin/controllers/divisions.php'
@@ -58,8 +60,10 @@ on:
       - 'admin/controllers/clubnames.php'
       - 'admin/src/Controller/ClubnamesController.php'
       - 'admin/controllers/clubs.php'
+      - 'admin/src/Controller/ClubsController.php'
       - 'admin/controllers/cpanel.php'
       - 'admin/controllers/currentseason.php'
+      - 'admin/src/Controller/CurrentseasonController.php'
       - 'admin/controllers/division.php'
       - 'admin/src/Controller/DivisionController.php'
       - 'admin/controllers/divisions.php'
@@ -144,9 +148,9 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/club.php ClubController sportsmanagementControllerclub
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/clubname.php ClubnameController sportsmanagementControllerclubname
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/clubnames.php ClubnamesController sportsmanagementControllerclubnames
-          grep -Eq 'class_alias\(ClubsController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.ClubsController.,' admin/controllers/clubs.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/clubs.php
           grep -Eq 'class_alias\(CpanelController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.CpanelController.,' admin/controllers/cpanel.php
-          grep -Eq 'class_alias\(CurrentseasonController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.CurrentseasonController.,' admin/controllers/currentseason.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/currentseason.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/division.php DivisionController sportsmanagementControllerdivision
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/divisions.php DivisionsController sportsmanagementControllerdivisions
           test ! -e modules/mod_sportsmanagement_liveticker/helper.php

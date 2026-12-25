@@ -39,6 +39,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test ! -e site/helpers/imageselect.php
           test ! -e site/helpers/ranking.php
           test ! -e site/helpers/predictionroute.php
           test ! -e site/helpers/route.php
@@ -54,7 +55,7 @@ jobs:
             site/sportsmanagement.php
             site/router.php
             site/src/Helper/RouteHelper.php
-            site/helpers/imageselect.php
+            site/src/Helper/ImageSelectHelper.php
             site/src/Helper/RoundPaginationHelper.php
             site/src/Pagination/JSMSportsmanagementPagination.php
             site/helpers/comments.php

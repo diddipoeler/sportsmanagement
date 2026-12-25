@@ -50,7 +50,7 @@ class OptionalFilesTest(unittest.TestCase):
         entries, replacements = BUILDER.reviewed_native_entrypoint_trial(ROOT, manifest)
         helpers, replacements = BUILDER.experimental_native_helper_bridges(ROOT, manifest, replacements)
         retired = {PurePosixPath(path) for path in BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES}
-        self.assertEqual(len(retired), 81)
+        self.assertEqual(len(retired), 82)
         self.assertTrue(retired <= entries | helpers)
         for path in retired:
             self.assertFalse((ROOT / path).exists())
@@ -506,7 +506,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 139)
+        self.assertEqual(len(retired), 179)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT))

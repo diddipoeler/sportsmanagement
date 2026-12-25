@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/matchevent.php'
+      - 'admin/src/Model/MatcheventModel.php'
       - 'admin/models/projectreferees.php'
       - 'admin/models/positions.php'
       - 'admin/src/Model/PositionsModel.php'
@@ -14,6 +15,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/matchevent.php'
+      - 'admin/src/Model/MatcheventModel.php'
       - 'admin/models/projectreferees.php'
       - 'admin/models/positions.php'
       - 'admin/src/Model/PositionsModel.php'

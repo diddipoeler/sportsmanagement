@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/smquotetxt.php'
+      - 'admin/src/Controller/SmquotetxtController.php'
       - 'admin/controllers/template.php'
       - 'admin/src/Controller/TemplateController.php'
       - 'admin/controllers/match.php'
@@ -19,6 +20,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/controllers/smquotetxt.php'
+      - 'admin/src/Controller/SmquotetxtController.php'
       - 'admin/controllers/template.php'
       - 'admin/src/Controller/TemplateController.php'
       - 'admin/controllers/match.php'

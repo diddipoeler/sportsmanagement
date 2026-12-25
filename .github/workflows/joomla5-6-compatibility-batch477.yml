@@ -7,6 +7,7 @@ on:
       - 'site/models/imagehandler.php'
       - 'site/models/pagination.php'
       - 'site/models/tournamentbracket.php'
+      - 'site/src/Model/TournamentbracketModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch477.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'site/models/imagehandler.php'
       - 'site/models/pagination.php'
       - 'site/models/tournamentbracket.php'
+      - 'site/src/Model/TournamentbracketModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch477.yml'
 
 permissions:
@@ -38,12 +40,29 @@ jobs:
             site/models/tournamentbracket.php
           )
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ && ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
+            if [[ "$file" == site/models/* ]]; then
+              grep -Fq -- 'throw new \RuntimeException' "$file"
+            fi
           done
 
           grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/imagehandler.php
@@ -52,7 +71,7 @@ jobs:
           grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/pagination.php
           grep -Fq -- 'is_file($nativeFile)' site/models/pagination.php
 
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/tournamentbracket.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/tournamentbracket.php
-          grep -Fq -- 'SportsManagementProjectModel.php' site/models/tournamentbracket.php
-          grep -Fq -- 'TournamentbracketResultNormalizer.php' site/models/tournamentbracket.php
+          grep -Fq -- 'SportsManagementDatabaseResolver' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementProjectModel' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'TournamentbracketResultNormalizer' site/src/Legacy/LegacySiteModelAliases.php

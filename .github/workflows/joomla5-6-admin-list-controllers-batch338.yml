@@ -5,10 +5,12 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/predictiontemplates.php'
+      - 'admin/src/Controller/PredictiontemplatesController.php'
       - 'admin/controllers/rounds.php'
       - 'admin/controllers/seasons.php'
       - 'admin/src/Controller/SeasonsController.php'
       - 'admin/controllers/clubs.php'
+      - 'admin/src/Controller/ClubsController.php'
       - 'admin/controllers/leagues.php'
       - 'admin/src/Controller/LeaguesController.php'
       - '.github/workflows/joomla5-6-admin-list-controllers-batch338.yml'
@@ -16,10 +18,12 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/controllers/predictiontemplates.php'
+      - 'admin/src/Controller/PredictiontemplatesController.php'
       - 'admin/controllers/rounds.php'
       - 'admin/controllers/seasons.php'
       - 'admin/src/Controller/SeasonsController.php'
       - 'admin/controllers/clubs.php'
+      - 'admin/src/Controller/ClubsController.php'
       - 'admin/controllers/leagues.php'
       - 'admin/src/Controller/LeaguesController.php'
       - '.github/workflows/joomla5-6-admin-list-controllers-batch338.yml'

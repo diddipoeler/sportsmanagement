@@ -50,6 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test ! -e site/helpers/imageselect.php
           for retired in site/helpers/{predictionroute,ranking,route}.php; do
             test ! -e "$retired"
           done
@@ -59,7 +60,7 @@ jobs:
             site/helpers/comments.php
             site/src/Helper/LegacyCommentsFacade.php
             site/helpers/countries.php
-            site/helpers/imageselect.php
+            site/src/Helper/ImageSelectHelper.php
             site/src/Helper/PredictionRouteCompatibilityHelper.php
             site/src/Legacy/Ranking/JSMRanking.php
             site/src/Legacy/Ranking/JSMRankingTeamClass.php

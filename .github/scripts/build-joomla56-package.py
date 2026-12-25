@@ -591,6 +591,46 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    'admin/controllers/clubs.php': '9bd250013296915f8eac5cc6b3ed044147bd2fc39fa26a7b6d2a9e69566050b2',
+    'admin/controllers/currentseason.php': 'bafc625e62628e2575f3e1e56bf1a18b32427cad924e09a17ae6ecd0340bc8e2',
+    'admin/controllers/imagehandler.php': '402c2d5e479ce4436a27ffe3f41ab5aab3e46c414ce8e92613531a614854baa9',
+    'admin/controllers/jlextindividualsport.php': '23afcad78b7f88898f0fdf7376de61ba1d219eb11aafcc0b5638880ea18c78f9',
+    'admin/controllers/jlextindividualsportes.php': '0579bf160c027102deddf571c17a55fcc39a68653ce7a8c989844e1b41012087',
+    'admin/controllers/jlxmlimport.php': '2def3779e86483db8d863e94d83d1ab694c3253ecbf67400a33c9fccd51fc354',
+    'admin/controllers/joomleagueimport.php': '85e38b5a7597223a0017edc8677d61052276ee78ad157fef63eb76f7ff26cbc0',
+    'admin/controllers/joomleagueimports.php': 'c5679bd8a0b76960c46091d2eb8bbafab331e29f6302af0ad0444f59ef058d7b',
+    'admin/controllers/jsmgcalendar.php': 'e5b23ccf291ee3789e41b0f133231750e108f5e1197937f0430a3db8c4d6d8e3',
+    'admin/controllers/jsmgcalendarimport.php': 'acb54658a45a86ed28a644e603b3b4fe4ce26a248c3917c1efce77e216818ad4',
+    'admin/controllers/predictionproject.php': 'e9dec582e271c75cec7da0edda571fcd461c8a4b96a4b7b2183b3148c97553bd',
+    'admin/controllers/predictionround.php': '5364c788ac9226ffebedda35eaa03339425e056c6504c1a64eed83eb422b8fa7',
+    'admin/controllers/predictiontemplate.php': '736842dbab137e80b1a784b408034a507e7bf71aeb8fb80100ec083d8351d805',
+    'admin/controllers/predictiontemplates.php': '8e7525b0b0c58cb8cd6c33cbd0b4949bba8919d3b077183305e43c16e033798c',
+    'admin/controllers/smimageimports.php': 'd327d33747c3628a0a973243633981b907a6b7d377fc1727122f9b9bc7e0a1f5',
+    'admin/controllers/smquotetxt.php': 'bc06ada35abcfd910c5e71d03eca89ee158414e4be4367e8294a788d323cc89d',
+    'admin/controllers/team.php': '0fd233395c6723ca29140800e4dc397b6b628a4de9bf32d663520c1d520c443c',
+    'admin/controllers/teamtrainingsdata.php': 'db9eb338401af00fb98026c3c3b44e5759f95168e951a65ade99b819e010c4d5',
+    'admin/controllers/teamtrainingsdatas.php': '0fb02c0a2d7b331227d482988ba7de58756f486588f2081345a9ef1ba9ec6f4d',
+    'admin/controllers/transifex.php': '20543eab79488861244ef6a60c4e3ee478e737b96472b4108fed7646a9acd194',
+    'admin/controllers/treetomatch.php': '936f3814758dfc3dcd09f7785b5b79b36aa563eb85a473a153eb944e25004930',
+    'admin/models/jlextindividualsportes.php': '7e293255536ccc3b16c92cb97832145d432d4cf875569b09aa58e4ddf7d0cba3',
+    'admin/models/jsmgcalendarimport.php': '02f8c8a2c836806958aaf4eed45becc4b978de53dcf6f628976dd06e848bbe7f',
+    'admin/models/matchevent.php': 'df19d8911c93f431f13ffe4ab0b15f91b2172150a594d3585ae83710c526f664',
+    'admin/models/matchplayer.php': 'fc52a3cde636bc06b7ec417b840615a848c1de38dfa050ca3368363e77c8a2c3',
+    'admin/models/matchreferee.php': 'fbe0f1e38d26395cc68566920ef4a7ba312d5e75f114572b7448eef7e88e64e2',
+    'admin/models/matchstaff.php': '2e9ff376bf84f9451d77a3a4c3f87ddc61e4a56f2e85c587bda96cb16bdf6cc3',
+    'admin/models/matchstaffstatistic.php': 'f91b8b959382bb18bdc84cb3a332dad54817625f3e85adeb629136f692644f57',
+    'admin/models/matchstatistic.php': '4d08825e97860beba235203f7c39b5b53443e4c4c92ca123dea0af847dcd9265',
+    'admin/models/positioneventtype.php': 'c0cc85c20abec9af7cfb57737a0cd6aaa83fba70a84ce516bdc67704ba3f26d8',
+    'admin/models/positionstatistic.php': 'c5e1982c10b86873b7f8231426bca24a60a592818958a1191e82c33a53f6afbd',
+    'admin/models/quickadd.php': 'b6f7b1d91f1493bd469f3a10b88a38084b6074ce008286a656a82a24ccbce1cd',
+    'admin/models/seasonperson.php': '667c4abaf98089267280dc6d46e3af7ed04c69e0c529cae553d9e21f79695bee',
+    'admin/models/seasonteamperson.php': '6941c680547698a5168235380e32746aec92a5959eaebc117ae97f0b54fbde50',
+    'admin/models/smextxmleditors.php': 'f19d19c01b6aa6a9eb888c7ddddec5062ba6ab99511b4fca8e33acbca4dda3d0',
+    'admin/models/specialextensions.php': '69ba7dd5b2a1c29cc8e03555455f06c808a2efde4e5c3d4ad400055e595c18eb',
+    'admin/models/statistics.php': 'caff420a885f8d0ca7df10908a7c4640b877fda5b7131d2ce6bb4faab5791620',
+    'admin/models/teamstaffs.php': 'bacea1c0c3f7b32309dca8ce5ee92d2d8aac4c096cd1f3c1217d364d2a5d094e',
+    'admin/models/updates.php': '0ec1a6105d8fced49b21de7341d4b59d702e30fca5718c66e4516e9cc7749121',
+    'site/models/tournamentbracket.php': 'f3efe8dd85bdb884317f83498b690ab9dc82864dc8dcaaf77aa99d86edaf3e73',
     'admin/models/jsmgcalendars.php': '283b72db305d0455016abae1cbc6432e0e0fb40312acaab708f5506b7ac09905',
     'admin/models/players.php': '7e9182e70c232fc1ba4846bdee91a7fd3bb9847394825ceada0882170e889f6d',
     'admin/models/playgrounds.php': 'e1ac3637206f4f293d97c498f066f6442e269f11f2404b369ce37460792348b2',
@@ -1919,6 +1959,7 @@ NATIVE_PLUGIN_BRIDGE_TRIAL = {
 # install/upgrade runs. Keep paths in verification inventories without adding
 # them to the production upgrade deletion list.
 SOURCE_RETIRED_NATIVE_BRIDGES = {
+    "site/helpers/imageselect.php",
     "site/helpers/route.php",
     "site/helpers/predictionroute.php",
     "site/helpers/ranking.php",
@@ -2257,14 +2298,21 @@ REVIEWED_PRESENTATION_HELPER_GROUPS = (
         "site/src/Legacy/Ranking/JSMRankingTeamClass.php",
         "site/src/Service/LegacyPresentationLoader.php",
     )),
+    # Image-select wrapper passed Joomla 5/6 reduced installation (51806603461).
+    ({"site/helpers/imageselect.php": "4e9aad806544723a25294923738795c42a13da31e7b8214fd8ced1817c5476af"}, (
+        "site/src/Helper/ImageSelectHelper.php",
+        PRESENTATION_HELPER_TRIAL_LOADER,
+        "site/src/Legacy/LegacyBootstrap.php",
+        "admin/src/Legacy/LegacyBootstrap.php",
+    )),
 )
 
 
 def experimental_native_helper_bridges(root, manifest, native_manifests, extended=False):
     """Select exact historical bridges confirmed in reduced installation tests.
 
-    All 50 reviewed candidates apply to every package. The extended option
-    additionally trials the old image-select wrapper.
+    All 51 reviewed candidates apply to every package. The historical
+    extended option remains available for compatibility.
 
     Start with the standard package's already rewritten manifest where one
     exists; never reintroduce a removed entry. Require native providers,
@@ -2354,15 +2402,6 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
     if (regular(loader) and hashlib.sha256(
             (root / loader).read_bytes()).hexdigest() == PRESENTATION_HELPER_TRIAL_LOADER_SHA):
         helper_groups.extend(REVIEWED_PRESENTATION_HELPER_GROUPS)
-        # Trial only: native image alias is registered from both bootstraps.
-        # Keep the standard installer and locally modified wrappers unchanged.
-        if extended:
-            helper_groups.append(({"site/helpers/imageselect.php": "4e9aad806544723a25294923738795c42a13da31e7b8214fd8ced1817c5476af"}, (
-                "site/src/Helper/ImageSelectHelper.php",
-                PRESENTATION_HELPER_TRIAL_LOADER,
-                "site/src/Legacy/LegacyBootstrap.php",
-                "admin/src/Legacy/LegacyBootstrap.php",
-            )))
     for group, natives in helper_groups:
         if not all(regular(PurePosixPath(native)) for native in natives):
             continue
@@ -2557,7 +2596,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Reduced-only trial: also omit the reviewed image-select helper wrapper")
+                        help="Compatibility option: reviewed presentation helper bridges are omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

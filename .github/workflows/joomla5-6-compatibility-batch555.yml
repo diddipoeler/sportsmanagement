@@ -5,12 +5,14 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/updates.php'
+      - 'admin/src/Model/UpdatesModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch542.yml'
       - '.github/workflows/joomla5-6-compatibility-batch555.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/updates.php'
+      - 'admin/src/Model/UpdatesModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch542.yml'
       - '.github/workflows/joomla5-6-compatibility-batch555.yml'
 
@@ -31,14 +33,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          php -l admin/models/updates.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/updates.php
+          php -l admin/src/Model/UpdatesModel.php
 
           for tag in '@version' '@author' '@copyright' '@license'; do
-            grep -Fq -- "$tag" admin/models/updates.php
+            grep -Fq -- "$tag" admin/src/Model/UpdatesModel.php
           done
 
-          grep -Fq -- '@version    5.6.0' admin/models/updates.php
-          grep -Fq "LegacyModelAliases::loadNativeBridge('UpdatesModel', 'sportsmanagementModelUpdates')" admin/models/updates.php
+          grep -Eq -- '@version[[:space:]]+5\.6\.0' admin/src/Model/UpdatesModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/updates.php
           grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
 

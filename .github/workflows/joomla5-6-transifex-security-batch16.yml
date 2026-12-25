@@ -7,6 +7,7 @@ on:
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/controllers/transifex.php'
       - 'admin/src/Controller/TransifexController.php'
+      - 'admin/src/Controller/TransifexController.php'
       - 'admin/helpers/transifex.php'
       - 'admin/src/Helper/TransifexHelper.php'
       - 'admin/views/transifex/view.html.php'
@@ -18,6 +19,7 @@ on:
     paths:
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/controllers/transifex.php'
+      - 'admin/src/Controller/TransifexController.php'
       - 'admin/src/Controller/TransifexController.php'
       - 'admin/helpers/transifex.php'
       - 'admin/src/Helper/TransifexHelper.php'
@@ -50,6 +52,21 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ && ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             test -f "$file"
             php -l "$file"
 

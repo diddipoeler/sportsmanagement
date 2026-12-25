@@ -889,7 +889,7 @@ jobs:
           _, standard = builder.reviewed_native_entrypoint_trial(root, manifest)
           extended = '${{ inputs.reduced }}' == 'true'
           omitted, trial = builder.experimental_native_helper_bridges(root, manifest, standard, extended=extended)
-          assert len(omitted) == (51 if extended else 50), omitted
+          assert len(omitted) == 51, omitted
           with ZipFile('dist/com_sportsmanagement-joomla5-6.zip') as archive:
               names = set(archive.namelist())
               for path in omitted:

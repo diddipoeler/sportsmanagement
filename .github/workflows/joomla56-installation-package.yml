@@ -363,7 +363,7 @@ jobs:
                   native = f"{client}/src/View/{view.capitalize()}/HtmlView.php"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
-              assert len(builder.SOURCE_RETIRED_MVC_HASHES) == 139
+              assert len(builder.SOURCE_RETIRED_MVC_HASHES) == 179
               for old, digest in builder.SOURCE_RETIRED_MVC_HASHES.items():
                   assert not (root / old).exists(), old
                   client, directory, filename = Path(old).parts
@@ -387,15 +387,13 @@ jobs:
                   assert str(path) not in original and str(path) not in cleanup, path
                   assert str(path) not in expected and str(path) not in retained, path
               experimental, trial_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements)
-              assert len(experimental) == 50, experimental
+              assert len(experimental) == 51, experimental
               for path in experimental:
                   assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               all_trial, reduced_manifests = builder.experimental_native_helper_bridges(root, manifest, replacements, extended=True)
               remaining = all_trial - experimental
-              assert {str(path) for path in remaining} == {"site/helpers/imageselect.php"}, remaining
-              assert all(str(path) in original and str(path) not in retained and str(path) not in cleanup for path in remaining)
-              expected.difference_update(str(path) for path in remaining)
+              assert not remaining, remaining
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path
@@ -434,7 +432,7 @@ jobs:
               print(f"- Extracted bytes saved: {sum(full.getinfo(n).file_size for n in removed):,}")
               print(f"- ZIP bytes saved: {full_path.stat().st_size - reduced_path.stat().st_size:,}")
               print("- Retained files are byte-identical except the reviewed reduced module manifests.")
-              print("- 81 reviewed bridges are absent from every installer; the image-select wrapper is trialled only in the reduced installer.")
+              print("- 82 reviewed bridges are absent from every installer.")
           PY
       - name: Verify native-only entries in standard split installers
         shell: bash
@@ -453,7 +451,7 @@ jobs:
           component_manifest = ET.parse(root / 'sportsmanagement.xml').getroot()
           entries, replacements = builder.reviewed_native_entrypoint_trial(root, component_manifest)
           helpers, replacements = builder.experimental_native_helper_bridges(root, component_manifest, replacements)
-          assert len(entries | helpers) == 81
+          assert len(entries | helpers) == 82
           with ZipFile('dist/pkg_sportsmanagement_modules-joomla5-6.zip') as modules, \
                ZipFile('dist/com_sportsmanagement-component-only-joomla5-6.zip') as component:
               for path in entries | helpers:

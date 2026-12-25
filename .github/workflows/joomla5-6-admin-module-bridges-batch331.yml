@@ -11,9 +11,11 @@ on:
       - 'admin/src/Controller/PredictiongameController.php'
       - 'admin/controllers/predictionmember.php'
       - 'admin/controllers/jsmgcalendar.php'
+      - 'admin/src/Controller/JsmgcalendarController.php'
       - 'admin/controllers/jsmgcalendars.php'
       - 'admin/src/Controller/JsmgcalendarsController.php'
       - 'admin/controllers/jsmgcalendarimport.php'
+      - 'admin/src/Controller/JsmgcalendarimportController.php'
       - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-admin-module-bridges-batch331.yml'
   pull_request:
@@ -26,9 +28,11 @@ on:
       - 'admin/src/Controller/PredictiongameController.php'
       - 'admin/controllers/predictionmember.php'
       - 'admin/controllers/jsmgcalendar.php'
+      - 'admin/src/Controller/JsmgcalendarController.php'
       - 'admin/controllers/jsmgcalendars.php'
       - 'admin/src/Controller/JsmgcalendarsController.php'
       - 'admin/controllers/jsmgcalendarimport.php'
+      - 'admin/src/Controller/JsmgcalendarimportController.php'
       - 'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml'
       - '.github/workflows/joomla5-6-admin-module-bridges-batch331.yml'
 

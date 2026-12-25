@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/team.php'
+      - 'admin/src/Controller/TeamController.php'
       - 'admin/controllers/teams.php'
       - 'admin/src/Controller/TeamsController.php'
       - 'admin/controllers/teamplayer.php'
@@ -21,6 +22,7 @@ on:
     branches: [master]
     paths:
       - 'admin/controllers/team.php'
+      - 'admin/src/Controller/TeamController.php'
       - 'admin/controllers/teams.php'
       - 'admin/src/Controller/TeamsController.php'
       - 'admin/controllers/teamplayer.php'

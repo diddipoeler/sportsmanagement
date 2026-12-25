@@ -14,8 +14,11 @@ on:
       - 'admin/controllers/teamplayers.php'
       - 'admin/src/Controller/TeamplayersController.php'
       - 'admin/controllers/teamtrainingsdata.php'
+      - 'admin/src/Controller/TeamtrainingsdataController.php'
       - 'admin/controllers/teamtrainingsdatas.php'
+      - 'admin/src/Controller/TeamtrainingsdatasController.php'
       - 'admin/controllers/smimageimports.php'
+      - 'admin/src/Controller/SmimageimportsController.php'
       - '.github/workflows/joomla5-6-admin-controller-bridges-batch385.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -30,8 +33,11 @@ on:
       - 'admin/controllers/teamplayers.php'
       - 'admin/src/Controller/TeamplayersController.php'
       - 'admin/controllers/teamtrainingsdata.php'
+      - 'admin/src/Controller/TeamtrainingsdataController.php'
       - 'admin/controllers/teamtrainingsdatas.php'
+      - 'admin/src/Controller/TeamtrainingsdatasController.php'
       - 'admin/controllers/smimageimports.php'
+      - 'admin/src/Controller/SmimageimportsController.php'
       - '.github/workflows/joomla5-6-admin-controller-bridges-batch385.yml'
 
 permissions:

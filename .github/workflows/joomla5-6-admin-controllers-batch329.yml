@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/controllers/predictionmembers.php'
       - 'admin/controllers/imagehandler.php'
+      - 'admin/src/Controller/ImagehandlerController.php'
       - 'admin/controllers/player.php'
       - 'admin/src/Controller/PlayerController.php'
       - 'admin/controllers/season.php'
@@ -18,6 +19,7 @@ on:
     paths:
       - 'admin/controllers/predictionmembers.php'
       - 'admin/controllers/imagehandler.php'
+      - 'admin/src/Controller/ImagehandlerController.php'
       - 'admin/controllers/player.php'
       - 'admin/src/Controller/PlayerController.php'
       - 'admin/controllers/season.php'

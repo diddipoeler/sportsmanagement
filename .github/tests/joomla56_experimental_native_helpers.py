@@ -175,7 +175,7 @@ class NativeHelperTrialTest(unittest.TestCase):
                     else:
                         path.write_bytes((ROOT / name).read_bytes())
                 expected.update(map(PurePosixPath, group))
-            self.assertEqual(len(expected), 3)
+            self.assertEqual(len(expected), 4)
             self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], expected)
             self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0], expected)
             for group, natives in groups:
@@ -230,7 +230,7 @@ class NativeHelperTrialTest(unittest.TestCase):
 
 
 
-    def test_image_select_trial_requires_exact_wrapper_and_native_loader(self):
+    def test_retired_image_select_requires_verified_absence_and_native_loader(self):
         manifest = ET.fromstring('<extension type="component" method="upgrade"/>')
         old = PurePosixPath("site/helpers/imageselect.php")
         native = PurePosixPath("site/src/Helper/ImageSelectHelper.php")
@@ -239,13 +239,18 @@ class NativeHelperTrialTest(unittest.TestCase):
                       PurePosixPath("admin/src/Legacy/LegacyBootstrap.php"))
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in (old, native, loader, *bootstraps):
+            self.assertFalse((ROOT / old).exists())
+            for name in (native, loader, *bootstraps):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes((ROOT / name).read_bytes())
-            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], set())
+            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], {old})
             self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0], {old})
-            for name in (old, loader, native, *bootstraps):
+            (root / old).parent.mkdir(parents=True, exist_ok=True)
+            (root / old).write_bytes(b"<?php // local modification")
+            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], set())
+            (root / old).unlink()
+            for name in (loader, native, *bootstraps):
                 path = root / name
                 original = path.read_bytes()
                 if name in (old, loader):

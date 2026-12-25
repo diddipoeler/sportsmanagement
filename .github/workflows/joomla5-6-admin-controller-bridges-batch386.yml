@@ -7,8 +7,11 @@ on:
       - 'admin/controllers/jlextassociations.php'
       - 'admin/src/Controller/JlextassociationsController.php'
       - 'admin/controllers/jlextindividualsport.php'
+      - 'admin/src/Controller/JlextindividualsportController.php'
       - 'admin/controllers/jlextindividualsportes.php'
+      - 'admin/src/Controller/JlextindividualsportesController.php'
       - 'admin/controllers/joomleagueimport.php'
+      - 'admin/src/Controller/JoomleagueimportController.php'
       - '.github/workflows/joomla5-6-admin-controller-bridges-batch386.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,8 +19,11 @@ on:
       - 'admin/controllers/jlextassociations.php'
       - 'admin/src/Controller/JlextassociationsController.php'
       - 'admin/controllers/jlextindividualsport.php'
+      - 'admin/src/Controller/JlextindividualsportController.php'
       - 'admin/controllers/jlextindividualsportes.php'
+      - 'admin/src/Controller/JlextindividualsportesController.php'
       - 'admin/controllers/joomleagueimport.php'
+      - 'admin/src/Controller/JoomleagueimportController.php'
       - '.github/workflows/joomla5-6-admin-controller-bridges-batch386.yml'
 
 permissions:

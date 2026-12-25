@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/teamstaffs.php'
+      - 'admin/src/Model/TeamstaffsModel.php'
       - 'admin/models/projectpositions.php'
       - 'admin/models/rosterpositions.php'
       - 'admin/src/Model/RosterpositionsModel.php'
@@ -17,6 +18,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/teamstaffs.php'
+      - 'admin/src/Model/TeamstaffsModel.php'
       - 'admin/models/projectpositions.php'
       - 'admin/models/rosterpositions.php'
       - 'admin/src/Model/RosterpositionsModel.php'

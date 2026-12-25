@@ -8,10 +8,12 @@ on:
       - 'admin/src/Model/PredictiongameModel.php'
       - 'admin/models/predictionmember.php'
       - 'admin/models/updates.php'
+      - 'admin/src/Model/UpdatesModel.php'
       - 'admin/models/jsmgcalendar.php'
       - 'admin/models/jsmgcalendars.php'
       - 'admin/src/Model/JsmgcalendarsModel.php'
       - 'admin/models/jsmgcalendarimport.php'
+      - 'admin/src/Model/JsmgcalendarimportModel.php'
       - '.github/workflows/joomla5-6-admin-calendar-prediction-batch326.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -20,10 +22,12 @@ on:
       - 'admin/src/Model/PredictiongameModel.php'
       - 'admin/models/predictionmember.php'
       - 'admin/models/updates.php'
+      - 'admin/src/Model/UpdatesModel.php'
       - 'admin/models/jsmgcalendar.php'
       - 'admin/models/jsmgcalendars.php'
       - 'admin/src/Model/JsmgcalendarsModel.php'
       - 'admin/models/jsmgcalendarimport.php'
+      - 'admin/src/Model/JsmgcalendarimportModel.php'
       - '.github/workflows/joomla5-6-admin-calendar-prediction-batch326.yml'
 
 permissions:

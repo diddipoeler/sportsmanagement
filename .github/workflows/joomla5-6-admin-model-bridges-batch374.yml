@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/models/trainingsdata.php'
       - 'admin/models/teamstaffs.php'
+      - 'admin/src/Model/TeamstaffsModel.php'
       - 'admin/models/currentseasons.php'
       - 'admin/models/smimageimports.php'
       - 'admin/src/Model/SmimageimportsModel.php'
@@ -17,6 +18,7 @@ on:
     paths:
       - 'admin/models/trainingsdata.php'
       - 'admin/models/teamstaffs.php'
+      - 'admin/src/Model/TeamstaffsModel.php'
       - 'admin/models/currentseasons.php'
       - 'admin/models/smimageimports.php'
       - 'admin/src/Model/SmimageimportsModel.php'

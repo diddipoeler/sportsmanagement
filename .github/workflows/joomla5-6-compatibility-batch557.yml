@@ -6,12 +6,14 @@ on:
     paths:
       - 'admin/models/jlextindividualsport.php'
       - 'admin/models/jlextindividualsportes.php'
+      - 'admin/src/Model/JlextindividualsportesModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch557.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/jlextindividualsport.php'
       - 'admin/models/jlextindividualsportes.php'
+      - 'admin/src/Model/JlextindividualsportesModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch557.yml'
 
 permissions:
@@ -37,14 +39,28 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
           done
 
-          grep -Fq -- 'SportsManagementAdminModel::class =>' admin/models/jlextindividualsport.php
-          grep -Fq -- 'JlextindividualsportModel::class =>' admin/models/jlextindividualsport.php
-          grep -Fq -- 'JlextindividualsportesModel::class =>' admin/models/jlextindividualsportes.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextindividualsport.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextindividualsport.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextindividualsportes.php
