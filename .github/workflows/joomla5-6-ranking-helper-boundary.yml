@@ -6,6 +6,7 @@ on:
       - joomla5-6
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/extensions/**/ranking.php'
@@ -15,6 +16,7 @@ on:
   pull_request:
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/extensions/**/ranking.php'
@@ -39,7 +41,7 @@ jobs:
 
           mapfile -t ranking_files < <(
             {
-              printf '%s\n' site/helpers/ranking.php site/src/Legacy/Ranking/JSMRanking.php site/src/Legacy/Ranking/JSMRankingTeamClass.php
+              printf '%s\n' site/src/Legacy/Ranking/JSMRanking.php site/src/Legacy/Ranking/JSMRankingTeamClass.php
               find site/extensions -type f -name ranking.php -print 2>/dev/null || true
             } | sort -u
           )
@@ -94,7 +96,10 @@ jobs:
             exit 1
           fi
 
-          php -l site/helpers/ranking.php
+          test ! -e site/helpers/ranking.php
+          php -l site/src/Service/LegacyPresentationLoader.php
+          php .github/tests/joomla56_ranking_native_aliases.php native-first
+          php .github/tests/joomla56_ranking_native_aliases.php legacy-first
           php -l site/src/Legacy/Ranking/JSMRanking.php
           php -l site/src/Legacy/Ranking/JSMRankingTeamClass.php
           php -l "$adapter_file"

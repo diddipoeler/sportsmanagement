@@ -7,7 +7,6 @@
 declare(strict_types=1);
 define('_JEXEC', 1);
 require_once dirname(__DIR__) . '/admin/src/Helper/CsvParser.php';
-require_once dirname(__DIR__) . '/admin/helpers/csvhelper.php';
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser;
 
@@ -24,8 +23,8 @@ checkCsv($parser->auto($csv) === ';', 'Delimiter detection failed');
 checkCsv(count($parser->data) === 2, 'Row count mismatch');
 checkCsv($parser->data[0]['Spielberichtsnummer'] === '00123', 'Leading zeros lost');
 checkCsv($parser->data[0]['Hinweis'] === 'A;B', 'Quoted field changed');
-$legacy = new JSMparseCSV();
-$legacy->auto($csv);
-checkCsv($legacy instanceof CsvParser, 'Legacy alias unavailable');
-checkCsv($legacy->data === $parser->data, 'Legacy parser output differs');
+$adapter = new CsvParser();
+$adapter->delimiter = ';';
+$adapter->parseCSV($csv);
+checkCsv($adapter->data === $parser->data, 'parseCSV method output differs');
 echo "CSV parser migration smoke test passed.\n";

@@ -7,11 +7,13 @@ on:
     paths:
       - 'site/src/Model/ClubinfoModel.php'
       - 'site/helpers/route.php'
+      - 'site/src/Helper/RouteHelper.php'
       - '.github/workflows/joomla5-6-clubinfo-boundary.yml'
   pull_request:
     paths:
       - 'site/src/Model/ClubinfoModel.php'
       - 'site/helpers/route.php'
+      - 'site/src/Helper/RouteHelper.php'
       - '.github/workflows/joomla5-6-clubinfo-boundary.yml'
 
 jobs:
@@ -26,7 +28,8 @@ jobs:
           set -euo pipefail
 
           model='site/src/Model/ClubinfoModel.php'
-          route='site/helpers/route.php'
+          route='site/src/Helper/RouteHelper.php'
+          test ! -e site/helpers/route.php
           failures=0
 
           if grep -nE '\bJSMCountries\b|helpers/countries\.php|JPATH_ADMINISTRATOR|helpers/sportsmanagement\.php' "$model"; then

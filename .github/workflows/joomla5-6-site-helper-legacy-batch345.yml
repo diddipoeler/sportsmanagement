@@ -11,9 +11,11 @@ on:
       - 'site/helpers/predictionroute.php'
       - 'site/src/Helper/PredictionRouteCompatibilityHelper.php'
       - 'site/helpers/ranking.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/helpers/route.php'
+      - 'site/src/Helper/RouteHelper.php'
       - '.github/workflows/joomla5-6-site-helper-legacy-batch345.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -25,9 +27,11 @@ on:
       - 'site/helpers/predictionroute.php'
       - 'site/src/Helper/PredictionRouteCompatibilityHelper.php'
       - 'site/helpers/ranking.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/helpers/route.php'
+      - 'site/src/Helper/RouteHelper.php'
       - '.github/workflows/joomla5-6-site-helper-legacy-batch345.yml'
 
 permissions:
@@ -46,17 +50,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          for retired in site/helpers/{predictionroute,ranking,route}.php; do
+            test ! -e "$retired"
+          done
           files=(
+            site/src/Helper/RouteHelper.php
+            site/src/Service/LegacyPresentationLoader.php
             site/helpers/comments.php
             site/src/Helper/LegacyCommentsFacade.php
             site/helpers/countries.php
             site/helpers/imageselect.php
-            site/helpers/predictionroute.php
             site/src/Helper/PredictionRouteCompatibilityHelper.php
-            site/helpers/ranking.php
             site/src/Legacy/Ranking/JSMRanking.php
             site/src/Legacy/Ranking/JSMRankingTeamClass.php
-            site/helpers/route.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -71,4 +77,4 @@ jobs:
           grep -Fq -- 'SportsManagement database resolver could not be loaded.' site/helpers/countries.php
           grep -Fq -- 'SportsManagement native SiteRouteHelper could not be loaded.' site/src/Helper/PredictionRouteCompatibilityHelper.php
           ! grep -Fq -- '@version    1.0.05' site/src/Legacy/Ranking/JSMRanking.php
-          ! grep -Fq -- '@version    1.0.05' site/helpers/route.php
+          ! grep -Fq -- '@version    1.0.05' site/src/Helper/RouteHelper.php

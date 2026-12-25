@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/models/pagination.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/helpers/ranking.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/models/pagination.php'
@@ -34,7 +36,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(site/helpers/ranking.php site/src/Legacy/Ranking/JSMRanking.php site/src/Legacy/Ranking/JSMRankingTeamClass.php site/models/pagination.php)
+          test ! -e site/helpers/ranking.php
+          files=(site/src/Service/LegacyPresentationLoader.php site/src/Legacy/Ranking/JSMRanking.php site/src/Legacy/Ranking/JSMRankingTeamClass.php site/models/pagination.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do

@@ -173,10 +173,10 @@ namespace {
     );
 
     $root = dirname(__DIR__, 2);
-    require_once $root . '/admin/helpers/Event.php';
-    require_once $root . '/site/helpers/predictionroute.php';
+    require_once $root . '/admin/src/Legacy/Calendar/CalendarEvent.php';
+    require_once $root . '/site/src/Helper/PredictionRouteCompatibilityHelper.php';
 
-    $event = new \Event([
+    $event = new \Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\CalendarEvent([
         'summary' => '<img src=x onerror=alert(1)>',
         'dtstartTZ' => 'Europe/Berlin',
         'attendee' => ['Alice & Bob', 'Carol'],
@@ -192,14 +192,14 @@ namespace {
         'Administrator iCalendar event values were not normalised and HTML-escaped.'
     );
     assertMigrationCompatibility(
-        (new \Event([]))->printData() === '',
+        (new \Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\CalendarEvent([]))->printData() === '',
         'An empty calendar event raised missing-property warnings.'
     );
 
-    $resultUrl = \JSMPredictionHelperRoute::getPredictionResultsRoute(15, 1, 2, 3, '#match_42');
-    $rankingUrl = \JSMPredictionHelperRoute::getPredictionRankingRoute(15, 2, 1, '#ranking_2');
-    $entryUrl = \JSMPredictionHelperRoute::getPredictionTippEntryRoute(15, 3, 1, 2, '#entry_1');
-    $badFragmentUrl = \JSMPredictionHelperRoute::getPredictionResultsRoute(15, 1, 2, 3, '&view=administrator');
+    $resultUrl = \Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteCompatibilityHelper::getPredictionResultsRoute(15, 1, 2, 3, '#match_42');
+    $rankingUrl = \Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteCompatibilityHelper::getPredictionRankingRoute(15, 2, 1, '#ranking_2');
+    $entryUrl = \Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteCompatibilityHelper::getPredictionTippEntryRoute(15, 3, 1, 2, '#entry_1');
+    $badFragmentUrl = \Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteCompatibilityHelper::getPredictionResultsRoute(15, 1, 2, 3, '&view=administrator');
 
     assertMigrationCompatibility(
         str_ends_with($resultUrl, '#match_42')
@@ -209,9 +209,9 @@ namespace {
         'Prediction routing lost safe fragments or accepted a query-string suffix.'
     );
 
-    $fallbackQuery = \JSMPredictionHelperRoute::buildQuery(['Itemid' => ['unexpected'], 'view' => 'predictionresults']);
-    $validQuery = \JSMPredictionHelperRoute::buildQuery(['Itemid' => '0042', 'view' => 'predictionresults']);
-    $invalidQuery = \JSMPredictionHelperRoute::buildQuery(['Itemid' => '42oops']);
+    $fallbackQuery = \Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteCompatibilityHelper::buildQuery(['Itemid' => ['unexpected'], 'view' => 'predictionresults']);
+    $validQuery = \Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteCompatibilityHelper::buildQuery(['Itemid' => '0042', 'view' => 'predictionresults']);
+    $invalidQuery = \Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteCompatibilityHelper::buildQuery(['Itemid' => '42oops']);
 
     assertMigrationCompatibility(
         str_contains($fallbackQuery, 'Itemid=7')

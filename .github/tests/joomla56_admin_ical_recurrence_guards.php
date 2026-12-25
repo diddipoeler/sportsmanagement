@@ -10,7 +10,10 @@
 declare(strict_types=1);
 
 define('_JEXEC', 1);
-require_once dirname(__DIR__, 2) . '/admin/helpers/icaljsm.php';
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\Calendar\IcalRecurrenceParser;
+
+require_once dirname(__DIR__, 2) . '/admin/src/Legacy/Calendar/CalendarEvent.php';
+require_once dirname(__DIR__, 2) . '/admin/src/Legacy/Calendar/IcalRecurrenceParser.php';
 
 $start = gmdate('Ymd', time() + 86400) . 'T120000Z';
 
@@ -27,7 +30,7 @@ foreach ([
     'FREQ=DAILY;UNTIL=invalid',
     'FREQ=DAILY;COUNT=2',
 ] as $rule) {
-    $parser = new icaljsm(false, ['defaultTimeZone' => 'UTC', 'disableCharacterReplacement' => true]);
+    $parser = new IcalRecurrenceParser(false, ['defaultTimeZone' => 'UTC', 'disableCharacterReplacement' => true]);
     $parser->cal['VEVENT'] = [[
         'UID' => 'regression',
         'DTSTART' => $start,
@@ -45,7 +48,7 @@ foreach ([
 }
 
 // EXDATE processing uses the native PHP date API, without a Carbon dependency.
-$parser = new icaljsm(false, ['defaultTimeZone' => 'UTC', 'disableCharacterReplacement' => true]);
+$parser = new IcalRecurrenceParser(false, ['defaultTimeZone' => 'UTC', 'disableCharacterReplacement' => true]);
 $excluded = $parser->parseExdates(['EXDATE_array' => [
     ['TZID' => 'Europe/Berlin', '20261117T120000'],
     ['20261118T120000Z'],

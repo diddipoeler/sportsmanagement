@@ -7,6 +7,7 @@ on:
       - 'admin/helpers/Event.php'
       - 'admin/src/Legacy/Calendar/CalendarEvent.php'
       - 'site/helpers/predictionroute.php'
+      - 'site/src/Helper/PredictionRouteCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/tmpl/default.php'
       - '.github/tests/joomla56_event_prediction_ranking_compat.php'
       - '.github/workflows/joomla56-event-prediction-ranking-compat.yml'
@@ -16,6 +17,7 @@ on:
       - 'admin/helpers/Event.php'
       - 'admin/src/Legacy/Calendar/CalendarEvent.php'
       - 'site/helpers/predictionroute.php'
+      - 'site/src/Helper/PredictionRouteCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/tmpl/default.php'
       - '.github/tests/joomla56_event_prediction_ranking_compat.php'
       - '.github/workflows/joomla56-event-prediction-ranking-compat.yml'
@@ -41,11 +43,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test ! -e admin/helpers/Event.php
+          test ! -e site/helpers/predictionroute.php
           for file in \
-            admin/helpers/Event.php \
             admin/src/Legacy/Calendar/CalendarEvent.php \
-            admin/src/Legacy/Calendar/CalendarEvent.php \
-            site/helpers/predictionroute.php \
+            site/src/Helper/PredictionRouteCompatibilityHelper.php \
             modules/mod_sportsmanagement_eventsranking/tmpl/default.php \
             .github/tests/joomla56_event_prediction_ranking_compat.php; do
             php -l "$file"
@@ -55,10 +57,8 @@ jobs:
         run: |
           php .github/scripts/check-php-file-headers.php
           php .github/scripts/check-php-function-docs.php \
-            admin/helpers/Event.php \
             admin/src/Legacy/Calendar/CalendarEvent.php \
-            admin/src/Legacy/Calendar/CalendarEvent.php \
-            site/helpers/predictionroute.php \
+            site/src/Helper/PredictionRouteCompatibilityHelper.php \
             modules/mod_sportsmanagement_eventsranking/tmpl/default.php \
             .github/tests/joomla56_event_prediction_ranking_compat.php
       - name: Exercise iCalendar, prediction routes and ranking HTML without Joomla

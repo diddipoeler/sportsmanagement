@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/src/View/Divisions/HtmlView.php'
       - 'site/helpers/ranking.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
@@ -15,6 +16,7 @@ on:
     paths:
       - 'admin/src/View/Divisions/HtmlView.php'
       - 'site/helpers/ranking.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
@@ -38,9 +40,9 @@ jobs:
         run: |
           set -euo pipefail
 
+          test ! -e site/helpers/ranking.php
           files=(
             admin/src/View/Divisions/HtmlView.php
-            site/helpers/ranking.php
             site/src/Legacy/Ranking/JSMRanking.php
             site/src/Legacy/Ranking/JSMRankingTeamClass.php
             modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php

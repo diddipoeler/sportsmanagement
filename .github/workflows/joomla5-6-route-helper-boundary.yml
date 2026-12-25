@@ -6,11 +6,13 @@ on:
       - joomla5-6
     paths:
       - 'site/helpers/route.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Helper/RouteHelper.php'
       - '.github/workflows/joomla5-6-route-helper-boundary.yml'
   pull_request:
     paths:
       - 'site/helpers/route.php'
+      - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Helper/RouteHelper.php'
       - '.github/workflows/joomla5-6-route-helper-boundary.yml'
 
@@ -53,4 +55,6 @@ jobs:
           fi
 
           php -l "$helper"
-          php -l site/helpers/route.php
+          test ! -e site/helpers/route.php
+          php -l site/src/Service/LegacyPresentationLoader.php
+          php .github/tests/joomla56_native_helper_aliases.php

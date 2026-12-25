@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/helpers/sportsmanagement.php'
       - 'site/helpers/route.php'
+      - 'site/src/Helper/RouteHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
       - '.github/workflows/joomla5-6-compatibility-batch697.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'admin/helpers/sportsmanagement.php'
       - 'site/helpers/route.php'
+      - 'site/src/Helper/RouteHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
       - '.github/workflows/joomla5-6-compatibility-batch697.yml'
 
@@ -34,9 +36,10 @@ jobs:
         run: |
           set -euo pipefail
 
+          test ! -e site/helpers/route.php
           files=(
             admin/helpers/sportsmanagement.php
-            site/helpers/route.php
+            site/src/Helper/RouteHelper.php
             modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php
           )
 
@@ -58,7 +61,7 @@ jobs:
           if admin.count('self::administratorApplication()') < 40:
               raise SystemExit('Legacy administrator helper still bypasses centralized application access')
 
-          route = Path('site/helpers/route.php').read_text()
+          route = Path('site/src/Helper/RouteHelper.php').read_text()
           if 'private static function siteApplication(): SiteApplication' not in route:
               raise SystemExit('Legacy route site application helper is missing')
           if '$app       = self::siteApplication();' not in route:

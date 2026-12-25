@@ -6,12 +6,14 @@ on:
       - joomla5-6
     paths:
       - 'site/helpers/predictionroute.php'
+      - 'site/src/Helper/PredictionRouteCompatibilityHelper.php'
       - 'admin/src/Field/AvatarfromcomponentField.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-boundary.yml'
   pull_request:
     paths:
       - 'site/helpers/predictionroute.php'
+      - 'site/src/Helper/PredictionRouteCompatibilityHelper.php'
       - 'admin/src/Field/AvatarfromcomponentField.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-boundary.yml'
@@ -27,7 +29,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          prediction='site/helpers/predictionroute.php'
+          prediction='site/src/Helper/PredictionRouteCompatibilityHelper.php'
+          test ! -e site/helpers/predictionroute.php
           avatar='admin/src/Field/AvatarfromcomponentField.php'
           training='modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php'
           failures=0

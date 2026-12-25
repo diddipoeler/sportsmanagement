@@ -7,6 +7,7 @@ on:
     paths:
       - 'admin/helpers/csvhelper.php'
       - 'admin/helpers/csv_parser.php'
+      - 'admin/src/Helper/CsvParser.php'
       - 'site/models/ical.php'
       - 'site/models/jltournamenttree.php'
       - 'site/models/leaguechampionoverview.php'
@@ -21,6 +22,7 @@ on:
     paths:
       - 'admin/helpers/csvhelper.php'
       - 'admin/helpers/csv_parser.php'
+      - 'admin/src/Helper/CsvParser.php'
       - 'site/models/ical.php'
       - 'site/models/jltournamenttree.php'
       - 'site/models/leaguechampionoverview.php'
@@ -43,8 +45,7 @@ jobs:
           set -euo pipefail
 
           files=(
-            admin/helpers/csvhelper.php
-            admin/helpers/csv_parser.php
+            admin/src/Helper/CsvParser.php
             site/models/ical.php
             site/models/jltournamenttree.php
             site/models/leaguechampionoverview.php
@@ -72,24 +73,22 @@ jobs:
           set -euo pipefail
 
           parser=admin/src/Helper/CsvParser.php
-          bridge=admin/helpers/csv_parser.php
+          test ! -e admin/helpers/csv_parser.php
+          test ! -e admin/helpers/csvhelper.php
 
           grep -Fq 'class CsvParser' "$parser"
-          grep -Fq 'class_alias(' admin/helpers/csvhelper.php
           php tests/csv-parser-migration-smoke.php
           grep -Fq 'public function __construct(' "$parser"
           grep -Fq 'public function parseCSV(' "$parser"
           grep -Fq 'fgetcsv(' "$parser"
           grep -Fq 'fputcsv(' "$parser"
-          grep -Fq "require_once __DIR__ . '/csvhelper.php';" "$bridge"
-          grep -Fq 'class parseCSV extends JSMparseCSV' "$bridge"
 
-          if grep -Eq '\$[A-Za-z_][A-Za-z0-9_]*\{' "$parser" "$bridge"; then
+          if grep -Eq '\$[A-Za-z_][A-Za-z0-9_]*\{' "$parser"; then
             echo 'CSV parser regressed to PHP 8-incompatible curly string offsets' >&2
             exit 1
           fi
 
-          if grep -Fq 'count($conditions)' "$parser" "$bridge"; then
+          if grep -Fq 'count($conditions)' "$parser"; then
             echo 'CSV parser regressed to count(null)-unsafe condition handling' >&2
             exit 1
           fi
@@ -97,33 +96,33 @@ jobs:
           php <<'PHP'
           <?php
           define('_JEXEC', 1);
-          require 'admin/helpers/csvhelper.php';
-          require 'admin/helpers/csv_parser.php';
+          require 'admin/src/Helper/CsvParser.php';
+          use Diddipoeler\Component\SportsManagement\Administrator\Helper\CsvParser;
 
-          $csv = new JSMparseCSV("name,score\nAlice,10\nBob,20\n");
+          $csv = new CsvParser("name,score\nAlice,10\nBob,20\n");
           if ($csv->titles !== ['name', 'score'] || count($csv->data) !== 2 || $csv->data[1]['score'] !== '20') {
               throw new RuntimeException('Basic CSV parsing contract failed');
           }
 
-          $auto = new JSMparseCSV();
+          $auto = new CsvParser();
           if ($auto->auto("name;score\nAlice;10\nBob;20\n", true) !== ';' || count($auto->data) !== 2) {
               throw new RuntimeException('CSV delimiter auto-detection contract failed');
           }
 
-          $filtered = new JSMparseCSV("name,score\nAlice,10\nBob,20\n", 0, null, 'score >= 20');
+          $filtered = new CsvParser("name,score\nAlice,10\nBob,20\n", 0, null, 'score >= 20');
           if (count($filtered->data) !== 1 || $filtered->data[0]['name'] !== 'Bob') {
               throw new RuntimeException('CSV condition contract failed');
           }
 
-          $legacyMethod = new JSMparseCSV();
+          $legacyMethod = new CsvParser();
           $legacyMethod->parseCSV("name,score\nAlice,10\n");
           if (count($legacyMethod->data) !== 1 || $legacyMethod->data[0]['name'] !== 'Alice') {
               throw new RuntimeException('Legacy parseCSV method adapter failed');
           }
 
-          $legacyClass = new parseCSV("name,score\nBob,20\n");
-          if (count($legacyClass->data) !== 1 || $legacyClass->data[0]['name'] !== 'Bob') {
-              throw new RuntimeException('Legacy parseCSV class bridge failed');
+          $nativeConstructor = new CsvParser("name,score\nBob,20\n");
+          if (count($nativeConstructor->data) !== 1 || $nativeConstructor->data[0]['name'] !== 'Bob') {
+              throw new RuntimeException('Native CSV constructor contract failed');
           }
 
           echo "CSV parser runtime contracts OK\n";
