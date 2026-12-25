@@ -97,6 +97,20 @@ jobs:
           test "${#files[@]}" -eq 28
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                admin/tables/predictionentry.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Table/PredictionentryTable.php
+                  continue
+                  ;;
+                admin/tables/predictiongame.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Table/PredictiongameTable.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file" >/dev/null
             grep -Fq ' * @version    5.6.0' "$file"
             grep -Fq ' * @author     diddipoeler' "$file"
@@ -114,8 +128,7 @@ jobs:
           grep -Fq 'final class PredictionentryTable extends SportsManagementTable' admin/src/Table/PredictionentryTable.php
           grep -Fq "#__sportsmanagement_prediction_member" admin/src/Table/PredictionentryTable.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionentry.php PredictionentryTable sportsmanagementTablePredictionentry
-          ! grep -Fq 'extends JSMTable' admin/tables/predictionentry.php
-
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionentry.php
           grep -Fq 'final class PredictionresultTable extends SportsManagementTable' admin/src/Table/PredictionresultTable.php
           grep -Fq "#__sportsmanagement_prediction_result" admin/src/Table/PredictionresultTable.php
           grep -Fq 'project_id' admin/src/Table/PredictionresultTable.php
@@ -126,7 +139,7 @@ jobs:
           grep -Fq 'final class PredictionmemberTable extends SportsManagementTable' admin/src/Table/PredictionmemberTable.php
           grep -Fq 'final class PredictionprojectTable extends SportsManagementTable' admin/src/Table/PredictionprojectTable.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictiongame.php PredictiongameTable sportsmanagementTablePredictiongame
-          ! grep -Fq 'extends JSMTable' admin/tables/predictiongame.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictiongame.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionmember.php PredictionmemberTable sportsmanagementTablePredictionmember
           ! grep -Fq 'extends JSMTable' admin/tables/predictionmember.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionproject.php PredictionprojectTable sportsmanagementTablePredictionproject

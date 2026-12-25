@@ -58,8 +58,13 @@ jobs:
           php -l "$admin_players"
           php -l "$admin_staff"
           for partial in editlineup editlineup_players editlineup_staff; do
+            if [[ -e "admin/views/match/tmpl/$partial.php" ]]; then
             php -l "admin/views/match/tmpl/$partial.php"
             grep -Fq "/components/com_sportsmanagement/tmpl/match/$partial.php" "admin/views/match/tmpl/$partial.php"
+            else
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "admin/views/match/tmpl/$partial.php"
+              php -l "admin/tmpl/match/$partial.php"
+            fi
           done
           php -r '$xml = simplexml_load_file($argv[1]); if ($xml === false) { exit(1); }' "$manifest"
           php -r '$xml = simplexml_load_file($argv[1]); if ($xml === false) { exit(1); }' "$update_xml"

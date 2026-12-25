@@ -45,6 +45,30 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                admin/views/positions/view.html.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/View/Positions/HtmlView.php
+                  continue
+                  ;;
+                admin/views/predictiontemplates/view.html.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/View/Predictiontemplates/HtmlView.php
+                  continue
+                  ;;
+                admin/views/treeto/view.html.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/View/Treeto/HtmlView.php
+                  continue
+                  ;;
+                admin/views/treetonodes/view.html.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/View/Treetonodes/HtmlView.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"

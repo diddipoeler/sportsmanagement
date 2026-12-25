@@ -124,9 +124,8 @@ jobs:
           grep -Fq -- '/components/com_sportsmanagement/tmpl/editmatch/edit_matchreport.php' site/views/editmatch/tmpl/edit_matchreport.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/matches/default_massadd.php' admin/views/matches/tmpl/default_massadd.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/matches/default_matrix.php' admin/views/matches/tmpl/default_matrix.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/projectteams/changeteams.php' admin/views/projectteams/tmpl/changeteams.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/rounds/populate.php' admin/views/rounds/tmpl/populate.php
-
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/changeteams.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/rounds/tmpl/populate.php
       - name: Validate Joomla site application contracts
         shell: bash
         run: |

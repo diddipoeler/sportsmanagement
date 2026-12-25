@@ -29,7 +29,6 @@ jobs:
           set -euo pipefail
           for file in \
             admin/src/View/Databasetools/HtmlView.php \
-            admin/views/databasetools/view.html.php \
             admin/tmpl/databasetools/default.php \
             admin/tmpl/databasetools/default_data.php; do
             test -f "$file"
@@ -40,18 +39,17 @@ jobs:
         shell: bash
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/databasetools/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/databasetools/view.html.php
           python3 - <<'PY'
           from pathlib import Path
 
           native = Path('admin/src/View/Databasetools/HtmlView.php').read_text(encoding='utf-8')
-          legacy = Path('admin/views/databasetools/view.html.php').read_text(encoding='utf-8')
           template = Path('admin/tmpl/databasetools/default.php').read_text(encoding='utf-8')
           data = Path('admin/tmpl/databasetools/default_data.php').read_text(encoding='utf-8')
 
           expected = {
               'native view': (native, 'final class HtmlView extends BaseHtmlView'),
               'native toolbar': (native, "ToolbarHelper::title(Text::_('COM_SPORTSMANAGEMENT_ADMIN_DBTOOLS_TITLE')"),
-              'legacy alias': (legacy, "LegacyAdministratorViewAliases::load('Databasetools', 'sportsmanagementViewDatabaseTools')"),
               'native route': (template, "Route::_('index.php?option=com_sportsmanagement&view=databasetools')"),
               'native data template': (template, "$this->loadTemplate('data')"),
               'database tools tasks': (data, "'databasetool.optimize'"),
@@ -72,7 +70,6 @@ jobs:
           )
           for name, text in {
               'native view': native,
-              'legacy view': legacy,
               'native template': template,
           }.items():
               for needle in forbidden:

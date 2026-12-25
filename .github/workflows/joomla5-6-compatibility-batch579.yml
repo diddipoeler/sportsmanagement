@@ -39,6 +39,20 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                admin/views/predictionrounds/view.html.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/View/Predictionrounds/HtmlView.php
+                  continue
+                  ;;
+                admin/views/round/view.html.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/View/Round/HtmlView.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
 
             for tag in '@version' '@author' '@copyright' '@license'; do

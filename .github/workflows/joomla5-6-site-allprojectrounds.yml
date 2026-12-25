@@ -27,11 +27,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allprojectrounds/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allprojectrounds/tmpl/default_results_all.php
           for file in \
             site/src/View/Allprojectrounds/HtmlView.php \
             site/src/Model/AllprojectroundsModel.php \
-            site/views/allprojectrounds/tmpl/default.php \
-            site/views/allprojectrounds/tmpl/default_results_all.php; do
+            site/tmpl/allprojectrounds/default.php \
+            site/tmpl/allprojectrounds/default_results_all.php; do
             test -f "$file"
             php -l "$file"
           done

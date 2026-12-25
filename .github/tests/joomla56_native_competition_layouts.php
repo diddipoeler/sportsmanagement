@@ -75,6 +75,17 @@ namespace {
         }
     }
 
+    // Retired forwarding layouts are checked against the native source instead.
+    foreach (['eventsranking', 'results', 'statsranking', 'statsrankingteams'] as $view) {
+        $old = $root . '/site/views/' . $view . '/tmpl/default.php';
+        $native = $root . '/site/tmpl/' . $view . '/default.php';
+        if (file_exists($old) || !is_file($native)
+            || !str_contains(file_get_contents($native), '_JEXEC')) {
+            throw new RuntimeException('Invalid retired competition layout: ' . $view);
+        }
+        ++$count;
+    }
+
     if ($count !== 65) {
         throw new RuntimeException('Unexpected competition layout coverage: ' . $count);
     }

@@ -133,7 +133,7 @@ jobs:
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allleagues/tmpl/default_items.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allplaygrounds/tmpl/default_items.php
-          grep -Fq -- '/components/com_sportsmanagement/tmpl/allprojectrounds/default_results_all.php' site/views/allprojectrounds/tmpl/default_results_all.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allprojectrounds/tmpl/default_results_all.php
           grep -Fq -- '/components/com_sportsmanagement/tmpl/allprojects/default_items.php' site/views/allprojects/tmpl/default_items.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allteams/tmpl/default_items.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/clubs/tmpl/default_clubs.php

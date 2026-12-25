@@ -56,23 +56,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allclubs/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allleagues/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allplaygrounds/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allteams/tmpl/default.php
 
           files=(
             site/src/View/Allclubs/HtmlView.php
             site/src/Model/AllclubsModel.php
-            site/views/allclubs/tmpl/default.php
+            site/tmpl/allclubs/default.php
             site/src/View/Allpersons/HtmlView.php
             site/src/Model/AllpersonsModel.php
             site/views/allpersons/tmpl/default.php
             site/src/View/Allplaygrounds/HtmlView.php
             site/src/Model/AllplaygroundsModel.php
-            site/views/allplaygrounds/tmpl/default.php
+            site/tmpl/allplaygrounds/default.php
             site/src/View/Allteams/HtmlView.php
             site/src/Model/AllteamsModel.php
-            site/views/allteams/tmpl/default.php
+            site/tmpl/allteams/default.php
             site/src/View/Allleagues/HtmlView.php
             site/src/Model/AllleaguesModel.php
-            site/views/allleagues/tmpl/default.php
+            site/tmpl/allleagues/default.php
             site/src/Helper/CountryPresentationHelper.php
           )
 

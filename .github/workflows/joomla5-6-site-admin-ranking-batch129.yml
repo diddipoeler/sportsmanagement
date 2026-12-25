@@ -55,6 +55,15 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                admin/views/sportsmanagements/view.html.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/View/Sportsmanagements/HtmlView.php
+                  continue
+                  ;;
+              esac
+            fi
             if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/ ]]; then
               python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
               if [[ ! -e "$file" ]]; then
@@ -101,12 +110,10 @@ jobs:
 
           grep -Fq 'default="btn btn-secondary"' site/settings/default/ranking.xml
 
-          admin_bridge=admin/views/sportsmanagements/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/sportsmanagements/view.html.php
           admin_native=admin/src/View/Sportsmanagements/HtmlView.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/sportsmanagements.php
 
-          grep -Fq 'LegacyAdministratorViewAliases.php' "$admin_bridge"
-          grep -Fq "LegacyAdministratorViewAliases::load('Sportsmanagements', 'sportsmanagementViewsportsmanagements')" "$admin_bridge"
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement list view.' "$admin_native"
 
           manifest=modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.xml

@@ -50,7 +50,7 @@ foreach (array_merge($historical, $nested) as $old) {
 if ($nestedCount !== 11) {
     throw new RuntimeException('Unexpected duplicate prediction layout inventory: ' . $nestedCount);
 }
-if ($count !== 216) {
+if ($count !== 202) {
     throw new RuntimeException('Unexpected legacy frontend layout inventory: ' . $count);
 }
 

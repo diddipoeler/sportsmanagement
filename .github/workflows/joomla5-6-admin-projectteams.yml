@@ -21,6 +21,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/changeteams.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/copy.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/default_persons.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/default_teams.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/editlist.php
 
           files=(
             admin/src/Model/ProjectteamsModel.php
@@ -31,12 +37,12 @@ jobs:
             admin/controllers/projectteams.php
             admin/controllers/projectteam.php
             admin/views/projectteams/view.html.php
-            admin/views/projectteams/tmpl/default.php
-            admin/views/projectteams/tmpl/default_teams.php
-            admin/views/projectteams/tmpl/default_persons.php
-            admin/views/projectteams/tmpl/editlist.php
-            admin/views/projectteams/tmpl/changeteams.php
-            admin/views/projectteams/tmpl/copy.php
+            admin/tmpl/projectteams/default.php
+            admin/tmpl/projectteams/default_teams.php
+            admin/tmpl/projectteams/default_persons.php
+            admin/tmpl/projectteams/editlist.php
+            admin/tmpl/projectteams/changeteams.php
+            admin/tmpl/projectteams/copy.php
             admin/tmpl/projectteams/default.php
             admin/tmpl/projectteams/default_teams.php
             admin/tmpl/projectteams/default_persons.php
@@ -115,10 +121,10 @@ jobs:
 
           # The legacy view and template entry points are passive; active data/rendering comes from the native Joomla 5/6 paths.
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/view.html.php
-          grep -q 'components/com_sportsmanagement/tmpl/projectteams/default.php' admin/views/projectteams/tmpl/default.php
-          grep -q 'components/com_sportsmanagement/tmpl/projectteams/editlist.php' admin/views/projectteams/tmpl/editlist.php
-          grep -q 'components/com_sportsmanagement/tmpl/projectteams/changeteams.php' admin/views/projectteams/tmpl/changeteams.php
-          grep -q 'components/com_sportsmanagement/tmpl/projectteams/copy.php' admin/views/projectteams/tmpl/copy.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/editlist.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/changeteams.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/copy.php
           grep -q '\$model->getProjectContext' admin/src/View/Projectteams/HtmlView.php
           grep -q '\$model->getDivisionOptions' admin/src/View/Projectteams/HtmlView.php
           grep -q '\$model->getProjectsByLeagueSeason' admin/src/View/Projectteams/HtmlView.php

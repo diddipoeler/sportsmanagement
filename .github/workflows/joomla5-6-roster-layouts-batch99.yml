@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t files < <(printf '%s\n' site/src/Model/RosterModel.php; find site/tmpl/roster site/views/roster/tmpl -type f -name '*.php' | sort)
-          test "${#files[@]}" -eq 16
+          test "${#files[@]}" -eq 14
           python3 .github/tests/joomla56_package_optional_files.py OptionalFilesTest.test_source_retired_site_layouts_keep_upgrade_hashes
 
           for file in "${files[@]}"; do
@@ -68,5 +68,5 @@ jobs:
           grep -Fq "show_players_layout" "$native"
           grep -Fq 'use Joomla\CMS\Language\Text;' "$players"
           grep -Fq 'use Joomla\CMS\Language\Text;' "$staff"
-          grep -Fq "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/roster/default.php';" "$bridge"
-          grep -Fq "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/roster/default_players.php';" "$players_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$players_bridge"

@@ -40,6 +40,20 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                admin/models/treetomatch.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Model/TreetomatchModel.php
+                  continue
+                  ;;
+                admin/models/treetonode.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Model/TreetonodeModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -48,10 +62,7 @@ jobs:
             grep -Fq -- "\defined('_JEXEC') or die;" "$file"
           done
 
-          grep -Fq -- 'SportsManagementAdminModel::class =>' admin/models/treetonode.php
-          grep -Fq -- 'TreetonodeModel::class =>' admin/models/treetonode.php
-          grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' admin/models/treetonode.php
-          grep -Fq -- 'is_file($nativeModel)' admin/models/treetomatch.php
-          grep -Fq -- 'SportsManagement native Treetomatch model could not be loaded.' admin/models/treetomatch.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treetonode.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treetomatch.php
           grep -Fq -- 'SportsManagementAdminModel::class =>' admin/models/smquote.php
           grep -Fq -- 'SmquoteModel::class =>' admin/models/smquote.php

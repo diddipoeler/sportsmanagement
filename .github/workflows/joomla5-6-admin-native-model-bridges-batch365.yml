@@ -33,6 +33,20 @@ jobs:
             admin/models/jlextindividualsportes.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                admin/models/jlextdfbkeyimport.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Model/JlextdfbkeyimportModel.php
+                  continue
+                  ;;
+                admin/models/jlexthandballnet.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Model/JlexthandballnetModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"

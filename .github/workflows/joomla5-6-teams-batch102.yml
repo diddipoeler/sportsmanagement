@@ -43,13 +43,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teams/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teams/tmpl/default_teams.php
 
           files=(
             site/models/teams.php
             site/tmpl/teams/default.php
             site/tmpl/teams/default_teams.php
-            site/views/teams/tmpl/default.php
-            site/views/teams/tmpl/default_teams.php
+            site/tmpl/teams/default.php
+            site/tmpl/teams/default_teams.php
             admin/tmpl/teams/default.php
             admin/views/teams/tmpl/default.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
@@ -70,7 +72,7 @@ jobs:
             ! grep -Fq 'Fussball in Europa' "$file"
           done
 
-          grep -Fq "require JPATH_SITE . '/components/com_sportsmanagement/tmpl/teams/default.php';" site/views/teams/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teams/tmpl/default.php
           grep -Fq "LegacySiteModelAliases::load('teams')" site/models/teams.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq "new ModuleDispatcherFactory('Diddipoeler\\\\Module\\\\SportsManagementTeamStatisticsCounter')" modules/mod_sportsmanagement_teamstatistics_counter/services/provider.php

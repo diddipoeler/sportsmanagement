@@ -43,6 +43,15 @@ jobs:
             admin/tables/jsmgcalendarap.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                admin/tables/jlextassociation.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Table/JlextassociationTable.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -53,6 +62,15 @@ jobs:
           done
           grep -Fq -- "parent::__construct('#__sportsmanagement_match_commentary', 'id', $db)" admin/src/Table/MatchcommentaryTable.php
           for file in admin/tables/matchcommentary.php admin/tables/matchstaffstatistic.php admin/tables/matchstatistic.php admin/tables/positioneventtype.php admin/tables/positionstatistic.php admin/tables/jlextassociation.php admin/tables/jsmgcalendarap.php; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                admin/tables/jlextassociation.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Table/JlextassociationTable.php
+                  continue
+                  ;;
+              esac
+            fi
             grep -Fq -- 'class_alias(' "$file"
             grep -Fq -- 'throw new \\RuntimeException' "$file"
             ! grep -Fq -- 'extends JSMTable' "$file"

@@ -52,6 +52,20 @@ jobs:
             admin/src/Table/SmextxmleditorCompatibilityTable.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                admin/models/jlxmlimports.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Model/JlxmlimportsModel.php
+                  continue
+                  ;;
+                admin/models/smquotestxt.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Model/SmquotestxtModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"

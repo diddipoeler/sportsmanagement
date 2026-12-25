@@ -16,7 +16,10 @@ jobs:
       - name: Lint rounds stack
         run: |
           set -euo pipefail
-          for file in admin/src/View/Rounds/HtmlView.php admin/src/Model/RoundsModel.php admin/views/rounds/view.html.php admin/views/rounds/tmpl/default.php admin/views/rounds/tmpl/populate.php admin/views/rounds/tmpl/massadd.php; do php -l "$file"; done
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/rounds/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/rounds/tmpl/massadd.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/rounds/tmpl/populate.php
+          for file in admin/src/View/Rounds/HtmlView.php admin/src/Model/RoundsModel.php admin/views/rounds/view.html.php admin/tmpl/rounds/default.php admin/tmpl/rounds/populate.php admin/tmpl/rounds/massadd.php; do php -l "$file"; done
       - name: Verify Rounds controller security and model recovery
         run: |
           php -l admin/src/Controller/RoundsController.php

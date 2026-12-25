@@ -119,9 +119,8 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/predictionmembers/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/predictionrounds/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/predictions/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/projectteams/default.php" admin/views/projectteams/tmpl/default.php
-          grep -Fq -- "/components/com_sportsmanagement/tmpl/rounds/default.php" admin/views/rounds/tmpl/default.php
-
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/default.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/rounds/tmpl/default.php
       - name: Validate dispatcher application contracts
         shell: bash
         run: |
