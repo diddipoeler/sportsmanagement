@@ -591,6 +591,26 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    'admin/models/jsmgcalendars.php': '283b72db305d0455016abae1cbc6432e0e0fb40312acaab708f5506b7ac09905',
+    'admin/models/players.php': '7e9182e70c232fc1ba4846bdee91a7fd3bb9847394825ceada0882170e889f6d',
+    'admin/models/playgrounds.php': 'e1ac3637206f4f293d97c498f066f6442e269f11f2404b369ce37460792348b2',
+    'admin/models/positions.php': 'ceed696e240da2a890cc20b488dfe4146baedf9a1f18acb9050edb5f27557497',
+    'admin/models/predictiongame.php': '29c60ac210e5ecac945dcefbc123b6a38db110d50d461e7b55d3a4110b872ca7',
+    'admin/models/predictiongroups.php': '14cb515bc4ed1a1a3ad678b3620df3b28019bfeecd06a624e1478d04e943d64e',
+    'admin/models/predictiontemplates.php': '3b535ac7e72d0e284dd34ff2ba874057dd3312b95abf1bca51e9f8975865c06b',
+    'admin/models/rosterpositions.php': '1abcd526d1e863877ab24a07821369e5773a89e73a405aae57d31c2ea22f716f',
+    'admin/models/smimageimport.php': 'bf2e566f47d06cb0b520250ef045cf010d9c3014f55041a11fbf0e72b1be6e44',
+    'admin/models/smimageimports.php': '2d6ebd6a68e078b9d9453609104f33134a2b0833a220774e8a76a5114c22c5f9',
+    'admin/models/sportstypes.php': 'ce03b2469c3b278ee4a12192fe93bb79ff117b70683a5ee23bc964f42e3a909e',
+    'admin/models/teams.php': '2da97646f5c4f233fa9f5c6da43f3ab601edbe86ee8c961b59bd513e18234d8f',
+    'admin/models/treetos.php': '738fc4df3c8b24a48580516442b8d9bd0ab00a2bd3f1819aa3db7e8c73adbf51',
+    'site/models/predictionresults.php': 'e34c8cbf893c0a5ef5f1a28e4429f9804f87809fc63984fe3bf689deb1a8c243',
+    'site/models/predictionuser.php': 'acdce6579a426b4d27c7f07417e36d36500e640c295ec221400200d76cec5261',
+    'site/models/resultsranking.php': 'd99dacf6124bc4e27e063238df5d694974bdb8488107366b45386075f37a0df2',
+    'site/models/rosteralltime.php': '4e6d0f33d030c902fc48cf426547bbbb022299d138025be71e290ad4cc1f4c1e',
+    'site/models/sishandball.php': 'b5f210772dce0300be814a0635c499cc15d016e29d5fc71277ce69a44d834bf0',
+    'site/models/teamplan.php': '6f8f17037e087951cf7c324850af6ebf14832d783e4733f04abf0626c8897b90',
+    'site/models/updsportsmanagement.php': 'caea2d7df5a2231c2d0129f0d250acfcd5f22270fde6aa1fe56a2904133dacae',
     'admin/controllers/extrafield.php': 'd816075428ecd9f00741f8fd1c39398238cde5706ac3a7d719280656e92aa26c',
     'admin/controllers/extrafields.php': 'e4e3e6aeb5630b29754dc69193cea26f0b1e5b41bd63efe048c7fd4196d56413',
     'admin/controllers/jlextassociation.php': '14b22db9a37593539b4092c4e3b786a05295c0cf5bc0e5b110e04d575f5462da',
@@ -2243,8 +2263,8 @@ REVIEWED_PRESENTATION_HELPER_GROUPS = (
 def experimental_native_helper_bridges(root, manifest, native_manifests, extended=False):
     """Select exact historical bridges confirmed in reduced installation tests.
 
-    All 50 reviewed candidates apply to every package. The historical
-    extended option is retained for compatibility.
+    All 50 reviewed candidates apply to every package. The extended option
+    additionally trials the old image-select wrapper.
 
     Start with the standard package's already rewritten manifest where one
     exists; never reintroduce a removed entry. Require native providers,
@@ -2334,6 +2354,15 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
     if (regular(loader) and hashlib.sha256(
             (root / loader).read_bytes()).hexdigest() == PRESENTATION_HELPER_TRIAL_LOADER_SHA):
         helper_groups.extend(REVIEWED_PRESENTATION_HELPER_GROUPS)
+        # Trial only: native image alias is registered from both bootstraps.
+        # Keep the standard installer and locally modified wrappers unchanged.
+        if extended:
+            helper_groups.append(({"site/helpers/imageselect.php": "4e9aad806544723a25294923738795c42a13da31e7b8214fd8ced1817c5476af"}, (
+                "site/src/Helper/ImageSelectHelper.php",
+                PRESENTATION_HELPER_TRIAL_LOADER,
+                "site/src/Legacy/LegacyBootstrap.php",
+                "admin/src/Legacy/LegacyBootstrap.php",
+            )))
     for group, natives in helper_groups:
         if not all(regular(PurePosixPath(native)) for native in natives):
             continue
@@ -2528,7 +2557,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Compatibility option: reviewed presentation helper bridges are omitted by default")
+                        help="Reduced-only trial: also omit the reviewed image-select helper wrapper")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

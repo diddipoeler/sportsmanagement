@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/teams.php'
+      - 'admin/src/Model/TeamsModel.php'
       - 'admin/models/template.php'
       - 'admin/models/statistic.php'
       - '.github/workflows/joomla5-6-admin-model-bridges-batch399.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/teams.php'
+      - 'admin/src/Model/TeamsModel.php'
       - 'admin/models/template.php'
       - 'admin/models/statistic.php'
       - '.github/workflows/joomla5-6-admin-model-bridges-batch399.yml'
@@ -34,13 +36,26 @@ jobs:
           set -euo pipefail
           files=(admin/models/teams.php admin/models/template.php admin/models/statistic.php)
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-            grep -Fq -- 'class_alias(' "$file"
             ! grep -Fq -- 'Restricted access' "$file"
           done

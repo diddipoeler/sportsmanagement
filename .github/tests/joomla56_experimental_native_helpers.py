@@ -229,5 +229,32 @@ class NativeHelperTrialTest(unittest.TestCase):
                 native.write_bytes(original)
 
 
+
+    def test_image_select_trial_requires_exact_wrapper_and_native_loader(self):
+        manifest = ET.fromstring('<extension type="component" method="upgrade"/>')
+        old = PurePosixPath("site/helpers/imageselect.php")
+        native = PurePosixPath("site/src/Helper/ImageSelectHelper.php")
+        loader = PurePosixPath(BUILDER.PRESENTATION_HELPER_TRIAL_LOADER)
+        bootstraps = (PurePosixPath("site/src/Legacy/LegacyBootstrap.php"),
+                      PurePosixPath("admin/src/Legacy/LegacyBootstrap.php"))
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in (old, native, loader, *bootstraps):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((ROOT / name).read_bytes())
+            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {})[0], set())
+            self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0], {old})
+            for name in (old, loader, native, *bootstraps):
+                path = root / name
+                original = path.read_bytes()
+                if name in (old, loader):
+                    path.write_bytes(b"<?php // local modification")
+                else:
+                    path.unlink()
+                self.assertEqual(BUILDER.experimental_native_helper_bridges(root, manifest, {}, extended=True)[0], set())
+                path.write_bytes(original)
+
+
 if __name__ == "__main__":
     unittest.main()

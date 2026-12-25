@@ -49,7 +49,9 @@ jobs:
           done
 
           bootstrap=site/src/Legacy/LegacyBootstrap.php
-          grep -Fq "['helpers.predictionroute', JPATH_SITE]" "$bootstrap"
+          grep -Fq "LegacyPresentationLoader::register()" "$bootstrap"
+          ! grep -Fq "helpers.predictionroute" "$bootstrap"
+          grep -Fq "'jsmpredictionhelperroute' =>" site/src/Service/LegacyPresentationLoader.php
           if grep -Fq "['models.prediction', JPATH_SITE]" "$bootstrap"; then
             echo 'Prediction views still preload the legacy prediction model' >&2
             exit 1

@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/helpers/scoresheet.php'
       - 'site/models/resultsranking.php'
+      - 'site/src/Model/ResultsrankingModel.php'
       - 'admin/models/rules/greeting.php'
       - 'admin/models/rules/superiorzero.php'
       - 'admin/models/rules/time.php'
@@ -18,6 +19,7 @@ on:
     paths:
       - 'site/helpers/scoresheet.php'
       - 'site/models/resultsranking.php'
+      - 'site/src/Model/ResultsrankingModel.php'
       - 'admin/models/rules/greeting.php'
       - 'admin/models/rules/superiorzero.php'
       - 'admin/models/rules/time.php'
@@ -52,19 +54,34 @@ jobs:
             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/default.php
           )
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ && ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
           done
           grep -Fq -- "\\defined('_JEXEC') or die;" site/helpers/scoresheet.php
-          grep -Fq -- "\\defined('_JEXEC') or die;" site/models/resultsranking.php
+          grep -Fq -- "\\defined('_JEXEC') or die;" site/src/Model/ResultsrankingModel.php
           grep -Fq -- "\\defined('_JEXEC') or die;" modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/default.php
           grep -Fq -- "\\defined('JPATH_BASE') or die;" admin/layouts/newissue.php
           grep -Fq -- "class_alias(GreetingRule::class, 'JFormRuleGreeting')" admin/models/rules/greeting.php
           grep -Fq -- "final class TimeRule extends FormRule" admin/src/Rule/TimeRule.php
           grep -Fq -- "require __DIR__ . '/native.php';" modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/default.php
           ! grep -Fq -- 'Restricted access' site/helpers/scoresheet.php
-          ! grep -Fq -- 'Restricted access' site/models/resultsranking.php
+          ! grep -Fq -- 'Restricted access' site/src/Model/ResultsrankingModel.php
           ! grep -Fq -- 'version_compare(substr(JVERSION' modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/default.php

@@ -9,6 +9,7 @@ on:
       - 'site/settings/default/rivals.xml'
       - 'admin/models/treeto.php'
       - 'admin/models/treetos.php'
+      - 'admin/src/Model/TreetosModel.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php'
@@ -21,6 +22,7 @@ on:
       - 'site/settings/default/rivals.xml'
       - 'admin/models/treeto.php'
       - 'admin/models/treetos.php'
+      - 'admin/src/Model/TreetosModel.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/**'
       - '.github/workflows/joomla5-6-site-admin-teamstatistics-batch130.yml'
 
@@ -51,6 +53,21 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ && ! -e "$file" ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
 
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -81,12 +98,12 @@ jobs:
           done
 
           grep -Fq "\\defined('_JEXEC') or die;" admin/models/treeto.php
-          grep -Fq -- "LegacyModelAliases::loadAdminBridge('TreetoModel', 'sportsmanagementModelTreeto');" admin/models/treeto.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treeto.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
-          grep -Fq "\\defined('_JEXEC') or die;" admin/models/treetos.php
-          grep -Fq -- "LegacyModelAliases::loadListBridge('TreetosModel', 'sportsmanagementModelTreetos');" admin/models/treetos.php
+          grep -Fq "\\defined('_JEXEC') or die;" admin/src/Model/TreetosModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treetos.php
 
           helper=modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
           helper_compatibility='modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'

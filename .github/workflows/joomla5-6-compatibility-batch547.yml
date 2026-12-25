@@ -6,9 +6,11 @@ on:
     paths:
       - 'admin/models/projectteams.php'
       - 'admin/models/positions.php'
+      - 'admin/src/Model/PositionsModel.php'
       - 'admin/models/seasons.php'
       - 'admin/models/statistics.php'
       - 'admin/models/teams.php'
+      - 'admin/src/Model/TeamsModel.php'
       - 'admin/models/templates.php'
       - '.github/workflows/joomla5-6-compatibility-batch547.yml'
   pull_request:
@@ -16,9 +18,11 @@ on:
     paths:
       - 'admin/models/projectteams.php'
       - 'admin/models/positions.php'
+      - 'admin/src/Model/PositionsModel.php'
       - 'admin/models/seasons.php'
       - 'admin/models/statistics.php'
       - 'admin/models/teams.php'
+      - 'admin/src/Model/TeamsModel.php'
       - 'admin/models/templates.php'
       - '.github/workflows/joomla5-6-compatibility-batch547.yml'
 
@@ -49,19 +53,32 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'SportsManagementListModel::class =>' "$file"
-            grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
           done
 
-          grep -Fq -- 'ProjectRelationService::class =>' admin/models/projectteams.php
-          grep -Fq -- 'ProjectteamsModel::class =>' admin/models/projectteams.php
-          grep -Fq -- 'PositionsModel::class =>' admin/models/positions.php
-          grep -Fq -- 'SeasonsModel::class =>' admin/models/seasons.php
-          grep -Fq -- 'StatisticsModel::class =>' admin/models/statistics.php
-          grep -Fq -- 'TeamsModel::class =>' admin/models/teams.php
-          grep -Fq -- 'TemplatesModel::class =>' admin/models/templates.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectteams.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectteams.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/positions.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/seasons.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/statistics.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teams.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/templates.php

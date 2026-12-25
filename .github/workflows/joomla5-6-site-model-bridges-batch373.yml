@@ -8,6 +8,7 @@ on:
       - 'site/models/scoresheet.php'
       - 'site/models/statsranking.php'
       - 'site/models/predictionuser.php'
+      - 'site/src/Model/PredictionuserModel.php'
       - '.github/workflows/joomla5-6-site-model-bridges-batch373.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/models/scoresheet.php'
       - 'site/models/statsranking.php'
       - 'site/models/predictionuser.php'
+      - 'site/src/Model/PredictionuserModel.php'
       - '.github/workflows/joomla5-6-site-model-bridges-batch373.yml'
 
 permissions:
@@ -42,19 +44,16 @@ jobs:
           )
           for file in "${files[@]}"; do
             if [[ ! -e "$file" ]]; then
-              case "$file" in
-                site/models/statsranking.php)
-                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
-                  php -l site/src/Model/StatsrankingModel.php
-                  continue
-                  ;;
-              esac
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              name=$(basename "$file" .php)
+              php -l "site/src/Model/${name^}Model.php"
+              continue
             fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
             python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"

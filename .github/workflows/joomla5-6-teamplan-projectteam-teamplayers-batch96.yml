@@ -44,7 +44,6 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/models/teamplan.php
             site/src/Model/TeamplanModel.php
             site/src/Model/TeamplanEventDataTrait.php
             admin/tables/projectteam.php
@@ -63,7 +62,6 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/models/teamplan.php
             site/src/Model/TeamplanModel.php
             site/src/Model/TeamplanEventDataTrait.php
             admin/tables/projectteam.php
@@ -85,7 +83,6 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/models/teamplan.php
             admin/tables/projectteam.php
             admin/src/Table/ProjectteamTable.php
           )
@@ -119,7 +116,7 @@ jobs:
           default_layout='modules/mod_sportsmanagement_teamplayers/tmpl/default.php'
           native_layout='modules/mod_sportsmanagement_teamplayers/tmpl/native.php'
 
-          grep -Fq "LegacySiteModelAliases::load('teamplan')" "$site_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$site_bridge" TeamplanModel sportsmanagementModelteamplan
           grep -Fq "'teamplan' => 'TeamplanModel'" site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
@@ -128,7 +125,7 @@ jobs:
           grep -Fq 'use TeamplanEventDataTrait;' "$site_model"
           grep -Fq 'trait TeamplanEventDataTrait' "$site_trait"
 
-          grep -Fq "LegacyTableAliases::loadBridge('ProjectteamTable', 'sportsmanagementTableProjectteam')" "$admin_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$admin_bridge" ProjectteamTable sportsmanagementTableprojectteam
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
 
           grep -Fq 'final class ProjectteamTable extends SportsManagementTable' "$admin_table"

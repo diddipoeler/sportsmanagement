@@ -7,8 +7,10 @@ on:
       - 'admin/models/teamstaffs.php'
       - 'admin/models/projectpositions.php'
       - 'admin/models/rosterpositions.php'
+      - 'admin/src/Model/RosterpositionsModel.php'
       - 'admin/models/smquotes.php'
       - 'admin/models/sportstypes.php'
+      - 'admin/src/Model/SportstypesModel.php'
       - 'admin/models/projects.php'
       - '.github/workflows/joomla5-6-compatibility-batch552.yml'
   pull_request:
@@ -17,8 +19,10 @@ on:
       - 'admin/models/teamstaffs.php'
       - 'admin/models/projectpositions.php'
       - 'admin/models/rosterpositions.php'
+      - 'admin/src/Model/RosterpositionsModel.php'
       - 'admin/models/smquotes.php'
       - 'admin/models/sportstypes.php'
+      - 'admin/src/Model/SportstypesModel.php'
       - 'admin/models/projects.php'
       - '.github/workflows/joomla5-6-compatibility-batch552.yml'
 
@@ -49,18 +53,31 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'SportsManagementListModel::class =>' "$file"
-            grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
           done
 
-          grep -Fq -- 'TeamstaffsModel::class =>' admin/models/teamstaffs.php
-          grep -Fq -- 'ProjectpositionsModel::class =>' admin/models/projectpositions.php
-          grep -Fq -- 'RosterpositionsModel::class =>' admin/models/rosterpositions.php
-          grep -Fq -- 'SmquotesModel::class =>' admin/models/smquotes.php
-          grep -Fq -- 'SportstypesModel::class =>' admin/models/sportstypes.php
-          grep -Fq -- 'ProjectsModel::class =>' admin/models/projects.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamstaffs.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectpositions.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/rosterpositions.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/smquotes.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/sportstypes.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projects.php

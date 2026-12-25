@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/resultsranking.php'
+      - 'site/src/Model/ResultsrankingModel.php'
       - 'site/models/uefawertung.php'
       - 'site/src/Model/UefawertungModel.php'
       - '.github/workflows/joomla5-6-site-ranking-bridge-loaders-batch433.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/resultsranking.php'
+      - 'site/src/Model/ResultsrankingModel.php'
       - 'site/models/uefawertung.php'
       - 'site/src/Model/UefawertungModel.php'
       - '.github/workflows/joomla5-6-site-ranking-bridge-loaders-batch433.yml'

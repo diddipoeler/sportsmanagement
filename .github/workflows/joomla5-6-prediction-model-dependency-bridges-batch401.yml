@@ -5,18 +5,22 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/predictionuser.php'
+      - 'site/src/Model/PredictionuserModel.php'
       - 'site/models/predictionusers.php'
       - 'site/models/predictionranking.php'
       - 'site/models/predictionresults.php'
+      - 'site/src/Model/PredictionresultsModel.php'
       - 'site/models/predictionentry.php'
       - '.github/workflows/joomla5-6-prediction-model-dependency-bridges-batch401.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/predictionuser.php'
+      - 'site/src/Model/PredictionuserModel.php'
       - 'site/models/predictionusers.php'
       - 'site/models/predictionranking.php'
       - 'site/models/predictionresults.php'
+      - 'site/src/Model/PredictionresultsModel.php'
       - 'site/models/predictionentry.php'
       - '.github/workflows/joomla5-6-prediction-model-dependency-bridges-batch401.yml'
 
@@ -44,14 +48,27 @@ jobs:
             site/models/predictionentry.php
           )
           for file in "${files[@]}"; do
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+              if [[ ! -e "$file" ]]; then
+                client=${file%%/*}
+                rest=${file#*/}
+                directory=${rest%%/*}
+                name=$(basename "$file" .php)
+                case "$directory" in
+                  models) kind=Model ;;
+                  controllers) kind=Controller ;;
+                  tables) kind=Table ;;
+                esac
+                file="$client/src/$kind/${name^}$kind.php"
+              fi
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
-            grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'SportsManagementSiteApplicationResolver.php' "$file"
-            grep -Fq -- 'SportsManagementDatabaseResolver.php' "$file"
-            grep -Fq -- 'SportsManagementPredictionReadModel.php' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-            grep -Fq -- 'class_alias(' "$file"
+            grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
           done
+          grep -Fq 'SportsManagementDatabaseResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'SportsManagementSiteApplicationResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq 'SportsManagementPredictionReadModel' site/src/Legacy/LegacySiteModelAliases.php
