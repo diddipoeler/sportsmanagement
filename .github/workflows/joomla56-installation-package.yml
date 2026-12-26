@@ -472,6 +472,13 @@ jobs:
                   assert str(path) not in retained and str(path) not in cleanup, path
               expected.difference_update(str(path) for path in final_forms | final_fields | final_scripts)
               assert {"admin/forms/clubname.xml", "admin/forms/filter_templates.xml", "admin/src/Field/UserlistField.php", "admin/assets/js/sportsmanagement.js"} <= retained
+              runtime_trial = builder.reviewed_unreferenced_legacy_runtime(root)
+              assert len(runtime_trial) == 5, runtime_trial
+              for path in runtime_trial:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              assert set(builder.UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES) <= retained
+              expected.difference_update(str(path) for path in runtime_trial)
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

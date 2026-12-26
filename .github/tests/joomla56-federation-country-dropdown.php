@@ -92,28 +92,17 @@ namespace {
         throw new \RuntimeException('Native federation form XML could not be loaded.');
     }
 
-    // Both form paths are still shipped. Keep the fallback XML aligned
-    // so a legacy form loader cannot silently omit the country selector.
-    $legacyForm = simplexml_load_file(
-        $root . '/admin/models/forms/jlextfederation.xml'
-    );
-
-    if ($legacyForm === false) {
-        throw new \RuntimeException('Legacy federation form XML could not be loaded.');
-    }
-
-    $legacyCountries = $legacyForm->xpath('//fieldset[@name="details"]/field[@name="country"]');
-
-    if (!is_array($legacyCountries) || count($legacyCountries) !== 1
-        || strtolower((string) $legacyCountries[0]['type']) !== 'country'
-        || (string) $legacyCountries[0]->option['value'] !== '') {
-        throw new \RuntimeException('Legacy federation form lacks the country dropdown.');
+    // The historical duplicate was retired after the reduced Joomla 5/6
+    // installation tests. Check that the native form is the only source.
+    if (file_exists($root . '/admin/models/forms/jlextfederation.xml')) {
+        throw new \RuntimeException('Retired federation form was restored.');
     }
 
     $countryFields = $form->xpath('//fieldset[@name="details"]/field[@name="country"]');
 
     if (!is_array($countryFields) || count($countryFields) !== 1
-        || strtolower((string) $countryFields[0]['type']) !== 'country') {
+        || strtolower((string) $countryFields[0]['type']) !== 'country'
+        || (string) $countryFields[0]->option['value'] !== '') {
         throw new \RuntimeException('Federation edit form lacks the native country list field.');
     }
 

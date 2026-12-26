@@ -39,6 +39,9 @@ def inventory(root):
                  | builder.reviewed_legacy_form_script_trial(root)):
         report[path] = "reduced"
 
+    for path in builder.reviewed_unreferenced_legacy_runtime(root):
+        report[path] = "reduced"
+
     # Every candidate below is already guarded by the standard installer
     # selector. This is a source review inventory, never a deletion list.
     for selector in (

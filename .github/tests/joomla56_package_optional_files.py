@@ -170,6 +170,25 @@ class OptionalFilesTest(unittest.TestCase):
             target.unlink()
             self.assertEqual(BUILDER.reviewed_remaining_admin_form_revisions(root), set())
 
+    def test_unreferenced_legacy_runtime_trial(self):
+        paths = BUILDER.reviewed_unreferenced_legacy_runtime(ROOT)
+        self.assertEqual(len(paths), 5, paths)
+        self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in set(BUILDER.UNREFERENCED_LEGACY_RUNTIME_TRIAL) | set(BUILDER.UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES) | {"sportsmanagement.xml"}:
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / name).read_bytes())
+            self.assertEqual(BUILDER.reviewed_unreferenced_legacy_runtime(root), paths)
+            consumer = root / "site/consumer.php"
+            consumer.write_text("<?php require 'legacy/resultsmatch.php';")
+            self.assertEqual(BUILDER.reviewed_unreferenced_legacy_runtime(root), set())
+            consumer.unlink()
+            dependency = root / "site/src/Model/ResultsDataModel.php"
+            dependency.write_bytes(dependency.read_bytes() + b" ")
+            self.assertEqual(BUILDER.reviewed_unreferenced_legacy_runtime(root), set())
+
     def test_final_admin_form_asset_and_field_trial(self):
         forms = BUILDER.reviewed_final_admin_form_trial(ROOT)
         field = BUILDER.reviewed_final_field_alias_trial(ROOT)

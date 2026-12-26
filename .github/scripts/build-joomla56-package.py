@@ -3393,6 +3393,56 @@ def reviewed_legacy_form_script_trial(root):
     return reviewed
 
 
+# Historical adapters outside the installed site manifest and an unreferenced
+# MooTools form script. Keep the native results/player classes and Treeto forms.
+UNREFERENCED_LEGACY_RUNTIME_TRIAL = {
+    'site/legacy/matchreportplayer.php': '25824016f7399f9ece7b287a4ee002a33c743b5368ab6837e1089cfcfe43cf6b',
+    'site/legacy/resultsmatch.php': 'e3438073030577ddb4d373ac884287a11c9ab88114908d1aa6dd6a95ed36964f',
+    'site/legacy/resultsround.php': '411e1cb695f19009f5a2d805f97831697620f01632db347bf0f5e2a32a59c18e',
+    'site/legacy/rosterplayer.php': '06e1469e24d98511d44e3eae16d7594a4a4c229c310b4211903d4a97433be7cb',
+    'admin/models/forms/treeto.js': '299ead296aeeaa3f8cc9775f1bfdf6f53bcc87a5d9b8248845fa63056fbd16f6',
+}
+UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES = {
+    'site/models/player.php': 'fa93e83951c88f2f016889cbec3cf8fc7e3f9e81daa5173457082125302de48e',
+    'site/src/Legacy/LegacySiteModelAliases.php': 'faa97472c2a760d761157498cce2759fe6491347b1aa600f066dfc49e02e7406',
+    'site/src/Model/PlayerLegacyModel.php': 'ed23df3b0a17def51dc9e84086e6b2bf55c16a4e9fb202fda9b717e532f5de88',
+    'site/src/Model/ResultsDataModel.php': 'eabe8b2b1d546ce9534fd138ec506f849f86ccb893b4336651eed74ad31e20df',
+    'site/src/Model/ResultsModel.php': '8440001c80903a5cefd91d5c219911d882738185e02cc7d04cf6c20a4fb9e255',
+    'site/src/Service/SportsManagementSiteApplicationResolver.php': 'b79693d83ad7a44e0ca6b0f4cea87d08f3c1c0f814709a2eb4e9dd182bfd80a2',
+    'admin/forms/treeto.xml': '96faf0ee908813c84171d355a4d771a92a2953e07843df17f21302ae1be3084e',
+    'admin/tmpl/treeto/edit.php': '4c61f6ffcbbc1f52264be1145412a9637f074ee1a9e9067dc58432821ea7250d',
+    'admin/tmpl/treeto/gennode.php': '360ab8d8df6d56fc4daaafa9916682942ff1fc167851d56962c1f64334961739',
+}
+
+
+def reviewed_unreferenced_legacy_runtime(root):
+    """Only omit byte-exact adapters with no direct references or manifest entry."""
+    candidates = reviewed_retired_helpers(root, UNREFERENCED_LEGACY_RUNTIME_TRIAL)
+    dependencies = reviewed_retired_helpers(root, UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES)
+    if len(candidates) != len(UNREFERENCED_LEGACY_RUNTIME_TRIAL) or len(dependencies) != len(UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES):
+        return set()
+    manifest = root / "sportsmanagement.xml"
+    if not manifest.is_file() or manifest.is_symlink():
+        return set()
+    try:
+        xml = ET.parse(manifest).getroot()
+    except ET.ParseError:
+        return set()
+    for files in xml.findall("files"):
+        if files.get("folder") == "site" and any((node.text or "").strip().startswith("legacy") for node in files):
+            return set()
+    pattern = re.compile("|".join(re.escape(path.name) for path in sorted(candidates)), re.I)
+    for folder in ("admin", "site", "modules", "plugins", "plugins_cb"):
+        for path in (root / folder).rglob("*"):
+            if path.suffix.lower() not in {".php", ".js", ".xml", ".json", ".ini", ".html"} or path.is_symlink() or not path.is_file():
+                continue
+            if PurePosixPath(path.relative_to(root).as_posix()) in candidates:
+                continue
+            if pattern.search(path.read_text(encoding="utf-8", errors="replace")):
+                return set()
+    return candidates
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False,
           prune_retired_installer=False, prune_retired_import_helpers=False,
@@ -3471,6 +3521,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     final_form_trial = (reviewed_final_admin_form_trial(root) | reviewed_final_field_alias_trial(root)
                         | reviewed_legacy_form_script_trial(root)) if prune_remaining_helper_bridges else set()
     redundant.update(final_form_trial)
+    legacy_runtime_trial = reviewed_unreferenced_legacy_runtime(root) if prune_remaining_helper_bridges else set()
+    redundant.update(legacy_runtime_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3519,7 +3571,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial | legacy_runtime_trial),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3591,7 +3643,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Experimental: omit the last reviewed form, field alias and script paths")
+                        help="Experimental: omit reviewed legacy runtime adapters and form paths")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,
