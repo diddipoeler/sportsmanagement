@@ -61,13 +61,15 @@ final class LegacyBootstrap
         require_once __DIR__ . '/LegacyBrowserLoader.php';
         LegacyBrowserLoader::register();
 
+        self::import('libraries.util', JPATH_ADMINISTRATOR);
+        require_once __DIR__ . '/LegacyAdministratorLibraryAliases.php';
+        LegacyAdministratorLibraryAliases::registerView();
+        LegacyAdministratorLibraryAliases::registerModels();
+        LegacyAdministratorLibraryAliases::registerControllers();
+        LegacyAdministratorLibraryAliases::registerTable();
+        LegacyAdministratorLibraryAliases::registerFormBehavior();
+
         foreach ([
-            ['libraries.util', JPATH_ADMINISTRATOR],
-            ['libraries.sportsmanagement.view', JPATH_ADMINISTRATOR],
-            ['libraries.sportsmanagement.model', JPATH_ADMINISTRATOR],
-            ['libraries.sportsmanagement.controller', JPATH_ADMINISTRATOR],
-            ['libraries.sportsmanagement.table', JPATH_ADMINISTRATOR],
-            ['libraries.sportsmanagement.formbehavior2', JPATH_ADMINISTRATOR],
             ['src.Legacy.Json.ServicesJson', JPATH_SITE],
             ['models.databasetool', JPATH_ADMINISTRATOR],
         ] as [$path, $base]) {

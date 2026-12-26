@@ -7,7 +7,7 @@ on:
       - 'admin/helpers/ical.php'
       - 'admin/src/Legacy/Calendar/IcalParser.php'
       - 'site/src/Service/OpenLigaDbPreviewService.php'
-      - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php'
       - '.github/tests/joomla56_ical_openligadb_jevents_runtime.php'
       - '.github/workflows/joomla56-ical-openligadb-jevents.yml'
   pull_request:
@@ -16,7 +16,7 @@ on:
       - 'admin/helpers/ical.php'
       - 'admin/src/Legacy/Calendar/IcalParser.php'
       - 'site/src/Service/OpenLigaDbPreviewService.php'
-      - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php'
       - '.github/tests/joomla56_ical_openligadb_jevents_runtime.php'
       - '.github/workflows/joomla56-ical-openligadb-jevents.yml'
   workflow_dispatch:
@@ -44,7 +44,7 @@ jobs:
           for file in \
             admin/src/Legacy/Calendar/IcalParser.php \
             site/src/Service/OpenLigaDbPreviewService.php \
-            modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php \
+            modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php \
             .github/tests/joomla56_ical_openligadb_jevents_runtime.php; do
             php -l "$file"
           done
@@ -55,7 +55,7 @@ jobs:
           php .github/scripts/check-php-function-docs.php \
             admin/src/Legacy/Calendar/IcalParser.php \
             site/src/Service/OpenLigaDbPreviewService.php \
-            modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php \
+            modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php \
             .github/tests/joomla56_ical_openligadb_jevents_runtime.php
       - name: Standalone migration regressions
         run: php .github/tests/joomla56_ical_openligadb_jevents_runtime.php

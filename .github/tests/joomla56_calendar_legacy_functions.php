@@ -15,7 +15,7 @@ declare(strict_types=1);
 define('_JEXEC', 1);
 $root = dirname(__DIR__, 2);
 require_once $root . '/modules/mod_sportsmanagement_calendar/src/Runtime/CalendarFunctions.php';
-require_once $root . '/modules/mod_sportsmanagement_calendar/calendarFunctions.php';
+require_once $root . '/modules/mod_sportsmanagement_calendar/src/Legacy/CalendarFunctions.php';
 
 $runtime = \Diddipoeler\Module\SportsManagementCalendar\Site\Runtime\CalendarFunctions::class;
 

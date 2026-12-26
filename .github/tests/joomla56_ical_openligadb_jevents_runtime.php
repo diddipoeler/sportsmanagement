@@ -105,7 +105,8 @@ namespace {
     $root = dirname(__DIR__, 2);
     require_once $root . '/admin/src/Legacy/Calendar/IcalParser.php';
     require_once $root . '/site/src/Service/OpenLigaDbPreviewService.php';
-    require_once $root . '/modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php';
+    require_once $root . '/modules/mod_sportsmanagement_calendar/src/Connector/CalendarConnectorLoader.php';
+    \Diddipoeler\Module\SportsManagementCalendar\Site\Connector\CalendarConnectorLoader::load(\Diddipoeler\Module\SportsManagementCalendar\Site\Connector\JEventsConnector::class);
 
     // RFC 5545 text folding must happen before splitting the property at ':',
     // including a folded line with its own colon and tab indentation.

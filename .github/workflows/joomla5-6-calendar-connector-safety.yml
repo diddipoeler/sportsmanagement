@@ -4,18 +4,18 @@ on:
   push:
     branches: [joomla5-6]
     paths:
-      - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
-      - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
-      - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarDate.php'
       - '.github/tests/joomla56_calendar_connector_ids.php'
       - '.github/workflows/joomla5-6-calendar-connector-safety.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
-      - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
-      - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
-      - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarDate.php'
       - '.github/tests/joomla56_calendar_connector_ids.php'
       - '.github/workflows/joomla5-6-calendar-connector-safety.yml'
@@ -41,9 +41,9 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php
-            modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
-            modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php
+            modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php
+            modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php
+            modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php
             modules/mod_sportsmanagement_calendar/src/Runtime/CalendarDate.php
           )
           for file in "${files[@]}" .github/tests/joomla56_calendar_connector_ids.php; do

@@ -18,7 +18,8 @@ define('_JEXEC', 1);
 // and does not require an application, database or installed JEvents extension.
 class JSMCalendar {}
 
-require_once dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php';
+require_once dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_calendar/src/Connector/CalendarConnectorLoader.php';
+\Diddipoeler\Module\SportsManagementCalendar\Site\Connector\CalendarConnectorLoader::load(\Diddipoeler\Module\SportsManagementCalendar\Site\Connector\SportsmanagementConnector::class);
 
 $ids = new ReflectionMethod(SportsmanagementConnector::class, 'normaliseIds');
 

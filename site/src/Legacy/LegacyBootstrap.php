@@ -56,11 +56,14 @@ final class LegacyBootstrap
             \define('JSM_PATH', 'components/com_sportsmanagement');
         }
 
+        require_once __DIR__ . '/LegacySiteLibraryAliases.php';
+        LegacySiteLibraryAliases::registerModels();
+        LegacySiteLibraryAliases::registerControllers();
+        require_once JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/Legacy/LegacyAdministratorLibraryAliases.php';
+        \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorLibraryAliases::registerTable();
+        \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorLibraryAliases::registerFormBehavior();
+
         foreach ([
-            ['libraries.sportsmanagement.model', JPATH_SITE],
-            ['libraries.sportsmanagement.controller', JPATH_SITE],
-            ['libraries.sportsmanagement.table', JPATH_ADMINISTRATOR],
-            ['libraries.sportsmanagement.formbehavior2', JPATH_ADMINISTRATOR],
             // project.php still contains a historical bootstrap block guarded by
             // sportsmanagementModeldatabasetool. Preload the Joomla 5/6 bridge so
             // that block, including its removed static config helper, is skipped.
@@ -280,7 +283,7 @@ final class LegacyBootstrap
     public static function bootViewForView(string $view): void
     {
         self::bootForView($view);
-        self::import('libraries.sportsmanagement.view', JPATH_SITE);
+        LegacySiteLibraryAliases::registerView();
     }
 
     /**

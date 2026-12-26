@@ -35,13 +35,28 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertTrue((module / "src" / file).is_file(), file)
         self.assertFalse((ROOT / "admin/helpers/browser.php").exists())
         self.assertEqual(hashlib.sha256((ROOT / "admin/src/Legacy/Browser/Browser.php").read_bytes()).hexdigest(),
-                         "16e66e137cf4bf732feb37022331fad4ca82e861a9f59acfd500aa1a4de3f4e8")
+                         "8ee0648ab1f41a743a13f470c4f4781640a97c55f715f0c29be3e69878c674c7")
         admin = (ROOT / "admin/src/Legacy/LegacyBootstrap.php").read_text()
         self.assertNotIn("helpers/browser.php", admin)
         self.assertIn("LegacyBrowserLoader::register();", admin)
         site = (ROOT / "site/src/Legacy/LegacyBootstrap.php").read_text()
         self.assertNotIn("helpers.iCalcreator", site)
         self.assertIn("FixtureCalendarHelper::render(", (ROOT / "site/src/View/Ical/HtmlView.php").read_text())
+
+    def test_bootstraps_use_native_library_alias_loaders(self):
+        for client, loader in (("admin", "LegacyAdministratorLibraryAliases"),
+                               ("site", "LegacySiteLibraryAliases")):
+            directory = ROOT / client / "src/Legacy"
+            bootstrap = (directory / "LegacyBootstrap.php").read_text()
+            aliases = (directory / (loader + ".php")).read_text()
+            for method in ("registerModels", "registerControllers", "registerView"):
+                self.assertIn(loader + "::" + method + "();", bootstrap)
+                self.assertIn("function " + method + "(", aliases)
+            for name in ("model", "controller", "view", "table", "formbehavior2"):
+                self.assertNotIn("'libraries.sportsmanagement." + name + "'", bootstrap)
+            self.assertIn("class_alias(", aliases)
+            self.assertIn("LegacyAdministratorLibraryAliases::registerTable();", bootstrap)
+            self.assertIn("LegacyAdministratorLibraryAliases::registerFormBehavior();", bootstrap)
 
     def test_retired_scoresheet_entry_and_relocated_json_codec(self):
         old = ROOT / "site/helpers/JSON.php"

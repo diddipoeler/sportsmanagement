@@ -225,8 +225,8 @@ class Browser
     const OPERATING_SYSTEM_UNKNOWN = 'unknown';
 
     /**
-     * Class constructor
-     * @param string $userAgent
+     * Initialise browser detection from the given or current request user agent.
+     * @param string $userAgent Optional browser user agent string.
      */
     public function __construct($userAgent = '')
     {
@@ -332,7 +332,7 @@ class Browser
     }
 
     /**
-     * The version of AOL.
+     * Return the detected AOL browser version from the current user agent.
      * @return string Version of AOL (will only contain alpha-numeric characters and a period)
      */
     public function getAolVersion()
@@ -1568,6 +1568,10 @@ class Browser
         return false;
     }
 
+    /**
+     * Detect Samsung Internet and record its browser name and version when present.
+     * @return bool Whether the user agent matches this browser.
+     */
     protected function checkBrowserSamsung()
     {
         if (stripos($this->_agent, 'SamsungBrowser') !== false) {
@@ -1585,6 +1589,10 @@ class Browser
         return false;
     }
 
+    /**
+     * Detect Amazon Silk and record its browser name and version when present.
+     * @return bool Whether the user agent matches this browser.
+     */
     protected function checkBrowserSilk()
     {
         if (stripos($this->_agent, 'Silk') !== false) {
@@ -1601,6 +1609,10 @@ class Browser
         return false;
     }
 
+    /**
+     * Detect Iframely and record its browser name and version when present.
+     * @return bool Whether the user agent matches this browser.
+     */
     protected function checkBrowserIframely()
     {
         if (stripos($this->_agent, 'Iframely') !== false) {
@@ -1617,6 +1629,10 @@ class Browser
         return false;
     }
 
+    /**
+     * Detect Cocoa REST Client and record its browser name and version when present.
+     * @return bool Whether the user agent matches this browser.
+     */
     protected function checkBrowserCocoa()
     {
         if (stripos($this->_agent, 'CocoaRestClient') !== false) {

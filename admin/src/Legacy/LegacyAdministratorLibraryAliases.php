@@ -26,6 +26,25 @@ final class LegacyAdministratorLibraryAliases
         self::registerAlias('JSMTable', TableCompatibility::class, 'TableCompatibility.php');
     }
 
+    /** Register historical administrator controller names from native classes. */
+    public static function registerControllers(): void
+    {
+        self::registerAlias('JSMControllerAdmin', AdministratorControllerCompatibility::class, 'AdministratorControllerCompatibility.php');
+        self::registerAlias('JSMControllerForm', FormControllerCompatibility::class, 'FormControllerCompatibility.php');
+    }
+
+    /** Register the administrator view base from its native compatibility class. */
+    public static function registerView(): void
+    {
+        self::registerAlias('sportsmanagementView', sportsmanagementView::class, 'sportsmanagementView.php');
+    }
+
+    /** Register the historical Select2 form behaviour from the native helper. */
+    public static function registerFormBehavior(): void
+    {
+        self::registerAlias('JHtmlFormbehavior2', \Diddipoeler\Component\SportsManagement\Administrator\Helper\Select2FormBehaviorHelper::class, '../Helper/Select2FormBehaviorHelper.php');
+    }
+
     /** Resolve a fixed native class and register its global alias once. */
     private static function registerAlias(string $legacy, string $native, string $filename): void
     {

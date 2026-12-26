@@ -20,7 +20,8 @@ class JSMCalendar
 }
 
 require dirname(__DIR__, 2)
-    . '/modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php';
+    . '/modules/mod_sportsmanagement_calendar/src/Connector/CalendarConnectorLoader.php';
+\Diddipoeler\Module\SportsManagementCalendar\Site\Connector\CalendarConnectorLoader::load(\Diddipoeler\Module\SportsManagementCalendar\Site\Connector\SportsmanagementConnector::class);
 
 $connector = SportsmanagementConnector::class;
 $parseDate = new ReflectionMethod($connector, 'parseDate');

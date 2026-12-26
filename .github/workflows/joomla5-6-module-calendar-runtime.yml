@@ -8,14 +8,14 @@ on:
       - 'modules/mod_sportsmanagement_calendar/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRenderer.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarFunctions.php'
-      - 'modules/mod_sportsmanagement_calendar/calendarFunctions.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Legacy/CalendarFunctions.php'
       - '.github/tests/joomla56_calendar_legacy_functions.php'
       - '.github/tests/joomla56_calendar_month_grid.php'
       - '.github/tests/joomla56_calendar_team_ids.php'
       - '.github/tests/joomla56_calendar_connector_text.php'
       - '.github/tests/joomla56_calendar_period_timezone.php'
       - '.github/tests/joomla56_calendar_connector_date_fields.php'
-      - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - 'modules/mod_sportsmanagement_calendar/assets/js/mod_sportsmanagement_calendar.js'
@@ -28,14 +28,14 @@ on:
       - 'modules/mod_sportsmanagement_calendar/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRenderer.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarFunctions.php'
-      - 'modules/mod_sportsmanagement_calendar/calendarFunctions.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Legacy/CalendarFunctions.php'
       - '.github/tests/joomla56_calendar_legacy_functions.php'
       - '.github/tests/joomla56_calendar_month_grid.php'
       - '.github/tests/joomla56_calendar_team_ids.php'
       - '.github/tests/joomla56_calendar_connector_text.php'
       - '.github/tests/joomla56_calendar_period_timezone.php'
       - '.github/tests/joomla56_calendar_connector_date_fields.php'
-      - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - 'modules/mod_sportsmanagement_calendar/assets/js/mod_sportsmanagement_calendar.js'
@@ -68,8 +68,8 @@ jobs:
           dispatcher=modules/mod_sportsmanagement_calendar/src/Dispatcher/Dispatcher.php
           renderer=modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRenderer.php
           runtime=modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php
-          connector=modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php
-          legacy=modules/mod_sportsmanagement_calendar/calendarFunctions.php
+          connector=modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php
+          legacy=modules/mod_sportsmanagement_calendar/src/Legacy/CalendarFunctions.php
           legacy_runtime=modules/mod_sportsmanagement_calendar/src/Runtime/CalendarFunctions.php
           helper=modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php
           script=modules/mod_sportsmanagement_calendar/assets/js/mod_sportsmanagement_calendar.js
