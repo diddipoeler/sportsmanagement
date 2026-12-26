@@ -5,18 +5,18 @@ on:
     branches:
       - joomla5-6
     paths:
-      - 'admin/libraries/sportsmanagement/formbehavior2.php'
+      - 'admin/src/Legacy/LegacyAdministratorLibraryAliases.php'
       - 'admin/src/Helper/Select2FormBehaviorHelper.php'
-      - 'admin/libraries/sportsmanagement/table.php'
+      - 'admin/src/Legacy/TableCompatibility.php'
       - 'admin/src/Table/SportsManagementTable.php'
       - '.github/workflows/joomla5-6-formbehavior-table-batch23.yml'
   pull_request:
     branches:
       - master
     paths:
-      - 'admin/libraries/sportsmanagement/formbehavior2.php'
+      - 'admin/src/Legacy/LegacyAdministratorLibraryAliases.php'
       - 'admin/src/Helper/Select2FormBehaviorHelper.php'
-      - 'admin/libraries/sportsmanagement/table.php'
+      - 'admin/src/Legacy/TableCompatibility.php'
       - 'admin/src/Table/SportsManagementTable.php'
       - '.github/workflows/joomla5-6-formbehavior-table-batch23.yml'
 
@@ -31,10 +31,11 @@ jobs:
         run: |
           set -euo pipefail
 
+          test ! -e admin/libraries/sportsmanagement/formbehavior2.php
+          test ! -e admin/libraries/sportsmanagement/table.php
+          php -l admin/src/Legacy/LegacyAdministratorLibraryAliases.php
           php_files=(
-            admin/libraries/sportsmanagement/formbehavior2.php
             admin/src/Helper/Select2FormBehaviorHelper.php
-            admin/libraries/sportsmanagement/table.php
             admin/src/Table/SportsManagementTable.php
             admin/src/Legacy/TableCompatibility.php
           )

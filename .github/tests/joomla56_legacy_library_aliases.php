@@ -49,6 +49,11 @@ namespace {
         $loader = \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteLibraryAliases::class;
         $loader::registerControllers();
         $loader::registerControllers();
+        $loader::registerArrayHelper();
+        $loader::registerArrayHelper();
+        if (class_exists('JArrayHelper', false) || !class_exists('JArrayHelper')) {
+            throw new \RuntimeException('Array helper alias was not loaded on demand.');
+        }
         $entries = [
             'controller.php' => ['JSMControllerAdmin' => 'SiteControllerCompatibility'],
             'arrayhelper.php' => ['JArrayHelper' => 'ArrayHelperCompatibility'],

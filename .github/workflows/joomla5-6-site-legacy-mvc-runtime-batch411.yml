@@ -4,17 +4,17 @@ on:
   push:
     branches: [joomla5-6]
     paths:
-      - 'site/libraries/sportsmanagement/model.php'
+      - 'site/src/Legacy/LegacySiteLibraryAliases.php'
       - 'site/src/Legacy/JSM*.php'
-      - 'site/libraries/sportsmanagement/view.php'
+      - 'site/src/Legacy/LegacyBootstrap.php'
       - 'site/src/Legacy/sportsmanagementView.php'
       - '.github/workflows/joomla5-6-site-legacy-mvc-runtime-batch411.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
-      - 'site/libraries/sportsmanagement/model.php'
+      - 'site/src/Legacy/LegacySiteLibraryAliases.php'
       - 'site/src/Legacy/JSM*.php'
-      - 'site/libraries/sportsmanagement/view.php'
+      - 'site/src/Legacy/LegacyBootstrap.php'
       - 'site/src/Legacy/sportsmanagementView.php'
       - '.github/workflows/joomla5-6-site-legacy-mvc-runtime-batch411.yml'
 
@@ -35,12 +35,11 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/libraries/sportsmanagement/model.php
+            site/src/Legacy/LegacySiteLibraryAliases.php
             site/src/Legacy/JSMJoomlaServices.php
             site/src/Legacy/JSMModelLegacySite.php
             site/src/Legacy/JSMModelListSite.php
             site/src/Legacy/JSMModelSite.php
-            site/libraries/sportsmanagement/view.php
             site/src/Legacy/sportsmanagementView.php
           )
           for file in "${files[@]}"; do

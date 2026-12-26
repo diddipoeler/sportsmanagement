@@ -416,6 +416,13 @@ jobs:
                   assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert set(builder.MVC_LIBRARY_DEPENDENCIES) <= original
+              helper_trial = builder.reviewed_obsolete_helper_trial(root)
+              assert len(helper_trial) == 5, helper_trial
+              for path in helper_trial:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              expected.difference_update(str(path) for path in helper_trial)
+              assert set(builder.OBSOLETE_HELPER_TRIAL_DEPENDENCIES) <= retained
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

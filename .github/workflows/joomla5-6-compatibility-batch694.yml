@@ -5,7 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/src/View/Clubs/HtmlView.php'
-      - 'site/libraries/sportsmanagement/model.php'
+      - 'site/src/Legacy/LegacySiteLibraryAliases.php'
       - 'site/src/Legacy/JSM*.php'
       - 'modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch694.yml'
@@ -13,7 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/src/View/Clubs/HtmlView.php'
-      - 'site/libraries/sportsmanagement/model.php'
+      - 'site/src/Legacy/LegacySiteLibraryAliases.php'
       - 'site/src/Legacy/JSM*.php'
       - 'modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch694.yml'
@@ -38,7 +38,7 @@ jobs:
 
           files=(
             admin/src/View/Clubs/HtmlView.php
-            site/libraries/sportsmanagement/model.php
+            site/src/Legacy/LegacySiteLibraryAliases.php
             site/src/Legacy/JSMJoomlaServices.php
             site/src/Legacy/JSMModelLegacySite.php
             site/src/Legacy/JSMModelListSite.php

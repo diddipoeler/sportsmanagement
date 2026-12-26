@@ -18,6 +18,27 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
+    def test_reduced_obsolete_helpers_require_exact_files_and_no_runtime_references(self):
+        expected = {PurePosixPath(p) for p in BUILDER.OBSOLETE_HELPER_TRIAL_FILES}
+        self.assertEqual(len(expected), 5)
+        self.assertEqual(BUILDER.obsolete_helper_runtime_references(ROOT), set())
+        self.assertEqual(BUILDER.reviewed_obsolete_helper_trial(ROOT), expected)
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, expected), {})
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative in BUILDER.OBSOLETE_HELPER_TRIAL_FILES | BUILDER.OBSOLETE_HELPER_TRIAL_DEPENDENCIES:
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / relative).read_bytes())
+            self.assertEqual(BUILDER.reviewed_obsolete_helper_trial(root), expected)
+            consumer = root / "site/src/old_consumer.php"
+            consumer.write_text("<?php require 'iCalcreator.php';")
+            self.assertEqual(BUILDER.obsolete_helper_runtime_references(root), {"site/src/old_consumer.php"})
+            self.assertEqual(BUILDER.reviewed_obsolete_helper_trial(root), set())
+            consumer.unlink()
+            (root / "site/libraries/sportsmanagement/arrayhelper.php").write_bytes(b"<?php // customised")
+            self.assertEqual(BUILDER.reviewed_obsolete_helper_trial(root), set())
+
     def test_retired_mvc_library_bridges_require_reviewed_dependency_bytes(self):
         expected = {PurePosixPath(p) for p in BUILDER.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES}
         self.assertEqual(len(expected), 8)

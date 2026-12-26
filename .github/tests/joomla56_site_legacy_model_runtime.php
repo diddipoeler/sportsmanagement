@@ -68,7 +68,8 @@ namespace {
     use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementDatabaseResolver as Resolver;
 
     define('_JEXEC', 1);
-    require dirname(__DIR__, 2) . '/site/libraries/sportsmanagement/model.php';
+    require dirname(__DIR__, 2) . '/site/src/Legacy/LegacySiteLibraryAliases.php';
+    \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteLibraryAliases::registerModels();
     foreach (['JSMModelSite', 'JSMModelListSite', 'JSMModelLegacySite'] as $alias) {
         $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\Legacy\\' . $alias;
         if ((new \ReflectionClass($alias))->getName() !== $native) {

@@ -12,6 +12,23 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 
 final class LegacySiteLibraryAliases
 {
+    private static bool $arrayHelperRegistered = false;
+
+    /** Register a lazy fallback for historical callers of the removed Joomla array helper name. */
+    public static function registerArrayHelper(): void
+    {
+        if (self::$arrayHelperRegistered) {
+            return;
+        }
+
+        self::$arrayHelperRegistered = true;
+        spl_autoload_register(static function (string $class): void {
+            if (strcasecmp($class, 'JArrayHelper') === 0) {
+                self::registerAlias('JArrayHelper', ArrayHelperCompatibility::class, 'ArrayHelperCompatibility.php');
+            }
+        });
+    }
+
     /** Register historical site model and service trait names in dependency order. */
     public static function registerModels(): void
     {
@@ -24,6 +41,7 @@ final class LegacySiteLibraryAliases
         self::registerAlias('JSMModelSite', JSMModelSite::class, 'JSMModelSite.php');
         self::registerAlias('JSMModelListSite', JSMModelListSite::class, 'JSMModelListSite.php');
         self::registerAlias('JSMModelLegacySite', JSMModelLegacySite::class, 'JSMModelLegacySite.php');
+        self::registerArrayHelper();
     }
 
     /** Register the historical site controller from its native compatibility class. */

@@ -2834,7 +2834,7 @@ MVC_LIBRARY_DEPENDENCIES = {
     "admin/src/Legacy/JSMModelLegacy.php": "3a15e1f12ecd1458d05618d56ab3c859658ab3041eaf40175f963b2638cb5663",
     "admin/src/Legacy/TableCompatibility.php": "218f03ae70cbba49de409af778dab14546629f6344ac1c2d8a33c3fdb7150e07",
     "admin/src/Legacy/sportsmanagementView.php": "ffbd3c7bd52af0d57625db3b4e7209732b9b5f13cdf6b56e5a5b3dd6f85affa3",
-    "site/src/Legacy/LegacySiteLibraryAliases.php": "cc2cfffb1b80e8abb2bcbc8f7fbb0c565ca7e10204dbb222c3d860c8e8a2371b",
+    "site/src/Legacy/LegacySiteLibraryAliases.php": "020f18dac41cd49f8fee0312559608628b2689d4bdb07cc41c8df8f966627b06",
     "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
     "site/src/Legacy/JSMJoomlaServices.php": "010e1c45c357bad99bf12bce7a482f8234505a760a9ec314ca25117e74feb407",
     "site/src/Legacy/JSMModelSite.php": "e7892067e17603b8d2e0dd48eaa7ec2831275b9ed47542076b2c22359563eb49",
@@ -2859,6 +2859,61 @@ def reviewed_mvc_library_bridges(root):
         if not source.exists() and not source.is_symlink():
             reviewed.add(PurePosixPath(name))
     return reviewed
+
+
+# Experimental only: old bundled calendar and SEPA libraries have no direct
+# first-party runtime consumers; the array helper now has a lazy native alias.
+# Preserve existing installations and keep ordinary installers unchanged until
+# reduced Joomla 5 and 6 reinstall/upgrade has been verified.
+OBSOLETE_HELPER_TRIAL_FILES = {
+    "admin/helpers/iCalcreator.class.php": "5fec0d421fe1fd8470d734d289d18d2b4e4b510a53e035b487b36e57b0024ea4",
+    "admin/helpers/iCalUtilityFunctions.class.php": "406a18421b0191e4b3153588bbe05b529e8105250c68447a8d707e1c2e8d4e8f",
+    "site/helpers/iCalcreator.php": "aa491f82a9ba454df77bb910f1fc7c1bdad3323871c2d16d6fd64dd9db5e6d36",
+    "admin/helpers/SepaDirectDebit.php": "df5066f73485eec2c397b6009d1cca0e9b2ea16068f0974b2e3962a555e190e4",
+    "site/libraries/sportsmanagement/arrayhelper.php": "1ee5caff090fddec096da6658c9b3b8bbc7b2e733afca1e474bd124bb4f30a3f",
+}
+
+OBSOLETE_HELPER_TRIAL_DEPENDENCIES = {
+    "admin/src/Legacy/Calendar/IcalParser.php": "7b619ee42aff150b5aed3c00e846ba75ccf35a1dc62439d463c10c11a0f63e29",
+    "admin/src/Legacy/Calendar/IcalRecurrenceParser.php": "005f4bb791e6b6837d9515a44fdf06684271e47908f12ad5057187aa5c85f72e",
+    "admin/src/Legacy/Calendar/CalendarEvent.php": "805d9585829f67d838b2cbcf4114ea132e7f834b0efd286a9e4a781d5baf268d",
+    "site/src/Helper/FixtureCalendarHelper.php": "724d4ffbb7a04b5aa00ad55d22f6babdc364a65c67565e0388800a4d4d0a433f",
+    "site/src/Model/IcalModel.php": "4f1bcf6dd7d291202004eb8df23a2742c9b8ea4e22196ffa1f18117d3afe4588",
+    "site/src/View/Ical/HtmlView.php": "0fd9240d13c5a58c7e0d70933726bfbab953e4ae85c2bd9832677c9131b3a5c2",
+    "site/src/Legacy/LegacySiteLibraryAliases.php": "020f18dac41cd49f8fee0312559608628b2689d4bdb07cc41c8df8f966627b06",
+    "site/src/Legacy/ArrayHelperCompatibility.php": "3aef6003dc33fec18e658d7dfb05f6068bff114513bb3c31e7cbec3e529a31e8",
+    "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
+    "admin/src/Legacy/LegacyBootstrap.php": "0addf198eabfdb63e527ede47bca38b73b80f7d88a775440288a3deacfd1e2ac",
+}
+
+
+def obsolete_helper_runtime_references(root):
+    """Report direct references to the retired library filenames or old class APIs."""
+    pattern = re.compile(
+        r"iCalcreator(?:\.class)?\.php|iCalUtilityFunctions\.class\.php|SepaDirectDebit\.php"
+        r"|libraries[./]sportsmanagement[./]arrayhelper(?:\.php)?"
+        r"|BlueStarSoftware\\SEPA|\b(?:new|extends)\s+\\?(?:vcalendar|vevent|vtodo|vjournal|vfreebusy|valarm|vtimezone|calendarComponent|SepaDirectDebit)\b"
+        r"|\biCalUtilityFunctions\s*::", re.I)
+    references = set()
+    for folder in ("admin", "site", "modules", "plugins"):
+        for source in (root / folder).rglob("*.php"):
+            name = source.relative_to(root).as_posix()
+            if name in OBSOLETE_HELPER_TRIAL_FILES or source.is_symlink():
+                continue
+            if pattern.search(source.read_text(encoding="utf-8", errors="replace")):
+                references.add(name)
+    return references
+
+
+def reviewed_obsolete_helper_trial(root):
+    """Return all five experimental omissions only if the entire review still matches."""
+    candidates = reviewed_retired_helpers(root, OBSOLETE_HELPER_TRIAL_FILES)
+    dependencies = reviewed_retired_helpers(root, OBSOLETE_HELPER_TRIAL_DEPENDENCIES)
+    if (len(candidates) != len(OBSOLETE_HELPER_TRIAL_FILES)
+            or len(dependencies) != len(OBSOLETE_HELPER_TRIAL_DEPENDENCIES)
+            or obsolete_helper_runtime_references(root)):
+        return set()
+    return candidates
 
 
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
@@ -2926,6 +2981,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(experimental_entries)
     library_entries = reviewed_mvc_library_bridges(root)
     redundant.update(library_entries)
+    helper_trial = reviewed_obsolete_helper_trial(root) if prune_remaining_helper_bridges else set()
+    redundant.update(helper_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -2974,7 +3031,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_trial),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3046,7 +3103,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Compatibility option: reviewed MVC library bridges are omitted by default")
+                        help="Experimental: omit reviewed obsolete calendar, SEPA and array helper files")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

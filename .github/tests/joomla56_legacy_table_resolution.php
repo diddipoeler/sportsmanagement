@@ -60,7 +60,8 @@ namespace {
         }
     });
 
-    require_once $root . '/admin/libraries/sportsmanagement/model.php';
+    require_once $root . '/admin/src/Legacy/LegacyAdministratorLibraryAliases.php';
+    \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorLibraryAliases::registerModels();
     foreach (['JSMModelAdmin', 'JSMModelList', 'JSMModelLegacy'] as $alias) {
         $native = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Legacy\\' . $alias;
         if ((new \ReflectionClass($alias))->getName() !== $native) {
