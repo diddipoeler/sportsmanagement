@@ -4,10 +4,12 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/sportsmanagement.php'
       - 'site/models/scoresheet.php'
       - 'admin/sportsmanagement.php'
       - 'admin/models/smextxmleditor.php'
+      - 'admin/src/Model/SmextxmleditorModel.php'
       - 'admin/controllers/smextxmleditor.php'
       - 'admin/tables/sportstype.php'
       - 'modules/mod_sportsmanagement_google_calendar/tmpl/default.php'
@@ -16,10 +18,12 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/sportsmanagement.php'
       - 'site/models/scoresheet.php'
       - 'admin/sportsmanagement.php'
       - 'admin/models/smextxmleditor.php'
+      - 'admin/src/Model/SmextxmleditorModel.php'
       - 'admin/controllers/smextxmleditor.php'
       - 'admin/tables/sportstype.php'
       - 'modules/mod_sportsmanagement_google_calendar/tmpl/default.php'
@@ -42,11 +46,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/smextxmleditor.php
           files=(
             site/sportsmanagement.php
             site/models/scoresheet.php
             admin/sportsmanagement.php
-            admin/models/smextxmleditor.php
+            admin/src/Model/SmextxmleditorModel.php
             admin/controllers/smextxmleditor.php
             admin/tables/sportstype.php
             modules/mod_sportsmanagement_google_calendar/tmpl/default.php

@@ -5,9 +5,11 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/views/staff/tmpl/default_info.php'
       - 'site/tmpl/staff/default_info.php'
       - 'admin/models/installhelper.php'
+      - 'admin/src/Model/InstallhelperModel.php'
       - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.xml'
       - 'modules/mod_sportsmanagement_randomplayer/services/provider.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
@@ -18,9 +20,11 @@ on:
     branches:
       - master
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/views/staff/tmpl/default_info.php'
       - 'site/tmpl/staff/default_info.php'
       - 'admin/models/installhelper.php'
+      - 'admin/src/Model/InstallhelperModel.php'
       - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.xml'
       - 'modules/mod_sportsmanagement_randomplayer/services/provider.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
@@ -45,10 +49,11 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/staff/tmpl/default_info.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/installhelper.php
 
           files=(
             site/tmpl/staff/default_info.php
-            admin/models/installhelper.php
+            admin/src/Model/InstallhelperModel.php
             modules/mod_sportsmanagement_randomplayer/services/provider.php
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_randomplayer/tmpl/default.php
@@ -81,7 +86,7 @@ jobs:
           native_layout='modules/mod_sportsmanagement_randomplayer/tmpl/native.php'
 
 
-          grep -Fq "LegacyModelAliases::loadAdminBridge('InstallhelperModel', 'sportsmanagementModelinstallhelper')" "$admin_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$admin_bridge" InstallhelperModel sportsmanagementModelinstallhelper
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
 
           grep -Fq 'new ModuleDispatcherFactory' "$provider"

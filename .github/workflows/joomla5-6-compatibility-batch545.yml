@@ -10,6 +10,7 @@ on:
       - 'admin/models/clubnames.php'
       - 'admin/src/Model/ClubnamesModel.php'
       - 'admin/models/databasetools.php'
+      - 'admin/src/Model/DatabasetoolsModel.php'
       - 'admin/models/extrafields.php'
       - 'admin/src/Model/ExtrafieldsModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch545.yml'
@@ -22,6 +23,7 @@ on:
       - 'admin/models/clubnames.php'
       - 'admin/src/Model/ClubnamesModel.php'
       - 'admin/models/databasetools.php'
+      - 'admin/src/Model/DatabasetoolsModel.php'
       - 'admin/models/extrafields.php'
       - 'admin/src/Model/ExtrafieldsModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch545.yml'
@@ -42,6 +44,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/databasetools.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/statistic.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/clubnames.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/extrafields.php

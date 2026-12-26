@@ -44,6 +44,12 @@ jobs:
         run: |
           test ! -e site/helpers/countries.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/currentseasons.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/databasetools.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/github.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/githubinstall.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/imagelist.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/installhelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/club.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/league.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/playground.php
@@ -169,20 +175,20 @@ jobs:
             admin/src/Model/ClubnameModel.php
             admin/src/Model/ClubnamesModel.php
             admin/src/Model/ClubsModel.php
-            admin/models/currentseasons.php
+            admin/src/Model/CurrentseasonsModel.php
             admin/models/databasetool.php
-            admin/models/databasetools.php
+            admin/src/Model/DatabasetoolsModel.php
             admin/src/Model/DivisionModel.php
             admin/src/Model/DivisionsModel.php
             admin/src/Model/EventtypeModel.php
             admin/src/Model/EventtypesModel.php
             admin/src/Model/ExtrafieldModel.php
             admin/src/Model/ExtrafieldsModel.php
-            admin/models/github.php
-            admin/models/githubinstall.php
+            admin/src/Model/GithubModel.php
+            admin/src/Model/GithubinstallModel.php
             admin/models/imagehandler.php
-            admin/models/imagelist.php
-            admin/models/installhelper.php
+            admin/src/Model/ImagelistModel.php
+            admin/src/Model/InstallhelperModel.php
             admin/src/Model/JlextassociationModel.php
             admin/src/Model/JlextassociationsModel.php
             admin/src/Model/JlextcountriesModel.php

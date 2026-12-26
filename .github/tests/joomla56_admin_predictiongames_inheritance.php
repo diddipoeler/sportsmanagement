@@ -20,7 +20,20 @@ namespace {
 
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
-    require $root . '/admin/models/predictiongames.php';
+    spl_autoload_register(static function (string $class) use ($root): void {
+        $prefix = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\';
+        if (str_starts_with($class, $prefix)) {
+            $path = $root . '/admin/src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+            if (is_file($path)) {
+                require_once $path;
+            }
+        }
+    });
+    require_once $root . '/admin/src/Legacy/LegacyAdministratorMvcAliases.php';
+    \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorMvcAliases::register();
+    if (!class_exists('sportsmanagementModelPredictionGames')) {
+        throw new RuntimeException('Prediction game lazy alias is missing.');
+    }
 
     $accessor = new ReflectionMethod(PredictiongamesModel::class, 'getSportsManagementDatabase');
     if ($accessor->isStatic() || !$accessor->isPublic()

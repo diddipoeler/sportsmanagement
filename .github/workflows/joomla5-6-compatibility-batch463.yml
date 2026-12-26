@@ -4,18 +4,22 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/rosteralltime.php'
       - 'site/src/Model/RosteralltimeModel.php'
       - 'admin/models/seasonteam.php'
+      - 'admin/src/Model/SeasonteamModel.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch463.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/rosteralltime.php'
       - 'site/src/Model/RosteralltimeModel.php'
       - 'admin/models/seasonteam.php'
+      - 'admin/src/Model/SeasonteamModel.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch463.yml'
@@ -36,6 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/seasonteam.php
           files=(
             site/models/rosteralltime.php
             admin/models/seasonteam.php
@@ -76,7 +81,7 @@ jobs:
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
-          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/seasonteam.php
+          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/src/Model/SeasonteamModel.php
 
           test ! -e modules/mod_sportsmanagement_clubicons/helper.php
           grep -Fq "getHelper('ClubiconsHelper')" modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php

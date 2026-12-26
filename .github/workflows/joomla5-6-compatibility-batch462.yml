@@ -4,20 +4,24 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/treetonode.php'
       - 'admin/models/teamstaff.php'
+      - 'admin/src/Model/TeamstaffModel.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch462.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/treetonode.php'
       - 'admin/models/teamstaff.php'
+      - 'admin/src/Model/TeamstaffModel.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch462.yml'
@@ -38,6 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamstaff.php
           files=(
             site/models/treetonode.php
             admin/models/teamstaff.php
@@ -49,6 +54,11 @@ jobs:
                 site/models/treetonode.php)
                   python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
                   php -l site/src/Model/TreetonodeModel.php
+                  continue
+                  ;;
+                admin/models/teamstaff.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Model/TeamstaffModel.php
                   continue
                   ;;
               esac
@@ -66,11 +76,10 @@ jobs:
           grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/treetonode.php
-          grep -Fq "LegacyModelAliases::loadAdminBridge('TeamstaffModel', 'sportsmanagementModelteamstaff')" admin/models/teamstaff.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'SportsManagement native model could not be loaded:' admin/src/Legacy/LegacyModelAliases.php
 
-          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/teamstaff.php
+          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/src/Model/TeamstaffModel.php
 
           test ! -e modules/mod_sportsmanagement_act_season/helper.php
           grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php

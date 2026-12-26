@@ -4,28 +4,34 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/trainingsdata.php'
       - 'admin/src/Model/TrainingsdataModel.php'
       - 'admin/models/teamstaffs.php'
       - 'admin/src/Model/TeamstaffsModel.php'
       - 'admin/models/currentseasons.php'
+      - 'admin/src/Model/CurrentseasonsModel.php'
       - 'admin/models/smimageimports.php'
       - 'admin/src/Model/SmimageimportsModel.php'
       - 'admin/models/projectteams.php'
       - 'admin/models/teamplayers.php'
+      - 'admin/src/Model/TeamplayersModel.php'
       - '.github/workflows/joomla5-6-admin-model-bridges-batch374.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/trainingsdata.php'
       - 'admin/src/Model/TrainingsdataModel.php'
       - 'admin/models/teamstaffs.php'
       - 'admin/src/Model/TeamstaffsModel.php'
       - 'admin/models/currentseasons.php'
+      - 'admin/src/Model/CurrentseasonsModel.php'
       - 'admin/models/smimageimports.php'
       - 'admin/src/Model/SmimageimportsModel.php'
       - 'admin/models/projectteams.php'
       - 'admin/models/teamplayers.php'
+      - 'admin/src/Model/TeamplayersModel.php'
       - '.github/workflows/joomla5-6-admin-model-bridges-batch374.yml'
 
 permissions:
@@ -45,6 +51,8 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/trainingsdata.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/currentseasons.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamplayers.php
           files=(
             admin/models/trainingsdata.php
             admin/models/teamstaffs.php

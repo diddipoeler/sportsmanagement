@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictiongroup.php'
+      - 'admin/src/Model/PredictiongroupModel.php'
       - 'admin/models/projectposition.php'
       - 'admin/src/Model/ProjectpositionModel.php'
       - 'admin/models/rosterposition.php'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictiongroup.php'
+      - 'admin/src/Model/PredictiongroupModel.php'
       - 'admin/models/projectposition.php'
       - 'admin/src/Model/ProjectpositionModel.php'
       - 'admin/models/rosterposition.php'
@@ -38,6 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictiongroup.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectposition.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/rosterposition.php
           files=(

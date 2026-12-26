@@ -4,10 +4,13 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/githubinstall.php'
+      - 'admin/src/Model/GithubinstallModel.php'
       - 'admin/models/templates.php'
       - 'admin/src/Model/TemplatesModel.php'
       - 'admin/models/predictiongames.php'
+      - 'admin/src/Model/PredictiongamesModel.php'
       - 'admin/models/predictionmembers.php'
       - 'admin/src/Model/PredictionmembersModel.php'
       - 'admin/models/predictiontemplates.php'
@@ -16,10 +19,13 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/githubinstall.php'
+      - 'admin/src/Model/GithubinstallModel.php'
       - 'admin/models/templates.php'
       - 'admin/src/Model/TemplatesModel.php'
       - 'admin/models/predictiongames.php'
+      - 'admin/src/Model/PredictiongamesModel.php'
       - 'admin/models/predictionmembers.php'
       - 'admin/src/Model/PredictionmembersModel.php'
       - 'admin/models/predictiontemplates.php'
@@ -44,6 +50,8 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictionmembers.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/templates.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/githubinstall.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictiongames.php
           files=(
             admin/models/githubinstall.php
             admin/models/templates.php
@@ -75,5 +83,5 @@ jobs:
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
           done
-          ! grep -Fq -- '@version    4.24.00' admin/models/githubinstall.php
+          ! grep -Fq -- '@version    4.24.00' admin/src/Model/GithubinstallModel.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/githubinstall.php GithubinstallModel sportsmanagementModelgithubinstall

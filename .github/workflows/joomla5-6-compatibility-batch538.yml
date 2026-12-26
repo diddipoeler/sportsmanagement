@@ -4,16 +4,20 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/trainingdata.php'
       - 'admin/src/Model/TrainingdataModel.php'
       - 'admin/models/teamplayer.php'
+      - 'admin/src/Model/TeamplayerModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch538.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/trainingdata.php'
       - 'admin/src/Model/TrainingdataModel.php'
       - 'admin/models/teamplayer.php'
+      - 'admin/src/Model/TeamplayerModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch538.yml'
 
 permissions:
@@ -33,6 +37,7 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/trainingdata.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamplayer.php
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamplayer.php
           php -l admin/src/Model/TrainingdataModel.php

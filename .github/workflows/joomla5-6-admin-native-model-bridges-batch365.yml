@@ -22,6 +22,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/imagelist.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/installhelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextassociation.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextassociations.php
           files=(
@@ -50,4 +52,4 @@ jobs:
             ! grep -Fq -- 'Restricted access' "$file"
             python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done
-          ! grep -Fq -- '@version    4.24.00' admin/models/imagelist.php
+          ! grep -Fq -- '@version    4.24.00' admin/src/Model/ImagelistModel.php

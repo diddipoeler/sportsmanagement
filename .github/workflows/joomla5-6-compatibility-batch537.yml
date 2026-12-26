@@ -4,16 +4,20 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/seasonperson.php'
       - 'admin/src/Model/SeasonpersonModel.php'
       - 'admin/models/seasonteam.php'
+      - 'admin/src/Model/SeasonteamModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch537.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/seasonperson.php'
       - 'admin/src/Model/SeasonpersonModel.php'
       - 'admin/models/seasonteam.php'
+      - 'admin/src/Model/SeasonteamModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch537.yml'
 
 permissions:
@@ -32,6 +36,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/seasonteam.php
 
           files=(
             admin/models/seasonperson.php

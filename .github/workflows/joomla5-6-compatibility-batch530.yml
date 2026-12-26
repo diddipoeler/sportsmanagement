@@ -4,18 +4,22 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'site/controllers/ajax.php'
       - 'admin/models/github.php'
+      - 'admin/src/Model/GithubModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch530.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'site/controllers/ajax.php'
       - 'admin/models/github.php'
+      - 'admin/src/Model/GithubModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch530.yml'
@@ -36,10 +40,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/github.php
 
           files=(
             site/controllers/ajax.php
-            admin/models/github.php
+            admin/src/Model/GithubModel.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
 
@@ -52,7 +57,6 @@ jobs:
           done
 
           grep -Fq -- "is_file(\$legacyAjaxController)" site/controllers/ajax.php
-          grep -Fq "LegacyModelAliases::loadNativeBridge('GithubModel', 'sportsmanagementModelgithub')" admin/models/github.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'SportsManagementDatabaseResolver::resolve($database)' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php

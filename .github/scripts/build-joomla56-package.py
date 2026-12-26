@@ -642,6 +642,19 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "admin/models/currentseasons.php": "907c21198c3e1ffc20516363d86e42d8a77ca5a37542df23c8f495383150d00d",
+    "admin/models/databasetools.php": "8d7ff10db18a616bb33d67535e2f0ca51c5629aee9df8c9ff77e32be0153893e",
+    "admin/models/github.php": "aaa1f3ad4f0216100736418c7de776a6346153979f707b5bb2565c9800b79a1e",
+    "admin/models/githubinstall.php": "06bb5520b9f704f06a855ae2720f0caa0142411a0a5720a953682cf5a578e70b",
+    "admin/models/imagelist.php": "63ba09bfbb83f06444182cfaaf62fd0c39c98f53e5e42589872ec59afa351aea",
+    "admin/models/installhelper.php": "38e80d943e9c8519cd7a5864e7a41bb7cc886ecf5f3fc1a96e3f656624545722",
+    "admin/models/predictiongames.php": "b5aad719ecceb5680637b1574f5473040e248c78ac32219024c471678ecaf428",
+    "admin/models/predictiongroup.php": "d7433dcd3384da8a63819f58ec87e128d3341ab11cf223cfa164f457fd138e6e",
+    "admin/models/seasonteam.php": "a76508748dddf155dc9c9e4ec71c2237e0b54579d22f13f37bb1ec5dc25f60ff",
+    "admin/models/smextxmleditor.php": "64f484abb68afba3c25766e67bd108e653551fff56e684db6e58a187d7407123",
+    "admin/models/teamplayer.php": "78634d2fe754612b79fd976ff25414b0fa789beea2953b8b76f7529cda8e3ab9",
+    "admin/models/teamplayers.php": "0e6ca145b494db9e9a4d5cf77724ae11881c6b801f02909e087f22fb2ebcd2ce",
+    "admin/models/teamstaff.php": "673648414424285c47f1ca011e67ec4ee16f8f834a691450b50f24e220975b71",
     "admin/models/club.php": "926d9f40634e9b6c904d477c748740721073ca6202b7481ba38c1c11245dcace",
     "admin/models/league.php": "fd5bf9f7db4145826b8fd4161bc63807fa812870bd24fe462ebfe167c2446e2b",
     "admin/models/playground.php": "c678aea37e5d5d1a3529f211f7f7589777d8f8f7cace152b7fe4fca3b9a4bfe4",

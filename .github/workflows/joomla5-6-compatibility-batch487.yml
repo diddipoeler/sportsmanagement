@@ -4,8 +4,10 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/models/teamplayer.php'
+      - 'admin/src/Model/TeamplayerModel.php'
       - 'admin/tables/jsmgcalendarimport.php'
       - 'admin/tables/jsmgcalendarcomment.php'
       - 'admin/src/Table/JsmgcalendarcommentTable.php'
@@ -13,8 +15,10 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/models/teamplayer.php'
+      - 'admin/src/Model/TeamplayerModel.php'
       - 'admin/tables/jsmgcalendarimport.php'
       - 'admin/tables/jsmgcalendarcomment.php'
       - 'admin/src/Table/JsmgcalendarcommentTable.php'
@@ -36,6 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamplayer.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/jsmgcalendarcomment.php
           files=(
             admin/src/Model/TeamplayerModel.php

@@ -10,6 +10,7 @@ on:
       - 'admin/models/clubname.php'
       - 'admin/src/Model/ClubnameModel.php'
       - 'admin/models/currentseasons.php'
+      - 'admin/src/Model/CurrentseasonsModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch534.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -20,6 +21,7 @@ on:
       - 'admin/models/clubname.php'
       - 'admin/src/Model/ClubnameModel.php'
       - 'admin/models/currentseasons.php'
+      - 'admin/src/Model/CurrentseasonsModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch534.yml'
 
 permissions:
@@ -38,6 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/currentseasons.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/agegroup.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/clubname.php
 

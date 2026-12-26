@@ -4,18 +4,26 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/githubinstall.php'
+      - 'admin/src/Model/GithubinstallModel.php'
       - 'admin/models/github.php'
+      - 'admin/src/Model/GithubModel.php'
       - 'admin/models/ajax.php'
       - 'admin/models/imagelist.php'
+      - 'admin/src/Model/ImagelistModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch556.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/githubinstall.php'
+      - 'admin/src/Model/GithubinstallModel.php'
       - 'admin/models/github.php'
+      - 'admin/src/Model/GithubModel.php'
       - 'admin/models/ajax.php'
       - 'admin/models/imagelist.php'
+      - 'admin/src/Model/ImagelistModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch556.yml'
 
 permissions:
@@ -34,12 +42,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/github.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/githubinstall.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/imagelist.php
 
           files=(
-            admin/models/githubinstall.php
-            admin/models/github.php
-            admin/models/ajax.php
-            admin/models/imagelist.php
+            admin/src/Model/GithubinstallModel.php
+            admin/src/Model/GithubModel.php
+            admin/src/Model/AjaxModel.php
+            admin/src/Model/ImagelistModel.php
           )
 
           for file in "${files[@]}"; do
@@ -48,10 +59,15 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' "$file"
           done
 
-          grep -Fq -- 'GithubinstallModel::class =>' admin/models/githubinstall.php
-          grep -Fq -- 'GithubModel::class =>' admin/models/github.php
-          grep -Fq -- 'AjaxModel::class =>' admin/models/ajax.php
-          grep -Fq -- 'ImagelistModel::class =>' admin/models/imagelist.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/githubinstall.php
+          grep -Fq 'class GithubinstallModel extends BaseDatabaseModel' admin/src/Model/GithubinstallModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/github.php
+          grep -Fq 'class GithubModel extends BaseDatabaseModel' admin/src/Model/GithubModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/ajax.php
+          grep -Fq 'class AjaxModel extends BaseDatabaseModel' admin/src/Model/AjaxModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/imagelist.php
+          grep -Fq 'class ImagelistModel extends ListModel' admin/src/Model/ImagelistModel.php
+          grep -Fq 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php

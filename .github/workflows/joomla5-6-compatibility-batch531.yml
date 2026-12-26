@@ -4,16 +4,20 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/controllers/ajax.json.php'
       - 'admin/models/githubinstall.php'
+      - 'admin/src/Model/GithubinstallModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch531.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/controllers/ajax.json.php'
       - 'admin/models/githubinstall.php'
+      - 'admin/src/Model/GithubinstallModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch531.yml'
@@ -34,10 +38,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/githubinstall.php
 
           files=(
             site/controllers/ajax.json.php
-            admin/models/githubinstall.php
+            admin/src/Model/GithubinstallModel.php
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           )
 
@@ -50,7 +55,6 @@ jobs:
           done
 
           grep -Fq -- 'foreach (array_keys($nativeDependencies) as $requiredClass)' site/controllers/ajax.json.php
-          grep -Fq "LegacyModelAliases::loadNativeBridge('GithubinstallModel', 'sportsmanagementModelgithubinstall')" admin/models/githubinstall.php
           grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'mixed $params' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php

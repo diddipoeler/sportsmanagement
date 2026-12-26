@@ -12,6 +12,7 @@ on:
       - 'admin/models/predictiongame.php'
       - 'admin/src/Model/PredictiongameModel.php'
       - 'admin/models/predictiongames.php'
+      - 'admin/src/Model/PredictiongamesModel.php'
       - 'admin/models/predictiongroups.php'
       - 'admin/src/Model/PredictiongroupsModel.php'
       - 'admin/models/predictionmembers.php'
@@ -28,6 +29,7 @@ on:
       - 'admin/models/predictiongame.php'
       - 'admin/src/Model/PredictiongameModel.php'
       - 'admin/models/predictiongames.php'
+      - 'admin/src/Model/PredictiongamesModel.php'
       - 'admin/models/predictiongroups.php'
       - 'admin/src/Model/PredictiongroupsModel.php'
       - 'admin/models/predictionmembers.php'
@@ -52,6 +54,7 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/trainingsdata.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictionmembers.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictiongames.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/sportstype.php
 
           files=(

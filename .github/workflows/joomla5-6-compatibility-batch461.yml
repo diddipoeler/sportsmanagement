@@ -4,22 +4,26 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/teamstree.php'
       - 'site/src/Model/TeamstreeModel.php'
       - 'admin/models/teamplayer.php'
+      - 'admin/src/Model/TeamplayerModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch461.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/teamstree.php'
       - 'site/src/Model/TeamstreeModel.php'
       - 'admin/models/teamplayer.php'
+      - 'admin/src/Model/TeamplayerModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch461.yml'
@@ -40,6 +44,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamplayer.php
           files=(
             site/models/teamstree.php
             admin/models/teamplayer.php
@@ -74,11 +79,10 @@ jobs:
           grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
 
 
-          grep -Fq "LegacyModelAliases::loadAdminBridge('TeamplayerModel', 'sportsmanagementModelteamplayer')" admin/models/teamplayer.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'SportsManagement native model could not be loaded:' admin/src/Legacy/LegacyModelAliases.php
 
-          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/teamplayer.php
+          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/src/Model/TeamplayerModel.php
 
           test ! -e modules/mod_sportsmanagement_ranking/helper.php
           grep -Fq "getHelper('RankingHelper')" modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php

@@ -4,18 +4,22 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/teamstats.php'
       - 'site/src/Model/TeamstatsModel.php'
       - 'admin/models/predictiongroup.php'
+      - 'admin/src/Model/PredictiongroupModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch465.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/teamstats.php'
       - 'site/src/Model/TeamstatsModel.php'
       - 'admin/models/predictiongroup.php'
+      - 'admin/src/Model/PredictiongroupModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch465.yml'
@@ -36,6 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictiongroup.php
           files=(
             site/models/teamstats.php
             admin/models/predictiongroup.php
@@ -70,10 +75,9 @@ jobs:
           grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
 
-          grep -Fq "LegacyModelAliases::loadAdminBridge('PredictiongroupModel', 'sportsmanagementModelpredictiongroup')" admin/models/predictiongroup.php
           grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
-          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/predictiongroup.php
+          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/src/Model/PredictiongroupModel.php
 
           test ! -e modules/mod_sportsmanagement_rquotes/helper.php
           grep -Fq "getHelper('RquotesHelper')" modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php

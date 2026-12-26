@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictiongroup.php'
+      - 'admin/src/Model/PredictiongroupModel.php'
       - 'admin/models/predictionround.php'
       - 'admin/models/projectposition.php'
       - 'admin/src/Model/ProjectpositionModel.php'
@@ -14,6 +15,7 @@ on:
       - 'admin/models/rosterposition.php'
       - 'admin/src/Model/RosterpositionModel.php'
       - 'admin/models/currentseasons.php'
+      - 'admin/src/Model/CurrentseasonsModel.php'
       - 'admin/models/smimageimports.php'
       - 'admin/src/Model/SmimageimportsModel.php'
       - '.github/workflows/joomla5-6-admin-special-models-batch351.yml'
@@ -22,6 +24,7 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictiongroup.php'
+      - 'admin/src/Model/PredictiongroupModel.php'
       - 'admin/models/predictionround.php'
       - 'admin/models/projectposition.php'
       - 'admin/src/Model/ProjectpositionModel.php'
@@ -30,6 +33,7 @@ on:
       - 'admin/models/rosterposition.php'
       - 'admin/src/Model/RosterpositionModel.php'
       - 'admin/models/currentseasons.php'
+      - 'admin/src/Model/CurrentseasonsModel.php'
       - 'admin/models/smimageimports.php'
       - 'admin/src/Model/SmimageimportsModel.php'
       - '.github/workflows/joomla5-6-admin-special-models-batch351.yml'
@@ -50,6 +54,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/currentseasons.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictiongroup.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectposition.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/rosterposition.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextfederation.php

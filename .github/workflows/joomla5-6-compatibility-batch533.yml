@@ -4,18 +4,24 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/imagelist.php'
+      - 'admin/src/Model/ImagelistModel.php'
       - 'admin/models/ajax.php'
       - 'admin/models/installhelper.php'
+      - 'admin/src/Model/InstallhelperModel.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch533.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/imagelist.php'
+      - 'admin/src/Model/ImagelistModel.php'
       - 'admin/models/ajax.php'
       - 'admin/models/installhelper.php'
+      - 'admin/src/Model/InstallhelperModel.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch533.yml'
@@ -36,11 +42,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/imagelist.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/installhelper.php
 
           files=(
-            admin/models/imagelist.php
+            admin/src/Model/ImagelistModel.php
             admin/models/ajax.php
-            admin/models/installhelper.php
+            admin/src/Model/InstallhelperModel.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           )
 
@@ -52,12 +60,10 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- "LegacyModelAliases::loadNativeBridge('ImagelistModel', 'sportsmanagementModelimagelist');" admin/models/imagelist.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- "LegacyModelAliases::loadNativeBridge('AjaxModel', 'sportsmanagementModelAjax');" admin/models/ajax.php
-          grep -Fq -- "LegacyModelAliases::loadAdminBridge('InstallhelperModel', 'sportsmanagementModelinstallhelper');" admin/models/installhelper.php
           grep -Fq -- "self::loadBridge(\$target, \$legacy, 'SportsManagementAdminModel');" admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           grep -Fq -- '(new ClubBirthdayHelper())->getData($registry, $app, $database)' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php

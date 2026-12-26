@@ -4,14 +4,18 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictiongroup.php'
+      - 'admin/src/Model/PredictiongroupModel.php'
       - 'admin/models/predictionmember.php'
       - 'admin/src/Model/PredictionmemberModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch554.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictiongroup.php'
+      - 'admin/src/Model/PredictiongroupModel.php'
       - 'admin/models/predictionmember.php'
       - 'admin/src/Model/PredictionmemberModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch554.yml'
@@ -33,6 +37,7 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictionmember.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictiongroup.php
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictiongroup.php
           for name in Predictiongroup Predictionmember; do

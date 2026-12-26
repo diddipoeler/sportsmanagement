@@ -6,7 +6,9 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/teamstaff.php'
+      - 'admin/src/Model/TeamstaffModel.php'
       - 'admin/models/teamplayer.php'
+      - 'admin/src/Model/TeamplayerModel.php'
       - 'admin/models/treeto.php'
       - 'admin/src/Model/TreetoModel.php'
       - 'admin/models/club.php'
@@ -17,7 +19,9 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/teamstaff.php'
+      - 'admin/src/Model/TeamstaffModel.php'
       - 'admin/models/teamplayer.php'
+      - 'admin/src/Model/TeamplayerModel.php'
       - 'admin/models/treeto.php'
       - 'admin/src/Model/TreetoModel.php'
       - 'admin/models/club.php'
@@ -40,6 +44,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamplayer.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamstaff.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/club.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treeto.php
 
