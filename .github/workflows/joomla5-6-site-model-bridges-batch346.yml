@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/predictionrules.php'
       - 'site/src/Model/PredictionrulesModel.php'
       - 'site/models/updsportsmanagement.php'
@@ -12,10 +13,12 @@ on:
       - 'site/models/sishandball.php'
       - 'site/src/Model/SishandballModel.php'
       - 'site/models/hitlist.php'
+      - 'site/src/Model/HitlistModel.php'
       - '.github/workflows/joomla5-6-site-model-bridges-batch346.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/predictionrules.php'
       - 'site/src/Model/PredictionrulesModel.php'
       - 'site/models/updsportsmanagement.php'
@@ -24,6 +27,7 @@ on:
       - 'site/models/sishandball.php'
       - 'site/src/Model/SishandballModel.php'
       - 'site/models/hitlist.php'
+      - 'site/src/Model/HitlistModel.php'
       - '.github/workflows/joomla5-6-site-model-bridges-batch346.yml'
 
 permissions:
@@ -51,6 +55,15 @@ jobs:
             site/models/hitlist.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/hitlist.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/HitlistModel.php
+                  continue
+                  ;;
+              esac
+            fi
             if [[ "$file" == site/models/imagehandler.php ]]; then
               grep -Fq -- 'class_alias(' "$file"
               grep -Fq -- 'throw new \RuntimeException' "$file"

@@ -7,6 +7,7 @@ on:
       - 'site/models/editclub.php'
       - 'site/models/statsrankingteams.php'
       - 'site/models/person.php'
+      - 'site/src/Model/PersonModel.php'
       - 'site/models/editprojectteam.php'
       - 'site/models/nextmatch.php'
       - 'site/src/Model/NextmatchModel.php'
@@ -20,6 +21,7 @@ on:
       - 'site/models/editclub.php'
       - 'site/models/statsrankingteams.php'
       - 'site/models/person.php'
+      - 'site/src/Model/PersonModel.php'
       - 'site/models/editprojectteam.php'
       - 'site/models/nextmatch.php'
       - 'site/src/Model/NextmatchModel.php'
@@ -54,6 +56,15 @@ jobs:
             site/src/Model/MatchreportLegacyModel.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/person.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/PersonModel.php
+                  continue
+                  ;;
+              esac
+            fi
             if [[ ! -e "$file" ]]; then
               case "$file" in
                 site/models/nextmatch.php)

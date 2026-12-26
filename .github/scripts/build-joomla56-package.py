@@ -642,6 +642,35 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "site/models/about.php": "fda5d8535fcfbaf039a2b8502c612ffd5357a76695ef96d884c9376d6ee7c460",
+    "site/models/allclubs.php": "127d79e47d4cac5d51a9c87b152fa96e1425252740e0393e1363b4b4bda463eb",
+    "site/models/allleagues.php": "80fb955427d65f5f7120e34cf2568381885788d13c17dcc20bbb5b701720715f",
+    "site/models/allpersons.php": "430d2964b2875a7b0a4ab1befddbea25abd0dc8910e1aa9f626798378596c19f",
+    "site/models/allplaygrounds.php": "0a640391f5f6e021b6cb26b37b25a7ede75fad0473f7e9173dcc6cb9706472af",
+    "site/models/allprojectrounds.php": "c0cafc71604b12c055396d61651b7a17e9f39d81a5c258f32914db05b2cfaf42",
+    "site/models/allprojects.php": "7cf836e6085198d4936e236844e468b5a2a91d6f56b7cbdd922f822d765a600f",
+    "site/models/allteams.php": "32a330b44a868ba7387cfcc8ddcbb69bfcedea83b7ae538c74304da9977e2d36",
+    "site/models/clubinfo.php": "d1030caef0bd7003efeb1c82963661ae202c535151b8ef0ba2b66be7ab0c760a",
+    "site/models/clubplan.php": "6036da487869391bc00c714ea609a8dbcd98a4b61696fa317e85ed6430d4d7d9",
+    "site/models/clubs.php": "3c72e5916450cd2f4ffc91a96e3672bb46c7480fcb8f928e9f3f1e89401ca6b8",
+    "site/models/curve.php": "2879c3d18c51ae005fa18f6c23107597dd084a1d30ce4935437c508024985018",
+    "site/models/event.php": "1f47ea0f59dda1b52cbdddd7f140809547cf872ef5a8e1bed0caba352080707b",
+    "site/models/eventsranking.php": "8fe291e29001beb77f95fcd90de1fb2b1bd4ea596e7f714e74a4617b9b81d2e4",
+    "site/models/hitlist.php": "a9d2724040b6aa12c67589fd79ab58e4ff818b193e119970fdb83170900b2831",
+    "site/models/ical.php": "9a208f5fb7621c6399835f00a4d203b8b4c47e3eb48c480dc2229cefc9778541",
+    "site/models/jsonfeed.php": "a29636fa04f509ffe30bc67994b515bdd73c7c2d78ee548d981826555ee6112e",
+    "site/models/matrix.php": "b262296c2d445466331519ea08b8d2df9dd8bdb4d5853df337f338fc58698b05",
+    "site/models/person.php": "5e8c8e0d7dd9054a77c41316dae57dc6aba71080aa910d9ebab345dd7d1d6396",
+    "site/models/playground.php": "533ad993cc8e41acf75531ba654571bedd01b45168436e2dfef439b3b1d30c18",
+    "site/models/predictionentry.php": "6eafbeb94ccb1331ada1b3b76af3c49553da225db3fa31380980b452d2748bbc",
+    "site/models/predictionusers.php": "8eca64d06ba6c57d567cd2f8287e877601b5d1dc010abcce66400c8d29bbf3fb",
+    "site/models/rankingalltime.php": "0957e1544a1f5e36a54d219c59744962527cf72366e6f60b26e78d3a23a998a8",
+    "site/models/referee.php": "e8de81a52d3047f3b277aecb3ae29b10292b0eab79e1692979460844d2adfcbb",
+    "site/models/roster.php": "e63a0c81228924197bc1467aeea039ab66a208d0483f2fc69f6d68b9c19b61a1",
+    "site/models/scoresheet.php": "c95b75c75440837f2524dec9bf759a76eb05d326a11c59b4c3f48eec18ed39cb",
+    "site/models/staff.php": "4a22a1d8592b425c04ae87bd5cfdfebdeccf1954deb0492a5b8f92db4e141e9b",
+    "site/models/stats.php": "4a0ed3c9011333a92cae4dbd93996c86d8f350dc15f997549a2d5a54f4d98fb2",
+    "site/models/teams.php": "540011321b48f383ee4ec9f92eded2ec7d1fe0f0beb94186e8300d757cdb4d90",
     "admin/models/cpanel.php": "85d563bb3d961a63abeff1ffc5db99de32f2f1ecb18dedc2771aeb16ba8ab246",
     "admin/models/imagehandler.php": "4a06a2c24d6cbf3b51a1b6634e51eb8515b314941ab4466b8fe9d35ef68546e6",
     "admin/models/jlxmlimport.php": "f14dc3cd46fb803f95d3f62a7807256bf4899faa6735bb8d46c0233985b1cf0e",
@@ -956,8 +985,12 @@ def retired_mvc_alias_registered(root, relative, target):
             return False
         code = registry.read_text(encoding="utf-8")
         reviewed = re.search(r"in_array\(\$name, \[(.*?)\], true\)", code, re.S)
-        return bool(reviewed and f"'{name}'" in reviewed.group(1)
-                    and f"'{name}' => '{target}'" in code)
+        models = re.search(r"private const MODELS = \[(.*?)\];", code, re.S)
+        return bool(reviewed and models and f"'{name}'" in reviewed.group(1)
+                    and f"'{name}' => '{target}'" in models.group(1)
+                    and "self::load($name);" in code
+                    and "class_alias($native, $legacy);" in code
+                    and "$target = self::MODELS[$name] ?? null;" in code)
     registry = root / "admin/src/Legacy" / (
         "LegacyTableAliases.php" if kind == "table" else "LegacyAdministratorMvcAliases.php")
     if not registry.is_file() or registry.is_symlink():

@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/sportsmanagement.php'
@@ -19,6 +20,7 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/sportsmanagement.php'
@@ -209,6 +211,140 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/about.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AboutModel.php
+                  continue
+                  ;;
+                site/models/allclubs.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AllclubsModel.php
+                  continue
+                  ;;
+                site/models/allleagues.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AllleaguesModel.php
+                  continue
+                  ;;
+                site/models/allpersons.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AllpersonsModel.php
+                  continue
+                  ;;
+                site/models/allplaygrounds.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AllplaygroundsModel.php
+                  continue
+                  ;;
+                site/models/allprojectrounds.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AllprojectroundsModel.php
+                  continue
+                  ;;
+                site/models/allprojects.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AllprojectsModel.php
+                  continue
+                  ;;
+                site/models/allteams.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AllteamsModel.php
+                  continue
+                  ;;
+                site/models/clubinfo.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/ClubinfoModel.php
+                  continue
+                  ;;
+                site/models/clubplan.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/ClubplanModel.php
+                  continue
+                  ;;
+                site/models/clubs.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/ClubsModel.php
+                  continue
+                  ;;
+                site/models/curve.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/CurveModel.php
+                  continue
+                  ;;
+                site/models/event.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/EventModel.php
+                  continue
+                  ;;
+                site/models/eventsranking.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/EventsrankingModel.php
+                  continue
+                  ;;
+                site/models/hitlist.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/HitlistModel.php
+                  continue
+                  ;;
+                site/models/jsonfeed.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/JsonfeedModel.php
+                  continue
+                  ;;
+                site/models/matrix.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/MatrixModel.php
+                  continue
+                  ;;
+                site/models/person.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/PersonModel.php
+                  continue
+                  ;;
+                site/models/playground.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/PlaygroundModel.php
+                  continue
+                  ;;
+                site/models/predictionentry.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/PredictionentryModel.php
+                  continue
+                  ;;
+                site/models/predictionusers.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/PredictionusersModel.php
+                  continue
+                  ;;
+                site/models/referee.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/RefereeModel.php
+                  continue
+                  ;;
+                site/models/roster.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/RosterModel.php
+                  continue
+                  ;;
+                site/models/staff.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/StaffModel.php
+                  continue
+                  ;;
+                site/models/stats.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/StatsModel.php
+                  continue
+                  ;;
+                site/models/teams.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/TeamsModel.php
+                  continue
+                  ;;
+              esac
+            fi
             test -f "$file"
             php -l "$file"
 

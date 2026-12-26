@@ -4,16 +4,22 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/helpers/html.php'
       - 'site/models/curve.php'
+      - 'site/src/Model/CurveModel.php'
       - 'site/models/eventsranking.php'
+      - 'site/src/Model/EventsrankingModel.php'
       - '.github/workflows/joomla5-6-site-helper-bridges-batch334.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/helpers/html.php'
       - 'site/models/curve.php'
+      - 'site/src/Model/CurveModel.php'
       - 'site/models/eventsranking.php'
+      - 'site/src/Model/EventsrankingModel.php'
       - '.github/workflows/joomla5-6-site-helper-bridges-batch334.yml'
 
 permissions:
@@ -35,6 +41,20 @@ jobs:
           test ! -e site/helpers/html.php
           files=(site/src/Helper/HtmlPresentationHelper.php site/models/curve.php site/models/eventsranking.php)
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/curve.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/CurveModel.php
+                  continue
+                  ;;
+                site/models/eventsranking.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/EventsrankingModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"

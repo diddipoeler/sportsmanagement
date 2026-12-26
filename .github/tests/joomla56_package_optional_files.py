@@ -514,7 +514,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 288)
+        self.assertEqual(len(retired), 317)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT) |
@@ -528,7 +528,32 @@ class OptionalFilesTest(unittest.TestCase):
             name = path.stem
             if client == "site" and kind == "Controller" and name == "predictionuser":
                 name = "predictionusers"
-            self.assertTrue((ROOT / client / "src" / kind / (name.capitalize() + kind + ".php")).is_file())
+            target = ("RankingalltimeCalculatorModel" if str(path) == "site/models/rankingalltime.php"
+                      else name.capitalize() + kind)
+            self.assertTrue((ROOT / client / "src" / kind / (target + ".php")).is_file())
+
+    def test_retired_site_model_requires_native_mapping_and_alias_loader(self):
+        path = PurePosixPath("site/models/rankingalltime.php")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            native = root / "site/src/Model/RankingalltimeCalculatorModel.php"
+            registry = root / "site/src/Legacy/LegacySiteModelAliases.php"
+            for file in (native, registry):
+                file.parent.mkdir(parents=True, exist_ok=True)
+            original = (ROOT / registry.relative_to(root)).read_text()
+            registry.write_text(original)
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            native.touch()
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}),
+                             {str(path): BUILDER.SOURCE_RETIRED_MVC_HASHES[str(path)]})
+            for fragment in ("'rankingalltime' => 'RankingalltimeCalculatorModel',",
+                             "class_alias($native, $legacy);", "self::load($name);"):
+                registry.write_text(original.replace(fragment, ""))
+                self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            registry.write_text(original)
+            native.unlink()
+            native.symlink_to(registry)
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
 
     def test_retired_mvc_requires_registration_and_native_class(self):
         path = PurePosixPath("admin/tables/confidential.php")

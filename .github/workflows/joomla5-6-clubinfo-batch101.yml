@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/src/View/Clubinfo/HtmlView.php'
       - 'site/src/Model/ClubinfoModel.php'
       - 'site/src/Model/ClubinfoViewDataModel.php'
@@ -17,6 +18,7 @@ on:
   pull_request:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/src/View/Clubinfo/HtmlView.php'
       - 'site/src/Model/ClubinfoModel.php'
       - 'site/src/Model/ClubinfoViewDataModel.php'
@@ -60,6 +62,15 @@ jobs:
           python3 .github/tests/joomla56_package_optional_files.py OptionalFilesTest.test_source_retired_site_layouts_keep_upgrade_hashes
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/clubinfo.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/ClubinfoModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             grep -Fq '@version    5.6.0' "$file"
             grep -Fq '@author     diddipoeler' "$file"

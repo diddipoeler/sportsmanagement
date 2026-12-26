@@ -4,22 +4,28 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/predictionranking.php'
       - 'site/src/Model/PredictionrankingModel.php'
       - 'site/models/predictionusers.php'
+      - 'site/src/Model/PredictionusersModel.php'
       - 'site/models/predictionresults.php'
       - 'site/src/Model/PredictionresultsModel.php'
       - 'site/models/predictionentry.php'
+      - 'site/src/Model/PredictionentryModel.php'
       - '.github/workflows/joomla5-6-site-prediction-bridges-batch377.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/predictionranking.php'
       - 'site/src/Model/PredictionrankingModel.php'
       - 'site/models/predictionusers.php'
+      - 'site/src/Model/PredictionusersModel.php'
       - 'site/models/predictionresults.php'
       - 'site/src/Model/PredictionresultsModel.php'
       - 'site/models/predictionentry.php'
+      - 'site/src/Model/PredictionentryModel.php'
       - '.github/workflows/joomla5-6-site-prediction-bridges-batch377.yml'
 
 permissions:
@@ -46,6 +52,20 @@ jobs:
             site/models/predictionentry.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/predictionentry.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/PredictionentryModel.php
+                  continue
+                  ;;
+                site/models/predictionusers.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/PredictionusersModel.php
+                  continue
+                  ;;
+              esac
+            fi
             if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ ]]; then
               python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
               if [[ ! -e "$file" ]]; then

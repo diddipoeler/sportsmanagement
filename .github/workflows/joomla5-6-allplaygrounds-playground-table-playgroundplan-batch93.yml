@@ -54,6 +54,15 @@ jobs:
           test "${#module_files[@]}" -gt 0
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/allplaygrounds.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AllplaygroundsModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             grep -Fq '@version    5.6.0' "$file"
             grep -Fq '@author' "$file"
@@ -67,7 +76,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq "LegacySiteModelAliases::load('allplaygrounds')" site/models/allplaygrounds.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/allplaygrounds.php
           grep -Fq "'allplaygrounds' => 'AllplaygroundsModel'" site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php

@@ -5,8 +5,10 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/ical.php'
+      - 'site/src/Model/IcalModel.php'
       - 'admin/models/league.php'
       - 'admin/src/Model/LeagueModel.php'
       - 'modules/mod_sportsmanagement_liveticker/mod_sportsmanagement_liveticker.xml'
@@ -19,8 +21,10 @@ on:
     branches:
       - master
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/ical.php'
+      - 'site/src/Model/IcalModel.php'
       - 'admin/models/league.php'
       - 'admin/src/Model/LeagueModel.php'
       - 'modules/mod_sportsmanagement_liveticker/mod_sportsmanagement_liveticker.xml'
@@ -57,6 +61,15 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/ical.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/IcalModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             grep -Fq '@version    5.6.0' "$file"
             grep -Fq '@author     diddipoeler' "$file"
@@ -75,7 +88,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq "LegacySiteModelAliases::load('ical')" site/models/ical.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/ical.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
 
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php

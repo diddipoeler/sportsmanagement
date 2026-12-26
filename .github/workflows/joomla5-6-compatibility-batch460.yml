@@ -4,7 +4,9 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/teams.php'
+      - 'site/src/Model/TeamsModel.php'
       - 'admin/models/projectreferee.php'
       - 'admin/src/Model/ProjectrefereeModel.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
@@ -13,7 +15,9 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/teams.php'
+      - 'site/src/Model/TeamsModel.php'
       - 'admin/models/projectreferee.php'
       - 'admin/src/Model/ProjectrefereeModel.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
@@ -43,6 +47,15 @@ jobs:
             modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/teams.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/TeamsModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -50,12 +63,12 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- "LegacySiteModelAliases::load('teams');" site/models/teams.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/teams.php
           grep -Fq -- "'teams' => 'TeamsModel'" site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
-          ! grep -Fq -- 'require_once JPATH_SITE' site/models/teams.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/teams.php
 
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php

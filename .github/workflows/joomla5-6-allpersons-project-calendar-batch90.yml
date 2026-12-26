@@ -6,6 +6,7 @@ on:
       - joomla5-6
     paths:
       - 'site/models/allpersons.php'
+      - 'site/src/Model/AllpersonsModel.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/project.php'
@@ -17,6 +18,7 @@ on:
       - master
     paths:
       - 'site/models/allpersons.php'
+      - 'site/src/Model/AllpersonsModel.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/project.php'
@@ -47,6 +49,15 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/allpersons.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AllpersonsModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             grep -Fq '@version    5.6.0' "$file"
             grep -Fq '@author     diddipoeler' "$file"
@@ -78,7 +89,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq "LegacySiteModelAliases::load('allpersons')" site/models/allpersons.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/allpersons.php
           grep -Fq "'allpersons' => 'AllpersonsModel'" site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
 

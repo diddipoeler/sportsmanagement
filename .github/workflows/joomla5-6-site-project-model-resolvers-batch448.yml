@@ -4,24 +4,32 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/clubplan.php'
+      - 'site/src/Model/ClubplanModel.php'
       - 'site/models/teamplan.php'
       - 'site/src/Model/TeamplanModel.php'
       - 'site/models/nextmatch.php'
       - 'site/src/Model/NextmatchModel.php'
       - 'site/models/person.php'
+      - 'site/src/Model/PersonModel.php'
       - 'site/models/clubinfo.php'
+      - 'site/src/Model/ClubinfoModel.php'
       - '.github/workflows/joomla5-6-site-project-model-resolvers-batch448.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/clubplan.php'
+      - 'site/src/Model/ClubplanModel.php'
       - 'site/models/teamplan.php'
       - 'site/src/Model/TeamplanModel.php'
       - 'site/models/nextmatch.php'
       - 'site/src/Model/NextmatchModel.php'
       - 'site/models/person.php'
+      - 'site/src/Model/PersonModel.php'
       - 'site/models/clubinfo.php'
+      - 'site/src/Model/ClubinfoModel.php'
       - '.github/workflows/joomla5-6-site-project-model-resolvers-batch448.yml'
 permissions:
   contents: read
@@ -41,6 +49,25 @@ jobs:
           set -euo pipefail
           files=(site/models/clubplan.php site/models/teamplan.php site/models/nextmatch.php site/models/person.php site/models/clubinfo.php)
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/clubinfo.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/ClubinfoModel.php
+                  continue
+                  ;;
+                site/models/clubplan.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/ClubplanModel.php
+                  continue
+                  ;;
+                site/models/person.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/PersonModel.php
+                  continue
+                  ;;
+              esac
+            fi
             if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ ]]; then
               python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
               if [[ ! -e "$file" ]]; then

@@ -11,6 +11,7 @@ on:
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/models/ical.php'
+      - 'site/src/Model/IcalModel.php'
       - 'site/models/jltournamenttree.php'
       - 'site/src/Model/JltournamenttreeModel.php'
       - 'site/models/leaguechampionoverview.php'
@@ -21,6 +22,7 @@ on:
       - 'site/models/predictionrules.php'
       - 'site/src/Model/PredictionrulesModel.php'
       - 'site/models/rankingalltime.php'
+      - 'site/src/Model/RankingalltimeCalculatorModel.php'
       - '.github/workflows/joomla5-6-csv-parser-and-site-bridges.yml'
   pull_request:
     branches:
@@ -32,6 +34,7 @@ on:
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/models/ical.php'
+      - 'site/src/Model/IcalModel.php'
       - 'site/models/jltournamenttree.php'
       - 'site/src/Model/JltournamenttreeModel.php'
       - 'site/models/leaguechampionoverview.php'
@@ -42,6 +45,7 @@ on:
       - 'site/models/predictionrules.php'
       - 'site/src/Model/PredictionrulesModel.php'
       - 'site/models/rankingalltime.php'
+      - 'site/src/Model/RankingalltimeCalculatorModel.php'
       - '.github/workflows/joomla5-6-csv-parser-and-site-bridges.yml'
 
 jobs:
@@ -72,6 +76,20 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/ical.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/IcalModel.php
+                  continue
+                  ;;
+                site/models/rankingalltime.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/RankingalltimeCalculatorModel.php
+                  continue
+                  ;;
+              esac
+            fi
             test -f "$file"
             php -l "$file"
 

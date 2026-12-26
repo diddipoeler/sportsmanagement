@@ -8,6 +8,7 @@ on:
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/allprojectrounds.php'
+      - 'site/src/Model/AllprojectroundsModel.php'
       - 'admin/tables/round.php'
       - 'admin/src/Table/RoundTable.php'
       - 'modules/mod_sportsmanagement_ranking/**/*.php'
@@ -19,6 +20,7 @@ on:
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/allprojectrounds.php'
+      - 'site/src/Model/AllprojectroundsModel.php'
       - 'admin/tables/round.php'
       - 'admin/src/Table/RoundTable.php'
       - 'modules/mod_sportsmanagement_ranking/**/*.php'
@@ -50,6 +52,15 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/allprojectrounds.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AllprojectroundsModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             grep -Fq '@version    5.6.0' "$file"
             grep -Fq '@author     diddipoeler' "$file"
@@ -81,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq "LegacySiteModelAliases::load('allprojectrounds')" site/models/allprojectrounds.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/allprojectrounds.php
           grep -Fq "'allprojectrounds' => 'AllprojectroundsModel'" site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php

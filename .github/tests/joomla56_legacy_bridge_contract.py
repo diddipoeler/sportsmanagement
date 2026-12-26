@@ -73,7 +73,8 @@ def verify_retired_mvc(relative, expected_target=None, expected_alias=None):
     name = relative.stem
     if client == "site" and kind == "Controller" and name == "predictionuser":
         name = "predictionusers"
-    target = name.capitalize() + kind
+    target = ("RankingalltimeCalculatorModel" if str(relative) == "site/models/rankingalltime.php"
+              else name.capitalize() + kind)
     assert expected_target is None or expected_target == target, relative
     assert expected_alias is None or expected_alias.lower() == ("sportsmanagement" + kind + name).lower(), relative
     assert builder.legacy_cleanup_inventory(ROOT, {relative}) == {

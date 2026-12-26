@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/github.php'
       - 'admin/src/Model/GithubModel.php'
@@ -20,10 +21,12 @@ on:
       - 'admin/models/agegroup.php'
       - 'admin/src/Model/AgegroupModel.php'
       - 'site/models/clubinfo.php'
+      - 'site/src/Model/ClubinfoModel.php'
       - '.github/workflows/joomla5-6-admin-bridges-batch317.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/github.php'
       - 'admin/src/Model/GithubModel.php'
@@ -40,6 +43,7 @@ on:
       - 'admin/models/agegroup.php'
       - 'admin/src/Model/AgegroupModel.php'
       - 'site/models/clubinfo.php'
+      - 'site/src/Model/ClubinfoModel.php'
       - '.github/workflows/joomla5-6-admin-bridges-batch317.yml'
 
 permissions:
@@ -74,6 +78,15 @@ jobs:
             site/models/clubinfo.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/clubinfo.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/ClubinfoModel.php
+                  continue
+                  ;;
+              esac
+            fi
             if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ && ! -e "$file" ]]; then
               python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
               if [[ ! -e "$file" ]]; then

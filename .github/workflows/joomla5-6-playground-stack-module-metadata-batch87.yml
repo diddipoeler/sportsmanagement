@@ -51,6 +51,15 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/playground.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/PlaygroundModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             grep -Eq '@version[[:space:]]+5\.6\.0' "$file"
             grep -Eq '@author[[:space:]]+diddipoeler' "$file"
@@ -95,8 +104,8 @@ jobs:
           dispatcher='modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
 
-          grep -Fq 'LegacySiteModelAliases.php' "$site_bridge"
-          grep -Fq "LegacySiteModelAliases::load('playground')" "$site_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/playground.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/playground.php
           grep -Fq "'playground' => 'PlaygroundModel'" site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'final class PlaygroundModel extends SportsManagementProjectModel' "$site_model"

@@ -4,7 +4,9 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/jsonfeed.php'
+      - 'site/src/Model/JsonfeedModel.php'
       - 'site/models/jltournamenttree.php'
       - 'site/src/Model/JltournamenttreeModel.php'
       - 'site/models/leaguechampionoverview.php'
@@ -13,7 +15,9 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'site/models/jsonfeed.php'
+      - 'site/src/Model/JsonfeedModel.php'
       - 'site/models/jltournamenttree.php'
       - 'site/src/Model/JltournamenttreeModel.php'
       - 'site/models/leaguechampionoverview.php'

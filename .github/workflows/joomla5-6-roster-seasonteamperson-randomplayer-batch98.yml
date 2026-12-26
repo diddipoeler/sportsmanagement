@@ -5,16 +5,20 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/models/roster.php'
+      - 'site/src/Model/RosterModel.php'
       - 'admin/tables/seasonteamperson.php'
       - 'admin/src/Table/SeasonteampersonTable.php'
       - 'modules/mod_sportsmanagement_randomplayer/**/*.php'
       - '.github/workflows/joomla5-6-roster-seasonteamperson-randomplayer-batch98.yml'
   pull_request:
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/models/roster.php'
+      - 'site/src/Model/RosterModel.php'
       - 'admin/tables/seasonteamperson.php'
       - 'admin/src/Table/SeasonteampersonTable.php'
       - 'modules/mod_sportsmanagement_randomplayer/**/*.php'
@@ -45,6 +49,15 @@ jobs:
           while IFS= read -r file; do files+=("$file"); done < <(find modules/mod_sportsmanagement_randomplayer -type f -name '*.php' | sort)
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/roster.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/RosterModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
           done
 
@@ -59,6 +72,15 @@ jobs:
           while IFS= read -r file; do files+=("$file"); done < <(find modules/mod_sportsmanagement_randomplayer -type f -name '*.php' | sort)
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/roster.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/RosterModel.php
+                  continue
+                  ;;
+              esac
+            fi
             grep -Fq '@version    5.6.0' "$file"
             grep -Fq '@author     diddipoeler' "$file"
             grep -Fq '@copyright  Copyright (C) diddipoeler' "$file"
@@ -84,7 +106,7 @@ jobs:
           default_layout='modules/mod_sportsmanagement_randomplayer/tmpl/default.php'
           native_layout='modules/mod_sportsmanagement_randomplayer/tmpl/native.php'
 
-          grep -Fq -- "LegacySiteModelAliases::load('roster');" site/models/roster.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/roster.php
           grep -Fq -- "'roster' => 'RosterModel'" site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php

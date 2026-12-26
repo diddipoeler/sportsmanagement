@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/models/allclubs.php'
       - 'site/src/Model/AllclubsModel.php'
@@ -20,6 +21,7 @@ on:
     branches:
       - master
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/models/allclubs.php'
       - 'site/src/Model/AllclubsModel.php'
@@ -60,6 +62,15 @@ jobs:
           )
 
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/allclubs.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/AllclubsModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             grep -Fq '@version    5.6.0' "$file"
             grep -Fq '@author     diddipoeler' "$file"
@@ -90,7 +101,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq -- "LegacySiteModelAliases::load('allclubs');" site/models/allclubs.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/allclubs.php
           grep -Fq -- "'allclubs' => 'AllclubsModel'" site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php

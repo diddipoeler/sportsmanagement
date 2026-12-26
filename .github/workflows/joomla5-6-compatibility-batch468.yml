@@ -4,8 +4,10 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/curve.php'
+      - 'site/src/Model/CurveModel.php'
       - 'admin/models/predictiontemplate.php'
       - 'admin/src/Model/PredictiontemplateModel.php'
       - 'admin/models/position.php'
@@ -14,8 +16,10 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/curve.php'
+      - 'site/src/Model/CurveModel.php'
       - 'admin/models/predictiontemplate.php'
       - 'admin/src/Model/PredictiontemplateModel.php'
       - 'admin/models/position.php'
@@ -46,6 +50,15 @@ jobs:
             admin/src/Model/PositionModel.php
           )
           for file in "${files[@]}"; do
+            if [[ ! -e "$file" ]]; then
+              case "$file" in
+                site/models/curve.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l site/src/Model/CurveModel.php
+                  continue
+                  ;;
+              esac
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
