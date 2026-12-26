@@ -34,8 +34,6 @@ jobs:
             admin/src/Controller/ProjectteamsController.php
             admin/src/Controller/ProjectteamController.php
             admin/src/View/Projectteams/HtmlView.php
-            admin/controllers/projectteams.php
-            admin/controllers/projectteam.php
             admin/tmpl/projectteams/default.php
             admin/tmpl/projectteams/default_teams.php
             admin/tmpl/projectteams/default_persons.php

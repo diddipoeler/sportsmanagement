@@ -514,7 +514,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 321)
+        self.assertEqual(len(retired), 326)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT) |
@@ -531,6 +531,25 @@ class OptionalFilesTest(unittest.TestCase):
             target = ("RankingalltimeCalculatorModel" if str(path) == "site/models/rankingalltime.php"
                       else name.capitalize() + kind)
             self.assertTrue((ROOT / client / "src" / kind / (target + ".php")).is_file())
+
+    def test_retired_projectteam_controllers_require_exact_native_alias(self):
+        registry = PurePosixPath("admin/src/Legacy/LegacyAdministratorMvcAliases.php")
+        original = (ROOT / registry).read_text()
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            loader = root / registry
+            loader.parent.mkdir(parents=True)
+            for name in ("projectteam", "projectteams"):
+                relative = PurePosixPath("admin/controllers") / (name + ".php")
+                target = name.capitalize() + "Controller"
+                entry = f"$aliases['sportsmanagementcontroller{name}'] = 'Controller" + r"\\" + target + "';"
+                self.assertIn(entry, original)
+                loader.write_text(original)
+                self.assertTrue(BUILDER.retired_mvc_alias_registered(root, relative, target))
+                loader.write_text(original.replace(entry, ""))
+                self.assertFalse(BUILDER.retired_mvc_alias_registered(root, relative, target))
+                loader.write_text(original.replace("class_alias($native, $class);", ""))
+                self.assertFalse(BUILDER.retired_mvc_alias_registered(root, relative, target))
 
     def test_retired_site_model_requires_native_mapping_and_alias_loader(self):
         path = PurePosixPath("site/models/rankingalltime.php")

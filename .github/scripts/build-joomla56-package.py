@@ -642,6 +642,11 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    'admin/controllers/projectteam.php': 'c88f14e790be3a28f3bc345b25b0f3ec6a75214d6682a806ee42fa2b63dcdf9d',
+    'admin/controllers/projectteams.php': '00b514e92d7b926f46ec84b9b5efb37fb001e105b54d88d96c11434f9b395a2a',
+    'admin/controllers/predictionmember.php': 'a9f310ca480bb26096b6577bdfa32dafe11da60b19e72ce60ea25b6e76e97a4d',
+    'admin/controllers/predictionmembers.php': 'd4d1494305fb019461832a1b357c1ebc4f47f07651c79b868f4ff4e6b7e3c519',
+    'admin/controllers/smextxmleditor.php': 'd092e2c991816f8c61347e328794bf62f5678e2abc79e9ca5b5f47bf6f0ac3ce',
     'admin/controllers/treetonode.php': '6437c0aa69cd0ffa042cbc83435e8f9d771c4e341f85cedb4b3a1582159b78e7',
     'admin/controllers/jlxmlexports.php': '9aabeea23036830803a44c47d4ab755bcee9f41ff9a78fd072d86008d7d667c1',
     'admin/controllers/jlextcountry.php': '21f983605bbd2f824dd3e71427f76adcac185be190744fdf5be8242872ad5fd2',
@@ -1037,6 +1042,13 @@ def retired_mvc_alias_registered(root, relative, target):
                        and (root / "admin/src" / dep).is_file()
                        and not (root / "admin/src" / dep).is_symlink()
                        for dep in dependencies)
+    # These two reviewed project-team controller aliases are explicit entries,
+    # not part of the controller foreach mapping.
+    if kind == "controller" and name in ("projectteam", "projectteams"):
+        return (target == name.capitalize() + "Controller"
+                and f"$aliases['sportsmanagementcontroller{name}'] = 'Controller" + r"\\" + target + "';" in code
+                and "$target = $aliases[strtolower($class)] ?? null;" in code
+                and "class_alias($native, $class);" in code)
     # Match the alias loop, not an unrelated entry with the same class name.
     for names, body in re.findall(r"foreach \(\[([^\]]*)\] as \$name\) \{([^}]+)\}", code, re.S):
         assignment = f"$aliases['sportsmanagement{kind}' . strtolower($name)] = "

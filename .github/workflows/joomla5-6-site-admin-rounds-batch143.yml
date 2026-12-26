@@ -7,6 +7,7 @@ on:
       - 'site/src/View/Rivals/HtmlView.php'
       - 'site/src/View/Playground/HtmlView.php'
       - 'admin/views/rounds/view.html.php'
+      - 'admin/src/View/Rounds/HtmlView.php'
       - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - '.github/workflows/joomla5-6-site-admin-rounds-batch143.yml'
   pull_request:
@@ -15,6 +16,7 @@ on:
       - 'site/src/View/Rivals/HtmlView.php'
       - 'site/src/View/Playground/HtmlView.php'
       - 'admin/views/rounds/view.html.php'
+      - 'admin/src/View/Rounds/HtmlView.php'
       - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - '.github/workflows/joomla5-6-site-admin-rounds-batch143.yml'
 
@@ -40,7 +42,7 @@ jobs:
           files=(
             site/src/View/Rivals/HtmlView.php
             site/src/View/Playground/HtmlView.php
-            admin/views/rounds/view.html.php
+            admin/src/View/Rounds/HtmlView.php
           )
 
           for file in "${files[@]}"; do
@@ -58,9 +60,7 @@ jobs:
           grep -Fq 'Native Joomla 5/6 frontend SportsManagement Rivals view.' site/src/View/Rivals/HtmlView.php
           grep -Fq 'Native Joomla 5/6 frontend SportsManagement Playground view.' site/src/View/Playground/HtmlView.php
 
-          admin_bridge=admin/views/rounds/view.html.php
-          grep -Fq 'LegacyAdministratorViewAliases.php' "$admin_bridge"
-          grep -Fq "LegacyAdministratorViewAliases::load('Rounds', 'sportsmanagementViewRounds')" "$admin_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/rounds/view.html.php Rounds sportsmanagementViewRounds
           loader=admin/src/Legacy/LegacyAdministratorViewAliases.php
           php -l "$loader"
           grep -Fq 'SportsManagement native administrator view could not be loaded:' "$loader"

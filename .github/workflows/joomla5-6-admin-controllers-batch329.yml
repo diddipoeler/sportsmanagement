@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/predictionmembers.php'
+      - 'admin/src/Controller/PredictionmembersController.php'
       - 'admin/controllers/imagehandler.php'
       - 'admin/src/Controller/ImagehandlerController.php'
       - 'admin/controllers/player.php'
@@ -19,6 +20,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/controllers/predictionmembers.php'
+      - 'admin/src/Controller/PredictionmembersController.php'
       - 'admin/controllers/imagehandler.php'
       - 'admin/src/Controller/ImagehandlerController.php'
       - 'admin/controllers/player.php'

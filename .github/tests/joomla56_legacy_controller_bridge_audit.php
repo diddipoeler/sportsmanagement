@@ -60,6 +60,11 @@ $validatedBridges = [
 ];
 
 $retiredBridges = [
+    'projectteam.php',
+    'projectteams.php',
+    'predictionmember.php',
+    'predictionmembers.php',
+    'smextxmleditor.php',
     'jlextcountry.php',
     'jlextcountries.php',
     'treetonode.php',
