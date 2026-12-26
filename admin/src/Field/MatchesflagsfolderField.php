@@ -18,9 +18,9 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
 /** Joomla 5/6 flag-folder selector used by mod_sportsmanagement_matches. */
-final class MatchesFlagsfolderField extends FormField
+final class MatchesflagsfolderField extends FormField
 {
-    protected $type = 'MatchesFlagsfolder';
+    protected $type = 'matchesflagsfolder';
 
     /**
      * Render the available flag folders beneath Joomla images and media.

@@ -123,6 +123,82 @@ foreach ($settingsFiles as $settingsFile) {
         $failures[] = $settingsFile . ': ' . $error->getMessage();
     }
 }
+// Exercise installed module and plugin forms before historical aliases are registered.
+$extensionForms = [];
+// Use the declared modules, not arbitrary modules retained from older releases.
+foreach ([
+    'mod_sportsmanagement_quickicon' => JPATH_ADMINISTRATOR,
+    'mod_sportsmanagement_rquotes' => JPATH_SITE,
+    'mod_sportsmanagement_liveticker' => JPATH_SITE,
+    'mod_sportsmanagement_count_rekord' => JPATH_SITE,
+    'mod_sportsmanagement_ranking' => JPATH_SITE,
+    'mod_sportsmanagement_birthday' => JPATH_SITE,
+    'mod_sportsmanagement_club_birthday' => JPATH_SITE,
+    'mod_sportsmanagement_clubicons' => JPATH_SITE,
+    'mod_sportsmanagement_matches' => JPATH_SITE,
+    'mod_sportsmanagement_matchesslider' => JPATH_SITE,
+    'mod_sportsmanagement_eventsranking' => JPATH_SITE,
+    'mod_sportsmanagement_new_project' => JPATH_SITE,
+    'mod_sportsmanagement_act_season' => JPATH_SITE,
+    'mod_sportsmanagement_playgroundplan' => JPATH_SITE,
+    'mod_sportsmanagement_playground_ticker' => JPATH_SITE,
+    'mod_sportsmanagement_randomplayer' => JPATH_SITE,
+    'mod_sportsmanagement_teamplayers' => JPATH_SITE,
+    'mod_sportsmanagement_teamstats_ranking' => JPATH_SITE,
+    'mod_sportsmanagement_top_tipper' => JPATH_SITE,
+    'mod_sportsmanagement_ajax_top_navigation_menu' => JPATH_SITE,
+    'mod_sportsmanagement_navigation_menu' => JPATH_SITE,
+    'mod_sportsmanagement_gcalendar' => JPATH_SITE,
+    'mod_sportsmanagement_google_calendar' => JPATH_SITE,
+    'mod_sportsmanagement_calendar' => JPATH_SITE,
+    'mod_sportsmanagement_trainingsdata' => JPATH_SITE,
+    'mod_sportsmanagement_sports_type_statistics' => JPATH_SITE,
+    'mod_sportsmanagement_teamstatistics_counter' => JPATH_SITE,
+    'mod_sportsmanagement_projectmap' => JPATH_SITE,
+    'mod_sportsmanagement_uefawertung' => JPATH_SITE,
+    'mod_sportsmanagement_firstleagueoverview' => JPATH_SITE,
+] as $module => $client) {
+    $extensionForms[] = $client . '/modules/' . $module . '/' . $module . '.xml';
+}
+foreach ([
+    'content/sportsmanagement_comments', 'finder/jsm_search', 'user/jsmprofile',
+    'system/jsm_bootstrap', 'system/jsm_ishupdate', 'system/jsm_siscron',
+    'system/jsm_registercomp', 'extension/jsm_sportbootstrap',
+] as $plugin) {
+    $extensionForms[] = JPATH_ROOT . '/plugins/' . $plugin . '/' . basename($plugin) . '.xml';
+}
+$extensionForms[] = JPATH_ROOT . '/plugins/user/jsmprofile/profiles/profile.xml';
+$extensionCoreTypes = array_merge($coreTypes, ['filelist', 'folderlist', 'accessiblemedia', 'timezone']);
+foreach ($extensionForms as $file) {
+    try {
+        $xml = simplexml_load_file($file);
+        if (!$xml || $xml->xpath('//*[@addfieldpath or @addrulepath]')) {
+            throw new RuntimeException('Invalid extension XML or legacy lookup.');
+        }
+        foreach ($xml->xpath('//*[@addfieldprefix]') as $node) {
+            \Joomla\CMS\Form\FormHelper::addFieldPrefix((string) $node['addfieldprefix']);
+        }
+        foreach ($xml->xpath('//config//field | /form//field') as $field) {
+            $type = strtolower((string) $field['type']);
+            if ($type === '') {
+                continue;
+            }
+            $resolved = \Joomla\CMS\Form\FormHelper::loadFieldClass($type);
+            if (!$resolved || !is_a($resolved, \Joomla\CMS\Form\FormField::class, true)) {
+                throw new RuntimeException('Unresolved extension field: ' . $type);
+            }
+            if (!in_array($type, $extensionCoreTypes, true)) {
+                $expected = $prefix . 'Field\\' . ucfirst($type) . 'Field';
+                if (!is_a($resolved, $expected, true)) {
+                    throw new RuntimeException('Extension field did not resolve natively: ' . $type);
+                }
+            }
+        }
+        echo 'Checked native extension fields: ' . $file . PHP_EOL;
+    } catch (\Throwable $error) {
+        $failures[] = $file . ': ' . $error->getMessage();
+    }
+}
 \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyFormAliases::register();
 foreach ([
     'jformfieldcountry' => 'Field\\CountryField',

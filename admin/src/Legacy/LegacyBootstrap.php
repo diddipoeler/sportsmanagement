@@ -61,7 +61,6 @@ final class LegacyBootstrap
         require_once __DIR__ . '/LegacyBrowserLoader.php';
         LegacyBrowserLoader::register();
 
-        self::import('libraries.util', JPATH_ADMINISTRATOR);
         require_once __DIR__ . '/LegacyAdministratorLibraryAliases.php';
         LegacyAdministratorLibraryAliases::registerView();
         LegacyAdministratorLibraryAliases::registerModels();
@@ -74,21 +73,6 @@ final class LegacyBootstrap
             ['models.databasetool', JPATH_ADMINISTRATOR],
         ] as [$path, $base]) {
             self::import($path, $base);
-        }
-
-        foreach ([
-            'github.github',
-            'github.object',
-            'github.http',
-            'github.commits',
-            'github.milestones',
-            'github.package',
-            'github.package.issues',
-            'github.package.activity',
-            'github.package.issues.milestones',
-            'github.package.activity.starring',
-        ] as $library) {
-            self::import('libraries.' . $library, JPATH_ADMINISTRATOR);
         }
 
         // Joomla 6 removes the legacy include-path loaders. Keep them only on

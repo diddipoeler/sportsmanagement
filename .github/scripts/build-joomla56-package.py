@@ -2683,13 +2683,13 @@ PROMOTED_PRESENTATION_HELPERS = {
     "admin/helpers/sportsmanagement.php": ("03c8ba39ccaa3a7422e39ec6acef7e1281358bf41dd6768292d61ee13713ee14", {
         "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
         "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
-        "admin/src/Legacy/LegacyBootstrap.php": "0addf198eabfdb63e527ede47bca38b73b80f7d88a775440288a3deacfd1e2ac",
+        "admin/src/Legacy/LegacyBootstrap.php": "eb735d6f22b65977ff355b53c4b91cdcf35ea208ea429380918a40874b692ead",
         "admin/src/Helper/SportsManagementHelper.php": "329aff52f3682775f377e9bc020b37ac17282e44a3dfb1605bd0335b3e6e01f2",
     }),
     "site/helpers/countries.php": ("43455a49154edee2d13821b4f603af062f6935f1db77bb7b3680de971dd32af5", {
         "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
         "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
-        "admin/src/Legacy/LegacyBootstrap.php": "0addf198eabfdb63e527ede47bca38b73b80f7d88a775440288a3deacfd1e2ac",
+        "admin/src/Legacy/LegacyBootstrap.php": "eb735d6f22b65977ff355b53c4b91cdcf35ea208ea429380918a40874b692ead",
         "site/src/View/Results/HtmlView.php": "876f5cb64e6bdb8fb56eb74a8f08bd5032cda4465d370673143b0fba073be4c7",
         "site/src/Helper/CountriesHelper.php": "25465f1d81c911007de91b408a8fb6508b9a76fd4721e7fe3d119d7b6b70c548",
         "site/src/Service/SportsManagementDatabaseResolver.php": "e07e60fd3f6fbeaff97bd34d26da61d2a255c739e0f8b0b3f1d2355cb57355c8",
@@ -2826,7 +2826,7 @@ SOURCE_RETIRED_MVC_LIBRARY_BRIDGES = {
 
 MVC_LIBRARY_DEPENDENCIES = {
     "admin/src/Legacy/LegacyAdministratorLibraryAliases.php": "fb08fd41daf75e3b6cb11f942d206c5e64ce02b2ea21e695f662df5f335e657a",
-    "admin/src/Legacy/LegacyBootstrap.php": "0addf198eabfdb63e527ede47bca38b73b80f7d88a775440288a3deacfd1e2ac",
+    "admin/src/Legacy/LegacyBootstrap.php": "eb735d6f22b65977ff355b53c4b91cdcf35ea208ea429380918a40874b692ead",
     "admin/src/Legacy/AdministratorControllerCompatibility.php": "cad1549edccd3dff9834581565dc43bac2fdcdc75c86e9eaf4c81b7a607f217c",
     "admin/src/Legacy/FormControllerCompatibility.php": "9c54dc18f49d088a1704392594ecfc7965fab78c25dbb74296326e69259d9d70",
     "admin/src/Legacy/JSMModelAdmin.php": "9a10a49b3380be1f906d41e0816674aba3b42e4cb1957449f2bc8d896f2b0219",
@@ -2881,7 +2881,7 @@ OBSOLETE_HELPER_DEPENDENCIES = {
     "site/src/Legacy/LegacySiteLibraryAliases.php": "020f18dac41cd49f8fee0312559608628b2689d4bdb07cc41c8df8f966627b06",
     "site/src/Legacy/ArrayHelperCompatibility.php": "3aef6003dc33fec18e658d7dfb05f6068bff114513bb3c31e7cbec3e529a31e8",
     "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
-    "admin/src/Legacy/LegacyBootstrap.php": "0addf198eabfdb63e527ede47bca38b73b80f7d88a775440288a3deacfd1e2ac",
+    "admin/src/Legacy/LegacyBootstrap.php": "eb735d6f22b65977ff355b53c4b91cdcf35ea208ea429380918a40874b692ead",
 }
 
 
@@ -3000,6 +3000,7 @@ OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES = {
 }
 
 OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES = {
+    "admin/src/Legacy/LegacyBootstrap.php": "eb735d6f22b65977ff355b53c4b91cdcf35ea208ea429380918a40874b692ead",
     "admin/src/Model/GithubModel.php": "1b59ccbfcd365fa866d261402cfbe4edff85b2e226d2e52044b7afa492af9e79",
     "admin/src/Model/CpanelModel.php": "da5a3c4f4b1acdc1c21428dc8569ea2c5df3bddb75b1d0014ddd4588a1b78b23",
     "admin/src/Model/JsmgcalendarimportModel.php": "41977eacfb40f68dc52b0bc86831989b455dcdc00bff336ad410b6e9df91f977",
@@ -3018,6 +3019,10 @@ def obsolete_platform_library_references(root):
         r"|libraries[./\\](?:github|google)(?:[./\\]|(?=['\"]))"
         r"|cbootstrap\.php|fullcalendar[/\\]fullcalendar\.php|gcalendar[/\\]view\.php",
         re.I)
+    # Recognise dotted import lists passed to a dynamic libraries.<name> loader.
+    dotted = [re.escape(".".join(PurePosixPath(name).with_suffix("").parts[2:]))
+              for name in OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES]
+    dotted_import = re.compile(r"['\"](?:" + "|".join(dotted) + r")['\"]", re.I)
     references = set()
     for folder in ("admin", "site", "modules", "plugins", "media"):
         for source in (root / folder).rglob("*"):
@@ -3026,7 +3031,8 @@ def obsolete_platform_library_references(root):
             name = source.relative_to(root).as_posix()
             if name in OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES or source.is_symlink() or not source.is_file():
                 continue
-            if pattern.search(source.read_text(encoding="utf-8", errors="replace")):
+            text = source.read_text(encoding="utf-8", errors="replace")
+            if pattern.search(text) or dotted_import.search(text):
                 references.add(name)
     return references
 

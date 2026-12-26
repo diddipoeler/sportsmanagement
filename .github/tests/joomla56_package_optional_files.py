@@ -65,6 +65,9 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertEqual(BUILDER.reviewed_obsolete_platform_library_trial(root), expected)
             consumer.write_text("<?php require '/libraries/google/data/calendar.php';")
             self.assertEqual(BUILDER.reviewed_obsolete_platform_library_trial(root), set())
+            consumer.write_text("<?php $paths = ['github.github', 'google.data.calendar'];")
+            self.assertEqual(BUILDER.obsolete_platform_library_references(root), {"site/src/old_consumer.php"})
+            self.assertEqual(BUILDER.reviewed_obsolete_platform_library_trial(root), set())
             consumer.unlink()
             target = root / "admin/libraries/github/github.php"
             target.write_bytes(b"<?php // customised")
@@ -100,6 +103,38 @@ class OptionalFilesTest(unittest.TestCase):
                                   if n.text.strip().endswith(".php")}, expected)
                 if expected:
                     self.assertEqual(xml.findtext("scriptfile"), "script.php")
+
+    def test_module_and_plugin_configuration_native_fields(self):
+        manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
+        prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
+        core_types = {"text", "textarea", "list", "radio", "spacer", "number", "hidden",
+                      "category", "filelist", "folderlist", "modulelayout", "accessiblemedia",
+                      "color", "timezone", "url", "calendar"}
+        forms = []
+        for node in manifest.findall("modules/module") + manifest.findall("plugins/plugin"):
+            name = node.get(node.tag)
+            base = ("admin/modules" if node.get("client") == "administrator" else "modules") if node.tag == "module" else "plugins"
+            element = node.get("element", name)
+            tree = ET.parse(ROOT / base / name / (element + ".xml")).getroot()
+            forms.extend(tree.findall("config"))
+        forms.append(ET.parse(ROOT / "plugins/jsm_userprofile/profiles/profile.xml").getroot())
+        checked = set()
+        for form in forms:
+            def check(node, inherited=""):
+                namespace = node.get("addfieldprefix", inherited)
+                self.assertNotIn("addfieldpath", node.attrib)
+                if node.tag == "field":
+                    kind = node.get("type", "").lower()
+                    if kind and kind not in core_types:
+                        self.assertEqual(namespace, prefix, kind)
+                        native = ROOT / "admin/src/Field" / (kind.capitalize() + "Field.php")
+                        self.assertTrue(native.is_file(), native)
+                        checked.add(kind)
+                for child in node:
+                    check(child, namespace)
+            check(form)
+        self.assertTrue({"matchestemplatelist", "matchesflagsfolder", "serialnumber",
+                         "extensionmessage", "extensionsubtitle"} <= checked)
 
     def test_retired_mvc_library_bridges_require_reviewed_dependency_bytes(self):
         expected = {PurePosixPath(p) for p in BUILDER.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES}

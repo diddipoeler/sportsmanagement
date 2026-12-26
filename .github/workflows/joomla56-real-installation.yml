@@ -692,6 +692,34 @@ jobs:
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
         run: bash .github/tests/joomla56_upgrade_fixture.sh verify
+      - name: Verify installed platform library trial without retained upgrade files
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          import os
+          from pathlib import Path
+          import subprocess
+          spec = importlib.util.spec_from_file_location("builder", Path(".github/scripts/build-joomla56-package.py"))
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          files = builder.reviewed_obsolete_platform_library_trial(Path.cwd())
+          assert len(files) == 75, files
+          reduced = os.environ["REDUCED"] == "true"
+          targets = [("/var/www/html/administrator/components/com_sportsmanagement/"
+                      if path.parts[0] == "admin" else "/var/www/html/components/com_sportsmanagement/")
+                     + "/".join(path.parts[1:]) for path in sorted(files)]
+          if reduced and os.environ["SCENARIO"] == "upgrade":
+              # Only the disposable CI installation: production upgrades
+              # deliberately preserve existing third-party/custom copies.
+              subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", *targets], check=True)
+          for target in targets:
+              command = ["docker", "exec", "jsm-joomla", "test"]
+              subprocess.run(command + (["!", "-e", target] if reduced else ["-f", target]), check=True)
+          print("Verified", len(targets), "platform library paths; reduced =", reduced)
+          PY
       - name: Verify installed namespace roots and provider autoload recovery
         id: namespace_probe
         run: |

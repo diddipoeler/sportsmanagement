@@ -19,9 +19,9 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 
 /** Joomla 5/6 template selector used by mod_sportsmanagement_matches. */
-final class MatchesTemplatelistField extends FormField
+final class MatchestemplatelistField extends FormField
 {
-    protected $type = 'MatchesTemplatelist';
+    protected $type = 'matchestemplatelist';
 
     /**
      * Render the matches module template selector and its individual preview.
