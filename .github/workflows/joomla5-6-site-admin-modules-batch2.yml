@@ -14,7 +14,9 @@ on:
       - 'site/controllers/predictionentry.php'
       - 'site/src/Controller/PredictionentryController.php'
       - 'admin/controllers/databasetool.php'
+      - 'admin/src/Controller/DatabasetoolController.php'
       - 'admin/controllers/databasetools.php'
+      - 'admin/src/Controller/DatabasetoolsController.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch2.yml'
@@ -31,7 +33,9 @@ on:
       - 'site/controllers/predictionentry.php'
       - 'site/src/Controller/PredictionentryController.php'
       - 'admin/controllers/databasetool.php'
+      - 'admin/src/Controller/DatabasetoolController.php'
       - 'admin/controllers/databasetools.php'
+      - 'admin/src/Controller/DatabasetoolsController.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch2.yml'
@@ -57,8 +61,8 @@ jobs:
             site/src/Controller/ImagehandlerController.php
             site/src/Controller/JlxmlexportsController.php
             site/src/Controller/PredictionentryController.php
-            admin/controllers/databasetool.php
-            admin/controllers/databasetools.php
+            admin/src/Controller/DatabasetoolController.php
+            admin/src/Controller/DatabasetoolsController.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           )
 
@@ -90,11 +94,11 @@ jobs:
           grep -Fq -- "'imagehandler' => 'ImagehandlerController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- "'jlxmlexports' => 'JlxmlexportsController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- "'predictionentry' => 'PredictionentryController'" site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq -- "LegacyControllerAliases::loadNativeBridge('DatabasetoolController', 'sportsmanagementControllerDatabaseTool');" admin/controllers/databasetool.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/databasetool.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyControllerAliases.php
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyControllerAliases.php
-          grep -Fq -- "LegacyControllerAliases::loadNativeBridge('DatabasetoolsController', 'sportsmanagementControllerDatabaseTools');" admin/controllers/databasetools.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/databasetools.php
           grep -Fq 'ClubBirthdayHelper' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
 
           echo 'Joomla 5/6 site/admin/modules batch 2 contracts OK'

@@ -21,8 +21,8 @@ $checks = [
     'site/src/Controller/UpdsportsmanagementController.php' => [
         'class UpdsportsmanagementController',
     ],
-    'admin/controllers/season.php' => [
-        "LegacyControllerAliases::loadFormBridge('SeasonController', 'sportsmanagementControllerseason')",
+    'admin/src/Controller/SeasonController.php' => [
+        'class SeasonController',
     ],
     'admin/src/Legacy/LegacyControllerAliases.php' => [
         'if (!is_file($file))',

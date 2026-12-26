@@ -29,7 +29,7 @@ jobs:
           php-version: '8.3'
       - name: Syntax checks
         run: |
-          php -l admin/controllers/predictiongroup.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/predictiongroup.php
           php -l admin/src/Controller/PredictiongroupController.php
           php -l admin/src/Legacy/LegacyControllerAliases.php
           php -l modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php

@@ -4,13 +4,17 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/predictionmember.php'
+      - 'admin/src/Controller/PredictionmemberController.php'
       - 'admin/controllers/predictionmembers.php'
+      - 'admin/src/Controller/PredictionmembersController.php'
       - '.github/tests/joomla56_predictionmember_bridges.php'
       - '.github/workflows/joomla56-predictionmember-bridges.yml'
   pull_request:
     paths:
       - 'admin/controllers/predictionmember.php'
+      - 'admin/src/Controller/PredictionmemberController.php'
       - 'admin/controllers/predictionmembers.php'
+      - 'admin/src/Controller/PredictionmembersController.php'
       - '.github/tests/joomla56_predictionmember_bridges.php'
       - '.github/workflows/joomla56-predictionmember-bridges.yml'
 jobs:
@@ -23,8 +27,10 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
-          php -l admin/controllers/predictionmember.php
-          php -l admin/controllers/predictionmembers.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/predictionmember.php
+          php -l admin/src/Controller/PredictionmemberController.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/predictionmembers.php
+          php -l admin/src/Controller/PredictionmembersController.php
           php -l .github/tests/joomla56_predictionmember_bridges.php
       - name: Bridge contracts
         run: php .github/tests/joomla56_predictionmember_bridges.php

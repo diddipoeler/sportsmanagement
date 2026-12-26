@@ -12,9 +12,6 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
 $checks = [
-    'admin/controllers/predictiongroup.php' => [
-        "LegacyControllerAliases::loadFormBridge('PredictiongroupController', 'sportsmanagementControllerpredictiongroup');",
-    ],
     'admin/src/Legacy/LegacyControllerAliases.php' => [
         'self::loadBridge($target, $legacy, \'SportsManagementFormController\');',
         'foreach (array_filter([$base, $target]) as $dependency)',

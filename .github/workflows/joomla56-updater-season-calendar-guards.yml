@@ -8,6 +8,7 @@ on:
       - 'site/controllers/updsportsmanagement.php'
       - 'site/src/Controller/UpdsportsmanagementController.php'
       - 'admin/controllers/season.php'
+      - 'admin/src/Controller/SeasonController.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - '.github/tests/joomla56_updater_season_calendar_guards.php'
       - '.github/workflows/joomla56-updater-season-calendar-guards.yml'
@@ -17,6 +18,7 @@ on:
       - 'site/controllers/updsportsmanagement.php'
       - 'site/src/Controller/UpdsportsmanagementController.php'
       - 'admin/controllers/season.php'
+      - 'admin/src/Controller/SeasonController.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - '.github/tests/joomla56_updater_season_calendar_guards.php'
       - '.github/workflows/joomla56-updater-season-calendar-guards.yml'
@@ -34,7 +36,8 @@ jobs:
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/updsportsmanagement.php
           php -l site/src/Controller/UpdsportsmanagementController.php
-          php -l admin/controllers/season.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/season.php
+          php -l admin/src/Controller/SeasonController.php
           php -l modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php
           php -l .github/tests/joomla56_updater_season_calendar_guards.php
       - name: Regression contracts

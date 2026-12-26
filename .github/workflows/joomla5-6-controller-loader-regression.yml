@@ -13,6 +13,7 @@ name: Joomla 5/6 controller loader regression
       - 'site/src/Controller/UefawertungController.php'
       - 'site/controllers/updsportsmanagement.php'
       - 'admin/controllers/cpanel.php'
+      - 'admin/src/Controller/CpanelController.php'
       - 'admin/controllers/databasetool.php'
       - 'admin/controllers/databasetools.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
@@ -43,6 +44,7 @@ name: Joomla 5/6 controller loader regression
       - 'site/src/Controller/UefawertungController.php'
       - 'site/controllers/updsportsmanagement.php'
       - 'admin/controllers/cpanel.php'
+      - 'admin/src/Controller/CpanelController.php'
       - 'admin/controllers/databasetool.php'
       - 'admin/controllers/databasetools.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
@@ -83,21 +85,24 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/results.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/uefawertung.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/treetonode.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/cpanel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/databasetool.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/databasetools.php
           php -l .github/tests/joomla56_controller_bridge_loading.php
           for path in \
             site/src/Controller/ResultsController.php \
             site/src/Controller/TreetonodeController.php \
             site/src/Controller/UefawertungController.php \
             site/src/Controller/UpdsportsmanagementController.php \
-            admin/controllers/cpanel.php \
-            admin/controllers/databasetool.php \
-            admin/controllers/databasetools.php \
+            admin/src/Controller/CpanelController.php \
+            admin/src/Controller/DatabasetoolController.php \
+            admin/src/Controller/DatabasetoolsController.php \
             modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php \
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php; do
             php -l "$path"
           done
       - name: Check file-level PHPDoc tags
-        run: php .github/tests/phpdoc_metadata.php site/src/Controller/ResultsController.php site/src/Controller/TreetonodeController.php site/src/Controller/UefawertungController.php site/src/Controller/UpdsportsmanagementController.php admin/controllers/cpanel.php admin/controllers/databasetool.php admin/controllers/databasetools.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+        run: php .github/tests/phpdoc_metadata.php site/src/Controller/ResultsController.php site/src/Controller/TreetonodeController.php site/src/Controller/UefawertungController.php site/src/Controller/UpdsportsmanagementController.php admin/src/Controller/CpanelController.php admin/src/Controller/DatabasetoolController.php admin/src/Controller/DatabasetoolsController.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
       - name: Check native bridge paths and module database guards
         run: php .github/tests/joomla56_controller_bridge_loading.php
       - name: Check Joomla 5/6 native security and ranking regressions

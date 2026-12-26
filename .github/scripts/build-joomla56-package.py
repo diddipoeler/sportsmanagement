@@ -642,6 +642,13 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    'admin/controllers/databasetool.php': 'f18e8a23c04f0d4dbdcce1fe3eb424fc961caa640e309b01610324e49056082e',
+    'admin/controllers/cpanel.php': '92dba9813ba7eed511d48c6f404deb76dc034dbeddfaa1bb05579d687a750b8c',
+    'admin/controllers/season.php': 'b96f1e2993a64deba41e996e7529c50c3ac41de5e9394dafd2d5f5d3f4c8efa9',
+    'admin/controllers/rounds.php': '73e44582b63a0fa408daa854d20756248e13d7980771280d493886d5689dc261',
+    'admin/controllers/databasetools.php': 'c69879bf49ade2b6b7baddd6cf15aa453654afa0482027083599ef71ac757ba3',
+    'admin/controllers/predictiongroup.php': '6336f36985f9503f8ddc4e41d34f415d810a2b6aba6d27364c87f7de7b0f033a',
+    'admin/controllers/githubinstall.php': '8e8795cb288767144f3b36c264d0fbf9f4f5b703155c379565792a3f1619f154',
     'admin/controllers/projectteam.php': 'c88f14e790be3a28f3bc345b25b0f3ec6a75214d6682a806ee42fa2b63dcdf9d',
     'admin/controllers/projectteams.php': '00b514e92d7b926f46ec84b9b5efb37fb001e105b54d88d96c11434f9b395a2a',
     'admin/controllers/predictionmember.php': 'a9f310ca480bb26096b6577bdfa32dafe11da60b19e72ce60ea25b6e76e97a4d',

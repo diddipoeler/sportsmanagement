@@ -60,6 +60,13 @@ $validatedBridges = [
 ];
 
 $retiredBridges = [
+    'databasetool.php',
+    'cpanel.php',
+    'season.php',
+    'rounds.php',
+    'databasetools.php',
+    'predictiongroup.php',
+    'githubinstall.php',
     'projectteam.php',
     'projectteams.php',
     'predictionmember.php',

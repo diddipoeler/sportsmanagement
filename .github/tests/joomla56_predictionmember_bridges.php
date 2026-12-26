@@ -11,8 +11,8 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
 $controllers = [
-    'admin/controllers/predictionmember.php' => 'SportsManagementFormController',
-    'admin/controllers/predictionmembers.php' => 'SportsManagementAdminController',
+    'admin/src/Controller/PredictionmemberController.php' => 'SportsManagementFormController',
+    'admin/src/Controller/PredictionmembersController.php' => 'SportsManagementAdminController',
 ];
 $errors = [];
 
@@ -27,7 +27,8 @@ foreach ($controllers as $file => $base) {
             $errors[] = "$file lacks $tag";
         }
     }
-    foreach (["__DIR__ . '/../src/Controller/$base.php'", 'if (!is_file($dependency))', 'require_once $dependency;'] as $needle) {
+    $name = pathinfo($file, PATHINFO_FILENAME);
+    foreach (["class $name extends $base", "\\defined('_JEXEC') or die;"] as $needle) {
         if (!str_contains($source, $needle)) {
             $errors[] = "$file lacks expected guard: $needle";
         }

@@ -8,6 +8,7 @@ on:
       - 'site/controllers/editmatch.php'
       - 'site/src/Controller/EditmatchController.php'
       - 'admin/controllers/rounds.php'
+      - 'admin/src/Controller/RoundsController.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - '.github/tests/joomla56_editmatch_rounds_calendar_bridge.php'
       - '.github/workflows/joomla56-editmatch-rounds-calendar-contract.yml'
@@ -17,6 +18,7 @@ on:
       - 'site/controllers/editmatch.php'
       - 'site/src/Controller/EditmatchController.php'
       - 'admin/controllers/rounds.php'
+      - 'admin/src/Controller/RoundsController.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - '.github/tests/joomla56_editmatch_rounds_calendar_bridge.php'
       - '.github/workflows/joomla56-editmatch-rounds-calendar-contract.yml'
@@ -34,7 +36,8 @@ jobs:
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editmatch.php
           php -l site/src/Controller/EditmatchController.php
-          php -l admin/controllers/rounds.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/rounds.php
+          php -l admin/src/Controller/RoundsController.php
           php -l modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php
           php -l .github/tests/joomla56_editmatch_rounds_calendar_bridge.php
       - name: Check migration contracts

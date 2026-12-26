@@ -28,36 +28,30 @@ $errors = [];
 
 foreach ($bridges as $path => [$controller, $legacyAlias]) {
     $absolutePath = $root . '/' . $path;
-    $source = is_file($absolutePath) ? file_get_contents($absolutePath) : false;
-
     $site = str_starts_with($path, 'site/');
-    if ($site && (file_exists($absolutePath) || is_link($absolutePath))) {
-        $errors[] = "$path: retired frontend bridge still exists";
+    if (file_exists($absolutePath) || is_link($absolutePath)) {
+        $errors[] = "$path: retired bridge still exists";
     }
-    if (!$site && $source === false) {
-        $errors[] = "$path: legacy bridge is missing";
-        continue;
-    }
-
-    $loader = $site ? 'LegacySiteControllerAliases' : 'LegacyControllerAliases';
+    $loader = $site ? 'LegacySiteControllerAliases' : 'LegacyAdministratorMvcAliases';
     $loaderPath = dirname($absolutePath) . '/../src/Legacy/' . $loader . '.php';
     $loaderSource = is_file($loaderPath) ? file_get_contents($loaderPath) : '';
     $name = pathinfo($path, PATHINFO_FILENAME);
-    if (!$site && !str_contains($source, "require_once __DIR__ . '/../src/Legacy/{$loader}.php';")) {
-        $errors[] = "$path: shared controller loader must use the local component path";
+    if ($site && (!str_contains($loaderSource, "'{$name}' => '{$controller}'")
+            || !str_contains($loaderSource, 'self::load($name);'))) {
+        $errors[] = "$path: legacy site alias mapping has changed";
     }
-    $expectedCall = $site
-        ? "LegacySiteControllerAliases::load('{$name}')"
-        : "LegacyControllerAliases::loadNativeBridge('{$controller}', '{$legacyAlias}')";
-    if ((!$site && !str_contains($source, $expectedCall))
-        || ($site && (!str_contains($loaderSource, "'{$name}' => '{$controller}'")
-            || !str_contains($loaderSource, 'self::load($name);')
-            || strcasecmp($legacyAlias, 'sportsmanagementController' . $name) !== 0))) {
-        $errors[] = "$path: legacy class alias mapping has changed";
+    if (!$site && (!str_contains($loaderSource, "'" . ucfirst($name) . "'")
+            || !str_contains($loaderSource, 'class_alias($native, $class)'))) {
+        $errors[] = "$path: legacy administrator alias mapping has changed";
     }
-    foreach (["dirname(__DIR__) . '/Controller/'", 'require_once $file;', 'class_alias($native, $legacy)'] as $needle) {
-        if (!str_contains($loaderSource, $needle)) {
-            $errors[] = "$loaderPath: missing $needle";
+    if (strcasecmp($legacyAlias, 'sportsmanagementController' . $name) !== 0) {
+        $errors[] = "$path: historical alias name changed";
+    }
+    if ($site) {
+        foreach (["dirname(__DIR__) . '/Controller/'", 'require_once $file;', 'class_alias($native, $legacy)'] as $needle) {
+            if (!str_contains($loaderSource, $needle)) {
+                $errors[] = "$loaderPath: missing $needle";
+            }
         }
     }
 
@@ -68,9 +62,6 @@ foreach ($bridges as $path => [$controller, $legacyAlias]) {
         $errors[] = "$path: native controller class is missing";
     }
 
-    if (!$site && (str_contains($source, 'JPATH_SITE') || str_contains($source, 'JPATH_ADMINISTRATOR'))) {
-        $errors[] = "$path: legacy loader still depends on Joomla path constants";
-    }
 }
 
 foreach ([

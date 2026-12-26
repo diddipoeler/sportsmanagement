@@ -28,6 +28,7 @@ on:
       - 'admin/controllers/clubs.php'
       - 'admin/src/Controller/ClubsController.php'
       - 'admin/controllers/cpanel.php'
+      - 'admin/src/Controller/CpanelController.php'
       - 'admin/controllers/currentseason.php'
       - 'admin/src/Controller/CurrentseasonController.php'
       - 'admin/controllers/division.php'
@@ -68,6 +69,7 @@ on:
       - 'admin/controllers/clubs.php'
       - 'admin/src/Controller/ClubsController.php'
       - 'admin/controllers/cpanel.php'
+      - 'admin/src/Controller/CpanelController.php'
       - 'admin/controllers/currentseason.php'
       - 'admin/src/Controller/CurrentseasonController.php'
       - 'admin/controllers/division.php'
@@ -155,7 +157,7 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/clubname.php ClubnameController sportsmanagementControllerclubname
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/clubnames.php ClubnamesController sportsmanagementControllerclubnames
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/clubs.php
-          grep -Eq 'class_alias\(CpanelController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.CpanelController.,' admin/controllers/cpanel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/cpanel.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/currentseason.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/division.php DivisionController sportsmanagementControllerdivision
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/divisions.php DivisionsController sportsmanagementControllerdivisions

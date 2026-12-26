@@ -21,8 +21,8 @@ $checks = [
         'require_once $file;',
         'class_alias($native, $legacy)',
     ],
-    'admin/controllers/githubinstall.php' => [
-        "LegacyControllerAliases::loadNativeBridge('GithubinstallController', 'sportsmanagementControllergithubinstall')",
+    'admin/src/Controller/GithubinstallController.php' => [
+        'class GithubinstallController',
     ],
     'admin/src/Legacy/LegacyControllerAliases.php' => [
         'is_file($file)',

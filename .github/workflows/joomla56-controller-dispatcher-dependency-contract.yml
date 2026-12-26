@@ -8,6 +8,7 @@ on:
       - 'site/controllers/predictionranking.php'
       - 'site/src/Controller/PredictionrankingController.php'
       - 'admin/controllers/githubinstall.php'
+      - 'admin/src/Controller/GithubinstallController.php'
       - 'modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php'
       - '.github/tests/joomla56_controller_dispatcher_dependency_contract.php'
       - '.github/workflows/joomla56-controller-dispatcher-dependency-contract.yml'
@@ -17,6 +18,7 @@ on:
       - 'site/controllers/predictionranking.php'
       - 'site/src/Controller/PredictionrankingController.php'
       - 'admin/controllers/githubinstall.php'
+      - 'admin/src/Controller/GithubinstallController.php'
       - 'modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php'
       - '.github/tests/joomla56_controller_dispatcher_dependency_contract.php'
       - '.github/workflows/joomla56-controller-dispatcher-dependency-contract.yml'
@@ -34,7 +36,8 @@ jobs:
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionranking.php
           php -l site/src/Controller/PredictionrankingController.php
-          php -l admin/controllers/githubinstall.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/githubinstall.php
+          php -l admin/src/Controller/GithubinstallController.php
           php -l modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
           php -l .github/tests/joomla56_controller_dispatcher_dependency_contract.php
       - name: Check dependency and metadata contracts

@@ -514,7 +514,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 326)
+        self.assertEqual(len(retired), 333)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT) |
@@ -920,7 +920,14 @@ class OptionalFilesTest(unittest.TestCase):
             for path in files:
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes((ROOT / path).read_bytes())
+                if path == relative:
+                    historical = ROOT / ".github/tests/fixtures/retired-controllers" / path
+                    self.assertFalse((ROOT / path).exists())
+                    self.assertEqual(hashlib.sha256(historical.read_bytes()).hexdigest(),
+                                     BUILDER.SOURCE_RETIRED_MVC_HASHES[str(path)])
+                    target.write_bytes(historical.read_bytes())
+                else:
+                    target.write_bytes((ROOT / path).read_bytes())
             source = root / relative
             code = source.read_text(encoding="utf-8")
             self.assertIn(relative, BUILDER.reviewed_administrator_mvc_bridges(root))

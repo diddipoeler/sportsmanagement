@@ -21,8 +21,8 @@ $checks = [
     'site/src/Controller/EditmatchController.php' => [
         'class EditmatchController',
     ],
-    'admin/controllers/rounds.php' => [
-        "LegacyControllerAliases::loadAdminBridge('RoundsController', 'sportsmanagementControllerrounds')",
+    'admin/src/Controller/RoundsController.php' => [
+        'class RoundsController',
     ],
     'admin/src/Legacy/LegacyControllerAliases.php' => [
         'if (!is_file($file))',
