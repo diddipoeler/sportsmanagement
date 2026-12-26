@@ -467,8 +467,9 @@ jobs:
           set -euo pipefail
           base=/var/www/html/administrator/components/com_sportsmanagement
           docker exec --user www-data jsm-joomla mkdir -p "$base/views/agegroups" "$base/views/season"
-          docker cp admin/views/agegroups/view.html.php "jsm-joomla:$base/views/agegroups/view.html.php"
-          docker cp admin/views/season/view.html.php "jsm-joomla:$base/views/season/view.html.php"
+          docker cp .github/tests/fixtures/retired-views/admin/views/agegroups/view.html.php "jsm-joomla:$base/views/agegroups/view.html.php"
+          sed -e 's/Agegroups/Season/g' -e 's/agegroups/season/g' .github/tests/fixtures/retired-views/admin/views/agegroups/view.html.php > /tmp/jsm-custom-season-view.php
+          docker cp /tmp/jsm-custom-season-view.php "jsm-joomla:$base/views/season/view.html.php"
           docker exec jsm-joomla chown www-data:www-data "$base/views/agegroups/view.html.php" "$base/views/season/view.html.php"
           docker exec --user www-data jsm-joomla sh -c 'printf "\\n// CI custom legacy marker\\n" >> "$1"' sh "$base/views/season/view.html.php"
           docker exec jsm-joomla sha256sum "$base/views/season/view.html.php" > legacy-custom-before.txt
@@ -487,8 +488,8 @@ jobs:
           docker exec --user www-data jsm-joomla sh -c 'printf "\\n<!-- CI custom legacy site form -->\\n" >> "$1"' sh "$sitebase/models/forms/editmatch.xml"
           docker exec jsm-joomla sha256sum "$sitebase/models/forms/editmatch.xml" > legacy-site-form-before.txt
           docker exec --user www-data jsm-joomla mkdir -p "$sitebase/views/teaminfo" "$sitebase/views/player" "$base/models"
-          docker cp site/views/teaminfo/view.html.php "jsm-joomla:$sitebase/views/teaminfo/view.html.php"
-          docker cp site/views/player/view.html.php "jsm-joomla:$sitebase/views/player/view.html.php"
+          docker cp .github/tests/fixtures/retired-views/site/views/teaminfo/view.html.php "jsm-joomla:$sitebase/views/teaminfo/view.html.php"
+          docker cp .github/tests/fixtures/retired-views/site/views/player/view.html.php "jsm-joomla:$sitebase/views/player/view.html.php"
           # These exact historical bytes are fixtures, not production entry points.
           python3 - <<'PYCODE'
           import hashlib, importlib.util

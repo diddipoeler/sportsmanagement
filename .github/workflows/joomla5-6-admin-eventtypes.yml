@@ -35,7 +35,7 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/eventtypes/tmpl/default.php
           php -l admin/src/View/Eventtypes/HtmlView.php
           php -l admin/src/Model/EventtypesModel.php
-          php -l admin/views/eventtypes/view.html.php
+          php -l admin/src/View/Eventtypes/HtmlView.php
           php -l admin/tmpl/eventtypes/default.php
           php -l admin/tmpl/eventtypes/default.php
       - name: Validate native event types contracts
@@ -46,7 +46,6 @@ jobs:
 
           view = Path('admin/src/View/Eventtypes/HtmlView.php').read_text()
           model = Path('admin/src/Model/EventtypesModel.php').read_text()
-          legacy_view = Path('admin/views/eventtypes/view.html.php').read_text()
 
           required_view = [
               'Administrator\\View\\Eventtypes',
@@ -64,7 +63,6 @@ jobs:
 
           assert 'extends SportsManagementListModel' in model
           assert '$this->getDatabase()' in model
-          assert 'LegacyAdministratorViewAliases::load(' in legacy_view
 
           forbidden = [
               'sportsmanagementHelper::addTemplatePaths',
@@ -74,7 +72,7 @@ jobs:
               'Factory::getDbo',
               'BaseDatabaseModel::getInstance',
           ]
-          active = view + '\n' + legacy_view
+          active = view
           for token in forbidden:
               assert token not in active, f'legacy Eventtypes contract returned: {token}'
           PY

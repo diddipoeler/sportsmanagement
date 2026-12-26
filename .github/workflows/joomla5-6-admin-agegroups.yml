@@ -111,9 +111,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/agegroups/view.html.php
 
           files=(
-            admin/views/agegroups/view.html.php
+            admin/src/View/Agegroups/HtmlView.php
             admin/tmpl/agegroups/default.php
             admin/src/View/Agegroups/HtmlView.php
             admin/src/Model/AgegroupsModel.php
@@ -202,7 +203,7 @@ jobs:
           grep -q 'function insertAgegroup' admin/src/Model/DatabasetoolModel.php
           grep -q "HTMLHelper::_('form.token')" "$native_template"
 
-          if grep -E -- 'JSMCountries::|JHtmlSelect::|BaseDatabaseModel::getInstance\(|Table::getInstance\(|Factory::getDbo\(|Factory::getDBO\(|Factory::getContainer\(|->getDbo\(|->setDbo\(|JLoader::import\(|jimport\(|JError::|jexit\(|joomla_version' "$legacy_view" "$native_view" "$native_template"; then
+          if grep -E -- 'JSMCountries::|JHtmlSelect::|BaseDatabaseModel::getInstance\(|Table::getInstance\(|Factory::getDbo\(|Factory::getDBO\(|Factory::getContainer\(|->getDbo\(|->setDbo\(|JLoader::import\(|jimport\(|JError::|jexit\(|joomla_version' "$native_view" "$native_template"; then
             echo 'Age groups active view stack regressed to a removed/deprecated Joomla or legacy API' >&2
             exit 1
           fi

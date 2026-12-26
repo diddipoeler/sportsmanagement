@@ -16,6 +16,7 @@ on:
       - 'admin/layouts/assignpersonsclub.php'
       - 'admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.xml'
       - 'admin/tables/matchsingle.php'
+      - 'admin/src/Table/MatchSingleTable.php'
       - 'admin/views/close/tmpl/default_3.php'
       - 'admin/views/close/tmpl/default_4.php'
       - 'admin/views/fieldsets/tmpl/default_info_message.php'
@@ -37,6 +38,7 @@ on:
       - 'admin/layouts/assignpersonsclub.php'
       - 'admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.xml'
       - 'admin/tables/matchsingle.php'
+      - 'admin/src/Table/MatchSingleTable.php'
       - 'admin/views/close/tmpl/default_3.php'
       - 'admin/views/close/tmpl/default_4.php'
       - 'admin/views/fieldsets/tmpl/default_info_message.php'
@@ -69,7 +71,7 @@ jobs:
             site/views/editmatch/tmpl/edit_fieldsets.php
             admin/layouts/assignpersons.php
             admin/layouts/assignpersonsclub.php
-            admin/tables/matchsingle.php
+            admin/src/Table/MatchSingleTable.php
             admin/views/close/tmpl/default_3.php
             admin/views/close/tmpl/default_4.php
             admin/views/fieldsets/tmpl/default_info_message.php
@@ -91,7 +93,7 @@ jobs:
           grep -Fq -- '/components/com_sportsmanagement/tmpl/editmatch/edit_fieldsets.php' site/views/editmatch/tmpl/edit_fieldsets.php
           grep -Fq -- "require __DIR__ . '/default.php';" admin/tmpl/close/default_4.php
           grep -Fq -- "/components/com_sportsmanagement/tmpl/close/default_4.php" admin/views/close/tmpl/default_4.php
-          grep -Fq -- "LegacyTableAliases::loadBridge('MatchSingleTable', 'sportsmanagementTableMatchSingle')" admin/tables/matchsingle.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/matchsingle.php MatchSingleTable sportsmanagementTableMatchSingle
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
           test ! -e admin/modules/mod_sportsmanagement_quickicon/mod_sportsmanagement_quickicon.php
           grep -Fq 'ModuleDispatcherFactory' admin/modules/mod_sportsmanagement_quickicon/services/provider.php

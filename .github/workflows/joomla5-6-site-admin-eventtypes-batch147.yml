@@ -10,6 +10,7 @@ on:
       - 'admin/src/View/Eventtype/HtmlView.php'
       - 'admin/tmpl/eventtype/edit.php'
       - 'admin/views/eventtypes/view.html.php'
+      - 'admin/src/View/Eventtypes/HtmlView.php'
       - '.github/workflows/joomla5-6-site-admin-eventtypes-batch147.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -20,6 +21,7 @@ on:
       - 'admin/src/View/Eventtype/HtmlView.php'
       - 'admin/tmpl/eventtype/edit.php'
       - 'admin/views/eventtypes/view.html.php'
+      - 'admin/src/View/Eventtypes/HtmlView.php'
       - '.github/workflows/joomla5-6-site-admin-eventtypes-batch147.yml'
 
 permissions:
@@ -40,6 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/eventtypes/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/eventtype/view.html.php
 
           files=(
@@ -48,7 +51,7 @@ jobs:
             admin/src/View/Eventtype/HtmlView.php
             admin/src/View/Eventtype/HtmlView.php
             admin/tmpl/eventtype/edit.php
-            admin/views/eventtypes/view.html.php
+            admin/src/View/Eventtypes/HtmlView.php
           )
 
           for file in "${files[@]}"; do

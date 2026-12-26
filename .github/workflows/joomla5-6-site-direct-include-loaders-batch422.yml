@@ -10,6 +10,7 @@ on:
       - 'site/models/ical.php'
       - 'site/src/Model/IcalModel.php'
       - 'site/views/json/view.html.php'
+      - 'site/src/View/Json/HtmlView.php'
       - '.github/workflows/joomla5-6-site-direct-include-loaders-batch422.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -20,6 +21,7 @@ on:
       - 'site/models/ical.php'
       - 'site/src/Model/IcalModel.php'
       - 'site/views/json/view.html.php'
+      - 'site/src/View/Json/HtmlView.php'
       - '.github/workflows/joomla5-6-site-direct-include-loaders-batch422.yml'
 
 permissions:
@@ -39,15 +41,15 @@ jobs:
         run: |
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/ical.php
-          files=(site/src/Model/IcalModel.php site/views/json/view.html.php)
+          files=(site/src/Model/IcalModel.php site/src/View/Json/HtmlView.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            if [[ "$file" == site/views/json/view.html.php ]]; then
-              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ "$file" == site/src/View/Json/HtmlView.php ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/json/view.html.php
             else
               python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/ical.php
               test -f site/src/Model/IcalModel.php

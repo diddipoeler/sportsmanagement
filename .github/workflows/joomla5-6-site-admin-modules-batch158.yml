@@ -12,6 +12,7 @@ on:
       - 'site/views/jsonfeed/view.html.php'
       - 'site/src/View/Jsonfeed/HtmlView.php'
       - 'site/views/sishandball/view.html.php'
+      - 'site/src/View/Sishandball/HtmlView.php'
       - 'admin/src/View/Footer/HtmlView.php'
       - 'admin/views/footer/view.html.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
@@ -27,6 +28,7 @@ on:
       - 'site/views/jsonfeed/view.html.php'
       - 'site/src/View/Jsonfeed/HtmlView.php'
       - 'site/views/sishandball/view.html.php'
+      - 'site/src/View/Sishandball/HtmlView.php'
       - 'admin/src/View/Footer/HtmlView.php'
       - 'admin/views/footer/view.html.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
@@ -54,10 +56,10 @@ jobs:
 
           files=(
             site/src/View/Json/HtmlView.php
-            site/views/json/view.html.php
+            site/src/View/Json/HtmlView.php
             site/src/View/Sportsmanagement/HtmlView.php
             site/src/View/Jsonfeed/HtmlView.php
-            site/views/sishandball/view.html.php
+            site/src/View/Sishandball/HtmlView.php
             admin/src/View/Footer/HtmlView.php
             admin/src/View/Footer/HtmlView.php
             modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php
@@ -86,7 +88,7 @@ jobs:
           # The old SIS handball view now delegates to its native namespaced
           # view via a guarded alias; it does not directly resolve an app.
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/sishandball/view.html.php
-          ! grep -Fq 'Factory::getApplication()' site/views/sishandball/view.html.php
+          ! grep -Fq 'Factory::getApplication()' site/src/View/Sishandball/HtmlView.php
 
           # The calendar runtime now resolves its site application centrally;
           # the public Factory container is used only for database services.

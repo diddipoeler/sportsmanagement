@@ -1508,6 +1508,15 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 # Verified installer hashes for retired native HTML-view forwarding files.
 SOURCE_RETIRED_VIEW_HASHES = {
+    'admin/views/agegroups/view.html.php': '1e1a3fe1388bd0dc5c844a7fffb020e0183bc549e31ed48d2b20fe0df5b1320b',
+    'admin/views/clubnames/view.html.php': 'b56d14ac442bd34a94b9898beefd4ae6b7f943f13f3a60f229cfcda9784a8a91',
+    'admin/views/clubs/view.html.php': '54c604964d39c8de8aa6e4ff09d977a0bc4dcfda66f5747d16ed6b668e9c7355',
+    'admin/views/eventtypes/view.html.php': '8d4df5123d04e99ac224f6b4a6b48baaaa54c76c004adf4d32f3f528c1d49eac',
+    'admin/views/leagues/view.html.php': '03268e9807f44c49a47aedc48225f855f888fa325e310c4abb5067c3ea5e9b6f',
+    'site/views/json/view.html.php': '2ff22120193208c4ec01e740f488cafef45c683ef5d12e1ec75f699d9fbbac03',
+    'site/views/player/view.html.php': '0307a19dc73cd8b511e680749648c90bf117094fe12dba914cb78d014807284e',
+    'site/views/sishandball/view.html.php': '623a59f93fa9cd92b9d715b40b46f81d76cbeba6344d8ec0552de3e6b68e4f05',
+    'site/views/teaminfo/view.html.php': 'f443ad1f323c6ef23e9c06738866af9c203f24fad9c3e0478ef5a71b9d5e2be7',
     'admin/views/rounds/view.html.php': 'b2ad14da643ce22984cf4df8391fdf6c9d4463537630a22ca59a3bf4a001a4f3',
     'admin/views/player/view.html.php': 'c73ffb36bf0233710ca8b1726ad1bfbe695f83023129d7bb8633634d29cadc29',
     'admin/views/jlxmlimports/view.html.php': '1a321d2ac436492d5ebe2d2097a465525090ac4dbf01173aa9b9a8e102206715',

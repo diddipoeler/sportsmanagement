@@ -19,6 +19,7 @@ on:
       - 'site/tmpl/staff/default_career.php'
       - 'site/views/staff/tmpl/default_career.php'
       - 'admin/views/leagues/view.html.php'
+      - 'admin/src/View/Leagues/HtmlView.php'
       - 'admin/views/leagues/tmpl/default.php'
       - 'admin/tmpl/leagues/default.php'
       - 'admin/tmpl/leagues/default_data.php'
@@ -62,6 +63,7 @@ on:
       - 'site/tmpl/staff/default_career.php'
       - 'site/views/staff/tmpl/default_career.php'
       - 'admin/views/leagues/view.html.php'
+      - 'admin/src/View/Leagues/HtmlView.php'
       - 'admin/views/leagues/tmpl/default.php'
       - 'admin/tmpl/leagues/default.php'
       - 'admin/tmpl/leagues/default_data.php'
@@ -101,6 +103,7 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/leagues/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/staff/tmpl/default_career.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/leagues/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/club.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/league.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/match.php
@@ -121,7 +124,7 @@ jobs:
             site/tmpl/playground/default_picture.php \
             site/tmpl/staff/default_career.php \
             site/tmpl/staff/default_career.php \
-            admin/views/leagues/view.html.php \
+            admin/src/View/Leagues/HtmlView.php \
             admin/tmpl/leagues/default.php \
             admin/tmpl/leagues/default.php \
             admin/tmpl/leagues/default_data.php \
@@ -162,7 +165,7 @@ jobs:
               Path('site/tmpl/teaminfo/default_history.php'),
               Path('site/tmpl/playground/default_picture.php'),
               Path('site/tmpl/staff/default_career.php'),
-              Path('admin/views/leagues/view.html.php'),
+              Path('admin/src/View/Leagues/HtmlView.php'),
               Path('admin/tmpl/leagues/default.php'),
               Path('admin/tmpl/seasons/default.php'),
               Path('admin/src/Table/ClubTable.php'),

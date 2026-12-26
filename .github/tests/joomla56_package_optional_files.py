@@ -735,7 +735,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_views_preserve_alias_and_cleanup_hash(self):
         retired = BUILDER.SOURCE_RETIRED_VIEW_HASHES
-        self.assertEqual(len(retired), 119)
+        self.assertEqual(len(retired), 128)
         paths = {PurePosixPath(path) for path in retired}
         selected = BUILDER.reviewed_administrator_view_bridges(ROOT) | BUILDER.reviewed_site_view_bridges(ROOT)
         self.assertTrue(paths <= selected)
@@ -783,7 +783,8 @@ class OptionalFilesTest(unittest.TestCase):
             loader = root / "admin/src/Legacy/LegacyAdministratorViewAliases.php"
             for path in (target, bridge, registry, loader):
                 path.parent.mkdir(parents=True, exist_ok=True)
-            code = (ROOT / relative).read_text(encoding="utf-8")
+            code = (ROOT / ".github/tests/fixtures/retired-views" / relative).read_text(encoding="utf-8")
+            self.assertEqual(hashlib.sha256(code.encode()).hexdigest(), BUILDER.SOURCE_RETIRED_VIEW_HASHES[str(relative)])
             target.touch()
             loader.touch()
             bridge.write_text(code, encoding="utf-8")
@@ -1759,7 +1760,8 @@ class OptionalFilesTest(unittest.TestCase):
             for path in files:
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes((ROOT / path).read_bytes())
+                source_path = ROOT / ".github/tests/fixtures/retired-views" / path if path == relative else ROOT / path
+                target.write_bytes(source_path.read_bytes())
             source = root / relative
             code = source.read_text(encoding="utf-8")
             self.assertEqual(BUILDER.reviewed_site_view_bridges(root, extended=True), {relative})

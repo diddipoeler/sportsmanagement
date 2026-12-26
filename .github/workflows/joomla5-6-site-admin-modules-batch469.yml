@@ -7,6 +7,7 @@ on:
       - 'site/views/nextmatch/view.html.php'
       - 'site/src/View/Nextmatch/HtmlView.php'
       - 'site/views/teaminfo/view.html.php'
+      - 'site/src/View/Teaminfo/HtmlView.php'
       - 'admin/models/fields/leaguelist.php'
       - 'admin/models/fields/clublist.php'
       - 'admin/models/fields/projectdivisionlist.php'
@@ -22,6 +23,7 @@ on:
       - 'site/views/nextmatch/view.html.php'
       - 'site/src/View/Nextmatch/HtmlView.php'
       - 'site/views/teaminfo/view.html.php'
+      - 'site/src/View/Teaminfo/HtmlView.php'
       - 'admin/models/fields/leaguelist.php'
       - 'admin/models/fields/clublist.php'
       - 'admin/models/fields/projectdivisionlist.php'
@@ -50,10 +52,11 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/nextmatch/view.html.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teaminfo/view.html.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clublist.php admin/models/fields/leaguelist.php
           files=(
             site/src/View/Nextmatch/HtmlView.php
-            site/views/teaminfo/view.html.php
+            site/src/View/Teaminfo/HtmlView.php
             admin/models/fields/projectdivisionlist.php
             admin/models/fields/projectpositionlist.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php

@@ -5,7 +5,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/views/agegroups/view.html.php'
+      - 'admin/src/View/Agegroups/HtmlView.php'
       - 'admin/views/eventtypes/view.html.php'
+      - 'admin/src/View/Eventtypes/HtmlView.php'
       - 'admin/views/rounds/view.html.php'
       - 'admin/src/View/Rounds/HtmlView.php'
       - 'admin/views/matches/view.html.php'
@@ -14,7 +16,9 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/views/agegroups/view.html.php'
+      - 'admin/src/View/Agegroups/HtmlView.php'
       - 'admin/views/eventtypes/view.html.php'
+      - 'admin/src/View/Eventtypes/HtmlView.php'
       - 'admin/views/rounds/view.html.php'
       - 'admin/src/View/Rounds/HtmlView.php'
       - 'admin/views/matches/view.html.php'

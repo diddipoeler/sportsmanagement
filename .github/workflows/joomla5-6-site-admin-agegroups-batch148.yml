@@ -10,6 +10,7 @@ on:
       - 'admin/src/View/Agegroup/HtmlView.php'
       - 'admin/tmpl/agegroup/edit.php'
       - 'admin/views/agegroups/view.html.php'
+      - 'admin/src/View/Agegroups/HtmlView.php'
       - 'admin/tmpl/agegroups/default.php'
       - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
@@ -24,6 +25,7 @@ on:
       - 'admin/src/View/Agegroup/HtmlView.php'
       - 'admin/tmpl/agegroup/edit.php'
       - 'admin/views/agegroups/view.html.php'
+      - 'admin/src/View/Agegroups/HtmlView.php'
       - 'admin/tmpl/agegroups/default.php'
       - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
@@ -48,6 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/agegroups/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/agegroup/view.html.php
 
           files=(
@@ -56,7 +59,7 @@ jobs:
             admin/src/View/Agegroup/HtmlView.php
             admin/src/View/Agegroup/HtmlView.php
             admin/tmpl/agegroup/edit.php
-            admin/views/agegroups/view.html.php
+            admin/src/View/Agegroups/HtmlView.php
             admin/tmpl/agegroups/default.php
           )
 

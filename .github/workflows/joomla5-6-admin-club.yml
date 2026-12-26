@@ -18,6 +18,7 @@ on:
       - 'admin/src/Table/ClubTable.php'
       - 'admin/tables/club.php'
       - 'admin/views/clubs/view.html.php'
+      - 'admin/src/View/Clubs/HtmlView.php'
       - '.github/tests/joomla56_admin_club_controller_save.php'
       - '.github/workflows/joomla5-6-admin-club.yml'
   pull_request:
@@ -37,6 +38,7 @@ on:
       - 'admin/src/Table/ClubTable.php'
       - 'admin/tables/club.php'
       - 'admin/views/clubs/view.html.php'
+      - 'admin/src/View/Clubs/HtmlView.php'
       - '.github/tests/joomla56_admin_club_controller_save.php'
       - '.github/workflows/joomla5-6-admin-club.yml'
 
@@ -53,6 +55,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/clubs/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/club.php
 
           controller=admin/src/Controller/ClubController.php
@@ -64,7 +67,7 @@ jobs:
           extrahelper=admin/src/Helper/ExtraFieldsSaveHelper.php
           datehelper=admin/src/Helper/SportsManagementDateHelper.php
           locationhelper=admin/src/Helper/LocationHelper.php
-          files=("$controller" "$model" "$table" "$view" "$legacyview" "$extrahelper" "$datehelper" "$locationhelper" "admin/src/Helper/ClubAddressHelper.php")
+          files=("$controller" "$model" "$table" "$view" "$extrahelper" "$datehelper" "$locationhelper" "admin/src/Helper/ClubAddressHelper.php")
 
           for file in "${files[@]}"; do
             test -f "$file"
@@ -120,7 +123,7 @@ jobs:
           grep -Fq 'AdministratorModelFactory::create($app, ClubModel::class, $db)' "$view"
           grep -Fq 'AdministratorModelFactory::create($app, SeasonsModel::class, $model->getSportsManagementDatabase())' "$view"
           grep -Fq 'JlextassociationsModel::class, $model->getSportsManagementDatabase()' "$view"
-          grep -Fq "LegacyAdministratorViewAliases::load('Clubs', 'sportsmanagementViewClubs')" "$legacyview"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$legacyview"
           grep -Fq 'new ClubTable($db)' "$view"
           grep -Fq "'select.genericlist'," "$view"
 

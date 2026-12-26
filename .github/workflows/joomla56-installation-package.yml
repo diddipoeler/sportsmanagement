@@ -357,7 +357,7 @@ jobs:
                   native = f"{client}/tmpl/{view}/{filename}"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
-              assert len(builder.SOURCE_RETIRED_VIEW_HASHES) == 119
+              assert len(builder.SOURCE_RETIRED_VIEW_HASHES) == 128
               for old, digest in builder.SOURCE_RETIRED_VIEW_HASHES.items():
                   assert not (root / old).exists(), old
                   client, _, view, _ = Path(old).parts

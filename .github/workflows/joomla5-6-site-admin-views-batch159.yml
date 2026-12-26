@@ -51,7 +51,7 @@ jobs:
             admin/src/View/Listheader/HtmlView.php
             admin/src/View/Listheader/HtmlView.php
             site/src/View/Sishandball/HtmlView.php
-            site/views/sishandball/view.html.php
+            site/src/View/Sishandball/HtmlView.php
           )
 
           for file in "${files[@]}"; do

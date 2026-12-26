@@ -11,6 +11,7 @@ on:
       - 'site/src/Controller/PredictionentryController.php'
       - 'site/controllers/predictionentry.php'
       - 'site/views/json/view.html.php'
+      - 'site/src/View/Json/HtmlView.php'
       - 'admin/src/Controller/UpdateController.php'
       - 'admin/controllers/update.php'
       - 'admin/models/fields/color.php'
@@ -39,6 +40,7 @@ on:
       - 'site/src/Controller/PredictionentryController.php'
       - 'site/controllers/predictionentry.php'
       - 'site/views/json/view.html.php'
+      - 'site/src/View/Json/HtmlView.php'
       - 'admin/src/Controller/UpdateController.php'
       - 'admin/controllers/update.php'
       - 'admin/models/fields/color.php'
@@ -72,6 +74,7 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/update.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/json/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionusers.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionentry.php
 
@@ -79,7 +82,7 @@ jobs:
             site/src/Helper/PredictionRouteHelper.php
             site/src/Controller/PredictionusersController.php
             site/src/Controller/PredictionentryController.php
-            site/views/json/view.html.php
+            site/src/View/Json/HtmlView.php
             admin/src/Controller/UpdateController.php
             admin/models/fields/color.php
             admin/src/Field/DependsqlField.php
