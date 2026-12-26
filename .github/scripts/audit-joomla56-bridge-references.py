@@ -35,9 +35,6 @@ def inventory(root):
     report = {path: "regular" if path in entries | standard else "reduced"
               for path in sorted(entries | extended) if (root / path).is_file()}
 
-    for path in builder.reviewed_obsolete_platform_library_trial(root):
-        report[path] = "reduced"
-
     # Every candidate below is already guarded by the standard installer
     # selector. This is a source review inventory, never a deletion list.
     for selector in (
@@ -55,7 +52,7 @@ def inventory(root):
     for path in (*builder.SOURCE_RETIRED_SITE_FORMS, *builder.SOURCE_RETIRED_MENU_METADATA,
                  *builder.SOURCE_RETIRED_ADMIN_FORMS, *builder.SOURCE_RETIRED_FORM_BRIDGE_HASHES,
                  *builder.SOURCE_RETIRED_ADMIN_LAYOUTS, *builder.SOURCE_RETIRED_SITE_LAYOUTS, *builder.SOURCE_RETIRED_VIEW_HASHES, *builder.SOURCE_RETIRED_MVC_HASHES,
-                 *builder.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES, *builder.SOURCE_RETIRED_OBSOLETE_HELPERS,
+                 *builder.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES, *builder.SOURCE_RETIRED_OBSOLETE_HELPERS, *builder.SOURCE_RETIRED_PLATFORM_LIBRARIES,
                  "admin/helpers/xml_parser.php"):
         report[PurePosixPath(path)] = "source-retired"
     return dict(sorted(report.items()))

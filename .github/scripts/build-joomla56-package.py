@@ -2917,11 +2917,10 @@ def reviewed_obsolete_helpers(root):
     return reviewed
 
 
-# Reduced-only trial: obsolete Joomla Platform GitHub/Google clients and
-# historical Bootstrap/calendar helpers. These are not used by the native
-# GitHub, Google Calendar, module or plugin implementations. Keep all files
-# in regular installers until real Joomla 5/6 reinstall and upgrade passes.
-OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES = {
+# All four reduced real installation jobs passed (51991551285).
+# Source-retired libraries are omitted from every archive. Existing copies
+# are deliberately not auto-deleted on production upgrades.
+SOURCE_RETIRED_PLATFORM_LIBRARIES = {
     "admin/libraries/cbootstrap.php": "785006bf48d69bbb17afee0788b51e70d1fda9e1d068dc8d5538fce45aeddce8",
     "admin/libraries/github/account.php": "313bd0bace2eb7c9e84585585a266aec505e2d0cbffb3bf1568fc730474fab5f",
     "admin/libraries/github/commits.php": "8810b7b32981c9290c856195fb5718b0b4d9ee209f1da9a3765ead90e0f55c59",
@@ -3021,7 +3020,7 @@ def obsolete_platform_library_references(root):
         re.I)
     # Recognise dotted import lists passed to a dynamic libraries.<name> loader.
     dotted = [re.escape(".".join(PurePosixPath(name).with_suffix("").parts[2:]))
-              for name in OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES]
+              for name in SOURCE_RETIRED_PLATFORM_LIBRARIES]
     dotted_import = re.compile(r"['\"](?:" + "|".join(dotted) + r")['\"]", re.I)
     references = set()
     for folder in ("admin", "site", "modules", "plugins", "media"):
@@ -3029,7 +3028,7 @@ def obsolete_platform_library_references(root):
             if source.suffix.lower() not in {".php", ".xml", ".js", ".json", ".ini"}:
                 continue
             name = source.relative_to(root).as_posix()
-            if name in OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES or source.is_symlink() or not source.is_file():
+            if name in SOURCE_RETIRED_PLATFORM_LIBRARIES or source.is_symlink() or not source.is_file():
                 continue
             text = source.read_text(encoding="utf-8", errors="replace")
             if pattern.search(text) or dotted_import.search(text):
@@ -3037,15 +3036,21 @@ def obsolete_platform_library_references(root):
     return references
 
 
-def reviewed_obsolete_platform_library_trial(root):
-    """Return all reviewed files only with unchanged dependencies and no consumers."""
-    candidates = reviewed_retired_helpers(root, OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES)
+def reviewed_obsolete_platform_libraries(root):
+    """Omit exact reviewed restores or absent files; protect customised groups."""
+    candidates = reviewed_retired_helpers(root, SOURCE_RETIRED_PLATFORM_LIBRARIES)
     dependencies = reviewed_retired_helpers(root, OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES)
-    if (len(candidates) != len(OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES)
-            or len(dependencies) != len(OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES)
+    if (len(dependencies) != len(OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES)
             or obsolete_platform_library_references(root)):
         return set()
+    for name in SOURCE_RETIRED_PLATFORM_LIBRARIES:
+        source = root / name
+        if not source.exists() and not source.is_symlink():
+            candidates.add(PurePosixPath(name))
+    if len(candidates) != len(SOURCE_RETIRED_PLATFORM_LIBRARIES):
+        return set()
     return candidates
+
 
 
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
@@ -3115,8 +3120,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(library_entries)
     helper_entries = reviewed_obsolete_helpers(root)
     redundant.update(helper_entries)
-    platform_trial = reviewed_obsolete_platform_library_trial(root) if prune_remaining_helper_bridges else set()
-    redundant.update(platform_trial)
+    platform_entries = reviewed_obsolete_platform_libraries(root)
+    redundant.update(platform_entries)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3165,7 +3170,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_trial),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3237,7 +3242,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Experimental: omit reviewed obsolete Joomla Platform and calendar/bootstrap libraries")
+                        help="Compatibility option: reviewed obsolete platform libraries are omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

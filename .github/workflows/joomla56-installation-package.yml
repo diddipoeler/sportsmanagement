@@ -424,12 +424,12 @@ jobs:
                   assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert set(builder.OBSOLETE_HELPER_DEPENDENCIES) <= retained
-              platform_trial = builder.reviewed_obsolete_platform_library_trial(root)
-              assert len(platform_trial) == 75, platform_trial
-              for path in platform_trial:
-                  assert str(path) in original and str(path) in expected, path
+              retired_platform = builder.reviewed_obsolete_platform_libraries(root)
+              assert len(retired_platform) == 75, retired_platform
+              for path in retired_platform:
+                  assert not (root / path).exists(), path
+                  assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
-              expected.difference_update(str(path) for path in platform_trial)
               assert set(builder.OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES) <= retained
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():

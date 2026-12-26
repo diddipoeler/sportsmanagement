@@ -121,13 +121,8 @@ jobs:
               assert len(builder.reviewed_obsolete_helpers(Path.cwd())) == 5
               assert not names.intersection(builder.SOURCE_RETIRED_OBSOLETE_HELPERS)
               assert set(builder.OBSOLETE_HELPER_DEPENDENCIES) <= names
-              import os
-              platform_trial = builder.reviewed_obsolete_platform_library_trial(Path.cwd())
-              assert len(platform_trial) == 75, platform_trial
-              if os.environ.get("REDUCED") == "true":
-                  assert not names.intersection(builder.OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES)
-              else:
-                  assert set(builder.OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES) <= names
+              assert len(builder.reviewed_obsolete_platform_libraries(Path.cwd())) == 75
+              assert not names.intersection(builder.SOURCE_RETIRED_PLATFORM_LIBRARIES)
               assert set(builder.OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES) <= names
           PY
       - name: Build split component and modules
@@ -692,10 +687,9 @@ jobs:
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
         run: bash .github/tests/joomla56_upgrade_fixture.sh verify
-      - name: Verify installed platform library trial without retained upgrade files
+      - name: Verify retired platform libraries without retained upgrade files
         env:
           SCENARIO: ${{ matrix.scenario }}
-          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
         run: |
           python3 - <<'PY'
           import importlib.util
@@ -705,20 +699,18 @@ jobs:
           spec = importlib.util.spec_from_file_location("builder", Path(".github/scripts/build-joomla56-package.py"))
           builder = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(builder)
-          files = builder.reviewed_obsolete_platform_library_trial(Path.cwd())
+          files = builder.reviewed_obsolete_platform_libraries(Path.cwd())
           assert len(files) == 75, files
-          reduced = os.environ["REDUCED"] == "true"
           targets = [("/var/www/html/administrator/components/com_sportsmanagement/"
                       if path.parts[0] == "admin" else "/var/www/html/components/com_sportsmanagement/")
                      + "/".join(path.parts[1:]) for path in sorted(files)]
-          if reduced and os.environ["SCENARIO"] == "upgrade":
+          if os.environ["SCENARIO"] == "upgrade":
               # Only the disposable CI installation: production upgrades
               # deliberately preserve existing third-party/custom copies.
               subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", *targets], check=True)
           for target in targets:
-              command = ["docker", "exec", "jsm-joomla", "test"]
-              subprocess.run(command + (["!", "-e", target] if reduced else ["-f", target]), check=True)
-          print("Verified", len(targets), "platform library paths; reduced =", reduced)
+              subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
+          print("Verified", len(targets), "absent platform library paths")
           PY
       - name: Verify installed namespace roots and provider autoload recovery
         id: namespace_probe

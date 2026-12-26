@@ -5,11 +5,13 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/libraries/cbootstrap.php'
+      - 'plugins/jsm_bootstrap/src/Extension/SportsmanagementBootstrap.php'
       - '.github/workflows/joomla5-6-admin-bootstrap-bridge-batch405.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/libraries/cbootstrap.php'
+      - 'plugins/jsm_bootstrap/src/Extension/SportsmanagementBootstrap.php'
       - '.github/workflows/joomla5-6-admin-bootstrap-bridge-batch405.yml'
 
 permissions:
@@ -24,17 +26,14 @@ jobs:
         with:
           php-version: '8.3'
           coverage: none
-      - name: Validate administrator Bootstrap bridge
+      - name: Verify native Bootstrap assets and retired bridge
         shell: bash
         run: |
           set -euo pipefail
-          file=admin/libraries/cbootstrap.php
+          test ! -e admin/libraries/cbootstrap.php
+          file=plugins/jsm_bootstrap/src/Extension/SportsmanagementBootstrap.php
           php -l "$file"
-          for tag in '@version' '@author' '@copyright' '@license'; do
-            grep -Fq -- "$tag" "$file"
-          done
-          grep -Fq -- '@version    5.6.0' "$file"
-          grep -Fq -- "HTMLHelper::_('bootstrap.framework')" "$file"
-          ! grep -Fq -- 'version_compare(JVERSION' "$file"
+          grep -Fq -- 'getWebAssetManager()' "$file"
+          grep -Fq -- "useStyle('bootstrap.css')" "$file"
+          grep -Fq -- "useScript('bootstrap." "$file"
           ! grep -Fq -- 'maxcdn.bootstrapcdn.com' "$file"
-          ! grep -Fq -- 'Restricted access' "$file"
