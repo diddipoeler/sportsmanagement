@@ -5,15 +5,21 @@ on:
     branches:
       - joomla5-6
     paths:
-      - 'admin/libraries/sportsmanagement/controller.php'
-      - 'site/libraries/sportsmanagement/controller.php'
+      - 'admin/src/Legacy/LegacyAdministratorLibraryAliases.php'
+      - 'admin/src/Legacy/AdministratorControllerCompatibility.php'
+      - 'admin/src/Legacy/FormControllerCompatibility.php'
+      - 'site/src/Legacy/LegacySiteLibraryAliases.php'
+      - 'site/src/Legacy/SiteControllerCompatibility.php'
       - '.github/workflows/joomla5-6-legacy-controller-library-batch22.yml'
   pull_request:
     branches:
       - master
     paths:
-      - 'admin/libraries/sportsmanagement/controller.php'
-      - 'site/libraries/sportsmanagement/controller.php'
+      - 'admin/src/Legacy/LegacyAdministratorLibraryAliases.php'
+      - 'admin/src/Legacy/AdministratorControllerCompatibility.php'
+      - 'admin/src/Legacy/FormControllerCompatibility.php'
+      - 'site/src/Legacy/LegacySiteLibraryAliases.php'
+      - 'site/src/Legacy/SiteControllerCompatibility.php'
       - '.github/workflows/joomla5-6-legacy-controller-library-batch22.yml'
 
 jobs:
@@ -27,9 +33,11 @@ jobs:
         run: |
           set -euo pipefail
 
+          test ! -e admin/libraries/sportsmanagement/controller.php
+          test ! -e site/libraries/sportsmanagement/controller.php
+          php -l admin/src/Legacy/LegacyAdministratorLibraryAliases.php
+          php -l site/src/Legacy/LegacySiteLibraryAliases.php
           php_files=(
-            admin/libraries/sportsmanagement/controller.php
-            site/libraries/sportsmanagement/controller.php
             admin/src/Legacy/AdministratorControllerCompatibility.php
             admin/src/Legacy/FormControllerCompatibility.php
             site/src/Legacy/SiteControllerCompatibility.php

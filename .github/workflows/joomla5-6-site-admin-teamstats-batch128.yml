@@ -7,7 +7,9 @@ on:
       - 'site/settings/default/allclubs.xml'
       - 'site/settings/default/allteams.xml'
       - 'site/settings/default/allleagues.xml'
-      - 'admin/models/sportsmanagement.php'
+      - 'admin/src/Model/SportsmanagementModel.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'modules/mod_sportsmanagement_teamstats_ranking/mod_sportsmanagement_teamstats_ranking.xml'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-teamstats-batch128.yml'
@@ -17,7 +19,9 @@ on:
       - 'site/settings/default/allclubs.xml'
       - 'site/settings/default/allteams.xml'
       - 'site/settings/default/allleagues.xml'
-      - 'admin/models/sportsmanagement.php'
+      - 'admin/src/Model/SportsmanagementModel.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'modules/mod_sportsmanagement_teamstats_ranking/**'
       - '.github/workflows/joomla5-6-site-admin-teamstats-batch128.yml'
 
@@ -40,10 +44,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          php -l admin/models/sportsmanagement.php
+          test ! -e admin/models/sportsmanagement.php
+          php -l admin/src/Model/SportsmanagementModel.php
           php -l modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
 
-          for file in             admin/models/sportsmanagement.php             modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
+          for file in             admin/src/Model/SportsmanagementModel.php             modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
           do
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
@@ -67,9 +72,7 @@ jobs:
             fi
           done
 
-          admin_model=admin/models/sportsmanagement.php
-          grep -Fq "\\defined('_JEXEC') or die;" "$admin_model"
-          grep -Fq "LegacyModelAliases::loadAdminBridge('SportsmanagementModel', 'sportsmanagementModelsportsmanagement')" "$admin_model"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/sportsmanagement.php SportsmanagementModel sportsmanagementModelsportsmanagement
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
 
           manifest=modules/mod_sportsmanagement_teamstats_ranking/mod_sportsmanagement_teamstats_ranking.xml

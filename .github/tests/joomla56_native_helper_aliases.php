@@ -110,7 +110,8 @@ require_once JPATH_SITE . '/src/Helper/CountriesHelper.php';
 if (!is_a('JSMCountries', \Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper::class, true)) {
     throw new RuntimeException('Native countries helper alias failed.');
 }
-require JPATH_ADMINISTRATOR . '/libraries/sportsmanagement/formbehavior2.php';
+require_once JPATH_ADMINISTRATOR . '/src/Legacy/LegacyAdministratorLibraryAliases.php';
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorLibraryAliases::registerFormBehavior();
 $route = \Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper::class;
 $select = \Diddipoeler\Component\SportsManagement\Administrator\Helper\Select2FormBehaviorHelper::class;
 if (!is_a('sportsmanagementModelComments', \Diddipoeler\Component\SportsManagement\Site\Helper\LegacyCommentsFacade::class, true)

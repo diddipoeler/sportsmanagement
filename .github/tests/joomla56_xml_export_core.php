@@ -31,7 +31,8 @@ namespace {
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlExportReferenceValidator.php';
     require dirname(__DIR__, 2) . '/admin/src/Service/XmlProjectExportService.php';
     require dirname(__DIR__, 2) . '/admin/src/Model/XmlExportModelTrait.php';
-    require dirname(__DIR__, 2) . '/admin/models/jlxmlexports.php';
+    require dirname(__DIR__, 2) . '/admin/src/Legacy/LegacyModelAliases.php';
+    \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadSpecialBridge('JlxmlexportsModel', 'sportsmanagementModelJLXMLExports');
 
     final class ExportQueryFixture
     {

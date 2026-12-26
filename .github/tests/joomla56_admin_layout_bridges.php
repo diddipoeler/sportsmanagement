@@ -66,7 +66,11 @@ namespace {
         }
         ++$count;
     }
-    if ($count !== 82) {
+    if (is_file($root . '/admin/views/jlxmlimports/tmpl/form.php')
+        || !is_file($root . '/admin/tmpl/jlxmlimports/form.php')) {
+        throw new RuntimeException('Retired XML import layout must resolve to its native file.');
+    }
+    if ($count !== 81) {
         throw new RuntimeException('Unexpected administrator layout count: ' . $count);
     }
 

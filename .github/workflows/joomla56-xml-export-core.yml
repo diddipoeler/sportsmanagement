@@ -3,7 +3,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
-      - 'admin/models/jlxmlexports.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/Model/JlxmlexportsModel.php'
       - 'admin/src/Model/XmlExportModelTrait.php'
       - 'admin/src/Controller/JlxmlexportsController.php'
@@ -26,7 +26,7 @@ on:
       - '.github/workflows/joomla56-xml-export-core.yml'
   pull_request:
     paths:
-      - 'admin/models/jlxmlexports.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/Model/JlxmlexportsModel.php'
       - 'admin/src/Model/XmlExportModelTrait.php'
       - 'admin/src/Controller/JlxmlexportsController.php'
@@ -66,7 +66,8 @@ jobs:
           coverage: none
       - name: Syntax checks
         run: |
-          php -l admin/models/jlxmlexports.php
+          test ! -e admin/models/jlxmlexports.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlxmlexports.php JlxmlexportsModel sportsmanagementModelJLXMLExports
           php -l admin/src/Model/JlxmlexportsModel.php
           php -l admin/src/Model/XmlExportModelTrait.php
           php -l admin/src/Controller/JlxmlexportsController.php
@@ -92,5 +93,5 @@ jobs:
         run: php -d error_reporting=-1 .github/tests/joomla56_admin_xml_export_access.php
       - name: Documentation checks
         run: |
-          php .github/scripts/check-php-headers.php admin/models/jlxmlexports.php admin/src/Model/JlxmlexportsModel.php admin/src/Model/XmlExportModelTrait.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php admin/src/Service/XmlExportSerializer.php admin/src/Service/XmlExportRecords.php admin/src/Service/XmlExportReferenceValidator.php admin/src/Service/XmlProjectExportService.php .github/tests/joomla56_xml_export_core.php
-          php .github/scripts/check-php-function-docs.php admin/models/jlxmlexports.php admin/src/Model/JlxmlexportsModel.php admin/src/Model/XmlExportModelTrait.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php admin/src/Service/XmlExportSerializer.php admin/src/Service/XmlExportRecords.php admin/src/Service/XmlExportReferenceValidator.php admin/src/Service/XmlProjectExportService.php .github/tests/joomla56_xml_export_core.php
+          php .github/scripts/check-php-headers.php admin/src/Model/JlxmlexportsModel.php admin/src/Model/XmlExportModelTrait.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php admin/src/Service/XmlExportSerializer.php admin/src/Service/XmlExportRecords.php admin/src/Service/XmlExportReferenceValidator.php admin/src/Service/XmlProjectExportService.php .github/tests/joomla56_xml_export_core.php
+          php .github/scripts/check-php-function-docs.php admin/src/Model/JlxmlexportsModel.php admin/src/Model/XmlExportModelTrait.php site/src/Model/JlxmlexportsModel.php admin/src/Service/XmlImportIdentifier.php admin/src/Service/XmlExportSerializer.php admin/src/Service/XmlExportRecords.php admin/src/Service/XmlExportReferenceValidator.php admin/src/Service/XmlProjectExportService.php .github/tests/joomla56_xml_export_core.php

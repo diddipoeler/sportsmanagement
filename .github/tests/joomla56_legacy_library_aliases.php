@@ -30,6 +30,12 @@ namespace {
     $base = 'Diddipoeler\\Component\\SportsManagement\\';
     if ($client === 'admin') {
         $base .= 'Administrator\\Legacy\\';
+        require_once $root . '/admin/src/Legacy/LegacyAdministratorLibraryAliases.php';
+        $loader = \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorLibraryAliases::class;
+        $loader::registerControllers();
+        $loader::registerTable();
+        $loader::registerControllers();
+        $loader::registerTable();
         $entries = [
             'controller.php' => [
                 'JSMControllerAdmin' => 'AdministratorControllerCompatibility',
@@ -39,6 +45,10 @@ namespace {
         ];
     } elseif ($client === 'site') {
         $base .= 'Site\\Legacy\\';
+        require_once $root . '/site/src/Legacy/LegacySiteLibraryAliases.php';
+        $loader = \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteLibraryAliases::class;
+        $loader::registerControllers();
+        $loader::registerControllers();
         $entries = [
             'controller.php' => ['JSMControllerAdmin' => 'SiteControllerCompatibility'],
             'arrayhelper.php' => ['JArrayHelper' => 'ArrayHelperCompatibility'],
@@ -49,8 +59,12 @@ namespace {
 
     foreach ($entries as $file => $aliases) {
         $entry = "$root/$client/libraries/sportsmanagement/$file";
-        require $entry;
-        require $entry;
+        if ($file === 'arrayhelper.php') {
+            require $entry;
+            require $entry;
+        } elseif (is_file($entry)) {
+            throw new \RuntimeException('Retired compatibility entry still exists: ' . $entry);
+        }
         foreach ($aliases as $legacy => $target) {
             if ((new \ReflectionClass($legacy))->getName() !== $base . $target) {
                 throw new \RuntimeException('Incorrect historical alias: ' . $legacy);

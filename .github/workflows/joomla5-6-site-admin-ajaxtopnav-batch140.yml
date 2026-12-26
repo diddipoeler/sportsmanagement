@@ -6,7 +6,8 @@ on:
     paths:
       - 'site/src/View/Teams/HtmlView.php'
       - 'site/src/View/Clubs/HtmlView.php'
-      - 'admin/views/season/view.html.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/View/Season/HtmlView.php'
       - 'admin/tmpl/season/edit.php'
@@ -17,7 +18,8 @@ on:
     paths:
       - 'site/src/View/Teams/HtmlView.php'
       - 'site/src/View/Clubs/HtmlView.php'
-      - 'admin/views/season/view.html.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'admin/src/Legacy/LegacyAdministratorViewAliases.php'
       - 'admin/src/View/Season/HtmlView.php'
       - 'admin/tmpl/season/edit.php'
@@ -46,7 +48,6 @@ jobs:
           files=(
             site/src/View/Teams/HtmlView.php
             site/src/View/Clubs/HtmlView.php
-            admin/views/season/view.html.php
             admin/src/Legacy/LegacyAdministratorViewAliases.php
             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/runtime.php
             admin/src/View/Season/HtmlView.php
@@ -70,14 +71,14 @@ jobs:
           grep -Fq 'Native Joomla 5/6 frontend SportsManagement Teams view.' site/src/View/Teams/HtmlView.php
           grep -Fq 'Native Joomla 5/6 frontend SportsManagement Clubs view.' site/src/View/Clubs/HtmlView.php
 
-          admin_bridge=admin/views/season/view.html.php
           admin_native=admin/src/View/Season/HtmlView.php
           admin_layout=admin/tmpl/season/edit.php
           test ! -e modules/mod_sportsmanagement_ajax_top_navigation_menu/helper.php
           grep -Fq "getHelper('AjaxTopNavigationHelper')" modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Dispatcher/Dispatcher.php
           dispatcher=modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Dispatcher/Dispatcher.php
 
-          grep -Fq "LegacyAdministratorViewAliases::load('Season', 'sportsmanagementViewSeason');" "$admin_bridge"
+          test ! -e admin/views/season/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/season/view.html.php Season sportsmanagementViewSeason
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyAdministratorViewAliases.php
           grep -Fq 'SportsManagement native administrator view could not be loaded:' admin/src/Legacy/LegacyAdministratorViewAliases.php
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement Season edit view.' "$admin_native"

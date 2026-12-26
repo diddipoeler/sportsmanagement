@@ -4,18 +4,18 @@ on:
   push:
     branches: [joomla5-6]
     paths:
-      - 'admin/models/jlxmlexports.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/Model/JlxmlexportsModel.php'
-      - 'admin/models/joomleagueimport.php'
+      - '.github/scripts/build-joomla56-package.py'
       - 'admin/src/Model/JoomleagueimportModel.php'
       - '.github/tests/joomla56_joomleague_conversion_transaction.php'
       - '.github/workflows/joomla5-6-legacy-export-import-apis-batch369.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
-      - 'admin/models/jlxmlexports.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/Model/JlxmlexportsModel.php'
-      - 'admin/models/joomleagueimport.php'
+      - '.github/scripts/build-joomla56-package.py'
       - 'admin/src/Model/JoomleagueimportModel.php'
       - '.github/tests/joomla56_joomleague_conversion_transaction.php'
       - '.github/workflows/joomla5-6-legacy-export-import-apis-batch369.yml'
@@ -36,7 +36,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(admin/models/jlxmlexports.php admin/models/joomleagueimport.php admin/src/Model/JoomleagueimportModel.php)
+          files=(admin/src/Model/JlxmlexportsModel.php admin/src/Model/JoomleagueimportModel.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -52,10 +52,12 @@ jobs:
           grep -Fq -- 'public function __construct($config = [], ?MVCFactoryInterface $factory = null)' admin/src/Model/JlxmlexportsModel.php
           grep -Fq -- '$this->setDatabase($this->jsmdb);' admin/src/Model/JlxmlexportsModel.php
           grep -Fq -- '$this->user = $this->app->getIdentity();' admin/src/Model/JlxmlexportsModel.php
-          ! grep -Fq -- 'Factory::getUser' admin/models/jlxmlexports.php
-          ! grep -Fq -- 'setDbo(' admin/models/jlxmlexports.php
-          ! grep -Fq -- 'getDbo()' admin/models/jlxmlexports.php
-          ! grep -Fq -- 'getQuery(true)' admin/models/jlxmlexports.php
+          test ! -e admin/models/jlxmlexports.php
+          test ! -e admin/models/joomleagueimport.php
+          if grep -Eq -- 'Factory::getUser|->(setDbo|getDbo)\(|->getQuery\(true\)' admin/src/Model/JlxmlexportsModel.php; then
+            echo 'Removed Joomla API call in XML export model.' >&2
+            exit 1
+          fi
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/joomleagueimport.php JoomleagueimportModel sportsmanagementModeljoomleagueimport
           ! grep -Fq -- 'Factory::getDbo' admin/src/Model/JoomleagueimportModel.php
           ! grep -Fq -- 'Table::getInstance' admin/src/Model/JoomleagueimportModel.php

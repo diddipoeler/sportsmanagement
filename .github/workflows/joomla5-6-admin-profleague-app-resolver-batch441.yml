@@ -4,7 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
-      - 'admin/models/jlextprofleagimport.php'
+      - '.github/scripts/build-joomla56-package.py'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/Model/JlextprofleagimportModel.php'
@@ -12,7 +12,7 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
-      - 'admin/models/jlextprofleagimport.php'
+      - '.github/scripts/build-joomla56-package.py'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/src/Model/JlextprofleagimportModel.php'
@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          php -l admin/models/jlextprofleagimport.php
+          test ! -e admin/models/jlextprofleagimport.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextprofleagimport.php JlextprofleagimportModel sportsmanagementModeljlextprofleagimport
           file=admin/src/Model/JlextprofleagimportModel.php
           php -l "$file"

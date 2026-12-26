@@ -5,14 +5,14 @@ on:
     branches:
       - joomla5-6
     paths:
-      - 'admin/libraries/sportsmanagement/view.php'
+      - 'admin/src/Legacy/LegacyAdministratorLibraryAliases.php'
       - 'admin/src/Legacy/sportsmanagementView.php'
       - '.github/workflows/joomla5-6-legacy-admin-view-wam-batch28.yml'
   pull_request:
     branches:
       - master
     paths:
-      - 'admin/libraries/sportsmanagement/view.php'
+      - 'admin/src/Legacy/LegacyAdministratorLibraryAliases.php'
       - 'admin/src/Legacy/sportsmanagementView.php'
       - '.github/workflows/joomla5-6-legacy-admin-view-wam-batch28.yml'
 

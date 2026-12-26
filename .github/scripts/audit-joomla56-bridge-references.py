@@ -52,6 +52,7 @@ def inventory(root):
     for path in (*builder.SOURCE_RETIRED_SITE_FORMS, *builder.SOURCE_RETIRED_MENU_METADATA,
                  *builder.SOURCE_RETIRED_ADMIN_FORMS, *builder.SOURCE_RETIRED_FORM_BRIDGE_HASHES,
                  *builder.SOURCE_RETIRED_ADMIN_LAYOUTS, *builder.SOURCE_RETIRED_SITE_LAYOUTS, *builder.SOURCE_RETIRED_VIEW_HASHES, *builder.SOURCE_RETIRED_MVC_HASHES,
+                 *builder.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES,
                  "admin/helpers/xml_parser.php"):
         report[PurePosixPath(path)] = "source-retired"
     return dict(sorted(report.items()))
@@ -81,7 +82,8 @@ def scan(root, candidates, paths):
         file = root / candidate
         content = file.read_text(encoding="utf-8", errors="replace") if file.is_file() else ""
         qualified_path = (candidate.parts[0] in {"admin", "site"}
-                          and candidate.parts[1] in {"views", "models", "controllers", "tables"})
+                          and (candidate.parts[1] in {"views", "models", "controllers", "tables"}
+                               or candidate.parts[1:3] == ("libraries", "sportsmanagement")))
         if qualified_path:
             # Generic names like default.php, team.php and edit.xml are also
             # used by native MVC; only report qualified paths and legacy aliases.
@@ -117,7 +119,7 @@ def scan(root, candidates, paths):
     pattern = re.compile("|".join(re.escape(term) for term in
                                   sorted(terms, key=len, reverse=True)), re.IGNORECASE) if terms else None
     mvc_pattern = re.compile(
-        r"(?:admin/|site/)?(?:views|models|controllers|tables)/[a-z0-9_./-]+\.(?:php|xml)\b",
+        r"(?:admin/|site/)?(?:views|models|controllers|tables|libraries/sportsmanagement)/[a-z0-9_./-]+\.(?:php|xml)\b",
         re.IGNORECASE)
     # Report directory literals followed by interpolation/globs or by a
     # closing quote (for example ["admin/forms", "admin/models/forms"]).

@@ -4,14 +4,16 @@ on:
   push:
     branches: [joomla5-6]
     paths:
-      - 'admin/models/joomleagueimports.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'admin/src/Service/JoomLeagueConversionEngine.php'
       - '.github/workflows/joomla5-6-compatibility-batch565.yml'
       - '.github/workflows/joomla5-6-compatibility-batch566.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
-      - 'admin/models/joomleagueimports.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'admin/src/Service/JoomLeagueConversionEngine.php'
       - '.github/workflows/joomla5-6-compatibility-batch565.yml'
       - '.github/workflows/joomla5-6-compatibility-batch566.yml'
@@ -33,7 +35,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          php -l admin/models/joomleagueimports.php
+          test ! -e admin/models/joomleagueimports.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/joomleagueimports.php JoomLeagueConversionEngine sportsmanagementModeljoomleagueimports
           php -l admin/src/Service/JoomLeagueConversionEngine.php
 
           if grep -Fq -- 'grep -Fq -- "$debug' .github/workflows/joomla5-6-compatibility-batch565.yml; then

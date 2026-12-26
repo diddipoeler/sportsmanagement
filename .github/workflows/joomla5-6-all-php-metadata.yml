@@ -213,7 +213,8 @@ jobs:
 
       - name: Test legacy backend match date saves without global sportsmanagementHelper
         run: |
-          php -l admin/libraries/sportsmanagement/model.php
+          test ! -e admin/libraries/sportsmanagement/model.php
+          php -l admin/src/Legacy/LegacyAdministratorLibraryAliases.php
           php -l admin/src/Model/MatchLegacyModel.php
           php -l admin/src/Helper/LegacyModelDatabaseHelper.php
           php -l admin/src/Helper/SportsManagementDateHelper.php

@@ -30,28 +30,34 @@ jobs:
           coverage: none
       - name: Lint updated legacy compatibility classes
         run: |
-          php -l site/libraries/sportsmanagement/view.php
-          php -l site/libraries/sportsmanagement/controller.php
+          test ! -e site/libraries/sportsmanagement/view.php
+          test ! -e site/libraries/sportsmanagement/controller.php
           php -l site/libraries/sportsmanagement/arrayhelper.php
+          php -l site/src/Legacy/LegacySiteLibraryAliases.php
+          php -l admin/src/Legacy/LegacyAdministratorLibraryAliases.php
+          php -l site/src/Legacy/SiteControllerCompatibility.php
+          php -l admin/src/Legacy/AdministratorControllerCompatibility.php
+          php -l admin/src/Legacy/FormControllerCompatibility.php
+          php -l admin/src/Legacy/TableCompatibility.php
           php -l site/lib/xshv2.lib.core.php
-          php -l admin/libraries/sportsmanagement/controller.php
-          php -l admin/libraries/sportsmanagement/model.php
+          test ! -e admin/libraries/sportsmanagement/controller.php
+          test ! -e admin/libraries/sportsmanagement/model.php
           php -l admin/src/Legacy/JSMModelAdmin.php
           php -l admin/src/Legacy/JSMModelLegacy.php
           php -l admin/src/Legacy/JSMModelList.php
           php -l admin/src/Legacy/sportsmanagementView.php
           php -l admin/src/Helper/RemoteImageDownloadHelper.php
-          php -l admin/libraries/sportsmanagement/table.php
+          test ! -e admin/libraries/sportsmanagement/table.php
           php -l admin/src/Table/SportsManagementTable.php
-          php -l site/libraries/sportsmanagement/model.php
+          test ! -e site/libraries/sportsmanagement/model.php
           php -l site/src/Legacy/JSMJoomlaServices.php
           php -l site/src/Legacy/JSMModelLegacySite.php
           php -l site/src/Legacy/JSMModelListSite.php
           php -l site/src/Legacy/JSMModelSite.php
           php -l site/src/Legacy/sportsmanagementView.php
           php -l site/src/Service/SportsManagementDatabaseResolver.php
-          php -l admin/libraries/sportsmanagement/view.php
-          php -l admin/libraries/sportsmanagement/formbehavior2.php
+          test ! -e admin/libraries/sportsmanagement/view.php
+          test ! -e admin/libraries/sportsmanagement/formbehavior2.php
           php -l site/src/Helper/RouteHelper.php
           php -l site/src/Helper/LegacyCommentsFacade.php
           test ! -e site/helpers/comments.php
@@ -403,12 +409,13 @@ jobs:
               remaining = all_trial - experimental
               assert not remaining, remaining
               expected.difference_update(str(path) for path in remaining)
-              library_trial = builder.reviewed_mvc_library_trial(root)
-              assert len(library_trial) == 8, library_trial
-              for path in library_trial:
-                  assert str(path) in original and str(path) in expected, path
+              retired_libraries = builder.reviewed_mvc_library_bridges(root)
+              assert len(retired_libraries) == 8, retired_libraries
+              for path in retired_libraries:
+                  assert not (root / path).exists(), path
+                  assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
-              expected.difference_update(str(path) for path in library_trial)
+              assert set(builder.MVC_LIBRARY_DEPENDENCIES) <= original
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

@@ -361,7 +361,8 @@ namespace {
     };
 
     require dirname(__DIR__, 2) . '/admin/src/Helper/LegacyModelDatabaseHelper.php';
-    require dirname(__DIR__, 2) . '/admin/libraries/sportsmanagement/model.php';
+    require_once dirname(__DIR__, 2) . '/admin/src/Legacy/LegacyAdministratorLibraryAliases.php';
+    \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorLibraryAliases::registerModels();
     require dirname(__DIR__, 2) . '/admin/src/Helper/SportsManagementDateHelper.php';
     require dirname(__DIR__, 2) . '/admin/models/match.php';
 

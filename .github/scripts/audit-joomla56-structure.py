@@ -95,8 +95,8 @@ def audit(root, archive_names=None):
         for path, classes in library_classes:
             if classes:
                 errors.append(f"Historical runtime library implementation returned: {path.relative_to(root)} ({', '.join(classes)})")
-        # These former runtime bases now have PSR-4 paths; their historical
-        # filenames must remain installable as alias-only compatibility bridges.
+        # These former runtime bases have PSR-4 paths and central native loaders.
+        # Older source trees may still contain alias-only forwarding files.
         migrated = {
             "admin": {"model.php": ("JSMModelAdmin", "JSMModelList", "JSMModelLegacy"),
                       "view.php": ("sportsmanagementView",)},
@@ -106,16 +106,31 @@ def audit(root, archive_names=None):
         native_count = 0
         for bridge_name, names in migrated.items():
             bridge = base / "libraries/sportsmanagement" / bridge_name
-            if not check_file(bridge):
-                continue
-            bridge_source = bridge.read_text()
+            retired = not bridge.exists() and not bridge.is_symlink()
+            if retired:
+                loader_name = "LegacyAdministratorLibraryAliases" if client == "admin" else "LegacySiteLibraryAliases"
+                loader = base / "src/Legacy" / (loader_name + ".php")
+                bootstrap = base / "src/Legacy/LegacyBootstrap.php"
+                if not check_file(loader) or not check_file(bootstrap):
+                    continue
+                bridge_source = loader.read_text()
+                method = "registerModels" if bridge_name == "model.php" else "registerView"
+                if (f"function {method}(" not in bridge_source
+                        or f"{loader_name}::{method}();" not in bootstrap.read_text()
+                        or "class_alias(" not in bridge_source):
+                    errors.append(f"Missing native library registration: {loader.relative_to(root)} ({method})")
+            else:
+                if not check_file(bridge):
+                    continue
+                bridge_source = bridge.read_text()
             for name in names:
                 native = base / "src/Legacy" / (name + ".php")
                 if not check_file(native):
                     continue
                 if not re.search(r"(?m)^(?:class|trait) " + re.escape(name) + r"\b", native.read_text()):
                     errors.append(f"Missing namespaced runtime base: {native.relative_to(root)}")
-                elif f"/src/Legacy/{name}.php" not in bridge_source or f"'{name}'" not in bridge_source:
+                elif ((f"{name}.php" if retired else f"/src/Legacy/{name}.php") not in bridge_source
+                      or f"'{name}'" not in bridge_source):
                     errors.append(f"Missing legacy runtime alias: {bridge.relative_to(root)} ({name})")
                 else:
                     native_count += 1

@@ -52,6 +52,6 @@ jobs:
           php -l admin/src/Table/SmextxmleditorCompatibilityTable.php
           php -l .github/tests/joomla56_admin_library_aliases.php
           php .github/tests/joomla56_admin_library_aliases.php
-          php .github/tests/joomla56_admin_library_aliases.php --legacy-first
+          php .github/tests/joomla56_admin_library_aliases.php --native-first
           php .github/tests/joomla56_admin_library_aliases.php --site
-          php .github/tests/joomla56_admin_library_aliases.php --site --legacy-first
+          php .github/tests/joomla56_admin_library_aliases.php --site --native-first

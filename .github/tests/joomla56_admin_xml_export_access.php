@@ -131,7 +131,8 @@ namespace {
     $root = dirname(__DIR__, 2);
     require_once $root . '/admin/src/Model/XmlExportModelTrait.php';
     require_once $root . '/admin/src/Model/JlxmlexportsModel.php';
-    require_once $root . '/admin/models/jlxmlexports.php';
+    require_once $root . '/admin/src/Legacy/LegacyModelAliases.php';
+    \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyModelAliases::loadSpecialBridge('JlxmlexportsModel', 'sportsmanagementModelJLXMLExports');
     if (!is_a('sportsmanagementModelJLXMLExports', \Diddipoeler\Component\SportsManagement\Administrator\Model\JlxmlexportsModel::class, true)) {
         throw new \RuntimeException('Legacy export model is not a native alias.');
     }

@@ -2810,9 +2810,10 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
     return omissions, replacements
 
 
-# Experimental only: all eight wrappers have native bootstrap replacements.
-# Retain ordinary and upgrade copies until the real Joomla matrix passes.
-MVC_LIBRARY_TRIAL_WRAPPERS = {
+# All eight historical wrappers were absent in successful Joomla 5 and 6
+# reinstall and upgrade scenarios (51969498767). Preserve customised or
+# externally used copies on existing installations: no automatic deletion.
+SOURCE_RETIRED_MVC_LIBRARY_BRIDGES = {
     "admin/libraries/sportsmanagement/controller.php": "3285284196e09cb246fdec0593e34bcc2045618443338fa69c9a504286b26cf5",
     "admin/libraries/sportsmanagement/formbehavior2.php": "bee113da002c8d0d40465a1af4566e970beea83f9146c4ce549c142b7f8ef595",
     "admin/libraries/sportsmanagement/model.php": "ffcfd80da14b636ff7b75ff2f0e4bed473620cb7f7c8b89cdbe5b8940d792678",
@@ -2823,7 +2824,7 @@ MVC_LIBRARY_TRIAL_WRAPPERS = {
     "site/libraries/sportsmanagement/view.php": "184803c407b02768ae58faeee57eae29663b44c5adaa2f6ccd2ead9e96da0eb1",
 }
 
-MVC_LIBRARY_TRIAL_DEPENDENCIES = {
+MVC_LIBRARY_DEPENDENCIES = {
     "admin/src/Legacy/LegacyAdministratorLibraryAliases.php": "fb08fd41daf75e3b6cb11f942d206c5e64ce02b2ea21e695f662df5f335e657a",
     "admin/src/Legacy/LegacyBootstrap.php": "0addf198eabfdb63e527ede47bca38b73b80f7d88a775440288a3deacfd1e2ac",
     "admin/src/Legacy/AdministratorControllerCompatibility.php": "cad1549edccd3dff9834581565dc43bac2fdcdc75c86e9eaf4c81b7a607f217c",
@@ -2847,12 +2848,17 @@ MVC_LIBRARY_TRIAL_DEPENDENCIES = {
 }
 
 
-def reviewed_mvc_library_trial(root):
+def reviewed_mvc_library_bridges(root):
     """Omit exact forwarding files only with every reviewed native dependency."""
-    dependencies = reviewed_retired_helpers(root, MVC_LIBRARY_TRIAL_DEPENDENCIES)
-    if len(dependencies) != len(MVC_LIBRARY_TRIAL_DEPENDENCIES):
+    dependencies = reviewed_retired_helpers(root, MVC_LIBRARY_DEPENDENCIES)
+    if len(dependencies) != len(MVC_LIBRARY_DEPENDENCIES):
         return set()
-    return reviewed_retired_helpers(root, MVC_LIBRARY_TRIAL_WRAPPERS)
+    reviewed = reviewed_retired_helpers(root, SOURCE_RETIRED_MVC_LIBRARY_BRIDGES)
+    for name in SOURCE_RETIRED_MVC_LIBRARY_BRIDGES:
+        source = root / name
+        if not source.exists() and not source.is_symlink():
+            reviewed.add(PurePosixPath(name))
+    return reviewed
 
 
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
@@ -2918,8 +2924,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     experimental_entries, native_manifests = experimental_native_helper_bridges(
         root, manifest, native_manifests, extended=prune_remaining_helper_bridges)
     redundant.update(experimental_entries)
-    if prune_remaining_helper_bridges:
-        redundant.update(reviewed_mvc_library_trial(root))
+    library_entries = reviewed_mvc_library_bridges(root)
+    redundant.update(library_entries)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -2968,7 +2974,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3040,7 +3046,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Experimental: omit reviewed MVC library bridges in reduced installers")
+                        help="Compatibility option: reviewed MVC library bridges are omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

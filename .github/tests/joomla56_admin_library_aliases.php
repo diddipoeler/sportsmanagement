@@ -32,24 +32,26 @@ namespace {
     if (in_array('--site', $argv, true)) {
         $site = dirname(__DIR__, 2) . '/site';
         $oldFiles = [$site . '/libraries/sportsmanagement/model.php', $site . '/libraries/sportsmanagement/controller.php'];
-        $legacyFirst = in_array('--legacy-first', $argv, true);
-        if ($legacyFirst) {
-            foreach ($oldFiles as $oldFile) {
-                require_once $oldFile;
+        $oldFiles[] = $site . '/libraries/sportsmanagement/view.php';
+        foreach ($oldFiles as $oldFile) {
+            if (is_file($oldFile)) {
+                throw new \RuntimeException('Retired site library still exists: ' . $oldFile);
+            }
+        }
+        if (in_array('--native-first', $argv, true)) {
+            foreach (['JSMJoomlaServices', 'JSMModelSite', 'JSMModelListSite', 'JSMModelLegacySite', 'SiteControllerCompatibility'] as $name) {
+                require_once $site . '/src/Legacy/' . $name . '.php';
             }
         }
         require_once $site . '/src/Legacy/LegacySiteLibraryAliases.php';
         $loader = \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteLibraryAliases::class;
         $loader::registerModels();
         $loader::registerControllers();
-        if (!$legacyFirst && array_intersect($oldFiles, get_included_files())) {
-            throw new \RuntimeException('Native site aliases loaded historical library paths.');
-        }
-        foreach ($oldFiles as $oldFile) {
-            require_once $oldFile;
-        }
         $loader::registerModels();
         $loader::registerControllers();
+        if (array_intersect($oldFiles, get_included_files())) {
+            throw new \RuntimeException('Native site aliases loaded historical library paths.');
+        }
         foreach ([
             'JSMJoomlaServices' => 'JSMJoomlaServices',
             'JSMModelSite' => 'JSMModelSite',
@@ -68,38 +70,32 @@ namespace {
     $oldFiles = [$admin . '/libraries/sportsmanagement/model.php', $admin . '/libraries/sportsmanagement/table.php',
         $admin . '/libraries/sportsmanagement/controller.php', $admin . '/libraries/sportsmanagement/view.php',
         $admin . '/libraries/sportsmanagement/formbehavior2.php'];
-    $legacyFirst = in_array('--legacy-first', $argv, true);
-    if ($legacyFirst) {
-        foreach ($oldFiles as $oldFile) {
-            require_once $oldFile;
+    foreach ($oldFiles as $oldFile) {
+        if (is_file($oldFile)) {
+            throw new \RuntimeException('Retired administrator library still exists: ' . $oldFile);
         }
     }
+    require_once $admin . '/src/Legacy/LegacyAdministratorLibraryAliases.php';
 
+    if (in_array('--native-first', $argv, true)) {
+        require_once $admin . '/src/Model/MatchLegacyModel.php';
+        require_once $admin . '/src/Table/SmextxmleditorCompatibilityTable.php';
+    }
+    LegacyAdministratorLibraryAliases::registerModels();
+    LegacyAdministratorLibraryAliases::registerTable();
+    LegacyAdministratorLibraryAliases::registerControllers();
+    LegacyAdministratorLibraryAliases::registerView();
+    LegacyAdministratorLibraryAliases::registerFormBehavior();
     require_once $admin . '/src/Model/MatchLegacyModel.php';
     require_once $admin . '/src/Table/SmextxmleditorCompatibilityTable.php';
-
-    if (!$legacyFirst && array_intersect($oldFiles, get_included_files())) {
-        throw new \RuntimeException('Native adapters loaded historical library paths.');
-    }
-
-    require_once $admin . '/src/Legacy/LegacyAdministratorLibraryAliases.php';
     LegacyAdministratorLibraryAliases::registerModels();
     LegacyAdministratorLibraryAliases::registerTable();
     LegacyAdministratorLibraryAliases::registerControllers();
     LegacyAdministratorLibraryAliases::registerView();
     LegacyAdministratorLibraryAliases::registerFormBehavior();
-    if (!$legacyFirst && array_intersect($oldFiles, get_included_files())) {
+    if (array_intersect($oldFiles, get_included_files())) {
         throw new \RuntimeException('Native administrator aliases loaded historical library paths.');
     }
-    // Legacy callers may still load the wrappers after the native adapters.
-    foreach ($oldFiles as $oldFile) {
-        require_once $oldFile;
-    }
-    LegacyAdministratorLibraryAliases::registerModels();
-    LegacyAdministratorLibraryAliases::registerTable();
-    LegacyAdministratorLibraryAliases::registerControllers();
-    LegacyAdministratorLibraryAliases::registerView();
-    LegacyAdministratorLibraryAliases::registerFormBehavior();
 
     $namespace = 'Diddipoeler\\Component\\SportsManagement\\Administrator\\Legacy\\';
     foreach ([

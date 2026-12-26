@@ -18,24 +18,26 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
-    def test_reduced_mvc_library_trial_requires_reviewed_dependency_bytes(self):
-        expected = {PurePosixPath(p) for p in BUILDER.MVC_LIBRARY_TRIAL_WRAPPERS}
+    def test_retired_mvc_library_bridges_require_reviewed_dependency_bytes(self):
+        expected = {PurePosixPath(p) for p in BUILDER.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES}
         self.assertEqual(len(expected), 8)
-        self.assertEqual(BUILDER.reviewed_mvc_library_trial(ROOT), expected)
+        self.assertEqual(BUILDER.reviewed_mvc_library_bridges(ROOT), expected)
         self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, expected), {})
+        self.assertTrue(all(not (ROOT / p).exists() for p in expected))
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for relative in BUILDER.MVC_LIBRARY_TRIAL_WRAPPERS | BUILDER.MVC_LIBRARY_TRIAL_DEPENDENCIES:
+            for relative in BUILDER.MVC_LIBRARY_DEPENDENCIES:
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / relative).read_bytes())
-            self.assertEqual(BUILDER.reviewed_mvc_library_trial(root), expected)
+            self.assertEqual(BUILDER.reviewed_mvc_library_bridges(root), expected)
             wrapper = next(iter(expected))
+            (root / wrapper).parent.mkdir(parents=True, exist_ok=True)
             (root / wrapper).write_bytes(b"<?php // customised wrapper")
-            self.assertEqual(BUILDER.reviewed_mvc_library_trial(root), expected - {wrapper})
+            self.assertEqual(BUILDER.reviewed_mvc_library_bridges(root), expected - {wrapper})
             loader = root / "site/src/Legacy/LegacySiteLibraryAliases.php"
             loader.write_bytes(b"<?php // unreviewed loader")
-            self.assertEqual(BUILDER.reviewed_mvc_library_trial(root), set())
+            self.assertEqual(BUILDER.reviewed_mvc_library_bridges(root), set())
 
     def test_retired_calendar_bridges_and_lazy_browser(self):
         module = ROOT / "modules/mod_sportsmanagement_calendar"
