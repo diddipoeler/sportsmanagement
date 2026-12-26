@@ -6,21 +6,33 @@ on:
     paths:
       - 'site/legacy/resultsmatch.php'
       - 'admin/elements/playgrounds.php'
+      - 'admin/src/Field/PlaygroundsField.php'
       - 'admin/elements/predictiongame.php'
+      - 'admin/src/Field/PredictiongameField.php'
       - 'admin/elements/rounds.php'
+      - 'admin/src/Field/RoundsField.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch461.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/legacy/resultsmatch.php'
       - 'admin/elements/playgrounds.php'
+      - 'admin/src/Field/PlaygroundsField.php'
       - 'admin/elements/predictiongame.php'
+      - 'admin/src/Field/PredictiongameField.php'
       - 'admin/elements/rounds.php'
+      - 'admin/src/Field/RoundsField.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch461.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -39,11 +51,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/playgrounds.php admin/elements/predictiongame.php admin/elements/rounds.php
           files=(
             site/legacy/resultsmatch.php
-            admin/elements/playgrounds.php
-            admin/elements/predictiongame.php
-            admin/elements/rounds.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
 
@@ -59,16 +69,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/playgrounds.php admin/elements/predictiongame.php admin/elements/rounds.php
 
           grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' site/legacy/resultsmatch.php
           ! grep -Fq -- 'Factory::getContainer()->get(SiteApplication::class)' site/legacy/resultsmatch.php
           grep -Fq -- "requires the Joomla site application" site/legacy/resultsmatch.php
 
-          for file in             admin/elements/playgrounds.php             admin/elements/predictiongame.php             admin/elements/rounds.php; do
-            grep -Fq -- 'is_file($nativeField)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-            grep -Fq -- 'class_alias(' "$file"
-          done
 
           count=$(grep -Fc 'if ($teamId <= 0)' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php)
           test "$count" -ge 2

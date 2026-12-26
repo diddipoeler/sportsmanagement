@@ -7,16 +7,24 @@ on:
     paths:
       - 'site/src/Service/IndividualMatchReadService.php'
       - 'admin/models/fields/personlist.php'
+      - 'admin/src/Field/PersonlistField.php'
       - 'modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch41.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
     paths:
       - 'site/src/Service/IndividualMatchReadService.php'
       - 'admin/models/fields/personlist.php'
+      - 'admin/src/Field/PersonlistField.php'
       - 'modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch41.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   validate:
@@ -28,10 +36,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/personlist.php
 
           files=(
             site/src/Service/IndividualMatchReadService.php
-            admin/models/fields/personlist.php
             modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php
           )
 
@@ -50,8 +58,6 @@ jobs:
           grep -Fq -- "->bind(':seasonTeamPersonId', \$seasonTeamPersonId, ParameterType::INTEGER)" site/src/Service/IndividualMatchReadService.php
           grep -Fq -- "->bind(':matchType', \$matchType, ParameterType::STRING)" site/src/Service/IndividualMatchReadService.php
 
-          grep -Fq 'SportsManagement native Personlist field could not be loaded.' admin/models/fields/personlist.php
-          grep -Fq 'class_alias(PersonlistField::class' admin/models/fields/personlist.php
 
           nav='modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php'
           grep -Fq 'use Joomla\Database\ParameterType;' "$nav"

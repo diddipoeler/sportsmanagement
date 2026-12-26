@@ -11,6 +11,9 @@ on:
       - 'admin/models/fields/extensionauthor.php'
       - 'admin/src/Field/ExtensionauthorField.php'
       - '.github/workflows/joomla5-6-admin-format-extension-fields-batch78.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [master]
     paths:
@@ -21,6 +24,9 @@ on:
       - 'admin/models/fields/extensionauthor.php'
       - 'admin/src/Field/ExtensionauthorField.php'
       - '.github/workflows/joomla5-6-admin-format-extension-fields-batch78.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   validate:
@@ -32,20 +38,18 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
-          php -l admin/models/fields/datetimechooser.php
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/datetimechooser.php admin/models/fields/extensionauthor.php admin/models/fields/pagetitleformat.php
           php -l admin/src/Field/DatetimechooserField.php
-          php -l admin/models/fields/pagetitleformat.php
           php -l admin/src/Field/PagetitleformatField.php
-          php -l admin/models/fields/extensionauthor.php
           php -l admin/src/Field/ExtensionauthorField.php
       - name: Required metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/datetimechooser.php admin/models/fields/extensionauthor.php admin/models/fields/pagetitleformat.php
           for file in \
-            admin/models/fields/datetimechooser.php \
             admin/src/Field/DatetimechooserField.php \
-            admin/models/fields/pagetitleformat.php \
             admin/src/Field/PagetitleformatField.php \
-            admin/models/fields/extensionauthor.php \
             admin/src/Field/ExtensionauthorField.php; do
             grep -Fq '@version    5.6.0' "$file"
             grep -Fq '@author     diddipoeler' "$file"
@@ -55,15 +59,8 @@ jobs:
           done
       - name: Legacy bridge guards
         run: |
-          grep -Fq 'is_file($nativeField)' admin/models/fields/datetimechooser.php
-          grep -Fq 'RuntimeException' admin/models/fields/datetimechooser.php
-          grep -Fq "JFormFieldDatetimechooser" admin/models/fields/datetimechooser.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/pagetitleformat.php
-          grep -Fq 'RuntimeException' admin/models/fields/pagetitleformat.php
-          grep -Fq "JFormFieldPageTitleFormat" admin/models/fields/pagetitleformat.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/extensionauthor.php
-          grep -Fq 'RuntimeException' admin/models/fields/extensionauthor.php
-          grep -Fq "JFormFieldExtensionAuthor" admin/models/fields/extensionauthor.php
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/datetimechooser.php admin/models/fields/extensionauthor.php admin/models/fields/pagetitleformat.php
       - name: Native behavior markers
         run: |
           grep -Fq "HTMLHelper::_('calendar'" admin/src/Field/DatetimechooserField.php

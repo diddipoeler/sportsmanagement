@@ -13,6 +13,9 @@ on:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch51.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
@@ -25,6 +28,9 @@ on:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch51.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   php-compatibility:
@@ -35,17 +41,19 @@ jobs:
 
       - name: Lint Batch 51 PHP files
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/categorylistk2.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editperson.php
           php -l site/src/Controller/EditpersonController.php
-          php -l admin/models/fields/categorylistk2.php
           php -l admin/src/Field/Categorylistk2Field.php
           php -l modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
       - name: Verify required PHP metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/categorylistk2.php
           files=(
             site/src/Controller/EditpersonController.php
-            admin/models/fields/categorylistk2.php
             admin/src/Field/Categorylistk2Field.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
@@ -60,14 +68,13 @@ jobs:
 
       - name: Verify guarded Joomla 5/6 compatibility bridges
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/categorylistk2.php
           grep -Fq "'editperson' => 'EditpersonController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
 
-          grep -Fq 'is_file($nativeField)' admin/models/fields/categorylistk2.php
-          grep -Fq 'SportsManagement native Categorylistk2 field could not be loaded.' admin/models/fields/categorylistk2.php
-          grep -Fq "class_alias(Categorylistk2Field::class, 'JFormFieldcategorylistk2')" admin/models/fields/categorylistk2.php
 
           test ! -e modules/mod_sportsmanagement_act_season/helper.php
           grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
@@ -75,9 +82,10 @@ jobs:
 
       - name: Reject stale Batch 51 metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/categorylistk2.php
           ! grep -R -n '@version[[:space:]]\+4\.24' \
             site/src/Controller/EditpersonController.php \
-            admin/models/fields/categorylistk2.php \
             admin/src/Field/Categorylistk2Field.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php

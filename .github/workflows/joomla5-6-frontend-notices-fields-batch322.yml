@@ -11,8 +11,12 @@ on:
       - 'site/views/results/tmpl/form.php'
       - 'admin/models/fields/playgroundlist2.php'
       - 'admin/models/fields/userfields.php'
+      - 'admin/src/Field/UserfieldsField.php'
       - 'admin/models/fields/extensionradiobutton.php'
       - '.github/workflows/joomla5-6-frontend-notices-fields-batch322.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
@@ -23,8 +27,12 @@ on:
       - 'site/views/results/tmpl/form.php'
       - 'admin/models/fields/playgroundlist2.php'
       - 'admin/models/fields/userfields.php'
+      - 'admin/src/Field/UserfieldsField.php'
       - 'admin/models/fields/extensionradiobutton.php'
       - '.github/workflows/joomla5-6-frontend-notices-fields-batch322.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -42,12 +50,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/userfields.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/extensionradiobutton.php admin/models/fields/playgroundlist2.php
           files=(
             site/views/globalviews/tmpl/default_jsm_tips.php
             site/views/globalviews/tmpl/default_jsm_warnings.php
             site/views/results/tmpl/form.php
-            admin/models/fields/userfields.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -61,4 +69,3 @@ jobs:
             ! grep -Fq -- 'Restricted access' "$file"
           done
           ! grep -Fq -- 'Restricted access' site/views/results/tmpl/form.php
-          grep -Fq -- 'native Userfields field could not be loaded' admin/models/fields/userfields.php

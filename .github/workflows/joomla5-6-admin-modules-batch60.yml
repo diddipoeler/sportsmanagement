@@ -11,6 +11,9 @@ on:
       - 'modules/mod_sportsmanagement_matchesslider/src/**'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
       - '.github/workflows/joomla5-6-admin-modules-batch60.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
@@ -21,6 +24,9 @@ on:
       - 'modules/mod_sportsmanagement_matchesslider/src/**'
       - 'modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php'
       - '.github/workflows/joomla5-6-admin-modules-batch60.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   php-compatibility:
@@ -33,13 +39,15 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
-          php -l admin/models/fields/playgroundlist.php
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/playgroundlist.php
           php -l admin/src/Field/PlaygroundlistField.php
           php -l modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php
       - name: Required migration metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/playgroundlist.php
           files=(
-            admin/models/fields/playgroundlist.php
             admin/src/Field/PlaygroundlistField.php
             modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php
           )
@@ -51,14 +59,14 @@ jobs:
           done
       - name: Compatibility bridge assertions
         run: |
-          grep -F 'is_file($nativeField)' admin/models/fields/playgroundlist.php
-          grep -F 'SportsManagement native Playgroundlist field could not be loaded.' admin/models/fields/playgroundlist.php
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/playgroundlist.php
           test ! -e modules/mod_sportsmanagement_matchesslider/helper.php
           grep -Fq "getHelper('MatchesSliderHelper')" modules/mod_sportsmanagement_matchesslider/src/Dispatcher/Dispatcher.php
-          grep -F "class_alias(PlaygroundlistField::class, 'JFormFieldplaygroundlist')" admin/models/fields/playgroundlist.php
       - name: Reject stale metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/playgroundlist.php
           ! grep -R '@version[[:space:]]\+4\.24' \
-            admin/models/fields/playgroundlist.php \
             admin/src/Field/PlaygroundlistField.php \
             modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php

@@ -11,12 +11,17 @@ on:
       - 'admin/models/fields/leaguelist.php'
       - 'admin/models/fields/clublist.php'
       - 'admin/models/fields/projectdivisionlist.php'
+      - 'admin/src/Field/ProjectdivisionField.php'
       - 'admin/models/fields/projectpositionlist.php'
+      - 'admin/src/Field/ProjectpositionlistField.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch469.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
@@ -27,12 +32,17 @@ on:
       - 'admin/models/fields/leaguelist.php'
       - 'admin/models/fields/clublist.php'
       - 'admin/models/fields/projectdivisionlist.php'
+      - 'admin/src/Field/ProjectdivisionField.php'
       - 'admin/models/fields/projectpositionlist.php'
+      - 'admin/src/Field/ProjectpositionlistField.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch469.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -50,6 +60,8 @@ jobs:
       - name: Validate migrated PHP files
         shell: bash
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/projectdivisionlist.php admin/models/fields/projectpositionlist.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/nextmatch/view.html.php
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teaminfo/view.html.php
@@ -57,8 +69,6 @@ jobs:
           files=(
             site/src/View/Nextmatch/HtmlView.php
             site/src/View/Teaminfo/HtmlView.php
-            admin/models/fields/projectdivisionlist.php
-            admin/models/fields/projectpositionlist.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           )
@@ -75,17 +85,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/projectdivisionlist.php admin/models/fields/projectpositionlist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clublist.php admin/models/fields/leaguelist.php
 
-          for file in                                       admin/models/fields/projectdivisionlist.php             admin/models/fields/projectpositionlist.php; do
-            grep -Fq -- 'SportsManagementDatabaseTrait.php' "$file"
-            grep -Fq -- 'SportsManagementListField.php' "$file"
-            grep -Fq -- 'is_file($nativeField)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-          done
 
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/projectdivisionlist.php
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/projectpositionlist.php
 
           for file in site/views/nextmatch/view.html.php site/views/teaminfo/view.html.php; do
             python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"

@@ -8,9 +8,13 @@ on:
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'admin/models/fields/teams.php'
+      - 'admin/src/Field/TeamsField.php'
       - 'admin/models/fields/favteam.php'
       - 'admin/models/fields/imageselect.php'
       - '.github/workflows/joomla5-6-ranking-field-cleanup-batch375.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
@@ -18,9 +22,13 @@ on:
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'admin/models/fields/teams.php'
+      - 'admin/src/Field/TeamsField.php'
       - 'admin/models/fields/favteam.php'
       - 'admin/models/fields/imageselect.php'
       - '.github/workflows/joomla5-6-ranking-field-cleanup-batch375.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -38,11 +46,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/teams.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/favteam.php
           files=(
             site/src/Legacy/Ranking/JSMRanking.php
             site/src/Legacy/Ranking/JSMRankingTeamClass.php
-            admin/models/fields/teams.php
             admin/models/fields/imageselect.php
           )
           for file in "${files[@]}"; do
@@ -55,6 +63,6 @@ jobs:
           done
           ! grep -Fq -- 'getVar("view")' site/src/Legacy/Ranking/JSMRanking.php
           grep -Fq -- "getCmd('view')" site/src/Legacy/Ranking/JSMRanking.php
-          for file in admin/models/fields/teams.php  admin/models/fields/imageselect.php; do
+          for file in   admin/models/fields/imageselect.php; do
             grep -Fq -- 'throw new \RuntimeException' "$file"
           done

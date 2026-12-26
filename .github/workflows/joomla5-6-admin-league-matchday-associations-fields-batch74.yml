@@ -10,6 +10,9 @@ on:
       - 'admin/src/Field/MatchdaylistField.php'
       - 'admin/src/Field/AssociationslistField.php'
       - '.github/workflows/joomla5-6-admin-league-matchday-associations-fields-batch74.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [master]
     paths:
@@ -19,6 +22,9 @@ on:
       - 'admin/src/Field/MatchdaylistField.php'
       - 'admin/src/Field/AssociationslistField.php'
       - '.github/workflows/joomla5-6-admin-league-matchday-associations-fields-batch74.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   php-lint-and-bridges:
@@ -30,17 +36,19 @@ jobs:
           php-version: '8.3'
       - name: PHP lint
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/matchdaylist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/leaguelist.php
           php -l admin/src/Field/LeaguelistField.php
-          php -l admin/models/fields/matchdaylist.php
           php -l admin/src/Field/MatchdaylistField.php
           php -l admin/src/Field/AssociationslistField.php
       - name: Required metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/matchdaylist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/leaguelist.php
           for file in \
             admin/src/Field/LeaguelistField.php \
-            admin/models/fields/matchdaylist.php \
             admin/src/Field/MatchdaylistField.php \
             admin/src/Field/AssociationslistField.php; do
             grep -Fq '@version    5.6.0' "$file"
@@ -51,10 +59,9 @@ jobs:
           done
       - name: Legacy bridge guards
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/matchdaylist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/leaguelist.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/matchdaylist.php
-          grep -Fq 'RuntimeException' admin/models/fields/matchdaylist.php
-          grep -Fq "class_alias(MatchdaylistField::class, 'JFormFieldMatchdaylist')" admin/models/fields/matchdaylist.php
       - name: Native behavior markers
         run: |
           grep -Fq "#__sportsmanagement_league" admin/src/Field/LeaguelistField.php

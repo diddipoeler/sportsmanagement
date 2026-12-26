@@ -8,12 +8,19 @@ on:
       - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Helper/CountriesHelper.php'
       - 'admin/models/fields/positionlist.php'
+      - 'admin/src/Field/PositionlistField.php'
       - 'admin/models/fields/agegrouplist.php'
+      - 'admin/src/Field/AgegrouplistField.php'
       - 'admin/models/fields/eventtypelist.php'
+      - 'admin/src/Field/EventtypelistField.php'
       - 'admin/models/fields/projectrounds.php'
+      - 'admin/src/Field/ProjectroundsField.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch466.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
@@ -21,12 +28,19 @@ on:
       - 'site/src/Service/LegacyPresentationLoader.php'
       - 'site/src/Helper/CountriesHelper.php'
       - 'admin/models/fields/positionlist.php'
+      - 'admin/src/Field/PositionlistField.php'
       - 'admin/models/fields/agegrouplist.php'
+      - 'admin/src/Field/AgegrouplistField.php'
       - 'admin/models/fields/eventtypelist.php'
+      - 'admin/src/Field/EventtypelistField.php'
       - 'admin/models/fields/projectrounds.php'
+      - 'admin/src/Field/ProjectroundsField.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch466.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -44,15 +58,13 @@ jobs:
       - name: Validate migrated PHP files
         shell: bash
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/agegrouplist.php admin/models/fields/eventtypelist.php admin/models/fields/positionlist.php admin/models/fields/projectrounds.php
           test ! -e site/helpers/countries.php
           set -euo pipefail
           files=(
             site/src/Service/LegacyPresentationLoader.php
             site/src/Helper/CountriesHelper.php
-            admin/models/fields/positionlist.php
-            admin/models/fields/agegrouplist.php
-            admin/models/fields/eventtypelist.php
-            admin/models/fields/projectrounds.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           )
 
@@ -68,15 +80,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/agegrouplist.php admin/models/fields/eventtypelist.php admin/models/fields/positionlist.php admin/models/fields/projectrounds.php
 
-          for file in             admin/models/fields/positionlist.php             admin/models/fields/agegrouplist.php             admin/models/fields/eventtypelist.php             admin/models/fields/projectrounds.php; do
-            grep -Fq -- 'SportsManagementDatabaseTrait.php' "$file"
-            grep -Fq -- 'SportsManagementListField.php' "$file"
-            grep -Fq -- 'is_file($nativeField)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-          done
 
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/projectrounds.php
 
           grep -Fq -- 'instanceof DatabaseInterface' site/src/Helper/CountriesHelper.php
           grep -Fq -- 'country database service is unavailable.' site/src/Helper/CountriesHelper.php

@@ -30,6 +30,9 @@ on:
       - 'modules/mod_sportsmanagement_projectmap/**/*.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/**/*.php'
       - '.github/workflows/joomla5-6-runtime-metadata-follow-up.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
@@ -59,6 +62,9 @@ on:
       - 'modules/mod_sportsmanagement_projectmap/**/*.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/**/*.php'
       - '.github/workflows/joomla5-6-runtime-metadata-follow-up.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   runtime-metadata:
@@ -72,6 +78,8 @@ jobs:
       - name: Validate migrated PHP runtime files
         shell: bash
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/dependsql.php admin/elements/multidependsql.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/update.php
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/json/view.html.php
@@ -88,9 +96,7 @@ jobs:
             admin/src/Field/DependsqlField.php
             admin/src/Field/ImageselectField.php
             admin/src/Field/MultidependsqlField.php
-            admin/elements/dependsql.php
             admin/elements/imageselect.php
-            admin/elements/multidependsql.php
             modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php
             modules/mod_sportsmanagement_navigation_menu/services/provider.php
             modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php

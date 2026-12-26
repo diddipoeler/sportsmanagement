@@ -10,6 +10,9 @@ on:
       - 'admin/models/fields/statstypelist.php'
       - 'admin/src/Field/StatstypelistField.php'
       - '.github/workflows/joomla5-6-admin-fields-batch68.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
@@ -19,6 +22,9 @@ on:
       - 'admin/models/fields/statstypelist.php'
       - 'admin/src/Field/StatstypelistField.php'
       - '.github/workflows/joomla5-6-admin-fields-batch68.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   php-compat:
@@ -31,17 +37,19 @@ jobs:
 
       - name: PHP syntax
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/projectdivisionlist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/statstypelist.php
-          php -l admin/models/fields/projectdivisionlist.php
           php -l admin/src/Field/ProjectdivisionField.php
           php -l admin/src/Field/StatstypelistField.php
 
       - name: Required PHPDoc metadata
         shell: bash
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/projectdivisionlist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/statstypelist.php
           files=(
-            admin/models/fields/projectdivisionlist.php
             admin/src/Field/ProjectdivisionField.php
             admin/src/Field/StatstypelistField.php
           )
@@ -54,12 +62,13 @@ jobs:
 
       - name: Legacy field bridges are guarded
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/projectdivisionlist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/statstypelist.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/projectdivisionlist.php
-          grep -Fq "SportsManagement native Projectdivision field could not be loaded." admin/models/fields/projectdivisionlist.php
-          grep -Fq "class_alias(ProjectdivisionField::class, 'JFormFieldprojectdivisionlist')" admin/models/fields/projectdivisionlist.php
 
       - name: Reject stale metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/projectdivisionlist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/statstypelist.php
-          ! grep -Eq '@version[[:space:]]+5\.6\.0 sportsmanagement' admin/models/fields/projectdivisionlist.php admin/src/Field/ProjectdivisionField.php  admin/src/Field/StatstypelistField.php
+          ! grep -Eq '@version[[:space:]]+5\.6\.0 sportsmanagement' admin/src/Field/ProjectdivisionField.php admin/src/Field/ProjectdivisionField.php  admin/src/Field/StatstypelistField.php

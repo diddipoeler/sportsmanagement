@@ -8,9 +8,13 @@ on:
       - 'site/controllers/predictionuser.php'
       - 'site/src/Controller/PredictionusersController.php'
       - 'admin/models/fields/associationslist.php'
+      - 'admin/src/Field/AssociationslistField.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch46.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
@@ -18,9 +22,13 @@ on:
       - 'site/controllers/predictionuser.php'
       - 'site/src/Controller/PredictionusersController.php'
       - 'admin/models/fields/associationslist.php'
+      - 'admin/src/Field/AssociationslistField.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch46.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   validate:
@@ -32,11 +40,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/associationslist.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionuser.php
 
           files=(
             site/src/Controller/PredictionusersController.php
-            admin/models/fields/associationslist.php
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           )
 
@@ -53,9 +61,6 @@ jobs:
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
 
-          grep -Fq 'SportsManagement native Associationslist field could not be loaded.' admin/models/fields/associationslist.php
-          grep -Fq 'class_alias(AssociationslistField::class' admin/models/fields/associationslist.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/associationslist.php
 
           randomplayer='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
           randomplayer_compatibility='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'

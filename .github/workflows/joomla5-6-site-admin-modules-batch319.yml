@@ -13,9 +13,13 @@ on:
       - 'site/models/project.php'
       - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/elements/multidependsql.php'
+      - 'admin/src/Field/MultidependsqlField.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php'
       - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch319.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
@@ -28,9 +32,13 @@ on:
       - 'site/models/project.php'
       - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/elements/multidependsql.php'
+      - 'admin/src/Field/MultidependsqlField.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php'
       - 'modules/mod_sportsmanagement_matchesslider/mod_sportsmanagement_matchesslider.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch319.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -48,12 +56,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/multidependsql.php
           files=(
             site/views/globalviews/tmpl/default_show_tabs.php
             site/views/globalviews/tmpl/default_show_slider.php
             site/src/Model/RankingLegacyModel.php
             site/src/Model/ProjectLegacyModel.php
-            admin/elements/multidependsql.php
             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php
           )
           for file in "${files[@]}"; do
@@ -66,8 +74,6 @@ jobs:
           for file in             site/tmpl/globalviews/default_show_tabs.php             site/tmpl/globalviews/default_show_slider.php             modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php; do
             ! grep -Fq -- 'JVERSION' "$file"
           done
-          grep -Fq -- "\\defined('_JEXEC') or die;" admin/elements/multidependsql.php
-          grep -Fq -- "class_alias(MultidependsqlField::class, 'JFormFieldMultiDependSQL')" admin/elements/multidependsql.php
           grep -Fq -- "require __DIR__ . '/native.php';" modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php
           ! grep -Fq -- 'select2.min.js' modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php
           ! grep -Fq -- 'alertify.min.js' modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/defaultselect2.php

@@ -9,9 +9,13 @@ on:
       - 'site/controllers/predictionusers.php'
       - 'site/src/Controller/PredictionusersController.php'
       - 'admin/models/fields/agegrouplist.php'
+      - 'admin/src/Field/AgegrouplistField.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch45.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
@@ -20,9 +24,13 @@ on:
       - 'site/controllers/predictionusers.php'
       - 'site/src/Controller/PredictionusersController.php'
       - 'admin/models/fields/agegrouplist.php'
+      - 'admin/src/Field/AgegrouplistField.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch45.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   validate:
@@ -34,11 +42,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/agegrouplist.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionusers.php
 
           files=(
             site/src/Controller/PredictionusersController.php
-            admin/models/fields/agegrouplist.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
 
@@ -55,9 +63,6 @@ jobs:
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
 
-          grep -Fq 'SportsManagement native Agegrouplist field could not be loaded.' admin/models/fields/agegrouplist.php
-          grep -Fq 'class_alias(AgegrouplistField::class' admin/models/fields/agegrouplist.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/agegrouplist.php
 
           playground='modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
           test ! -e modules/mod_sportsmanagement_playgroundplan/helper.php

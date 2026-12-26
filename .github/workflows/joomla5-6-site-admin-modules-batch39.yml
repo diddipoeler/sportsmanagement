@@ -11,9 +11,13 @@ on:
       - 'site/controllers/jlxmlexports.php'
       - 'site/src/Controller/JlxmlexportsController.php'
       - 'admin/models/fields/actseason.php'
+      - 'admin/src/Field/ActseasonField.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch39.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
@@ -24,9 +28,13 @@ on:
       - 'site/controllers/jlxmlexports.php'
       - 'site/src/Controller/JlxmlexportsController.php'
       - 'admin/models/fields/actseason.php'
+      - 'admin/src/Field/ActseasonField.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch39.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   validate:
@@ -38,13 +46,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/actseason.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/jlxmlexports.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/eventsranking.php
 
           files=(
             site/src/Controller/EventsrankingController.php
             site/src/Controller/JlxmlexportsController.php
-            admin/models/fields/actseason.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           )
 
@@ -64,8 +72,6 @@ jobs:
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
 
-          grep -Fq 'SportsManagement native Actseason field could not be loaded.' admin/models/fields/actseason.php
-          grep -Fq 'class_alias(ActseasonField::class' admin/models/fields/actseason.php
           test ! -e modules/mod_sportsmanagement_teamplayers/helper.php
           grep -Fq "getHelper('TeamPlayersHelper')" modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php
           grep -Fq 'class TeamPlayersCompatibilityHelper' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php

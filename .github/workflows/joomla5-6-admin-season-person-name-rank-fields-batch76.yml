@@ -12,6 +12,9 @@ on:
       - 'admin/models/fields/finaltablerank.php'
       - 'admin/src/Field/FinaltablerankField.php'
       - '.github/workflows/joomla5-6-admin-season-person-name-rank-fields-batch76.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
@@ -23,6 +26,9 @@ on:
       - 'admin/models/fields/finaltablerank.php'
       - 'admin/src/Field/FinaltablerankField.php'
       - '.github/workflows/joomla5-6-admin-season-person-name-rank-fields-batch76.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   validate:
@@ -39,20 +45,20 @@ jobs:
 
       - name: Lint PHP
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/nameformat.php admin/models/fields/seasonteamperson.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/finaltablerank.php
-          php -l admin/models/fields/seasonteamperson.php
           php -l admin/src/Field/SeasonteampersonField.php
-          php -l admin/models/fields/nameformat.php
           php -l admin/src/Field/NameformatField.php
           php -l admin/src/Field/FinaltablerankField.php
 
       - name: Verify required metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/nameformat.php admin/models/fields/seasonteamperson.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/finaltablerank.php
           for file in \
-            admin/models/fields/seasonteamperson.php \
             admin/src/Field/SeasonteampersonField.php \
-            admin/models/fields/nameformat.php \
             admin/src/Field/NameformatField.php \
             admin/src/Field/FinaltablerankField.php
           do
@@ -65,13 +71,9 @@ jobs:
 
       - name: Verify compatibility bridges
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/nameformat.php admin/models/fields/seasonteamperson.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/finaltablerank.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/seasonteamperson.php
-          grep -Fq 'RuntimeException' admin/models/fields/seasonteamperson.php
-          grep -Fq "class_alias(SeasonteampersonField::class, 'JFormFieldseasonteamperson')" admin/models/fields/seasonteamperson.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/nameformat.php
-          grep -Fq 'RuntimeException' admin/models/fields/nameformat.php
-          grep -Fq "class_alias(NameformatField::class, 'JFormFieldNameFormat')" admin/models/fields/nameformat.php
 
       - name: Verify preserved field behavior
         run: |

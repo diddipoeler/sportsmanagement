@@ -7,28 +7,44 @@ on:
       - 'site/models/project.php'
       - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/elements/colorpicker.php'
+      - 'admin/src/Field/ColorpickerField.php'
       - 'admin/elements/imageselect.php'
       - 'admin/elements/multilist.php'
+      - 'admin/src/Field/MultilistField.php'
       - 'admin/elements/nameformat.php'
+      - 'admin/src/Field/NameformatField.php'
       - 'admin/elements/rankingcolumns.php'
+      - 'admin/src/Field/RankingcolumnsField.php'
       - 'admin/elements/teamnameformat.php'
+      - 'admin/src/Field/TeamnameformatField.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch462.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/project.php'
       - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/elements/colorpicker.php'
+      - 'admin/src/Field/ColorpickerField.php'
       - 'admin/elements/imageselect.php'
       - 'admin/elements/multilist.php'
+      - 'admin/src/Field/MultilistField.php'
       - 'admin/elements/nameformat.php'
+      - 'admin/src/Field/NameformatField.php'
       - 'admin/elements/rankingcolumns.php'
+      - 'admin/src/Field/RankingcolumnsField.php'
       - 'admin/elements/teamnameformat.php'
+      - 'admin/src/Field/TeamnameformatField.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch462.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -47,14 +63,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/colorpicker.php admin/elements/multilist.php admin/elements/nameformat.php admin/elements/rankingcolumns.php admin/elements/teamnameformat.php
           files=(
             site/src/Model/ProjectLegacyModel.php
-            admin/elements/colorpicker.php
             admin/elements/imageselect.php
-            admin/elements/multilist.php
-            admin/elements/nameformat.php
-            admin/elements/rankingcolumns.php
-            admin/elements/teamnameformat.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           )
 
@@ -70,12 +82,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/colorpicker.php admin/elements/multilist.php admin/elements/nameformat.php admin/elements/rankingcolumns.php admin/elements/teamnameformat.php
 
           grep -Fq -- 'CMSApplicationInterface' site/src/Model/ProjectLegacyModel.php
           grep -Fq -- "requires the Joomla site application" site/src/Model/ProjectLegacyModel.php
           ! grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' site/src/Model/ProjectLegacyModel.php
 
-          for file in             admin/elements/colorpicker.php             admin/elements/imageselect.php             admin/elements/multilist.php             admin/elements/nameformat.php             admin/elements/rankingcolumns.php             admin/elements/teamnameformat.php; do
+          for file in                          admin/elements/imageselect.php                                                    ; do
             grep -Fq -- 'throw new \RuntimeException' "$file"
             grep -Fq -- 'class_alias(' "$file"
           done

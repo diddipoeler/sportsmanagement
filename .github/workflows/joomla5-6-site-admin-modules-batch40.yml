@@ -9,10 +9,14 @@ on:
       - 'site/controllers/predictionentry.php'
       - 'site/src/Controller/PredictionentryController.php'
       - 'admin/models/fields/teamlist.php'
+      - 'admin/src/Field/TeamlistField.php'
       - 'admin/src/Service/GoogleCalendarMatchSynchronizer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch40.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
@@ -21,10 +25,14 @@ on:
       - 'site/controllers/predictionentry.php'
       - 'site/src/Controller/PredictionentryController.php'
       - 'admin/models/fields/teamlist.php'
+      - 'admin/src/Field/TeamlistField.php'
       - 'admin/src/Service/GoogleCalendarMatchSynchronizer.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch40.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   validate:
@@ -36,11 +44,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/teamlist.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionentry.php
 
           files=(
             site/src/Controller/PredictionentryController.php
-            admin/models/fields/teamlist.php
             admin/src/Service/GoogleCalendarMatchSynchronizer.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
@@ -58,8 +66,6 @@ jobs:
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
 
-          grep -Fq 'SportsManagement native Teamlist field could not be loaded.' admin/models/fields/teamlist.php
-          grep -Fq 'class_alias(TeamlistField::class' admin/models/fields/teamlist.php
 
           grep -Fq 'use Joomla\Database\ParameterType;' admin/src/Service/GoogleCalendarMatchSynchronizer.php
           grep -Fq '$this->db->createQuery()' admin/src/Service/GoogleCalendarMatchSynchronizer.php

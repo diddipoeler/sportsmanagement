@@ -7,20 +7,28 @@ on:
       - 'site/sportsmanagement.php'
       - 'admin/models/fields/gcalendar.php'
       - 'admin/models/fields/teamlist.php'
+      - 'admin/src/Field/TeamlistField.php'
       - 'admin/models/fields/userlist.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch463.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/sportsmanagement.php'
       - 'admin/models/fields/gcalendar.php'
       - 'admin/models/fields/teamlist.php'
+      - 'admin/src/Field/TeamlistField.php'
       - 'admin/models/fields/userlist.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch463.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -39,10 +47,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/teamlist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/gcalendar.php
           files=(
             site/sportsmanagement.php
-            admin/models/fields/teamlist.php
             admin/models/fields/userlist.php
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           )
@@ -59,16 +67,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/teamlist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/gcalendar.php
 
           grep -Fq -- "requires the Joomla site application" site/sportsmanagement.php
           grep -Fq -- "isClient('site')" site/sportsmanagement.php
 
-          for file in  admin/models/fields/teamlist.php; do
-            grep -Fq -- 'SportsManagementDatabaseTrait.php' "$file"
-            grep -Fq -- 'SportsManagementListField.php' "$file"
-            grep -Fq -- 'is_file($nativeField)' "$file"
-          done
 
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/userlist.php
           grep -Fq -- 'is_file($nativeField)' admin/models/fields/userlist.php

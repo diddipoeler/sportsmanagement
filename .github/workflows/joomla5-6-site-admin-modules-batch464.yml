@@ -11,11 +11,17 @@ on:
       - 'site/src/Service/ScoresheetPdfService.php'
       - 'admin/models/fields/parentdivision.php'
       - 'admin/models/fields/playgroundlist.php'
+      - 'admin/src/Field/PlaygroundlistField.php'
       - 'admin/models/fields/projectlist.php'
+      - 'admin/src/Field/ProjectlistField.php'
       - 'admin/models/fields/personlist.php'
+      - 'admin/src/Field/PersonlistField.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch464.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
@@ -26,11 +32,17 @@ on:
       - 'site/src/Service/ScoresheetPdfService.php'
       - 'admin/models/fields/parentdivision.php'
       - 'admin/models/fields/playgroundlist.php'
+      - 'admin/src/Field/PlaygroundlistField.php'
       - 'admin/models/fields/projectlist.php'
+      - 'admin/src/Field/ProjectlistField.php'
       - 'admin/models/fields/personlist.php'
+      - 'admin/src/Field/PersonlistField.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch464.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -49,14 +61,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/personlist.php admin/models/fields/playgroundlist.php admin/models/fields/projectlist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
           files=(
             site/src/View/Ical/HtmlView.php
             site/src/View/Scoresheet/HtmlView.php
             site/src/Service/ScoresheetPdfService.php
-            admin/models/fields/playgroundlist.php
-            admin/models/fields/projectlist.php
-            admin/models/fields/personlist.php
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           )
 
@@ -72,14 +82,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/personlist.php admin/models/fields/playgroundlist.php admin/models/fields/projectlist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
 
-          for file in                          admin/models/fields/playgroundlist.php             admin/models/fields/projectlist.php             admin/models/fields/personlist.php; do
-            grep -Fq -- 'SportsManagementDatabaseTrait.php' "$file"
-            grep -Fq -- 'SportsManagementListField.php' "$file"
-            grep -Fq -- 'is_file($nativeField)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-          done
 
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/ical/view.html.php Ical sportsmanagementViewIcal

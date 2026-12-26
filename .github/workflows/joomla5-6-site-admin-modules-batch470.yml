@@ -13,7 +13,9 @@ on:
       - 'admin/models/fields/statstypelist.php'
       - 'admin/models/fields/federationslist.php'
       - 'admin/models/fields/matchdaylist.php'
+      - 'admin/src/Field/MatchdaylistField.php'
       - 'admin/models/fields/projectpositionreferee.php'
+      - 'admin/src/Field/ProjectpositionrefereeField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
@@ -21,6 +23,9 @@ on:
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch470.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
@@ -33,7 +38,9 @@ on:
       - 'admin/models/fields/statstypelist.php'
       - 'admin/models/fields/federationslist.php'
       - 'admin/models/fields/matchdaylist.php'
+      - 'admin/src/Field/MatchdaylistField.php'
       - 'admin/models/fields/projectpositionreferee.php'
+      - 'admin/src/Field/ProjectpositionrefereeField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
@@ -41,6 +48,9 @@ on:
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch470.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -58,6 +68,8 @@ jobs:
       - name: Validate migrated PHP files
         shell: bash
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/matchdaylist.php admin/models/fields/projectpositionreferee.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rivals/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamstats/view.html.php
           set -euo pipefail
@@ -67,8 +79,6 @@ jobs:
             site/src/View/Player/HtmlView.php
             site/src/View/Teamstats/HtmlView.php
             site/src/View/Rivals/HtmlView.php
-            admin/models/fields/matchdaylist.php
-            admin/models/fields/projectpositionreferee.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
@@ -86,17 +96,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/matchdaylist.php admin/models/fields/projectpositionreferee.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/federationslist.php admin/models/fields/statstypelist.php
 
-          for file in                                       admin/models/fields/matchdaylist.php             admin/models/fields/projectpositionreferee.php; do
-            grep -Fq -- 'SportsManagementDatabaseTrait.php' "$file"
-            grep -Fq -- 'SportsManagementListField.php' "$file"
-            grep -Fq -- 'is_file($nativeField)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-          done
 
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/matchdaylist.php
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/projectpositionreferee.php
 
           for file in site/views/player/view.html.php site/views/teamstats/view.html.php site/views/rivals/view.html.php; do
             python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"

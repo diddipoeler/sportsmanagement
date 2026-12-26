@@ -22,6 +22,9 @@ on:
       - 'admin/views/fieldsets/tmpl/default_info_message.php'
       - 'admin/models/fields/playgroundnotiz.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch282.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - joomla5-6
@@ -44,6 +47,9 @@ on:
       - 'admin/views/fieldsets/tmpl/default_info_message.php'
       - 'admin/models/fields/playgroundnotiz.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch282.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -62,6 +68,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/playgroundnotiz.php
           files=(
             site/src/View/Scoresheet/RawView.php
             site/views/close/tmpl/default.php
@@ -75,7 +82,6 @@ jobs:
             admin/views/close/tmpl/default_3.php
             admin/views/close/tmpl/default_4.php
             admin/views/fieldsets/tmpl/default_info_message.php
-            admin/models/fields/playgroundnotiz.php
           )
           for file in "${files[@]}"; do
             php -l "$file"

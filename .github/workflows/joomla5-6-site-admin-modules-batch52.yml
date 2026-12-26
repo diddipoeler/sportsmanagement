@@ -12,6 +12,9 @@ on:
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch52.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
@@ -23,6 +26,9 @@ on:
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch52.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   php-compatibility:
@@ -33,17 +39,19 @@ jobs:
 
       - name: Lint Batch 52 PHP files
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clubs.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/imagehandler.php
           php -l site/src/Controller/ImagehandlerController.php
-          php -l admin/models/fields/clubs.php
           php -l admin/src/Field/ClubsField.php
           php -l modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
 
       - name: Verify required PHP metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clubs.php
           files=(
             site/src/Controller/ImagehandlerController.php
-            admin/models/fields/clubs.php
             admin/src/Field/ClubsField.php
             modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           )
@@ -57,14 +65,13 @@ jobs:
 
       - name: Verify guarded Joomla 5/6 compatibility bridges
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clubs.php
           grep -Fq "'imagehandler' => 'ImagehandlerController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
 
-          grep -Fq 'is_file($nativeField)' admin/models/fields/clubs.php
-          grep -Fq 'SportsManagement native Clubs field could not be loaded.' admin/models/fields/clubs.php
-          grep -Fq "class_alias(ClubsField::class, 'JFormFieldClubs')" admin/models/fields/clubs.php
 
           # The current bridge loads multiple native dependencies by class/file pairs.
           # It no longer uses the earlier single $nativeHelper variable.
@@ -74,8 +81,9 @@ jobs:
 
       - name: Reject stale Batch 52 metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clubs.php
           ! grep -R -n '@version[[:space:]]\+4\.24' \
             site/src/Controller/ImagehandlerController.php \
-            admin/models/fields/clubs.php \
             admin/src/Field/ClubsField.php \
             modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php

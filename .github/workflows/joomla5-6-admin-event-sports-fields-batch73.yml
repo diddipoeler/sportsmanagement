@@ -10,6 +10,9 @@ on:
       - 'admin/models/fields/sportstypelist.php'
       - 'admin/src/Field/SportstypelistField.php'
       - '.github/workflows/joomla5-6-admin-event-sports-fields-batch73.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [master]
     paths:
@@ -19,6 +22,9 @@ on:
       - 'admin/models/fields/sportstypelist.php'
       - 'admin/src/Field/SportstypelistField.php'
       - '.github/workflows/joomla5-6-admin-event-sports-fields-batch73.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   php-compatibility:
@@ -30,18 +36,20 @@ jobs:
           php-version: '8.3'
       - name: PHP lint
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/eventtypelist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/sportstypelist.php
           php -l admin/src/Field/ActeventtypeField.php
-          php -l admin/models/fields/eventtypelist.php
           php -l admin/src/Field/EventtypelistField.php
           php -l admin/src/Field/SportstypelistField.php
       - name: Required file metadata
         shell: bash
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/eventtypelist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/sportstypelist.php
           files=(
             admin/src/Field/ActeventtypeField.php
-            admin/models/fields/eventtypelist.php
             admin/src/Field/EventtypelistField.php
             admin/src/Field/SportstypelistField.php
           )
@@ -56,10 +64,9 @@ jobs:
       - name: Bridge and native logic markers
         shell: bash
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/eventtypelist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/sportstypelist.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/eventtypelist.php
-          grep -Fq 'RuntimeException' admin/models/fields/eventtypelist.php
-          grep -Fq "class_alias(EventtypelistField::class, 'JFormFieldeventtypelist')" admin/models/fields/eventtypelist.php
           grep -Fq "#__sportsmanagement_eventtype" admin/src/Field/EventtypelistField.php
           grep -Fq 'Log::add' admin/src/Field/EventtypelistField.php
           grep -Fq "#__sportsmanagement_sports_type" admin/src/Field/SportstypelistField.php

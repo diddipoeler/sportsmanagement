@@ -5,20 +5,32 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/models/fields/playgrounds.php'
+      - 'admin/src/Field/PlaygroundsField.php'
       - 'admin/models/fields/extensionlist.php'
       - 'admin/models/fields/languagecharacter.php'
+      - 'admin/src/Field/LanguagecharacterField.php'
       - 'admin/models/fields/jlgcolor.php'
       - 'admin/models/fields/personagegroup.php'
+      - 'admin/src/Field/PersonagegroupField.php'
       - '.github/workflows/joomla5-6-admin-field-bridges-batch376.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'admin/models/fields/playgrounds.php'
+      - 'admin/src/Field/PlaygroundsField.php'
       - 'admin/models/fields/extensionlist.php'
       - 'admin/models/fields/languagecharacter.php'
+      - 'admin/src/Field/LanguagecharacterField.php'
       - 'admin/models/fields/jlgcolor.php'
       - 'admin/models/fields/personagegroup.php'
+      - 'admin/src/Field/PersonagegroupField.php'
       - '.github/workflows/joomla5-6-admin-field-bridges-batch376.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -36,19 +48,5 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/languagecharacter.php admin/models/fields/personagegroup.php admin/models/fields/playgrounds.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/extensionlist.php admin/models/fields/jlgcolor.php
-          files=(
-            admin/models/fields/playgrounds.php
-            admin/models/fields/languagecharacter.php
-            admin/models/fields/personagegroup.php
-          )
-          for file in "${files[@]}"; do
-            php -l "$file"
-            for tag in '@version' '@author' '@copyright' '@license'; do
-              grep -Fq -- "$tag" "$file"
-            done
-            grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
-            grep -Fq -- 'class_alias(' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-          done

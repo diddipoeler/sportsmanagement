@@ -9,9 +9,13 @@ on:
       - 'site/legacy/resultsmatch.php'
       - 'site/legacy/resultsround.php'
       - 'admin/elements/projects.php'
+      - 'admin/src/Field/ProjectsField.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch460.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
@@ -20,9 +24,13 @@ on:
       - 'site/legacy/resultsmatch.php'
       - 'site/legacy/resultsround.php'
       - 'admin/elements/projects.php'
+      - 'admin/src/Field/ProjectsField.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch460.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -41,12 +49,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/projects.php
           files=(
             site/legacy/matchreportplayer.php
             site/legacy/rosterplayer.php
             site/legacy/resultsmatch.php
             site/legacy/resultsround.php
-            admin/elements/projects.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
 
@@ -62,11 +70,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/projects.php
 
-          grep -Fq -- "class_alias(ProjectsField::class, 'JFormFieldProjects')" admin/elements/projects.php
-          grep -Fq -- 'is_file($nativeField)' admin/elements/projects.php
-          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection()' admin/elements/projects.php
-          ! grep -Fq -- 'select.genericlist' admin/elements/projects.php
+          ! grep -Fq -- 'sportsmanagementHelper::getDBConnection()' admin/src/Field/ProjectsField.php
+          ! grep -Fq -- 'select.genericlist' admin/src/Field/ProjectsField.php
 
           for file in site/legacy/matchreportplayer.php site/legacy/rosterplayer.php; do
             grep -Fq -- 'is_file($legacyPlayerModel)' "$file"

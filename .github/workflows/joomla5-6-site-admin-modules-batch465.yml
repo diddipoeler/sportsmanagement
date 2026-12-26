@@ -11,12 +11,17 @@ on:
       - 'site/views/resultsranking/view.html.php'
       - 'site/src/View/Resultsranking/HtmlView.php'
       - 'admin/models/fields/seasoncheckbox.php'
+      - 'admin/src/Field/SeasoncheckboxField.php'
       - 'admin/models/fields/playgroundlist2.php'
       - 'admin/models/fields/projectteamlist.php'
       - 'admin/models/fields/userfields.php'
+      - 'admin/src/Field/UserfieldsField.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch465.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
@@ -27,12 +32,17 @@ on:
       - 'site/views/resultsranking/view.html.php'
       - 'site/src/View/Resultsranking/HtmlView.php'
       - 'admin/models/fields/seasoncheckbox.php'
+      - 'admin/src/Field/SeasoncheckboxField.php'
       - 'admin/models/fields/playgroundlist2.php'
       - 'admin/models/fields/projectteamlist.php'
       - 'admin/models/fields/userfields.php'
+      - 'admin/src/Field/UserfieldsField.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch465.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 permissions:
   contents: read
@@ -50,6 +60,8 @@ jobs:
       - name: Validate migrated PHP files
         shell: bash
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/seasoncheckbox.php admin/models/fields/userfields.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rankingmatrix/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsmatrix/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsranking/view.html.php
@@ -59,8 +71,6 @@ jobs:
             site/src/View/Resultsmatrix/HtmlView.php
             site/src/View/Rankingmatrix/HtmlView.php
             site/src/View/Resultsranking/HtmlView.php
-            admin/models/fields/seasoncheckbox.php
-            admin/models/fields/userfields.php
             modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
           )
 
@@ -76,17 +86,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/seasoncheckbox.php admin/models/fields/userfields.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/playgroundlist2.php admin/models/fields/projectteamlist.php
 
-          grep -Fq -- 'SportsManagementDatabaseTrait.php' admin/models/fields/seasoncheckbox.php
 
-          for file in                                       admin/models/fields/userfields.php; do
-            grep -Fq -- 'SportsManagementDatabaseTrait.php' "$file"
-            grep -Fq -- 'SportsManagementListField.php' "$file"
-            grep -Fq -- 'is_file($nativeField)' "$file"
-          done
 
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/userfields.php
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsmatrix/view.html.php Resultsmatrix sportsmanagementViewResultsmatrix
           grep -Fq -- 'extends SportsManagementProjectHtmlView' site/src/View/Resultsmatrix/HtmlView.php

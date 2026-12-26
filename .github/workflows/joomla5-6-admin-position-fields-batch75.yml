@@ -12,6 +12,9 @@ on:
       - 'admin/models/fields/projectpositionreferee.php'
       - 'admin/src/Field/ProjectpositionrefereeField.php'
       - '.github/workflows/joomla5-6-admin-position-fields-batch75.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches:
       - master
@@ -23,6 +26,9 @@ on:
       - 'admin/models/fields/projectpositionreferee.php'
       - 'admin/src/Field/ProjectpositionrefereeField.php'
       - '.github/workflows/joomla5-6-admin-position-fields-batch75.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   validate:
@@ -40,22 +46,18 @@ jobs:
       - name: PHP syntax
         run: |
           set -e
-          php -l admin/models/fields/positionlist.php
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/positionlist.php admin/models/fields/projectpositionlist.php admin/models/fields/projectpositionreferee.php
           php -l admin/src/Field/PositionlistField.php
-          php -l admin/models/fields/projectpositionlist.php
           php -l admin/src/Field/ProjectpositionlistField.php
-          php -l admin/models/fields/projectpositionreferee.php
           php -l admin/src/Field/ProjectpositionrefereeField.php
 
       - name: Required metadata
         run: |
           set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/positionlist.php admin/models/fields/projectpositionlist.php admin/models/fields/projectpositionreferee.php
           files=(
-            admin/models/fields/positionlist.php
             admin/src/Field/PositionlistField.php
-            admin/models/fields/projectpositionlist.php
             admin/src/Field/ProjectpositionlistField.php
-            admin/models/fields/projectpositionreferee.php
             admin/src/Field/ProjectpositionrefereeField.php
           )
           for file in "${files[@]}"; do
@@ -69,11 +71,7 @@ jobs:
       - name: Compatibility and domain markers
         run: |
           set -e
-          for file in admin/models/fields/positionlist.php admin/models/fields/projectpositionlist.php admin/models/fields/projectpositionreferee.php; do
-            grep -Fq 'is_file($nativeField)' "$file"
-            grep -Fq 'RuntimeException' "$file"
-            grep -Fq 'class_alias' "$file"
-          done
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/positionlist.php admin/models/fields/projectpositionlist.php admin/models/fields/projectpositionreferee.php
           grep -Fq '#__sportsmanagement_position' admin/src/Field/PositionlistField.php
           grep -Fq '#__sportsmanagement_sports_type' admin/src/Field/PositionlistField.php
           grep -Fq '#__sportsmanagement_project_position' admin/src/Field/ProjectpositionlistField.php

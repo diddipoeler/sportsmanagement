@@ -11,6 +11,9 @@ on:
       - 'admin/models/fields/sortorder.php'
       - 'admin/src/Field/SortorderField.php'
       - '.github/workflows/joomla5-6-admin-season-serial-sort-fields-batch77.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
   pull_request:
     branches: [master]
     paths:
@@ -21,6 +24,9 @@ on:
       - 'admin/models/fields/sortorder.php'
       - 'admin/src/Field/SortorderField.php'
       - '.github/workflows/joomla5-6-admin-season-serial-sort-fields-batch77.yml'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
 
 jobs:
   php-compat:
@@ -32,23 +38,21 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/seasoncheckbox.php admin/models/fields/serialnumber.php admin/models/fields/sortorder.php
           for file in \
-            admin/models/fields/seasoncheckbox.php \
             admin/src/Field/SeasoncheckboxField.php \
-            admin/models/fields/serialnumber.php \
             admin/src/Field/SerialnumberField.php \
-            admin/models/fields/sortorder.php \
             admin/src/Field/SortorderField.php; do
             php -l "$file"
           done
       - name: Required metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/seasoncheckbox.php admin/models/fields/serialnumber.php admin/models/fields/sortorder.php
           for file in \
-            admin/models/fields/seasoncheckbox.php \
             admin/src/Field/SeasoncheckboxField.php \
-            admin/models/fields/serialnumber.php \
             admin/src/Field/SerialnumberField.php \
-            admin/models/fields/sortorder.php \
             admin/src/Field/SortorderField.php; do
             grep -Fq '@version    5.6.0' "$file"
             grep -Fq '@author     diddipoeler' "$file"
@@ -57,15 +61,8 @@ jobs:
           done
       - name: Legacy bridge guards
         run: |
-          grep -Fq 'is_file($nativeField)' admin/models/fields/seasoncheckbox.php
-          grep -Fq 'RuntimeException' admin/models/fields/seasoncheckbox.php
-          grep -Fq "class_alias(SeasoncheckboxField::class, 'JFormFieldseasoncheckbox')" admin/models/fields/seasoncheckbox.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/serialnumber.php
-          grep -Fq 'RuntimeException' admin/models/fields/serialnumber.php
-          grep -Fq "class_alias(SerialnumberField::class, 'JFormFieldserialnumber')" admin/models/fields/serialnumber.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/sortorder.php
-          grep -Fq 'RuntimeException' admin/models/fields/sortorder.php
-          grep -Fq "class_alias(SortorderField::class, 'JFormFieldsortorder')" admin/models/fields/sortorder.php
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/seasoncheckbox.php admin/models/fields/serialnumber.php admin/models/fields/sortorder.php
       - name: Native behavior markers
         run: |
           grep -Fq "'season_team_id' => 'team_id'" admin/src/Field/SeasoncheckboxField.php
@@ -76,10 +73,9 @@ jobs:
           grep -Fq 'template_sort_orders' admin/src/Field/SortorderField.php
       - name: Reject stale metadata
         run: |
+          set -e
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/seasoncheckbox.php admin/models/fields/serialnumber.php admin/models/fields/sortorder.php
           ! grep -R '@version    4.24' \
-            admin/models/fields/seasoncheckbox.php \
             admin/src/Field/SeasoncheckboxField.php \
-            admin/models/fields/serialnumber.php \
             admin/src/Field/SerialnumberField.php \
-            admin/models/fields/sortorder.php \
             admin/src/Field/SortorderField.php
