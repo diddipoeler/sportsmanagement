@@ -7,6 +7,7 @@ on:
       - 'admin/src/View/Joomleagueimport/HtmlView.php'
       - 'site/src/Legacy/RankingLegacyHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - '.github/workflows/joomla5-6-compatibility-batch699.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -14,6 +15,7 @@ on:
       - 'admin/src/View/Joomleagueimport/HtmlView.php'
       - 'site/src/Legacy/RankingLegacyHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - '.github/workflows/joomla5-6-compatibility-batch699.yml'
 
 permissions:
@@ -37,7 +39,7 @@ jobs:
           files=(
             admin/src/View/Joomleagueimport/HtmlView.php
             site/src/Legacy/RankingLegacyHelper.php
-            modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php
+            modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php
           )
 
           for file in "${files[@]}"; do
@@ -72,7 +74,7 @@ jobs:
           if ranking.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('Ranking legacy helper should have exactly one Joomla DB container access')
 
-          calendar = Path('modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php').read_text()
+          calendar = Path('modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php').read_text()
           if 'private static function joomlaDatabase(): DatabaseInterface' not in calendar:
               raise SystemExit('SportsManagement calendar connector Joomla DB helper is missing')
           if 'SportsManagementDatabaseResolver::resolve(self::joomlaDatabase(), $selector)' not in calendar:

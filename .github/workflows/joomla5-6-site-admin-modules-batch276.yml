@@ -44,6 +44,7 @@ on:
       - 'admin/tmpl/treetomatchs/editlist_data.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRenderer.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch276.yml'
@@ -91,6 +92,7 @@ on:
       - 'admin/tmpl/treetomatchs/editlist_data.php'
       - 'modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRenderer.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch276.yml'
@@ -133,7 +135,7 @@ jobs:
             admin/views/treetomatchs/tmpl/editlist.php
             admin/views/treetomatchs/tmpl/editlist_data.php
             modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php
-            modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php
+            modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php
             modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRenderer.php
             modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php
           )
@@ -167,7 +169,7 @@ jobs:
           set -euo pipefail
           files=(
             modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/NavigationDataHelper.php
-            modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php
+            modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php
             modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRenderer.php
             modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php
           )

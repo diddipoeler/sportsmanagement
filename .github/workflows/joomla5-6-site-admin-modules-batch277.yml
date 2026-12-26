@@ -25,6 +25,7 @@ on:
       - 'admin/views/jsmgcalendars/tmpl/default_data.php'
       - 'admin/tmpl/jsmgcalendars/default_data.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch277.yml'
   pull_request:
     branches:
@@ -51,6 +52,7 @@ on:
       - 'admin/views/jsmgcalendars/tmpl/default_data.php'
       - 'admin/tmpl/jsmgcalendars/default_data.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch277.yml'
 
 permissions:
@@ -83,7 +85,7 @@ jobs:
             admin/views/treetos/tmpl/default_data.php
             admin/views/updates/tmpl/default_data.php
             admin/views/jsmgcalendars/tmpl/default_data.php
-            modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php
+            modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php
           )
           for file in "${files[@]}"; do
             if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
@@ -115,7 +117,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php
+          file=modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php
           grep -Fq -- 'use Joomla\CMS\Factory;' "$file"
           grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
           grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' "$file"

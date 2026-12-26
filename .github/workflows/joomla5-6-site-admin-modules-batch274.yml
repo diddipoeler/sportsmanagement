@@ -37,6 +37,7 @@ on:
       - 'admin/tmpl/rounds/default_data.php'
       - 'admin/views/rounds/tmpl/default_4_data.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch274.yml'
   pull_request:
     branches:
@@ -75,6 +76,7 @@ on:
       - 'admin/tmpl/rounds/default_data.php'
       - 'admin/views/rounds/tmpl/default_4_data.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch274.yml'
 
 permissions:
@@ -114,7 +116,7 @@ jobs:
             admin/views/rosterposition/tmpl/edit.php
             admin/views/rounds/tmpl/default_data.php
             admin/views/rounds/tmpl/default_4_data.php
-            modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
+            modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php
           )
           for file in "${files[@]}"; do
             if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
@@ -145,7 +147,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
+          file=modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php
           grep -Fq -- 'use Joomla\CMS\Factory;' "$file"
           grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "$file"
           grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' "$file"

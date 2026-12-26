@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/views/jlxmlimports/view.html.php'
+      - 'admin/src/View/Jlxmlimports/HtmlView.php'
       - 'admin/views/jlextcountry/view.html.php'
       - 'admin/views/matches/view.html.php'
       - 'admin/views/player/view.html.php'
@@ -13,6 +14,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/views/jlxmlimports/view.html.php'
+      - 'admin/src/View/Jlxmlimports/HtmlView.php'
       - 'admin/views/jlextcountry/view.html.php'
       - 'admin/views/matches/view.html.php'
       - 'admin/views/player/view.html.php'

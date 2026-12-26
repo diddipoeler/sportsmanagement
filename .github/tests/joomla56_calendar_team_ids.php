@@ -63,7 +63,7 @@ try {
     // before addTeam has a chance to validate the original value.
     $connector = file_get_contents(
         dirname(__DIR__, 2)
-        . '/modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+        . '/modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
     );
 
     if ($connector === false

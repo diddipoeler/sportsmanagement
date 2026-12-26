@@ -642,6 +642,10 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    'admin/controllers/treetonode.php': '6437c0aa69cd0ffa042cbc83435e8f9d771c4e341f85cedb4b3a1582159b78e7',
+    'admin/controllers/jlxmlexports.php': '9aabeea23036830803a44c47d4ab755bcee9f41ff9a78fd072d86008d7d667c1',
+    'admin/controllers/jlextcountry.php': '21f983605bbd2f824dd3e71427f76adcac185be190744fdf5be8242872ad5fd2',
+    'admin/controllers/jlextcountries.php': '4977c856d0defd916293d24b065013a6b0457906c50d1691dd0d1eb219ba42dd',
     "site/models/about.php": "fda5d8535fcfbaf039a2b8502c612ffd5357a76695ef96d884c9376d6ee7c460",
     "site/models/allclubs.php": "127d79e47d4cac5d51a9c87b152fa96e1425252740e0393e1363b4b4bda463eb",
     "site/models/allleagues.php": "80fb955427d65f5f7120e34cf2568381885788d13c17dcc20bbb5b701720715f",
@@ -1458,6 +1462,10 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 # Verified installer hashes for retired native HTML-view forwarding files.
 SOURCE_RETIRED_VIEW_HASHES = {
+    'admin/views/jlxmlimports/view.html.php': '1a321d2ac436492d5ebe2d2097a465525090ac4dbf01173aa9b9a8e102206715',
+    'site/views/teamplan/view.html.php': '862bafb55b2db55439c653ff05f8764bcbc3acc870e1322e2f374ef397d18584',
+    'site/views/tournamentbracket/view.html.php': 'b8c023781ffd7eb6bd5318ca3400ff3f77c8125c9343d551a485ea359a4a1ee2',
+    'site/views/sportsmanagement/view.html.php': '7453734bef0a55d39da903e48c84f5baebf919e926f2d9b73893c8c61e3eddb1',
     "admin/views/teams/view.html.php": "1bfdffd0498fc672779f4faa5fa3a2875cdf3be463bfbdd047307018fe6a7faf",
     "site/views/matchreport/view.html.php": "fd5664bed13bf89cc72b6dcb55f71d2b8166c7f0470352bb8daf6a9752ace9c0",
     "site/views/rankingplayerbillard/view.html.php": "b1c1ee825413b31f5d750599dac2ccf37642ec84f160c98e6c3b654374ff606e",

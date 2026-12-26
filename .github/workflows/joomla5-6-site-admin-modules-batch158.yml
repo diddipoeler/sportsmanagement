@@ -56,7 +56,6 @@ jobs:
             site/src/View/Json/HtmlView.php
             site/views/json/view.html.php
             site/src/View/Sportsmanagement/HtmlView.php
-            site/views/sportsmanagement/view.html.php
             site/src/View/Jsonfeed/HtmlView.php
             site/views/sishandball/view.html.php
             admin/src/View/Footer/HtmlView.php

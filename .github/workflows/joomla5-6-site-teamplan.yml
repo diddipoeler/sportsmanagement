@@ -31,7 +31,7 @@ jobs:
           php -l site/src/Model/TeamplanModel.php
           php -l site/src/Model/TeamplanViewDataModel.php
           php -l site/tmpl/teamplan/default.php
-          php -l site/views/teamplan/view.html.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamplan/view.html.php
           php -l site/tmpl/teamplan/default.php
       - name: Validate native Teamplan stack
         run: |

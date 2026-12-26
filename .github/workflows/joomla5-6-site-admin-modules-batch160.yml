@@ -57,7 +57,6 @@ jobs:
           files=(
             site/src/Model/TournamentbracketModel.php
             site/src/View/Tournamentbracket/HtmlView.php
-            site/views/tournamentbracket/view.html.php
             site/views/tournamentbracket/tmpl/default.php
             admin/src/View/Smimageimports/HtmlView.php
             admin/src/View/Smimageimports/HtmlView.php
