@@ -642,6 +642,21 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "admin/models/club.php": "926d9f40634e9b6c904d477c748740721073ca6202b7481ba38c1c11245dcace",
+    "admin/models/league.php": "fd5bf9f7db4145826b8fd4161bc63807fa812870bd24fe462ebfe167c2446e2b",
+    "admin/models/playground.php": "c678aea37e5d5d1a3529f211f7f7589777d8f8f7cace152b7fe4fca3b9a4bfe4",
+    "admin/models/position.php": "073677ca8274b96f604749e279d0a3bc1e965436673dc9d19bf2668245466ef3",
+    "admin/models/projectposition.php": "55e1b3eb165183ee3051d3f717c0599ac709b5e97daae04d81fe86cc90171bb1",
+    "admin/models/projectpositions.php": "5a97153688481a798a444e1e00d4803650929e0dce63fc87a9a2b1ce545b334b",
+    "admin/models/rosterposition.php": "a682d93463ebb2fb1f06114d4c848c8a74c7c9f80441ce7d5fce066a63fc22a1",
+    "admin/models/season.php": "74dd11bf3a721ab472cff659073b1a31a1ac5ca06185c8d29dbebf467691dfdd",
+    "admin/models/smquote.php": "a6c604d0336cad72f49e53ae0ac36c6eb96e86b3872b145a6615e115549890b1",
+    "admin/models/smquotes.php": "04274a78c53b990ad9b19ae58cfb1c6af4697feefd3c6e262c196f79d3290814",
+    "admin/models/sportstype.php": "70037f0376b788de770aba336d6310517155188270247aa6c46a4654af2f05a1",
+    "admin/models/statistic.php": "ee368f1cf0c36a177e6f0a0d30bcc968af90798362a204a1cfe84e0fb65bf9d5",
+    "admin/models/team.php": "edb3d0ee11b4ab4d81d8784b066805a2de351b62b29fe4d246adce5b84438627",
+    "admin/models/template.php": "0e296bb2264ae6c13f80f946b899fe81a6c0e497e86831fcfd05964f50e173c0",
+    "admin/models/treeto.php": "1e4596d23889948e0f34115b1eec348ac584dcf341d73ed581adc195082023c1",
     "admin/models/agegroup.php": "460c1a1738afff6bd042636a561cf87ea82e397a3ce57f5c7e411abacd1d6e15",
     "admin/models/agegroups.php": "2c400f5a710a7c7cb30f218c03a8aed68cc55cc27654f22286d5d8de5b5d94c7",
     "admin/models/clubname.php": "7ca5dafa4fc0e0b459b9a0c85b4ba714ef27e843cd693dbdd2a99e11f14ed586",

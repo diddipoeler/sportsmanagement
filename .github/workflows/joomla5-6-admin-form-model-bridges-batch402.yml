@@ -4,17 +4,23 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/team.php'
+      - 'admin/src/Model/TeamModel.php'
       - 'admin/models/project.php'
       - 'admin/models/season.php'
+      - 'admin/src/Model/SeasonModel.php'
       - 'admin/models/player.php'
       - '.github/workflows/joomla5-6-admin-form-model-bridges-batch402.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/team.php'
+      - 'admin/src/Model/TeamModel.php'
       - 'admin/models/project.php'
       - 'admin/models/season.php'
+      - 'admin/src/Model/SeasonModel.php'
       - 'admin/models/player.php'
       - '.github/workflows/joomla5-6-admin-form-model-bridges-batch402.yml'
 
@@ -34,14 +40,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/season.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/team.php
           files=(admin/models/team.php admin/models/project.php admin/models/season.php admin/models/player.php)
           for file in "${files[@]}"; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            name=$(basename "$file" .php)
+            file="admin/src/Model/${name^}Model.php"
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'is_file($nativeModel)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-            grep -Fq -- 'class_alias(' "$file"
+            grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
+            grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+            grep -Fq -- 'class_alias(' admin/src/Legacy/LegacyModelAliases.php
           done

@@ -5,9 +5,11 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/project.php'
       - 'admin/models/projects.php'
       - 'admin/models/playground.php'
+      - 'admin/src/Model/PlaygroundModel.php'
       - 'admin/models/playgrounds.php'
       - 'admin/src/Model/PlaygroundsModel.php'
       - 'admin/src/Model/ProjectModel.php'
@@ -17,9 +19,11 @@ on:
     branches:
       - master
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/project.php'
       - 'admin/models/projects.php'
       - 'admin/models/playground.php'
+      - 'admin/src/Model/PlaygroundModel.php'
       - 'admin/models/playgrounds.php'
       - 'admin/src/Model/PlaygroundsModel.php'
       - 'admin/src/Model/ProjectModel.php'
@@ -36,6 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/playground.php
 
           files=(
             admin/models/project.php

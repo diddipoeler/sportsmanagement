@@ -8,7 +8,9 @@ on:
       - 'admin/models/division.php'
       - 'admin/src/Model/DivisionModel.php'
       - 'admin/models/statistic.php'
+      - 'admin/src/Model/StatisticModel.php'
       - 'admin/models/team.php'
+      - 'admin/src/Model/TeamModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch480.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -17,7 +19,9 @@ on:
       - 'admin/models/division.php'
       - 'admin/src/Model/DivisionModel.php'
       - 'admin/models/statistic.php'
+      - 'admin/src/Model/StatisticModel.php'
       - 'admin/models/team.php'
+      - 'admin/src/Model/TeamModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch480.yml'
 
 permissions:
@@ -36,6 +40,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/statistic.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/team.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/division.php
           files=(
             admin/src/Model/DivisionModel.php

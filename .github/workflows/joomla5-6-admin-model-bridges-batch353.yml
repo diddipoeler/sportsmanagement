@@ -4,8 +4,10 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/project.php'
       - 'admin/models/sportstype.php'
+      - 'admin/src/Model/SportstypeModel.php'
       - 'admin/models/matchreferee.php'
       - 'admin/src/Model/MatchrefereeModel.php'
       - 'admin/models/seasonteamperson.php'
@@ -18,8 +20,10 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/project.php'
       - 'admin/models/sportstype.php'
+      - 'admin/src/Model/SportstypeModel.php'
       - 'admin/models/matchreferee.php'
       - 'admin/src/Model/MatchrefereeModel.php'
       - 'admin/models/seasonteamperson.php'
@@ -47,6 +51,7 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/trainingdata.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/sportstype.php
           files=(
             admin/models/project.php
             admin/models/sportstype.php

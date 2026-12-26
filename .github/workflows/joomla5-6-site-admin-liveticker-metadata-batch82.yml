@@ -5,8 +5,10 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/ical.php'
       - 'admin/models/league.php'
+      - 'admin/src/Model/LeagueModel.php'
       - 'modules/mod_sportsmanagement_liveticker/mod_sportsmanagement_liveticker.xml'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
       - 'modules/mod_sportsmanagement_liveticker/src/**'
@@ -17,8 +19,10 @@ on:
     branches:
       - master
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/ical.php'
       - 'admin/models/league.php'
+      - 'admin/src/Model/LeagueModel.php'
       - 'modules/mod_sportsmanagement_liveticker/mod_sportsmanagement_liveticker.xml'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
       - 'modules/mod_sportsmanagement_liveticker/src/**'
@@ -42,10 +46,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/league.php
 
           files=(
             site/models/ical.php
-            admin/models/league.php
+            admin/src/Model/LeagueModel.php
             modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
             modules/mod_sportsmanagement_liveticker/services/provider.php
             modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php
@@ -73,7 +78,6 @@ jobs:
           grep -Fq "LegacySiteModelAliases::load('ical')" site/models/ical.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
 
-          grep -Fq "LegacyModelAliases::loadAdminBridge('LeagueModel', 'sportsmanagementModelleague')" admin/models/league.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
 
           dispatcher='modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php'

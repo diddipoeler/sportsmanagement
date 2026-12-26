@@ -4,20 +4,32 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/team.php'
+      - 'admin/src/Model/TeamModel.php'
       - 'admin/models/template.php'
+      - 'admin/src/Model/TemplateModel.php'
       - 'admin/models/position.php'
+      - 'admin/src/Model/PositionModel.php'
       - 'admin/models/statistic.php'
+      - 'admin/src/Model/StatisticModel.php'
       - 'admin/models/sportstype.php'
+      - 'admin/src/Model/SportstypeModel.php'
       - '.github/workflows/joomla5-6-admin-models-batch315.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/team.php'
+      - 'admin/src/Model/TeamModel.php'
       - 'admin/models/template.php'
+      - 'admin/src/Model/TemplateModel.php'
       - 'admin/models/position.php'
+      - 'admin/src/Model/PositionModel.php'
       - 'admin/models/statistic.php'
+      - 'admin/src/Model/StatisticModel.php'
       - 'admin/models/sportstype.php'
+      - 'admin/src/Model/SportstypeModel.php'
       - '.github/workflows/joomla5-6-admin-models-batch315.yml'
 
 permissions:
@@ -36,12 +48,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/position.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/sportstype.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/statistic.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/team.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/template.php
           files=(
-            admin/models/team.php
-            admin/models/template.php
-            admin/models/position.php
-            admin/models/statistic.php
-            admin/models/sportstype.php
+            admin/src/Model/TeamModel.php
+            admin/src/Model/TemplateModel.php
+            admin/src/Model/PositionModel.php
+            admin/src/Model/StatisticModel.php
+            admin/src/Model/SportstypeModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"

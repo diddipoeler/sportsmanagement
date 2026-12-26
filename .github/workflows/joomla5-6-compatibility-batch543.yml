@@ -11,6 +11,7 @@ on:
       - 'admin/models/eventtype.php'
       - 'admin/src/Model/EventtypeModel.php'
       - 'admin/models/season.php'
+      - 'admin/src/Model/SeasonModel.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch543.yml'
@@ -24,6 +25,7 @@ on:
       - 'admin/models/eventtype.php'
       - 'admin/src/Model/EventtypeModel.php'
       - 'admin/models/season.php'
+      - 'admin/src/Model/SeasonModel.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch543.yml'
@@ -44,13 +46,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/season.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/division.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtype.php
 
           files=(
             admin/src/Model/DivisionModel.php
             admin/src/Model/EventtypeModel.php
-            admin/models/season.php
+            admin/src/Model/SeasonModel.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
 
@@ -62,7 +65,6 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq "LegacyModelAliases::loadAdminBridge('SeasonModel', 'sportsmanagementModelseason')" admin/models/season.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'SportsManagementAdminModel' admin/src/Legacy/LegacyModelAliases.php

@@ -4,16 +4,20 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/curve.php'
       - 'admin/models/predictiontemplate.php'
       - 'admin/models/position.php'
+      - 'admin/src/Model/PositionModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch468.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/curve.php'
       - 'admin/models/predictiontemplate.php'
       - 'admin/models/position.php'
+      - 'admin/src/Model/PositionModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch468.yml'
 
 permissions:
@@ -32,10 +36,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/position.php
           files=(
             site/models/curve.php
-            admin/models/predictiontemplate.php
-            admin/models/position.php
+            admin/src/Model/PredictiontemplateModel.php
+            admin/src/Model/PositionModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -45,14 +50,21 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/curve.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/curve.php
-          grep -Fq -- 'throw new \RuntimeException' site/models/curve.php
+          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/curve.php
 
-          grep -Fq -- 'is_file($nativeModel)' admin/models/predictiontemplate.php
-          grep -Fq -- 'throw new \RuntimeException' admin/models/predictiontemplate.php
-          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/predictiontemplate.php
+          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/src/Model/PredictiontemplateModel.php
 
-          grep -Fq -- 'is_file($nativeModel)' admin/models/position.php
-          grep -Fq -- 'throw new \RuntimeException' admin/models/position.php
-          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/models/position.php
+          ! grep -Fq -- 'require_once JPATH_ADMINISTRATOR' admin/src/Model/PositionModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictiontemplate.php
+          grep -Fq 'class PredictiontemplateModel extends SportsManagementAdminModel' admin/src/Model/PredictiontemplateModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/position.php
+          grep -Fq 'class PositionModel extends SportsManagementAdminModel' admin/src/Model/PositionModel.php
+          grep -Fq 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'new SportsManagementDatabaseResolver()' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'ActionLogHelper::record(' admin/src/Model/SportsManagementAdminModel.php

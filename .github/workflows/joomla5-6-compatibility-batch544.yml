@@ -4,18 +4,26 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/league.php'
+      - 'admin/src/Model/LeagueModel.php'
       - 'admin/models/playground.php'
+      - 'admin/src/Model/PlaygroundModel.php'
       - 'admin/models/projectteam.php'
       - 'admin/models/rosterposition.php'
+      - 'admin/src/Model/RosterpositionModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch544.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/league.php'
+      - 'admin/src/Model/LeagueModel.php'
       - 'admin/models/playground.php'
+      - 'admin/src/Model/PlaygroundModel.php'
       - 'admin/models/projectteam.php'
       - 'admin/models/rosterposition.php'
+      - 'admin/src/Model/RosterpositionModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch544.yml'
 
 permissions:
@@ -34,12 +42,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/league.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/playground.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/rosterposition.php
 
           files=(
-            admin/models/league.php
-            admin/models/playground.php
-            admin/models/projectteam.php
-            admin/models/rosterposition.php
+            admin/src/Model/LeagueModel.php
+            admin/src/Model/PlaygroundModel.php
+            admin/src/Model/ProjectteamModel.php
+            admin/src/Model/RosterpositionModel.php
           )
 
           for file in "${files[@]}"; do
@@ -48,11 +59,19 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'SportsManagementAdminModel::class =>' "$file"
-            grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' "$file"
           done
 
-          grep -Fq -- 'LeagueModel::class =>' admin/models/league.php
-          grep -Fq -- 'PlaygroundModel::class =>' admin/models/playground.php
-          grep -Fq -- 'ProjectteamModel::class =>' admin/models/projectteam.php
-          grep -Fq -- 'RosterpositionModel::class =>' admin/models/rosterposition.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/league.php
+          grep -Fq 'class LeagueModel extends SportsManagementAdminModel' admin/src/Model/LeagueModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/playground.php
+          grep -Fq 'class PlaygroundModel extends SportsManagementAdminModel' admin/src/Model/PlaygroundModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectteam.php
+          grep -Fq 'class ProjectteamModel extends SportsManagementAdminModel' admin/src/Model/ProjectteamModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/rosterposition.php
+          grep -Fq 'class RosterpositionModel extends SportsManagementAdminModel' admin/src/Model/RosterpositionModel.php
+          grep -Fq 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'new SportsManagementDatabaseResolver()' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'ActionLogHelper::record(' admin/src/Model/SportsManagementAdminModel.php

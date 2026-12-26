@@ -4,7 +4,9 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/projectposition.php'
+      - 'admin/src/Model/ProjectpositionModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
@@ -13,7 +15,9 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/projectposition.php'
+      - 'admin/src/Model/ProjectpositionModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
@@ -36,9 +40,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectposition.php
 
           files=(
-            admin/models/projectposition.php
+            admin/src/Model/ProjectpositionModel.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           )
@@ -51,7 +56,6 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq "LegacyModelAliases::loadAdminBridge('ProjectpositionModel', 'sportsmanagementModelProjectposition')" admin/models/projectposition.php
           grep -Fq -- "self::loadBridge(\$target, \$legacy, 'SportsManagementAdminModel')" admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php

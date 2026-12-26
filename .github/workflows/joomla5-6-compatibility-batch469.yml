@@ -4,16 +4,22 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/results.php'
       - 'admin/models/sportstype.php'
+      - 'admin/src/Model/SportstypeModel.php'
       - 'admin/models/treeto.php'
+      - 'admin/src/Model/TreetoModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch469.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/results.php'
       - 'admin/models/sportstype.php'
+      - 'admin/src/Model/SportstypeModel.php'
       - 'admin/models/treeto.php'
+      - 'admin/src/Model/TreetoModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch469.yml'
 
 permissions:
@@ -32,10 +38,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/sportstype.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treeto.php
           files=(
             site/models/results.php
-            admin/models/sportstype.php
-            admin/models/treeto.php
+            admin/src/Model/SportstypeModel.php
+            admin/src/Model/TreetoModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"

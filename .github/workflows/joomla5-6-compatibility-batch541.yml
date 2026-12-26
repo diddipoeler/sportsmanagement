@@ -4,16 +4,20 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/treetonode.php'
       - 'admin/models/treetomatch.php'
       - 'admin/models/smquote.php'
+      - 'admin/src/Model/SmquoteModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch541.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/treetonode.php'
       - 'admin/models/treetomatch.php'
       - 'admin/models/smquote.php'
+      - 'admin/src/Model/SmquoteModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch541.yml'
 
 permissions:
@@ -32,6 +36,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/smquote.php
 
           files=(
             admin/models/treetonode.php
@@ -50,6 +55,11 @@ jobs:
                 admin/models/treetonode.php)
                   python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
                   php -l admin/src/Model/TreetonodeModel.php
+                  continue
+                  ;;
+                admin/models/smquote.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Model/SmquoteModel.php
                   continue
                   ;;
               esac

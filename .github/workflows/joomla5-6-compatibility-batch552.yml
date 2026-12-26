@@ -4,12 +4,15 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/teamstaffs.php'
       - 'admin/src/Model/TeamstaffsModel.php'
       - 'admin/models/projectpositions.php'
+      - 'admin/src/Model/ProjectpositionsModel.php'
       - 'admin/models/rosterpositions.php'
       - 'admin/src/Model/RosterpositionsModel.php'
       - 'admin/models/smquotes.php'
+      - 'admin/src/Model/SmquotesModel.php'
       - 'admin/models/sportstypes.php'
       - 'admin/src/Model/SportstypesModel.php'
       - 'admin/models/projects.php'
@@ -17,12 +20,15 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/teamstaffs.php'
       - 'admin/src/Model/TeamstaffsModel.php'
       - 'admin/models/projectpositions.php'
+      - 'admin/src/Model/ProjectpositionsModel.php'
       - 'admin/models/rosterpositions.php'
       - 'admin/src/Model/RosterpositionsModel.php'
       - 'admin/models/smquotes.php'
+      - 'admin/src/Model/SmquotesModel.php'
       - 'admin/models/sportstypes.php'
       - 'admin/src/Model/SportstypesModel.php'
       - 'admin/models/projects.php'
@@ -44,6 +50,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectpositions.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/smquotes.php
 
           files=(
             admin/models/teamstaffs.php

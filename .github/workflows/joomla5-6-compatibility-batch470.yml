@@ -4,20 +4,24 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/ranking.php'
       - 'site/src/Model/RankingLegacyModel.php'
       - 'site/models/project.php'
       - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/models/club.php'
+      - 'admin/src/Model/ClubModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch470.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/ranking.php'
       - 'site/src/Model/RankingLegacyModel.php'
       - 'site/models/project.php'
       - 'site/src/Model/ProjectLegacyModel.php'
       - 'admin/models/club.php'
+      - 'admin/src/Model/ClubModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch470.yml'
 
 permissions:
@@ -36,10 +40,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/club.php
           files=(
             site/src/Model/RankingLegacyModel.php
             site/src/Model/ProjectLegacyModel.php
-            admin/models/club.php
+            admin/src/Model/ClubModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -64,4 +69,4 @@ jobs:
           grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'require_once $file;' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
-          ! grep -Fq -- '$baseModel = JPATH_ADMINISTRATOR' admin/models/club.php
+          ! grep -Fq -- '$baseModel = JPATH_ADMINISTRATOR' admin/src/Model/ClubModel.php

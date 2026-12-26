@@ -4,18 +4,24 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/teamstaff.php'
       - 'admin/models/teamplayer.php'
       - 'admin/models/treeto.php'
+      - 'admin/src/Model/TreetoModel.php'
       - 'admin/models/club.php'
+      - 'admin/src/Model/ClubModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch549.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/teamstaff.php'
       - 'admin/models/teamplayer.php'
       - 'admin/models/treeto.php'
+      - 'admin/src/Model/TreetoModel.php'
       - 'admin/models/club.php'
+      - 'admin/src/Model/ClubModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch549.yml'
 
 permissions:
@@ -34,12 +40,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/club.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treeto.php
 
           files=(
-            admin/models/teamstaff.php
-            admin/models/teamplayer.php
-            admin/models/treeto.php
-            admin/models/club.php
+            admin/src/Model/TeamstaffModel.php
+            admin/src/Model/TeamplayerModel.php
+            admin/src/Model/TreetoModel.php
+            admin/src/Model/ClubModel.php
           )
 
           for file in "${files[@]}"; do
@@ -48,11 +56,19 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'SportsManagementAdminModel::class =>' "$file"
-            grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' "$file"
           done
 
-          grep -Fq -- 'TeamstaffModel::class =>' admin/models/teamstaff.php
-          grep -Fq -- 'TeamplayerModel::class =>' admin/models/teamplayer.php
-          grep -Fq -- 'TreetoModel::class =>' admin/models/treeto.php
-          grep -Fq -- 'ClubModel::class =>' admin/models/club.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamstaff.php
+          grep -Fq 'class TeamstaffModel extends SportsManagementAdminModel' admin/src/Model/TeamstaffModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamplayer.php
+          grep -Fq 'class TeamplayerModel extends SportsManagementAdminModel' admin/src/Model/TeamplayerModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treeto.php
+          grep -Fq 'class TreetoModel extends SportsManagementAdminModel' admin/src/Model/TreetoModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/club.php
+          grep -Fq 'class ClubModel extends SportsManagementAdminModel' admin/src/Model/ClubModel.php
+          grep -Fq 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'new SportsManagementDatabaseResolver()' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'ActionLogHelper::record(' admin/src/Model/SportsManagementAdminModel.php

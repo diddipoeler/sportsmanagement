@@ -8,9 +8,11 @@ on:
       - 'admin/models/predictiongroup.php'
       - 'admin/models/predictionround.php'
       - 'admin/models/projectposition.php'
+      - 'admin/src/Model/ProjectpositionModel.php'
       - 'admin/models/jlextfederation.php'
       - 'admin/src/Model/JlextfederationModel.php'
       - 'admin/models/rosterposition.php'
+      - 'admin/src/Model/RosterpositionModel.php'
       - 'admin/models/currentseasons.php'
       - 'admin/models/smimageimports.php'
       - 'admin/src/Model/SmimageimportsModel.php'
@@ -22,9 +24,11 @@ on:
       - 'admin/models/predictiongroup.php'
       - 'admin/models/predictionround.php'
       - 'admin/models/projectposition.php'
+      - 'admin/src/Model/ProjectpositionModel.php'
       - 'admin/models/jlextfederation.php'
       - 'admin/src/Model/JlextfederationModel.php'
       - 'admin/models/rosterposition.php'
+      - 'admin/src/Model/RosterpositionModel.php'
       - 'admin/models/currentseasons.php'
       - 'admin/models/smimageimports.php'
       - 'admin/src/Model/SmimageimportsModel.php'
@@ -46,6 +50,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectposition.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/rosterposition.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextfederation.php
           files=(
             admin/models/predictiongroup.php
@@ -80,5 +86,5 @@ jobs:
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
           done
-          ! grep -Fq -- '@version    4.24.00' admin/models/projectposition.php
+          ! grep -Fq -- '@version    4.24.00' admin/src/Model/ProjectpositionModel.php
           ! grep -Fq -- '@version    4.24.00' admin/src/Model/JlextfederationModel.php
