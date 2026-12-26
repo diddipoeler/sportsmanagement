@@ -244,10 +244,6 @@ final class LegacyBootstrap
                 ];
                 break;
 
-            case 'ical':
-                $imports = [['helpers.iCalcreator', JPATH_SITE]];
-                break;
-
             case 'scoresheet':
                 // The native PDF service owns the dependency map. Keep the
                 // legacy HTML view's dependency initialization without a helper file.

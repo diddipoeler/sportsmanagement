@@ -58,7 +58,8 @@ final class LegacyBootstrap
             class_alias(CsvParser::class, 'JSMparseCSV');
         }
 
-        self::requireFile(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/helpers/browser.php');
+        require_once __DIR__ . '/LegacyBrowserLoader.php';
+        LegacyBrowserLoader::register();
 
         foreach ([
             ['libraries.util', JPATH_ADMINISTRATOR],

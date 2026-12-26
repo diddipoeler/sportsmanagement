@@ -18,6 +18,31 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
+    def test_retired_calendar_bridges_and_lazy_browser(self):
+        module = ROOT / "modules/mod_sportsmanagement_calendar"
+        manifest = ET.parse(module / "mod_sportsmanagement_calendar.xml").getroot()
+        declared = {(node.text or "").strip() for node in manifest.findall("files/*")}
+        for path in ['calendarClass.php', 'calendarFunctions.php', 'connectors/calendarRuntime_j5.php', 'connectors/sportsmanagement_j5.php', 'connectors/jevents_j5.php', 'connectors/livescore_j5.php', 'connectors/index.html']:
+            self.assertFalse((module / path).exists(), path)
+            self.assertNotIn(path, declared)
+        self.assertNotIn("connectors", declared)
+        self.assertTrue({"services", "src", "tmpl"} <= declared)
+        for file in ("Runtime/CalendarBootstrap.php", "Runtime/CalendarRenderer.php",
+                     "Runtime/CalendarRuntime.php", "Runtime/CalendarFunctions.php",
+                     "Legacy/CalendarFunctions.php", "Connector/CalendarConnectorLoader.php",
+                     "Connector/SportsmanagementConnector.php", "Connector/JEventsConnector.php",
+                     "Connector/LivescoreConnector.php"):
+            self.assertTrue((module / "src" / file).is_file(), file)
+        self.assertFalse((ROOT / "admin/helpers/browser.php").exists())
+        self.assertEqual(hashlib.sha256((ROOT / "admin/src/Legacy/Browser/Browser.php").read_bytes()).hexdigest(),
+                         "16e66e137cf4bf732feb37022331fad4ca82e861a9f59acfd500aa1a4de3f4e8")
+        admin = (ROOT / "admin/src/Legacy/LegacyBootstrap.php").read_text()
+        self.assertNotIn("helpers/browser.php", admin)
+        self.assertIn("LegacyBrowserLoader::register();", admin)
+        site = (ROOT / "site/src/Legacy/LegacyBootstrap.php").read_text()
+        self.assertNotIn("helpers.iCalcreator", site)
+        self.assertIn("FixtureCalendarHelper::render(", (ROOT / "site/src/View/Ical/HtmlView.php").read_text())
+
     def test_retired_scoresheet_entry_and_relocated_json_codec(self):
         old = ROOT / "site/helpers/JSON.php"
         moved = ROOT / "site/src/Legacy/Json/ServicesJson.php"

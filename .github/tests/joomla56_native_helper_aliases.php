@@ -67,6 +67,19 @@ if (!is_array($decoded) || $decoded['name'] !== 'JSM' || $decoded['count'] !== 2
     || json_decode($codec->encode($decoded), true) !== $decoded) {
     throw new RuntimeException('Relocated historical JSON codec failed.');
 }
+require_once JPATH_ADMINISTRATOR . '/src/Legacy/LegacyBrowserLoader.php';
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBrowserLoader::register();
+\Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyBrowserLoader::register();
+if (class_exists('Browser', false)
+    || class_exists('UnknownSportsManagementBrowser')
+    || !class_exists('bRoWsEr')
+    || (new ReflectionClass('Browser'))->getFileName() !== JPATH_ADMINISTRATOR . '/src/Legacy/Browser/Browser.php') {
+    throw new RuntimeException('Historical browser loader is not lazy or resolved the wrong class.');
+}
+$browser = new Browser('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
+if ($browser->getBrowser() !== Browser::BROWSER_CHROME) {
+    throw new RuntimeException('Relocated Browser implementation changed behavior.');
+}
 $adminLegacyModel = file_get_contents(JPATH_ADMINISTRATOR . '/src/Legacy/JSMModelAdmin.php');
 if (!str_contains($adminLegacyModel, 'ImageSelectHelper::sanitize(')
     || str_contains($adminLegacyModel, 'ImageSelectSM::')) {

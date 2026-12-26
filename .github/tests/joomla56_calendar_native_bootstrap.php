@@ -1,6 +1,6 @@
 <?php
 /**
- * Exercise native calendar bootstrap and retained compatibility entry points.
+ * Exercise native calendar bootstrap and retained compatibility aliases.
  * @version    5.6.0
  * @author     diddipoeler
  * @copyright  Copyright (C) diddipoeler
@@ -29,18 +29,22 @@ $legacy = [
     $base . '/connectors/jevents_j5.php',
     $base . '/connectors/livescore_j5.php',
 ];
-$legacyFirst = in_array('--legacy-first', $argv, true);
-if ($legacyFirst) {
-    foreach ($legacy as $entry) {
-        require_once $entry;
+foreach ($legacy as $entry) {
+    if (file_exists($entry) || is_link($entry)) {
+        throw new RuntimeException('Retired calendar entry still exists: ' . $entry);
     }
 }
-require $base . '/src/Runtime/CalendarBootstrap.php';
+$connectorFirst = in_array('--connector-first', $argv, true);
+require_once $base . '/src/Connector/CalendarConnectorLoader.php';
+if ($connectorFirst) {
+    CalendarConnectorLoader::load(SportsmanagementConnector::class);
+}
+require_once $base . '/src/Runtime/CalendarBootstrap.php';
 CalendarBootstrap::register();
 CalendarBootstrap::register();
 require_once $base . '/src/Connector/CalendarConnectorLoader.php';
 CalendarConnectorLoader::load(SportsmanagementConnector::class);
-if (!$legacyFirst && (class_exists(JEventsConnector::class, false) || class_exists(LivescoreConnector::class, false))) {
+if (class_exists(JEventsConnector::class, false) || class_exists(LivescoreConnector::class, false)) {
     throw new RuntimeException('Calendar loaded an optional provider eagerly.');
 }
 CalendarConnectorLoader::load(JEventsConnector::class);
@@ -66,11 +70,9 @@ try {
 } catch (InvalidArgumentException $expected) {
     // The rejection is intentional.
 }
-if (!$legacyFirst) {
-    foreach ($legacy as $entry) {
-        if (in_array(realpath($entry), get_included_files(), true)) {
-            throw new RuntimeException('Native calendar bootstrap loaded a historical entry: ' . $entry);
-        }
+foreach ($legacy as $entry) {
+    if (in_array($entry, get_included_files(), true)) {
+        throw new RuntimeException('Native calendar bootstrap loaded a historical entry: ' . $entry);
     }
 }
 foreach ([
@@ -93,8 +95,10 @@ CalendarRuntime::$matches = [['date' => '2026-01-15']];
 if (JSMCalendar::$matches !== CalendarRuntime::$matches) {
     throw new RuntimeException('Calendar alias lost shared connector state.');
 }
-// Compatibility entry points can also be opened after the native bootstrap.
-foreach ($legacy as $entry) {
-    require_once $entry;
+// Repeated native bootstrap/connector loading must preserve existing aliases.
+CalendarBootstrap::register();
+CalendarConnectorLoader::load(SportsmanagementConnector::class);
+if (JSMCalendar::$matches !== [['date' => '2026-01-15']]) {
+    throw new RuntimeException('Repeated calendar bootstrap reset shared state.');
 }
 echo "Calendar native bootstrap and compatibility passed.\n";

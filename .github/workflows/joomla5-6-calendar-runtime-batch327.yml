@@ -35,8 +35,8 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            modules/mod_sportsmanagement_calendar/calendarClass.php
-            modules/mod_sportsmanagement_calendar/calendarFunctions.php
+            modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRenderer.php
+            modules/mod_sportsmanagement_calendar/src/Runtime/CalendarFunctions.php
             modules/mod_sportsmanagement_calendar/src/Legacy/CalendarFunctions.php
             modules/mod_sportsmanagement_calendar/src/Runtime/CalendarBootstrap.php
           )
@@ -48,7 +48,8 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
           done
-          grep -Fq -- "throw new \\RuntimeException('SportsManagement native CalendarRenderer could not be loaded.'" modules/mod_sportsmanagement_calendar/calendarClass.php
+          test ! -e modules/mod_sportsmanagement_calendar/calendarClass.php
           grep -Fq -- "throw new \\RuntimeException('SportsManagement native CalendarFunctions runtime could not be loaded.'" modules/mod_sportsmanagement_calendar/src/Legacy/CalendarFunctions.php
-          grep -Fq -- "require_once __DIR__ . '/src/Legacy/CalendarFunctions.php';" modules/mod_sportsmanagement_calendar/calendarFunctions.php
-          grep -Fq -- "class_alias(CalendarRenderer::class, 'PHPCalendar')" modules/mod_sportsmanagement_calendar/calendarClass.php
+          test ! -e modules/mod_sportsmanagement_calendar/calendarFunctions.php
+          grep -Fq -- "'PHPCalendar' => CalendarRenderer::class" modules/mod_sportsmanagement_calendar/src/Runtime/CalendarBootstrap.php
+          php .github/tests/joomla56_calendar_native_bootstrap.php

@@ -16,12 +16,9 @@
         <folder>src</folder>
 
         <filename>index.html</filename>
-        <filename>calendarClass.php</filename>
-        <filename>calendarFunctions.php</filename>
         <filename>mod_sportsmanagement_calendar.xml</filename>
         <folder>assets</folder>
         <folder>tmpl</folder>
-        <folder>connectors</folder>
         <folder>language</folder>
     </files>
 

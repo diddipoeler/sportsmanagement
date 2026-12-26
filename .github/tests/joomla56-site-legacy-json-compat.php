@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 defined('_JEXEC') || define('_JEXEC', 1);
 
-require_once dirname(__DIR__, 2) . '/site/helpers/JSON.php';
+require_once dirname(__DIR__, 2) . '/site/src/Legacy/Json/ServicesJson.php';
 
 set_error_handler(static function (int $severity, string $message): never {
     throw new ErrorException($message, 0, $severity);

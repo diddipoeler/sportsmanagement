@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/helpers/scoresheet.php'
+      - 'site/src/Service/ScoresheetDependencyService.php'
       - 'site/models/resultsranking.php'
       - 'site/src/Model/ResultsrankingModel.php'
       - 'admin/models/rules/greeting.php'
@@ -18,6 +19,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/helpers/scoresheet.php'
+      - 'site/src/Service/ScoresheetDependencyService.php'
       - 'site/models/resultsranking.php'
       - 'site/src/Model/ResultsrankingModel.php'
       - 'admin/models/rules/greeting.php'
@@ -46,7 +48,7 @@ jobs:
           set -euo pipefail
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/rules/superiorzero.php admin/models/rules/time.php
           files=(
-            site/helpers/scoresheet.php
+            site/src/Service/ScoresheetDependencyService.php
             site/models/resultsranking.php
             admin/models/rules/greeting.php
             admin/src/Rule/TimeRule.php
@@ -75,13 +77,14 @@ jobs:
             done
             grep -Eq -- '@version[[:space:]]+5\.6\.0' "$file"
           done
-          grep -Fq -- "\\defined('_JEXEC') or die;" site/helpers/scoresheet.php
+          test ! -e site/helpers/scoresheet.php
+          grep -Fq -- "\\defined('_JEXEC') or die;" site/src/Service/ScoresheetDependencyService.php
           grep -Fq -- "\\defined('_JEXEC') or die;" site/src/Model/ResultsrankingModel.php
           grep -Fq -- "\\defined('_JEXEC') or die;" modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/default.php
           grep -Fq -- "\\defined('JPATH_BASE') or die;" admin/layouts/newissue.php
           grep -Fq -- "class_alias(GreetingRule::class, 'JFormRuleGreeting')" admin/models/rules/greeting.php
           grep -Fq -- "final class TimeRule extends FormRule" admin/src/Rule/TimeRule.php
           grep -Fq -- "require __DIR__ . '/native.php';" modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/default.php
-          ! grep -Fq -- 'Restricted access' site/helpers/scoresheet.php
+          ! grep -Fq -- 'Restricted access' site/src/Service/ScoresheetDependencyService.php
           ! grep -Fq -- 'Restricted access' site/src/Model/ResultsrankingModel.php
           ! grep -Fq -- 'version_compare(substr(JVERSION' modules/mod_sportsmanagement_ajax_top_navigation_menu/tmpl/default.php
