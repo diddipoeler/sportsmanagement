@@ -54,8 +54,7 @@ $renderLogo = static function (object $item) use ($escape): string {
 };
 
 $form = new Form('clublogohistory');
-$form->addFormPath(JPATH_COMPONENT . '/models/forms');
-$form->loadFile('clublogohistory', false);
+$form->loadFile(JPATH_COMPONENT . '/forms/clublogohistory.xml', false);
 ?>
 <p>Hier können Sie die Wappen zu den Vereinen hinterlegen.</p>
 

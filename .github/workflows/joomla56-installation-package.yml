@@ -456,6 +456,13 @@ jobs:
               for path in element_aliases:
                   _, target, _, _ = builder.SOURCE_RETIRED_ELEMENT_ALIASES[str(path)]
                   assert "admin/src/" + target.replace("\\", "/") + ".php" in retained
+              form_revisions = builder.reviewed_remaining_admin_form_revisions(root)
+              assert len(form_revisions) == 26, form_revisions
+              for path in form_revisions:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+                  assert "admin/forms/" + path.name in retained, path
+              expected.difference_update(str(path) for path in form_revisions)
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

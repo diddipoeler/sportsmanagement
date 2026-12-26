@@ -35,6 +35,9 @@ def inventory(root):
     report = {path: "regular" if path in entries | standard else "reduced"
               for path in sorted(entries | extended) if (root / path).is_file()}
 
+    for path in builder.reviewed_remaining_admin_form_revisions(root):
+        report[path] = "reduced"
+
     # Every candidate below is already guarded by the standard installer
     # selector. This is a source review inventory, never a deletion list.
     for selector in (

@@ -138,6 +138,35 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertTrue({"matchestemplatelist", "matchesflagsfolder", "serialnumber",
                          "extensionmessage", "extensionsubtitle"} <= checked)
 
+    def test_remaining_admin_form_revision_trial(self):
+        forms = BUILDER.reviewed_remaining_admin_form_revisions(ROOT)
+        self.assertEqual(len(forms), 26, forms)
+        self.assertFalse({str(p) for p in forms} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
+        self.assertNotIn(PurePosixPath("admin/models/forms/clubname.xml"), forms)
+        self.assertNotIn(PurePosixPath("admin/models/forms/filter_templates.xml"), forms)
+        for path in forms:
+            self.assertTrue((ROOT / path).is_file())
+        for name in ("club", "league", "playground"):
+            native = ROOT / "admin/forms" / (name + "logohistory.xml")
+            form = ET.parse(native).getroot()
+            self.assertTrue({"picture", "seasons"} <= {e.get("name") for e in form.iter("fieldset")})
+            view = (ROOT / "admin/tmpl/fieldsets" / ("default_" + name + "logos.php")).read_text()
+            self.assertIn("/forms/" + name + "logohistory.xml", view)
+            self.assertNotIn("/models/forms", view)
+        season = ET.parse(ROOT / "admin/forms/filter_seasons.xml").getroot()
+        self.assertIn("search_nation", {e.get("name") for e in season.iter("field")})
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = PurePosixPath("admin/models/forms/filter_seasons.xml")
+            native = PurePosixPath("admin/forms/filter_seasons.xml")
+            for path in (old, native):
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / path).read_bytes())
+            self.assertEqual(BUILDER.reviewed_remaining_admin_form_revisions(root), {old})
+            (root / native).write_bytes((root / native).read_bytes() + b" ")
+            self.assertEqual(BUILDER.reviewed_remaining_admin_form_revisions(root), set())
+
     def test_retired_additional_native_forms_and_field_aliases(self):
         forms = BUILDER.reviewed_additional_native_forms(ROOT)
         aliases = BUILDER.reviewed_additional_form_aliases(ROOT)

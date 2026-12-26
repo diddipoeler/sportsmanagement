@@ -338,6 +338,38 @@ foreach ([
 ] as $name) {
     $forms['admin/' . $name] = $base . '/forms/' . $name . '.xml';
 }
+// The final revised native administrator forms must load even when the legacy
+// counterparts are omitted from the reduced installer.
+foreach ([
+    'clublogohistory',
+    'filter_agegroups',
+    'filter_clubnames',
+    'filter_eventtypes',
+    'filter_extrafields',
+    'filter_jlextassociations',
+    'filter_jlextcountries',
+    'filter_jlextfederations',
+    'filter_leagues',
+    'filter_playgrounds',
+    'filter_positions',
+    'filter_predictiontemplates',
+    'filter_rosterpositions',
+    'filter_seasons',
+    'filter_sportstypes',
+    'filter_teams',
+    'jlextassociation',
+    'jlextfederation',
+    'leaguelogohistory',
+    'playgroundlogohistory',
+    'predictiongame',
+    'smextxmleditor',
+    'smimageimport',
+    'smquotetxt',
+    'sportsmanagement',
+    'statistic',
+] as $name) {
+    $forms['admin/' . $name] = $base . '/forms/' . $name . '.xml';
+}
 $site = JPATH_SITE . '/components/com_sportsmanagement';
 foreach (['editperson', 'editteam', 'editprojectteam', 'editmatch', 'updsportsmanagement', 'editclub', 'predictionuser'] as $name) {
     $forms['site/' . $name] = $site . '/forms/' . $name . '.xml';

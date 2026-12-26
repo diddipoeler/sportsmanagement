@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field">
-    <fieldset name="history" label="COM_SPORTSMANAGEMENT_ADMIN_LEAGUE_LOGO_HISTORY">
+    <fieldset name="picture" label="COM_SPORTSMANAGEMENT_ADMIN_LEAGUE_LOGO_HISTORY">
         <field
             name="league_logo_history"
             type="imageselect"
+            default="images/com_sportsmanagement/database/leagues/placeholder_21.png"
             targetfolder="leagues"
+            preview="show"
+            directory="images/com_sportsmanagement/database/leagues"
             label="COM_SPORTSMANAGEMENT_ADMIN_LEAGUE_EDIT_PICTURE"
             description="COM_SPORTSMANAGEMENT_ADMIN_LEAGUE_EDIT_PICTURE_DESC"
         />
+    </fieldset>
+    <fieldset name="seasons" label="COM_SPORTSMANAGEMENT_ADMIN_PROJECTS_SEASON_FILTER">
         <field
             name="season_history"
             type="seasonlist"

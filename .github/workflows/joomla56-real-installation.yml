@@ -1111,6 +1111,41 @@ jobs:
               for path in forms:
                   assert "site/forms/" + path.name in names, path
           PY
+      - name: Verify remaining administrator form revision trial
+        env:
+          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          from zipfile import ZipFile
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          forms = builder.reviewed_remaining_admin_form_revisions(root)
+          assert len(forms) == 26, forms
+          reduced = os.environ["REDUCED"] == "true"
+          base = "/var/www/html/administrator/components/com_sportsmanagement/"
+          with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
+              names = set(archive.namelist())
+              cleanup = json.loads(archive.read("jsm-legacy-cleanup.json"))
+              for path in sorted(forms):
+                  assert (str(path) in names) != reduced, path
+                  assert str(path) not in cleanup, path
+                  native = "forms/" + path.name
+                  assert "admin/" + native in names, path
+                  target = base + path.relative_to("admin").as_posix()
+                  if reduced and os.environ["SCENARIO"] == "upgrade":
+                      # Only disposable CI containers are cleaned for this experiment.
+                      subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test"] + (["!", "-e", target] if reduced else ["-f", target]), check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", base + native], check=True)
+          PY
       - name: Verify native administrator/site forms and menu field resolution
         run: |
           docker cp .github/tests/joomla56_native_form_loading.php jsm-joomla:/tmp/jsm-native-form-loading.php

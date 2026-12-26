@@ -54,8 +54,7 @@ $renderLogo = static function (object $item) use ($escape): string {
 };
 
 $form = new Form('leaguelogohistory');
-$form->addFormPath(JPATH_COMPONENT . '/models/forms');
-$form->loadFile('leaguelogohistory', false);
+$form->loadFile(JPATH_COMPONENT . '/forms/leaguelogohistory.xml', false);
 ?>
 <p>Hier können Sie die Wappen zu den Ligen hinterlegen.</p>
 

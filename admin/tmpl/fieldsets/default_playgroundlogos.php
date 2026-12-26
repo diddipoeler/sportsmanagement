@@ -54,8 +54,7 @@ $renderLogo = static function (object $item) use ($escape): string {
 };
 
 $form = new Form('playgroundlogohistory');
-$form->addFormPath(JPATH_COMPONENT . '/models/forms');
-$form->loadFile('playgroundlogohistory', false);
+$form->loadFile(JPATH_COMPONENT . '/forms/playgroundlogohistory.xml', false);
 ?>
 <p>Hier können Sie die Wappen zu den Stadien hinterlegen.</p>
 

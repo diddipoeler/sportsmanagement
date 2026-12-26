@@ -3284,6 +3284,66 @@ def reviewed_obsolete_field_placeholder(root):
     return candidates
 
 
+# Revised native forms: unlike exact XML duplicates, these intentionally retain
+# the existing modern presentation, field implementations, and filter defaults.
+# Only the pinned old/native pairs enter the reduced installation experiment.
+REMAINING_ADMIN_FORM_REVISION_TRIAL = {
+    'admin/models/forms/clublogohistory.xml': ('fc5c58032cd146b85d981008493e3bb491c1dff2f493712fa1aaada9448a3a38', '2a0f3a558611d3595a20d9da07b436daef5c334f46dd843aa3b72e62cdd2fd4a'),
+    'admin/models/forms/filter_agegroups.xml': ('40a5ce7b3579db178c66ae880a4f638b78b620ad3fea0a28ef5fc97efe247e33', '28106dd7b9118b5fdc09313458efe5c3a8df8321de6639965abe2ccdf49dbb33'),
+    'admin/models/forms/filter_clubnames.xml': ('00c20965c341729aee7900314da0f035f6ee793ac40e5db9e04a674e1b89cd95', '87b9bb0544342922a8e7e88ea2a744ac761d0e385f166db7d84e4ff3846b3730'),
+    'admin/models/forms/filter_eventtypes.xml': ('d902cf740e137b5357a9ebc16f693cc26dbfe1b188cf7eafaf7417d995f8dc11', '7c452928f7ce870beb375fe307cdeb8933264e4fc0ae499114119c6ee9f304f2'),
+    'admin/models/forms/filter_extrafields.xml': ('fde689de249c002eda34b491f5e05a232499570f30e728c5544e4c6b0e964e2b', '6164118c0cdea8bb32d1813b187273ebd914157c7accd565247a0bad57403168'),
+    'admin/models/forms/filter_jlextassociations.xml': ('9316fda47718f6332551f413d8e81384da91be3ce8537512f23b9be1eef12981', '8fb5ce01c704bedf38eb6f9145b6f30a7e837d1a5db596d0d9cf4365677b7bb8'),
+    'admin/models/forms/filter_jlextcountries.xml': ('b66f4e0a20fed8f920c5faafd3ed821d6de26bf7f5221629ca19fb9a6595e57a', '0b62b8e9a95b81a3123bfa94ac7ba5e01275ded6d4069d694a9110db47ee9c90'),
+    'admin/models/forms/filter_jlextfederations.xml': ('58118f7764ee6c8d34b831a40a84e485cbfd35f9c1a056cf1d39fac69182724a', '8d9bd8196d2cb55d6e3d7ed907bedefb85b0e05b86c84e1dd710281e993556e6'),
+    'admin/models/forms/filter_leagues.xml': ('55d6ebc3e00c2a3d2ab613587e8953cffb67cb7981a065cef8a7c620c38a0f64', '1369abd27e62635536454aabe19fd53a5a1cc4b4cb3c92027007b107b0c1cb35'),
+    'admin/models/forms/filter_playgrounds.xml': ('fb512b8c8fce9327a7c1a1cc66a122dce888ccf256d24252b8a6d30c11103d6f', 'e87f9dcf3b3450ff3fb517b44685bc9c829d1ec87fe368d95f9dca9068029409'),
+    'admin/models/forms/filter_positions.xml': ('37aa21e008e042c71250afc173c695c843a04b4c460093846a74a78c7a64febc', '652dc810be08b6eb76f8a06f5857852aaf5264fdc68447728d526f60c41814ea'),
+    'admin/models/forms/filter_predictiontemplates.xml': ('76f642c86c8d85e0706e9597d52b3cade54b18afe37b047350ae20e80e976eaf', '2cddc26336fe582882a8419bb8ae75e4b054a8c42e6f51bf633f825cacb439d3'),
+    'admin/models/forms/filter_rosterpositions.xml': ('2921ced3f2c6cd11103bf55763814406f91330940bd5714a13f7d0d38ece671b', 'e82697f5a03738ea05656d10448a20814937f791443488adbcf1367af6b08131'),
+    'admin/models/forms/filter_seasons.xml': ('40a5ce7b3579db178c66ae880a4f638b78b620ad3fea0a28ef5fc97efe247e33', '1eebaa5c3049714de8a6f8d4c8cfec036bd7a006e977d76d4fbae121ebd39075'),
+    'admin/models/forms/filter_sportstypes.xml': ('3199ac8695a0cf9783ef0eaccf7d1336a8683d6a24767fed327ff31e4b18b54f', '90f8073cc4f89149ba2e248d53f1a4c267852d620043592ad55d3b3eaf5da5ac'),
+    'admin/models/forms/filter_teams.xml': ('2e8662b0ef11ce9bce811e59137082f69dfb30db79ab8d16d19893164e650c14', 'e2a2b8704e4f115ca2811c373fe5466770c9c22ba6f001309924a5537914d23f'),
+    'admin/models/forms/jlextassociation.xml': ('8c0e37b6b3a653e17b44dba9f9aaa7bbb8303fbddde0a9e9d68be3cbb2908a38', 'f5600528f3b1c4d81391f33ea739ed01577888af394b128c58b5052f985be6b0'),
+    'admin/models/forms/jlextfederation.xml': ('1357210183938062466c568223e9137fcee2f6e5bae3b3d121c9872372276165', '55e517cb534b85d4d23cec88784b42583de27b1ebf7f9c73fe80238071193cba'),
+    'admin/models/forms/leaguelogohistory.xml': ('f6b884fe58deed53bb97d4f01f6b080e51b3136707deea756601072363bb0ac8', '0fddb11ff594df7e292e0c24fd9feeaa462cbe4719dcd885b4a447b0e669b7cc'),
+    'admin/models/forms/playgroundlogohistory.xml': ('23fb11a8a985eb022eea3f118a136d66fa44260d6e27792998a95e07f26bbe97', 'a1877c6ee3c8a619e46339d9c47c85cb065d159bc8992b0ee7daa0d36865d06b'),
+    'admin/models/forms/predictiongame.xml': ('23676e67a3c0afb16243c122ce285b32367dafd8c4aadfff4793df54560a8488', '85e546607cf1dadab8fadbf0953a6879d79f18975d8e71616bcd16002450277e'),
+    'admin/models/forms/smextxmleditor.xml': ('7125566d0ad49d9bde7c4ce51a1ad05b4d0e2c2d3847c0fc64c470c0b68ab088', '01407afff7cc67ea55e2df386d4439e4087181bdaa1e3227e850a4f09772c56f'),
+    'admin/models/forms/smimageimport.xml': ('49c56d9ed043e358e21742e03718af6b6eea3bf83019290a531892aa69661790', '4b90595d41a9e866154c05dfd9bac22e148e4eaa38c1daf8d41112e2ae1d1d3f'),
+    'admin/models/forms/smquotetxt.xml': ('67270c717318e8b38595af95777b98aad6bb7699a4765f78fc6a0399eaa5ede7', 'f70e73dcabc4533a6dfe8f290c7fee5eb5f3c3b1fc84b1c795ab11c7e2ccd56b'),
+    'admin/models/forms/sportsmanagement.xml': ('bc8ba2122516cf39ceb05d6bdfb7cbed56bdbe72b65f2a5582d05f5f0959372f', '7bf5ee340e075dd010208c3814c73eb758aef56d8f4665d56216e5700111963f'),
+    'admin/models/forms/statistic.xml': ('4e206d689b4ead3b58b1c19c2c4563a2db2a5d2b72b848b4a25e537460a91844', '67a4859fe4090233a17e3126994eba6349e2fa0243efd6940eebf1ad9970a899'),
+}
+
+
+def reviewed_remaining_admin_form_revisions(root):
+    """Verify exact old/native forms and ensure no existing field name is lost."""
+    reviewed = set()
+    for name, hashes in REMAINING_ADMIN_FORM_REVISION_TRIAL.items():
+        relative = PurePosixPath(name)
+        old, native = root / relative, root / "admin/forms" / relative.name
+        if any(not path.is_file() or path.is_symlink() for path in (old, native)):
+            continue
+        if tuple(hashlib.sha256(path.read_bytes()).hexdigest() for path in (old, native)) != hashes:
+            continue
+        try:
+            old_xml, native_xml = ET.parse(old).getroot(), ET.parse(native).getroot()
+        except ET.ParseError:
+            continue
+        if old_xml.tag != "form" or native_xml.tag != "form":
+            continue
+        if any(key in node.attrib for node in native_xml.iter() for key in ("addfieldpath", "addrulepath")):
+            continue
+        if not {field.get("name") for field in old_xml.iter("field")} <= {field.get("name") for field in native_xml.iter("field")}:
+            continue
+        if relative.stem.endswith("logohistory"):
+            if not {"picture", "seasons"} <= {field.get("name") for field in native_xml.iter("fieldset")}:
+                continue
+        reviewed.add(relative)
+    return reviewed
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False,
           prune_retired_installer=False, prune_retired_import_helpers=False,
@@ -3357,6 +3417,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
                   | reviewed_additional_site_forms(root) | reviewed_additional_element_aliases(root)
                   | reviewed_obsolete_field_placeholder(root))
     redundant.update(form_entries)
+    form_revision_trial = reviewed_remaining_admin_form_revisions(root) if prune_remaining_helper_bridges else set()
+    redundant.update(form_revision_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3405,7 +3467,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_trial),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3477,7 +3539,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Compatibility option: reviewed form and field/rule bridges are omitted by default")
+                        help="Experimental: omit the remaining reviewed native administrator form revisions")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,
