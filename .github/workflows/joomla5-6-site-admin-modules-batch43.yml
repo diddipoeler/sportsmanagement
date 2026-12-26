@@ -9,6 +9,10 @@ on:
       - 'site/controllers/predictionranking.php'
       - 'site/src/Controller/PredictionrankingController.php'
       - 'admin/models/fields/userlist.php'
+      - 'admin/src/Field/UserlistField.php'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
@@ -21,6 +25,10 @@ on:
       - 'site/controllers/predictionranking.php'
       - 'site/src/Controller/PredictionrankingController.php'
       - 'admin/models/fields/userlist.php'
+      - 'admin/src/Field/UserlistField.php'
+      - 'admin/src/Legacy/LegacyFormAliases.php'
+      - '.github/tests/joomla56_retired_form_bridges.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
@@ -40,7 +48,6 @@ jobs:
 
           files=(
             site/src/Controller/PredictionrankingController.php
-            admin/models/fields/userlist.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           )
@@ -58,9 +65,7 @@ jobs:
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
 
-          grep -Fq 'SportsManagement native Userlist field could not be loaded.' admin/models/fields/userlist.php
-          grep -Fq 'class_alias(UserlistField::class' admin/models/fields/userlist.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/userlist.php
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/userlist.php
 
           birthday='modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
           test ! -e modules/mod_sportsmanagement_birthday/helper.php

@@ -9,6 +9,7 @@ on:
       - 'admin/models/fields/teamlist.php'
       - 'admin/src/Field/TeamlistField.php'
       - 'admin/models/fields/userlist.php'
+      - 'admin/src/Field/UserlistField.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch463.yml'
@@ -23,6 +24,7 @@ on:
       - 'admin/models/fields/teamlist.php'
       - 'admin/src/Field/TeamlistField.php'
       - 'admin/models/fields/userlist.php'
+      - 'admin/src/Field/UserlistField.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch463.yml'
@@ -51,7 +53,6 @@ jobs:
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/gcalendar.php
           files=(
             site/sportsmanagement.php
-            admin/models/fields/userlist.php
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           )
 
@@ -74,8 +75,7 @@ jobs:
           grep -Fq -- "isClient('site')" site/sportsmanagement.php
 
 
-          grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' admin/models/fields/userlist.php
-          grep -Fq -- 'is_file($nativeField)' admin/models/fields/userlist.php
+          python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/userlist.php
 
           grep -Fq -- 'self::normaliseEventLimit($maxEvents)' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           grep -Fq -- 'min(2500, max(1, $value))' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php

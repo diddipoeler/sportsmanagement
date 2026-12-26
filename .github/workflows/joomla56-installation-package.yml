@@ -468,9 +468,9 @@ jobs:
               final_scripts = builder.reviewed_legacy_form_script_trial(root)
               assert len(final_forms) == 2 and len(final_fields) == 1 and len(final_scripts) == 1
               for path in final_forms | final_fields | final_scripts:
-                  assert str(path) in original and str(path) in expected, path
+                  assert not (root / path).exists(), path
+                  assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
-              expected.difference_update(str(path) for path in final_forms | final_fields | final_scripts)
               assert {"admin/forms/clubname.xml", "admin/forms/filter_templates.xml", "admin/src/Field/UserlistField.php", "admin/assets/js/sportsmanagement.js"} <= retained
               runtime_trial = builder.reviewed_unreferenced_legacy_runtime(root)
               assert len(runtime_trial) == 5, runtime_trial

@@ -20,7 +20,7 @@ def main():
     args = parser.parse_args()
     expected = BUILDER.SOURCE_RETIRED_FORM_BRIDGE_HASHES
     cleanup = BUILDER.source_retired_cleanup_inventory(ROOT)
-    additional = BUILDER.SOURCE_RETIRED_ADDITIONAL_FORM_ALIASES | BUILDER.SOURCE_RETIRED_ELEMENT_ALIASES
+    additional = BUILDER.SOURCE_RETIRED_ADDITIONAL_FORM_ALIASES | BUILDER.SOURCE_RETIRED_ELEMENT_ALIASES | BUILDER.SOURCE_RETIRED_FINAL_FIELD_ALIAS
     placeholders = BUILDER.SOURCE_RETIRED_FIELD_PLACEHOLDER
     for path in args.paths or sorted(set(expected) | set(additional) | set(placeholders)):
         if (ROOT / path).exists() or (ROOT / path).is_symlink():

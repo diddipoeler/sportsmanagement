@@ -189,7 +189,7 @@ class OptionalFilesTest(unittest.TestCase):
             dependency.write_bytes(dependency.read_bytes() + b" ")
             self.assertEqual(BUILDER.reviewed_unreferenced_legacy_runtime(root), set())
 
-    def test_final_admin_form_asset_and_field_trial(self):
+    def test_retired_final_admin_form_asset_and_field_paths(self):
         forms = BUILDER.reviewed_final_admin_form_trial(ROOT)
         field = BUILDER.reviewed_final_field_alias_trial(ROOT)
         js = BUILDER.reviewed_legacy_form_script_trial(ROOT)
@@ -197,17 +197,18 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual(field, {PurePosixPath("admin/models/fields/userlist.php")})
         self.assertEqual(js, {PurePosixPath("admin/models/forms/sportsmanagement.js")})
         self.assertFalse({str(p) for p in forms | field | js} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
+        self.assertTrue(all(not (ROOT / p).exists() for p in forms | field | js))
         native = ET.parse(ROOT / "admin/forms/clubname.xml").getroot()
         for name in ("modified", "modified_by"):
             value = next(e for e in native.iter("field") if e.get("name") == name)
             self.assertEqual(value.get("filter"), "unset")
             self.assertEqual(value.get("disabled"), "true")
         for p in js:
-            target = PurePosixPath(BUILDER.LEGACY_FORM_SCRIPT_TRIAL[str(p)][0])
-            self.assertEqual((ROOT / p).read_bytes(), (ROOT / target).read_bytes())
+            target = PurePosixPath(BUILDER.SOURCE_RETIRED_FORM_SCRIPT[str(p)][0])
+            self.assertFalse((ROOT / p).exists())
             with TemporaryDirectory() as directory:
                 root = Path(directory)
-                for name in (p, target):
+                for name in (target,):
                     dest = root / name
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_bytes((ROOT / name).read_bytes())

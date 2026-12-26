@@ -35,10 +35,6 @@ def inventory(root):
     report = {path: "regular" if path in entries | standard else "reduced"
               for path in sorted(entries | extended) if (root / path).is_file()}
 
-    for path in (builder.reviewed_final_admin_form_trial(root) | builder.reviewed_final_field_alias_trial(root)
-                 | builder.reviewed_legacy_form_script_trial(root)):
-        report[path] = "reduced"
-
     for path in builder.reviewed_unreferenced_legacy_runtime(root):
         report[path] = "reduced"
 
@@ -62,6 +58,7 @@ def inventory(root):
                  *builder.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES, *builder.SOURCE_RETIRED_OBSOLETE_HELPERS, *builder.SOURCE_RETIRED_PLATFORM_LIBRARIES,
                  *builder.SOURCE_RETIRED_ADDITIONAL_ADMIN_FORMS, *builder.SOURCE_RETIRED_ADDITIONAL_FORM_ALIASES,
                  *builder.SOURCE_RETIRED_ELEMENT_ALIASES, *builder.SOURCE_RETIRED_ADDITIONAL_SITE_FORMS,
+                 *builder.SOURCE_RETIRED_FINAL_ADMIN_FORMS, *builder.SOURCE_RETIRED_FINAL_FIELD_ALIAS, *builder.SOURCE_RETIRED_FORM_SCRIPT,
                  *builder.SOURCE_RETIRED_FIELD_PLACEHOLDER, *builder.SOURCE_RETIRED_REMAINING_ADMIN_FORMS, "admin/helpers/xml_parser.php"):
         report[PurePosixPath(path)] = "source-retired"
     return dict(sorted(report.items()))

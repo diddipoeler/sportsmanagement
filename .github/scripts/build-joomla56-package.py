@@ -3354,26 +3354,26 @@ def reviewed_revised_admin_form_pairs(root, pairs, retired=False):
     return reviewed
 
 
-# Final two revised XML forms, one component-specific field alias, and the
-# old no-op script path are initially omitted only in the reduced installer.
-FINAL_ADMIN_FORM_TRIAL = {
+# All four final paths passed real reduced Joomla 5/6 installations (52010487778).
+# Preserve existing copies on production upgrades.
+SOURCE_RETIRED_FINAL_ADMIN_FORMS = {
     'admin/models/forms/clubname.xml': ('38cbfbe592ad97e642e78165e5a3743113070434d8e4e0ef25695b0d3f916c05', '57a621c0410c5b577c8649b5f46c9c28b14006a2e41dc4bafb64dc9b0ea6180a'),
     'admin/models/forms/filter_templates.xml': ('543e48809b10b27e041e51ae89215df77960e2ef0132f08b22b490c5008549e3', 'd33d670fe71bd2583b8a23a7a01d480aa11ec48b4557ca63dcd3f8c8af213c63'),
 }
-FINAL_FIELD_ALIAS_TRIAL = {
+SOURCE_RETIRED_FINAL_FIELD_ALIAS = {
     'admin/models/fields/userlist.php': ('jformfielduserlist', 'Field\\UserlistField', '2187f7d8c08b2869f6993119fd1b00b6a69cf3d3755bd5c26dd233d575b20b78', 'aa366336cd7f62181f308553dafc1c1fe6ab9d0448b9b9a7d003a75315a94363'),
 }
-LEGACY_FORM_SCRIPT_TRIAL = {
+SOURCE_RETIRED_FORM_SCRIPT = {
     'admin/models/forms/sportsmanagement.js': ('admin/assets/js/sportsmanagement.js', '86af02c0d06d4a8a463a1879ff67b9ac4c70b27b85373fa442c4ac3eedc46fcb'),
 }
 
 
 def reviewed_final_admin_form_trial(root):
-    return reviewed_revised_admin_form_pairs(root, FINAL_ADMIN_FORM_TRIAL)
+    return reviewed_revised_admin_form_pairs(root, SOURCE_RETIRED_FINAL_ADMIN_FORMS, retired=True)
 
 
 def reviewed_final_field_alias_trial(root):
-    return reviewed_retired_form_aliases(root, FINAL_FIELD_ALIAS_TRIAL)
+    return reviewed_retired_form_aliases(root, SOURCE_RETIRED_FINAL_FIELD_ALIAS)
 
 
 def reviewed_legacy_form_script_trial(root):
@@ -3386,9 +3386,13 @@ def reviewed_legacy_form_script_trial(root):
                 continue
             if pattern.search(path.read_text(encoding="utf-8", errors="replace")):
                 return set()
-    for name, (replacement, digest) in LEGACY_FORM_SCRIPT_TRIAL.items():
+    for name, (replacement, digest) in SOURCE_RETIRED_FORM_SCRIPT.items():
         old, native = root / name, root / replacement
-        if all(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == digest for path in (old, native)):
+        if not native.is_file() or native.is_symlink() or old.is_symlink() or hashlib.sha256(native.read_bytes()).hexdigest() != digest:
+            continue
+        if not old.exists():
+            reviewed.add(PurePosixPath(name))
+        elif all(path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest for path in (old, native)):
             reviewed.add(PurePosixPath(name))
     return reviewed
 
@@ -3519,7 +3523,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     form_revision_entries = reviewed_remaining_admin_form_revisions(root)
     redundant.update(form_revision_entries)
     final_form_trial = (reviewed_final_admin_form_trial(root) | reviewed_final_field_alias_trial(root)
-                        | reviewed_legacy_form_script_trial(root)) if prune_remaining_helper_bridges else set()
+                        | reviewed_legacy_form_script_trial(root))
     redundant.update(final_form_trial)
     legacy_runtime_trial = reviewed_unreferenced_legacy_runtime(root) if prune_remaining_helper_bridges else set()
     redundant.update(legacy_runtime_trial)

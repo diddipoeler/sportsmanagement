@@ -1150,11 +1150,11 @@ jobs:
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", base + native], check=True)
               for path in sorted(final_forms | final_fields | final_scripts):
-                  assert (str(path) in names) != reduced and str(path) not in cleanup, path
+                  assert not (root / path).exists() and str(path) not in names and str(path) not in cleanup, path
                   target = base + path.relative_to("admin").as_posix()
-                  if reduced and os.environ["SCENARIO"] == "upgrade":
+                  if os.environ["SCENARIO"] == "upgrade":
                       subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
-                  subprocess.run(["docker", "exec", "jsm-joomla", "test"] + (["!", "-e", target] if reduced else ["-f", target]), check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
               for native in ("forms/clubname.xml", "forms/filter_templates.xml", "src/Field/UserlistField.php", "assets/js/sportsmanagement.js"):
                   assert "admin/" + native in names, native
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", base + native], check=True)
