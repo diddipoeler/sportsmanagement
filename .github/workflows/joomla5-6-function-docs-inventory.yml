@@ -44,8 +44,6 @@ jobs:
             site/src/Model/ResultsDataModel.php \
             site/src/Helper/ResultsPresentationHelper.php \
             site/src/Helper/ResultsLegacyHtmlCompatibility.php \
-            site/legacy/resultsmatch.php \
-            site/legacy/resultsround.php \
             site/src/Legacy/Json/ServicesJson.php \
             site/helpers/scoresheet/fpdm.php \
             site/src/Model/SportsManagementPredictionModel.php \

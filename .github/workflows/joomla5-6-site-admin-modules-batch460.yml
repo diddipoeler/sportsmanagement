@@ -16,6 +16,10 @@ on:
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
       - '.github/scripts/build-joomla56-package.py'
+      - 'site/src/Legacy/LegacyBootstrap.php'
+      - 'site/src/Model/ResultsModel.php'
+      - 'site/src/Model/PlayerLegacyModel.php'
+      - '.github/tests/joomla56_retired_legacy_runtime.py'
   pull_request:
     branches: [joomla5-6, master]
     paths:
@@ -31,6 +35,10 @@ on:
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
       - '.github/scripts/build-joomla56-package.py'
+      - 'site/src/Legacy/LegacyBootstrap.php'
+      - 'site/src/Model/ResultsModel.php'
+      - 'site/src/Model/PlayerLegacyModel.php'
+      - '.github/tests/joomla56_retired_legacy_runtime.py'
 
 permissions:
   contents: read
@@ -51,10 +59,6 @@ jobs:
           set -euo pipefail
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/projects.php
           files=(
-            site/legacy/matchreportplayer.php
-            site/legacy/rosterplayer.php
-            site/legacy/resultsmatch.php
-            site/legacy/resultsround.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           )
 
@@ -75,17 +79,7 @@ jobs:
           ! grep -Fq -- 'sportsmanagementHelper::getDBConnection()' admin/src/Field/ProjectsField.php
           ! grep -Fq -- 'select.genericlist' admin/src/Field/ProjectsField.php
 
-          for file in site/legacy/matchreportplayer.php site/legacy/rosterplayer.php; do
-            grep -Fq -- 'is_file($legacyPlayerModel)' "$file"
-            grep -Fq -- "class_exists('sportsmanagementModelPlayer')" "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-          done
-
-          for file in site/legacy/resultsmatch.php site/legacy/resultsround.php; do
-            grep -Fq -- 'is_file($nativeModel)' "$file"
-            grep -Fq -- 'class_exists(ResultsDataModel::class)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-          done
+          python3 .github/tests/joomla56_retired_legacy_runtime.py --lint
 
           grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           grep -Fq -- 'PlaygroundPlan database service is unavailable.' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php

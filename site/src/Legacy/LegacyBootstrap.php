@@ -123,8 +123,6 @@ final class LegacyBootstrap
             case 'results':
                 $imports = [
                     ['src.Helper.LegacyCommentsFacade', JPATH_SITE],
-                    ['legacy.resultsround', JPATH_SITE],
-                    ['legacy.resultsmatch', JPATH_SITE],
                     ['models.pagination', JPATH_SITE],
                 ];
                 break;
@@ -160,7 +158,7 @@ final class LegacyBootstrap
                     ['models.playground', JPATH_ADMINISTRATOR],
                     ['models.match', JPATH_ADMINISTRATOR],
                     ['models.round', JPATH_ADMINISTRATOR],
-                    ['legacy.matchreportplayer', JPATH_SITE],
+                    ['models.player', JPATH_SITE],
                 ];
                 break;
 
@@ -194,7 +192,7 @@ final class LegacyBootstrap
 
             case 'roster':
             case 'rosteralltime':
-                $imports = [['legacy.rosterplayer', JPATH_SITE], ['models.jlextindividualsport', JPATH_ADMINISTRATOR]];
+                $imports = [['models.player', JPATH_SITE], ['models.jlextindividualsport', JPATH_ADMINISTRATOR]];
                 break;
 
             case 'clubinfo':

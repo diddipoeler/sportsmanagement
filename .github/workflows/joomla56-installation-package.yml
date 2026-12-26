@@ -475,10 +475,17 @@ jobs:
               runtime_trial = builder.reviewed_unreferenced_legacy_runtime(root)
               assert len(runtime_trial) == 5, runtime_trial
               for path in runtime_trial:
-                  assert str(path) in original and str(path) in expected, path
+                  assert not (root / path).exists(), path
+                  assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert set(builder.UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES) <= retained
-              expected.difference_update(str(path) for path in runtime_trial)
+              duplicate_trial = builder.reviewed_uninstalled_admin_duplicates(root)
+              assert len(duplicate_trial) == 2, duplicate_trial
+              for path in duplicate_trial:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              assert builder.BASEBALL_STRUCTURE in retained
+              expected.difference_update(str(path) for path in duplicate_trial)
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

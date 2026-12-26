@@ -1159,7 +1159,7 @@ jobs:
                   assert "admin/" + native in names, native
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", base + native], check=True)
           PY
-      - name: Verify unreferenced legacy runtime trial
+      - name: Verify retired legacy runtime and duplicate administrator paths
         env:
           REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
           SCENARIO: ${{ matrix.scenario }}
@@ -1183,14 +1183,23 @@ jobs:
               cleanup = json.loads(archive.read("jsm-legacy-cleanup.json"))
               assert set(builder.UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES) <= names
               for path in paths:
-                  assert (str(path) in names) != reduced and str(path) not in cleanup, path
+                  assert not (root / path).exists() and str(path) not in names and str(path) not in cleanup, path
                   base = "/var/www/html/" + ("administrator/" if path.parts[0] == "admin" else "") + "components/com_sportsmanagement/"
                   target = base + "/".join(path.parts[1:])
-                  if reduced and os.environ["SCENARIO"] == "upgrade":
+                  if os.environ["SCENARIO"] == "upgrade":
                       subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
-                  # site/legacy is not declared in the current manifest; no
-                  # positive installed-file assertion is appropriate for it.
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
+              duplicates = builder.reviewed_uninstalled_admin_duplicates(root)
+              assert len(duplicates) == 2, duplicates
+              base = "/var/www/html/administrator/components/com_sportsmanagement/"
+              assert builder.BASEBALL_STRUCTURE in names
+              subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", base + builder.BASEBALL_STRUCTURE.removeprefix("admin/")], check=True)
+              for path in duplicates:
+                  assert (str(path) in names) != reduced and str(path) not in cleanup, path
                   if reduced:
+                      target = base + path.relative_to("admin").as_posix()
+                      if os.environ["SCENARIO"] == "upgrade":
+                          subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
                       subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
           PY
       - name: Verify native administrator/site forms and menu field resolution

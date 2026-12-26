@@ -2668,12 +2668,12 @@ REVIEWED_PRESENTATION_HELPER_GROUPS = (
 # change cannot silently remove a compatibility entry from a test archive.
 PROMOTED_PRESENTATION_HELPERS = {
     "site/helpers/html.php": ("ccc54b9caa8296e44250b346263c2ca73eac8d709d72e422c3d8096359e4fda5", {
-        "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
+        "site/src/Legacy/LegacyBootstrap.php": "272a5189827f70d59112ebac4ea1ec09cbe0626ad513270612b71e77d56c7eb7",
         "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
         "site/src/Helper/HtmlPresentationHelper.php": "99421205af6852c8df22ae7564f447486eb12cfe1250fdb714cd015dd0f465aa",
     }),
     "site/helpers/comments.php": ("ef234221a964895e5f58accd7a8b287db4183f2f5eb8c5b84df2cc0b63784ec3", {
-        "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
+        "site/src/Legacy/LegacyBootstrap.php": "272a5189827f70d59112ebac4ea1ec09cbe0626ad513270612b71e77d56c7eb7",
         "site/src/View/Results/HtmlView.php": "876f5cb64e6bdb8fb56eb74a8f08bd5032cda4465d370673143b0fba073be4c7",
         "site/src/Helper/LegacyCommentsFacade.php": "45f6469fd600cc7d584a9f59aea97a935dfcbeb67aa44bc7396f6fae0a3db584",
         "site/src/Helper/MatchCommentsHelper.php": "73fdf5b4b604cf58564b43b2e98906dc6c418166986b4cf09e68b4f7ba40fda2",
@@ -2682,13 +2682,13 @@ PROMOTED_PRESENTATION_HELPERS = {
     # Passed reduced Joomla 5 and 6 reinstall and upgrade run 51846705144.
     "admin/helpers/sportsmanagement.php": ("03c8ba39ccaa3a7422e39ec6acef7e1281358bf41dd6768292d61ee13713ee14", {
         "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
-        "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
+        "site/src/Legacy/LegacyBootstrap.php": "272a5189827f70d59112ebac4ea1ec09cbe0626ad513270612b71e77d56c7eb7",
         "admin/src/Legacy/LegacyBootstrap.php": "eb735d6f22b65977ff355b53c4b91cdcf35ea208ea429380918a40874b692ead",
         "admin/src/Helper/SportsManagementHelper.php": "329aff52f3682775f377e9bc020b37ac17282e44a3dfb1605bd0335b3e6e01f2",
     }),
     "site/helpers/countries.php": ("43455a49154edee2d13821b4f603af062f6935f1db77bb7b3680de971dd32af5", {
         "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
-        "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
+        "site/src/Legacy/LegacyBootstrap.php": "272a5189827f70d59112ebac4ea1ec09cbe0626ad513270612b71e77d56c7eb7",
         "admin/src/Legacy/LegacyBootstrap.php": "eb735d6f22b65977ff355b53c4b91cdcf35ea208ea429380918a40874b692ead",
         "site/src/View/Results/HtmlView.php": "876f5cb64e6bdb8fb56eb74a8f08bd5032cda4465d370673143b0fba073be4c7",
         "site/src/Helper/CountriesHelper.php": "25465f1d81c911007de91b408a8fb6508b9a76fd4721e7fe3d119d7b6b70c548",
@@ -2835,7 +2835,7 @@ MVC_LIBRARY_DEPENDENCIES = {
     "admin/src/Legacy/TableCompatibility.php": "218f03ae70cbba49de409af778dab14546629f6344ac1c2d8a33c3fdb7150e07",
     "admin/src/Legacy/sportsmanagementView.php": "ffbd3c7bd52af0d57625db3b4e7209732b9b5f13cdf6b56e5a5b3dd6f85affa3",
     "site/src/Legacy/LegacySiteLibraryAliases.php": "020f18dac41cd49f8fee0312559608628b2689d4bdb07cc41c8df8f966627b06",
-    "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
+    "site/src/Legacy/LegacyBootstrap.php": "272a5189827f70d59112ebac4ea1ec09cbe0626ad513270612b71e77d56c7eb7",
     "site/src/Legacy/JSMJoomlaServices.php": "010e1c45c357bad99bf12bce7a482f8234505a760a9ec314ca25117e74feb407",
     "site/src/Legacy/JSMModelSite.php": "e7892067e17603b8d2e0dd48eaa7ec2831275b9ed47542076b2c22359563eb49",
     "site/src/Legacy/JSMModelListSite.php": "c7570394caa6b002e5b19e4887d750f96ddd8f9cadb03988fa5137d097e37bc8",
@@ -2880,7 +2880,7 @@ OBSOLETE_HELPER_DEPENDENCIES = {
     "site/src/View/Ical/HtmlView.php": "0fd9240d13c5a58c7e0d70933726bfbab953e4ae85c2bd9832677c9131b3a5c2",
     "site/src/Legacy/LegacySiteLibraryAliases.php": "020f18dac41cd49f8fee0312559608628b2689d4bdb07cc41c8df8f966627b06",
     "site/src/Legacy/ArrayHelperCompatibility.php": "3aef6003dc33fec18e658d7dfb05f6068bff114513bb3c31e7cbec3e529a31e8",
-    "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
+    "site/src/Legacy/LegacyBootstrap.php": "272a5189827f70d59112ebac4ea1ec09cbe0626ad513270612b71e77d56c7eb7",
     "admin/src/Legacy/LegacyBootstrap.php": "eb735d6f22b65977ff355b53c4b91cdcf35ea208ea429380918a40874b692ead",
 }
 
@@ -3397,9 +3397,9 @@ def reviewed_legacy_form_script_trial(root):
     return reviewed
 
 
-# Historical adapters outside the installed site manifest and an unreferenced
-# MooTools form script. Keep the native results/player classes and Treeto forms.
-UNREFERENCED_LEGACY_RUNTIME_TRIAL = {
+# All five historical paths passed reduced real Joomla 5/6 installations
+# (52011901032). Keep installed copies outside automatic upgrade deletion.
+SOURCE_RETIRED_LEGACY_RUNTIME = {
     'site/legacy/matchreportplayer.php': '25824016f7399f9ece7b287a4ee002a33c743b5368ab6837e1089cfcfe43cf6b',
     'site/legacy/resultsmatch.php': 'e3438073030577ddb4d373ac884287a11c9ab88114908d1aa6dd6a95ed36964f',
     'site/legacy/resultsround.php': '411e1cb695f19009f5a2d805f97831697620f01632db347bf0f5e2a32a59c18e',
@@ -3421,9 +3421,14 @@ UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES = {
 
 def reviewed_unreferenced_legacy_runtime(root):
     """Only omit byte-exact adapters with no direct references or manifest entry."""
-    candidates = reviewed_retired_helpers(root, UNREFERENCED_LEGACY_RUNTIME_TRIAL)
+    candidates = set()
+    for name, digest in SOURCE_RETIRED_LEGACY_RUNTIME.items():
+        path = root / name
+        if path.is_symlink() or (path.exists() and not (path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest)):
+            return set()
+        candidates.add(PurePosixPath(name))
     dependencies = reviewed_retired_helpers(root, UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES)
-    if len(candidates) != len(UNREFERENCED_LEGACY_RUNTIME_TRIAL) or len(dependencies) != len(UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES):
+    if len(dependencies) != len(UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES):
         return set()
     manifest = root / "sportsmanagement.xml"
     if not manifest.is_file() or manifest.is_symlink():
@@ -3435,7 +3440,9 @@ def reviewed_unreferenced_legacy_runtime(root):
     for files in xml.findall("files"):
         if files.get("folder") == "site" and any((node.text or "").strip().startswith("legacy") for node in files):
             return set()
-    pattern = re.compile("|".join(re.escape(path.name) for path in sorted(candidates)), re.I)
+    terms = [re.escape(path.name) for path in sorted(candidates)]
+    terms += [re.escape("legacy." + path.stem) for path in sorted(candidates) if path.parts[0] == "site"]
+    pattern = re.compile("|".join(terms), re.I)
     for folder in ("admin", "site", "modules", "plugins", "plugins_cb"):
         for path in (root / folder).rglob("*"):
             if path.suffix.lower() not in {".php", ".js", ".xml", ".json", ".ini", ".html"} or path.is_symlink() or not path.is_file():
@@ -3444,6 +3451,47 @@ def reviewed_unreferenced_legacy_runtime(root):
                 continue
             if pattern.search(path.read_text(encoding="utf-8", errors="replace")):
                 return set()
+    return candidates
+
+
+
+# Two repository-only administrator paths: a duplicate of the installed
+# baseball structure and an empty, undeclared extensions directory.
+UNINSTALLED_ADMIN_DUPLICATE_TRIAL = {
+    'admin/baseball.xml': '950d515cf4875bfe6a167a94b878a53203d908bec645c91d46774155e2de4668',
+    'admin/extensions/index.html': '0dfff9dffde60c4be8bd4e92ef423acdcfbcb191cba3b7c3731e7c0f26b2f765',
+}
+BASEBALL_STRUCTURE = "admin/helpers/sp_structur/baseball.xml"
+
+
+def reviewed_uninstalled_admin_duplicates(root):
+    """Keep the original sports structure and never prune a changed directory."""
+    candidates = reviewed_retired_helpers(root, UNINSTALLED_ADMIN_DUPLICATE_TRIAL)
+    if len(candidates) != len(UNINSTALLED_ADMIN_DUPLICATE_TRIAL):
+        return set()
+    native = root / BASEBALL_STRUCTURE
+    if not native.is_file() or native.is_symlink() or hashlib.sha256(native.read_bytes()).hexdigest() != UNINSTALLED_ADMIN_DUPLICATE_TRIAL["admin/baseball.xml"]:
+        return set()
+    directory = root / "admin/extensions"
+    if directory.is_symlink() or {p.name for p in directory.iterdir()} != {"index.html"}:
+        return set()
+    manifest = root / "sportsmanagement.xml"
+    if not manifest.is_file() or manifest.is_symlink():
+        return set()
+    try:
+        admin = ET.parse(manifest).getroot().find("administration/files")
+    except ET.ParseError:
+        return set()
+    if admin is None or admin.get("folder") != "admin":
+        return set()
+    if any((n.text or "").strip().split("/")[0] in {"baseball.xml", "extensions"} for n in admin):
+        return set()
+    references = re.compile(r"(?:admin(?:istrator)?[/\\]baseball\.xml|com_sportsmanagement[/\\]baseball\.xml|admin[/\\]extensions[/\\]index\.html)", re.I)
+    for folder in ("admin", "site", "modules", "plugins", "plugins_cb"):
+        for path in (root / folder).rglob("*"):
+            if path.suffix.lower() in {".php", ".js", ".xml", ".json", ".ini", ".html"} and path.is_file() and not path.is_symlink():
+                if references.search(path.read_text(encoding="utf-8", errors="replace")):
+                    return set()
     return candidates
 
 
@@ -3525,8 +3573,10 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     final_form_trial = (reviewed_final_admin_form_trial(root) | reviewed_final_field_alias_trial(root)
                         | reviewed_legacy_form_script_trial(root))
     redundant.update(final_form_trial)
-    legacy_runtime_trial = reviewed_unreferenced_legacy_runtime(root) if prune_remaining_helper_bridges else set()
+    legacy_runtime_trial = reviewed_unreferenced_legacy_runtime(root)
     redundant.update(legacy_runtime_trial)
+    admin_duplicate_trial = reviewed_uninstalled_admin_duplicates(root) if prune_remaining_helper_bridges else set()
+    redundant.update(admin_duplicate_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3575,7 +3625,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial | legacy_runtime_trial),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial | legacy_runtime_trial | admin_duplicate_trial),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3647,7 +3697,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Experimental: omit reviewed legacy runtime adapters and form paths")
+                        help="Experimental: omit reviewed unused administrator duplicates")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

@@ -11,6 +11,8 @@ on:
       - 'site/router.php'
       - 'site/helpers/**'
       - 'site/legacy/**'
+      - 'site/src/Legacy/LegacyBootstrap.php'
+      - '.github/tests/joomla56_retired_legacy_runtime.py'
       - 'site/controllers/**'
       - 'site/models/**'
       - 'admin/sportsmanagement.php'
@@ -27,6 +29,8 @@ on:
       - 'site/router.php'
       - 'site/helpers/**'
       - 'site/legacy/**'
+      - 'site/src/Legacy/LegacyBootstrap.php'
+      - '.github/tests/joomla56_retired_legacy_runtime.py'
       - 'site/controllers/**'
       - 'site/models/**'
       - 'admin/sportsmanagement.php'
@@ -113,10 +117,6 @@ jobs:
             site/src/Helper/PredictionRouteCompatibilityHelper.php
             site/src/Service/LegacyPresentationLoader.php
             site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php
-            site/legacy/matchreportplayer.php
-            site/legacy/resultsmatch.php
-            site/legacy/resultsround.php
-            site/legacy/rosterplayer.php
             site/controllers/ajax.json.php
             site/src/Controller/AllpersonsController.php
             site/src/Controller/EditmatchController.php
@@ -361,8 +361,7 @@ jobs:
           grep -Fq "'sportsmanagementhelperroute' =>" site/src/Service/LegacyPresentationLoader.php
           grep -Fq 'Factory::getContainer()->get(SiteApplication::class)' site/src/Helper/RouteHelper.php
           grep -Fq 'class JSMSportsmanagementPagination extends Pagination' site/src/Pagination/JSMSportsmanagementPagination.php
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' site/legacy/resultsmatch.php
-          ! grep -Fq 'Factory::getApplication()' site/legacy/resultsmatch.php
+          python3 .github/tests/joomla56_retired_legacy_runtime.py --lint
           grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/sportsmanagement.php
           grep -Fq 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/Helper/TransifexHelper.php
           grep -Fq 'use Joomla\Filesystem\File;' admin/src/Helper/TransifexHelper.php
@@ -415,7 +414,6 @@ jobs:
             site/src/Helper/RouteHelper.php \
             site/src/Helper/PredictionRouteCompatibilityHelper.php \
             site/src/Service/LegacyPresentationLoader.php \
-            site/legacy/resultsmatch.php \
             admin/sportsmanagement.php \
             admin/src/Helper/TransifexHelper.php; then
             echo 'Legacy component entrypoint/router/helper regressed to Factory::getApplication()' >&2

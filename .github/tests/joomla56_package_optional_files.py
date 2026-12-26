@@ -170,24 +170,56 @@ class OptionalFilesTest(unittest.TestCase):
             target.unlink()
             self.assertEqual(BUILDER.reviewed_remaining_admin_form_revisions(root), set())
 
-    def test_unreferenced_legacy_runtime_trial(self):
+    def test_retired_unreferenced_legacy_runtime(self):
         paths = BUILDER.reviewed_unreferenced_legacy_runtime(ROOT)
         self.assertEqual(len(paths), 5, paths)
+        self.assertTrue(all(not (ROOT / p).exists() for p in paths))
         self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in set(BUILDER.UNREFERENCED_LEGACY_RUNTIME_TRIAL) | set(BUILDER.UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES) | {"sportsmanagement.xml"}:
+            for name in set(BUILDER.UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES) | {"sportsmanagement.xml"}:
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / name).read_bytes())
             self.assertEqual(BUILDER.reviewed_unreferenced_legacy_runtime(root), paths)
+            restored = root / "site/legacy/resultsmatch.php"
+            restored.parent.mkdir(parents=True, exist_ok=True)
+            restored.write_text("<?php // custom compatibility code")
+            self.assertEqual(BUILDER.reviewed_unreferenced_legacy_runtime(root), set())
+            restored.unlink()
             consumer = root / "site/consumer.php"
             consumer.write_text("<?php require 'legacy/resultsmatch.php';")
+            self.assertEqual(BUILDER.reviewed_unreferenced_legacy_runtime(root), set())
+            consumer.write_text("<?php /* legacy.resultsround */")
             self.assertEqual(BUILDER.reviewed_unreferenced_legacy_runtime(root), set())
             consumer.unlink()
             dependency = root / "site/src/Model/ResultsDataModel.php"
             dependency.write_bytes(dependency.read_bytes() + b" ")
             self.assertEqual(BUILDER.reviewed_unreferenced_legacy_runtime(root), set())
+
+    def test_uninstalled_admin_duplicate_trial(self):
+        paths = BUILDER.reviewed_uninstalled_admin_duplicates(ROOT)
+        self.assertEqual(len(paths), 2, paths)
+        self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
+        self.assertEqual((ROOT / BUILDER.BASEBALL_STRUCTURE).read_bytes(), (ROOT / "admin/baseball.xml").read_bytes())
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in set(BUILDER.UNINSTALLED_ADMIN_DUPLICATE_TRIAL) | {BUILDER.BASEBALL_STRUCTURE, "sportsmanagement.xml"}:
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / name).read_bytes())
+            self.assertEqual(BUILDER.reviewed_uninstalled_admin_duplicates(root), paths)
+            extra = root / "admin/extensions/custom.php"
+            extra.write_text("<?php")
+            self.assertEqual(BUILDER.reviewed_uninstalled_admin_duplicates(root), set())
+            extra.unlink()
+            consumer = root / "admin/consumer.php"
+            consumer.write_text("<?php /* com_sportsmanagement/baseball.xml */")
+            self.assertEqual(BUILDER.reviewed_uninstalled_admin_duplicates(root), set())
+            consumer.unlink()
+            canonical = root / BUILDER.BASEBALL_STRUCTURE
+            canonical.write_bytes(canonical.read_bytes() + b" ")
+            self.assertEqual(BUILDER.reviewed_uninstalled_admin_duplicates(root), set())
 
     def test_retired_final_admin_form_asset_and_field_paths(self):
         forms = BUILDER.reviewed_final_admin_form_trial(ROOT)
