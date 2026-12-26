@@ -16,6 +16,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Service\SportsManagemen
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormFactoryInterface;
+use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -138,7 +139,8 @@ final class HtmlView extends BaseHtmlView
         }
 
         try {
-            Form::addFieldPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/fields');
+            FormHelper::addFieldPrefix('Diddipoeler\\Component\\SportsManagement\\Administrator\\Field');
+            FormHelper::addRulePrefix('Diddipoeler\\Component\\SportsManagement\\Administrator\\Rule');
             $registry = self::decodeStatisticParameters($stored);
 
             $form = Factory::getContainer()->get(FormFactoryInterface::class)->createForm(

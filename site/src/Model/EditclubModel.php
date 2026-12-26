@@ -175,7 +175,7 @@ final class EditclubModel extends AdminModel
     /**
      * Construct the frontend club form with media and community settings.
      *
-     * Register the component's administrator XML forms and namespaced
+     * Register the component's native frontend XML forms and namespaced
      * fields, hide team merging when disabled, and configure club logos and
      * kit fields with the selected media widget and default image paths.
      *
@@ -193,7 +193,7 @@ final class EditclubModel extends AdminModel
             $mediaTool = 'media';
         }
 
-        FormHelper::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/forms');
+        FormHelper::addFormPath(JPATH_SITE . '/components/com_sportsmanagement/forms');
         FormHelper::addFieldPrefix('Diddipoeler\\Component\\SportsManagement\\Administrator\\Field');
 
         $form = $this->loadForm(

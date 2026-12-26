@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<config>
+<config addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field" addruleprefix="Diddipoeler\Component\SportsManagement\Administrator\Rule">
 		<fieldset name="typefields_base" 
 		          label="COM_SPORTSMANAGEMENT_STAT_PARAMS_GROUP_SETTINGS" 
 		          description="COM_SPORTSMANAGEMENT_STAT_COMPLEXSUM_DESC">

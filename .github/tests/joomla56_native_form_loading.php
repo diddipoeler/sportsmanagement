@@ -281,6 +281,23 @@ foreach ([
     'jformfieldtextarea2' => 'Field\\Textarea2Field',
     'jformfielduserfields' => 'Field\\UserfieldsField',
     'jformrulegreeting' => 'Rule\\GreetingRule',
+    'jformfieldagegroups' => 'Field\\AgegroupsField',
+    'jformfieldavatarfromcomponent' => 'Field\\AvatarfromcomponentField',
+    'jformfieldclub' => 'Field\\ClubField',
+    'jformfieldcolorpicker' => 'Field\\ColorpickerField',
+    'jformfieldevent' => 'Field\\EventField',
+    'jformfieldevents' => 'Field\\EventsField',
+    'jformfieldjlsql' => 'Field\\DependsqlField',
+    'jformfieldmultidependsql' => 'Field\\MultidependsqlField',
+    'jformfieldmultilist' => 'Field\\MultilistField',
+    'jformfieldpredictionmatchid' => 'Field\\PredictionmatchidField',
+    'jformfieldpredictionproteamid' => 'Field\\PredictionproteamidField',
+    'jformfieldpredictionroundid' => 'Field\\PredictionroundidField',
+    'jformfieldproject' => 'Field\\ProjectField',
+    'jformfieldrankingcolumns' => 'Field\\RankingcolumnsField',
+    'jformfieldrounds' => 'Field\\RoundsField',
+    'jformfieldteam' => 'Field\\TeamField',
+    'jformfieldteamnameformat' => 'Field\\TeamnameformatField',
 ] as $alias => $target) {
     if (!class_exists($alias) || !is_a($alias, $prefix . $target, true)) {
         $failures[] = 'Invalid legacy form alias: ' . $alias;
@@ -322,7 +339,7 @@ foreach ([
     $forms['admin/' . $name] = $base . '/forms/' . $name . '.xml';
 }
 $site = JPATH_SITE . '/components/com_sportsmanagement';
-foreach (['editperson', 'editteam', 'editprojectteam', 'editmatch', 'updsportsmanagement'] as $name) {
+foreach (['editperson', 'editteam', 'editprojectteam', 'editmatch', 'updsportsmanagement', 'editclub', 'predictionuser'] as $name) {
     $forms['site/' . $name] = $site . '/forms/' . $name . '.xml';
 }
 foreach ($forms as $name => $file) {
@@ -366,6 +383,34 @@ foreach ($forms as $name => $file) {
     echo 'Checked native form: ' . $name . PHP_EOL;
     } catch (\Throwable $error) {
         $failures[] = $name . ': ' . $error->getMessage();
+    }
+}
+// Verify all statistic schemas with the native Joomla field prefix.
+$statisticSchemas = glob($base . '/statistics/*.xml') ?: [];
+if (count($statisticSchemas) !== 11) {
+    $failures[] = 'Expected 11 installed statistic schemas.';
+}
+foreach ($statisticSchemas as $file) {
+    try {
+        $xml = simplexml_load_file($file);
+        if (!$xml || $xml->getName() !== 'config' || $xml->xpath('//*[@addfieldpath or @addrulepath]')) {
+            throw new RuntimeException('Invalid native statistic schema.');
+        }
+        \Joomla\CMS\Form\FormHelper::addFieldPrefix((string) $xml['addfieldprefix']);
+        \Joomla\CMS\Form\FormHelper::addRulePrefix((string) $xml['addruleprefix']);
+        $form = new \Joomla\CMS\Form\Form('jsm.test.statistic.' . basename($file, '.xml'));
+        if (!$form->loadFile($file, false, '/config')) {
+            throw new RuntimeException('Cannot load statistic schema.');
+        }
+        foreach ($xml->xpath('//field') as $field) {
+            $type = (string) $field['type'];
+            if ($type !== '' && !\Joomla\CMS\Form\FormHelper::loadFieldType($type, false)) {
+                throw new RuntimeException('Unresolved statistic field: ' . $type);
+            }
+        }
+        echo 'Checked native statistic schema: ' . basename($file) . PHP_EOL;
+    } catch (\Throwable $error) {
+        $failures[] = $file . ': ' . $error->getMessage();
     }
 }
 if ($failures !== []) {

@@ -443,6 +443,19 @@ jobs:
               for path in new_aliases:
                   _, target, _, _ = builder.ADDITIONAL_FORM_ALIAS_TRIAL[str(path)]
                   assert "admin/src/" + target.replace("\\", "/") + ".php" in retained
+              site_forms = builder.reviewed_additional_site_forms(root)
+              element_aliases = builder.reviewed_additional_element_aliases(root)
+              field_placeholder = builder.reviewed_obsolete_field_placeholder(root)
+              assert len(site_forms) == 2 and len(element_aliases) == 26 and len(field_placeholder) == 1
+              for path in site_forms | element_aliases | field_placeholder:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              expected.difference_update(str(path) for path in site_forms | element_aliases | field_placeholder)
+              for path in site_forms:
+                  assert "site/forms/" + path.name in retained
+              for path in element_aliases:
+                  _, target, _, _ = builder.ADDITIONAL_ELEMENT_ALIAS_TRIAL[str(path)]
+                  assert "admin/src/" + target.replace("\\", "/") + ".php" in retained
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

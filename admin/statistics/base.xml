@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<config>
+<config addfieldprefix="Diddipoeler\Component\SportsManagement\Administrator\Field" addruleprefix="Diddipoeler\Component\SportsManagement\Administrator\Rule">
 		<fieldset name="base" 
     label="COM_SPORTSMANAGEMENT_ADMIN_STAT_GENERAL_PARAMS">
 			<field name="ranking_order" 

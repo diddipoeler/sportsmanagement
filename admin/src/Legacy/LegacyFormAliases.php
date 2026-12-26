@@ -105,6 +105,23 @@ final class LegacyFormAliases
             'jformfieldtextarea2' => 'Field\\Textarea2Field',
             'jformfielduserfields' => 'Field\\UserfieldsField',
             'jformrulegreeting' => 'Rule\\GreetingRule',
+            'jformfieldagegroups' => 'Field\\AgegroupsField',
+            'jformfieldavatarfromcomponent' => 'Field\\AvatarfromcomponentField',
+            'jformfieldclub' => 'Field\\ClubField',
+            'jformfieldcolorpicker' => 'Field\\ColorpickerField',
+            'jformfieldevent' => 'Field\\EventField',
+            'jformfieldevents' => 'Field\\EventsField',
+            'jformfieldjlsql' => 'Field\\DependsqlField',
+            'jformfieldmultidependsql' => 'Field\\MultidependsqlField',
+            'jformfieldmultilist' => 'Field\\MultilistField',
+            'jformfieldpredictionmatchid' => 'Field\\PredictionmatchidField',
+            'jformfieldpredictionproteamid' => 'Field\\PredictionproteamidField',
+            'jformfieldpredictionroundid' => 'Field\\PredictionroundidField',
+            'jformfieldproject' => 'Field\\ProjectField',
+            'jformfieldrankingcolumns' => 'Field\\RankingcolumnsField',
+            'jformfieldrounds' => 'Field\\RoundsField',
+            'jformfieldteam' => 'Field\\TeamField',
+            'jformfieldteamnameformat' => 'Field\\TeamnameformatField',
         ];
         spl_autoload_register(static function (string $class) use ($aliases): void {
             $target = $aliases[strtolower($class)] ?? null;

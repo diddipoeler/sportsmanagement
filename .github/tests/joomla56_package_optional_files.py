@@ -162,6 +162,36 @@ class OptionalFilesTest(unittest.TestCase):
             (root / registry).write_text("<?php // alias removed")
             self.assertEqual(BUILDER.reviewed_additional_form_aliases(root), set())
 
+    def test_remaining_site_forms_elements_and_statistics_native(self):
+        forms = BUILDER.reviewed_additional_site_forms(ROOT)
+        elements = BUILDER.reviewed_additional_element_aliases(ROOT)
+        placeholder = BUILDER.reviewed_obsolete_field_placeholder(ROOT)
+        self.assertEqual(len(forms), 2)
+        self.assertEqual(len(elements), 26)
+        self.assertEqual(placeholder, {PurePosixPath("admin/models/fields/playgroundnotiz.php")})
+        self.assertFalse({str(p) for p in forms | elements | placeholder}
+                         & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
+        self.assertIn("/components/com_sportsmanagement/forms", (ROOT / "site/src/Model/EditclubModel.php").read_text())
+        self.assertIn("KunenaCategoryList", (ROOT / "site/forms/editclub.xml").read_text())
+        for path in sorted((ROOT / "admin/statistics").glob("*.xml")):
+            xml = ET.parse(path).getroot()
+            self.assertEqual(xml.tag, "config", path)
+            self.assertEqual(xml.get("addfieldprefix"), r"Diddipoeler\Component\SportsManagement\Administrator\Field")
+            for node in xml.iter():
+                self.assertNotIn("addfieldpath", node.attrib, path)
+                self.assertNotIn("addrulepath", node.attrib, path)
+        self.assertEqual(len(list((ROOT / "admin/statistics").glob("*.xml"))), 11)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = PurePosixPath("admin/models/fields/playgroundnotiz.php")
+            target = root / path
+            target.parent.mkdir(parents=True)
+            target.write_bytes((ROOT / path).read_bytes())
+            self.assertEqual(BUILDER.reviewed_obsolete_field_placeholder(root), {path})
+            consumer = root / "admin/test.xml"
+            consumer.write_text('<field type="playgroundnotiz" />')
+            self.assertEqual(BUILDER.reviewed_obsolete_field_placeholder(root), set())
+
     def test_retired_mvc_library_bridges_require_reviewed_dependency_bytes(self):
         expected = {PurePosixPath(p) for p in BUILDER.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES}
         self.assertEqual(len(expected), 8)

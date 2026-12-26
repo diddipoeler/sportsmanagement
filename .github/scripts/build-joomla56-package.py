@@ -3148,16 +3148,24 @@ def native_form_routing_signature(element):
     """Compare every field, attribute and value except native lookup routing."""
     attributes = {key: value for key, value in element.attrib.items()
                   if key not in {"addfieldpath", "addrulepath", "addfieldprefix", "addruleprefix"}}
+    # Joomla field type names are case-insensitive; the Kunena field now uses
+    # its actual PSR-4 casing in the native frontend club form.
+    if element.tag == "field" and attributes.get("type", "").lower() == "kunenacategorylist":
+        attributes["type"] = "kunenacategorylist"
     return (element.tag, sorted(attributes.items()), (element.text or "").strip(),
             [(native_form_routing_signature(child), (child.tail or "").strip()) for child in element])
 
 
 def reviewed_additional_native_forms(root):
     """Select only exact reviewed old/native form pairs with equivalent XML."""
+    return reviewed_native_form_pairs(root, ADDITIONAL_NATIVE_FORM_TRIAL, client="admin")
+
+
+def reviewed_native_form_pairs(root, pairs, client):
     reviewed = set()
-    for name, hashes in ADDITIONAL_NATIVE_FORM_TRIAL.items():
+    for name, hashes in pairs.items():
         relative = PurePosixPath(name)
-        old, native = root / relative, root / "admin/forms" / relative.name
+        old, native = root / relative, root / client / "forms" / relative.name
         if any(not path.is_file() or path.is_symlink() for path in (old, native)):
             continue
         if tuple(hashlib.sha256(path.read_bytes()).hexdigest() for path in (old, native)) != hashes:
@@ -3177,12 +3185,16 @@ def reviewed_additional_native_forms(root):
 
 def reviewed_additional_form_aliases(root):
     """Check exact legacy forwarder, native target and lazy alias registry."""
+    return reviewed_form_alias_trial(root, ADDITIONAL_FORM_ALIAS_TRIAL)
+
+
+def reviewed_form_alias_trial(root, candidates):
     registry = root / "admin/src/Legacy/LegacyFormAliases.php"
     if not registry.is_file() or registry.is_symlink():
         return set()
     mapping = registry.read_text(encoding="utf-8")
     reviewed = set()
-    for name, (alias, target, old_hash, native_hash) in ADDITIONAL_FORM_ALIAS_TRIAL.items():
+    for name, (alias, target, old_hash, native_hash) in candidates.items():
         relative = PurePosixPath(name)
         native = root / "admin/src" / (target.replace("\\", "/") + ".php")
         old = root / relative
@@ -3194,6 +3206,72 @@ def reviewed_additional_form_aliases(root):
         if expected in mapping:
             reviewed.add(relative)
     return reviewed
+
+
+# Reduced-only trial for remaining historical element forwarders; ImageSelect
+# is intentionally retained to avoid changing a generic global field alias.
+ADDITIONAL_ELEMENT_ALIAS_TRIAL = {
+    "admin/elements/actseason.php": ("jformfieldactseason", "Field\\ActseasonField", "a3edf34658b583aa02ede4d1175428a01c7f3ef466a1d82172b2c707c9480d03", "bca6b9ca5aadaa71dec58c0483101786215bc26231449fcda85ca1e85becbd5b"),
+    "admin/elements/agegroups.php": ("jformfieldagegroups", "Field\\AgegroupsField", "aace42e0582ec3e4de713795f7efbc7070aa75b96b5bdc315f29df9d8ebd2914", "109c90b194649c29e4c1c6df00a54e21cdd5e5c69e79d37779a7b0c0957e8fb1"),
+    "admin/elements/avatarfromcomponent.php": ("jformfieldavatarfromcomponent", "Field\\AvatarfromcomponentField", "3fb87f3336168ee56f4829c72d51e2bf372d68076d9e63d2dc81d848069a525f", "8256381dd8d71da358fd82c5c521fc4eb93c5ac9bc1de19a87daa3106a9413ba"),
+    "admin/elements/club.php": ("jformfieldclub", "Field\\ClubField", "e11d09dda02659ca8982b856261ad4e1de08d9db143f07751b2fc4fec9d9b73e", "1eec711d986bcc140beb54e7fa1b2d721525e0deffa446a4f5375bc879b8524f"),
+    "admin/elements/clubs.php": ("jformfieldclubs", "Field\\ClubsField", "5b65eeab3912b7d272b2ee69c177a9e5dde91722c602ca56d60a9c6442e780ee", "4dee65db4229c2907dfbbd6d7ea5d91f7539a24b3e7237c8b2838bb92b16e812"),
+    "admin/elements/colorpicker.php": ("jformfieldcolorpicker", "Field\\ColorpickerField", "1dc52431ae6c659f7aba9863d3d01cb9e33b8ed24cb6c8c7336316c426f0b002", "5354cdd27871d94f636940486f98fd1d3926d5f8f9d6b4e6cbd26d5b275bedc0"),
+    "admin/elements/dependsql.php": ("jformfielddependsql", "Field\\DependsqlField", "77bef6d620e480f89e447ddea09b70b975a216a20b60ad87d0fc2223edfac147", "b7ca857160a1e80127dfa9f1786b8759ff55f4ef2902736b6229b7ba97f6d2ae"),
+    "admin/elements/event.php": ("jformfieldevent", "Field\\EventField", "2bccac6943c55936a3409f76f5ef7a44a65c705f2d3e1e88eaeb2429aa8b7181", "c6f53230ef34eae3e32e18033aae3c4fb7967b5e541a414c8a7e9e6a29b2b69c"),
+    "admin/elements/events.php": ("jformfieldevents", "Field\\EventsField", "50fe57143fcf2f4529d35049de13f6dc671ea410bf82bf3fa6d9f5466a13d5e8", "b4f1b85a444df30e757e03eb4b820fdc0741b1df77bf8aa3db35f06eadd19ed4"),
+    "admin/elements/jlsql.php": ("jformfieldjlsql", "Field\\DependsqlField", "19b7bfc8790de3122a0c382098609e4cf1710b18df2cc79797148ad00f1b0111", "b7ca857160a1e80127dfa9f1786b8759ff55f4ef2902736b6229b7ba97f6d2ae"),
+    "admin/elements/multidependsql.php": ("jformfieldmultidependsql", "Field\\MultidependsqlField", "c07257ba871ed27e34edacd1850730e000fac7ed39a4288353ce34a50e19c285", "21d759d4da5bc35e14f22ed07b5113736c2a22a7790d13dcd0414374487ab214"),
+    "admin/elements/multilist.php": ("jformfieldmultilist", "Field\\MultilistField", "30ef84792791fd9024887dd6ff0f8d349cae449928843f354fd09e9bda9b1e7d", "8129ee6e0fb67a21667d20f0aa9334bd456a61874532cbba97a329dc986c27b8"),
+    "admin/elements/nameformat.php": ("jformfieldnameformat", "Field\\NameformatField", "c9c9534193e8c9755b5c6054fbcdcbae83270a2977abb54c8ba1d8f54cfe959f", "366ce2bd54f973f03e83f9b8e77df01eb9e18557705e67609876b349b3ec12b0"),
+    "admin/elements/playgrounds.php": ("jformfieldplaygrounds", "Field\\PlaygroundsField", "d8fec1eb7e259cc9b47e6e885426d4f2b38c7abe4ea0472e92efcd2f6c627cec", "b0231b173f82ea45d35ac2bde211151db7318fb36a5107b3a903759ef0658ed8"),
+    "admin/elements/predictiongame.php": ("jformfieldpredictiongame", "Field\\PredictiongameField", "e752b9d07cdf7b7cd1df4ba4b8df3864dbaee3de71a5a4dc735d162467554d9c", "85b565982bf618eaf3f92388dd38e7a349c0202888f5712b9d3b17ef34685217"),
+    "admin/elements/predictionmatchid.php": ("jformfieldpredictionmatchid", "Field\\PredictionmatchidField", "e6349d34fd49c4da6fadd1328d2a34fd3b998fc64b7ac8b88e54950e512fc8ba", "d54397a7acc9e93d15beeb537baa83977e4050a2d8b5841bbed16abacfeba500"),
+    "admin/elements/predictionproteamid.php": ("jformfieldpredictionproteamid", "Field\\PredictionproteamidField", "69e3ee6af5af811e2807cc861d3089c12bfad8bab457381038f71356b978bb12", "7b2b8132e81627646dc6d65a04223bb6e9c19916de0bae923ff66915aa641bbb"),
+    "admin/elements/predictionroundid.php": ("jformfieldpredictionroundid", "Field\\PredictionroundidField", "1e80f7547f7ebd758b4b7c8c1f62eb8781ec5a57cc0bbe761535a728f1386cf8", "9c457e82a0218041bb87d86f8dd365cc18fe06763890b06a73dd60771c56217b"),
+    "admin/elements/project.php": ("jformfieldproject", "Field\\ProjectField", "d7dc76b30100fe520e06fd3c2e72e4a715251c956ec2ebc4810dc7c63a126299", "cd297ceafc0c7a2bc3c364c5d16765efe694142a72edf1f2382c10bffddad58a"),
+    "admin/elements/projects.php": ("jformfieldprojects", "Field\\ProjectsField", "bc03db0aa9c0234f2fcb3e6058dfe6c67978eab40b523e463ee28f87f25497e3", "7cf41fbfa1ef84499ca86afa2c888f18eca7ee28e3914a7ac082d2219723769d"),
+    "admin/elements/rankingcolumns.php": ("jformfieldrankingcolumns", "Field\\RankingcolumnsField", "0dbf108022f353de078ac654809a74d4b53cd7bfbb8ab7aa02e9e6d5efc5ee35", "5a4777817966542459217c8b36946028b0c9f765656e1139225de15614f3b6fd"),
+    "admin/elements/rounds.php": ("jformfieldrounds", "Field\\RoundsField", "c9c39ad9e3d42f0022c1beeb89763ae38c70c6ff5cc345728329d4c14e66f33c", "54237550aa1cbc4bb425536c8aa52738747f0ec6d087acdc6ac72d393d858105"),
+    "admin/elements/team.php": ("jformfieldteam", "Field\\TeamField", "45c4c95f14e9d76fb103aba45da9084f68dea410f704a99985ca2adcfced62b4", "2f2f353940b0b4f73c756597796cc0f6805161d01f1aa932e1c580617d96c76a"),
+    "admin/elements/teamnameformat.php": ("jformfieldteamnameformat", "Field\\TeamnameformatField", "eda8ff779c0df6c86d785397f8e0e01c7441230e48193e994d42c99a5335b003", "cb24b7e33ae1201b4e17974d3e4537ed93f422947b77cc6aae1e47c67ff3830a"),
+    "admin/elements/teams.php": ("jformfieldteams", "Field\\TeamsField", "65662abcfa5f223b9ecda95ab37a4426ec3fe176faa915f08d0497b52082ef49", "7b20f07afb3167fd576f931d3e6fe3d646eaf4421d2f6603f449acfd3a5d27ab"),
+    "admin/models/fields/dependsql_jl.php": ("jformfielddependsql", "Field\\DependsqlField", "460a9a702e7cdee622205643ced7f170536fb3eab9a206dc064e486b8e015684", "b7ca857160a1e80127dfa9f1786b8759ff55f4ef2902736b6229b7ba97f6d2ae"),
+}
+
+ADDITIONAL_SITE_FORM_TRIAL = {
+    "site/models/forms/editclub.xml": ("7b4be6bc2943c380b257b51d0ef7d2e42823a9105fe26d746cd177597f90e0f4", "b3595884c38b2856c416974118fd7c09dbcc0a8820600517842d76f4331e46f5"),
+    "site/models/forms/predictionuser.xml": ("d98ca1851c326b9ef091811d5d8dbf08b037bfe26cff2927659d96eabee23e19", "5c9f27e8af1846a371eaa72317d8b9c1d438a36638b5790da35b95475be62f00"),
+}
+
+OBSOLETE_FIELD_PLACEHOLDER_TRIAL = {
+    "admin/models/fields/playgroundnotiz.php": "89b4f356dc777c0156a81cb918b7641fcc295c88f708bf8363c342c7a9807bbb",
+}
+
+
+def reviewed_additional_element_aliases(root):
+    """Reuse the exact forwarder/native target/alias registry contract."""
+    return reviewed_form_alias_trial(root, ADDITIONAL_ELEMENT_ALIAS_TRIAL)
+
+
+def reviewed_additional_site_forms(root):
+    """Verify both frontend form copies and their native field/rule routing."""
+    return reviewed_native_form_pairs(root, ADDITIONAL_SITE_FORM_TRIAL, client="site")
+
+
+def reviewed_obsolete_field_placeholder(root):
+    """A no-op field file may be omitted only if no direct consumer exists."""
+    candidates = reviewed_retired_helpers(root, OBSOLETE_FIELD_PLACEHOLDER_TRIAL)
+    if not candidates:
+        return set()
+    pattern = re.compile(r"models[./\\]fields[./\\]playgroundnotiz(?:\.php)?|type\s*=\s*['\"]playgroundnotiz['\"]", re.I)
+    for folder in ("admin", "site", "modules", "plugins"):
+        for source in (root / folder).rglob("*"):
+            if source.suffix.lower() not in {".php", ".xml"} or source.is_symlink() or not source.is_file():
+                continue
+            if pattern.search(source.read_text(encoding="utf-8", errors="replace")):
+                return set()
+    return candidates
 
 
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
@@ -3266,7 +3344,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     platform_entries = reviewed_obsolete_platform_libraries(root)
     redundant.update(platform_entries)
     form_trial = (reviewed_additional_native_forms(root) | reviewed_additional_form_aliases(root)
-                  if prune_remaining_helper_bridges else set())
+                  | reviewed_additional_site_forms(root) | reviewed_additional_element_aliases(root)
+                  | reviewed_obsolete_field_placeholder(root) if prune_remaining_helper_bridges else set())
     redundant.update(form_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
