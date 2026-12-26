@@ -56,7 +56,7 @@ final class ProjectsModel extends SportsManagementListModel
 
     /**
      * Load the projects search-filter form from component definitions.
-     * Registers the component's legacy form directory with Joomla Form
+     * Registers the component's native form directory with Joomla Form
      * so migrated backend views can still display their search filters.
      * @param array $data Values to populate filter controls.
      * @param bool $loadData Whether saved filter state should be loaded.
@@ -64,7 +64,7 @@ final class ProjectsModel extends SportsManagementListModel
      */
     public function getFilterForm($data = [], $loadData = true)
     {
-        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/forms');
+        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/forms');
 
         return parent::getFilterForm($data, $loadData);
     }

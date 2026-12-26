@@ -32,7 +32,6 @@ final class TeamplayerModel extends SportsManagementAdminModel
     public function getForm($data = [], $loadData = true)
     {
         Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/forms');
-        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/forms');
 
         $form = $this->loadForm(
             'com_sportsmanagement.teamplayer',

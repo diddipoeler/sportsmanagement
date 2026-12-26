@@ -431,6 +431,18 @@ jobs:
                   assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert set(builder.OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES) <= retained
+              new_forms = builder.reviewed_additional_native_forms(root)
+              new_aliases = builder.reviewed_additional_form_aliases(root)
+              assert len(new_forms) == 21 and len(new_aliases) == 58, (new_forms, new_aliases)
+              for path in new_forms | new_aliases:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              expected.difference_update(str(path) for path in new_forms | new_aliases)
+              for path in new_forms:
+                  assert "admin/forms/" + path.name in retained
+              for path in new_aliases:
+                  _, target, _, _ = builder.ADDITIONAL_FORM_ALIAS_TRIAL[str(path)]
+                  assert "admin/src/" + target.replace("\\", "/") + ".php" in retained
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

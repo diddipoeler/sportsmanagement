@@ -138,6 +138,30 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertTrue({"matchestemplatelist", "matchesflagsfolder", "serialnumber",
                          "extensionmessage", "extensionsubtitle"} <= checked)
 
+    def test_additional_native_forms_and_field_aliases_trial(self):
+        forms = BUILDER.reviewed_additional_native_forms(ROOT)
+        aliases = BUILDER.reviewed_additional_form_aliases(ROOT)
+        self.assertEqual(len(forms), 21, forms)
+        self.assertEqual(len(aliases), 58, aliases)
+        self.assertFalse({str(p) for p in forms | aliases} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            form = PurePosixPath("admin/models/forms/filter_clubs.xml")
+            replacement = PurePosixPath("admin/forms/filter_clubs.xml")
+            field = PurePosixPath("admin/models/fields/agegrouplist.php")
+            target = PurePosixPath("admin/src/Field/AgegrouplistField.php")
+            registry = PurePosixPath("admin/src/Legacy/LegacyFormAliases.php")
+            for relative in (form, replacement, field, target, registry):
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((ROOT / relative).read_bytes())
+            self.assertEqual(BUILDER.reviewed_additional_native_forms(root), {form})
+            self.assertEqual(BUILDER.reviewed_additional_form_aliases(root), {field})
+            (root / replacement).write_bytes((root / replacement).read_bytes() + b" ")
+            self.assertEqual(BUILDER.reviewed_additional_native_forms(root), set())
+            (root / registry).write_text("<?php // alias removed")
+            self.assertEqual(BUILDER.reviewed_additional_form_aliases(root), set())
+
     def test_retired_mvc_library_bridges_require_reviewed_dependency_bytes(self):
         expected = {PurePosixPath(p) for p in BUILDER.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES}
         self.assertEqual(len(expected), 8)

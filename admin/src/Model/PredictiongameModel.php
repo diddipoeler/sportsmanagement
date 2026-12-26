@@ -33,7 +33,6 @@ final class PredictiongameModel extends SportsManagementAdminModel
     public function getForm($data = [], $loadData = true)
     {
         Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/forms');
-        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/forms');
 
         return $this->loadForm(
             'com_sportsmanagement.predictiongame',

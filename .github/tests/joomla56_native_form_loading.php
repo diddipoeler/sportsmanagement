@@ -223,6 +223,64 @@ foreach ([
     'jformfieldfinaltablerank' => 'Field\\FinaltablerankField',
     'jformrulesuperiorzero' => 'Rule\\SuperiorzeroRule',
     'jformruletime' => 'Rule\\TimeRule',
+    'jformfieldacteventtype' => 'Field\\ActeventtypeField',
+    'jformfieldactseason' => 'Field\\ActseasonField',
+    'jformfieldagegrouplist' => 'Field\\AgegrouplistField',
+    'jformfieldassociationslist' => 'Field\\AssociationslistField',
+    'jformfieldcategorylistk2' => 'Field\\Categorylistk2Field',
+    'jformfieldclubs' => 'Field\\ClubsField',
+    'jformfieldcoefficientyears' => 'Field\\CoefficientyearsField',
+    'jformfieldcountryassociation' => 'Field\\CountryassociationField',
+    'jformfieldcountrylist' => 'Field\\CountrylistField',
+    'jformfieldcustomcalendar' => 'Field\\CustomcalendarField',
+    'jformfielddatetimechooser' => 'Field\\DatetimechooserField',
+    'jformfieldeventtypelist' => 'Field\\EventtypelistField',
+    'jformfieldextensionauthor' => 'Field\\ExtensionauthorField',
+    'jformfieldextensionlink' => 'Field\\ExtensionlinkField',
+    'jformfieldextensionmessage' => 'Field\\ExtensionmessageField',
+    'jformfieldextensionsubtitle' => 'Field\\ExtensionsubtitleField',
+    'jformfieldextensiontranslators' => 'Field\\ExtensiontranslatorsField',
+    'jformfieldextensionversion' => 'Field\\ExtensionversionField',
+    'jformfieldgeocomplete' => 'Field\\GeocompleteField',
+    'jformfieldgoogleapikey' => 'Field\\GoogleapikeyField',
+    'jformfieldgooglecolorchooser' => 'Field\\GooglecolorchooserField',
+    'jformfieldgoogletimezones' => 'Field\\GoogletimezonesField',
+    'jformfieldjlmenuitems' => 'Field\\JlmenuitemsField',
+    'jformfieldjsmcolorsranking' => 'Field\\JsmcolorsrankingField',
+    'jformfieldjsmlink' => 'Field\\JsmlinkField',
+    'jformfieldjsmmenuitems' => 'Field\\JsmmenuitemsField',
+    'jformfieldjsmmessage' => 'Field\\JsmmessageField',
+    'jformfieldjsmsubtitle' => 'Field\\JsmsubtitleField',
+    'jformfieldjsmtitle' => 'Field\\JsmtitleField',
+    'jformfieldlanguagecharacter' => 'Field\\LanguagecharacterField',
+    'jformfieldleaguelevel' => 'Field\\LeaguelevelField',
+    'jformfieldmatchdaylist' => 'Field\\MatchdaylistField',
+    'jformfieldnameformat' => 'Field\\NameformatField',
+    'jformfieldpagetitleformat' => 'Field\\PagetitleformatField',
+    'jformfieldpersonagegroup' => 'Field\\PersonagegroupField',
+    'jformfieldpersonlist' => 'Field\\PersonlistField',
+    'jformfieldplaygroundlist' => 'Field\\PlaygroundlistField',
+    'jformfieldplaygrounds' => 'Field\\PlaygroundsField',
+    'jformfieldpositionlist' => 'Field\\PositionlistField',
+    'jformfieldpredictiongame' => 'Field\\PredictiongameField',
+    'jformfieldpredictiongames' => 'Field\\PredictiongamesField',
+    'jformfieldprojectdivisionlist' => 'Field\\ProjectdivisionField',
+    'jformfieldprojectlist' => 'Field\\ProjectlistField',
+    'jformfieldprojectpositionlist' => 'Field\\ProjectpositionlistField',
+    'jformfieldprojectpositionreferee' => 'Field\\ProjectpositionrefereeField',
+    'jformfieldprojectrounds' => 'Field\\ProjectroundsField',
+    'jformfieldprojects' => 'Field\\ProjectsField',
+    'jformfieldseasoncheckbox' => 'Field\\SeasoncheckboxField',
+    'jformfieldseasonteamperson' => 'Field\\SeasonteampersonField',
+    'jformfieldserialnumber' => 'Field\\SerialnumberField',
+    'jformfieldsortorder' => 'Field\\SortorderField',
+    'jformfieldsportsmanagement' => 'Field\\SportsmanagementField',
+    'jformfieldsywonlinehelp' => 'Field\\SywonlinehelpField',
+    'jformfieldteamlist' => 'Field\\TeamlistField',
+    'jformfieldteams' => 'Field\\TeamsField',
+    'jformfieldtextarea2' => 'Field\\Textarea2Field',
+    'jformfielduserfields' => 'Field\\UserfieldsField',
+    'jformrulegreeting' => 'Rule\\GreetingRule',
 ] as $alias => $target) {
     if (!class_exists($alias) || !is_a($alias, $prefix . $target, true)) {
         $failures[] = 'Invalid legacy form alias: ' . $alias;
@@ -236,6 +294,31 @@ foreach (['project', 'player', 'round', 'eventtype', 'extrafield', 'agegroup', '
           'rosterposition', 'season', 'sportstype', 'statistic', 'team',
           'clubname', 'jlextassociation', 'jlextfederation', 'predictiongroup',
           'predictionmember', 'projectposition', 'projectreferee'] as $name) {
+    $forms['admin/' . $name] = $base . '/forms/' . $name . '.xml';
+}
+foreach ([
+    'filter_clubs',
+    'filter_divisions',
+    'filter_players',
+    'filter_predictiongames',
+    'filter_predictiongroups',
+    'filter_predictionmembers',
+    'filter_projectreferees',
+    'filter_projects',
+    'filter_projectteams',
+    'filter_rounds',
+    'filter_smquotes',
+    'filter_teamplayers',
+    'match',
+    'player_original',
+    'player_request',
+    'smquote',
+    'teamplayer',
+    'teamstaff',
+    'template',
+    'treeto',
+    'treetonode',
+] as $name) {
     $forms['admin/' . $name] = $base . '/forms/' . $name . '.xml';
 }
 $site = JPATH_SITE . '/components/com_sportsmanagement';
@@ -254,9 +337,11 @@ foreach ($forms as $name => $file) {
     }
     // Register the form's declared namespaces explicitly for direct helper lookups.
     foreach (['addfieldprefix' => 'addFieldPrefix', 'addruleprefix' => 'addRulePrefix'] as $attribute => $method) {
-        $namespace = (string) $xml[$attribute];
-        if ($namespace !== '') {
-            \Joomla\CMS\Form\FormHelper::$method($namespace);
+        foreach ($xml->xpath('//*[@' . $attribute . ']') as $node) {
+            $namespace = (string) $node[$attribute];
+            if ($namespace !== '') {
+                \Joomla\CMS\Form\FormHelper::$method($namespace);
+            }
         }
     }
     foreach ($xml->xpath('//field') as $field) {

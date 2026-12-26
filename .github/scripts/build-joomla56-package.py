@@ -3053,6 +3053,149 @@ def reviewed_obsolete_platform_libraries(root):
 
 
 
+# Reduced-only form migration: preserve every XML attribute except the Joomla
+# field/rule lookup syntax. Keep regular packages and upgrade cleanup unchanged
+# until the real Joomla 5 and 6 reinstall/upgrade matrix passes.
+ADDITIONAL_NATIVE_FORM_TRIAL = {
+    "admin/models/forms/filter_clubs.xml": ("1af50a61f130346de85e12fddf2f2bad944d61f39d5c090d7a998b12a70dd434", "376f98d34a952bcb992951959d9ace0c25b4165c256ac9a5eb3a80600dffc1f7"),
+    "admin/models/forms/filter_divisions.xml": ("8340d5a615145d61fb46168ab18d5c02814cdef234f9790821808870b1ebdcb0", "dd6e449691b1e8cc763db1f0a24b8a452ae44bb075ee6ef63d024c3652485136"),
+    "admin/models/forms/filter_players.xml": ("f30a66918a68b9fad4020c3341f65c8a883a1382ce2f89b47915377b8903429d", "f30a66918a68b9fad4020c3341f65c8a883a1382ce2f89b47915377b8903429d"),
+    "admin/models/forms/filter_predictiongames.xml": ("76f642c86c8d85e0706e9597d52b3cade54b18afe37b047350ae20e80e976eaf", "d6703f6026e6ec960b953e5a9950c1a52b3e65798124a1ea4776e603144dc67d"),
+    "admin/models/forms/filter_predictiongroups.xml": ("76f642c86c8d85e0706e9597d52b3cade54b18afe37b047350ae20e80e976eaf", "d6703f6026e6ec960b953e5a9950c1a52b3e65798124a1ea4776e603144dc67d"),
+    "admin/models/forms/filter_predictionmembers.xml": ("76f642c86c8d85e0706e9597d52b3cade54b18afe37b047350ae20e80e976eaf", "d6703f6026e6ec960b953e5a9950c1a52b3e65798124a1ea4776e603144dc67d"),
+    "admin/models/forms/filter_projectreferees.xml": ("e1d23bb968a1d9c83543015d2ef6be0061075b79353b2950ac3d7966b4ab41f0", "fb285054d2676812945fead83efe3b7a16e31dbb0e85dd1ca7068eab3662443b"),
+    "admin/models/forms/filter_projects.xml": ("f940782b4f87b6a6c8b3fba229b5fb59f993416f1952a543d636c6f115a187ac", "f940782b4f87b6a6c8b3fba229b5fb59f993416f1952a543d636c6f115a187ac"),
+    "admin/models/forms/filter_projectteams.xml": ("48bc0ae3cb180e21dde677e2d17ec2529456d412279ad8b2da76125e4c2ff4ff", "56e57adda3125f1ca26f5edd873e2a4cf4b870c1c61a687f55ac811f1bd0d964"),
+    "admin/models/forms/filter_rounds.xml": ("768e63dc7175edddd1e6b064c703a323bde3ea084d183d4c69e472d82136ad7f", "768e63dc7175edddd1e6b064c703a323bde3ea084d183d4c69e472d82136ad7f"),
+    "admin/models/forms/filter_smquotes.xml": ("306035eaa32758afb3930154ae134eb54b714d1e6d100d731025bfcdef6e97f3", "6cb9e3c094cb5c2ce0f1489db97b5f9af3fa3eab14989ffe68f86503abb3d10f"),
+    "admin/models/forms/filter_teamplayers.xml": ("49e688f061a2ee4f2ca60c2030e58ce209c919f7fc4ef72c7bbafea4e539d8f5", "010fd41be25ba6b33851cebfcc87178808e9a49317d0a684c87a8086851a6911"),
+    "admin/models/forms/match.xml": ("b8fd37d7129d87407d011d7eec01b2e2a204313d018608ec3657547347e3b834", "82a9953ac619efc4025150527510997b29780acb85760b0cc95924249f665077"),
+    "admin/models/forms/player_original.xml": ("6d44f20d30415f610ce039118683fdb9b52249b2c8ab6c093c808c9ecc3ad0dc", "7307a8bef597dddf8da9cf5ea25a97ff90db0433911cd09b37a120093dc0c4d9"),
+    "admin/models/forms/player_request.xml": ("69aa56980fc74ce7dfbebb0009cbe119fc08e013d56938dd766d08454c59a6e0", "bc3882801227066a26d1b1c5923bf3c0d1f035e6cefc47880fe9cea2ac74b9da"),
+    "admin/models/forms/smquote.xml": ("8a9b833017c0cc558d83084aea7e65e44586d9fc5a863fc98a1752d949deb587", "7eb2c3e22de7085d5c33020d9d5f3ac7961e3b7e7844f9837c0562477750e350"),
+    "admin/models/forms/teamplayer.xml": ("8e54900546fb41f1766892d74f50f184234ac28ad315b0ec6888d2b5afdf8dbf", "12d9f2ee1c63c8bd8286788d0245dec4a4a5c237c60e3c9fe509978212572ef9"),
+    "admin/models/forms/teamstaff.xml": ("7ecd51db72499306f0bf81e233c966229de4e093ebf1b060371a8e0da035784a", "3edf2a34506d181157429dbe4c0cc184811870b59c418001952f9c13d5463078"),
+    "admin/models/forms/template.xml": ("45f78ce2bd443d5b700f49fa38667b9e1a445ca29ec32ff6c371c11a28926935", "87e0965c6af7eb685d9c20956eda3156802dcf136b781b8e11e6f73bfb5e3e27"),
+    "admin/models/forms/treeto.xml": ("2dc98ace5294e2c3096b388e7607012286003b0fe93faee942c3e3628f3590a3", "96faf0ee908813c84171d355a4d771a92a2953e07843df17f21302ae1be3084e"),
+    "admin/models/forms/treetonode.xml": ("de441ce9b814c49896001e4ebac638d5f07d5f67387c1671df13edd150558a73", "4085008bc0999e3bd111df6c99286d4cff6d1ba7aefa613b6c8ff4e9a4f96785"),
+}
+
+# Exact forwarding bridges; generic Joomla field names and the historical
+# dependsql_jl special case are deliberately not part of this trial.
+ADDITIONAL_FORM_ALIAS_TRIAL = {
+    "admin/models/fields/acteventtype.php": ("jformfieldacteventtype", "Field\\ActeventtypeField", "3417226ba67ca070e4feacea9e97ec03896c3babab538395d49fa3965383466c", "79d93d3a1e47b89e59a2f56dce7fcdf21350dfb8a073c05db4fd9d2373cde723"),
+    "admin/models/fields/actseason.php": ("jformfieldactseason", "Field\\ActseasonField", "108d613fefa7b2b8285a8285778dcf0f99e34f65f97d3f86e16ac8d2dfd3ffe3", "bca6b9ca5aadaa71dec58c0483101786215bc26231449fcda85ca1e85becbd5b"),
+    "admin/models/fields/agegrouplist.php": ("jformfieldagegrouplist", "Field\\AgegrouplistField", "dcabe7b55ee1857f17b22c6e202515a4f5e9e45fb8ec164c0126eddec58d38dd", "335b6585c17f187d91d9658de5bf0a9a85b79e1d54637fc2ca85aa24e2f6a078"),
+    "admin/models/fields/associationslist.php": ("jformfieldassociationslist", "Field\\AssociationslistField", "15bbdc51e54fd22fd68a911d66966bf3d943a08a72cb5527eb43fd5ead9eaa48", "184c5ab31b9c45307b003fec2898bf82d2c62464b480f3907899d648803b296d"),
+    "admin/models/fields/categorylistk2.php": ("jformfieldcategorylistk2", "Field\\Categorylistk2Field", "f156ddc433a67f4374d16fd7412158785a159e2ad6956f9ee38b40ced2f5e859", "66a071952bf4436fd339418fa3698c7fab491bcdd53ab96d638a6b664ac789ad"),
+    "admin/models/fields/clubs.php": ("jformfieldclubs", "Field\\ClubsField", "35672804db0d350e608e7c05c2dfad0eb8a9827863859e4965c54f2f0c319106", "4dee65db4229c2907dfbbd6d7ea5d91f7539a24b3e7237c8b2838bb92b16e812"),
+    "admin/models/fields/coefficientyears.php": ("jformfieldcoefficientyears", "Field\\CoefficientyearsField", "bc3815537df8c81cccd7b5fc3053329c46b0da3de4e30d7d28a25134e1dc3891", "b8fb3904f6a24b659b39043dab3c2f13fa0760362e51dfda617fb605dd1e1327"),
+    "admin/models/fields/countryassociation.php": ("jformfieldcountryassociation", "Field\\CountryassociationField", "5b7bcb18599481f995bde2fda868592cfb7eaf305dbb65c9fdcc2647f684cba8", "1052cc5b7b438b1c4f77a1436ba44d25e14f68de2e2f63c93d37eafe8d643a73"),
+    "admin/models/fields/countrylist.php": ("jformfieldcountrylist", "Field\\CountrylistField", "96a0ce64f230a88c29296d1847acf41124e3e0eaf6f7cd7ab268d41f7c779e1b", "eca5d958468a29341dab927e545d2b1e49f097d42528e6879803db5f5656f12c"),
+    "admin/models/fields/customcalendar.php": ("jformfieldcustomcalendar", "Field\\CustomcalendarField", "9c92d5000638d04dba7f026708e9fa8a473ff51b03a8764d688ee7e037ef55d6", "747b96c05676bf18f1bb7f355e062786b91b8d2ef0b7238d53e71e07e8f7cdf3"),
+    "admin/models/fields/datetimechooser.php": ("jformfielddatetimechooser", "Field\\DatetimechooserField", "77982917415106571afbdaaae38399b69d3f500f046aaa9ee644529b399b0d98", "a066d2249ac7d6f471e5d2e734f11c348053b109868f7f74fa6558c0a0216822"),
+    "admin/models/fields/eventtypelist.php": ("jformfieldeventtypelist", "Field\\EventtypelistField", "c746076f1181ea527ee5815fd56cfc933c5c707f8b5ffb10ba70b0af40235229", "0af876ea423afa8873044176c2c474bc03767b2157eed5a5d10ef023de028b87"),
+    "admin/models/fields/extensionauthor.php": ("jformfieldextensionauthor", "Field\\ExtensionauthorField", "95bd46b5e6e56f166921b9eb092a84109d646c89022dbfa080dda49983d2b7a6", "69c7942f354c5d367a8d83bd8a0241534ef1531aa2a2dbf88fb5ce30c2c28474"),
+    "admin/models/fields/extensionlink.php": ("jformfieldextensionlink", "Field\\ExtensionlinkField", "d2de25c762f29370b1be47f21787432fe0c872aa42295e14f650143f6eb44296", "9373e8f5c2c905adac2d8b30c6445659d45b1451144d2e24b2706a170dad4ec3"),
+    "admin/models/fields/extensionmessage.php": ("jformfieldextensionmessage", "Field\\ExtensionmessageField", "c7f903eff6ba0f53be9b4f3696df452e36ff4adc1de1b2c38678e19bd6711168", "68de1df77c78a5da268a51e445912e6207aa3fb774385e2ad0bc41159a1c5b1b"),
+    "admin/models/fields/extensionsubtitle.php": ("jformfieldextensionsubtitle", "Field\\ExtensionsubtitleField", "9954af288c8bb1165c0c7010378b9b93f31cbe1e4c6950cfabda9579bb280783", "6d4da4d3b042a9d0f43a8bc6d82f5d09e6e5d7c0cdc51bd4518c894e3bfc5cc9"),
+    "admin/models/fields/extensiontranslators.php": ("jformfieldextensiontranslators", "Field\\ExtensiontranslatorsField", "ee5e79f0486f69b7c90f216112aa7d0ead4a36fada5f55869a990c17ef8068b5", "3e3096a107eddfffe3ba0f38b52f74d884ee962fa2ebe746746c921e0d5d9cab"),
+    "admin/models/fields/extensionversion.php": ("jformfieldextensionversion", "Field\\ExtensionversionField", "b4fd6ba084476bb2bedf1d6e785b1270821e2f0a736d8ea060dea6c27a22b71a", "5aa2fd8c5a0833efafef470531001a98d04d6367bf74ead68d307711d8b6b193"),
+    "admin/models/fields/geocomplete.php": ("jformfieldgeocomplete", "Field\\GeocompleteField", "41e1fc1090be62cb9b91491edcee74079d08df7085bcf098a6ceb26eda6e9c95", "79d2544953f0a493fff6af8354660689d228067477a9318170582a726ad48669"),
+    "admin/models/fields/googleapikey.php": ("jformfieldgoogleapikey", "Field\\GoogleapikeyField", "12b88ce93b7a277557bdab9261f6dd78cee0d796b32f64650ffe2c6f1c3df915", "cec12c6af3eabdf56a0ea440a9d2890bbe0d86de572a6d37daef27ac5c910ea1"),
+    "admin/models/fields/googlecolorchooser.php": ("jformfieldgooglecolorchooser", "Field\\GooglecolorchooserField", "070fe5fc1bb24853ede0e9b063e9d53b2a50d7c0d2e224bc6cf602e617accd0c", "729c88857b6c62571a16cdeff7c777caaa40eca7e2839f07e22ebf0648245897"),
+    "admin/models/fields/googletimezones.php": ("jformfieldgoogletimezones", "Field\\GoogletimezonesField", "ed0c793567638b6a10e137167358e524d78d345c6235edf9ea2dd5414f6f754a", "8473a74164d96b73b412e148b24bc5e31b313deb94e9b366ba20631ca4d38857"),
+    "admin/models/fields/jlmenuitems.php": ("jformfieldjlmenuitems", "Field\\JlmenuitemsField", "a5b5fe2adb79cbbf4db2d09787e48ef20046ca9819a201a07933c1cd7e0b3dc4", "fa666b6e50423fbf3b40d64f5e90b2dc6a76b7114bd2b46753c9dcc67431a455"),
+    "admin/models/fields/jsmcolorsranking.php": ("jformfieldjsmcolorsranking", "Field\\JsmcolorsrankingField", "4c139423d3b5da51bee7d32b1a30d832c24e19b7592b60e6d15c847a5277e1a0", "08ae1f4b148368693e00162444c7d8af56459a36ee7efe05840dc8d5cc94fbd9"),
+    "admin/models/fields/jsmlink.php": ("jformfieldjsmlink", "Field\\JsmlinkField", "3993529a92613f9b06610b466ea59cc1ebbb517d432e6a63949369ca4f8cd6f9", "93cd9602f4ef1f61a8283aee1aa6993b91acd53d04204ea11dbf5159862b1876"),
+    "admin/models/fields/jsmmenuitems.php": ("jformfieldjsmmenuitems", "Field\\JsmmenuitemsField", "3e294766b25f34c6caaddc19ac00d7fb5c63227b8e8c5424ea77cd9830429fe6", "74e4471d469f3d7b8811f8dcf053e48333430b5613f3a9086080fed17e193a77"),
+    "admin/models/fields/jsmmessage.php": ("jformfieldjsmmessage", "Field\\JsmmessageField", "8c010d9b4a2ee5acfab15a9e90cea6a1a660e8fa2c7fc9be1ab2b6e387e7123b", "1af6e7cb2f5bf18a24a6639e8649d74e88aa7c20ca091780b208a7f3b43fac84"),
+    "admin/models/fields/jsmsubtitle.php": ("jformfieldjsmsubtitle", "Field\\JsmsubtitleField", "44bdfb56722ecfa54987d0d07a4034eab6fa44a30b682162a1dc4f52f35f38b7", "adf1d9ee471f116df7d489856158ef55029ed24b58c74e30a5baf6f2b8e5bc90"),
+    "admin/models/fields/jsmtitle.php": ("jformfieldjsmtitle", "Field\\JsmtitleField", "66564233d79739ff7fb7eb5f5e8bfc40ef7157ff0da041828166884affce190b", "b49e1154017a681edb7cda2476cd3d07b6cf9326af38fc664f72918c5990e2ec"),
+    "admin/models/fields/languagecharacter.php": ("jformfieldlanguagecharacter", "Field\\LanguagecharacterField", "3e1c80947c79c79306b2771ceb2fb2268d14138a714f78986a67aff3422c0b4d", "1db996dd9ecf790abbc073f8d036f32d652a91240acb2578bdea1bfb5c4a19b9"),
+    "admin/models/fields/leaguelevel.php": ("jformfieldleaguelevel", "Field\\LeaguelevelField", "5153aa0718769c7636dd10f4eb9eafbcbb693d6acac90a5455c99ed21c1a0729", "b263ffe49379d9ad9fb290158ba62b081112d5baea7a10859d54e5c5942bdfc5"),
+    "admin/models/fields/matchdaylist.php": ("jformfieldmatchdaylist", "Field\\MatchdaylistField", "17c342c8e8216d7e4c337913320191ca286572d61821423689d0a0b903b564d1", "342ff9d9e80076600408b9a7bc833ddd6690566ce7b4eb9e66fc8d2d9e8cc31d"),
+    "admin/models/fields/nameformat.php": ("jformfieldnameformat", "Field\\NameformatField", "c688f763510769690ce24065f7fa9a8ba822b2c4efbe9f32368bce81f6afa0e0", "366ce2bd54f973f03e83f9b8e77df01eb9e18557705e67609876b349b3ec12b0"),
+    "admin/models/fields/pagetitleformat.php": ("jformfieldpagetitleformat", "Field\\PagetitleformatField", "c3d193cbd28769def456185e132fc1eba695e2e8a67a1e08861dece43e19b13e", "d8fbb0d086189299d699679931588514e829bcec647860636921d959ebd200e0"),
+    "admin/models/fields/personagegroup.php": ("jformfieldpersonagegroup", "Field\\PersonagegroupField", "d22f03fa7d6b03007c873979bccaf9fbd3e4409db37612385e96d338d6a33ca2", "f422ebcde0a646dc313f17129d762b20ea4b1bf3c45019b7eb09053b982c3248"),
+    "admin/models/fields/personlist.php": ("jformfieldpersonlist", "Field\\PersonlistField", "20065634fabdef136c9a3f6da5d8dde40ff2fce5960ef9ae37a179e2949c9d28", "6d935220150223e875ec71a5c2f9f8108fc022a26acaa5ea61ac2a3b38ae763f"),
+    "admin/models/fields/playgroundlist.php": ("jformfieldplaygroundlist", "Field\\PlaygroundlistField", "f163861cafc3c84ad631a4d1ac0fd35b018fb49ad8f27f07e7ca55bcfed03944", "ce248b6111a399daec7b5a8dd31816b74781d16c92a8335e7251a4b346331a2d"),
+    "admin/models/fields/playgrounds.php": ("jformfieldplaygrounds", "Field\\PlaygroundsField", "dea3bcb49e54d316c0b699bc4bddc6cb76e4b2217eeb665bf47d0d1f9dead4ba", "b0231b173f82ea45d35ac2bde211151db7318fb36a5107b3a903759ef0658ed8"),
+    "admin/models/fields/positionlist.php": ("jformfieldpositionlist", "Field\\PositionlistField", "c7a2e2978ad6eec994440eef198e86d8dcf6b09051ee188ce6227a7852ceb2d4", "4d32eab26a735d853089d0da30a8b05b3d356f4b2b70f9a6d46f2737b88a8860"),
+    "admin/models/fields/predictiongame.php": ("jformfieldpredictiongame", "Field\\PredictiongameField", "d4a1e7f3fbf16d64c78763654b7316a0cea8519bdf9b351864fe622c40bfe370", "85b565982bf618eaf3f92388dd38e7a349c0202888f5712b9d3b17ef34685217"),
+    "admin/models/fields/predictiongames.php": ("jformfieldpredictiongames", "Field\\PredictiongamesField", "65f3228608a66ea514d9c48aed0c62304faca1215781e76d72cdea2f651612b0", "dd6e2b0c50a6e0de2706bbf6375762c73f240d79c49dd2d0fafc9fbc6382a19c"),
+    "admin/models/fields/projectdivisionlist.php": ("jformfieldprojectdivisionlist", "Field\\ProjectdivisionField", "e7e084d662f5f06b96ac1dc30e72e67d7513126441720ff26fee45ca51095926", "90359700ba02d48a1706102af5798b3b6f915f26384ee01eae67c37a9fd25192"),
+    "admin/models/fields/projectlist.php": ("jformfieldprojectlist", "Field\\ProjectlistField", "703e74c25b6a53cf39c48d7975cc19576a05254005216427ac47aa155bc811a8", "50c5d94bd8f1bebdd6312c542499a85cbd74556d1967bc37e8bf58f9570e9f8f"),
+    "admin/models/fields/projectpositionlist.php": ("jformfieldprojectpositionlist", "Field\\ProjectpositionlistField", "99912aa73ea0d5a55224b6fc1a04da51a7f80108bd762aaa649acc4ada013a9a", "944776fb9a098afe039a28d99d10f9e6406b7d199b3e192aa734907ae81f838d"),
+    "admin/models/fields/projectpositionreferee.php": ("jformfieldprojectpositionreferee", "Field\\ProjectpositionrefereeField", "4aa6589c88db61e691fd04d7b060fe833632f864574ed8372bd03b1427fe3d78", "ada3492477fadd0abfcbb126f35354f88a77c6fd4afd037555783eda8e0f066b"),
+    "admin/models/fields/projectrounds.php": ("jformfieldprojectrounds", "Field\\ProjectroundsField", "f84730b9d7735cb473a1af8dba3ae25bc68004df7466fd83eac3ec11049d964e", "251579e7c9c7f55f771fb35b08e695ca23abe1f2adc3e73697f6bce17cb6c18c"),
+    "admin/models/fields/projects.php": ("jformfieldprojects", "Field\\ProjectsField", "67ccb537172ea0a77eb1379eca89045d3817cb210bf6c3a760176f91ef83d5c4", "7cf41fbfa1ef84499ca86afa2c888f18eca7ee28e3914a7ac082d2219723769d"),
+    "admin/models/fields/seasoncheckbox.php": ("jformfieldseasoncheckbox", "Field\\SeasoncheckboxField", "8a663f230adba6c810cb0fb355ce8f19adde837c7eb51df9a169a8e1937fecc2", "bd04479441470431278dbf54b6de794e13c13dbd024652b09c1f55e71d934503"),
+    "admin/models/fields/seasonteamperson.php": ("jformfieldseasonteamperson", "Field\\SeasonteampersonField", "d68aeac05613d088aca83c6d8a2503cc41617f85d5ef11b24108e94e86af03ab", "db13e731cbdcd5e63c16a8e7ecb3ec7cddd66c2be89b728e28277e05cff9f19b"),
+    "admin/models/fields/serialnumber.php": ("jformfieldserialnumber", "Field\\SerialnumberField", "862641802ac61d9b53c161da86d8d3f73f074e0f2aa2ec76b72f92899b432a63", "d226171cdf3313ea83f52cc762d1c7f31e8248949b89d7c6107205e4694a39d8"),
+    "admin/models/fields/sortorder.php": ("jformfieldsortorder", "Field\\SortorderField", "f2f72f2804230277082e81e5f8e3ff48bfc52c80c0564124026d014957bad0b3", "0790c40b12762aae77d39d7287d118dc975f8baf66cbaaec187ee6cdf99b21d7"),
+    "admin/models/fields/sportsmanagement.php": ("jformfieldsportsmanagement", "Field\\SportsmanagementField", "305eb8654f12039490f468076b1ecc26ec00eb56bd5908a15c78c9feea18fe47", "5401ab7ae1ccc8b2738f5de954eb7f324e58bcc8a41471196c37751687abf370"),
+    "admin/models/fields/sywonlinehelp.php": ("jformfieldsywonlinehelp", "Field\\SywonlinehelpField", "26042d51ace6dda3bed2fcb62b9c9901a339c89b5ff9ac43dfc7e1408297dd97", "4ca2dae041cd41275304a2ff5727bf28fd44783f6eb4bddb697d169101040c52"),
+    "admin/models/fields/teamlist.php": ("jformfieldteamlist", "Field\\TeamlistField", "3aeabf0e1c6a6f485a79c257d60caddcc0885b93ea023ebd07f96dfcd3104a56", "4d56df7fd0a14375903c9ae83162f1f886288f077ed3eaacf089eaba19f6ac1e"),
+    "admin/models/fields/teams.php": ("jformfieldteams", "Field\\TeamsField", "6ff404f06ea083f514c7ee8da4d7c62db2f7992e311c21eca413f17fb359bfd2", "7b20f07afb3167fd576f931d3e6fe3d646eaf4421d2f6603f449acfd3a5d27ab"),
+    "admin/models/fields/textarea2.php": ("jformfieldtextarea2", "Field\\Textarea2Field", "305efcd5c5723d6c6e81e9db5c97159ce078a6b3524533986c6a804d41f59739", "954876cf8aa0a76afe435d6d1411d03d2030a9814c65a1862f11aa8c46c01c77"),
+    "admin/models/fields/userfields.php": ("jformfielduserfields", "Field\\UserfieldsField", "9c26bddaff9e2ec18cbbed33d702afecb41770df3d7deea44aa733cd85b3fba9", "783bce8dd230925b5c241dea89ba4eff8d6b67ea056ef24aba57a920180fd5c9"),
+    "admin/models/rules/greeting.php": ("jformrulegreeting", "Rule\\GreetingRule", "b61c4b04b5610af182b249134abbab43af67c02479943024e8a90fe799f15641", "b4a0d63271a637cb076a6b9a1cb9cedcc6de2099b47b86b172750e65e7a3996c"),
+}
+
+
+def native_form_routing_signature(element):
+    """Compare every field, attribute and value except native lookup routing."""
+    attributes = {key: value for key, value in element.attrib.items()
+                  if key not in {"addfieldpath", "addrulepath", "addfieldprefix", "addruleprefix"}}
+    return (element.tag, sorted(attributes.items()), (element.text or "").strip(),
+            [(native_form_routing_signature(child), (child.tail or "").strip()) for child in element])
+
+
+def reviewed_additional_native_forms(root):
+    """Select only exact reviewed old/native form pairs with equivalent XML."""
+    reviewed = set()
+    for name, hashes in ADDITIONAL_NATIVE_FORM_TRIAL.items():
+        relative = PurePosixPath(name)
+        old, native = root / relative, root / "admin/forms" / relative.name
+        if any(not path.is_file() or path.is_symlink() for path in (old, native)):
+            continue
+        if tuple(hashlib.sha256(path.read_bytes()).hexdigest() for path in (old, native)) != hashes:
+            continue
+        try:
+            old_xml, native_xml = ET.parse(old).getroot(), ET.parse(native).getroot()
+        except ET.ParseError:
+            continue
+        if old_xml.tag != "form" or native_xml.tag != "form":
+            continue
+        if any(key in node.attrib for node in native_xml.iter() for key in ("addfieldpath", "addrulepath")):
+            continue
+        if native_form_routing_signature(old_xml) == native_form_routing_signature(native_xml):
+            reviewed.add(relative)
+    return reviewed
+
+
+def reviewed_additional_form_aliases(root):
+    """Check exact legacy forwarder, native target and lazy alias registry."""
+    registry = root / "admin/src/Legacy/LegacyFormAliases.php"
+    if not registry.is_file() or registry.is_symlink():
+        return set()
+    mapping = registry.read_text(encoding="utf-8")
+    reviewed = set()
+    for name, (alias, target, old_hash, native_hash) in ADDITIONAL_FORM_ALIAS_TRIAL.items():
+        relative = PurePosixPath(name)
+        native = root / "admin/src" / (target.replace("\\", "/") + ".php")
+        old = root / relative
+        if any(not path.is_file() or path.is_symlink() for path in (old, native)):
+            continue
+        if tuple(hashlib.sha256(path.read_bytes()).hexdigest() for path in (old, native)) != (old_hash, native_hash):
+            continue
+        expected = "'" + alias + "' => '" + target.replace("\\", "\\\\") + "'"
+        if expected in mapping:
+            reviewed.add(relative)
+    return reviewed
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False,
           prune_retired_installer=False, prune_retired_import_helpers=False,
@@ -3122,6 +3265,9 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(helper_entries)
     platform_entries = reviewed_obsolete_platform_libraries(root)
     redundant.update(platform_entries)
+    form_trial = (reviewed_additional_native_forms(root) | reviewed_additional_form_aliases(root)
+                  if prune_remaining_helper_bridges else set())
+    redundant.update(form_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3170,7 +3316,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_trial),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3242,7 +3388,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Compatibility option: reviewed obsolete platform libraries are omitted by default")
+                        help="Experimental: omit reviewed additional legacy form and field/rule bridges")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

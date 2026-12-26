@@ -44,14 +44,14 @@ final class PredictionmembersModel extends SportsManagementListModel
     }
 
     /**
-     * Register legacy prediction filter forms before Joomla form loading.
+     * Register native prediction filter forms before Joomla form loading.
      * @param array $data Optional initial filter values.
      * @param bool $loadData Whether to read stored filter values.
      * @return mixed Joomla administrator filter form.
      */
     public function getFilterForm($data = [], $loadData = true)
     {
-        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/models/forms');
+        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/forms');
 
         return parent::getFilterForm($data, $loadData);
     }
