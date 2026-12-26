@@ -44,6 +44,35 @@ class OptionalFilesTest(unittest.TestCase):
             (root / "site/src/Legacy/ArrayHelperCompatibility.php").write_bytes(b"<?php // changed")
             self.assertEqual(BUILDER.reviewed_obsolete_helpers(root), set())
 
+    def test_reduced_platform_library_trial_requires_exact_files_and_no_consumers(self):
+        expected = {PurePosixPath(p) for p in BUILDER.OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES}
+        self.assertEqual(len(expected), 75)
+        self.assertEqual(BUILDER.obsolete_platform_library_references(ROOT), set())
+        self.assertEqual(BUILDER.reviewed_obsolete_platform_library_trial(ROOT), expected)
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, expected), {})
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative in BUILDER.OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES | BUILDER.OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES:
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / relative).read_bytes())
+            self.assertEqual(BUILDER.reviewed_obsolete_platform_library_trial(root), expected)
+            consumer = root / "site/src/old_consumer.php"
+            consumer.write_text("<?php new JGithub();")
+            self.assertEqual(BUILDER.obsolete_platform_library_references(root), {"site/src/old_consumer.php"})
+            self.assertEqual(BUILDER.reviewed_obsolete_platform_library_trial(root), set())
+            consumer.write_text("<?php require '/libraries/google-php/vendor/autoload.php';")
+            self.assertEqual(BUILDER.reviewed_obsolete_platform_library_trial(root), expected)
+            consumer.write_text("<?php require '/libraries/google/data/calendar.php';")
+            self.assertEqual(BUILDER.reviewed_obsolete_platform_library_trial(root), set())
+            consumer.unlink()
+            target = root / "admin/libraries/github/github.php"
+            target.write_bytes(b"<?php // customised")
+            self.assertEqual(BUILDER.reviewed_obsolete_platform_library_trial(root), set())
+            target.write_bytes((ROOT / target.relative_to(root)).read_bytes())
+            (root / "admin/src/Model/GithubModel.php").write_bytes(b"<?php // changed native consumer")
+            self.assertEqual(BUILDER.reviewed_obsolete_platform_library_trial(root), set())
+
     def test_all_declared_modules_and_plugins_use_native_entrypoints(self):
         manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
         modules = manifest.findall("modules/module")

@@ -121,6 +121,14 @@ jobs:
               assert len(builder.reviewed_obsolete_helpers(Path.cwd())) == 5
               assert not names.intersection(builder.SOURCE_RETIRED_OBSOLETE_HELPERS)
               assert set(builder.OBSOLETE_HELPER_DEPENDENCIES) <= names
+              import os
+              platform_trial = builder.reviewed_obsolete_platform_library_trial(Path.cwd())
+              assert len(platform_trial) == 75, platform_trial
+              if os.environ.get("REDUCED") == "true":
+                  assert not names.intersection(builder.OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES)
+              else:
+                  assert set(builder.OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES) <= names
+              assert set(builder.OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES) <= names
           PY
       - name: Build split component and modules
         run: python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist

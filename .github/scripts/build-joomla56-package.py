@@ -2917,6 +2917,131 @@ def reviewed_obsolete_helpers(root):
     return reviewed
 
 
+# Reduced-only trial: obsolete Joomla Platform GitHub/Google clients and
+# historical Bootstrap/calendar helpers. These are not used by the native
+# GitHub, Google Calendar, module or plugin implementations. Keep all files
+# in regular installers until real Joomla 5/6 reinstall and upgrade passes.
+OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES = {
+    "admin/libraries/cbootstrap.php": "785006bf48d69bbb17afee0788b51e70d1fda9e1d068dc8d5538fce45aeddce8",
+    "admin/libraries/github/account.php": "313bd0bace2eb7c9e84585585a266aec505e2d0cbffb3bf1568fc730474fab5f",
+    "admin/libraries/github/commits.php": "8810b7b32981c9290c856195fb5718b0b4d9ee209f1da9a3765ead90e0f55c59",
+    "admin/libraries/github/forks.php": "65bc5343e11a2c0803a0542cec44400286f399d641be1356d6ad480c026dcdfe",
+    "admin/libraries/github/github.php": "27e43e1fb0c4de58d99b09c4ab0db8d479a0cf88c4b577ababe174a962358c6f",
+    "admin/libraries/github/hooks.php": "9efa145d6d62996238fc83abbb3998d77bec86c48a3d937a3382939708686a80",
+    "admin/libraries/github/http.php": "e06b88fd8303792f0f9cac032052702cf5609c31f2ce294d32bee1e0e0af3679",
+    "admin/libraries/github/meta.php": "31120e269b45ade42e32bbf0f5a7ada8d06b840056f4f36aee6cce69d5e2ed44",
+    "admin/libraries/github/milestones.php": "eb011ecfe9e984b64b376939edb479163ddd9b1d1570b779b9c6f0550d1994ad",
+    "admin/libraries/github/object.php": "f748df9462362fddf6231daa01797fa5f186c195f74a9b1d96230089918443e4",
+    "admin/libraries/github/package/activity/events.php": "1b4ddbc15d352d7902ef17723c527d50cf318c32dd8044c3054f2032c768ab0b",
+    "admin/libraries/github/package/activity/notifications.php": "faff011e65308075e40d1fb202082a5752e76bdde0ef3f592dbc5c6dba7a7b2c",
+    "admin/libraries/github/package/activity/starring.php": "fc490d0ee2f3f750e34cd4630c4e1ffab250ae797700f27b64e979b9eccfae64",
+    "admin/libraries/github/package/activity/watching.php": "521518a6502ad727d0c7b12169fd093e847a94dd83b6175728d29c46b05c6955",
+    "admin/libraries/github/package/activity.php": "cc403b531b7d4d8ee7106a0c8db6012f4885b2133d2087df1db5bc5727216ba0",
+    "admin/libraries/github/package/authorization.php": "713ee182177abfb516f7722436df0ddc591204823a312f21ff960c7f21a335fb",
+    "admin/libraries/github/package/data/blobs.php": "10a8e0f0785dc9aef161f1659c87d6391bef78a93fcca88e4173208822561e97",
+    "admin/libraries/github/package/data/commits.php": "a9bf88987a3de23c79acc3431a034fc5fad69081425163eddd4c82631ccf3c48",
+    "admin/libraries/github/package/data/refs.php": "12cbaaff78d6f2cc4d6d4d175b8ebd64bf4b75a26b70ee28aa91d96227e19160",
+    "admin/libraries/github/package/data/tags.php": "d1c04f4aab1997d8998dbd04890b8b6e5cc1b6207620f4021b4018a2c256d0e0",
+    "admin/libraries/github/package/data/trees.php": "7879f705e1d5220ab479b2ecd7193fb5e35fe3998b580bd37cfc9e576060558c",
+    "admin/libraries/github/package/data.php": "374688aa502e9084ac06f71e5e7e32ac64c2e99474d671c8c43eeecc96bb545d",
+    "admin/libraries/github/package/gists/comments.php": "24b52089dfa45882fb2c895bcec417ef9c5145d7f674f81bcd789a97871a0bf2",
+    "admin/libraries/github/package/gists.php": "8b0740a2355bcc70c917b63bd216ce081b53a2453fe4200089da7f92b29a1f1b",
+    "admin/libraries/github/package/gitignore.php": "a1bc025b20fe1d7aad36d4c03fe54149b4a177c196d0a3a2b14105a866db79bf",
+    "admin/libraries/github/package/issues/assignees.php": "5e8510b66e99ab52f9ea799df678533986ca25e2ad5ab56e864e869787864698",
+    "admin/libraries/github/package/issues/comments.php": "dc9191e02697da4410a44d7e13bee618027447ba81d9196bad4551389f08987f",
+    "admin/libraries/github/package/issues/events.php": "c3066e298128b3251a885ebd2cd84f19ec34d49243534f8215ac6d140c262368",
+    "admin/libraries/github/package/issues/labels.php": "eb37a08801874602919d81d42e056eaf0149f14ff399cd1526a928a0a520f12f",
+    "admin/libraries/github/package/issues/milestones.php": "1ef5b3e5cd3163ee2ff9f613553bf6a62b48a9835a5797451e1b5e45f60f68ec",
+    "admin/libraries/github/package/issues.php": "ac8a08a2e9e07a61efd6ae315c3e5b708f7122a5408a27da80bcb45e34d42629",
+    "admin/libraries/github/package/markdown.php": "eb41ea53009943bb64d53b6de2ce46d00b3a4500c8fb68aee53d9fadb056449f",
+    "admin/libraries/github/package/orgs/members.php": "5e2510ceba905ec815169da734802e80eb7a16133a809eaa1781cdbfa1a4b2ab",
+    "admin/libraries/github/package/orgs/teams.php": "a09a39c720da2d1105bc87ad8fa5164652b0617c6215783dc9dad33686ee2d47",
+    "admin/libraries/github/package/orgs.php": "d57354d9753e2b356f9f9cdc7939e3d90f1e6d476e93d62518bba1cf6e67cdd2",
+    "admin/libraries/github/package/pulls/comments.php": "6bc59c081f08231ed11df9e6f92475fe42691fe068a4f4faee1216d483ca41ff",
+    "admin/libraries/github/package/pulls.php": "c94400d6aff09d2601ee6a94a698613d55ff6ce05a7e77f077fe51bfeab587d6",
+    "admin/libraries/github/package/repositories/collaborators.php": "02301af70496cff499b76274e1c937ccf7086d16e62c7c02d4d25dc6a6149419",
+    "admin/libraries/github/package/repositories/comments.php": "bbd2a8bf0536bb0e1ef66c10e8937969611fb24eec8c5eb3b3137707df3179b3",
+    "admin/libraries/github/package/repositories/commits.php": "c99f56a50c9482a37cbb0068f2af37d806edb1146d735783ca1d3fc7bb619a9e",
+    "admin/libraries/github/package/repositories/contents.php": "3669783b558e86d7e8236ae0603078794d68abaae5e0b776b1f23f628af4eb87",
+    "admin/libraries/github/package/repositories/downloads.php": "cdacf27c4ea38c89979bc2abd8a388c3ed30ba34c52b10cba3457bcd1fa740fa",
+    "admin/libraries/github/package/repositories/forks.php": "dffc77a7572d796e742ce873567a5793368940e2b9df1af8a006fa226b58f3cd",
+    "admin/libraries/github/package/repositories/hooks.php": "d1d2e861232b2e31f12b2d17c8b391cd250f524a08bfa61110674787d9a0b5d9",
+    "admin/libraries/github/package/repositories/keys.php": "9529a2c11ac24dee68e590da7de57de42b01d58565f8bc89569cbf055b73c366",
+    "admin/libraries/github/package/repositories/merging.php": "8b89576280affa13991185735cf162176426efdb35fbda82f7775a3efedbf1b8",
+    "admin/libraries/github/package/repositories/statistics.php": "343b6b720cf2e5783d67a7cb6f67941c7894835642d18da84a90c80095f6c51f",
+    "admin/libraries/github/package/repositories/statuses.php": "75cc5b3fe8445df3b74a5c29e1c936b6c651408e616e19ec74f90daca96bdf4e",
+    "admin/libraries/github/package/repositories.php": "540c53e068d8a999fc28f8e3e5aba6a546de121ecd5719d08dedd6af41c74a0e",
+    "admin/libraries/github/package/search.php": "dfa4c6c95f5a3d3b3b3b6b95bd8c9f5d8021b547434dddf52095cf03bc4baf69",
+    "admin/libraries/github/package/users/emails.php": "babef6a2f0fcb7e6d59b3194b80bacd28de0c5c8b649f6d13019ee868ee82025",
+    "admin/libraries/github/package/users/followers.php": "8024cf35eb0a95e365400949d777493376ad2de272e80aa0f7450c94e3816767",
+    "admin/libraries/github/package/users/keys.php": "6d105dcdef600e216e2b154d201b8124260e0f7a0d36c98e06a02c8be31567fe",
+    "admin/libraries/github/package/users.php": "d72db95e6812975ad9bdb68e51b768936442729c2e0077e429352a15d669387a",
+    "admin/libraries/github/package.php": "cc7658f564ca8d33cb13906a9cbcf5bff70736896ed861c9c0bd7a25cf082fa2",
+    "admin/libraries/github/refs.php": "afe2f7f17fcf030e3bdbb90acf82ab5e10e9d5fda0cd1d61028f115a88f6a84e",
+    "admin/libraries/github/statuses.php": "2b0303a765fc07c26338369621e8c7d29b1bd16d7f174c117c55d4cb68bed7ee",
+    "admin/libraries/google/auth/oauth2.php": "9dd9ad7638f24369baa0de65494501d7d660fcb28309be2038b10aacf4e654f9",
+    "admin/libraries/google/auth.php": "b6458743ebb8a734eeef0adb1605f33fbe46f7c89df7913b936259514af182c7",
+    "admin/libraries/google/data/adsense.php": "f8753fa8256f9c4bcf0254b16b2104ad4d080fb7cae233e2b2d7e34f0e48c329",
+    "admin/libraries/google/data/calendar.php": "caf4ea117b85f3b29b26bcce0a344d785d71db4a4628dd56da9f15d9e0a9555f",
+    "admin/libraries/google/data/picasa/album.php": "525e202b8972a85d754a5398a1c6d10c69f8df1903d70621ea6aa60f32fc5722",
+    "admin/libraries/google/data/picasa/photo.php": "2cb17e38a793be6d437decaf4ba0d5d8e7ec0a1bfb1010ba97c2493a33c258c9",
+    "admin/libraries/google/data/picasa.php": "7d2a18c3f62384d978d819d06dc62ca94123db598892135915decd3c74096fff",
+    "admin/libraries/google/data/plus/activities.php": "765bcc233dab7d5448ee289df58bd4bbbde5eb12853a010edd148d79ea7a9414",
+    "admin/libraries/google/data/plus/comments.php": "4c9249d8befb3dcf4858d81d45de22dc0c33925d92a7b4895ead78169ef984b9",
+    "admin/libraries/google/data/plus/people.php": "2c861c5ae75c31ad6a800d10cd6843215f94a65c3c2b94a628e95cb64f2c2886",
+    "admin/libraries/google/data/plus.php": "ce1da72e9e8d29310b3f23a2f695c268e0d35c9c9fc0cfc9ce0b402aa360023c",
+    "admin/libraries/google/data.php": "0b8a5447979d8a8989220b206343fb85e29ab971e84111abe9a3458e7eb7bfa0",
+    "admin/libraries/google/embed/analytics.php": "c67374d6b5241855a51537c98e186dba8de36eecc3243cc40f63a38f01728efd",
+    "admin/libraries/google/embed/maps.php": "1a72fc8d1526bfe077b02c9fb8b75f9f4b0be2c59442953d550352099a777d6f",
+    "admin/libraries/google/embed.php": "f326cdde08a87180c76782ca2527ee80e638bba9dde1502847b2212dffd846b4",
+    "admin/libraries/google/google.php": "6375dca56edd5f7a8070ff66518267f504f23601bfb2c4031d21d19a9e159100",
+    "site/libraries/fullcalendar/fullcalendar.php": "7b6da11c6485366f5f0abfabfdc51adbb82145391252c4bc94913bbf8713d3b4",
+    "site/libraries/gcalendar/view.php": "f073f232ee20faac26923522867e9568ca6909e7379c0b8b33302473a3dd2e43",
+}
+
+OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES = {
+    "admin/src/Model/GithubModel.php": "1b59ccbfcd365fa866d261402cfbe4edff85b2e226d2e52044b7afa492af9e79",
+    "admin/src/Model/CpanelModel.php": "da5a3c4f4b1acdc1c21428dc8569ea2c5df3bddb75b1d0014ddd4588a1b78b23",
+    "admin/src/Model/JsmgcalendarimportModel.php": "41977eacfb40f68dc52b0bc86831989b455dcdc00bff336ad410b6e9df91f977",
+    "admin/src/Service/GoogleCalendarMatchSynchronizer.php": "10bb519d8051e36519506a1e7db51f5cd49f988dd400b37aff5a6e7c568dbd08",
+    "site/src/Service/GoogleCalendarReadService.php": "d41b1794031564d766720467afdf27ba901234faad73d4b8df36aa5176cf38d2",
+    "modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php": "3fecb0b6c8c03b758bae1d54c3a7830d87935be9e7b1ebd8e35da648e62567ff",
+    "modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php": "240b3465a20afb790132f245cc5ec509058a2fb9fc026d8296303bf794a5c5b8",
+    "plugins/jsm_bootstrap/src/Extension/SportsmanagementBootstrap.php": "edf32d6d96a8fb63742e65c43bec6ee0dcf7bab218da92e229ebc47d981a1eb7",
+}
+
+
+def obsolete_platform_library_references(root):
+    """Conservative scan for direct class names and old library paths."""
+    pattern = re.compile(
+        r"\b(?:JGithub\w*|JGoogle\w*|CBootstrap|jsmFullcalendar|GCalendarView)\b"
+        r"|libraries[./\\](?:github|google)(?:[./\\]|(?=['\"]))"
+        r"|cbootstrap\.php|fullcalendar[/\\]fullcalendar\.php|gcalendar[/\\]view\.php",
+        re.I)
+    references = set()
+    for folder in ("admin", "site", "modules", "plugins", "media"):
+        for source in (root / folder).rglob("*"):
+            if source.suffix.lower() not in {".php", ".xml", ".js", ".json", ".ini"}:
+                continue
+            name = source.relative_to(root).as_posix()
+            if name in OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES or source.is_symlink() or not source.is_file():
+                continue
+            if pattern.search(source.read_text(encoding="utf-8", errors="replace")):
+                references.add(name)
+    return references
+
+
+def reviewed_obsolete_platform_library_trial(root):
+    """Return all reviewed files only with unchanged dependencies and no consumers."""
+    candidates = reviewed_retired_helpers(root, OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES)
+    dependencies = reviewed_retired_helpers(root, OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES)
+    if (len(candidates) != len(OBSOLETE_PLATFORM_LIBRARY_TRIAL_FILES)
+            or len(dependencies) != len(OBSOLETE_PLATFORM_LIBRARY_DEPENDENCIES)
+            or obsolete_platform_library_references(root)):
+        return set()
+    return candidates
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False,
           prune_retired_installer=False, prune_retired_import_helpers=False,
@@ -2984,6 +3109,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(library_entries)
     helper_entries = reviewed_obsolete_helpers(root)
     redundant.update(helper_entries)
+    platform_trial = reviewed_obsolete_platform_library_trial(root) if prune_remaining_helper_bridges else set()
+    redundant.update(platform_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3032,7 +3159,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_trial),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3104,7 +3231,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Compatibility option: reviewed obsolete helper files are omitted by default")
+                        help="Experimental: omit reviewed obsolete Joomla Platform and calendar/bootstrap libraries")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

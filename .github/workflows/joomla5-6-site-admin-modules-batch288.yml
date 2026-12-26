@@ -8,10 +8,9 @@ on:
       - 'admin/layouts/joomla/searchtools/default_4.php'
       - 'admin/layouts/joomla/searchtools/default_test.php'
       - 'admin/layouts/joomla/searchtools/defaultjsm.php'
-      - 'admin/helpers/iCalcreator.class.php'
+      - 'admin/src/Legacy/Calendar/IcalParser.php'
       - 'admin/src/Legacy/Csv/ParseCsv.php'
-      - 'admin/src/Legacy/Csv/ParseCsv.php'
-      - 'site/helpers/iCalcreator.php'
+      - 'admin/src/Legacy/Calendar/IcalRecurrenceParser.php'
       - 'site/libraries/dompdf/autoload.inc.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch288.yml'
   pull_request:
@@ -22,10 +21,9 @@ on:
       - 'admin/layouts/joomla/searchtools/default_4.php'
       - 'admin/layouts/joomla/searchtools/default_test.php'
       - 'admin/layouts/joomla/searchtools/defaultjsm.php'
-      - 'admin/helpers/iCalcreator.class.php'
+      - 'admin/src/Legacy/Calendar/IcalParser.php'
       - 'admin/src/Legacy/Csv/ParseCsv.php'
-      - 'admin/src/Legacy/Csv/ParseCsv.php'
-      - 'site/helpers/iCalcreator.php'
+      - 'admin/src/Legacy/Calendar/IcalRecurrenceParser.php'
       - 'site/libraries/dompdf/autoload.inc.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch288.yml'
 
@@ -49,9 +47,9 @@ jobs:
             admin/layouts/joomla/searchtools/default_4.php
             admin/layouts/joomla/searchtools/default_test.php
             admin/layouts/joomla/searchtools/defaultjsm.php
-            admin/helpers/iCalcreator.class.php
+            admin/src/Legacy/Calendar/IcalParser.php
             admin/src/Legacy/Csv/ParseCsv.php
-            site/helpers/iCalcreator.php
+            admin/src/Legacy/Calendar/IcalRecurrenceParser.php
             site/libraries/dompdf/autoload.inc.php
           )
           for file in "${files[@]}"; do
