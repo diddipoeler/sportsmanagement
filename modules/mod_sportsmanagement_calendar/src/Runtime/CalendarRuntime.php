@@ -12,11 +12,19 @@ namespace Diddipoeler\Module\SportsManagementCalendar\Site\Runtime;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Module\SportsManagementCalendar\Site\Connector\CalendarConnectorLoader;
+use Diddipoeler\Module\SportsManagementCalendar\Site\Connector\SportsmanagementConnector;
+use Diddipoeler\Module\SportsManagementCalendar\Site\Connector\JEventsConnector;
+use Diddipoeler\Module\SportsManagementCalendar\Site\Connector\LivescoreConnector;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
+
+if (!class_exists(CalendarConnectorLoader::class)) {
+    require_once dirname(__DIR__) . '/Connector/CalendarConnectorLoader.php';
+}
 
 if (!class_exists(CalendarRenderer::class)) {
     require_once __DIR__ . '/CalendarRenderer.php';
@@ -25,9 +33,8 @@ if (!class_exists(CalendarRenderer::class)) {
 /**
  * Native Joomla 5/6 runtime for the SportsManagement calendar module.
  *
- * The legacy JSMCalendar class name is retained through a compatibility alias
- * in connectors/calendarRuntime_j5.php because the existing connector classes
- * still extend that historical name.
+ * The legacy JSMCalendar class name is retained for existing layout overrides.
+ * Native providers extend this runtime directly and share its calendar state.
  */
 class CalendarRuntime extends CalendarRenderer
 {
@@ -101,9 +108,9 @@ class CalendarRuntime extends CalendarRenderer
         }
 
         $text = (string) $text;
-        $convert = class_exists('SportsmanagementConnector', false)
-            && isset(\SportsmanagementConnector::$params)
-            ? (int) \SportsmanagementConnector::$params->get('convert', 0)
+        $convert = class_exists(SportsmanagementConnector::class, false)
+            && isset(SportsmanagementConnector::$params)
+            ? (int) SportsmanagementConnector::$params->get('convert', 0)
             : 0;
 
         if ($convert === 0 || strcasecmp($fromenc, $toenc) === 0) {
@@ -200,18 +207,18 @@ class CalendarRuntime extends CalendarRenderer
         ];
 
         if ((int) self::$params->get('jevents', 0) === 1) {
-            require_once dirname(__DIR__, 2) . '/connectors/jevents_j5.php';
-            \JEventsConnector::getEntries($caldates, self::$params, self::$matches);
+            CalendarConnectorLoader::load(JEventsConnector::class);
+            JEventsConnector::getEntries($caldates, self::$params, self::$matches);
         }
 
-        require_once dirname(__DIR__, 2) . '/connectors/sportsmanagement_j5.php';
+        CalendarConnectorLoader::load(SportsmanagementConnector::class);
         self::$params->set('prefix', self::$prefix);
-        \SportsmanagementConnector::getEntries($caldates, self::$params, self::$matches);
+        SportsmanagementConnector::getEntries($caldates, self::$params, self::$matches);
 
         if ((string) self::$params->get('livescore', '') !== '') {
-            require_once dirname(__DIR__, 2) . '/connectors/livescore_j5.php';
+            CalendarConnectorLoader::load(LivescoreConnector::class);
             self::$params->set('prefix', (string) self::$params->get('prefix_livescore', ''));
-            $livescore = new \LivescoreConnector();
+            $livescore = new LivescoreConnector();
             $livescore->appendMatches($caldates, self::$params, self::$matches);
         }
 

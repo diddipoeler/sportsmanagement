@@ -10,6 +10,7 @@ on:
       - 'site/helpers/route.php'
       - 'site/src/Helper/RouteHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php'
       - '.github/workflows/joomla5-6-compatibility-batch697.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -20,6 +21,7 @@ on:
       - 'site/helpers/route.php'
       - 'site/src/Helper/RouteHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php'
       - '.github/workflows/joomla5-6-compatibility-batch697.yml'
 
 permissions:
@@ -45,7 +47,7 @@ jobs:
           files=(
             admin/src/Helper/SportsManagementHelper.php
             site/src/Helper/RouteHelper.php
-            modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php
+            modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php
           )
 
           for file in "${files[@]}"; do
@@ -74,7 +76,7 @@ jobs:
           if route.count('Factory::getContainer()->get(SiteApplication::class)') != 1:
               raise SystemExit('Legacy route helper should have exactly one SiteApplication container access')
 
-          jevents = Path('modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php').read_text()
+          jevents = Path('modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in jevents:
               raise SystemExit('JEvents connector site application helper is missing')
           if '$app = self::siteApplication();' not in jevents:

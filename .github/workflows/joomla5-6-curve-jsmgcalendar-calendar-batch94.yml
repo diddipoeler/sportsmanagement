@@ -96,7 +96,7 @@ jobs:
           test ! -e modules/mod_sportsmanagement_calendar/helper.php
           grep -Fq "getHelper('CalendarHelper')" modules/mod_sportsmanagement_calendar/src/Dispatcher/Dispatcher.php
           runtime='modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php'
-          connector='modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+          connector='modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
           layout='modules/mod_sportsmanagement_calendar/tmpl/default_jsm.php'
 
           grep -Fq 'Diddipoeler\\Module\\SportsManagementCalendar' "$provider"

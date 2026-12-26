@@ -12,6 +12,9 @@ namespace Diddipoeler\Module\SportsManagementCalendar\Site\Helper;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Module\SportsManagementCalendar\Site\Connector\CalendarConnectorLoader;
+use Diddipoeler\Module\SportsManagementCalendar\Site\Connector\SportsmanagementConnector;
+use Diddipoeler\Module\SportsManagementCalendar\Site\Runtime\CalendarRuntime;
 use Diddipoeler\Module\SportsManagementCalendar\Site\Runtime\CalendarBootstrap;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
@@ -170,7 +173,7 @@ final class CalendarHelper
                 ? $rawInjectContainer
                 : '';
         $calendarData = $this->showCal($params, $year, $month, max(0, (int) ($module->id ?? 0)), $ajax, $app);
-        $matches = \JSMCalendar::$matches;
+        $matches = CalendarRuntime::$matches;
         $offset = self::safeTimezone($app->get('offset', 'UTC'));
 
         return [
@@ -214,7 +217,7 @@ final class CalendarHelper
         $app ??= $this->siteApplication();
         $app->getLanguage()->load('mod_sportsmanagement_calendar');
 
-        $calendar = new \JSMCalendar();
+        $calendar = new CalendarRuntime();
         $dayNameLength = min(20, max(1, (int) $params->get('cal_length_days', 2)));
 
         // Truncate by characters rather than bytes for translated weekday labels.
@@ -268,16 +271,16 @@ final class CalendarHelper
         $calendar->ajax = $ajax === 1 ? 1 : 0;
 
         $rawPrefix = $params->get('custom_prefix', '');
-        \JSMCalendar::$prefix = is_string($rawPrefix) && strlen($rawPrefix) <= 200
+        CalendarRuntime::$prefix = is_string($rawPrefix) && strlen($rawPrefix) <= 200
             ? $rawPrefix
             : '';
-        \JSMCalendar::$params = $params;
-        \JSMCalendar::getMatches($month, $year);
+        CalendarRuntime::$params = $params;
+        CalendarRuntime::getMatches($month, $year);
 
         $counter = [];
         $offset = self::safeTimezone($app->get('offset', 'UTC'));
 
-        foreach (\JSMCalendar::$matches as $row) {
+        foreach (CalendarRuntime::$matches as $row) {
             if (!isset($row['date'])) {
                 continue;
             }
@@ -308,7 +311,7 @@ final class CalendarHelper
             $title .= $value['count'] > 1 ? $plural : $single;
             $title .= ' ' . $dayLabel;
 
-            \JSMCalendar::$linklist[$createdDate] = [
+            CalendarRuntime::$linklist[$createdDate] = [
                 'title' => str_replace(' :: ', ': ', $title),
                 'hasAction' => true,
             ];
@@ -378,7 +381,7 @@ final class CalendarHelper
     public function getAjax(): string
     {
         $this->bootstrapRuntime();
-        require_once dirname(__DIR__, 2) . '/connectors/sportsmanagement_j5.php';
+        CalendarConnectorLoader::load(SportsmanagementConnector::class);
 
         $app = $this->siteApplication();
         $input = $app->getInput();
@@ -432,9 +435,9 @@ final class CalendarHelper
         $moduleParams->loadString((string) ($module->params ?? ''));
         $moduleParams->set('prefix', (string) $moduleParams->get('custom_prefix', ''));
 
-        \SportsmanagementConnector::$params = $moduleParams;
-        \SportsmanagementConnector::$xparams = $moduleParams;
-        \SportsmanagementConnector::$prefix = (string) $moduleParams->get('prefix', '');
+        SportsmanagementConnector::$params = $moduleParams;
+        SportsmanagementConnector::$xparams = $moduleParams;
+        SportsmanagementConnector::$prefix = (string) $moduleParams->get('prefix', '');
 
         $startDateTime = $start . ' 00:00:00';
         $endDateTime = $end . ' 23:59:59';
@@ -447,9 +450,9 @@ final class CalendarHelper
             'roundend' => $end,
         ];
 
-        $rows = \SportsmanagementConnector::loadMatches($caldates);
+        $rows = SportsmanagementConnector::loadMatches($caldates);
         $formatted = [];
-        $rows = \SportsmanagementConnector::formatMatches($rows, $formatted);
+        $rows = SportsmanagementConnector::formatMatches($rows, $formatted);
         $offset = self::safeTimezone($app->get('offset', 'UTC'));
         $events = $viewName === 'arrobefr'
             ? self::buildArrobeEvents($rows, $offset)

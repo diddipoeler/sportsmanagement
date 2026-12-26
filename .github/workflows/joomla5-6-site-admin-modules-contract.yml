@@ -42,6 +42,7 @@ on:
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarBootstrap.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - 'modules/mod_sportsmanagement_gcalendar/tmpl/default.php'
       - '.github/workflows/joomla5-6-site-admin-modules-contract.yml'
   pull_request:
@@ -84,6 +85,7 @@ on:
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarBootstrap.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - 'modules/mod_sportsmanagement_gcalendar/tmpl/default.php'
       - '.github/workflows/joomla5-6-site-admin-modules-contract.yml'
 
@@ -133,7 +135,7 @@ jobs:
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php \
             modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php \
             modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php \
-            modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php \
+            modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php \
             modules/mod_sportsmanagement_gcalendar/tmpl/default.php; do
             test -f "$file"
             php -l "$file"
@@ -171,7 +173,7 @@ jobs:
               Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'),
               Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'),
               Path('modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'),
-              Path('modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'),
+              Path('modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'),
               Path('modules/mod_sportsmanagement_gcalendar/tmpl/default.php'),
           ]
 
@@ -216,7 +218,7 @@ jobs:
               if needle not in calendar:
                   raise SystemExit(f'Calendar helper native runtime contract missing: {needle}')
 
-          calendar_connector = Path('modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php').read_text(encoding='utf-8')
+          calendar_connector = Path('modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php').read_text(encoding='utf-8')
           for legacy in (
               'sportsmanagementHelper::',
               'sportsmanagementHelperRoute::',

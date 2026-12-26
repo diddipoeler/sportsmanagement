@@ -8,6 +8,7 @@ on:
       - 'site/src/View/Jltournamenttree/HtmlView.php'
       - 'admin/src/View/Smquote/HtmlView.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch161.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/View/Jltournamenttree/HtmlView.php'
       - 'admin/src/View/Smquote/HtmlView.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch161.yml'
 
 permissions:
@@ -41,7 +43,7 @@ jobs:
           files=(
             site/src/View/Jltournamenttree/HtmlView.php
             admin/src/View/Smquote/HtmlView.php
-            modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php
+            modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php
           )
 
           for file in "${files[@]}"; do
@@ -72,9 +74,9 @@ jobs:
 
           # Optional JEvents integration resolves its frontend application
           # through the Joomla 5/6 shared resolver rather than a global factory.
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php
-          grep -Fq 'use Joomla\CMS\Application\CMSApplicationInterface;' modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php
-          ! grep -Fq 'Factory::getApplication()' modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php
-          grep -Fq "JEvents connector requires the Joomla site application" modules/mod_sportsmanagement_calendar/connectors/jevents_j5.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php
+          grep -Fq 'use Joomla\CMS\Application\CMSApplicationInterface;' modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php
+          ! grep -Fq 'Factory::getApplication()' modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php
+          grep -Fq "JEvents connector requires the Joomla site application" modules/mod_sportsmanagement_calendar/src/Connector/JEventsConnector.php
 
           echo 'Joomla 5/6 batch 161 contracts OK.'

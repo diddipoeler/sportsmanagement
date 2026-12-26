@@ -13,7 +13,9 @@ on:
       - 'admin/src/View/Smimageimports/HtmlView.php'
       - 'admin/views/smimageimports/view.html.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch160.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -27,7 +29,9 @@ on:
       - 'admin/src/View/Smimageimports/HtmlView.php'
       - 'admin/views/smimageimports/view.html.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch160.yml'
 
 permissions:
@@ -57,8 +61,8 @@ jobs:
             site/views/tournamentbracket/tmpl/default.php
             admin/src/View/Smimageimports/HtmlView.php
             admin/src/View/Smimageimports/HtmlView.php
-            modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
-            modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php
+            modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php
+            modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php
           )
 
           for file in "${files[@]}"; do
@@ -81,11 +85,11 @@ jobs:
           grep -Fq 'Native Joomla 5/6 administrator SportsManagement image-package imports view.' admin/src/View/Smimageimports/HtmlView.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/smimageimports/view.html.php Smimageimports sportsmanagementViewsmimageimports
 
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php
-          ! grep -Fq 'Factory::getApplication()' modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
-          ! grep -Fq 'Factory::getApplication()' modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php
+          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php
+          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php
+          ! grep -Fq 'Factory::getApplication()' modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php
+          ! grep -Fq 'Factory::getApplication()' modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php
 
           echo 'Joomla 5/6 batch 160 contracts OK.'

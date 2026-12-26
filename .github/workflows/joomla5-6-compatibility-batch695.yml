@@ -8,6 +8,7 @@ on:
       - 'site/helpers/html.php'
       - 'site/src/Helper/HtmlPresentationHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php'
       - '.github/workflows/joomla5-6-compatibility-batch695.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/helpers/html.php'
       - 'site/src/Helper/HtmlPresentationHelper.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php'
       - '.github/workflows/joomla5-6-compatibility-batch695.yml'
 
 permissions:
@@ -39,7 +41,7 @@ jobs:
           files=(
             admin/src/View/Matches/HtmlView.php
             site/src/Helper/HtmlPresentationHelper.php
-            modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php
+            modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php
           )
 
           for file in "${files[@]}"; do
@@ -70,7 +72,7 @@ jobs:
           if any(call in html for call in ('Factory::getContainer()', 'Table::getInstance(', '->getQuery(', '->createQuery(')):
               raise SystemExit('Native HTML helper bypasses the presentation reader')
 
-          livescore = Path('modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php').read_text()
+          livescore = Path('modules/mod_sportsmanagement_calendar/src/Connector/LivescoreConnector.php').read_text()
           if 'private static function siteApplication(): CMSApplicationInterface' not in livescore:
               raise SystemExit('LiveScore connector site application helper is missing')
           if 'private static function joomlaDatabase(): DatabaseInterface' not in livescore:
