@@ -42,10 +42,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/playground.php
           files=(
             site/models/allplaygrounds.php
             site/src/Model/AllplaygroundsModel.php
-            admin/tables/playground.php
             admin/src/Table/PlaygroundTable.php
           )
 
@@ -75,7 +75,6 @@ jobs:
           grep -Fq 'extends SportsManagementListModel' site/src/Model/AllplaygroundsModel.php
           grep -Fq 'ComponentHelper::getParams' site/src/Model/AllplaygroundsModel.php
 
-          grep -Fq "LegacyTableAliases::loadBridge('PlaygroundTable', 'sportsmanagementTablePlayground')" admin/tables/playground.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
 
           grep -Fq 'DatabaseInterface' admin/src/Table/PlaygroundTable.php

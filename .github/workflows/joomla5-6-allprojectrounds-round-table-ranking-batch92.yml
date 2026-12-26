@@ -40,9 +40,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/round.php
           files=(
             site/models/allprojectrounds.php
-            admin/tables/round.php
             admin/src/Table/RoundTable.php
             modules/mod_sportsmanagement_ranking/services/provider.php
             modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
@@ -86,7 +86,6 @@ jobs:
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'SportsManagement native site model could not be loaded:' site/src/Legacy/LegacySiteModelAliases.php
 
-          grep -Fq "LegacyTableAliases::loadBridge('RoundTable', 'sportsmanagementTableRound')" admin/tables/round.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
 
           grep -Fq 'DatabaseInterface' admin/src/Table/RoundTable.php

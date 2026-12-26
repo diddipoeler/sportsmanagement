@@ -41,10 +41,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/agegroup.php
 
           files=(
             site/models/allclubs.php
-            admin/tables/agegroup.php
             admin/src/Table/AgegroupTable.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           )
@@ -70,14 +70,13 @@ jobs:
 
           legacy_table=admin/tables/agegroup.php
           native_table=admin/src/Table/AgegroupTable.php
-          grep -Fq "LegacyTableAliases::loadBridge('AgegroupTable', 'sportsmanagementTableagegroup')" "$legacy_table"
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
 
           grep -Fq 'namespace Diddipoeler\Component\SportsManagement\Administrator\Table;' "$native_table"
           grep -Fq 'class AgegroupTable extends SportsManagementTable' "$native_table"
           grep -Fq 'use Joomla\Database\DatabaseInterface;' "$native_table"
           grep -Fq 'public function __construct(DatabaseInterface $db, bool $resolved = false)' "$native_table"
-          if grep -E -- 'JSMTable|JLoader::|jimport\(|version_compare\(JVERSION' "$legacy_table"; then
+          if grep -E -- 'JSMTable|JLoader::|jimport\(|version_compare\(JVERSION' admin/src/Table/AgegroupTable.php; then
             echo 'Agegroup legacy table regressed to the old implementation' >&2
             exit 1
           fi

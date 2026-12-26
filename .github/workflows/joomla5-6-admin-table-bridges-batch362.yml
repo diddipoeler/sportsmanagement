@@ -22,6 +22,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/season.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/seasonperson.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/treeto.php
           files=(
             admin/tables/season.php
             admin/tables/seasonperson.php

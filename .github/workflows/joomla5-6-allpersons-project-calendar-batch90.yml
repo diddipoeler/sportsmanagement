@@ -40,9 +40,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/project.php
           files=(
             site/models/allpersons.php
-            admin/tables/project.php
             admin/src/Table/ProjectTable.php
           )
 
@@ -82,7 +82,6 @@ jobs:
           grep -Fq "'allpersons' => 'AllpersonsModel'" site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteModelAliases.php
 
-          grep -Fq "LegacyTableAliases::loadBridge('ProjectTable', 'sportsmanagementTableProject')" admin/tables/project.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
           grep -Fq 'DatabaseInterface' admin/src/Table/ProjectTable.php
           grep -Fq "#__sportsmanagement_project" admin/src/Table/ProjectTable.php

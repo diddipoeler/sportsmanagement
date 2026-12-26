@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/models/allclubs.php'
       - 'site/src/Model/AllclubsModel.php'
       - 'admin/tables/club.php'
@@ -19,6 +20,7 @@ on:
     branches:
       - master
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/models/allclubs.php'
       - 'site/src/Model/AllclubsModel.php'
       - 'admin/tables/club.php'
@@ -46,12 +48,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/club.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/division.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/eventtype.php
           files=(
             site/models/allclubs.php
             site/src/Model/AllclubsModel.php
-            admin/tables/club.php
-            admin/tables/division.php
-            admin/tables/eventtype.php
             admin/src/Table/ClubTable.php
             admin/src/Table/DivisionTable.php
             admin/src/Table/EventtypeTable.php
@@ -94,12 +96,9 @@ jobs:
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
 
-          grep -Fq -- "LegacyTableAliases::loadBridge('ClubTable', 'sportsmanagementTableClub');" admin/tables/club.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyTableAliases.php
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyTableAliases.php
-          grep -Fq -- "LegacyTableAliases::loadBridge('DivisionTable', 'sportsmanagementTableDivision');" admin/tables/division.php
-          grep -Fq -- "LegacyTableAliases::loadBridge('EventtypeTable', 'sportsmanagementTableEventtype');" admin/tables/eventtype.php
 
           grep -Fq 'DatabaseInterface' admin/src/Table/ClubTable.php
           grep -Fq 'DatabaseInterface' admin/src/Table/DivisionTable.php

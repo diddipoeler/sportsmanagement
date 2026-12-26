@@ -5,8 +5,10 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/models/staff.php'
       - 'admin/tables/league.php'
+      - 'admin/src/Table/LeagueTable.php'
       - 'modules/mod_sportsmanagement_randomplayer/**'
       - 'modules/mod_sportsmanagement_new_project/**'
       - 'modules/mod_sportsmanagement_rquotes/**'
@@ -15,8 +17,10 @@ on:
     branches:
       - master
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/models/staff.php'
       - 'admin/tables/league.php'
+      - 'admin/src/Table/LeagueTable.php'
       - 'modules/mod_sportsmanagement_randomplayer/**'
       - 'modules/mod_sportsmanagement_new_project/**'
       - 'modules/mod_sportsmanagement_rquotes/**'
@@ -38,10 +42,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/league.php
 
           files=(
             site/models/staff.php
-            admin/tables/league.php
+            admin/src/Table/LeagueTable.php
           )
 
           for file in "${files[@]}"; do
@@ -55,7 +60,6 @@ jobs:
           done
 
           grep -Fq "LegacySiteModelAliases::load('staff')" site/models/staff.php
-          grep -Fq "LegacyTableAliases::loadBridge('LeagueTable', 'sportsmanagementTableLeague')" admin/tables/league.php
 
       - name: Validate module PHP metadata and syntax
         shell: bash

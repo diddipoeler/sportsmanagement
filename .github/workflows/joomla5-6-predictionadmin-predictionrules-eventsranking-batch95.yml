@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/views/predictionrules/tmpl/default_info.php'
       - 'site/tmpl/predictionrules/default_info.php'
       - 'admin/tables/predictionadmin.php'
@@ -15,6 +16,7 @@ on:
     branches:
       - master
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/views/predictionrules/tmpl/default_info.php'
       - 'site/tmpl/predictionrules/default_info.php'
       - 'admin/tables/predictionadmin.php'
@@ -38,9 +40,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionadmin.php
           files=(
             site/views/predictionrules/tmpl/default_info.php
-            admin/tables/predictionadmin.php
             admin/src/Table/PredictionadminTable.php
           )
 
@@ -75,7 +77,6 @@ jobs:
           grep -Fq 'use Joomla\CMS\Language\Text;' "$site_layout"
           grep -Fq 'scoreRuleExample' "$site_layout"
 
-          grep -Fq "LegacyTableAliases::loadBridge('PredictionadminTable', 'sportsmanagementTablePredictionAdmin')" "$admin_bridge"
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
           grep -Fq 'extends SportsManagementTable' "$admin_table"
           grep -Fq 'DatabaseInterface' "$admin_table"

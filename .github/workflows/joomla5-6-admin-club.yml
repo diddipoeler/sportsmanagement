@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/src/Controller/ClubController.php'
       - 'admin/src/Helper/ExtraFieldsSaveHelper.php'
       - 'admin/src/Helper/LocationHelper.php'
@@ -23,6 +24,7 @@ on:
     branches:
       - master
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/src/Controller/ClubController.php'
       - 'admin/src/Helper/ExtraFieldsSaveHelper.php'
       - 'admin/src/Helper/LocationHelper.php'
@@ -51,6 +53,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/club.php
 
           controller=admin/src/Controller/ClubController.php
           model=admin/src/Model/ClubModel.php
@@ -61,7 +64,7 @@ jobs:
           extrahelper=admin/src/Helper/ExtraFieldsSaveHelper.php
           datehelper=admin/src/Helper/SportsManagementDateHelper.php
           locationhelper=admin/src/Helper/LocationHelper.php
-          files=("$controller" "$model" "$table" "$bridge" "$view" "$legacyview" "$extrahelper" "$datehelper" "$locationhelper" "admin/src/Helper/ClubAddressHelper.php")
+          files=("$controller" "$model" "$table" "$view" "$legacyview" "$extrahelper" "$datehelper" "$locationhelper" "admin/src/Helper/ClubAddressHelper.php")
 
           for file in "${files[@]}"; do
             test -f "$file"
@@ -113,7 +116,6 @@ jobs:
           # The Club table remains extensible for legacy Joomla integrations.
           grep -q 'class ClubTable extends SportsManagementTable' "$table"
           grep -q 'OutputFilter::stringURLSafe' "$table"
-          grep -Fq "LegacyTableAliases::loadBridge('ClubTable', 'sportsmanagementTableClub')" "$bridge"
 
           grep -Fq 'AdministratorModelFactory::create($app, ClubModel::class, $db)' "$view"
           grep -Fq 'AdministratorModelFactory::create($app, SeasonsModel::class, $model->getSportsManagementDatabase())' "$view"

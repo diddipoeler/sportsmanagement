@@ -4,21 +4,33 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/team.php'
+      - 'admin/src/Table/TeamTable.php'
       - 'admin/tables/club.php'
+      - 'admin/src/Table/ClubTable.php'
       - 'admin/tables/match.php'
+      - 'admin/src/Table/MatchTable.php'
       - 'admin/tables/round.php'
+      - 'admin/src/Table/RoundTable.php'
       - 'admin/tables/season.php'
+      - 'admin/src/Table/SeasonTable.php'
       - 'admin/tables/player.php'
       - '.github/workflows/joomla5-6-admin-table-bridge-loaders-batch423.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/team.php'
+      - 'admin/src/Table/TeamTable.php'
       - 'admin/tables/club.php'
+      - 'admin/src/Table/ClubTable.php'
       - 'admin/tables/match.php'
+      - 'admin/src/Table/MatchTable.php'
       - 'admin/tables/round.php'
+      - 'admin/src/Table/RoundTable.php'
       - 'admin/tables/season.php'
+      - 'admin/src/Table/SeasonTable.php'
       - 'admin/tables/player.php'
       - '.github/workflows/joomla5-6-admin-table-bridge-loaders-batch423.yml'
 
@@ -38,6 +50,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/club.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/match.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/round.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/season.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/team.php
           files=(
             admin/tables/team.php
             admin/tables/club.php
@@ -47,12 +64,17 @@ jobs:
             admin/tables/player.php
           )
           for file in "${files[@]}"; do
+            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ ! -e "$file" ]]; then
+              name=$(basename "$file" .php)
+              file="admin/src/Table/${name^}Table.php"
+            fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'is_file($nativeTable)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-            grep -Fq -- 'class_alias(' "$file"
+            grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyTableAliases.php
+            grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyTableAliases.php
+            grep -Fq -- 'class_alias(' admin/src/Legacy/LegacyTableAliases.php
           done

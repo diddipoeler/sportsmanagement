@@ -71,6 +71,9 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionranking.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionmember.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionproject.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionresult.php
 
           admin_files=(
             admin/tables/predictionentry.php
@@ -110,6 +113,21 @@ jobs:
                   php -l admin/src/Table/PredictiongameTable.php
                   continue
                   ;;
+                admin/tables/predictionresult.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Table/PredictionresultTable.php
+                  continue
+                  ;;
+                admin/tables/predictionproject.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Table/PredictionprojectTable.php
+                  continue
+                  ;;
+                admin/tables/predictionmember.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Table/PredictionmemberTable.php
+                  continue
+                  ;;
               esac
             fi
             php -l "$file" >/dev/null
@@ -134,7 +152,7 @@ jobs:
           grep -Fq "#__sportsmanagement_prediction_result" admin/src/Table/PredictionresultTable.php
           grep -Fq 'project_id' admin/src/Table/PredictionresultTable.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionresult.php PredictionresultTable sportsmanagementTablePredictionresult
-          ! grep -Fq 'extends JSMTable' admin/tables/predictionresult.php
+          ! grep -Fq 'extends JSMTable' admin/src/Table/PredictionresultTable.php
 
           grep -Fq 'final class PredictiongameTable extends SportsManagementTable' admin/src/Table/PredictiongameTable.php
           grep -Fq 'final class PredictionmemberTable extends SportsManagementTable' admin/src/Table/PredictionmemberTable.php
@@ -142,9 +160,9 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictiongame.php PredictiongameTable sportsmanagementTablePredictiongame
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictiongame.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionmember.php PredictionmemberTable sportsmanagementTablePredictionmember
-          ! grep -Fq 'extends JSMTable' admin/tables/predictionmember.php
+          ! grep -Fq 'extends JSMTable' admin/src/Table/PredictionmemberTable.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionproject.php PredictionprojectTable sportsmanagementTablePredictionproject
-          ! grep -Fq 'extends JSMTable' admin/tables/predictionproject.php
+          ! grep -Fq 'extends JSMTable' admin/src/Table/PredictionprojectTable.php
 
           grep -Fq 'final class PredictionrankingModel extends SportsManagementPredictionReadModel' site/src/Model/PredictionrankingModel.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionranking.php PredictionrankingModel sportsmanagementModelPredictionRanking

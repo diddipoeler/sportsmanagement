@@ -42,10 +42,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/jsmgcalendar.php
           files=(
             site/models/curve.php
             site/src/Model/CurveModel.php
-            admin/tables/jsmgcalendar.php
             admin/src/Table/JsmgcalendarTable.php
           )
 
@@ -75,8 +75,6 @@ jobs:
           grep -Fq 'extends SportsManagementProjectModel' site/src/Model/CurveModel.php
           grep -Fq 'CurveRankingAdapter' site/src/Model/CurveModel.php
 
-          grep -Fq 'LegacyTableAliases.php' admin/tables/jsmgcalendar.php
-          grep -Fq "LegacyTableAliases::loadBridge('JsmgcalendarTable', 'sportsmanagementTablejsmGCalendar')" admin/tables/jsmgcalendar.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
           grep -Fq 'DatabaseInterface' admin/src/Table/JsmgcalendarTable.php
           grep -Fq "#__sportsmanagement_gcalendar" admin/src/Table/JsmgcalendarTable.php

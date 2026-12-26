@@ -4,30 +4,42 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/projectreferee.php'
       - 'admin/tables/predictiongroup.php'
       - 'admin/tables/predictionround.php'
       - 'admin/tables/jlextfederation.php'
       - 'admin/tables/projectteam.php'
+      - 'admin/src/Table/ProjectteamTable.php'
       - 'admin/tables/matchreferee.php'
       - 'admin/tables/seasonteamperson.php'
+      - 'admin/src/Table/SeasonteampersonTable.php'
       - 'admin/tables/playground.php'
+      - 'admin/src/Table/PlaygroundTable.php'
       - 'admin/tables/clubname.php'
+      - 'admin/src/Table/ClubnameTable.php'
       - 'admin/tables/eventtype.php'
+      - 'admin/src/Table/EventtypeTable.php'
       - '.github/workflows/joomla5-6-admin-table-bridges-batch357.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/projectreferee.php'
       - 'admin/tables/predictiongroup.php'
       - 'admin/tables/predictionround.php'
       - 'admin/tables/jlextfederation.php'
       - 'admin/tables/projectteam.php'
+      - 'admin/src/Table/ProjectteamTable.php'
       - 'admin/tables/matchreferee.php'
       - 'admin/tables/seasonteamperson.php'
+      - 'admin/src/Table/SeasonteampersonTable.php'
       - 'admin/tables/playground.php'
+      - 'admin/src/Table/PlaygroundTable.php'
       - 'admin/tables/clubname.php'
+      - 'admin/src/Table/ClubnameTable.php'
       - 'admin/tables/eventtype.php'
+      - 'admin/src/Table/EventtypeTable.php'
       - '.github/workflows/joomla5-6-admin-table-bridges-batch357.yml'
 
 permissions:
@@ -46,6 +58,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/clubname.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/eventtype.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/playground.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/projectteam.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/seasonteamperson.php
           files=(
             admin/tables/projectreferee.php
             admin/tables/predictiongroup.php

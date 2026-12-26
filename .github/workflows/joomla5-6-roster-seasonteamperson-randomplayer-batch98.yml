@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/models/roster.php'
       - 'admin/tables/seasonteamperson.php'
       - 'admin/src/Table/SeasonteampersonTable.php'
@@ -12,6 +13,7 @@ on:
       - '.github/workflows/joomla5-6-roster-seasonteamperson-randomplayer-batch98.yml'
   pull_request:
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'site/models/roster.php'
       - 'admin/tables/seasonteamperson.php'
       - 'admin/src/Table/SeasonteampersonTable.php'
@@ -35,9 +37,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/seasonteamperson.php
           files=(
             site/models/roster.php
-            admin/tables/seasonteamperson.php
             admin/src/Table/SeasonteampersonTable.php
           )
           while IFS= read -r file; do files+=("$file"); done < <(find modules/mod_sportsmanagement_randomplayer -type f -name '*.php' | sort)
@@ -52,7 +54,6 @@ jobs:
           set -euo pipefail
           files=(
             site/models/roster.php
-            admin/tables/seasonteamperson.php
             admin/src/Table/SeasonteampersonTable.php
           )
           while IFS= read -r file; do files+=("$file"); done < <(find modules/mod_sportsmanagement_randomplayer -type f -name '*.php' | sort)
@@ -92,11 +93,10 @@ jobs:
           grep -Fq 'SportsManagementDatabaseResolver' "$roster_model"
           grep -Fq '#__sportsmanagement_season_team_person_id' "$roster_model"
 
-          grep -Fq -- "LegacyTableAliases::loadBridge('SeasonteampersonTable', 'sportsmanagementTableseasonteamperson');" admin/tables/seasonteamperson.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyTableAliases.php
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyTableAliases.php
-          ! grep -Fq 'extends JSMTable' "$season_bridge"
+          ! grep -Fq 'extends JSMTable' admin/src/Table/SeasonteampersonTable.php
           grep -Fq 'final class SeasonteampersonTable extends SportsManagementTable' "$season_table"
           grep -Fq '#__sportsmanagement_season_team_person_id' "$season_table"
           grep -Fq 'DatabaseInterface $db' "$season_table"

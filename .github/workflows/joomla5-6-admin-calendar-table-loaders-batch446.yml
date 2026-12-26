@@ -4,17 +4,23 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/jsmgcalendar.php'
+      - 'admin/src/Table/JsmgcalendarTable.php'
       - 'admin/tables/jsmgcalendarap.php'
       - 'admin/tables/jsmgcalendarcomment.php'
+      - 'admin/src/Table/JsmgcalendarcommentTable.php'
       - 'admin/tables/jsmgcalendarimport.php'
       - '.github/workflows/joomla5-6-admin-calendar-table-loaders-batch446.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/jsmgcalendar.php'
+      - 'admin/src/Table/JsmgcalendarTable.php'
       - 'admin/tables/jsmgcalendarap.php'
       - 'admin/tables/jsmgcalendarcomment.php'
+      - 'admin/src/Table/JsmgcalendarcommentTable.php'
       - 'admin/tables/jsmgcalendarimport.php'
       - '.github/workflows/joomla5-6-admin-calendar-table-loaders-batch446.yml'
 permissions:
@@ -32,6 +38,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/jsmgcalendar.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/jsmgcalendarcomment.php
           files=(admin/tables/jsmgcalendar.php admin/tables/jsmgcalendarap.php admin/tables/jsmgcalendarcomment.php admin/tables/jsmgcalendarimport.php)
           for file in "${files[@]}"; do
             if [[ "$file" == admin/tables/* ]]; then

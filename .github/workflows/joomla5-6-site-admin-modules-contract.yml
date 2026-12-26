@@ -25,10 +25,15 @@ on:
       - 'admin/tmpl/seasons/default.php'
       - 'admin/tmpl/seasons/default_data.php'
       - 'admin/tables/club.php'
+      - 'admin/src/Table/ClubTable.php'
       - 'admin/tables/league.php'
+      - 'admin/src/Table/LeagueTable.php'
       - 'admin/tables/match.php'
+      - 'admin/src/Table/MatchTable.php'
       - 'admin/tables/season.php'
+      - 'admin/src/Table/SeasonTable.php'
       - 'admin/tables/treeto.php'
+      - 'admin/src/Table/TreetoTable.php'
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
@@ -61,10 +66,15 @@ on:
       - 'admin/tmpl/seasons/default.php'
       - 'admin/tmpl/seasons/default_data.php'
       - 'admin/tables/club.php'
+      - 'admin/src/Table/ClubTable.php'
       - 'admin/tables/league.php'
+      - 'admin/src/Table/LeagueTable.php'
       - 'admin/tables/match.php'
+      - 'admin/src/Table/MatchTable.php'
       - 'admin/tables/season.php'
+      - 'admin/src/Table/SeasonTable.php'
       - 'admin/tables/treeto.php'
+      - 'admin/src/Table/TreetoTable.php'
       - 'admin/src/Legacy/LegacyTableAliases.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
@@ -87,6 +97,11 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/leagues/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/staff/tmpl/default_career.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/club.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/league.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/match.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/season.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/treeto.php
           for file in \
             site/src/Helper/PersonAgeHelper.php \
             site/src/Helper/PersonImageHelper.php \
@@ -108,11 +123,11 @@ jobs:
             admin/tmpl/leagues/default_data.php \
             admin/tmpl/seasons/default.php \
             admin/tmpl/seasons/default_data.php \
-            admin/tables/club.php \
-            admin/tables/league.php \
-            admin/tables/match.php \
-            admin/tables/season.php \
-            admin/tables/treeto.php \
+            admin/src/Table/ClubTable.php \
+            admin/src/Table/LeagueTable.php \
+            admin/src/Table/MatchTable.php \
+            admin/src/Table/SeasonTable.php \
+            admin/src/Table/TreetoTable.php \
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php \
             modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php \
             modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php \
@@ -146,11 +161,11 @@ jobs:
               Path('admin/views/leagues/view.html.php'),
               Path('admin/tmpl/leagues/default.php'),
               Path('admin/tmpl/seasons/default.php'),
-              Path('admin/tables/club.php'),
-              Path('admin/tables/league.php'),
-              Path('admin/tables/match.php'),
-              Path('admin/tables/season.php'),
-              Path('admin/tables/treeto.php'),
+              Path('admin/src/Table/ClubTable.php'),
+              Path('admin/src/Table/LeagueTable.php'),
+              Path('admin/src/Table/MatchTable.php'),
+              Path('admin/src/Table/SeasonTable.php'),
+              Path('admin/src/Table/TreetoTable.php'),
               Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'),
               Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'),
               Path('modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'),
@@ -329,7 +344,7 @@ jobs:
               (Path('admin/tables/season.php'), 'SeasonTable'),
               (Path('admin/tables/treeto.php'), 'TreetoTable'),
           ):
-              content = table_bridge.read_text(encoding='utf-8')
+              content = (Path('admin/src/Table') / (native_class + '.php')).read_text(encoding='utf-8')
               if 'sportsmanagementHelper::' in content:
                   raise SystemExit(f'{table_bridge}: legacy helper dependency remains')
               validator.verify(str(table_bridge), native_class)

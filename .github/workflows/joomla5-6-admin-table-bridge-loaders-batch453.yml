@@ -4,9 +4,11 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/positioneventtype.php'
       - 'admin/tables/positionstatistic.php'
       - 'admin/tables/seasonteamperson.php'
+      - 'admin/src/Table/SeasonteampersonTable.php'
       - 'admin/tables/sportsmanagement.php'
       - 'admin/tables/teamtrainingdata.php'
       - 'admin/tables/trainingdata.php'
@@ -15,9 +17,11 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/positioneventtype.php'
       - 'admin/tables/positionstatistic.php'
       - 'admin/tables/seasonteamperson.php'
+      - 'admin/src/Table/SeasonteampersonTable.php'
       - 'admin/tables/sportsmanagement.php'
       - 'admin/tables/teamtrainingdata.php'
       - 'admin/tables/trainingdata.php'
@@ -40,6 +44,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/seasonteamperson.php
           files=(
             admin/tables/positioneventtype.php
             admin/tables/positionstatistic.php

@@ -53,12 +53,12 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allpersons/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allpersons/tmpl/default_items.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/seasonperson.php
           files=(
             site/models/allpersons.php
             site/src/Model/AllpersonsModel.php
             admin/tables/player.php
             admin/src/Table/PersonTable.php
-            admin/tables/seasonperson.php
             admin/src/Table/SeasonpersonTable.php
           )
           while IFS= read -r file; do files+=("$file"); done < <(find site/views/allpersons/tmpl -type f -name '*.php' | sort)
@@ -78,7 +78,6 @@ jobs:
             site/src/Model/AllpersonsModel.php
             admin/tables/player.php
             admin/src/Table/PersonTable.php
-            admin/tables/seasonperson.php
             admin/src/Table/SeasonpersonTable.php
           )
           while IFS= read -r file; do files+=("$file"); done < <(find site/views/allpersons/tmpl -type f -name '*.php' | sort)
@@ -101,7 +100,6 @@ jobs:
             site/src/Model/AllpersonsModel.php
             admin/tables/player.php
             admin/src/Table/PersonTable.php
-            admin/tables/seasonperson.php
             admin/src/Table/SeasonpersonTable.php
           )
           while IFS= read -r file; do files+=("$file"); done < <(find site/views/allpersons/tmpl -type f -name '*.php' | sort)
@@ -158,10 +156,9 @@ jobs:
           grep -Fq '#__sportsmanagement_person' "$person_table"
           grep -Fq 'OutputFilter::stringURLSafe' "$person_table"
 
-          grep -Fq "LegacyTableAliases::loadBridge('SeasonpersonTable', 'sportsmanagementTableseasonperson')" "$season_bridge"
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
 
-          ! grep -Fq 'extends JSMTable' "$season_bridge"
+          ! grep -Fq 'extends JSMTable' admin/src/Table/SeasonpersonTable.php
           grep -Fq 'final class SeasonpersonTable extends SportsManagementTable' "$season_table"
           grep -Fq '#__sportsmanagement_season_person_id' "$season_table"
           grep -Fq 'DatabaseInterface $db' "$season_table"

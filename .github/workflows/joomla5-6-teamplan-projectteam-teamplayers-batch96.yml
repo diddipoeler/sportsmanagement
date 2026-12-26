@@ -43,10 +43,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/projectteam.php
           files=(
             site/src/Model/TeamplanModel.php
             site/src/Model/TeamplanEventDataTrait.php
-            admin/tables/projectteam.php
             admin/src/Table/ProjectteamTable.php
           )
           while IFS= read -r file; do
@@ -64,7 +64,6 @@ jobs:
           files=(
             site/src/Model/TeamplanModel.php
             site/src/Model/TeamplanEventDataTrait.php
-            admin/tables/projectteam.php
             admin/src/Table/ProjectteamTable.php
           )
           while IFS= read -r file; do
@@ -83,7 +82,6 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            admin/tables/projectteam.php
             admin/src/Table/ProjectteamTable.php
           )
           while IFS= read -r file; do

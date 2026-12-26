@@ -4,18 +4,24 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/predictionadmin.php'
+      - 'admin/src/Table/PredictionadminTable.php'
       - 'admin/tables/predictionentry.php'
       - 'admin/tables/predictiongroup.php'
       - 'admin/tables/predictionmember.php'
+      - 'admin/src/Table/PredictionmemberTable.php'
       - '.github/workflows/joomla5-6-admin-prediction-table-loaders-batch449.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyTableAliases.php'
       - 'admin/tables/predictionadmin.php'
+      - 'admin/src/Table/PredictionadminTable.php'
       - 'admin/tables/predictionentry.php'
       - 'admin/tables/predictiongroup.php'
       - 'admin/tables/predictionmember.php'
+      - 'admin/src/Table/PredictionmemberTable.php'
       - '.github/workflows/joomla5-6-admin-prediction-table-loaders-batch449.yml'
 permissions:
   contents: read
@@ -32,6 +38,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionadmin.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionmember.php
           files=(admin/tables/predictionadmin.php admin/tables/predictionentry.php admin/tables/predictiongroup.php admin/tables/predictionmember.php)
           for file in "${files[@]}"; do
             if [[ ! -e "$file" ]]; then
@@ -44,6 +52,16 @@ jobs:
                 admin/tables/predictiongroup.php)
                   python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
                   php -l admin/src/Table/PredictiongroupTable.php
+                  continue
+                  ;;
+                admin/tables/predictionadmin.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Table/PredictionadminTable.php
+                  continue
+                  ;;
+                admin/tables/predictionmember.php)
+                  python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+                  php -l admin/src/Table/PredictionmemberTable.php
                   continue
                   ;;
               esac
