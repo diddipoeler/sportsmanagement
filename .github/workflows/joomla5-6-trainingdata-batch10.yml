@@ -92,7 +92,11 @@ jobs:
                   controllers) kind=Controller ;;
                   tables) kind=Table ;;
                 esac
-                file="$client/src/$kind/${name^}$kind.php"
+                if [[ "$directory" == tables ]]; then
+                  file="$(python3 .github/tests/joomla56_legacy_bridge_contract.py --table-native-path "$file")"
+                else
+                  file="$client/src/$kind/${name^}$kind.php"
+                fi
               fi
             fi
             test -f "$file"
@@ -125,7 +129,7 @@ jobs:
           grep -Fq 'administratorApplication()->enqueueMessage' admin/src/Model/TrainingdataModel.php
           grep -Fq 'administratorApplication()->getIdentity()' admin/src/Model/TrainingsdataModel.php
           grep -Fq "#__sportsmanagement_team_trainingdata" admin/src/Table/TeamTrainingDataTable.php
-          grep -Fq "LegacyTableAliases::loadBridge('TeamTrainingDataTable', 'sportsmanagementTableTeamTrainingData');" admin/tables/teamtrainingdata.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/teamtrainingdata.php TeamTrainingDataTable sportsmanagementTableTeamTrainingData
           test ! -e modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_trainingsdata/services/provider.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_trainingsdata/services/provider.php

@@ -57,7 +57,6 @@ jobs:
           files=(
             site/models/allpersons.php
             site/src/Model/AllpersonsModel.php
-            admin/tables/player.php
             admin/src/Table/PersonTable.php
             admin/src/Table/SeasonpersonTable.php
           )
@@ -85,7 +84,6 @@ jobs:
           files=(
             site/models/allpersons.php
             site/src/Model/AllpersonsModel.php
-            admin/tables/player.php
             admin/src/Table/PersonTable.php
             admin/src/Table/SeasonpersonTable.php
           )
@@ -116,7 +114,6 @@ jobs:
           files=(
             site/models/allpersons.php
             site/src/Model/AllpersonsModel.php
-            admin/tables/player.php
             admin/src/Table/PersonTable.php
             admin/src/Table/SeasonpersonTable.php
           )
@@ -176,7 +173,7 @@ jobs:
             exit 1
           fi
 
-          grep -Fq "LegacyTableAliases::loadBridge('PersonTable', 'sportsmanagementTableplayer')" "$player_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$player_bridge" PersonTable sportsmanagementTableplayer
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyTableAliases.php
 
           grep -Fq 'final class PersonTable extends SportsManagementTable' "$person_table"

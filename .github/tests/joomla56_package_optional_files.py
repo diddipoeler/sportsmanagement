@@ -514,7 +514,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 333)
+        self.assertEqual(len(retired), 338)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT) |
@@ -530,6 +530,8 @@ class OptionalFilesTest(unittest.TestCase):
                 name = "predictionusers"
             target = ("RankingalltimeCalculatorModel" if str(path) == "site/models/rankingalltime.php"
                       else name.capitalize() + kind)
+            if client == "admin" and kind == "Table":
+                target, _ = BUILDER.reviewed_table_target(name)
             self.assertTrue((ROOT / client / "src" / kind / (target + ".php")).is_file())
 
     def test_retired_projectteam_controllers_require_exact_native_alias(self):
@@ -652,6 +654,27 @@ class OptionalFilesTest(unittest.TestCase):
             self.assertEqual(BUILDER.reviewed_table_bridges(root), {relative})
             bridge.write_text(code + "\necho 'extra';", encoding="utf-8")
             self.assertFalse(BUILDER.reviewed_table_bridges(root))
+
+    def test_retired_special_tables_require_actual_alias_mapping(self):
+        registry = PurePosixPath("admin/src/Legacy/LegacyTableAliases.php")
+        original = (ROOT / registry).read_text()
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            loader = root / registry
+            loader.parent.mkdir(parents=True)
+            for name, (target, alias) in BUILDER.SPECIAL_TABLE_BRIDGES.items():
+                relative = PurePosixPath("admin/tables") / (name + ".php")
+                loader.write_text(original)
+                self.assertTrue(BUILDER.retired_mvc_alias_registered(root, relative, target), name)
+                self.assertFalse(BUILDER.retired_mvc_alias_registered(root, relative, target + "Other"), name)
+                marker = (f"$aliases['{alias.lower()}'] = '{target}';"
+                          if name in ("player", "sportsmanagement", "jsmgcalendarimport")
+                          else f"'{target[:-5]}'")
+                self.assertIn(marker, original)
+                loader.write_text(original.replace(marker, ""))
+                self.assertFalse(BUILDER.retired_mvc_alias_registered(root, relative, target), name)
+                loader.write_text(original.replace("class_alias($native, $class);", ""))
+                self.assertFalse(BUILDER.retired_mvc_alias_registered(root, relative, target), name)
 
     def test_current_reviewed_table_bridges(self):
         self.assertEqual(len(BUILDER.reviewed_table_bridges(ROOT)), 63)

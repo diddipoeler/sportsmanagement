@@ -10,7 +10,9 @@ on:
       - 'admin/tables/seasonteamperson.php'
       - 'admin/src/Table/SeasonteampersonTable.php'
       - 'admin/tables/sportsmanagement.php'
+      - 'admin/src/Table/LegacySportsmanagementTable.php'
       - 'admin/tables/teamtrainingdata.php'
+      - 'admin/src/Table/TeamTrainingDataTable.php'
       - 'admin/tables/trainingdata.php'
       - 'admin/tables/userextrafieldsvalues.php'
       - '.github/workflows/joomla5-6-admin-table-bridge-loaders-batch453.yml'
@@ -23,7 +25,9 @@ on:
       - 'admin/tables/seasonteamperson.php'
       - 'admin/src/Table/SeasonteampersonTable.php'
       - 'admin/tables/sportsmanagement.php'
+      - 'admin/src/Table/LegacySportsmanagementTable.php'
       - 'admin/tables/teamtrainingdata.php'
+      - 'admin/src/Table/TeamTrainingDataTable.php'
       - 'admin/tables/trainingdata.php'
       - 'admin/tables/userextrafieldsvalues.php'
       - '.github/workflows/joomla5-6-admin-table-bridge-loaders-batch453.yml'
@@ -59,7 +63,7 @@ jobs:
               python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
               if [[ ! -e "$file" ]]; then
                 name=$(basename "$file" .php)
-                php -l "admin/src/Table/${name^}Table.php"
+                php -l "$(python3 .github/tests/joomla56_legacy_bridge_contract.py --table-native-path "$file")"
                 continue
               fi
             fi

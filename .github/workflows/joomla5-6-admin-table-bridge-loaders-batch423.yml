@@ -16,6 +16,7 @@ on:
       - 'admin/tables/season.php'
       - 'admin/src/Table/SeasonTable.php'
       - 'admin/tables/player.php'
+      - 'admin/src/Table/PersonTable.php'
       - '.github/workflows/joomla5-6-admin-table-bridge-loaders-batch423.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -32,6 +33,7 @@ on:
       - 'admin/tables/season.php'
       - 'admin/src/Table/SeasonTable.php'
       - 'admin/tables/player.php'
+      - 'admin/src/Table/PersonTable.php'
       - '.github/workflows/joomla5-6-admin-table-bridge-loaders-batch423.yml'
 
 permissions:
@@ -67,7 +69,7 @@ jobs:
             python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
             if [[ ! -e "$file" ]]; then
               name=$(basename "$file" .php)
-              file="admin/src/Table/${name^}Table.php"
+              file="$(python3 .github/tests/joomla56_legacy_bridge_contract.py --table-native-path "$file")"
             fi
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do

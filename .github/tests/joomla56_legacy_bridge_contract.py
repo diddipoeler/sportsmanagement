@@ -75,8 +75,11 @@ def verify_retired_mvc(relative, expected_target=None, expected_alias=None):
         name = "predictionusers"
     target = ("RankingalltimeCalculatorModel" if str(relative) == "site/models/rankingalltime.php"
               else name.capitalize() + kind)
+    alias = "sportsmanagement" + kind + name
+    if client == "admin" and kind == "Table":
+        target, alias = builder.reviewed_table_target(name)
     assert expected_target is None or expected_target == target, relative
-    assert expected_alias is None or expected_alias.lower() == ("sportsmanagement" + kind + name).lower(), relative
+    assert expected_alias is None or expected_alias.lower() == alias.lower(), relative
     assert builder.legacy_cleanup_inventory(ROOT, {relative}) == {
         str(relative): builder.SOURCE_RETIRED_MVC_HASHES[str(relative)]}, relative
     assert (ROOT / client / "src" / kind / (target + ".php")).is_file(), relative
@@ -182,5 +185,22 @@ def verify_site_view(source, expected_target=None, expected_alias=None):
     print(f'{source.relative_to(ROOT)}: {alias} -> {target}/{format_name}View')
 
 
+def table_native_path(relative):
+    """Resolve the native lint target only for a verified retired table bridge."""
+    spec = importlib.util.spec_from_file_location("builder", ROOT / ".github/scripts/build-joomla56-package.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    relative = PurePosixPath(relative)
+    assert relative.parent == PurePosixPath("admin/tables")
+    assert str(relative) in builder.SOURCE_RETIRED_MVC_HASHES
+    assert relative in builder.reviewed_table_bridges(ROOT)
+    assert not (ROOT / relative).exists()
+    target, _ = builder.reviewed_table_target(relative.stem)
+    print("admin/src/Table/" + target + ".php")
+
+
 if __name__ == "__main__":
-    verify(*sys.argv[1:])
+    if len(sys.argv) == 3 and sys.argv[1] == "--table-native-path":
+        table_native_path(sys.argv[2])
+    else:
+        verify(*sys.argv[1:])

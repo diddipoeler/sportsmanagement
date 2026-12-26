@@ -642,6 +642,11 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    'admin/tables/matchsingle.php': 'c8e72ed05fa696859458f10179329486d35e89770570fb69ee3276acfb75a0dd',
+    'admin/tables/sportsmanagement.php': '07ca5e01ae7d475c6245e88e443c7017b245eb7c03817bf7ec7df2aee1379a3b',
+    'admin/tables/teamtrainingdata.php': 'd379bbd5e0b0945acecb0cc453acacddbc3a4063f3c86b4abad1818e4c99805a',
+    'admin/tables/player.php': '4662f55258ea963803aa6c003e57d6fc922814201973b56ed00ebfc90d157e39',
+    'admin/tables/jsmgcalendarimport.php': 'f74fa1c6a374dca5b7373cf3b301fff28d097ab21b163d4ab3cfc46dd9ebe2e6',
     'admin/controllers/databasetool.php': 'f18e8a23c04f0d4dbdcce1fe3eb424fc961caa640e309b01610324e49056082e',
     'admin/controllers/cpanel.php': '92dba9813ba7eed511d48c6f404deb76dc034dbeddfaa1bb05579d687a750b8c',
     'admin/controllers/season.php': 'b96f1e2993a64deba41e996e7529c50c3ac41de5e9394dafd2d5f5d3f4c8efa9',
@@ -978,6 +983,21 @@ SOURCE_RETIRED_MVC_HASHES = {
 }
 
 
+# Historical table names that do not follow the standard class-name convention.
+SPECIAL_TABLE_BRIDGES = {
+    'matchsingle': ('MatchSingleTable', 'sportsmanagementTableMatchSingle'),
+    'sportsmanagement': ('LegacySportsmanagementTable', 'sportsmanagementTablesportsmanagement'),
+    'teamtrainingdata': ('TeamTrainingDataTable', 'sportsmanagementTableTeamTrainingData'),
+    'player': ('PersonTable', 'sportsmanagementTableplayer'),
+    'jsmgcalendarimport': ('JsmgcalendarTable', 'GCalendarTableImport'),
+}
+
+
+def reviewed_table_target(name):
+    """Return a reviewed native table class and its historical global alias."""
+    return SPECIAL_TABLE_BRIDGES.get(name, (name.capitalize() + "Table", "sportsmanagementTable" + name))
+
+
 def retired_mvc_alias_registered(root, relative, target):
     """Ensure absent-source cleanup remains tied to its native alias registration."""
     if str(relative) not in SOURCE_RETIRED_MVC_HASHES:
@@ -1056,6 +1076,20 @@ def retired_mvc_alias_registered(root, relative, target):
                 and f"$aliases['sportsmanagementcontroller{name}'] = 'Controller" + r"\\" + target + "';" in code
                 and "$target = $aliases[strtolower($class)] ?? null;" in code
                 and "class_alias($native, $class);" in code)
+    if kind == "table" and name in SPECIAL_TABLE_BRIDGES:
+        native, alias = reviewed_table_target(name)
+        if (target != native or "$target = $aliases[strtolower($class)] ?? null;" not in code
+                or "class_alias($native, $class);" not in code):
+            return False
+        if name in ("player", "sportsmanagement", "jsmgcalendarimport"):
+            return f"$aliases['{alias.lower()}'] = '{native}';" in code
+        # These two retain the shared alias loop, but their case is significant
+        # for the PSR-4 native filename.
+        for names, body in re.findall(r"foreach \(\[([^\]]*)\] as \$name\) \{([^}]+)\}", code, re.S):
+            if (f"'{native[:-5]}'" in names
+                    and "$aliases['sportsmanagementtable' . strtolower($name)] = $name . 'Table';" in body):
+                return True
+        return False
     # Match the alias loop, not an unrelated entry with the same class name.
     for names, body in re.findall(r"foreach \(\[([^\]]*)\] as \$name\) \{([^}]+)\}", code, re.S):
         assignment = f"$aliases['sportsmanagement{kind}' . strtolower($name)] = "
@@ -1095,14 +1129,7 @@ def reviewed_table_bridges(root, extended=False):
     for name in names:
         relative = PurePosixPath("admin/tables") / (name + ".php")
         source = root / relative
-        target = {
-            "player": "PersonTable",
-            "jsmgcalendarimport": "JsmgcalendarTable",
-            "matchsingle": "MatchSingleTable",
-            "sportsmanagement": "LegacySportsmanagementTable",
-            "teamtrainingdata": "TeamTrainingDataTable",
-        }.get(name, name.capitalize() + "Table")
-        alias = "GCalendarTableImport" if name == "jsmgcalendarimport" else "sportsmanagementTable" + name
+        target, alias = reviewed_table_target(name)
         native = root / "admin/src/Table" / (target + ".php")
         if not native.is_file() or native.is_symlink():
             continue
