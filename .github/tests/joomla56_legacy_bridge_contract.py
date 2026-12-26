@@ -78,11 +78,14 @@ def verify_retired_mvc(relative, expected_target=None, expected_alias=None):
     alias = "sportsmanagement" + kind + name
     if client == "admin" and kind == "Table":
         target, alias = builder.reviewed_table_target(name)
+    native_kind = kind
+    if str(relative) == "admin/models/joomleagueimports.php":
+        target, native_kind = "JoomLeagueConversionEngine", "Service"
     assert expected_target is None or expected_target == target, relative
     assert expected_alias is None or expected_alias.lower() == alias.lower(), relative
     assert builder.legacy_cleanup_inventory(ROOT, {relative}) == {
         str(relative): builder.SOURCE_RETIRED_MVC_HASHES[str(relative)]}, relative
-    assert (ROOT / client / "src" / kind / (target + ".php")).is_file(), relative
+    assert (ROOT / client / "src" / native_kind / (target + ".php")).is_file(), relative
     print(f"{relative}: source retired; native {target}, lazy alias and upgrade hash verified")
 
 

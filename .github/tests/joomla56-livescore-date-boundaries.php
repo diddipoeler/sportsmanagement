@@ -30,7 +30,8 @@ namespace {
     {
     }
 
-    require_once dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_calendar/connectors/livescore_j5.php';
+    require_once dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_calendar/src/Connector/CalendarConnectorLoader.php';
+    \Diddipoeler\Module\SportsManagementCalendar\Site\Connector\CalendarConnectorLoader::load(\Diddipoeler\Module\SportsManagementCalendar\Site\Connector\LivescoreConnector::class);
 
     /**
      * Assert the LiveScore date parser accepts only real ISO calendar boundaries.

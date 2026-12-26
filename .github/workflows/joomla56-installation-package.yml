@@ -349,7 +349,7 @@ jobs:
                   native = builder.native_form_bridge_target(root, old)
                   assert native is not None and str(native) in original, old
                   assert old not in original and cleanup.get(old) == digest, old
-              assert len(builder.SOURCE_RETIRED_ADMIN_LAYOUTS) == 186
+              assert len(builder.SOURCE_RETIRED_ADMIN_LAYOUTS) == 187
               assert len(builder.SOURCE_RETIRED_SITE_LAYOUTS) == 142
               for old, digest in (builder.SOURCE_RETIRED_ADMIN_LAYOUTS | builder.SOURCE_RETIRED_SITE_LAYOUTS).items():
                   assert not (root / old).exists(), old
@@ -357,14 +357,14 @@ jobs:
                   native = f"{client}/tmpl/{view}/{filename}"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
-              assert len(builder.SOURCE_RETIRED_VIEW_HASHES) == 128
+              assert len(builder.SOURCE_RETIRED_VIEW_HASHES) == 132
               for old, digest in builder.SOURCE_RETIRED_VIEW_HASHES.items():
                   assert not (root / old).exists(), old
                   client, _, view, _ = Path(old).parts
                   native = f"{client}/src/View/{view.capitalize()}/HtmlView.php"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
-              assert len(builder.SOURCE_RETIRED_MVC_HASHES) == 338
+              assert len(builder.SOURCE_RETIRED_MVC_HASHES) == 347
               for old, digest in builder.SOURCE_RETIRED_MVC_HASHES.items():
                   assert not (root / old).exists(), old
                   client, directory, filename = Path(old).parts
@@ -375,6 +375,8 @@ jobs:
                       native = f"admin/src/Table/{target}.php"
                   if old == "site/models/rankingalltime.php":
                       native = "site/src/Model/RankingalltimeCalculatorModel.php"
+                  if old == "admin/models/joomleagueimports.php":
+                      native = "admin/src/Service/JoomLeagueConversionEngine.php"
                   assert old not in original and cleanup.get(old) == digest, old
                   assert native in original, native
               assert len(builder.SOURCE_RETIRED_MENU_METADATA) == 60
@@ -401,6 +403,12 @@ jobs:
               remaining = all_trial - experimental
               assert not remaining, remaining
               expected.difference_update(str(path) for path in remaining)
+              library_trial = builder.reviewed_mvc_library_trial(root)
+              assert len(library_trial) == 8, library_trial
+              for path in library_trial:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              expected.difference_update(str(path) for path in library_trial)
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

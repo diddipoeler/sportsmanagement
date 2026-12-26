@@ -263,6 +263,7 @@ def duplicate_legacy_menu_metadata(root):
 # Previously reviewed exact administrator layout forwarders physically retired
 # from source. Keep their installer upgrade hashes while native targets exist.
 SOURCE_RETIRED_ADMIN_LAYOUTS = {
+    "admin/views/jlxmlimports/tmpl/form.php": "bf488e04c91ffa753b24258cbed6591254259c82626138663c789c5671aef3c7",
     "admin/views/cpanel/tmpl/default_4.php": "b0eea481c12ca43f25c9d0e8e81721f4fe9d3ec1ba52583d35e4bfbe4dacc314",
     "admin/views/cpanel/tmpl/default_4_start_menu.php": "449cf61d69148a055b2b4ef56fc6c95e4adbcc45d82a22d2bb0016bc80307ab6",
     "admin/views/cpanel/tmpl/default_start_menu.php": "3d5e19feb24a97b15fbce0311d90f0597b7edb7ab73966ef14bbedebae6fb907",
@@ -642,6 +643,15 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "admin/models/jlextdbbimport.php": "fc6c0d0e6ddb9fb9f38c8edd5bb3bed19e309b6760440234470dc86ab254fb27",
+    "admin/models/jlextdfbnetplayerimport.php": "aecf8b418ecfb51df9ad4a95371791443d5175331d67733989c7b22a78fba297",
+    "admin/models/jlextlmoimports.php": "10e8fafe54fa41bc30baf8938036135006c99033f4117f9fffa5c899030c6344",
+    "admin/models/jlextprofleagimport.php": "1c0b9f0fbc10dd58163ecc8546bd260d6622334c1ca814ef834f1a46ab12e58c",
+    "admin/models/jlextsisimport.php": "cba7bd4f4d1e1e4ab4610f68f97d2a3123731467cfd52bf3e541fc715b58e937",
+    "admin/models/jlxmlexports.php": "e20d31b76f0512b45b20183a1a27d7ecee37fbe82a4de84822d962b04ff6cad5",
+    "admin/models/joomleagueimport.php": "d49ccb75d3f70d3147be9934006a86dbe2b7ceb86a60e88b6f2f8fc5bf9daac0",
+    "admin/models/joomleagueimports.php": "15deca92d69931af489724c200fd7a9dcb7c7029cb9ae597573c793fe9edd7d1",
+    "admin/models/sportsmanagement.php": "eea809aa80e6bc282d9dfe316727aaed33f98515563ff229b7f375a7f4d7aba3",
     'admin/tables/matchsingle.php': 'c8e72ed05fa696859458f10179329486d35e89770570fb69ee3276acfb75a0dd',
     'admin/tables/sportsmanagement.php': '07ca5e01ae7d475c6245e88e443c7017b245eb7c03817bf7ec7df2aee1379a3b',
     'admin/tables/teamtrainingdata.php': 'd379bbd5e0b0945acecb0cc453acacddbc3a4063f3c86b4abad1818e4c99805a',
@@ -1056,6 +1066,9 @@ def retired_mvc_alias_registered(root, relative, target):
                       "Service/SportsManagementAdministratorApplicationResolver.php", "Table/SportsManagementTable.php"]
             expected = {
                 "JlxmlimportModel": ["Service/SportsManagementAdministratorApplicationResolver.php", "Model/JlxmlimportModel.php"],
+                "JlxmlexportsModel": ["Model/XmlExportModelTrait.php", "Model/JlxmlexportsModel.php"],
+                "JoomleagueimportModel": ["Service/SportsManagementAdministratorApplicationResolver.php", "Model/JoomleagueimportModel.php"],
+                "JoomLeagueConversionEngine": ["Service/JoomLeagueConversionEngine.php"],
                 "ProjectteamsModel": ["Model/SportsManagementListModel.php", "Service/ProjectRelationService.php", "Model/ProjectteamsModel.php"],
             }
             for reviewed in ("Jsmgcalendar", "Predictionproject", "Predictionround", "Predictiontemplate"):
@@ -1508,6 +1521,10 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 # Verified installer hashes for retired native HTML-view forwarding files.
 SOURCE_RETIRED_VIEW_HASHES = {
+    "admin/views/jlxmlexports/view.html.php": "0605b75007d8f742d99d63c136bffdeed081dec96db39404f5d8bdeb39c2a93c",
+    "admin/views/season/view.html.php": "ad0c459bd6cb92840dbff33e1be44c3183a435f6b54687def664b61c98bd8f92",
+    "admin/views/sportsmanagement/view.html.php": "83dd402b969309a1585c3ba61a797d8456acb8eec30d9491bff16ecf9f9f7145",
+    "admin/views/treetonode/view.html.php": "b2f62ea815ba4e010a56ca28dc6e4c987159f5d4a840cf95aadb413fc5fdb6fd",
     'admin/views/agegroups/view.html.php': '1e1a3fe1388bd0dc5c844a7fffb020e0183bc549e31ed48d2b20fe0df5b1320b',
     'admin/views/clubnames/view.html.php': 'b56d14ac442bd34a94b9898beefd4ae6b7f943f13f3a60f229cfcda9784a8a91',
     'admin/views/clubs/view.html.php': '54c604964d39c8de8aa6e4ff09d977a0bc4dcfda66f5747d16ed6b668e9c7355',
@@ -2793,6 +2810,51 @@ def experimental_native_helper_bridges(root, manifest, native_manifests, extende
     return omissions, replacements
 
 
+# Experimental only: all eight wrappers have native bootstrap replacements.
+# Retain ordinary and upgrade copies until the real Joomla matrix passes.
+MVC_LIBRARY_TRIAL_WRAPPERS = {
+    "admin/libraries/sportsmanagement/controller.php": "3285284196e09cb246fdec0593e34bcc2045618443338fa69c9a504286b26cf5",
+    "admin/libraries/sportsmanagement/formbehavior2.php": "bee113da002c8d0d40465a1af4566e970beea83f9146c4ce549c142b7f8ef595",
+    "admin/libraries/sportsmanagement/model.php": "ffcfd80da14b636ff7b75ff2f0e4bed473620cb7f7c8b89cdbe5b8940d792678",
+    "admin/libraries/sportsmanagement/table.php": "07d0a93fbe569f3dc1f7fa892c74cb69112a96017acf916f8b5d576fc241826d",
+    "admin/libraries/sportsmanagement/view.php": "f58beae51260c0ec32ef5387162fec58ab9dfae654a021171c6e2f30263c700c",
+    "site/libraries/sportsmanagement/controller.php": "4c0392c4b48d8a794f3f4b09b72218d102bc081cea3e585b772d7fc970f3fc46",
+    "site/libraries/sportsmanagement/model.php": "5fedae78bbca6f5a6afb04d7f65764419c38b53ddfa24059de9dfa75ff820ddd",
+    "site/libraries/sportsmanagement/view.php": "184803c407b02768ae58faeee57eae29663b44c5adaa2f6ccd2ead9e96da0eb1",
+}
+
+MVC_LIBRARY_TRIAL_DEPENDENCIES = {
+    "admin/src/Legacy/LegacyAdministratorLibraryAliases.php": "fb08fd41daf75e3b6cb11f942d206c5e64ce02b2ea21e695f662df5f335e657a",
+    "admin/src/Legacy/LegacyBootstrap.php": "0addf198eabfdb63e527ede47bca38b73b80f7d88a775440288a3deacfd1e2ac",
+    "admin/src/Legacy/AdministratorControllerCompatibility.php": "cad1549edccd3dff9834581565dc43bac2fdcdc75c86e9eaf4c81b7a607f217c",
+    "admin/src/Legacy/FormControllerCompatibility.php": "9c54dc18f49d088a1704392594ecfc7965fab78c25dbb74296326e69259d9d70",
+    "admin/src/Legacy/JSMModelAdmin.php": "9a10a49b3380be1f906d41e0816674aba3b42e4cb1957449f2bc8d896f2b0219",
+    "admin/src/Legacy/JSMModelList.php": "5489930c7b40b7425a293b80db8b20e4309c6faa608c0847c5bafd744676b51f",
+    "admin/src/Legacy/JSMModelLegacy.php": "3a15e1f12ecd1458d05618d56ab3c859658ab3041eaf40175f963b2638cb5663",
+    "admin/src/Legacy/TableCompatibility.php": "218f03ae70cbba49de409af778dab14546629f6344ac1c2d8a33c3fdb7150e07",
+    "admin/src/Legacy/sportsmanagementView.php": "ffbd3c7bd52af0d57625db3b4e7209732b9b5f13cdf6b56e5a5b3dd6f85affa3",
+    "site/src/Legacy/LegacySiteLibraryAliases.php": "cc2cfffb1b80e8abb2bcbc8f7fbb0c565ca7e10204dbb222c3d860c8e8a2371b",
+    "site/src/Legacy/LegacyBootstrap.php": "e1e1c4df9b58ec9af82ba4d3143812d47038dbaf5caea660606978b4c2a51aaf",
+    "site/src/Legacy/JSMJoomlaServices.php": "010e1c45c357bad99bf12bce7a482f8234505a760a9ec314ca25117e74feb407",
+    "site/src/Legacy/JSMModelSite.php": "e7892067e17603b8d2e0dd48eaa7ec2831275b9ed47542076b2c22359563eb49",
+    "site/src/Legacy/JSMModelListSite.php": "c7570394caa6b002e5b19e4887d750f96ddd8f9cadb03988fa5137d097e37bc8",
+    "site/src/Legacy/JSMModelLegacySite.php": "497e6c22a043a87591cc3b3b9fe87065e2e172365af1ddad80804398fe7fb825",
+    "site/src/Legacy/SiteControllerCompatibility.php": "bbeec9b4327f7e3073d76dd0349ba89068139c9fe98ca60b32ab2f1ba19668dd",
+    "site/src/Legacy/sportsmanagementView.php": "6cb7206968891c44b659827040664f141125aa7141d5dd53b1c73d7b6f0e1036",
+    "admin/src/Helper/Select2FormBehaviorHelper.php": "0494831ba30d02019dab3d96b0190129f3aebbb9727bfca4c5e021bc736d97c2",
+    "admin/src/Controller/SportsManagementAdminController.php": "161f275359a9dd9ef9ac55e07ca8303a8cdc10c57789b29707765a3d8922f5cb",
+    "admin/src/Controller/SportsManagementFormController.php": "56e667147b2d1b2edde857c160fd384fea34d53a8e5707360917879be52aef64",
+}
+
+
+def reviewed_mvc_library_trial(root):
+    """Omit exact forwarding files only with every reviewed native dependency."""
+    dependencies = reviewed_retired_helpers(root, MVC_LIBRARY_TRIAL_DEPENDENCIES)
+    if len(dependencies) != len(MVC_LIBRARY_TRIAL_DEPENDENCIES):
+        return set()
+    return reviewed_retired_helpers(root, MVC_LIBRARY_TRIAL_WRAPPERS)
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False,
           prune_retired_installer=False, prune_retired_import_helpers=False,
@@ -2856,6 +2918,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     experimental_entries, native_manifests = experimental_native_helper_bridges(
         root, manifest, native_manifests, extended=prune_remaining_helper_bridges)
     redundant.update(experimental_entries)
+    if prune_remaining_helper_bridges:
+        redundant.update(reviewed_mvc_library_trial(root))
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -2976,7 +3040,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Compatibility option: reviewed presentation helper bridges are omitted by default")
+                        help="Experimental: omit reviewed MVC library bridges in reduced installers")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

@@ -106,6 +106,21 @@ jobs:
             flags=(--declared-only --prune-legacy-metadata --prune-admin-layouts --prune-pdf-readmes --prune-site-layouts --prune-retired-installer --prune-retired-import-helpers --prune-native-entrypoints --prune-native-helper-bridges --prune-remaining-helper-bridges)
           fi
           python3 .github/scripts/build-joomla56-package.py "${flags[@]}" --output dist/com_sportsmanagement-joomla5-6.zip
+          if [[ "$REDUCED" == "true" ]]; then
+            python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          import importlib.util
+          spec = importlib.util.spec_from_file_location("builder", Path(".github/scripts/build-joomla56-package.py"))
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          assert len(builder.reviewed_mvc_library_trial(Path.cwd())) == 8
+          with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
+              names = set(archive.namelist())
+              assert not names.intersection(builder.MVC_LIBRARY_TRIAL_WRAPPERS)
+              assert set(builder.MVC_LIBRARY_TRIAL_DEPENDENCIES) <= names
+          PY
+          fi
       - name: Build split component and modules
         run: python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist
       - name: Build pinned 4.24.03 baseline

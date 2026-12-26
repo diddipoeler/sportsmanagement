@@ -18,6 +18,25 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
+    def test_reduced_mvc_library_trial_requires_reviewed_dependency_bytes(self):
+        expected = {PurePosixPath(p) for p in BUILDER.MVC_LIBRARY_TRIAL_WRAPPERS}
+        self.assertEqual(len(expected), 8)
+        self.assertEqual(BUILDER.reviewed_mvc_library_trial(ROOT), expected)
+        self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, expected), {})
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative in BUILDER.MVC_LIBRARY_TRIAL_WRAPPERS | BUILDER.MVC_LIBRARY_TRIAL_DEPENDENCIES:
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / relative).read_bytes())
+            self.assertEqual(BUILDER.reviewed_mvc_library_trial(root), expected)
+            wrapper = next(iter(expected))
+            (root / wrapper).write_bytes(b"<?php // customised wrapper")
+            self.assertEqual(BUILDER.reviewed_mvc_library_trial(root), expected - {wrapper})
+            loader = root / "site/src/Legacy/LegacySiteLibraryAliases.php"
+            loader.write_bytes(b"<?php // unreviewed loader")
+            self.assertEqual(BUILDER.reviewed_mvc_library_trial(root), set())
+
     def test_retired_calendar_bridges_and_lazy_browser(self):
         module = ROOT / "modules/mod_sportsmanagement_calendar"
         manifest = ET.parse(module / "mod_sportsmanagement_calendar.xml").getroot()
@@ -573,7 +592,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 338)
+        self.assertEqual(len(retired), 347)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT) |
@@ -591,6 +610,8 @@ class OptionalFilesTest(unittest.TestCase):
                       else name.capitalize() + kind)
             if client == "admin" and kind == "Table":
                 target, _ = BUILDER.reviewed_table_target(name)
+            if str(path) == "admin/models/joomleagueimports.php":
+                kind, target = "Service", "JoomLeagueConversionEngine"
             self.assertTrue((ROOT / client / "src" / kind / (target + ".php")).is_file())
 
     def test_retired_projectteam_controllers_require_exact_native_alias(self):
@@ -794,7 +815,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_views_preserve_alias_and_cleanup_hash(self):
         retired = BUILDER.SOURCE_RETIRED_VIEW_HASHES
-        self.assertEqual(len(retired), 128)
+        self.assertEqual(len(retired), 132)
         paths = {PurePosixPath(path) for path in retired}
         selected = BUILDER.reviewed_administrator_view_bridges(ROOT) | BUILDER.reviewed_site_view_bridges(ROOT)
         self.assertTrue(paths <= selected)
@@ -1245,7 +1266,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_admin_layouts_keep_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_ADMIN_LAYOUTS
-        self.assertEqual(len(retired), 186)
+        self.assertEqual(len(retired), 187)
         selected = (BUILDER.legacy_agegroup_layout_bridges(ROOT)
                     | BUILDER.legacy_season_layout_bridges(ROOT)
                     | BUILDER.reviewed_admin_list_layout_bridges(ROOT))
