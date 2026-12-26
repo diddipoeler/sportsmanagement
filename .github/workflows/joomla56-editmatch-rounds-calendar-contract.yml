@@ -4,14 +4,18 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/editmatch.php'
+      - 'site/src/Controller/EditmatchController.php'
       - 'admin/controllers/rounds.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - '.github/tests/joomla56_editmatch_rounds_calendar_bridge.php'
       - '.github/workflows/joomla56-editmatch-rounds-calendar-contract.yml'
   pull_request:
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/editmatch.php'
+      - 'site/src/Controller/EditmatchController.php'
       - 'admin/controllers/rounds.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - '.github/tests/joomla56_editmatch_rounds_calendar_bridge.php'
@@ -27,7 +31,9 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
-          php -l site/controllers/editmatch.php
+          set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editmatch.php
+          php -l site/src/Controller/EditmatchController.php
           php -l admin/controllers/rounds.php
           php -l modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php
           php -l .github/tests/joomla56_editmatch_rounds_calendar_bridge.php

@@ -5,7 +5,9 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/editmatch.php'
+      - 'site/src/Controller/EditmatchController.php'
       - 'admin/src/Service/FinderRelationNotifier.php'
       - 'modules/mod_sportsmanagement_navigation_menu/helper.php'
       - 'modules/mod_sportsmanagement_navigation_menu/src/**'
@@ -19,7 +21,9 @@ on:
     branches:
       - master
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/editmatch.php'
+      - 'site/src/Controller/EditmatchController.php'
       - 'admin/src/Service/FinderRelationNotifier.php'
       - 'modules/mod_sportsmanagement_navigation_menu/helper.php'
       - 'modules/mod_sportsmanagement_navigation_menu/src/**'
@@ -40,9 +44,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editmatch.php
 
           files=(
-            site/controllers/editmatch.php
+            site/src/Controller/EditmatchController.php
             admin/src/Service/FinderRelationNotifier.php
             modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php
             modules/mod_sportsmanagement_navigation_menu/services/provider.php
@@ -59,7 +64,6 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq "LegacySiteControllerAliases::load('editmatch')" site/controllers/editmatch.php
 
           grep -Fq 'use Joomla\Database\ParameterType;' admin/src/Service/FinderRelationNotifier.php
           grep -Fq -- '->createQuery()' admin/src/Service/FinderRelationNotifier.php

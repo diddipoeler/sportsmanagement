@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
 $checks = [
-    'site/controllers/predictionranking.php' => [
-        "LegacySiteControllerAliases::load('predictionranking')",
+    'site/src/Controller/PredictionrankingController.php' => [
+        'class PredictionrankingController',
     ],
     'site/src/Legacy/LegacySiteControllerAliases.php' => [
         "'predictionranking' => 'PredictionrankingController'",

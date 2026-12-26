@@ -10,6 +10,7 @@ on:
       - 'site/src/Controller/AllpersonsController.php'
       - 'site/controllers/ajax.json.php'
       - 'site/controllers/editmatch.php'
+      - 'site/src/Controller/EditmatchController.php'
       - 'site/controllers/editperson.php'
       - 'site/src/Controller/EditpersonController.php'
       - 'admin/controllers/ajax.php'
@@ -49,6 +50,7 @@ on:
       - 'site/src/Controller/AllpersonsController.php'
       - 'site/controllers/ajax.json.php'
       - 'site/controllers/editmatch.php'
+      - 'site/src/Controller/EditmatchController.php'
       - 'site/controllers/editperson.php'
       - 'site/src/Controller/EditpersonController.php'
       - 'admin/controllers/ajax.php'
@@ -91,6 +93,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editmatch.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editperson.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/allpersons.php
 
@@ -99,7 +102,7 @@ jobs:
             admin/src/Legacy/LegacyControllerAliases.php
             site/src/Controller/AllpersonsController.php
             site/controllers/ajax.json.php
-            site/controllers/editmatch.php
+            site/src/Controller/EditmatchController.php
             site/src/Controller/EditpersonController.php
             admin/controllers/ajax.php
             admin/controllers/ajax.json.php
@@ -142,7 +145,6 @@ jobs:
 
           grep -Fq "'allpersons' => 'AllpersonsController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias(AjaxController::class' site/controllers/ajax.json.php
-          grep -Fq "LegacySiteControllerAliases::load('editmatch')" site/controllers/editmatch.php
           grep -Fq "'editmatch' => 'EditmatchController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq "'editperson' => 'EditpersonController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Eq 'class_alias\(AjaxController::class|LegacyControllerAliases::load(Admin|Form|Native)Bridge\(.AjaxController.,' admin/controllers/ajax.php
@@ -172,7 +174,7 @@ jobs:
           if grep -Fq '@version    4.24.00' \
             site/src/Controller/AllpersonsController.php \
             site/controllers/ajax.json.php \
-            site/controllers/editmatch.php \
+            site/src/Controller/EditmatchController.php \
             site/src/Controller/EditpersonController.php \
             admin/controllers/ajax.json.php \
             admin/src/Controller/AjaxController.php \

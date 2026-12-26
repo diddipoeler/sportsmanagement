@@ -7,7 +7,9 @@ on:
     paths:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/eventsranking.php'
+      - 'site/src/Controller/EventsrankingController.php'
       - 'site/controllers/jlxmlexports.php'
+      - 'site/src/Controller/JlxmlexportsController.php'
       - 'admin/models/fields/actseason.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
@@ -18,7 +20,9 @@ on:
     paths:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/eventsranking.php'
+      - 'site/src/Controller/EventsrankingController.php'
       - 'site/controllers/jlxmlexports.php'
+      - 'site/src/Controller/JlxmlexportsController.php'
       - 'admin/models/fields/actseason.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
@@ -34,10 +38,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/jlxmlexports.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/eventsranking.php
 
           files=(
-            site/controllers/eventsranking.php
-            site/controllers/jlxmlexports.php
+            site/src/Controller/EventsrankingController.php
+            site/src/Controller/JlxmlexportsController.php
             admin/models/fields/actseason.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           )
@@ -50,12 +56,10 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq "LegacySiteControllerAliases::load('eventsranking')" site/controllers/eventsranking.php
           grep -Fq "'eventsranking' => 'EventsrankingController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php
 
-          grep -Fq "LegacySiteControllerAliases::load('jlxmlexports')" site/controllers/jlxmlexports.php
           grep -Fq "'jlxmlexports' => 'JlxmlexportsController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php

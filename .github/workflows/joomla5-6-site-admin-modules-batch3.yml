@@ -4,9 +4,11 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictiongame.php'
       - 'site/src/Controller/PredictiongameController.php'
       - 'site/controllers/predictionranking.php'
+      - 'site/src/Controller/PredictionrankingController.php'
       - 'site/controllers/predictionresults.php'
       - 'site/src/Controller/PredictionresultsController.php'
       - 'site/controllers/predictionuser.php'
@@ -26,9 +28,11 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictiongame.php'
       - 'site/src/Controller/PredictiongameController.php'
       - 'site/controllers/predictionranking.php'
+      - 'site/src/Controller/PredictionrankingController.php'
       - 'site/controllers/predictionresults.php'
       - 'site/src/Controller/PredictionresultsController.php'
       - 'site/controllers/predictionuser.php'
@@ -57,6 +61,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionranking.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionusers.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionuser.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictiongame.php
@@ -64,7 +69,7 @@ jobs:
 
           files=(
             site/src/Controller/PredictiongameController.php
-            site/controllers/predictionranking.php
+            site/src/Controller/PredictionrankingController.php
             site/src/Controller/PredictionresultsController.php
             site/src/Controller/PredictionusersController.php
             admin/controllers/eventtype.php
@@ -105,7 +110,6 @@ jobs:
           grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq -- "LegacySiteControllerAliases::load('predictionranking');" site/controllers/predictionranking.php
           grep -Fq -- "'predictionranking' => 'PredictionrankingController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- "'predictionresults' => 'PredictionresultsController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- "'predictionuser' => 'PredictionusersController'" site/src/Legacy/LegacySiteControllerAliases.php

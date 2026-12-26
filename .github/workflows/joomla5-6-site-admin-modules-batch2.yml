@@ -4,10 +4,13 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/eventsranking.php'
+      - 'site/src/Controller/EventsrankingController.php'
       - 'site/controllers/imagehandler.php'
       - 'site/src/Controller/ImagehandlerController.php'
       - 'site/controllers/jlxmlexports.php'
+      - 'site/src/Controller/JlxmlexportsController.php'
       - 'site/controllers/predictionentry.php'
       - 'site/src/Controller/PredictionentryController.php'
       - 'admin/controllers/databasetool.php'
@@ -18,10 +21,13 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/eventsranking.php'
+      - 'site/src/Controller/EventsrankingController.php'
       - 'site/controllers/imagehandler.php'
       - 'site/src/Controller/ImagehandlerController.php'
       - 'site/controllers/jlxmlexports.php'
+      - 'site/src/Controller/JlxmlexportsController.php'
       - 'site/controllers/predictionentry.php'
       - 'site/src/Controller/PredictionentryController.php'
       - 'admin/controllers/databasetool.php'
@@ -41,13 +47,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/jlxmlexports.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/eventsranking.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionentry.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/imagehandler.php
 
           files=(
-            site/controllers/eventsranking.php
+            site/src/Controller/EventsrankingController.php
             site/src/Controller/ImagehandlerController.php
-            site/controllers/jlxmlexports.php
+            site/src/Controller/JlxmlexportsController.php
             site/src/Controller/PredictionentryController.php
             admin/controllers/databasetool.php
             admin/controllers/databasetools.php
@@ -75,13 +83,11 @@ jobs:
             fi
           done
 
-          grep -Fq -- "LegacySiteControllerAliases::load('eventsranking');" site/controllers/eventsranking.php
           grep -Fq -- "'eventsranking' => 'EventsrankingController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- "'imagehandler' => 'ImagehandlerController'" site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq -- "LegacySiteControllerAliases::load('jlxmlexports');" site/controllers/jlxmlexports.php
           grep -Fq -- "'jlxmlexports' => 'JlxmlexportsController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- "'predictionentry' => 'PredictionentryController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- "LegacyControllerAliases::loadNativeBridge('DatabasetoolController', 'sportsmanagementControllerDatabaseTool');" admin/controllers/databasetool.php

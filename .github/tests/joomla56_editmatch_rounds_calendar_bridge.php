@@ -12,15 +12,22 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
 $checks = [
-    'site/controllers/editmatch.php' => [
-        'if (!is_file($nativeController))',
-        'require_once $nativeController;',
-        'class_alias(EditmatchController::class',
+    'site/src/Legacy/LegacySiteControllerAliases.php' => [
+        "'editmatch' => 'EditmatchController'",
+        'if (!is_file($file))',
+        'require_once $file;',
+        'class_alias($native, $legacy)',
+    ],
+    'site/src/Controller/EditmatchController.php' => [
+        'class EditmatchController',
     ],
     'admin/controllers/rounds.php' => [
-        'if (!is_file($dependency))',
-        'require_once $dependency;',
-        'class_alias(RoundsController::class',
+        "LegacyControllerAliases::loadAdminBridge('RoundsController', 'sportsmanagementControllerrounds')",
+    ],
+    'admin/src/Legacy/LegacyControllerAliases.php' => [
+        'if (!is_file($file))',
+        'require_once $file;',
+        'class_alias($native, $legacy)',
     ],
     'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php' => [
         '$calendar->modid = max(0, $moduleId);',

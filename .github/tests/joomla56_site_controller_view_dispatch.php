@@ -44,8 +44,12 @@ namespace {
 
     require_once $root . '/site/src/Controller/EventsrankingController.php';
     require_once $root . '/site/src/Controller/JlxmlexportsController.php';
-    require_once $root . '/site/controllers/eventsranking.php';
-    require_once $root . '/site/controllers/jlxmlexports.php';
+    require_once $root . '/site/src/Legacy/LegacySiteControllerAliases.php';
+    foreach (['eventsranking', 'jlxmlexports'] as $name) {
+        if (!\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteControllerAliases::loadReviewed($name)) {
+            throw new \RuntimeException('Native controller loading failed: ' . $name);
+        }
+    }
 
     $input = new class {
         public array $values = [];

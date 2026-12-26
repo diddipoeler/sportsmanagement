@@ -514,7 +514,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 201)
+        self.assertEqual(len(retired), 209)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT) |
@@ -609,6 +609,9 @@ class OptionalFilesTest(unittest.TestCase):
     def test_current_reviewed_site_controller_bridges(self):
         excluded = BUILDER.reviewed_site_controller_bridges(ROOT)
         self.assertEqual(len(excluded), 16)
+        # All verified site controller forwarders are now retired in source,
+        # while AJAX entry points and the native class map remain available.
+        self.assertTrue(all(not (ROOT / path).exists() for path in excluded))
         self.assertIn(PurePosixPath("site/controllers/predictionranking.php"), excluded)
         extended = BUILDER.reviewed_site_controller_bridges(ROOT, extended=True)
         self.assertEqual(extended, excluded)

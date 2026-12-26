@@ -7,6 +7,7 @@ on:
     paths:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionranking.php'
+      - 'site/src/Controller/PredictionrankingController.php'
       - 'admin/models/fields/userlist.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
@@ -18,6 +19,7 @@ on:
     paths:
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionranking.php'
+      - 'site/src/Controller/PredictionrankingController.php'
       - 'admin/models/fields/userlist.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
@@ -34,9 +36,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionranking.php
 
           files=(
-            site/controllers/predictionranking.php
+            site/src/Controller/PredictionrankingController.php
             admin/models/fields/userlist.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
@@ -50,7 +53,6 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq "LegacySiteControllerAliases::load('predictionranking')" site/controllers/predictionranking.php
           grep -Fq "'predictionranking' => 'PredictionrankingController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php

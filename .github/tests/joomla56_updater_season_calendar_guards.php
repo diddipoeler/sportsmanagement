@@ -12,16 +12,22 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
 $checks = [
-    'site/controllers/updsportsmanagement.php' => [
-        'if (!is_file($nativeController))',
-        'require_once $nativeController;',
-        'class_alias(UpdsportsmanagementController::class',
+    'site/src/Legacy/LegacySiteControllerAliases.php' => [
+        "'updsportsmanagement' => 'UpdsportsmanagementController'",
+        'if (!is_file($file))',
+        'require_once $file;',
+        'class_alias($native, $legacy)',
+    ],
+    'site/src/Controller/UpdsportsmanagementController.php' => [
+        'class UpdsportsmanagementController',
     ],
     'admin/controllers/season.php' => [
-        "__DIR__ . '/../src/Controller/SportsManagementFormController.php'",
-        "__DIR__ . '/../src/Controller/SeasonController.php'",
-        'if (!is_file($dependency))',
-        'class_alias(SeasonController::class',
+        "LegacyControllerAliases::loadFormBridge('SeasonController', 'sportsmanagementControllerseason')",
+    ],
+    'admin/src/Legacy/LegacyControllerAliases.php' => [
+        'if (!is_file($file))',
+        'require_once $file;',
+        'class_alias($native, $legacy)',
     ],
     'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php' => [
         'strlen($layout) > 100',

@@ -5,7 +5,9 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/updsportsmanagement.php'
+      - 'site/src/Controller/UpdsportsmanagementController.php'
       - 'admin/models/fields/parentdivision.php'
       - 'admin/src/Field/ParentdivisionField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
@@ -15,7 +17,9 @@ on:
     branches:
       - master
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/updsportsmanagement.php'
+      - 'site/src/Controller/UpdsportsmanagementController.php'
       - 'admin/models/fields/parentdivision.php'
       - 'admin/src/Field/ParentdivisionField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
@@ -33,15 +37,17 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
+          set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/updsportsmanagement.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
-          php -l site/controllers/updsportsmanagement.php
+          php -l site/src/Controller/UpdsportsmanagementController.php
           php -l admin/src/Field/ParentdivisionField.php
           php -l modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
       - name: Required migration metadata
         run: |
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
           files=(
-            site/controllers/updsportsmanagement.php
+            site/src/Controller/UpdsportsmanagementController.php
             admin/src/Field/ParentdivisionField.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           )
@@ -54,7 +60,6 @@ jobs:
       - name: Compatibility bridge assertions
         run: |
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
-          grep -Fq -- "LegacySiteControllerAliases::load('updsportsmanagement');" site/controllers/updsportsmanagement.php
           grep -Fq -- "'updsportsmanagement' => 'UpdsportsmanagementController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteControllerAliases.php
@@ -66,6 +71,6 @@ jobs:
         run: |
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
           ! grep -R '@version[[:space:]]\+4\.24' \
-            site/controllers/updsportsmanagement.php \
+            site/src/Controller/UpdsportsmanagementController.php \
             admin/src/Field/ParentdivisionField.php \
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php

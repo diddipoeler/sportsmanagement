@@ -7,6 +7,7 @@ on:
       - 'admin/src/Legacy/LegacyControllerAliases.php'
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/uefawertung.php'
+      - 'site/src/Controller/UefawertungController.php'
       - 'admin/controllers/predictionproject.php'
       - 'admin/src/Controller/PredictionprojectController.php'
       - 'admin/controllers/predictionround.php'
@@ -27,6 +28,7 @@ on:
       - 'admin/src/Legacy/LegacyControllerAliases.php'
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/uefawertung.php'
+      - 'site/src/Controller/UefawertungController.php'
       - 'admin/controllers/predictionproject.php'
       - 'admin/src/Controller/PredictionprojectController.php'
       - 'admin/controllers/predictionround.php'
@@ -53,9 +55,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/uefawertung.php
 
           files=(
-            site/controllers/uefawertung.php
+            site/src/Controller/UefawertungController.php
             admin/controllers/predictionproject.php
             admin/controllers/predictionround.php
             admin/controllers/predictionrounds.php
@@ -91,7 +94,6 @@ jobs:
             fi
           done
 
-          grep -Fq "LegacySiteControllerAliases::load('uefawertung')" site/controllers/uefawertung.php
           grep -Fq "'uefawertung' => 'UefawertungController'" site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'class_alias($native, $legacy)' site/src/Legacy/LegacySiteControllerAliases.php
           grep -Fq 'SportsManagement native controller could not be loaded:' site/src/Legacy/LegacySiteControllerAliases.php

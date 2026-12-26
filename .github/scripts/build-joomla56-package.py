@@ -642,6 +642,14 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "site/controllers/editmatch.php": "8b0002031d3bf5b34a587257b31f02898a777854c39c406af3f86c0d82885ea0",
+    "site/controllers/eventsranking.php": "705e0c0d2169c253eee74f24eee98ac85322b2bfae4b9975053c8a76723616ea",
+    "site/controllers/jlxmlexports.php": "2bf8ff6117ea13031a4c8854ab0759385d41bdb84c4faa49d50590e1e9e70c2f",
+    "site/controllers/predictionranking.php": "3f3d6c7ad4bfeb04d863b1c40b4c5380752cf78db0ab50831d5f802ccaf64071",
+    "site/controllers/results.php": "2593da8ee6fe29c43f384fa8158b80f1e818aa62c71713d6fc19883d5de13d95",
+    "site/controllers/treetonode.php": "39ad336276c34f2774500d3036c568b69de3813369e0600ea0f61e027df395ce",
+    "site/controllers/uefawertung.php": "7d6699cf72a8ac353edc62e661dad563f064adc4c10acd2569d9adcca6dcea12",
+    "site/controllers/updsportsmanagement.php": "f68016029a46951b62a7f24c49be078b860f04b7bd1b029d0c6c2c067f9d79ea",
     "site/controllers/allpersons.php": "1a23b9f473f0bc1426b3403a2428e1ec06b0515d9b34ac6c76baff23c43c3cd9",
     "site/controllers/editperson.php": "49efbbf3b89474081349e167f3bfd4324c0142d6ecadf94b39889a39217262d9",
     "site/controllers/imagehandler.php": "195db5c4baf971e9bad4aa886c18958f85012c863ba7e716a1373a86ab6e2a8d",

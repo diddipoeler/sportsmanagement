@@ -30,24 +30,28 @@ foreach ($bridges as $path => [$controller, $legacyAlias]) {
     $absolutePath = $root . '/' . $path;
     $source = is_file($absolutePath) ? file_get_contents($absolutePath) : false;
 
-    if ($source === false) {
+    $site = str_starts_with($path, 'site/');
+    if ($site && (file_exists($absolutePath) || is_link($absolutePath))) {
+        $errors[] = "$path: retired frontend bridge still exists";
+    }
+    if (!$site && $source === false) {
         $errors[] = "$path: legacy bridge is missing";
         continue;
     }
 
-    $site = str_starts_with($path, 'site/');
     $loader = $site ? 'LegacySiteControllerAliases' : 'LegacyControllerAliases';
     $loaderPath = dirname($absolutePath) . '/../src/Legacy/' . $loader . '.php';
     $loaderSource = is_file($loaderPath) ? file_get_contents($loaderPath) : '';
     $name = pathinfo($path, PATHINFO_FILENAME);
-    if (!str_contains($source, "require_once __DIR__ . '/../src/Legacy/{$loader}.php';")) {
+    if (!$site && !str_contains($source, "require_once __DIR__ . '/../src/Legacy/{$loader}.php';")) {
         $errors[] = "$path: shared controller loader must use the local component path";
     }
     $expectedCall = $site
         ? "LegacySiteControllerAliases::load('{$name}')"
         : "LegacyControllerAliases::loadNativeBridge('{$controller}', '{$legacyAlias}')";
-    if (!str_contains($source, $expectedCall)
+    if ((!$site && !str_contains($source, $expectedCall))
         || ($site && (!str_contains($loaderSource, "'{$name}' => '{$controller}'")
+            || !str_contains($loaderSource, 'self::load($name);')
             || strcasecmp($legacyAlias, 'sportsmanagementController' . $name) !== 0))) {
         $errors[] = "$path: legacy class alias mapping has changed";
     }
@@ -64,7 +68,7 @@ foreach ($bridges as $path => [$controller, $legacyAlias]) {
         $errors[] = "$path: native controller class is missing";
     }
 
-    if (str_contains($source, 'JPATH_SITE') || str_contains($source, 'JPATH_ADMINISTRATOR')) {
+    if (!$site && (str_contains($source, 'JPATH_SITE') || str_contains($source, 'JPATH_ADMINISTRATOR'))) {
         $errors[] = "$path: legacy loader still depends on Joomla path constants";
     }
 }

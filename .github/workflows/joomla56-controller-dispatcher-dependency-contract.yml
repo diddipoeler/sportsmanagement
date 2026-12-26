@@ -4,14 +4,18 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionranking.php'
+      - 'site/src/Controller/PredictionrankingController.php'
       - 'admin/controllers/githubinstall.php'
       - 'modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php'
       - '.github/tests/joomla56_controller_dispatcher_dependency_contract.php'
       - '.github/workflows/joomla56-controller-dispatcher-dependency-contract.yml'
   pull_request:
     paths:
+      - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/controllers/predictionranking.php'
+      - 'site/src/Controller/PredictionrankingController.php'
       - 'admin/controllers/githubinstall.php'
       - 'modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php'
       - '.github/tests/joomla56_controller_dispatcher_dependency_contract.php'
@@ -27,7 +31,9 @@ jobs:
           php-version: '8.3'
       - name: Check PHP syntax
         run: |
-          php -l site/controllers/predictionranking.php
+          set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionranking.php
+          php -l site/src/Controller/PredictionrankingController.php
           php -l admin/controllers/githubinstall.php
           php -l modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
           php -l .github/tests/joomla56_controller_dispatcher_dependency_contract.php
