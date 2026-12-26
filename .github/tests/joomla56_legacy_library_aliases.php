@@ -64,10 +64,7 @@ namespace {
 
     foreach ($entries as $file => $aliases) {
         $entry = "$root/$client/libraries/sportsmanagement/$file";
-        if ($file === 'arrayhelper.php') {
-            require $entry;
-            require $entry;
-        } elseif (is_file($entry)) {
+        if (is_file($entry)) {
             throw new \RuntimeException('Retired compatibility entry still exists: ' . $entry);
         }
         foreach ($aliases as $legacy => $target) {

@@ -36,17 +36,16 @@ jobs:
           if browser_replacement not in browser_text:
               raise SystemExit('browser.php metadata anchor not found; refusing unsafe rewrite')
 
-          ical = Path('admin/helpers/iCalUtilityFunctions.class.php')
-          ical_text = ical.read_text(encoding='utf-8')
-          ical_header = " * iCalcreator class v2.10.5\n * copyright (c) 2007-2011 Kjell-Inge Gustafsson kigkonsult"
-          ical_header_replacement = " * iCalcreator class v2.10.5\n * @version 2.10.5\n * @author Kjell-Inge Gustafsson, kigkonsult <ical@kigkonsult.se>\n * @copyright Copyright (c) 2007-2011 Kjell-Inge Gustafsson kigkonsult\n * @license GNU Lesser General Public License version 2.1 or later\n *\n * copyright (c) 2007-2011 Kjell-Inge Gustafsson kigkonsult"
-          if ical_header_replacement not in ical_text:
-              raise SystemExit('iCal metadata anchor not found; refusing unsafe rewrite')
-
-          ternary = "$tzid = (isset($theDate['tz'])) ? $theDate['tz'] : (7 == count($theDate)) ? end($theDate) : null;"
-          ternary_replacement = "$tzid = (isset($theDate['tz'])) ? $theDate['tz'] : ((7 == count($theDate)) ? end($theDate) : null);"
-          if ternary_replacement not in ical_text:
-              raise SystemExit('iCal nested ternary anchor not found; refusing unsafe rewrite')
+          for retired in ('admin/helpers/iCalcreator.class.php',
+                          'admin/helpers/iCalUtilityFunctions.class.php',
+                          'site/helpers/iCalcreator.php'):
+              if Path(retired).exists():
+                  raise SystemExit(f'Retired calendar library still present: {retired}')
+          for name in ('IcalParser.php', 'IcalRecurrenceParser.php', 'CalendarEvent.php'):
+              source = Path('admin/src/Legacy/Calendar') / name
+              text = source.read_text(encoding='utf-8')
+              if not all(tag in text for tag in ('@version', '@author', '@copyright', '@license')):
+                  raise SystemExit(f'Missing calendar source attribution: {source}')
           PY
 
       - name: Validate changed PHP files

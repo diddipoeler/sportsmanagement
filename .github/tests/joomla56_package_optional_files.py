@@ -18,26 +18,59 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
-    def test_reduced_obsolete_helpers_require_exact_files_and_no_runtime_references(self):
-        expected = {PurePosixPath(p) for p in BUILDER.OBSOLETE_HELPER_TRIAL_FILES}
+    def test_retired_obsolete_helpers_require_dependencies_and_no_runtime_references(self):
+        expected = {PurePosixPath(p) for p in BUILDER.SOURCE_RETIRED_OBSOLETE_HELPERS}
         self.assertEqual(len(expected), 5)
+        self.assertTrue(all(not (ROOT / p).exists() for p in expected))
         self.assertEqual(BUILDER.obsolete_helper_runtime_references(ROOT), set())
-        self.assertEqual(BUILDER.reviewed_obsolete_helper_trial(ROOT), expected)
+        self.assertEqual(BUILDER.reviewed_obsolete_helpers(ROOT), expected)
         self.assertEqual(BUILDER.legacy_cleanup_inventory(ROOT, expected), {})
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for relative in BUILDER.OBSOLETE_HELPER_TRIAL_FILES | BUILDER.OBSOLETE_HELPER_TRIAL_DEPENDENCIES:
+            for relative in BUILDER.OBSOLETE_HELPER_DEPENDENCIES:
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / relative).read_bytes())
-            self.assertEqual(BUILDER.reviewed_obsolete_helper_trial(root), expected)
+            self.assertEqual(BUILDER.reviewed_obsolete_helpers(root), expected)
             consumer = root / "site/src/old_consumer.php"
             consumer.write_text("<?php require 'iCalcreator.php';")
             self.assertEqual(BUILDER.obsolete_helper_runtime_references(root), {"site/src/old_consumer.php"})
-            self.assertEqual(BUILDER.reviewed_obsolete_helper_trial(root), set())
+            self.assertEqual(BUILDER.reviewed_obsolete_helpers(root), set())
             consumer.unlink()
-            (root / "site/libraries/sportsmanagement/arrayhelper.php").write_bytes(b"<?php // customised")
-            self.assertEqual(BUILDER.reviewed_obsolete_helper_trial(root), set())
+            wrapper = PurePosixPath("site/libraries/sportsmanagement/arrayhelper.php")
+            (root / wrapper).parent.mkdir(parents=True, exist_ok=True)
+            (root / wrapper).write_bytes(b"<?php // customised")
+            self.assertEqual(BUILDER.reviewed_obsolete_helpers(root), expected - {wrapper})
+            (root / "site/src/Legacy/ArrayHelperCompatibility.php").write_bytes(b"<?php // changed")
+            self.assertEqual(BUILDER.reviewed_obsolete_helpers(root), set())
+
+    def test_all_declared_modules_and_plugins_use_native_entrypoints(self):
+        manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
+        modules = manifest.findall("modules/module")
+        plugins = manifest.findall("plugins/plugin")
+        self.assertEqual(len(modules), 30)
+        self.assertEqual(len(plugins), 8)
+        for node in modules + plugins:
+            is_module = node.tag == "module"
+            name = node.get(node.tag)
+            base = ("admin/modules" if node.get("client") == "administrator" else "modules") if is_module else "plugins"
+            directory = ROOT / base / name
+            element = name if is_module else node.get("element")
+            with self.subTest(extension=name):
+                xml = ET.parse(directory / (element + ".xml")).getroot()
+                self.assertTrue(xml.findtext("namespace", "").strip())
+                self.assertTrue({"services", "src"} <= {n.text.strip() for n in xml.findall("files/folder")})
+                self.assertTrue((directory / "services/provider.php").is_file())
+                if is_module:
+                    self.assertTrue((directory / "src/Dispatcher/Dispatcher.php").is_file())
+                else:
+                    self.assertTrue(list((directory / "src/Extension").glob("*.php")))
+                expected = {"script.php"} if name == "jsm_search" else set()
+                self.assertEqual({p.name for p in directory.glob("*.php")}, expected)
+                self.assertEqual({n.text.strip() for n in xml.findall("files/filename")
+                                  if n.text.strip().endswith(".php")}, expected)
+                if expected:
+                    self.assertEqual(xml.findtext("scriptfile"), "script.php")
 
     def test_retired_mvc_library_bridges_require_reviewed_dependency_bytes(self):
         expected = {PurePosixPath(p) for p in BUILDER.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES}

@@ -2861,11 +2861,9 @@ def reviewed_mvc_library_bridges(root):
     return reviewed
 
 
-# Experimental only: old bundled calendar and SEPA libraries have no direct
-# first-party runtime consumers; the array helper now has a lazy native alias.
-# Preserve existing installations and keep ordinary installers unchanged until
-# reduced Joomla 5 and 6 reinstall/upgrade has been verified.
-OBSOLETE_HELPER_TRIAL_FILES = {
+# Source retirement validated by all four reduced real installation jobs (51978814063).
+# Keep old copies in existing installations; external custom consumers may exist.
+SOURCE_RETIRED_OBSOLETE_HELPERS = {
     "admin/helpers/iCalcreator.class.php": "5fec0d421fe1fd8470d734d289d18d2b4e4b510a53e035b487b36e57b0024ea4",
     "admin/helpers/iCalUtilityFunctions.class.php": "406a18421b0191e4b3153588bbe05b529e8105250c68447a8d707e1c2e8d4e8f",
     "site/helpers/iCalcreator.php": "aa491f82a9ba454df77bb910f1fc7c1bdad3323871c2d16d6fd64dd9db5e6d36",
@@ -2873,7 +2871,7 @@ OBSOLETE_HELPER_TRIAL_FILES = {
     "site/libraries/sportsmanagement/arrayhelper.php": "1ee5caff090fddec096da6658c9b3b8bbc7b2e733afca1e474bd124bb4f30a3f",
 }
 
-OBSOLETE_HELPER_TRIAL_DEPENDENCIES = {
+OBSOLETE_HELPER_DEPENDENCIES = {
     "admin/src/Legacy/Calendar/IcalParser.php": "7b619ee42aff150b5aed3c00e846ba75ccf35a1dc62439d463c10c11a0f63e29",
     "admin/src/Legacy/Calendar/IcalRecurrenceParser.php": "005f4bb791e6b6837d9515a44fdf06684271e47908f12ad5057187aa5c85f72e",
     "admin/src/Legacy/Calendar/CalendarEvent.php": "805d9585829f67d838b2cbcf4114ea132e7f834b0efd286a9e4a781d5baf268d",
@@ -2898,22 +2896,25 @@ def obsolete_helper_runtime_references(root):
     for folder in ("admin", "site", "modules", "plugins"):
         for source in (root / folder).rglob("*.php"):
             name = source.relative_to(root).as_posix()
-            if name in OBSOLETE_HELPER_TRIAL_FILES or source.is_symlink():
+            if name in SOURCE_RETIRED_OBSOLETE_HELPERS or source.is_symlink():
                 continue
             if pattern.search(source.read_text(encoding="utf-8", errors="replace")):
                 references.add(name)
     return references
 
 
-def reviewed_obsolete_helper_trial(root):
-    """Return all five experimental omissions only if the entire review still matches."""
-    candidates = reviewed_retired_helpers(root, OBSOLETE_HELPER_TRIAL_FILES)
-    dependencies = reviewed_retired_helpers(root, OBSOLETE_HELPER_TRIAL_DEPENDENCIES)
-    if (len(candidates) != len(OBSOLETE_HELPER_TRIAL_FILES)
-            or len(dependencies) != len(OBSOLETE_HELPER_TRIAL_DEPENDENCIES)
+def reviewed_obsolete_helpers(root):
+    """Omit only reviewed originals with unchanged native dependencies and no consumers."""
+    dependencies = reviewed_retired_helpers(root, OBSOLETE_HELPER_DEPENDENCIES)
+    if (len(dependencies) != len(OBSOLETE_HELPER_DEPENDENCIES)
             or obsolete_helper_runtime_references(root)):
         return set()
-    return candidates
+    reviewed = reviewed_retired_helpers(root, SOURCE_RETIRED_OBSOLETE_HELPERS)
+    for name in SOURCE_RETIRED_OBSOLETE_HELPERS:
+        source = root / name
+        if not source.exists() and not source.is_symlink():
+            reviewed.add(PurePosixPath(name))
+    return reviewed
 
 
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
@@ -2981,8 +2982,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(experimental_entries)
     library_entries = reviewed_mvc_library_bridges(root)
     redundant.update(library_entries)
-    helper_trial = reviewed_obsolete_helper_trial(root) if prune_remaining_helper_bridges else set()
-    redundant.update(helper_trial)
+    helper_entries = reviewed_obsolete_helpers(root)
+    redundant.update(helper_entries)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3031,7 +3032,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_trial),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3103,7 +3104,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Experimental: omit reviewed obsolete calendar, SEPA and array helper files")
+                        help="Compatibility option: reviewed obsolete helper files are omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

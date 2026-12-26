@@ -169,7 +169,6 @@ jobs:
             admin/src/Legacy/Diagnostics/TVarDumper.php
             admin/src/Legacy/Xml/SofeeXmlParser.php
             admin/src/Legacy/Scheduling/RoundRobin.php
-            admin/helpers/SepaDirectDebit.php
             admin/src/Helper/TransifexHelper.php
             admin/src/Legacy/Calendar/IcalParser.php
             admin/models/ajax.php
@@ -210,6 +209,7 @@ jobs:
             admin/src/Model/SeasonModel.php
           )
 
+          test ! -e admin/helpers/SepaDirectDebit.php
           for file in "${files[@]}"; do
             if [[ ! -e "$file" ]]; then
               case "$file" in
