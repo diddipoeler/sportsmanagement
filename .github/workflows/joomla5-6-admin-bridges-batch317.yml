@@ -4,8 +4,10 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/github.php'
       - 'admin/models/extrafield.php'
+      - 'admin/src/Model/ExtrafieldModel.php'
       - 'admin/models/seasonteam.php'
       - 'admin/models/teamstaff.php'
       - 'admin/models/matchplayer.php'
@@ -13,13 +15,16 @@ on:
       - 'admin/models/seasonperson.php'
       - 'admin/src/Model/SeasonpersonModel.php'
       - 'admin/models/agegroup.php'
+      - 'admin/src/Model/AgegroupModel.php'
       - 'site/models/clubinfo.php'
       - '.github/workflows/joomla5-6-admin-bridges-batch317.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/github.php'
       - 'admin/models/extrafield.php'
+      - 'admin/src/Model/ExtrafieldModel.php'
       - 'admin/models/seasonteam.php'
       - 'admin/models/teamstaff.php'
       - 'admin/models/matchplayer.php'
@@ -27,6 +32,7 @@ on:
       - 'admin/models/seasonperson.php'
       - 'admin/src/Model/SeasonpersonModel.php'
       - 'admin/models/agegroup.php'
+      - 'admin/src/Model/AgegroupModel.php'
       - 'site/models/clubinfo.php'
       - '.github/workflows/joomla5-6-admin-bridges-batch317.yml'
 
@@ -46,6 +52,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/agegroup.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/extrafield.php
           files=(
             admin/models/github.php
             admin/models/extrafield.php
@@ -81,6 +89,6 @@ jobs:
             ! grep -Fq -- 'Restricted access' "$file"
           done
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/agegroup.php AgegroupModel sportsmanagementModelagegroup
-          ! grep -Fq -- 'class sportsmanagementModelagegroup extends' admin/models/agegroup.php
+          ! grep -Fq -- 'class sportsmanagementModelagegroup extends' admin/src/Model/AgegroupModel.php
           ! grep -Fq -- '@version    4.24.00' admin/models/github.php
-          ! grep -Fq -- '@version    4.24.00' admin/models/extrafield.php
+          ! grep -Fq -- '@version    4.24.00' admin/src/Model/ExtrafieldModel.php

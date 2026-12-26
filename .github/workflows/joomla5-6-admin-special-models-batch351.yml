@@ -4,10 +4,12 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictiongroup.php'
       - 'admin/models/predictionround.php'
       - 'admin/models/projectposition.php'
       - 'admin/models/jlextfederation.php'
+      - 'admin/src/Model/JlextfederationModel.php'
       - 'admin/models/rosterposition.php'
       - 'admin/models/currentseasons.php'
       - 'admin/models/smimageimports.php'
@@ -16,10 +18,12 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictiongroup.php'
       - 'admin/models/predictionround.php'
       - 'admin/models/projectposition.php'
       - 'admin/models/jlextfederation.php'
+      - 'admin/src/Model/JlextfederationModel.php'
       - 'admin/models/rosterposition.php'
       - 'admin/models/currentseasons.php'
       - 'admin/models/smimageimports.php'
@@ -42,6 +46,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextfederation.php
           files=(
             admin/models/predictiongroup.php
             admin/models/predictionround.php
@@ -76,4 +81,4 @@ jobs:
             ! grep -Fq -- 'Restricted access' "$file"
           done
           ! grep -Fq -- '@version    4.24.00' admin/models/projectposition.php
-          ! grep -Fq -- '@version    4.24.00' admin/models/jlextfederation.php
+          ! grep -Fq -- '@version    4.24.00' admin/src/Model/JlextfederationModel.php

@@ -4,18 +4,24 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/statistic.php'
       - 'admin/models/clubnames.php'
+      - 'admin/src/Model/ClubnamesModel.php'
       - 'admin/models/databasetools.php'
       - 'admin/models/extrafields.php'
+      - 'admin/src/Model/ExtrafieldsModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch545.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/statistic.php'
       - 'admin/models/clubnames.php'
+      - 'admin/src/Model/ClubnamesModel.php'
       - 'admin/models/databasetools.php'
       - 'admin/models/extrafields.php'
+      - 'admin/src/Model/ExtrafieldsModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch545.yml'
 
 permissions:
@@ -34,12 +40,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/clubnames.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/extrafields.php
 
           files=(
-            admin/models/statistic.php
-            admin/models/clubnames.php
-            admin/models/databasetools.php
-            admin/models/extrafields.php
+            admin/src/Model/StatisticModel.php
+            admin/src/Model/ClubnamesModel.php
+            admin/src/Model/DatabasetoolsModel.php
+            admin/src/Model/ExtrafieldsModel.php
           )
 
           for file in "${files[@]}"; do
@@ -48,16 +56,18 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' "$file"
           done
 
-          grep -Fq -- 'SportsManagementAdminModel::class =>' admin/models/statistic.php
-          grep -Fq -- 'StatisticModel::class =>' admin/models/statistic.php
 
-          for file in admin/models/clubnames.php admin/models/databasetools.php admin/models/extrafields.php; do
-            grep -Fq -- 'SportsManagementListModel::class =>' "$file"
-          done
 
-          grep -Fq -- 'ClubnamesModel::class =>' admin/models/clubnames.php
-          grep -Fq -- 'DatabasetoolsModel::class =>' admin/models/databasetools.php
-          grep -Fq -- 'ExtrafieldsModel::class =>' admin/models/extrafields.php
+          grep -Fq 'class StatisticModel extends SportsManagementAdminModel' admin/src/Model/StatisticModel.php
+          grep -Fq 'class ClubnamesModel extends SportsManagementListModel' admin/src/Model/ClubnamesModel.php
+          grep -Fq 'class DatabasetoolsModel extends SportsManagementListModel' admin/src/Model/DatabasetoolsModel.php
+          grep -Fq 'class ExtrafieldsModel extends SportsManagementListModel' admin/src/Model/ExtrafieldsModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/statistic.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/clubnames.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/databasetools.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/extrafields.php
+          grep -Fq 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php

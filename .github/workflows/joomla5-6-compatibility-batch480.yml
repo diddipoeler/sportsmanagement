@@ -4,14 +4,18 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/division.php'
+      - 'admin/src/Model/DivisionModel.php'
       - 'admin/models/statistic.php'
       - 'admin/models/team.php'
       - '.github/workflows/joomla5-6-compatibility-batch480.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/division.php'
+      - 'admin/src/Model/DivisionModel.php'
       - 'admin/models/statistic.php'
       - 'admin/models/team.php'
       - '.github/workflows/joomla5-6-compatibility-batch480.yml'
@@ -32,10 +36,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/division.php
           files=(
-            admin/models/division.php
-            admin/models/statistic.php
-            admin/models/team.php
+            admin/src/Model/DivisionModel.php
+            admin/src/Model/StatisticModel.php
+            admin/src/Model/TeamModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -43,10 +48,18 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-            grep -Fq -- 'SportsManagementDatabaseResolver.php' "$file"
-            grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' "$file"
-            grep -Fq -- 'ActionLogHelper.php' "$file"
           done
 
-          grep -Fq -- 'ExtraFieldsSaveHelper.php' admin/models/team.php
+          grep -Fq -- 'ExtraFieldsSaveHelper' admin/src/Model/TeamModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/division.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/statistic.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/team.php
+          grep -Fq 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'new SportsManagementDatabaseResolver()' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'ActionLogHelper::record(' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'class DivisionModel extends SportsManagementAdminModel' admin/src/Model/DivisionModel.php
+          grep -Fq 'class StatisticModel extends SportsManagementAdminModel' admin/src/Model/StatisticModel.php
+          grep -Fq 'class TeamModel extends SportsManagementAdminModel' admin/src/Model/TeamModel.php

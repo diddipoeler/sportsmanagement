@@ -4,11 +4,14 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/eventtype.php'
+      - 'admin/src/Model/EventtypeModel.php'
       - 'admin/models/matchstaff.php'
       - 'admin/src/Model/MatchstaffModel.php'
       - 'admin/models/smquotestxt.php'
       - 'admin/models/jlextcountry.php'
+      - 'admin/src/Model/JlextcountryModel.php'
       - 'admin/models/databasetools.php'
       - 'admin/models/jlxmlimports.php'
       - 'admin/tables/smextxmleditor.php'
@@ -17,11 +20,14 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/eventtype.php'
+      - 'admin/src/Model/EventtypeModel.php'
       - 'admin/models/matchstaff.php'
       - 'admin/src/Model/MatchstaffModel.php'
       - 'admin/models/smquotestxt.php'
       - 'admin/models/jlextcountry.php'
+      - 'admin/src/Model/JlextcountryModel.php'
       - 'admin/models/databasetools.php'
       - 'admin/models/jlxmlimports.php'
       - 'admin/tables/smextxmleditor.php'
@@ -44,6 +50,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtype.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextcountry.php
           files=(
             admin/models/eventtype.php
             admin/models/matchstaff.php

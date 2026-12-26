@@ -4,9 +4,12 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'admin/models/division.php'
+      - 'admin/src/Model/DivisionModel.php'
       - 'admin/models/eventtype.php'
+      - 'admin/src/Model/EventtypeModel.php'
       - 'admin/models/season.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
@@ -14,9 +17,12 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - 'admin/models/division.php'
+      - 'admin/src/Model/DivisionModel.php'
       - 'admin/models/eventtype.php'
+      - 'admin/src/Model/EventtypeModel.php'
       - 'admin/models/season.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
@@ -38,10 +44,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/division.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtype.php
 
           files=(
-            admin/models/division.php
-            admin/models/eventtype.php
+            admin/src/Model/DivisionModel.php
+            admin/src/Model/EventtypeModel.php
             admin/models/season.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
@@ -54,8 +62,6 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq "LegacyModelAliases::loadAdminBridge('DivisionModel', 'sportsmanagementModeldivision')" admin/models/division.php
-          grep -Fq "LegacyModelAliases::loadAdminBridge('EventtypeModel', 'sportsmanagementModeleventtype')" admin/models/eventtype.php
           grep -Fq "LegacyModelAliases::loadAdminBridge('SeasonModel', 'sportsmanagementModelseason')" admin/models/season.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php

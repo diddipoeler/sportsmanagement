@@ -4,16 +4,20 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/club.php'
       - 'admin/models/project.php'
       - 'admin/models/eventtype.php'
+      - 'admin/src/Model/EventtypeModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch482.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/club.php'
       - 'admin/models/project.php'
       - 'admin/models/eventtype.php'
+      - 'admin/src/Model/EventtypeModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch482.yml'
 
 permissions:
@@ -32,10 +36,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtype.php
           files=(
-            admin/models/club.php
-            admin/models/project.php
-            admin/models/eventtype.php
+            admin/src/Model/ClubModel.php
+            admin/src/Model/ProjectModel.php
+            admin/src/Model/EventtypeModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -43,16 +48,24 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-            grep -Fq -- 'SportsManagementDatabaseResolver.php' "$file"
-            grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' "$file"
-            grep -Fq -- 'ActionLogHelper.php' "$file"
           done
 
-          grep -Fq -- 'ExtraFieldsSaveHelper.php' admin/models/club.php
-          grep -Fq -- 'LocationHelper.php' admin/models/club.php
-          grep -Fq -- 'RemoteImageDownloadHelper.php' admin/models/club.php
-          grep -Fq -- 'SportsManagementDateHelper.php' admin/models/club.php
+          grep -Fq -- 'ExtraFieldsSaveHelper' admin/src/Model/ClubModel.php
+          grep -Fq -- 'LocationHelper' admin/src/Model/ClubModel.php
+          grep -Fq -- 'RemoteImageDownloadHelper' admin/src/Model/ClubModel.php
+          grep -Fq -- 'SportsManagementDateHelper' admin/src/Model/ClubModel.php
 
-          grep -Fq -- 'SportsManagementTable.php' admin/models/project.php
-          grep -Fq -- 'ProjectTable.php' admin/models/project.php
+          grep -Fq 'extends SportsManagementAdminModel' admin/src/Model/ProjectModel.php
+          grep -Fq -- 'ProjectTable' admin/src/Model/ProjectModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/club.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/project.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtype.php
+          grep -Fq 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'new SportsManagementDatabaseResolver()' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'ActionLogHelper::record(' admin/src/Model/SportsManagementAdminModel.php
+          grep -Fq 'class ClubModel extends SportsManagementAdminModel' admin/src/Model/ClubModel.php
+          grep -Fq 'class ProjectModel extends SportsManagementAdminModel' admin/src/Model/ProjectModel.php
+          grep -Fq 'class EventtypeModel extends SportsManagementAdminModel' admin/src/Model/EventtypeModel.php

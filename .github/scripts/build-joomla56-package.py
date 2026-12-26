@@ -642,6 +642,22 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "admin/models/agegroup.php": "460c1a1738afff6bd042636a561cf87ea82e397a3ce57f5c7e411abacd1d6e15",
+    "admin/models/agegroups.php": "2c400f5a710a7c7cb30f218c03a8aed68cc55cc27654f22286d5d8de5b5d94c7",
+    "admin/models/clubname.php": "7ca5dafa4fc0e0b459b9a0c85b4ba714ef27e843cd693dbdd2a99e11f14ed586",
+    "admin/models/clubnames.php": "d825fa4023e53c0a56e3de131d47bfbac4e17841d8d881541e2db4e7565ad699",
+    "admin/models/clubs.php": "a22df4ce0f56147d82e06e2b01cbb9733a96a6b4d7011ea0470c4100c3e2f144",
+    "admin/models/division.php": "79eee58cd3120640567813661bfffec5c232a52a14ef6f02f62793cef7abbbd4",
+    "admin/models/divisions.php": "7005a60f29ac91c0210edf6324cf4f2b176f9f5e98ae0b305b693bec2db6d12b",
+    "admin/models/eventtype.php": "8a96efe3198c4a81750a39fda2fa052b3505aaad970ec1d5a78a1a1c1285baa6",
+    "admin/models/eventtypes.php": "942c363308dc63f552f3b55bc0847d2217faa74780ede430bec914475cdb0d8e",
+    "admin/models/extrafield.php": "9d22bcb2dd546f0d9da593bfe0b653662668b27e9fb6964e23832f958341b220",
+    "admin/models/extrafields.php": "8eb884332fd292227cfc9f20bb8a355832d7aaaa87ab4f77beb716dae95cec6d",
+    "admin/models/jlextassociation.php": "42c1cf5904268a1ac16f031137810fef5795ba94eeece6d0dc3c948635477389",
+    "admin/models/jlextassociations.php": "ddfd9c371333bfd6f2a9c33fb167d2c6813eaa6893937cc07511cb1e618ffcd1",
+    "admin/models/jlextcountries.php": "59b87fc07c6718c5cb19191fd38bc0c142b0d4a655efd7654de17323749dd3d7",
+    "admin/models/jlextcountry.php": "d47ea49601eb92c1e5fa477d97e009665463541c952c340187493daacc746025",
+    "admin/models/jlextfederation.php": "21cbfc2d0e7962f3c16c83d71f40c222dc41f34e373a218222c61f6e1f1b5d0e",
     "admin/tables/agegroup.php": "29e30733a1b9a4ed2abacfbeecbb0e24c82131e0d28a2160f731469f14f257d3",
     "admin/tables/club.php": "45319da28e627ee772fbb64c5979470cdbbbd8f52e3c6970d5f4bf4a6619499e",
     "admin/tables/clubname.php": "f1ba649a46212e5bbe849c400d2fe6f8d36489132819321e92fe98854eccb272",

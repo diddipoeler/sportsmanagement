@@ -21,6 +21,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextcountries.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextcountry.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextcountry/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextcountries/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/jlextcountries/tmpl/default_data.php
@@ -34,8 +36,6 @@ jobs:
             admin/src/Controller/JlextcountriesController.php
             admin/src/View/Jlextcountry/HtmlView.php
             admin/src/View/Jlextcountries/HtmlView.php
-            admin/models/jlextcountry.php
-            admin/models/jlextcountries.php
             admin/controllers/jlextcountry.php
             admin/controllers/jlextcountries.php
             admin/src/View/Jlextcountry/HtmlView.php

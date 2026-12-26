@@ -22,12 +22,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtypes.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/extrafields.php
           files=(
             admin/models/ajax.php
             admin/models/cpanel.php
             admin/models/databasetool.php
-            admin/models/eventtypes.php
-            admin/models/extrafields.php
+            admin/src/Model/EventtypesModel.php
+            admin/src/Model/ExtrafieldsModel.php
             admin/models/imagehandler.php
           )
           for file in "${files[@]}"; do
@@ -38,6 +40,8 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
-            python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            if [[ "$file" == admin/models/* ]]; then
+              python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
+            fi
           done
           ! grep -Fq -- '@version    4.24.00' admin/models/imagehandler.php

@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/sportsmanagement.php'
       - 'site/router.php'
@@ -18,6 +19,7 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/src/Legacy/LegacySiteControllerAliases.php'
       - 'site/sportsmanagement.php'
       - 'site/router.php'
@@ -42,6 +44,22 @@ jobs:
         run: |
           test ! -e site/helpers/countries.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/agegroup.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/agegroups.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/clubname.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/clubnames.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/clubs.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/division.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/divisions.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtype.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtypes.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/extrafield.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/extrafields.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextassociation.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextassociations.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextcountries.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextcountry.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextfederation.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/jlxmlexports.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editmatch.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionranking.php
@@ -137,32 +155,32 @@ jobs:
             admin/src/Helper/TransifexHelper.php
             admin/src/Legacy/Calendar/IcalParser.php
             admin/models/ajax.php
-            admin/models/agegroup.php
-            admin/models/agegroups.php
+            admin/src/Model/AgegroupModel.php
+            admin/src/Model/AgegroupsModel.php
             admin/models/cpanel.php
             admin/models/club.php
-            admin/models/clubname.php
-            admin/models/clubnames.php
-            admin/models/clubs.php
+            admin/src/Model/ClubnameModel.php
+            admin/src/Model/ClubnamesModel.php
+            admin/src/Model/ClubsModel.php
             admin/models/currentseasons.php
             admin/models/databasetool.php
             admin/models/databasetools.php
-            admin/models/division.php
-            admin/models/divisions.php
-            admin/models/eventtype.php
-            admin/models/eventtypes.php
-            admin/models/extrafield.php
-            admin/models/extrafields.php
+            admin/src/Model/DivisionModel.php
+            admin/src/Model/DivisionsModel.php
+            admin/src/Model/EventtypeModel.php
+            admin/src/Model/EventtypesModel.php
+            admin/src/Model/ExtrafieldModel.php
+            admin/src/Model/ExtrafieldsModel.php
             admin/models/github.php
             admin/models/githubinstall.php
             admin/models/imagehandler.php
             admin/models/imagelist.php
             admin/models/installhelper.php
-            admin/models/jlextassociation.php
-            admin/models/jlextassociations.php
-            admin/models/jlextcountries.php
-            admin/models/jlextcountry.php
-            admin/models/jlextfederation.php
+            admin/src/Model/JlextassociationModel.php
+            admin/src/Model/JlextassociationsModel.php
+            admin/src/Model/JlextcountriesModel.php
+            admin/src/Model/JlextcountryModel.php
+            admin/src/Model/JlextfederationModel.php
             admin/models/matches.php
             admin/models/team.php
             admin/models/league.php

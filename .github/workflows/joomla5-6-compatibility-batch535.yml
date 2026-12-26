@@ -4,7 +4,9 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/extrafield.php'
+      - 'admin/src/Model/ExtrafieldModel.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
@@ -13,7 +15,9 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/extrafield.php'
+      - 'admin/src/Model/ExtrafieldModel.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
@@ -36,9 +40,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/extrafield.php
 
           files=(
-            admin/models/extrafield.php
+            admin/src/Model/ExtrafieldModel.php
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           )
@@ -51,7 +56,6 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq "LegacyModelAliases::loadAdminBridge('ExtrafieldModel', 'sportsmanagementModelextrafield')" admin/models/extrafield.php
           grep -Fq -- "self::loadBridge(\$target, \$legacy, 'SportsManagementAdminModel')" admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php

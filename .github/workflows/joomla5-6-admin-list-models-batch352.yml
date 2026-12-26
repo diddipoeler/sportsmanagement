@@ -4,9 +4,11 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/projectteams.php'
       - 'admin/models/teamplayers.php'
       - 'admin/models/jlextcountries.php'
+      - 'admin/src/Model/JlextcountriesModel.php'
       - 'admin/models/jlextfederations.php'
       - 'admin/src/Model/JlextfederationsModel.php'
       - 'admin/models/predictiongroups.php'
@@ -17,9 +19,11 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/projectteams.php'
       - 'admin/models/teamplayers.php'
       - 'admin/models/jlextcountries.php'
+      - 'admin/src/Model/JlextcountriesModel.php'
       - 'admin/models/jlextfederations.php'
       - 'admin/src/Model/JlextfederationsModel.php'
       - 'admin/models/predictiongroups.php'
@@ -44,6 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlextcountries.php
           files=(
             admin/models/projectteams.php
             admin/models/teamplayers.php

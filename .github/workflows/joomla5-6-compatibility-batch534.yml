@@ -4,15 +4,21 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/agegroup.php'
+      - 'admin/src/Model/AgegroupModel.php'
       - 'admin/models/clubname.php'
+      - 'admin/src/Model/ClubnameModel.php'
       - 'admin/models/currentseasons.php'
       - '.github/workflows/joomla5-6-compatibility-batch534.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/agegroup.php'
+      - 'admin/src/Model/AgegroupModel.php'
       - 'admin/models/clubname.php'
+      - 'admin/src/Model/ClubnameModel.php'
       - 'admin/models/currentseasons.php'
       - '.github/workflows/joomla5-6-compatibility-batch534.yml'
 
@@ -32,11 +38,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/agegroup.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/clubname.php
 
           files=(
-            admin/models/agegroup.php
-            admin/models/clubname.php
-            admin/models/currentseasons.php
+            admin/src/Model/AgegroupModel.php
+            admin/src/Model/ClubnameModel.php
+            admin/src/Model/CurrentseasonsModel.php
           )
 
           for file in "${files[@]}"; do
@@ -47,13 +55,13 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
           done
 
-          grep -Fq -- 'SportsManagementAdminModel::class =>' admin/models/agegroup.php
-          grep -Fq -- 'AgegroupModel::class =>' admin/models/agegroup.php
-          grep -Fq -- 'SportsManagementAdminModel::class =>' admin/models/clubname.php
-          grep -Fq -- 'ClubnameModel::class =>' admin/models/clubname.php
-          grep -Fq -- 'SportsManagementListModel::class =>' admin/models/currentseasons.php
-          grep -Fq -- 'CurrentseasonsModel::class =>' admin/models/currentseasons.php
 
-          for file in admin/models/agegroup.php admin/models/clubname.php admin/models/currentseasons.php; do
-            grep -Fq -- 'if (!class_exists($class, false) && is_file($file))' "$file"
-          done
+          grep -Fq 'class AgegroupModel extends SportsManagementAdminModel' admin/src/Model/AgegroupModel.php
+          grep -Fq 'class ClubnameModel extends SportsManagementAdminModel' admin/src/Model/ClubnameModel.php
+          grep -Fq 'class CurrentseasonsModel extends SportsManagementListModel' admin/src/Model/CurrentseasonsModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/agegroup.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/clubname.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/currentseasons.php
+          grep -Fq 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php

@@ -5,11 +5,14 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/models/agegroup.php'
+      - 'admin/src/Model/AgegroupModel.php'
       - 'admin/models/agegroups.php'
       - 'admin/models/eventtype.php'
+      - 'admin/src/Model/EventtypeModel.php'
       - 'admin/models/eventtypes.php'
       - 'admin/src/Model/AgegroupsModel.php'
       - 'admin/src/Model/EventtypesModel.php'
@@ -18,11 +21,14 @@ on:
     branches:
       - master
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/src/Legacy/LegacyModelAliases.php'
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/models/agegroup.php'
+      - 'admin/src/Model/AgegroupModel.php'
       - 'admin/models/agegroups.php'
       - 'admin/models/eventtype.php'
+      - 'admin/src/Model/EventtypeModel.php'
       - 'admin/models/eventtypes.php'
       - 'admin/src/Model/AgegroupsModel.php'
       - 'admin/src/Model/EventtypesModel.php'
@@ -38,12 +44,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/agegroup.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/agegroups.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtype.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtypes.php
 
           files=(
-            admin/models/agegroup.php
-            admin/models/agegroups.php
-            admin/models/eventtype.php
-            admin/models/eventtypes.php
             admin/src/Model/AgegroupModel.php
             admin/src/Model/AgegroupsModel.php
             admin/src/Model/EventtypeModel.php
