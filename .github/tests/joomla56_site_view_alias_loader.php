@@ -89,7 +89,8 @@ namespace {
         'Results', 'Rivals', 'Sishandball', 'Sportsmanagement', 'Teaminfo', 'Teamplan', 'Teamstats',
         'Tournamentbracket', 'Treetonode', 'Uefawertung'];
     $retiredHtml = ['Matchreport', 'Rankingplayerbillard', 'Billardlivegames', 'Jltournamenttree', 'Jlxmlexports', 'Nextmatch', 'Predictionuser', 'Rankingalltime',
-        'Rankingmatrix', 'Resultsmatrix', 'Resultsranking', 'Rivals', 'Teamstats', 'Treetonode', 'Uefawertung'];
+        'Rankingmatrix', 'Resultsmatrix', 'Resultsranking', 'Rivals', 'Teamstats', 'Treetonode', 'Uefawertung',
+        'Sportsmanagement', 'Teamplan', 'Tournamentbracket'];
     $raw = ['Curve', 'Ical', 'Jsonfeed', 'Scoresheet'];
     foreach (['Html' => $html, 'Raw' => $raw] as $format => $views) {
         foreach ($views as $view) {

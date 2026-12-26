@@ -7,6 +7,7 @@ on:
       - 'admin/views/agegroups/view.html.php'
       - 'admin/views/eventtypes/view.html.php'
       - 'admin/views/rounds/view.html.php'
+      - 'admin/src/View/Rounds/HtmlView.php'
       - 'admin/views/matches/view.html.php'
       - '.github/workflows/joomla5-6-compatibility-batch583.yml'
   pull_request:
@@ -15,6 +16,7 @@ on:
       - 'admin/views/agegroups/view.html.php'
       - 'admin/views/eventtypes/view.html.php'
       - 'admin/views/rounds/view.html.php'
+      - 'admin/src/View/Rounds/HtmlView.php'
       - 'admin/views/matches/view.html.php'
       - '.github/workflows/joomla5-6-compatibility-batch583.yml'
 

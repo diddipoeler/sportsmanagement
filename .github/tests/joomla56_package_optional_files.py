@@ -693,7 +693,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_views_preserve_alias_and_cleanup_hash(self):
         retired = BUILDER.SOURCE_RETIRED_VIEW_HASHES
-        self.assertEqual(len(retired), 117)
+        self.assertEqual(len(retired), 119)
         paths = {PurePosixPath(path) for path in retired}
         selected = BUILDER.reviewed_administrator_view_bridges(ROOT) | BUILDER.reviewed_site_view_bridges(ROOT)
         self.assertTrue(paths <= selected)

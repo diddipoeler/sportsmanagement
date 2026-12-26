@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/player/view.html.php'
+      - 'admin/src/View/Player/HtmlView.php'
       - 'admin/views/playground/view.html.php'
       - 'admin/views/position/view.html.php'
       - 'admin/views/predictiongame/view.html.php'
@@ -15,6 +16,7 @@ on:
     paths:
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'admin/views/player/view.html.php'
+      - 'admin/src/View/Player/HtmlView.php'
       - 'admin/views/playground/view.html.php'
       - 'admin/views/position/view.html.php'
       - 'admin/views/predictiongame/view.html.php'

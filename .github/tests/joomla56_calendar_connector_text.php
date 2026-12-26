@@ -75,6 +75,24 @@ try {
         throw new RuntimeException('Valid calendar charset conversion failed.');
     }
 
+    // Loading the native provider must take precedence over a previously
+    // declared global compatibility class, without replacing that class.
+    $native = \Diddipoeler\Module\SportsManagementCalendar\Site\Connector\SportsmanagementConnector::class;
+    \Diddipoeler\Module\SportsManagementCalendar\Site\Connector\CalendarConnectorLoader::load($native);
+    $native::$params = new class {
+        public function get(string $name, mixed $default = 0): int
+        {
+            return 0;
+        }
+    };
+    if ($runtime::jl_utf8_convert("\xFC", 'ISO-8859-1', 'UTF-8') !== "\xFC") {
+        throw new RuntimeException('Calendar ignored native conversion preferences.');
+    }
+    $native::$params = SportsmanagementConnector::$params;
+    if ($runtime::jl_utf8_convert("\xFC", 'ISO-8859-1', 'UTF-8') !== 'ü') {
+        throw new RuntimeException('Native calendar charset conversion failed.');
+    }
+
     // Unknown encodings may emit warnings or throw ValueError, depending on
     // the PHP version and installed extensions; retain original content.
     if ($runtime::jl_utf8_convert('Original', 'invalid-charset-jsm', 'UTF-8') !== 'Original'

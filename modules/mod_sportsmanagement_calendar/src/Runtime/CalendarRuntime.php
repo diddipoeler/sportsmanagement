@@ -108,9 +108,13 @@ class CalendarRuntime extends CalendarRenderer
         }
 
         $text = (string) $text;
-        $convert = class_exists(SportsmanagementConnector::class, false)
-            && isset(SportsmanagementConnector::$params)
-            ? (int) SportsmanagementConnector::$params->get('convert', 0)
+        // Native providers take precedence. Existing standalone integrations
+        // may still supply the historical global connector before native loading.
+        $connector = class_exists(SportsmanagementConnector::class, false)
+            ? SportsmanagementConnector::class
+            : 'SportsmanagementConnector';
+        $convert = class_exists($connector, false) && isset($connector::$params)
+            ? (int) $connector::$params->get('convert', 0)
             : 0;
 
         if ($convert === 0 || strcasecmp($fromenc, $toenc) === 0) {

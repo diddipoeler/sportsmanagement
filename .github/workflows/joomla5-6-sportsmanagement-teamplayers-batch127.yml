@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/views/sportsmanagement/view.html.php'
+      - 'site/src/View/Sportsmanagement/HtmlView.php'
       - 'site/models/sportsmanagement.php'
       - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'admin/views/sportsmanagement/view.html.php'
@@ -21,6 +22,7 @@ on:
     paths:
       - '.github/tests/joomla56_legacy_bridge_contract.py'
       - 'site/views/sportsmanagement/view.html.php'
+      - 'site/src/View/Sportsmanagement/HtmlView.php'
       - 'site/models/sportsmanagement.php'
       - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'admin/views/sportsmanagement/view.html.php'
@@ -49,9 +51,8 @@ jobs:
           set -euo pipefail
 
           files=(
-            site/views/sportsmanagement/view.html.php
+            site/src/View/Sportsmanagement/HtmlView.php
             site/src/Model/SportsmanagementLegacyModel.php
-            admin/views/sportsmanagement/view.html.php
             admin/src/View/Sportsmanagement/HtmlView.php
             admin/tmpl/sportsmanagement/edit.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
@@ -71,7 +72,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          site_view=site/views/sportsmanagement/view.html.php
+          site_view=site/src/View/Sportsmanagement/HtmlView.php
           site_model=site/src/Model/SportsmanagementLegacyModel.php
           admin_bridge=admin/views/sportsmanagement/view.html.php
           admin_native=admin/src/View/Sportsmanagement/HtmlView.php
@@ -82,7 +83,7 @@ jobs:
           # The site bridge aliases the native frontend view; its public
           # form item belongs to the native administrator edit view, not the
           # legacy frontend compatibility bridge.
-          python3 .github/tests/joomla56_legacy_bridge_contract.py "$site_view"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/sportsmanagement/view.html.php
           grep -Fq 'public $item;' "$admin_native"
 
           if grep -Fq 'jimport(' "$site_view"; then

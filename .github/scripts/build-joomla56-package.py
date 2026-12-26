@@ -1462,6 +1462,8 @@ def reviewed_site_layout_bridges(root, extended=False):
 
 # Verified installer hashes for retired native HTML-view forwarding files.
 SOURCE_RETIRED_VIEW_HASHES = {
+    'admin/views/rounds/view.html.php': 'b2ad14da643ce22984cf4df8391fdf6c9d4463537630a22ca59a3bf4a001a4f3',
+    'admin/views/player/view.html.php': 'c73ffb36bf0233710ca8b1726ad1bfbe695f83023129d7bb8633634d29cadc29',
     'admin/views/jlxmlimports/view.html.php': '1a321d2ac436492d5ebe2d2097a465525090ac4dbf01173aa9b9a8e102206715',
     'site/views/teamplan/view.html.php': '862bafb55b2db55439c653ff05f8764bcbc3acc870e1322e2f374ef397d18584',
     'site/views/tournamentbracket/view.html.php': 'b8c023781ffd7eb6bd5318ca3400ff3f77c8125c9343d551a485ea359a4a1ee2',
