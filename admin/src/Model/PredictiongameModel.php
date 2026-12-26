@@ -68,7 +68,7 @@ final class PredictiongameModel extends SportsManagementAdminModel
      */
     public function getScript(): string
     {
-        return 'administrator/components/com_sportsmanagement/models/forms/sportsmanagement.js';
+        return 'administrator/components/com_sportsmanagement/assets/js/sportsmanagement.js';
     }
 
     /**

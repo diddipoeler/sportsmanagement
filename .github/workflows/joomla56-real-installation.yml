@@ -1111,7 +1111,7 @@ jobs:
               for path in forms:
                   assert "site/forms/" + path.name in names, path
           PY
-      - name: Verify remaining administrator form revision trial
+      - name: Verify retired administrator forms and final form/asset trial
         env:
           REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
           SCENARIO: ${{ matrix.scenario }}
@@ -1130,20 +1130,33 @@ jobs:
           forms = builder.reviewed_remaining_admin_form_revisions(root)
           assert len(forms) == 26, forms
           reduced = os.environ["REDUCED"] == "true"
+          final_forms = builder.reviewed_final_admin_form_trial(root)
+          final_fields = builder.reviewed_final_field_alias_trial(root)
+          final_scripts = builder.reviewed_legacy_form_script_trial(root)
+          assert len(final_forms) == 2 and len(final_fields) == 1 and len(final_scripts) == 1
           base = "/var/www/html/administrator/components/com_sportsmanagement/"
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               cleanup = json.loads(archive.read("jsm-legacy-cleanup.json"))
               for path in sorted(forms):
-                  assert (str(path) in names) != reduced, path
+                  assert not (root / path).exists() and str(path) not in names, path
                   assert str(path) not in cleanup, path
                   native = "forms/" + path.name
                   assert "admin/" + native in names, path
                   target = base + path.relative_to("admin").as_posix()
-                  if reduced and os.environ["SCENARIO"] == "upgrade":
+                  if os.environ["SCENARIO"] == "upgrade":
                       # Only disposable CI containers are cleaned for this experiment.
                       subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", base + native], check=True)
+              for path in sorted(final_forms | final_fields | final_scripts):
+                  assert (str(path) in names) != reduced and str(path) not in cleanup, path
+                  target = base + path.relative_to("admin").as_posix()
+                  if reduced and os.environ["SCENARIO"] == "upgrade":
+                      subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
                   subprocess.run(["docker", "exec", "jsm-joomla", "test"] + (["!", "-e", target] if reduced else ["-f", target]), check=True)
+              for native in ("forms/clubname.xml", "forms/filter_templates.xml", "src/Field/UserlistField.php", "assets/js/sportsmanagement.js"):
+                  assert "admin/" + native in names, native
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", base + native], check=True)
           PY
       - name: Verify native administrator/site forms and menu field resolution

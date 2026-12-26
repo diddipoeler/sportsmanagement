@@ -459,10 +459,19 @@ jobs:
               form_revisions = builder.reviewed_remaining_admin_form_revisions(root)
               assert len(form_revisions) == 26, form_revisions
               for path in form_revisions:
-                  assert str(path) in original and str(path) in expected, path
+                  assert not (root / path).exists(), path
+                  assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
                   assert "admin/forms/" + path.name in retained, path
-              expected.difference_update(str(path) for path in form_revisions)
+              final_forms = builder.reviewed_final_admin_form_trial(root)
+              final_fields = builder.reviewed_final_field_alias_trial(root)
+              final_scripts = builder.reviewed_legacy_form_script_trial(root)
+              assert len(final_forms) == 2 and len(final_fields) == 1 and len(final_scripts) == 1
+              for path in final_forms | final_fields | final_scripts:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              expected.difference_update(str(path) for path in final_forms | final_fields | final_scripts)
+              assert {"admin/forms/clubname.xml", "admin/forms/filter_templates.xml", "admin/src/Field/UserlistField.php", "admin/assets/js/sportsmanagement.js"} <= retained
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

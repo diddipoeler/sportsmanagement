@@ -104,6 +104,7 @@ final class LegacyFormAliases
             'jformfieldteams' => 'Field\\TeamsField',
             'jformfieldtextarea2' => 'Field\\Textarea2Field',
             'jformfielduserfields' => 'Field\\UserfieldsField',
+            'jformfielduserlist' => 'Field\\UserlistField',
             'jformrulegreeting' => 'Rule\\GreetingRule',
             'jformfieldagegroups' => 'Field\\AgegroupsField',
             'jformfieldavatarfromcomponent' => 'Field\\AvatarfromcomponentField',

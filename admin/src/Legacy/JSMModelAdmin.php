@@ -2080,7 +2080,7 @@ $this->jsmapp->enqueueMessage(Text::_(__METHOD__.' '.__LINE__.' jsmjinput id '.$
 	 */
 	public function getScript()
 	{
-		return 'administrator/components/com_sportsmanagement/models/forms/sportsmanagement.js';
+		return 'administrator/components/com_sportsmanagement/assets/js/sportsmanagement.js';
 	}
 
 	/**

@@ -138,14 +138,14 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertTrue({"matchestemplatelist", "matchesflagsfolder", "serialnumber",
                          "extensionmessage", "extensionsubtitle"} <= checked)
 
-    def test_remaining_admin_form_revision_trial(self):
+    def test_retired_remaining_admin_forms(self):
         forms = BUILDER.reviewed_remaining_admin_form_revisions(ROOT)
         self.assertEqual(len(forms), 26, forms)
         self.assertFalse({str(p) for p in forms} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
         self.assertNotIn(PurePosixPath("admin/models/forms/clubname.xml"), forms)
         self.assertNotIn(PurePosixPath("admin/models/forms/filter_templates.xml"), forms)
         for path in forms:
-            self.assertTrue((ROOT / path).is_file())
+            self.assertFalse((ROOT / path).exists())
         for name in ("club", "league", "playground"):
             native = ROOT / "admin/forms" / (name + "logohistory.xml")
             form = ET.parse(native).getroot()
@@ -159,13 +159,42 @@ class OptionalFilesTest(unittest.TestCase):
             root = Path(directory)
             old = PurePosixPath("admin/models/forms/filter_seasons.xml")
             native = PurePosixPath("admin/forms/filter_seasons.xml")
-            for path in (old, native):
-                target = root / path
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes((ROOT / path).read_bytes())
+            target = root / native
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((ROOT / native).read_bytes())
             self.assertEqual(BUILDER.reviewed_remaining_admin_form_revisions(root), {old})
-            (root / native).write_bytes((root / native).read_bytes() + b" ")
+            (root / old).parent.mkdir(parents=True)
+            (root / old).write_text("<form/>")
             self.assertEqual(BUILDER.reviewed_remaining_admin_form_revisions(root), set())
+            (root / old).unlink()
+            target.unlink()
+            self.assertEqual(BUILDER.reviewed_remaining_admin_form_revisions(root), set())
+
+    def test_final_admin_form_asset_and_field_trial(self):
+        forms = BUILDER.reviewed_final_admin_form_trial(ROOT)
+        field = BUILDER.reviewed_final_field_alias_trial(ROOT)
+        js = BUILDER.reviewed_legacy_form_script_trial(ROOT)
+        self.assertEqual(len(forms), 2)
+        self.assertEqual(field, {PurePosixPath("admin/models/fields/userlist.php")})
+        self.assertEqual(js, {PurePosixPath("admin/models/forms/sportsmanagement.js")})
+        self.assertFalse({str(p) for p in forms | field | js} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
+        native = ET.parse(ROOT / "admin/forms/clubname.xml").getroot()
+        for name in ("modified", "modified_by"):
+            value = next(e for e in native.iter("field") if e.get("name") == name)
+            self.assertEqual(value.get("filter"), "unset")
+            self.assertEqual(value.get("disabled"), "true")
+        for p in js:
+            target = PurePosixPath(BUILDER.LEGACY_FORM_SCRIPT_TRIAL[str(p)][0])
+            self.assertEqual((ROOT / p).read_bytes(), (ROOT / target).read_bytes())
+            with TemporaryDirectory() as directory:
+                root = Path(directory)
+                for name in (p, target):
+                    dest = root / name
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes((ROOT / name).read_bytes())
+                self.assertEqual(BUILDER.reviewed_legacy_form_script_trial(root), {p})
+                (root / "admin/consumer.php").write_text("<?php /* models/forms/sportsmanagement.js */")
+                self.assertEqual(BUILDER.reviewed_legacy_form_script_trial(root), set())
 
     def test_retired_additional_native_forms_and_field_aliases(self):
         forms = BUILDER.reviewed_additional_native_forms(ROOT)

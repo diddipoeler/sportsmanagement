@@ -2829,7 +2829,7 @@ MVC_LIBRARY_DEPENDENCIES = {
     "admin/src/Legacy/LegacyBootstrap.php": "eb735d6f22b65977ff355b53c4b91cdcf35ea208ea429380918a40874b692ead",
     "admin/src/Legacy/AdministratorControllerCompatibility.php": "cad1549edccd3dff9834581565dc43bac2fdcdc75c86e9eaf4c81b7a607f217c",
     "admin/src/Legacy/FormControllerCompatibility.php": "9c54dc18f49d088a1704392594ecfc7965fab78c25dbb74296326e69259d9d70",
-    "admin/src/Legacy/JSMModelAdmin.php": "9a10a49b3380be1f906d41e0816674aba3b42e4cb1957449f2bc8d896f2b0219",
+    "admin/src/Legacy/JSMModelAdmin.php": "db72cf867ea20e7b72bc0337734adc2891ef168ef2984e1785e7c352f748373f",
     "admin/src/Legacy/JSMModelList.php": "5489930c7b40b7425a293b80db8b20e4309c6faa608c0847c5bafd744676b51f",
     "admin/src/Legacy/JSMModelLegacy.php": "3a15e1f12ecd1458d05618d56ab3c859658ab3041eaf40175f963b2638cb5663",
     "admin/src/Legacy/TableCompatibility.php": "218f03ae70cbba49de409af778dab14546629f6344ac1c2d8a33c3fdb7150e07",
@@ -3286,8 +3286,9 @@ def reviewed_obsolete_field_placeholder(root):
 
 # Revised native forms: unlike exact XML duplicates, these intentionally retain
 # the existing modern presentation, field implementations, and filter defaults.
-# Only the pinned old/native pairs enter the reduced installation experiment.
-REMAINING_ADMIN_FORM_REVISION_TRIAL = {
+# All 26 passed the real reduced Joomla 5/6 matrix (52008464292).
+# Source copies are retired without adding production upgrade deletions.
+SOURCE_RETIRED_REMAINING_ADMIN_FORMS = {
     'admin/models/forms/clublogohistory.xml': ('fc5c58032cd146b85d981008493e3bb491c1dff2f493712fa1aaada9448a3a38', '2a0f3a558611d3595a20d9da07b436daef5c334f46dd843aa3b72e62cdd2fd4a'),
     'admin/models/forms/filter_agegroups.xml': ('40a5ce7b3579db178c66ae880a4f638b78b620ad3fea0a28ef5fc97efe247e33', '28106dd7b9118b5fdc09313458efe5c3a8df8321de6639965abe2ccdf49dbb33'),
     'admin/models/forms/filter_clubnames.xml': ('00c20965c341729aee7900314da0f035f6ee793ac40e5db9e04a674e1b89cd95', '87b9bb0544342922a8e7e88ea2a744ac761d0e385f166db7d84e4ff3846b3730'),
@@ -3318,29 +3319,77 @@ REMAINING_ADMIN_FORM_REVISION_TRIAL = {
 
 
 def reviewed_remaining_admin_form_revisions(root):
-    """Verify exact old/native forms and ensure no existing field name is lost."""
+    """Review absent source-retired forms or exact restored old/native pairs."""
+    return reviewed_revised_admin_form_pairs(root, SOURCE_RETIRED_REMAINING_ADMIN_FORMS, retired=True)
+
+
+def reviewed_revised_admin_form_pairs(root, pairs, retired=False):
     reviewed = set()
-    for name, hashes in REMAINING_ADMIN_FORM_REVISION_TRIAL.items():
+    for name, hashes in pairs.items():
         relative = PurePosixPath(name)
         old, native = root / relative, root / "admin/forms" / relative.name
-        if any(not path.is_file() or path.is_symlink() for path in (old, native)):
-            continue
-        if tuple(hashlib.sha256(path.read_bytes()).hexdigest() for path in (old, native)) != hashes:
+        if not native.is_file() or native.is_symlink() or old.is_symlink():
             continue
         try:
-            old_xml, native_xml = ET.parse(old).getroot(), ET.parse(native).getroot()
+            native_xml = ET.parse(native).getroot()
         except ET.ParseError:
             continue
-        if old_xml.tag != "form" or native_xml.tag != "form":
+        if native_xml.tag != "form" or any(key in node.attrib for node in native_xml.iter() for key in ("addfieldpath", "addrulepath")):
             continue
-        if any(key in node.attrib for node in native_xml.iter() for key in ("addfieldpath", "addrulepath")):
-            continue
-        if not {field.get("name") for field in old_xml.iter("field")} <= {field.get("name") for field in native_xml.iter("field")}:
+        if old.exists():
+            if not old.is_file() or tuple(hashlib.sha256(path.read_bytes()).hexdigest() for path in (old, native)) != hashes:
+                continue
+            try:
+                old_xml = ET.parse(old).getroot()
+            except ET.ParseError:
+                continue
+            if old_xml.tag != "form" or not {field.get("name") for field in old_xml.iter("field")} <= {field.get("name") for field in native_xml.iter("field")}:
+                continue
+        elif not retired:
             continue
         if relative.stem.endswith("logohistory"):
             if not {"picture", "seasons"} <= {field.get("name") for field in native_xml.iter("fieldset")}:
                 continue
         reviewed.add(relative)
+    return reviewed
+
+
+# Final two revised XML forms, one component-specific field alias, and the
+# old no-op script path are initially omitted only in the reduced installer.
+FINAL_ADMIN_FORM_TRIAL = {
+    'admin/models/forms/clubname.xml': ('38cbfbe592ad97e642e78165e5a3743113070434d8e4e0ef25695b0d3f916c05', '57a621c0410c5b577c8649b5f46c9c28b14006a2e41dc4bafb64dc9b0ea6180a'),
+    'admin/models/forms/filter_templates.xml': ('543e48809b10b27e041e51ae89215df77960e2ef0132f08b22b490c5008549e3', 'd33d670fe71bd2583b8a23a7a01d480aa11ec48b4557ca63dcd3f8c8af213c63'),
+}
+FINAL_FIELD_ALIAS_TRIAL = {
+    'admin/models/fields/userlist.php': ('jformfielduserlist', 'Field\\UserlistField', '2187f7d8c08b2869f6993119fd1b00b6a69cf3d3755bd5c26dd233d575b20b78', 'aa366336cd7f62181f308553dafc1c1fe6ab9d0448b9b9a7d003a75315a94363'),
+}
+LEGACY_FORM_SCRIPT_TRIAL = {
+    'admin/models/forms/sportsmanagement.js': ('admin/assets/js/sportsmanagement.js', '86af02c0d06d4a8a463a1879ff67b9ac4c70b27b85373fa442c4ac3eedc46fcb'),
+}
+
+
+def reviewed_final_admin_form_trial(root):
+    return reviewed_revised_admin_form_pairs(root, FINAL_ADMIN_FORM_TRIAL)
+
+
+def reviewed_final_field_alias_trial(root):
+    return reviewed_retired_form_aliases(root, FINAL_FIELD_ALIAS_TRIAL)
+
+
+def reviewed_legacy_form_script_trial(root):
+    """Require exact old/new assets and no old runtime path references."""
+    reviewed = set()
+    pattern = re.compile(r"models[/\\]forms[/\\]sportsmanagement\.js", re.I)
+    for folder in ("admin", "site", "modules", "plugins", "plugins_cb"):
+        for path in (root / folder).rglob("*"):
+            if path.suffix.lower() not in {".php", ".js", ".xml", ".json"} or path.is_symlink() or not path.is_file():
+                continue
+            if pattern.search(path.read_text(encoding="utf-8", errors="replace")):
+                return set()
+    for name, (replacement, digest) in LEGACY_FORM_SCRIPT_TRIAL.items():
+        old, native = root / name, root / replacement
+        if all(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == digest for path in (old, native)):
+            reviewed.add(PurePosixPath(name))
     return reviewed
 
 
@@ -3417,8 +3466,11 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
                   | reviewed_additional_site_forms(root) | reviewed_additional_element_aliases(root)
                   | reviewed_obsolete_field_placeholder(root))
     redundant.update(form_entries)
-    form_revision_trial = reviewed_remaining_admin_form_revisions(root) if prune_remaining_helper_bridges else set()
-    redundant.update(form_revision_trial)
+    form_revision_entries = reviewed_remaining_admin_form_revisions(root)
+    redundant.update(form_revision_entries)
+    final_form_trial = (reviewed_final_admin_form_trial(root) | reviewed_final_field_alias_trial(root)
+                        | reviewed_legacy_form_script_trial(root)) if prune_remaining_helper_bridges else set()
+    redundant.update(final_form_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3467,7 +3519,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_trial),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3539,7 +3591,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Experimental: omit the remaining reviewed native administrator form revisions")
+                        help="Experimental: omit the last reviewed form, field alias and script paths")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

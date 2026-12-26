@@ -22,6 +22,9 @@ on:
       - 'admin/tmpl/fieldsets/default_playgroundlogos.php'
       - 'admin/views/fieldsets/tmpl/default_playgroundlogos.php'
       - 'admin/tmpl/fieldsets/default_leaguelogos.php'
+      - 'admin/forms/clublogohistory.xml'
+      - 'admin/forms/leaguelogohistory.xml'
+      - 'admin/forms/playgroundlogohistory.xml'
       - 'admin/views/fieldsets/tmpl/default_leaguelogos.php'
       - 'admin/src/Helper/CountryOptionsHelper.php'
       - 'admin/src/Helper/SportsManagementDatabaseResolver.php'
@@ -47,6 +50,9 @@ on:
       - 'admin/tmpl/fieldsets/default_playgroundlogos.php'
       - 'admin/views/fieldsets/tmpl/default_playgroundlogos.php'
       - 'admin/tmpl/fieldsets/default_leaguelogos.php'
+      - 'admin/forms/clublogohistory.xml'
+      - 'admin/forms/leaguelogohistory.xml'
+      - 'admin/forms/playgroundlogohistory.xml'
       - 'admin/views/fieldsets/tmpl/default_leaguelogos.php'
       - 'admin/src/Helper/CountryOptionsHelper.php'
       - 'admin/src/Helper/SportsManagementDatabaseResolver.php'
@@ -329,6 +335,7 @@ jobs:
               'jQuery('
               'version_compare('
               'JVERSION'
+              '/models/forms'
               "die('Restricted access')"
             )
 
@@ -342,7 +349,7 @@ jobs:
             required=(
               "\\defined('_JEXEC') or die;"
               "new Form("
-              "addFormPath(JPATH_COMPONENT . '/models/forms')"
+              "loadFile(JPATH_COMPONENT . '/forms/"
               "'bootstrap.renderModal'"
               'data-bs-toggle="modal"'
               "renderFieldset('picture')"
@@ -357,9 +364,9 @@ jobs:
             done
           done
 
-          grep -Fq "loadFile('clublogohistory', false)" admin/tmpl/fieldsets/default_clublogos.php
-          grep -Fq "loadFile('playgroundlogohistory', false)" admin/tmpl/fieldsets/default_playgroundlogos.php
-          grep -Fq "loadFile('leaguelogohistory', false)" admin/tmpl/fieldsets/default_leaguelogos.php
+          grep -Fq "loadFile(JPATH_COMPONENT . '/forms/clublogohistory.xml', false)" admin/tmpl/fieldsets/default_clublogos.php
+          grep -Fq "loadFile(JPATH_COMPONENT . '/forms/playgroundlogohistory.xml', false)" admin/tmpl/fieldsets/default_playgroundlogos.php
+          grep -Fq "loadFile(JPATH_COMPONENT . '/forms/leaguelogohistory.xml', false)" admin/tmpl/fieldsets/default_leaguelogos.php
 
       - name: Native playground notes contract
         shell: bash

@@ -1297,7 +1297,7 @@ $app->enqueueMessage(Text::sprintf('COM_SPORTSMANAGEMENT_FILE_ERROR_FUNCTION_FAI
 	 */
 	public function getScript()
 	{
-		return 'administrator/components/com_sportsmanagement/models/forms/sportsmanagement.js';
+		return 'administrator/components/com_sportsmanagement/assets/js/sportsmanagement.js';
 	}
 
 	/**
