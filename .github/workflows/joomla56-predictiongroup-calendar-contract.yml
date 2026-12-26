@@ -5,12 +5,16 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/predictiongroup.php'
+      - 'admin/src/Controller/PredictiongroupController.php'
+      - 'admin/src/Legacy/LegacyControllerAliases.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - '.github/tests/joomla56_predictiongroup_calendar_contract.php'
       - '.github/workflows/joomla56-predictiongroup-calendar-contract.yml'
   pull_request:
     paths:
       - 'admin/controllers/predictiongroup.php'
+      - 'admin/src/Controller/PredictiongroupController.php'
+      - 'admin/src/Legacy/LegacyControllerAliases.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
       - '.github/tests/joomla56_predictiongroup_calendar_contract.php'
       - '.github/workflows/joomla56-predictiongroup-calendar-contract.yml'
@@ -26,6 +30,8 @@ jobs:
       - name: Syntax checks
         run: |
           php -l admin/controllers/predictiongroup.php
+          php -l admin/src/Controller/PredictiongroupController.php
+          php -l admin/src/Legacy/LegacyControllerAliases.php
           php -l modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php
           php -l .github/tests/joomla56_predictiongroup_calendar_contract.php
       - name: Regression contract

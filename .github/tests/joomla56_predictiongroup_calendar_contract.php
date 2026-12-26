@@ -13,9 +13,16 @@ declare(strict_types=1);
 $root = dirname(__DIR__, 2);
 $checks = [
     'admin/controllers/predictiongroup.php' => [
-        "__DIR__ . '/../src/Controller/SportsManagementFormController.php'",
-        "__DIR__ . '/../src/Controller/PredictiongroupController.php'",
-        'if (!is_file($dependency))',
+        "LegacyControllerAliases::loadFormBridge('PredictiongroupController', 'sportsmanagementControllerpredictiongroup');",
+    ],
+    'admin/src/Legacy/LegacyControllerAliases.php' => [
+        'self::loadBridge($target, $legacy, \'SportsManagementFormController\');',
+        'foreach (array_filter([$base, $target]) as $dependency)',
+        'if (!is_file($file))',
+        'class_alias($native, $legacy);',
+    ],
+    'admin/src/Controller/PredictiongroupController.php' => [
+        'class PredictiongroupController extends SportsManagementFormController',
     ],
     'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php' => [
         'self::normaliseYear($year)',

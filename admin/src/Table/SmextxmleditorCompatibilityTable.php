@@ -17,9 +17,14 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Table;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorLibraryAliases;
+
 // Preserve the historical JSMTable inheritance contract.
 if (!class_exists('JSMTable', false)) {
-    require_once dirname(__DIR__, 2) . '/libraries/sportsmanagement/table.php';
+    if (!class_exists(LegacyAdministratorLibraryAliases::class, false)) {
+        require_once dirname(__DIR__) . '/Legacy/LegacyAdministratorLibraryAliases.php';
+    }
+    LegacyAdministratorLibraryAliases::registerTable();
 }
 
 /** Compatibility placeholder; not a database table. */

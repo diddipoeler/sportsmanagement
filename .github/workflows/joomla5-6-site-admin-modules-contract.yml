@@ -40,6 +40,7 @@ on:
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarBootstrap.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
       - 'modules/mod_sportsmanagement_gcalendar/tmpl/default.php'
       - '.github/workflows/joomla5-6-site-admin-modules-contract.yml'
@@ -81,6 +82,7 @@ on:
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
       - 'modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'
+      - 'modules/mod_sportsmanagement_calendar/src/Runtime/CalendarBootstrap.php'
       - 'modules/mod_sportsmanagement_calendar/connectors/sportsmanagement_j5.php'
       - 'modules/mod_sportsmanagement_gcalendar/tmpl/default.php'
       - '.github/workflows/joomla5-6-site-admin-modules-contract.yml'
@@ -209,7 +211,7 @@ jobs:
           for needle in (
               'self::timestamp(',
               'strtotime($value)',
-              "require_once $base . '/connectors/calendarRuntime_j5.php';",
+              'CalendarBootstrap::register();',
           ):
               if needle not in calendar:
                   raise SystemExit(f'Calendar helper native runtime contract missing: {needle}')

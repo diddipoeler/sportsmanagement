@@ -23,6 +23,7 @@ use Google_Service_Calendar;
 use Google_Service_Calendar_Event;
 use Google_Service_Calendar_EventDateTime;
 use Diddipoeler\Component\SportsManagement\Administrator\Legacy\JSMModelAdmin;
+use Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyAdministratorLibraryAliases;
 use RuntimeException;
 use Diddipoeler\Component\SportsManagement\Administrator\Statistic\StatisticFactory;
 use stdClass;
@@ -54,7 +55,10 @@ use Joomla\Database\ParameterType;
 
 // This adapter is for historical callers, not the native Match MVC factory.
 if (!class_exists(JSMModelAdmin::class, false)) {
-    require_once dirname(__DIR__, 2) . '/libraries/sportsmanagement/model.php';
+    if (!class_exists(LegacyAdministratorLibraryAliases::class, false)) {
+        require_once dirname(__DIR__) . '/Legacy/LegacyAdministratorLibraryAliases.php';
+    }
+    LegacyAdministratorLibraryAliases::registerModels();
 }
 
 // Legacy entry points can load this file before the component namespace is registered.

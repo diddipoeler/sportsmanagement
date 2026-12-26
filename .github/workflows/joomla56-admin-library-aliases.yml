@@ -1,0 +1,48 @@
+name: Joomla 5/6 administrator library aliases
+
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'admin/src/Legacy/**'
+      - 'admin/src/Model/MatchLegacyModel.php'
+      - 'admin/src/Model/PressReport*Trait.php'
+      - 'admin/src/Table/SmextxmleditorCompatibilityTable.php'
+      - 'admin/src/Table/SportsManagementTable.php'
+      - 'admin/libraries/sportsmanagement/**'
+      - '.github/tests/joomla56_admin_library_aliases.php'
+      - '.github/workflows/joomla56-admin-library-aliases.yml'
+  pull_request:
+    paths:
+      - 'admin/src/Legacy/**'
+      - 'admin/src/Model/MatchLegacyModel.php'
+      - 'admin/src/Model/PressReport*Trait.php'
+      - 'admin/src/Table/SmextxmleditorCompatibilityTable.php'
+      - 'admin/src/Table/SportsManagementTable.php'
+      - 'admin/libraries/sportsmanagement/**'
+      - '.github/tests/joomla56_admin_library_aliases.php'
+      - '.github/workflows/joomla56-admin-library-aliases.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  alias-loading:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Validate native and legacy loading order
+        run: |
+          php -l admin/src/Legacy/LegacyAdministratorLibraryAliases.php
+          php -l admin/src/Model/MatchLegacyModel.php
+          php -l admin/src/Table/SmextxmleditorCompatibilityTable.php
+          php -l .github/tests/joomla56_admin_library_aliases.php
+          php .github/tests/joomla56_admin_library_aliases.php
+          php .github/tests/joomla56_admin_library_aliases.php --legacy-first

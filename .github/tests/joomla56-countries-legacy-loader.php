@@ -216,7 +216,26 @@ namespace {
     }
 
     \Joomla\CMS\Factory::$database = new SmCountryDatabase();
-    require_once dirname(__DIR__, 2) . '/site/helpers/countries.php';
+    if (class_exists('JSMCountries', false)) {
+        throw new \RuntimeException('Historical country helper was loaded eagerly.');
+    }
+    $before = count(spl_autoload_functions() ?: []);
+    LegacyPresentationLoader::register();
+    $afterFirst = count(spl_autoload_functions() ?: []);
+    LegacyPresentationLoader::register();
+    $afterSecond = count(spl_autoload_functions() ?: []);
+
+    if ($afterFirst !== $before + 1 || $afterSecond !== $afterFirst) {
+        throw new \RuntimeException('Legacy presentation autoloader was registered more than once.');
+    }
+
+    if (class_exists('JSMCountries', false)) {
+        throw new \RuntimeException('Legacy registration must not eagerly load the country helper.');
+    }
+    if ((new \ReflectionClass('JSMCountries'))->getName()
+        !== \Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper::class) {
+        throw new \RuntimeException('Historical country class does not resolve to the native helper.');
+    }
     $legacyOptions = \JSMCountries::getCountryOptions('code', 'label');
 
     if (count($legacyOptions) !== 3 || $legacyOptions[0]->code !== 'FRA'
@@ -267,16 +286,6 @@ namespace {
         || \JSMCountries::convertIso2to3('DE') !== null
         || \JSMCountries::getCountryalpha3fifa('GER') !== null) {
         throw new \RuntimeException('Malformed country database result was accepted.');
-    }
-
-    $before = count(spl_autoload_functions() ?: []);
-    LegacyPresentationLoader::register();
-    $afterFirst = count(spl_autoload_functions() ?: []);
-    LegacyPresentationLoader::register();
-    $afterSecond = count(spl_autoload_functions() ?: []);
-
-    if ($afterFirst !== $before + 1 || $afterSecond !== $afterFirst) {
-        throw new \RuntimeException('Legacy presentation autoloader was registered more than once.');
     }
 
     echo "Joomla 5/6 country options and legacy autoloader regressions passed.\n";
