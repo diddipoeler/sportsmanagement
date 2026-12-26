@@ -54,7 +54,7 @@ jobs:
           set -euo pipefail
 
           files=(
-            admin/views/clubs/view.html.php
+            admin/src/View/Clubs/HtmlView.php
             admin/src/View/Clubs/HtmlView.php
             admin/src/Legacy/LegacyAdministratorViewAliases.php
             modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php
@@ -110,7 +110,7 @@ jobs:
           update=modules/mod_sportsmanagement_navigation_menu/update-server.xml
           dispatcher=modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php
 
-          grep -Fq "LegacyAdministratorViewAliases::load('Clubs', 'sportsmanagementViewClubs')" "$admin_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$admin_bridge" Clubs sportsmanagementViewClubs
           grep -Fq 'class_alias($native, $legacy);' admin/src/Legacy/LegacyAdministratorViewAliases.php
           grep -Fq 'namespace Diddipoeler\Component\SportsManagement\Administrator\View\Clubs;' admin/src/View/Clubs/HtmlView.php
 

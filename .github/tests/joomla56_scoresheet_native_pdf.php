@@ -16,15 +16,20 @@ namespace Joomla\CMS\Language {
 namespace {
     use Diddipoeler\Component\SportsManagement\Site\Service\ScoresheetDataService;
     use Diddipoeler\Component\SportsManagement\Site\Service\ScoresheetPdfService;
+    use Diddipoeler\Component\SportsManagement\Site\Service\ScoresheetDependencyService;
 
     define('_JEXEC', 1);
     define('JPATH_ROOT', dirname(__DIR__, 2));
     require JPATH_ROOT . '/site/src/Service/ScoresheetDataService.php';
     require JPATH_ROOT . '/site/src/Service/ScoresheetPdfService.php';
     $legacy = JPATH_ROOT . '/site/helpers/scoresheet.php';
-    $legacyFirst = in_array('--legacy-first', $argv, true);
-    if ($legacyFirst) {
-        require $legacy;
+    if (file_exists($legacy) || is_link($legacy)) {
+        throw new \RuntimeException('Retired scoresheet helper is still in the source tree.');
+    }
+    $dependenciesFirst = in_array('--dependencies-first', $argv, true);
+    if ($dependenciesFirst) {
+        require JPATH_ROOT . '/site/src/Service/ScoresheetDependencyService.php';
+        ScoresheetDependencyService::load();
     }
 
     $match = (object) [
@@ -67,12 +72,11 @@ namespace {
             ob_end_clean();
         }
     }
-    if (!$legacyFirst && in_array(realpath($legacy), get_included_files(), true)) {
-        throw new \RuntimeException('Native PDF rendering loaded the historical helper entry point.');
-    }
-    require_once $legacy;
-    if (!class_exists('FPDM', false)) {
-        throw new \RuntimeException('ScoreSheet compatibility entry point failed after native rendering.');
+    // A second load must preserve the already initialized PDF dependencies.
+    ScoresheetDependencyService::load();
+    if (!class_exists('FPDM', false) || !defined('FPDM_DIRECT') || !FPDM_DIRECT
+        || in_array($legacy, get_included_files(), true)) {
+        throw new \RuntimeException('Native score sheet dependency initialization failed.');
     }
     echo "Both scoresheet PDF forms rendered successfully.\n";
 }

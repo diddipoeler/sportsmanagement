@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/views/teaminfo/view.html.php'
+      - 'site/src/View/Teaminfo/HtmlView.php'
       - 'admin/src/View/Databasetool/HtmlView.php'
       - 'modules/mod_sportsmanagement_top_tipper/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch184.yml'
@@ -12,6 +13,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/views/teaminfo/view.html.php'
+      - 'site/src/View/Teaminfo/HtmlView.php'
       - 'admin/src/View/Databasetool/HtmlView.php'
       - 'modules/mod_sportsmanagement_top_tipper/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch184.yml'
@@ -34,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            site/views/teaminfo/view.html.php
+            site/src/View/Teaminfo/HtmlView.php
             admin/src/View/Databasetool/HtmlView.php
             modules/mod_sportsmanagement_top_tipper/src/Dispatcher/Dispatcher.php
           )

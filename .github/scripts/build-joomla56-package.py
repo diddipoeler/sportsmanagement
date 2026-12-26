@@ -2651,12 +2651,12 @@ REVIEWED_PRESENTATION_HELPER_GROUPS = (
 # change cannot silently remove a compatibility entry from a test archive.
 PROMOTED_PRESENTATION_HELPERS = {
     "site/helpers/html.php": ("ccc54b9caa8296e44250b346263c2ca73eac8d709d72e422c3d8096359e4fda5", {
-        "site/src/Legacy/LegacyBootstrap.php": "572774ce2d580e3db1ee3f4adb41cdc582584a61dca91a7252291b57ea367061",
+        "site/src/Legacy/LegacyBootstrap.php": "53439c4accd3699c6fcdccd25c307a9293115c3b02c3ce62a8fb2abe1c36ea5a",
         "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
         "site/src/Helper/HtmlPresentationHelper.php": "99421205af6852c8df22ae7564f447486eb12cfe1250fdb714cd015dd0f465aa",
     }),
     "site/helpers/comments.php": ("ef234221a964895e5f58accd7a8b287db4183f2f5eb8c5b84df2cc0b63784ec3", {
-        "site/src/Legacy/LegacyBootstrap.php": "572774ce2d580e3db1ee3f4adb41cdc582584a61dca91a7252291b57ea367061",
+        "site/src/Legacy/LegacyBootstrap.php": "53439c4accd3699c6fcdccd25c307a9293115c3b02c3ce62a8fb2abe1c36ea5a",
         "site/src/View/Results/HtmlView.php": "876f5cb64e6bdb8fb56eb74a8f08bd5032cda4465d370673143b0fba073be4c7",
         "site/src/Helper/LegacyCommentsFacade.php": "45f6469fd600cc7d584a9f59aea97a935dfcbeb67aa44bc7396f6fae0a3db584",
         "site/src/Helper/MatchCommentsHelper.php": "73fdf5b4b604cf58564b43b2e98906dc6c418166986b4cf09e68b4f7ba40fda2",
@@ -2665,14 +2665,14 @@ PROMOTED_PRESENTATION_HELPERS = {
     # Passed reduced Joomla 5 and 6 reinstall and upgrade run 51846705144.
     "admin/helpers/sportsmanagement.php": ("03c8ba39ccaa3a7422e39ec6acef7e1281358bf41dd6768292d61ee13713ee14", {
         "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
-        "site/src/Legacy/LegacyBootstrap.php": "572774ce2d580e3db1ee3f4adb41cdc582584a61dca91a7252291b57ea367061",
-        "admin/src/Legacy/LegacyBootstrap.php": "e4b855372036dbca58d7d2d1cf19dc7cb1c051486733b2879bc932c70e07fc5c",
+        "site/src/Legacy/LegacyBootstrap.php": "53439c4accd3699c6fcdccd25c307a9293115c3b02c3ce62a8fb2abe1c36ea5a",
+        "admin/src/Legacy/LegacyBootstrap.php": "143f7885bba5b0e3e1eec91fab863a14b0d3e3f19146527ae020fe703e1a62b1",
         "admin/src/Helper/SportsManagementHelper.php": "329aff52f3682775f377e9bc020b37ac17282e44a3dfb1605bd0335b3e6e01f2",
     }),
     "site/helpers/countries.php": ("43455a49154edee2d13821b4f603af062f6935f1db77bb7b3680de971dd32af5", {
         "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
-        "site/src/Legacy/LegacyBootstrap.php": "572774ce2d580e3db1ee3f4adb41cdc582584a61dca91a7252291b57ea367061",
-        "admin/src/Legacy/LegacyBootstrap.php": "e4b855372036dbca58d7d2d1cf19dc7cb1c051486733b2879bc932c70e07fc5c",
+        "site/src/Legacy/LegacyBootstrap.php": "53439c4accd3699c6fcdccd25c307a9293115c3b02c3ce62a8fb2abe1c36ea5a",
+        "admin/src/Legacy/LegacyBootstrap.php": "143f7885bba5b0e3e1eec91fab863a14b0d3e3f19146527ae020fe703e1a62b1",
         "site/src/View/Results/HtmlView.php": "876f5cb64e6bdb8fb56eb74a8f08bd5032cda4465d370673143b0fba073be4c7",
         "site/src/Helper/CountriesHelper.php": "25465f1d81c911007de91b408a8fb6508b9a76fd4721e7fe3d119d7b6b70c548",
         "site/src/Service/SportsManagementDatabaseResolver.php": "e07e60fd3f6fbeaff97bd34d26da61d2a255c739e0f8b0b3f1d2355cb57355c8",

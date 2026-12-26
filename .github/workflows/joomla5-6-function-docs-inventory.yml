@@ -46,7 +46,7 @@ jobs:
             site/src/Helper/ResultsLegacyHtmlCompatibility.php \
             site/legacy/resultsmatch.php \
             site/legacy/resultsround.php \
-            site/helpers/JSON.php \
+            site/src/Legacy/Json/ServicesJson.php \
             site/helpers/scoresheet/fpdm.php \
             site/src/Model/SportsManagementPredictionModel.php \
             admin/src/Model/QuickaddModel.php \
@@ -76,7 +76,7 @@ jobs:
             site/helpers/scoresheet/FilterFlate.php
             site/helpers/scoresheet/FilterStandard.php
             site/src/Helper/PersonImageHelper.php
-            site/helpers/JSON.php
+            site/src/Legacy/Json/ServicesJson.php
             site/helpers/scoresheet/fpdm.php
             admin/src/Helper/TransifexHelper.php
             admin/src/Legacy/Csv/ParseCsv.php

@@ -9,6 +9,7 @@ on:
       - 'site/src/View/Matrix/HtmlView.php'
       - 'site/src/View/Staff/HtmlView.php'
       - 'admin/views/leagues/view.html.php'
+      - 'admin/src/View/Leagues/HtmlView.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-countrekord-batch141.yml'
   pull_request:
@@ -19,6 +20,7 @@ on:
       - 'site/src/View/Matrix/HtmlView.php'
       - 'site/src/View/Staff/HtmlView.php'
       - 'admin/views/leagues/view.html.php'
+      - 'admin/src/View/Leagues/HtmlView.php'
       - 'modules/mod_sportsmanagement_count_rekord/**'
       - '.github/workflows/joomla5-6-site-admin-countrekord-batch141.yml'
 
@@ -46,7 +48,7 @@ jobs:
             site/src/View/Roster/HtmlView.php
             site/src/View/Matrix/HtmlView.php
             site/src/View/Staff/HtmlView.php
-            admin/views/leagues/view.html.php
+            admin/src/View/Leagues/HtmlView.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
           )
 
@@ -70,8 +72,7 @@ jobs:
           admin_bridge=admin/views/leagues/view.html.php
           dispatcher=modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
 
-          grep -Fq 'SportsManagement native administrator Leagues view could not be loaded.' "$admin_bridge"
-          grep -Fq "class_alias(HtmlView::class, 'sportsmanagementViewLeagues')" "$admin_bridge"
+          python3 .github/tests/joomla56_legacy_bridge_contract.py "$admin_bridge" Leagues sportsmanagementViewLeagues
 
           grep -Fq '$app->isClient(' "$dispatcher"
           if grep -Fq 'use Joomla\CMS\Application\SiteApplication;' "$dispatcher"; then

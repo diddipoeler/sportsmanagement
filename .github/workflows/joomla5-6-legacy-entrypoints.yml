@@ -109,7 +109,7 @@ jobs:
             site/src/Helper/RoundPaginationHelper.php
             site/src/Pagination/JSMSportsmanagementPagination.php
             site/src/Helper/LegacyCommentsFacade.php
-            site/helpers/scoresheet.php
+            site/src/Service/ScoresheetDependencyService.php
             site/src/Helper/PredictionRouteCompatibilityHelper.php
             site/src/Service/LegacyPresentationLoader.php
             site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php
@@ -374,7 +374,11 @@ jobs:
           grep -Fq "dirname(__DIR__, 2) . '/helpers/scoresheet/fpdm.php'" site/src/Service/ScoresheetDependencyService.php
           grep -Fq 'if (!class_exists($class, false) && is_file($file))' site/src/Service/ScoresheetDependencyService.php
           grep -Fq 'require_once $file;' site/src/Service/ScoresheetDependencyService.php
-          grep -Fq 'ScoresheetDependencyService::load();' site/helpers/scoresheet.php
+          test ! -e site/helpers/scoresheet.php
+          grep -Fq 'ScoresheetDependencyService::load();' site/src/Legacy/LegacyBootstrap.php
+          ! grep -Fq 'helpers.scoresheet' site/src/Legacy/LegacyBootstrap.php
+          test ! -e site/helpers/JSON.php
+          test -f site/src/Legacy/Json/ServicesJson.php
           grep -Fq 'ScoresheetDependencyService::load();' site/src/Service/ScoresheetPdfService.php
           ! grep -Fq '/helpers/scoresheet.php' site/src/Service/ScoresheetPdfService.php
           grep -Fq "'jsmpredictionhelperroute' =>" site/src/Service/LegacyPresentationLoader.php

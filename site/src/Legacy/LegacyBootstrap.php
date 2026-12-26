@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Legacy;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\LegacyPresentationLoader;
+use Diddipoeler\Component\SportsManagement\Site\Service\ScoresheetDependencyService;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Table\Table;
@@ -202,7 +203,7 @@ final class LegacyBootstrap
                 break;
 
             case 'editclub':
-                $imports = [['models.clubinfo', JPATH_SITE], ['helpers.JSON', JPATH_SITE]];
+                $imports = [['models.clubinfo', JPATH_SITE], ['src.Legacy.Json.ServicesJson', JPATH_SITE]];
                 break;
 
             case 'editperson':
@@ -248,7 +249,10 @@ final class LegacyBootstrap
                 break;
 
             case 'scoresheet':
-                $imports = [['helpers.scoresheet', JPATH_SITE]];
+                // The native PDF service owns the dependency map. Keep the
+                // legacy HTML view's dependency initialization without a helper file.
+                require_once dirname(__DIR__) . '/Service/ScoresheetDependencyService.php';
+                ScoresheetDependencyService::load();
                 break;
 
             case 'predictionrules':

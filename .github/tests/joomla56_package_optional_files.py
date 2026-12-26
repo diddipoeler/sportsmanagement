@@ -18,6 +18,25 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class OptionalFilesTest(unittest.TestCase):
+    def test_retired_scoresheet_entry_and_relocated_json_codec(self):
+        old = ROOT / "site/helpers/JSON.php"
+        moved = ROOT / "site/src/Legacy/Json/ServicesJson.php"
+        self.assertFalse(old.exists())
+        self.assertFalse((ROOT / "site/helpers/scoresheet.php").exists())
+        self.assertEqual(hashlib.sha256(moved.read_bytes()).hexdigest(),
+                         "4616d27c9a58c6ecf93ac0d346ed6ff2e80e97c98a01c8067f2ee41123d5e88c")
+        for client in ("admin", "site"):
+            boot = (ROOT / client / "src/Legacy/LegacyBootstrap.php").read_text()
+            self.assertNotIn("'helpers.JSON'", boot)
+            self.assertIn("'src.Legacy.Json.ServicesJson'", boot)
+        boot = (ROOT / "site/src/Legacy/LegacyBootstrap.php").read_text()
+        self.assertNotIn("'helpers.scoresheet'", boot)
+        self.assertIn("ScoresheetDependencyService::load();", boot)
+        # PDF library files are still needed by the native dependency service.
+        for file in ("FilterASCIIHex.php", "FilterASCII85.php", "FilterFlate.php",
+                     "FilterLZW.php", "FilterStandard.php", "fpdm.php"):
+            self.assertTrue((ROOT / "site/helpers/scoresheet" / file).is_file())
+
     def test_retired_installer_is_hash_guarded(self):
         path = PurePosixPath("admin/helpers/jinstallationhelper.php")
         self.assertFalse((ROOT / path).exists())

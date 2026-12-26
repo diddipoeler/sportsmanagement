@@ -67,7 +67,7 @@ final class LegacyBootstrap
             ['libraries.sportsmanagement.controller', JPATH_ADMINISTRATOR],
             ['libraries.sportsmanagement.table', JPATH_ADMINISTRATOR],
             ['libraries.sportsmanagement.formbehavior2', JPATH_ADMINISTRATOR],
-            ['helpers.JSON', JPATH_SITE],
+            ['src.Legacy.Json.ServicesJson', JPATH_SITE],
             ['models.databasetool', JPATH_ADMINISTRATOR],
         ] as [$path, $base]) {
             self::import($path, $base);

@@ -34,8 +34,8 @@ foreach (['route.php', 'html.php', 'predictionroute.php', 'ranking.php', 'images
     }
 }
 foreach ([
-    JPATH_SITE . '/src/Legacy/LegacyBootstrap.php' => ['helpers.html', 'helpers.comments', 'helpers.route', 'helpers.ranking', 'helpers.predictionroute', 'helpers.pagination', 'helpers.simpleGMapGeocoder', 'helpers.imageselect', 'helpers.sportsmanagement', 'helpers.countries'],
-    JPATH_ADMINISTRATOR . '/src/Legacy/LegacyBootstrap.php' => ['helpers.csvhelper', 'helpers.imageselect', 'helpers.sportsmanagement', 'helpers.countries'],
+    JPATH_SITE . '/src/Legacy/LegacyBootstrap.php' => ['helpers.html', 'helpers.comments', 'helpers.route', 'helpers.ranking', 'helpers.predictionroute', 'helpers.pagination', 'helpers.simpleGMapGeocoder', 'helpers.imageselect', 'helpers.sportsmanagement', 'helpers.countries', 'helpers.JSON'],
+    JPATH_ADMINISTRATOR . '/src/Legacy/LegacyBootstrap.php' => ['helpers.csvhelper', 'helpers.imageselect', 'helpers.sportsmanagement', 'helpers.countries', 'helpers.JSON'],
 ] as $bootstrap => $oldImports) {
     $source = file_get_contents($bootstrap);
     if (!str_contains($source, 'LegacyPresentationLoader::register()')) {
@@ -46,6 +46,26 @@ foreach ([
             throw new RuntimeException('Obsolete helper import: ' . $oldImport);
         }
     }
+}
+// The relocated historical codec preserves the old class and flag names.
+// Both bootstraps must reference its new location (never the removed helper).
+foreach ([JPATH_SITE, JPATH_ADMINISTRATOR] as $client) {
+    $source = file_get_contents($client . '/src/Legacy/LegacyBootstrap.php');
+    if (!str_contains($source, "'src.Legacy.Json.ServicesJson'")) {
+        throw new RuntimeException('JSON compatibility codec not initialized: ' . $client);
+    }
+}
+if (file_exists(JPATH_SITE . '/helpers/JSON.php')) {
+    throw new RuntimeException('Retired JSON helper still exists.');
+}
+require JPATH_SITE . '/src/Legacy/Json/ServicesJson.php';
+require JPATH_SITE . '/src/Legacy/Json/ServicesJson.php';
+$codec = new JSMServices_JSON(SERVICES_JSON_LOOSE_TYPE);
+$decoded = $codec->decode('{"name":"JSM","count":2}');
+if (!is_array($decoded) || $decoded['name'] !== 'JSM' || $decoded['count'] !== 2
+    || !class_exists('JSMServices_JSON_Error', false)
+    || json_decode($codec->encode($decoded), true) !== $decoded) {
+    throw new RuntimeException('Relocated historical JSON codec failed.');
 }
 $adminLegacyModel = file_get_contents(JPATH_ADMINISTRATOR . '/src/Legacy/JSMModelAdmin.php');
 if (!str_contains($adminLegacyModel, 'ImageSelectHelper::sanitize(')
