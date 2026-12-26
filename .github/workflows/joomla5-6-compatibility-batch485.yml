@@ -4,16 +4,24 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictionproject.php'
+      - 'admin/src/Model/PredictionprojectModel.php'
       - 'admin/models/predictionround.php'
+      - 'admin/src/Model/PredictionroundModel.php'
       - 'admin/models/predictiontemplate.php'
+      - 'admin/src/Model/PredictiontemplateModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch485.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictionproject.php'
+      - 'admin/src/Model/PredictionprojectModel.php'
       - 'admin/models/predictionround.php'
+      - 'admin/src/Model/PredictionroundModel.php'
       - 'admin/models/predictiontemplate.php'
+      - 'admin/src/Model/PredictiontemplateModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch485.yml'
 
 permissions:
@@ -32,10 +40,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictionproject.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictionround.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictiontemplate.php
           files=(
-            admin/models/predictionproject.php
-            admin/models/predictionround.php
-            admin/models/predictiontemplate.php
+            admin/src/Model/PredictionprojectModel.php
+            admin/src/Model/PredictionroundModel.php
+            admin/src/Model/PredictiontemplateModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -43,13 +54,15 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-            grep -Fq -- 'ActionLogHelper.php' "$file"
-            grep -Fq -- 'SportsManagementDatabaseResolver.php' "$file"
-            grep -Fq -- 'SportsManagementAdministratorApplicationResolver.php' "$file"
-            grep -Fq -- 'SportsManagementTable.php' "$file"
           done
 
-          grep -Fq -- 'PredictionprojectTable.php' admin/models/predictionproject.php
-          grep -Fq -- 'PredictionroundTable.php' admin/models/predictionround.php
-          grep -Fq -- 'PredictiontemplateTable.php' admin/models/predictiontemplate.php
+          grep -Fq -- 'Table/PredictionprojectTable.php' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'Table/PredictionroundTable.php' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq -- 'Table/PredictiontemplateTable.php' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'ActionLogHelper.php' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'SportsManagementDatabaseResolver.php' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'SportsManagementAdministratorApplicationResolver.php' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'SportsManagementTable.php' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'throw new \RuntimeException' admin/src/Legacy/LegacyModelAliases.php
+          grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php

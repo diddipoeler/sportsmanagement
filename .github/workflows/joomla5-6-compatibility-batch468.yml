@@ -7,6 +7,7 @@ on:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/curve.php'
       - 'admin/models/predictiontemplate.php'
+      - 'admin/src/Model/PredictiontemplateModel.php'
       - 'admin/models/position.php'
       - 'admin/src/Model/PositionModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch468.yml'
@@ -16,6 +17,7 @@ on:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/curve.php'
       - 'admin/models/predictiontemplate.php'
+      - 'admin/src/Model/PredictiontemplateModel.php'
       - 'admin/models/position.php'
       - 'admin/src/Model/PositionModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch468.yml'
@@ -36,6 +38,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictiontemplate.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/position.php
           files=(
             site/models/curve.php

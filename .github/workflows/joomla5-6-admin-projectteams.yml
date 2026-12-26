@@ -21,6 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectteams.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/changeteams.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/copy.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/projectteams/tmpl/default.php
@@ -33,7 +34,6 @@ jobs:
             admin/src/Controller/ProjectteamsController.php
             admin/src/Controller/ProjectteamController.php
             admin/src/View/Projectteams/HtmlView.php
-            admin/models/projectteams.php
             admin/controllers/projectteams.php
             admin/controllers/projectteam.php
             admin/tmpl/projectteams/default.php

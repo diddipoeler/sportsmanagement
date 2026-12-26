@@ -11,6 +11,7 @@ on:
       - 'admin/models/season.php'
       - 'admin/src/Model/SeasonModel.php'
       - 'admin/models/player.php'
+      - 'admin/src/Model/PlayerModel.php'
       - '.github/workflows/joomla5-6-admin-form-model-bridges-batch402.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -22,6 +23,7 @@ on:
       - 'admin/models/season.php'
       - 'admin/src/Model/SeasonModel.php'
       - 'admin/models/player.php'
+      - 'admin/src/Model/PlayerModel.php'
       - '.github/workflows/joomla5-6-admin-form-model-bridges-batch402.yml'
 
 permissions:
@@ -40,6 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/player.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/season.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/team.php
           files=(admin/models/team.php admin/models/project.php admin/models/season.php admin/models/player.php)

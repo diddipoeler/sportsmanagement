@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/projectteam.php'
+      - 'admin/src/Model/ProjectteamModel.php'
       - 'admin/models/playground.php'
       - 'admin/src/Model/PlaygroundModel.php'
       - 'admin/models/league.php'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/projectteam.php'
+      - 'admin/src/Model/ProjectteamModel.php'
       - 'admin/models/playground.php'
       - 'admin/src/Model/PlaygroundModel.php'
       - 'admin/models/league.php'
@@ -38,6 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectteam.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/league.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/playground.php
           files=(

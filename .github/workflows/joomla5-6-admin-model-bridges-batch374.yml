@@ -14,6 +14,7 @@ on:
       - 'admin/models/smimageimports.php'
       - 'admin/src/Model/SmimageimportsModel.php'
       - 'admin/models/projectteams.php'
+      - 'admin/src/Model/ProjectteamsModel.php'
       - 'admin/models/teamplayers.php'
       - 'admin/src/Model/TeamplayersModel.php'
       - '.github/workflows/joomla5-6-admin-model-bridges-batch374.yml'
@@ -30,6 +31,7 @@ on:
       - 'admin/models/smimageimports.php'
       - 'admin/src/Model/SmimageimportsModel.php'
       - 'admin/models/projectteams.php'
+      - 'admin/src/Model/ProjectteamsModel.php'
       - 'admin/models/teamplayers.php'
       - 'admin/src/Model/TeamplayersModel.php'
       - '.github/workflows/joomla5-6-admin-model-bridges-batch374.yml'
@@ -51,6 +53,7 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/trainingsdata.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectteams.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/currentseasons.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/teamplayers.php
           files=(

@@ -4,21 +4,25 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/projectreferees.php'
       - 'admin/src/Model/ProjectrefereesModel.php'
       - 'admin/models/predictiontemplates.php'
       - 'admin/src/Model/PredictiontemplatesModel.php'
       - 'admin/models/seasons.php'
+      - 'admin/src/Model/SeasonsModel.php'
       - 'admin/models/databasetool.php'
       - '.github/workflows/joomla5-6-admin-list-model-loaders-batch419.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/projectreferees.php'
       - 'admin/src/Model/ProjectrefereesModel.php'
       - 'admin/models/predictiontemplates.php'
       - 'admin/src/Model/PredictiontemplatesModel.php'
       - 'admin/models/seasons.php'
+      - 'admin/src/Model/SeasonsModel.php'
       - 'admin/models/databasetool.php'
       - '.github/workflows/joomla5-6-admin-list-model-loaders-batch419.yml'
 
@@ -39,6 +43,7 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectreferees.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/seasons.php
           files=(
             admin/models/projectreferees.php
             admin/models/predictiontemplates.php

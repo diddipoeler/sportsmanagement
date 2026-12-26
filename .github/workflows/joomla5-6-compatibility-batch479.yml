@@ -7,6 +7,7 @@ on:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/ajax.php'
       - 'admin/models/round.php'
+      - 'admin/src/Model/RoundModel.php'
       - 'admin/models/season.php'
       - 'admin/src/Model/SeasonModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch479.yml'
@@ -16,6 +17,7 @@ on:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/ajax.php'
       - 'admin/models/round.php'
+      - 'admin/src/Model/RoundModel.php'
       - 'admin/models/season.php'
       - 'admin/src/Model/SeasonModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch479.yml'
@@ -36,6 +38,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/round.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/season.php
           files=(
             site/models/ajax.php

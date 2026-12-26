@@ -44,6 +44,9 @@ jobs:
         run: |
           test ! -e site/helpers/countries.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/cpanel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/imagehandler.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/round.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/currentseasons.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/databasetools.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/github.php
@@ -170,7 +173,7 @@ jobs:
             admin/models/ajax.php
             admin/src/Model/AgegroupModel.php
             admin/src/Model/AgegroupsModel.php
-            admin/models/cpanel.php
+            admin/src/Model/CpanelModel.php
             admin/src/Model/ClubModel.php
             admin/src/Model/ClubnameModel.php
             admin/src/Model/ClubnamesModel.php
@@ -186,7 +189,7 @@ jobs:
             admin/src/Model/ExtrafieldsModel.php
             admin/src/Model/GithubModel.php
             admin/src/Model/GithubinstallModel.php
-            admin/models/imagehandler.php
+            admin/src/Model/ImagehandlerModel.php
             admin/src/Model/ImagelistModel.php
             admin/src/Model/InstallhelperModel.php
             admin/src/Model/JlextassociationModel.php
@@ -201,7 +204,7 @@ jobs:
             admin/models/project.php
             admin/src/Model/ProjectpositionModel.php
             admin/src/Model/ProjectpositionsModel.php
-            admin/models/round.php
+            admin/src/Model/RoundModel.php
             admin/src/Model/SeasonModel.php
           )
 

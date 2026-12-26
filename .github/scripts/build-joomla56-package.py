@@ -642,6 +642,19 @@ def legacy_layout_bridges(root, view, native_class, names, client='admin'):
 
 # Exact hashes of reviewed MVC/table forwarders removed from source.
 SOURCE_RETIRED_MVC_HASHES = {
+    "admin/models/cpanel.php": "85d563bb3d961a63abeff1ffc5db99de32f2f1ecb18dedc2771aeb16ba8ab246",
+    "admin/models/imagehandler.php": "4a06a2c24d6cbf3b51a1b6634e51eb8515b314941ab4466b8fe9d35ef68546e6",
+    "admin/models/jlxmlimport.php": "f14dc3cd46fb803f95d3f62a7807256bf4899faa6735bb8d46c0233985b1cf0e",
+    "admin/models/jsmgcalendar.php": "4eaed3ae9266ff44303f1408a6703dfc1d6ec061cfeeeb96e3b8dec1ce340378",
+    "admin/models/player.php": "7ec1b79803842df609cd9fe39c7e7f823044100e6e92cc217d68969a63a37ab5",
+    "admin/models/predictionproject.php": "a633b5471be43a07087ef8f4fbf3c91930ee59ac8cf3ceaf88c4fa6b148d666d",
+    "admin/models/predictionround.php": "ded2daafda1c1a29792d08c7d5e7d12ff7f0f7181bbbc49f91e19086ffae0b99",
+    "admin/models/predictiontemplate.php": "2dd58e609b7d6fdc2403a6a410f420cca9182b5240e10e291f86d0bd9e189fd9",
+    "admin/models/projectteam.php": "01ffaba098ec0fa6393d90b163bf652f646d5519ce5f32b8269eace0420fc03d",
+    "admin/models/projectteams.php": "70488be083a14091f4a5555149d1a7bf8cfa5249e7f336cf80a24c8758baa7ab",
+    "admin/models/round.php": "f4cdd8409bb916e7938f574aebf962bfa27209e9734f5792750f41433bb52728",
+    "admin/models/rounds.php": "8cdc703738bb54602a38483c3b814f5e6bd32595ae91e4caf8c4162d91ed71fc",
+    "admin/models/seasons.php": "057a8f80886b918edd1b265d6b5f3fcd5e98b35fb49d773da4a68bf8140c29e7",
     "admin/models/currentseasons.php": "907c21198c3e1ffc20516363d86e42d8a77ca5a37542df23c8f495383150d00d",
     "admin/models/databasetools.php": "8d7ff10db18a616bb33d67535e2f0ca51c5629aee9df8c9ff77e32be0153893e",
     "admin/models/github.php": "aaa1f3ad4f0216100736418c7de776a6346153979f707b5bb2565c9800b79a1e",
@@ -950,6 +963,43 @@ def retired_mvc_alias_registered(root, relative, target):
     if not registry.is_file() or registry.is_symlink():
         return False
     code = registry.read_text(encoding="utf-8")
+    if kind == "model":
+        # Explicit and specialist aliases have no corresponding foreach entry.
+        # Require the runtime mapping, the guarded loader and all reviewed
+        # dependency files before allowing deletion during an upgrade.
+        alias = "sportsmanagementmodel" + name
+        if name == "projectteam":
+            return (target == "ProjectteamModel"
+                    and "$aliases['sportsmanagementmodelprojectteam'] = 'Model\\\\ProjectteamModel';" in code
+                    and "class_alias($native, $class);" in code)
+        special = re.search(r"\$specialModels = \[(.*?)\];", code, re.S)
+        if special and f"'{alias}' => '{target}'" in special.group(1):
+            loader = root / "admin/src/Legacy/LegacyModelAliases.php"
+            if (not loader.is_file() or loader.is_symlink()
+                    or "LegacyModelAliases::loadSpecialBridge($special, $class);" not in code):
+                return False
+            source = loader.read_text(encoding="utf-8")
+            mapping = re.search(r"'" + re.escape(target) + r"'\s*=>\s*\[\s*'([^']+)',\s*\[(.*?)\]\s*,?\s*\]", source, re.S)
+            if not mapping or mapping.group(1).lower() != alias:
+                return False
+            dependencies = re.findall(r"'([^']+)'", mapping.group(2))
+            common = ["Helper/ActionLogHelper.php", "Helper/SportsManagementDatabaseResolver.php",
+                      "Service/SportsManagementAdministratorApplicationResolver.php", "Table/SportsManagementTable.php"]
+            expected = {
+                "JlxmlimportModel": ["Service/SportsManagementAdministratorApplicationResolver.php", "Model/JlxmlimportModel.php"],
+                "ProjectteamsModel": ["Model/SportsManagementListModel.php", "Service/ProjectRelationService.php", "Model/ProjectteamsModel.php"],
+            }
+            for reviewed in ("Jsmgcalendar", "Predictionproject", "Predictionround", "Predictiontemplate"):
+                expected[reviewed + "Model"] = common + ["Table/" + reviewed + "Table.php",
+                    "Model/SportsManagementAdminModel.php", "Model/" + reviewed + "Model.php"]
+            if (dependencies != expected.get(target)
+                    or "if (!is_file($file))" not in source
+                    or "class_alias($native, $legacy);" not in source):
+                return False
+            return all(re.fullmatch(r"(?:Model|Table|Service|Helper)/[A-Za-z0-9]+\.php", dep)
+                       and (root / "admin/src" / dep).is_file()
+                       and not (root / "admin/src" / dep).is_symlink()
+                       for dep in dependencies)
     # Match the alias loop, not an unrelated entry with the same class name.
     for names, body in re.findall(r"foreach \(\[([^\]]*)\] as \$name\) \{([^}]+)\}", code, re.S):
         assignment = f"$aliases['sportsmanagement{kind}' . strtolower($name)] = "

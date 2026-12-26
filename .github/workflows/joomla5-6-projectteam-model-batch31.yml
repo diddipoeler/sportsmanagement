@@ -5,6 +5,7 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/projectteam.php'
       - 'admin/src/Model/ProjectteamModel.php'
       - '.github/workflows/joomla5-6-projectteam-model-batch31.yml'
@@ -12,6 +13,7 @@ on:
     branches:
       - master
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/projectteam.php'
       - 'admin/src/Model/ProjectteamModel.php'
       - '.github/workflows/joomla5-6-projectteam-model-batch31.yml'
@@ -26,9 +28,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectteam.php
 
           files=(
-            admin/models/projectteam.php
             admin/src/Model/ProjectteamModel.php
           )
 
@@ -40,7 +42,6 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq "LegacyModelAliases::loadAdminBridge('ProjectteamModel', 'sportsmanagementModelprojectteam')" admin/models/projectteam.php
           grep -Fq 'final class ProjectteamModel extends SportsManagementAdminModel' admin/src/Model/ProjectteamModel.php
           grep -Fq '$this->administratorApplication()->getInput()' admin/src/Model/ProjectteamModel.php
           grep -Fq '$app = $this->administratorApplication();' admin/src/Model/ProjectteamModel.php

@@ -4,6 +4,7 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictiongame.php'
       - 'admin/src/Model/PredictiongameModel.php'
       - 'admin/models/predictionmember.php'
@@ -11,6 +12,7 @@ on:
       - 'admin/models/updates.php'
       - 'admin/src/Model/UpdatesModel.php'
       - 'admin/models/jsmgcalendar.php'
+      - 'admin/src/Model/JsmgcalendarModel.php'
       - 'admin/models/jsmgcalendars.php'
       - 'admin/src/Model/JsmgcalendarsModel.php'
       - 'admin/models/jsmgcalendarimport.php'
@@ -19,6 +21,7 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictiongame.php'
       - 'admin/src/Model/PredictiongameModel.php'
       - 'admin/models/predictionmember.php'
@@ -26,6 +29,7 @@ on:
       - 'admin/models/updates.php'
       - 'admin/src/Model/UpdatesModel.php'
       - 'admin/models/jsmgcalendar.php'
+      - 'admin/src/Model/JsmgcalendarModel.php'
       - 'admin/models/jsmgcalendars.php'
       - 'admin/src/Model/JsmgcalendarsModel.php'
       - 'admin/models/jsmgcalendarimport.php'
@@ -49,6 +53,7 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictionmember.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jsmgcalendar.php
           files=(
             admin/models/predictiongame.php
             admin/models/predictionmember.php

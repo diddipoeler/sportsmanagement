@@ -4,16 +4,20 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictionmember.php'
       - 'admin/src/Model/PredictionmemberModel.php'
       - 'admin/models/jlxmlimport.php'
+      - 'admin/src/Model/JlxmlimportModel.php'
       - '.github/workflows/joomla5-6-admin-import-member-loaders-batch431.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/predictionmember.php'
       - 'admin/src/Model/PredictionmemberModel.php'
       - 'admin/models/jlxmlimport.php'
+      - 'admin/src/Model/JlxmlimportModel.php'
       - '.github/workflows/joomla5-6-admin-import-member-loaders-batch431.yml'
 
 permissions:
@@ -33,6 +37,7 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictionmember.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlxmlimport.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jlxmlimport.php
           php -l admin/src/Model/PredictionmemberModel.php
           php -l admin/src/Model/JlxmlimportModel.php

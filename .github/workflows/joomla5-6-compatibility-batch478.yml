@@ -4,20 +4,24 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/updsportsmanagement.php'
       - 'site/src/Model/UpdsportsmanagementModel.php'
       - 'site/models/sportsmanagement.php'
       - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'admin/models/jsmgcalendar.php'
+      - 'admin/src/Model/JsmgcalendarModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch478.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/updsportsmanagement.php'
       - 'site/src/Model/UpdsportsmanagementModel.php'
       - 'site/models/sportsmanagement.php'
       - 'site/src/Model/SportsmanagementLegacyModel.php'
       - 'admin/models/jsmgcalendar.php'
+      - 'admin/src/Model/JsmgcalendarModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch478.yml'
 
 permissions:
@@ -36,6 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/jsmgcalendar.php
           files=(
             site/models/updsportsmanagement.php
             site/src/Model/SportsmanagementLegacyModel.php

@@ -22,15 +22,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/cpanel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/imagehandler.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtypes.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/extrafields.php
           files=(
             admin/models/ajax.php
-            admin/models/cpanel.php
+            admin/src/Model/CpanelModel.php
             admin/models/databasetool.php
             admin/src/Model/EventtypesModel.php
             admin/src/Model/ExtrafieldsModel.php
-            admin/models/imagehandler.php
+            admin/src/Model/ImagehandlerModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -44,4 +46,4 @@ jobs:
               python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
             fi
           done
-          ! grep -Fq -- '@version    4.24.00' admin/models/imagehandler.php
+          ! grep -Fq -- '@version    4.24.00' admin/src/Model/ImagehandlerModel.php

@@ -10,6 +10,7 @@ on:
       - 'admin/models/playground.php'
       - 'admin/src/Model/PlaygroundModel.php'
       - 'admin/models/projectteam.php'
+      - 'admin/src/Model/ProjectteamModel.php'
       - 'admin/models/rosterposition.php'
       - 'admin/src/Model/RosterpositionModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch544.yml'
@@ -22,6 +23,7 @@ on:
       - 'admin/models/playground.php'
       - 'admin/src/Model/PlaygroundModel.php'
       - 'admin/models/projectteam.php'
+      - 'admin/src/Model/ProjectteamModel.php'
       - 'admin/models/rosterposition.php'
       - 'admin/src/Model/RosterpositionModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch544.yml'
@@ -42,6 +44,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectteam.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/league.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/playground.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/rosterposition.php

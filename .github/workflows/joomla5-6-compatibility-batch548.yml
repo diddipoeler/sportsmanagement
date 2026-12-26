@@ -6,10 +6,12 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/player.php'
+      - 'admin/src/Model/PlayerModel.php'
       - 'admin/models/position.php'
       - 'admin/src/Model/PositionModel.php'
       - 'admin/models/project.php'
       - 'admin/models/round.php'
+      - 'admin/src/Model/RoundModel.php'
       - 'admin/models/team.php'
       - 'admin/src/Model/TeamModel.php'
       - 'admin/models/template.php'
@@ -20,10 +22,12 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'admin/models/player.php'
+      - 'admin/src/Model/PlayerModel.php'
       - 'admin/models/position.php'
       - 'admin/src/Model/PositionModel.php'
       - 'admin/models/project.php'
       - 'admin/models/round.php'
+      - 'admin/src/Model/RoundModel.php'
       - 'admin/models/team.php'
       - 'admin/src/Model/TeamModel.php'
       - 'admin/models/template.php'
@@ -46,6 +50,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/player.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/round.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/position.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/team.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/template.php

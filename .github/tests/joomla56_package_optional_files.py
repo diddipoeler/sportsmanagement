@@ -514,7 +514,7 @@ class OptionalFilesTest(unittest.TestCase):
 
     def test_source_retired_mvc_preserve_native_aliases_and_upgrade_hashes(self):
         retired = BUILDER.SOURCE_RETIRED_MVC_HASHES
-        self.assertEqual(len(retired), 275)
+        self.assertEqual(len(retired), 288)
         paths = {PurePosixPath(path) for path in retired}
         selected = (BUILDER.reviewed_administrator_mvc_bridges(ROOT) |
                     BUILDER.reviewed_table_bridges(ROOT) | BUILDER.reviewed_site_model_bridges(ROOT) |
@@ -553,6 +553,37 @@ class OptionalFilesTest(unittest.TestCase):
             source.unlink()
             source.symlink_to(native)
             self.assertFalse(BUILDER.reviewed_table_bridges(root))
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+
+    def test_retired_special_model_requires_complete_native_dependency_chain(self):
+        path = PurePosixPath("admin/models/projectteams.php")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry = root / "admin/src/Legacy/LegacyAdministratorMvcAliases.php"
+            loader = root / "admin/src/Legacy/LegacyModelAliases.php"
+            native = root / "admin/src/Model/ProjectteamsModel.php"
+            base = root / "admin/src/Model/SportsManagementListModel.php"
+            dependency = root / "admin/src/Service/ProjectRelationService.php"
+            for file in (registry, loader, native, base, dependency):
+                file.parent.mkdir(parents=True, exist_ok=True)
+            registry.write_bytes((ROOT / registry.relative_to(root)).read_bytes())
+            loader.write_bytes((ROOT / loader.relative_to(root)).read_bytes())
+            native.touch()
+            base.touch()
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            dependency.touch()
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}),
+                             {str(path): BUILDER.SOURCE_RETIRED_MVC_HASHES[str(path)]})
+            original = registry.read_text()
+            registry.write_text(original.replace("'sportsmanagementmodelprojectteams' => 'ProjectteamsModel',", ""))
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            registry.write_text(original)
+            original_loader = loader.read_text()
+            loader.write_text(original_loader.replace("'Service/ProjectRelationService.php',", ""))
+            self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
+            loader.write_text(original_loader)
+            dependency.unlink()
+            dependency.symlink_to(native)
             self.assertEqual(BUILDER.legacy_cleanup_inventory(root, {path}), {})
 
     def test_reviewed_table_bridges_require_exact_forwarder_and_target(self):
