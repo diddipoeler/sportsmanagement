@@ -3053,10 +3053,10 @@ def reviewed_obsolete_platform_libraries(root):
 
 
 
-# Reduced-only form migration: preserve every XML attribute except the Joomla
-# field/rule lookup syntax. Keep regular packages and upgrade cleanup unchanged
-# until the real Joomla 5 and 6 reinstall/upgrade matrix passes.
-ADDITIONAL_NATIVE_FORM_TRIAL = {
+# All 79 administrator form/alias paths passed the four real reduced Joomla
+# 5/6 installations (51993525240). Source copies are now retired. Do not
+# auto-delete existing copies on production upgrades.
+SOURCE_RETIRED_ADDITIONAL_ADMIN_FORMS = {
     "admin/models/forms/filter_clubs.xml": ("1af50a61f130346de85e12fddf2f2bad944d61f39d5c090d7a998b12a70dd434", "376f98d34a952bcb992951959d9ace0c25b4165c256ac9a5eb3a80600dffc1f7"),
     "admin/models/forms/filter_divisions.xml": ("8340d5a615145d61fb46168ab18d5c02814cdef234f9790821808870b1ebdcb0", "dd6e449691b1e8cc763db1f0a24b8a452ae44bb075ee6ef63d024c3652485136"),
     "admin/models/forms/filter_players.xml": ("f30a66918a68b9fad4020c3341f65c8a883a1382ce2f89b47915377b8903429d", "f30a66918a68b9fad4020c3341f65c8a883a1382ce2f89b47915377b8903429d"),
@@ -3082,7 +3082,7 @@ ADDITIONAL_NATIVE_FORM_TRIAL = {
 
 # Exact forwarding bridges; generic Joomla field names and the historical
 # dependsql_jl special case are deliberately not part of this trial.
-ADDITIONAL_FORM_ALIAS_TRIAL = {
+SOURCE_RETIRED_ADDITIONAL_FORM_ALIASES = {
     "admin/models/fields/acteventtype.php": ("jformfieldacteventtype", "Field\\ActeventtypeField", "3417226ba67ca070e4feacea9e97ec03896c3babab538395d49fa3965383466c", "79d93d3a1e47b89e59a2f56dce7fcdf21350dfb8a073c05db4fd9d2373cde723"),
     "admin/models/fields/actseason.php": ("jformfieldactseason", "Field\\ActseasonField", "108d613fefa7b2b8285a8285778dcf0f99e34f65f97d3f86e16ac8d2dfd3ffe3", "bca6b9ca5aadaa71dec58c0483101786215bc26231449fcda85ca1e85becbd5b"),
     "admin/models/fields/agegrouplist.php": ("jformfieldagegrouplist", "Field\\AgegrouplistField", "dcabe7b55ee1857f17b22c6e202515a4f5e9e45fb8ec164c0126eddec58d38dd", "335b6585c17f187d91d9658de5bf0a9a85b79e1d54637fc2ca85aa24e2f6a078"),
@@ -3157,8 +3157,8 @@ def native_form_routing_signature(element):
 
 
 def reviewed_additional_native_forms(root):
-    """Select only exact reviewed old/native form pairs with equivalent XML."""
-    return reviewed_native_form_pairs(root, ADDITIONAL_NATIVE_FORM_TRIAL, client="admin")
+    """Select absent retired forms or exact restores with equivalent native XML."""
+    return reviewed_native_form_pairs(root, SOURCE_RETIRED_ADDITIONAL_ADMIN_FORMS, client="admin")
 
 
 def reviewed_native_form_pairs(root, pairs, client):
@@ -3166,9 +3166,14 @@ def reviewed_native_form_pairs(root, pairs, client):
     for name, hashes in pairs.items():
         relative = PurePosixPath(name)
         old, native = root / relative, root / client / "forms" / relative.name
-        if any(not path.is_file() or path.is_symlink() for path in (old, native)):
+        if not native.is_file() or native.is_symlink() or old.is_symlink():
             continue
-        if tuple(hashlib.sha256(path.read_bytes()).hexdigest() for path in (old, native)) != hashes:
+        # A retired path stays absent even as its native replacement evolves.
+        # For a restored old file, only omit the reviewed byte-exact pair.
+        if not old.exists():
+            reviewed.add(relative)
+            continue
+        if not old.is_file() or tuple(hashlib.sha256(path.read_bytes()).hexdigest() for path in (old, native)) != hashes:
             continue
         try:
             old_xml, native_xml = ET.parse(old).getroot(), ET.parse(native).getroot()
@@ -3185,10 +3190,10 @@ def reviewed_native_form_pairs(root, pairs, client):
 
 def reviewed_additional_form_aliases(root):
     """Check exact legacy forwarder, native target and lazy alias registry."""
-    return reviewed_form_alias_trial(root, ADDITIONAL_FORM_ALIAS_TRIAL)
+    return reviewed_retired_form_aliases(root, SOURCE_RETIRED_ADDITIONAL_FORM_ALIASES)
 
 
-def reviewed_form_alias_trial(root, candidates):
+def reviewed_retired_form_aliases(root, candidates):
     registry = root / "admin/src/Legacy/LegacyFormAliases.php"
     if not registry.is_file() or registry.is_symlink():
         return set()
@@ -3198,9 +3203,9 @@ def reviewed_form_alias_trial(root, candidates):
         relative = PurePosixPath(name)
         native = root / "admin/src" / (target.replace("\\", "/") + ".php")
         old = root / relative
-        if any(not path.is_file() or path.is_symlink() for path in (old, native)):
+        if not native.is_file() or native.is_symlink() or old.is_symlink():
             continue
-        if tuple(hashlib.sha256(path.read_bytes()).hexdigest() for path in (old, native)) != (old_hash, native_hash):
+        if old.exists() and (not old.is_file() or tuple(hashlib.sha256(path.read_bytes()).hexdigest() for path in (old, native)) != (old_hash, native_hash)):
             continue
         expected = "'" + alias + "' => '" + target.replace("\\", "\\\\") + "'"
         if expected in mapping:
@@ -3208,9 +3213,10 @@ def reviewed_form_alias_trial(root, candidates):
     return reviewed
 
 
-# Reduced-only trial for remaining historical element forwarders; ImageSelect
-# is intentionally retained to avoid changing a generic global field alias.
-ADDITIONAL_ELEMENT_ALIAS_TRIAL = {
+# All 29 remaining site form, element and placeholder paths passed the four
+# real reduced Joomla 5/6 installations (51994385901). ImageSelect remains
+# intentionally retained to avoid changing a generic global field alias.
+SOURCE_RETIRED_ELEMENT_ALIASES = {
     "admin/elements/actseason.php": ("jformfieldactseason", "Field\\ActseasonField", "a3edf34658b583aa02ede4d1175428a01c7f3ef466a1d82172b2c707c9480d03", "bca6b9ca5aadaa71dec58c0483101786215bc26231449fcda85ca1e85becbd5b"),
     "admin/elements/agegroups.php": ("jformfieldagegroups", "Field\\AgegroupsField", "aace42e0582ec3e4de713795f7efbc7070aa75b96b5bdc315f29df9d8ebd2914", "109c90b194649c29e4c1c6df00a54e21cdd5e5c69e79d37779a7b0c0957e8fb1"),
     "admin/elements/avatarfromcomponent.php": ("jformfieldavatarfromcomponent", "Field\\AvatarfromcomponentField", "3fb87f3336168ee56f4829c72d51e2bf372d68076d9e63d2dc81d848069a525f", "8256381dd8d71da358fd82c5c521fc4eb93c5ac9bc1de19a87daa3106a9413ba"),
@@ -3239,29 +3245,33 @@ ADDITIONAL_ELEMENT_ALIAS_TRIAL = {
     "admin/models/fields/dependsql_jl.php": ("jformfielddependsql", "Field\\DependsqlField", "460a9a702e7cdee622205643ced7f170536fb3eab9a206dc064e486b8e015684", "b7ca857160a1e80127dfa9f1786b8759ff55f4ef2902736b6229b7ba97f6d2ae"),
 }
 
-ADDITIONAL_SITE_FORM_TRIAL = {
+SOURCE_RETIRED_ADDITIONAL_SITE_FORMS = {
     "site/models/forms/editclub.xml": ("7b4be6bc2943c380b257b51d0ef7d2e42823a9105fe26d746cd177597f90e0f4", "b3595884c38b2856c416974118fd7c09dbcc0a8820600517842d76f4331e46f5"),
     "site/models/forms/predictionuser.xml": ("d98ca1851c326b9ef091811d5d8dbf08b037bfe26cff2927659d96eabee23e19", "5c9f27e8af1846a371eaa72317d8b9c1d438a36638b5790da35b95475be62f00"),
 }
 
-OBSOLETE_FIELD_PLACEHOLDER_TRIAL = {
+SOURCE_RETIRED_FIELD_PLACEHOLDER = {
     "admin/models/fields/playgroundnotiz.php": "89b4f356dc777c0156a81cb918b7641fcc295c88f708bf8363c342c7a9807bbb",
 }
 
 
 def reviewed_additional_element_aliases(root):
     """Reuse the exact forwarder/native target/alias registry contract."""
-    return reviewed_form_alias_trial(root, ADDITIONAL_ELEMENT_ALIAS_TRIAL)
+    return reviewed_retired_form_aliases(root, SOURCE_RETIRED_ELEMENT_ALIASES)
 
 
 def reviewed_additional_site_forms(root):
     """Verify both frontend form copies and their native field/rule routing."""
-    return reviewed_native_form_pairs(root, ADDITIONAL_SITE_FORM_TRIAL, client="site")
+    return reviewed_native_form_pairs(root, SOURCE_RETIRED_ADDITIONAL_SITE_FORMS, client="site")
 
 
 def reviewed_obsolete_field_placeholder(root):
     """A no-op field file may be omitted only if no direct consumer exists."""
-    candidates = reviewed_retired_helpers(root, OBSOLETE_FIELD_PLACEHOLDER_TRIAL)
+    candidates = reviewed_retired_helpers(root, SOURCE_RETIRED_FIELD_PLACEHOLDER)
+    for name in SOURCE_RETIRED_FIELD_PLACEHOLDER:
+        source = root / name
+        if not source.exists() and not source.is_symlink():
+            candidates.add(PurePosixPath(name))
     if not candidates:
         return set()
     pattern = re.compile(r"models[./\\]fields[./\\]playgroundnotiz(?:\.php)?|type\s*=\s*['\"]playgroundnotiz['\"]", re.I)
@@ -3343,10 +3353,10 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(helper_entries)
     platform_entries = reviewed_obsolete_platform_libraries(root)
     redundant.update(platform_entries)
-    form_trial = (reviewed_additional_native_forms(root) | reviewed_additional_form_aliases(root)
+    form_entries = (reviewed_additional_native_forms(root) | reviewed_additional_form_aliases(root)
                   | reviewed_additional_site_forms(root) | reviewed_additional_element_aliases(root)
-                  | reviewed_obsolete_field_placeholder(root) if prune_remaining_helper_bridges else set())
-    redundant.update(form_trial)
+                  | reviewed_obsolete_field_placeholder(root))
+    redundant.update(form_entries)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3395,7 +3405,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_trial),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3467,7 +3477,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Experimental: omit reviewed additional legacy form and field/rule bridges")
+                        help="Compatibility option: reviewed form and field/rule bridges are omitted by default")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

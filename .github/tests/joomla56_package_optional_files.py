@@ -138,11 +138,12 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertTrue({"matchestemplatelist", "matchesflagsfolder", "serialnumber",
                          "extensionmessage", "extensionsubtitle"} <= checked)
 
-    def test_additional_native_forms_and_field_aliases_trial(self):
+    def test_retired_additional_native_forms_and_field_aliases(self):
         forms = BUILDER.reviewed_additional_native_forms(ROOT)
         aliases = BUILDER.reviewed_additional_form_aliases(ROOT)
         self.assertEqual(len(forms), 21, forms)
         self.assertEqual(len(aliases), 58, aliases)
+        self.assertTrue(all(not (ROOT / p).exists() for p in forms | aliases))
         self.assertFalse({str(p) for p in forms | aliases} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -151,13 +152,22 @@ class OptionalFilesTest(unittest.TestCase):
             field = PurePosixPath("admin/models/fields/agegrouplist.php")
             target = PurePosixPath("admin/src/Field/AgegrouplistField.php")
             registry = PurePosixPath("admin/src/Legacy/LegacyFormAliases.php")
-            for relative in (form, replacement, field, target, registry):
+            for relative in (replacement, target, registry):
                 path = root / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes((ROOT / relative).read_bytes())
             self.assertEqual(BUILDER.reviewed_additional_native_forms(root), {form})
             self.assertEqual(BUILDER.reviewed_additional_form_aliases(root), {field})
-            (root / replacement).write_bytes((root / replacement).read_bytes() + b" ")
+            # Custom restored files must never be silently omitted.
+            (root / form).parent.mkdir(parents=True)
+            (root / form).write_text("<form/>")
+            self.assertEqual(BUILDER.reviewed_additional_native_forms(root), set())
+            (root / form).unlink()
+            (root / field).parent.mkdir(parents=True)
+            (root / field).write_text("<?php // customised")
+            self.assertEqual(BUILDER.reviewed_additional_form_aliases(root), set())
+            (root / field).unlink()
+            (root / replacement).unlink()
             self.assertEqual(BUILDER.reviewed_additional_native_forms(root), set())
             (root / registry).write_text("<?php // alias removed")
             self.assertEqual(BUILDER.reviewed_additional_form_aliases(root), set())
@@ -168,6 +178,7 @@ class OptionalFilesTest(unittest.TestCase):
         placeholder = BUILDER.reviewed_obsolete_field_placeholder(ROOT)
         self.assertEqual(len(forms), 2)
         self.assertEqual(len(elements), 26)
+        self.assertTrue(all(not (ROOT / p).exists() for p in forms | elements | placeholder))
         self.assertEqual(placeholder, {PurePosixPath("admin/models/fields/playgroundnotiz.php")})
         self.assertFalse({str(p) for p in forms | elements | placeholder}
                          & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
@@ -186,8 +197,10 @@ class OptionalFilesTest(unittest.TestCase):
             path = PurePosixPath("admin/models/fields/playgroundnotiz.php")
             target = root / path
             target.parent.mkdir(parents=True)
-            target.write_bytes((ROOT / path).read_bytes())
             self.assertEqual(BUILDER.reviewed_obsolete_field_placeholder(root), {path})
+            target.write_text("<?php // customised")
+            self.assertEqual(BUILDER.reviewed_obsolete_field_placeholder(root), set())
+            target.unlink()
             consumer = root / "admin/test.xml"
             consumer.write_text('<field type="playgroundnotiz" />')
             self.assertEqual(BUILDER.reviewed_obsolete_field_placeholder(root), set())

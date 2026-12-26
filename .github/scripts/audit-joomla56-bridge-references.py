@@ -35,11 +35,6 @@ def inventory(root):
     report = {path: "regular" if path in entries | standard else "reduced"
               for path in sorted(entries | extended) if (root / path).is_file()}
 
-    for path in (builder.reviewed_additional_native_forms(root) | builder.reviewed_additional_form_aliases(root)
-                 | builder.reviewed_additional_site_forms(root) | builder.reviewed_additional_element_aliases(root)
-                 | builder.reviewed_obsolete_field_placeholder(root)):
-        report[path] = "reduced"
-
     # Every candidate below is already guarded by the standard installer
     # selector. This is a source review inventory, never a deletion list.
     for selector in (
@@ -58,7 +53,9 @@ def inventory(root):
                  *builder.SOURCE_RETIRED_ADMIN_FORMS, *builder.SOURCE_RETIRED_FORM_BRIDGE_HASHES,
                  *builder.SOURCE_RETIRED_ADMIN_LAYOUTS, *builder.SOURCE_RETIRED_SITE_LAYOUTS, *builder.SOURCE_RETIRED_VIEW_HASHES, *builder.SOURCE_RETIRED_MVC_HASHES,
                  *builder.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES, *builder.SOURCE_RETIRED_OBSOLETE_HELPERS, *builder.SOURCE_RETIRED_PLATFORM_LIBRARIES,
-                 "admin/helpers/xml_parser.php"):
+                 *builder.SOURCE_RETIRED_ADDITIONAL_ADMIN_FORMS, *builder.SOURCE_RETIRED_ADDITIONAL_FORM_ALIASES,
+                 *builder.SOURCE_RETIRED_ELEMENT_ALIASES, *builder.SOURCE_RETIRED_ADDITIONAL_SITE_FORMS,
+                 *builder.SOURCE_RETIRED_FIELD_PLACEHOLDER, "admin/helpers/xml_parser.php"):
         report[PurePosixPath(path)] = "source-retired"
     return dict(sorted(report.items()))
 

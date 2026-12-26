@@ -1050,9 +1050,8 @@ jobs:
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", base + native.relative_to("admin").as_posix()], check=True)
               print("Verified absent field/rule bridges, native targets and upgrade hashes:", len(bridges))
           PY
-      - name: Verify additional native form and field/rule trial after upgrade
+      - name: Verify retired administrator form and field/rule paths
         env:
-          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
           SCENARIO: ${{ matrix.scenario }}
         run: |
           python3 - <<'PY'
@@ -1068,23 +1067,21 @@ jobs:
           forms = builder.reviewed_additional_native_forms(root)
           aliases = builder.reviewed_additional_form_aliases(root)
           assert len(forms) == 21 and len(aliases) == 58, (forms, aliases)
-          reduced = os.environ["REDUCED"] == "true"
           base = "/var/www/html/administrator/components/com_sportsmanagement/"
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               for path in sorted(forms | aliases):
-                  assert (str(path) in names) != reduced, path
+                  assert not (root / path).exists() and str(path) not in names, path
                   target = base + path.relative_to("admin").as_posix()
-                  if reduced and os.environ["SCENARIO"] == "upgrade":
+                  if os.environ["SCENARIO"] == "upgrade":
                       # Disposable test container only; production upgrades keep copies.
                       subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
-                  subprocess.run(["docker", "exec", "jsm-joomla", "test"] + (["!", "-e", target] if reduced else ["-f", target]), check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
               for path in forms:
                   assert "admin/forms/" + path.name in names, path
           PY
-      - name: Verify remaining site forms and element aliases without legacy paths
+      - name: Verify retired site form and element paths
         env:
-          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
           SCENARIO: ${{ matrix.scenario }}
         run: |
           python3 - <<'PY'
@@ -1101,17 +1098,16 @@ jobs:
           elements = builder.reviewed_additional_element_aliases(root)
           placeholder = builder.reviewed_obsolete_field_placeholder(root)
           assert len(forms) == 2 and len(elements) == 26 and len(placeholder) == 1
-          reduced = os.environ["REDUCED"] == "true"
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               for path in sorted(forms | elements | placeholder):
-                  assert (str(path) in names) != reduced, path
+                  assert not (root / path).exists() and str(path) not in names, path
                   base = "/var/www/html/" + ("administrator/" if path.parts[0] == "admin" else "") + "components/com_sportsmanagement/"
                   target = base + "/".join(path.parts[1:])
-                  if reduced and os.environ["SCENARIO"] == "upgrade":
+                  if os.environ["SCENARIO"] == "upgrade":
                       # Disposable test container only.
                       subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
-                  subprocess.run(["docker", "exec", "jsm-joomla", "test"] + (["!", "-e", target] if reduced else ["-f", target]), check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
               for path in forms:
                   assert "site/forms/" + path.name in names, path
           PY
