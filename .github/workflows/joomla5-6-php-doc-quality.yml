@@ -50,7 +50,9 @@ jobs:
             admin/src/Service/IndividualMatchAdminService.php \
             admin/src/Service/IndividualMatchViewService.php \
             admin/src/Service/MatchRefereeNotificationService.php \
-            modules/mod_sportsmanagement_calendar/calendarFunctions.php \
+            modules/mod_sportsmanagement_calendar/src/Legacy/CalendarFunctions.php \
+            modules/mod_sportsmanagement_calendar/src/Runtime/CalendarBootstrap.php \
+            site/src/Service/ScoresheetDependencyService.php \
             modules/mod_sportsmanagement_calendar/src/Runtime/CalendarFunctions.php \
             admin/src/Service/ProjectRelationService.php \
             admin/src/Service/ProjectsViewDataService.php \

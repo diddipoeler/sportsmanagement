@@ -13,6 +13,7 @@ on:
       - '.github/tests/joomla56_site_view_alias_loader.php'
       - '.github/tests/joomla56_scoresheet_native_pdf.php'
       - 'site/src/Service/Scoresheet*Service.php'
+      - 'site/helpers/scoresheet.php'
       - '.github/workflows/joomla56-site-view-alias-inventory.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -27,6 +28,7 @@ on:
       - '.github/tests/joomla56_site_view_alias_loader.php'
       - '.github/tests/joomla56_scoresheet_native_pdf.php'
       - 'site/src/Service/Scoresheet*Service.php'
+      - 'site/helpers/scoresheet.php'
       - '.github/workflows/joomla56-site-view-alias-inventory.yml'
 permissions:
   contents: read
@@ -71,5 +73,8 @@ jobs:
           php .github/tests/joomla56_site_view_alias_loader.php --ical-html-first
           php -l .github/tests/joomla56_scoresheet_native_pdf.php
           result=$(php .github/tests/joomla56_scoresheet_native_pdf.php)
+          printf '%s\n' "$result"
+          grep -Fxq 'Both scoresheet PDF forms rendered successfully.' <<< "$result"
+          result=$(php .github/tests/joomla56_scoresheet_native_pdf.php --legacy-first)
           printf '%s\n' "$result"
           grep -Fxq 'Both scoresheet PDF forms rendered successfully.' <<< "$result"

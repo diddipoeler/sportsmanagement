@@ -24,7 +24,11 @@ final class ScoresheetPdfService
             throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 500);
         }
 
-        require_once dirname(__DIR__, 2) . '/helpers/scoresheet.php';
+        if (!class_exists(ScoresheetDependencyService::class)) {
+            require_once __DIR__ . '/ScoresheetDependencyService.php';
+        }
+
+        ScoresheetDependencyService::load();
 
         // Convert FPDM's terminal error into a generic Joomla exception
         // rather than emitting parser internals into a partial PDF response.

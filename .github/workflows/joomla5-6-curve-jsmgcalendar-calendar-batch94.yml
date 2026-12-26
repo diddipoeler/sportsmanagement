@@ -104,6 +104,6 @@ jobs:
           grep -Fq 'new Module()' "$provider"
           grep -Fq 'extends AbstractModuleDispatcher' "$dispatcher"
           grep -Fq "getHelper('CalendarHelper')" "$dispatcher"
-          grep -Fq 'class CalendarRuntime extends \PHPCalendar' "$runtime"
+          grep -Fq 'class CalendarRuntime extends CalendarRenderer' "$runtime"
           grep -Fq 'SportsManagementDatabaseResolver' "$connector"
           grep -Fq 'com_ajax' "$layout"

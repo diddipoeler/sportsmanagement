@@ -1,0 +1,35 @@
+name: Joomla 5/6 native calendar bootstrap
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'modules/mod_sportsmanagement_calendar/**'
+      - '.github/tests/joomla56_calendar_native_bootstrap.php'
+      - '.github/workflows/joomla56-calendar-native-bootstrap.yml'
+  pull_request:
+    branches: [joomla5-6, master]
+    paths:
+      - 'modules/mod_sportsmanagement_calendar/**'
+      - '.github/tests/joomla56_calendar_native_bootstrap.php'
+      - '.github/workflows/joomla56-calendar-native-bootstrap.yml'
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Validate native calendar bootstrap in both loading orders
+        run: |
+          php -l .github/tests/joomla56_calendar_native_bootstrap.php
+          php .github/tests/joomla56_calendar_native_bootstrap.php
+          php .github/tests/joomla56_calendar_native_bootstrap.php --legacy-first
+          ! grep -Fq '/calendarClass.php' modules/mod_sportsmanagement_calendar/src/Runtime/CalendarRuntime.php
+          ! grep -Eq '/(calendarClass|calendarFunctions|connectors/calendarRuntime_j5)\.php' modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php

@@ -12,6 +12,7 @@ namespace Diddipoeler\Module\SportsManagementCalendar\Site\Helper;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
+use Diddipoeler\Module\SportsManagementCalendar\Site\Runtime\CalendarBootstrap;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
@@ -533,10 +534,10 @@ final class CalendarHelper
             );
         }
 
-        $base = dirname(__DIR__, 2);
-        require_once $base . '/calendarClass.php';
-        require_once $base . '/calendarFunctions.php';
-        require_once $base . '/connectors/calendarRuntime_j5.php';
+        if (!class_exists(CalendarBootstrap::class)) {
+            require_once dirname(__DIR__) . '/Runtime/CalendarBootstrap.php';
+        }
+        CalendarBootstrap::register();
 
         self::$runtimeBooted = true;
     }

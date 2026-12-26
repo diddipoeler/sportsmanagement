@@ -368,12 +368,15 @@ jobs:
           grep -Fq 'use Joomla\Filesystem\File;' admin/src/Helper/TransifexHelper.php
           grep -Fq 'use Joomla\Filesystem\Folder;' admin/src/Helper/TransifexHelper.php
           grep -Fq 'use Joomla\Filesystem\File;' site/src/Legacy/Geocoding/JSMsimpleGMapGeocoder.php
-          # The Joomla 5/6 score-sheet bridge lazily loads each class from a
+          # The native Joomla 5/6 score-sheet service lazily loads each class from a
           # guarded, absolute-path dependency map rather than unconditionally
           # requiring the PDF library on every request.
-          grep -Fq "__DIR__ . '/scoresheet/fpdm.php'" site/helpers/scoresheet.php
-          grep -Fq 'if (!class_exists($class, false) && is_file($file))' site/helpers/scoresheet.php
-          grep -Fq 'require_once $file;' site/helpers/scoresheet.php
+          grep -Fq "dirname(__DIR__, 2) . '/helpers/scoresheet/fpdm.php'" site/src/Service/ScoresheetDependencyService.php
+          grep -Fq 'if (!class_exists($class, false) && is_file($file))' site/src/Service/ScoresheetDependencyService.php
+          grep -Fq 'require_once $file;' site/src/Service/ScoresheetDependencyService.php
+          grep -Fq 'ScoresheetDependencyService::load();' site/helpers/scoresheet.php
+          grep -Fq 'ScoresheetDependencyService::load();' site/src/Service/ScoresheetPdfService.php
+          ! grep -Fq '/helpers/scoresheet.php' site/src/Service/ScoresheetPdfService.php
           grep -Fq "'jsmpredictionhelperroute' =>" site/src/Service/LegacyPresentationLoader.php
           grep -Fq 'Uri::buildQuery($parts)' site/src/Helper/PredictionRouteCompatibilityHelper.php
           grep -Fq 'public function __construct($xml = ' admin/src/Legacy/Xml/SportsManagementLegacyPhp5XmlParser.php
@@ -445,7 +448,7 @@ jobs:
             exit 1
           fi
 
-          if grep -Fq 'require_once "scoresheet/' site/helpers/scoresheet.php; then
+          if grep -Fq 'require_once "scoresheet/' site/src/Service/ScoresheetDependencyService.php; then
             echo 'Score sheet bridge regressed to working-directory relative includes' >&2
             exit 1
           fi

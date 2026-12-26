@@ -21,6 +21,11 @@ namespace {
     define('JPATH_ROOT', dirname(__DIR__, 2));
     require JPATH_ROOT . '/site/src/Service/ScoresheetDataService.php';
     require JPATH_ROOT . '/site/src/Service/ScoresheetPdfService.php';
+    $legacy = JPATH_ROOT . '/site/helpers/scoresheet.php';
+    $legacyFirst = in_array('--legacy-first', $argv, true);
+    if ($legacyFirst) {
+        require $legacy;
+    }
 
     $match = (object) [
         'projectname' => 'CI League',
@@ -61,6 +66,13 @@ namespace {
         } finally {
             ob_end_clean();
         }
+    }
+    if (!$legacyFirst && in_array(realpath($legacy), get_included_files(), true)) {
+        throw new \RuntimeException('Native PDF rendering loaded the historical helper entry point.');
+    }
+    require_once $legacy;
+    if (!class_exists('FPDM', false)) {
+        throw new \RuntimeException('ScoreSheet compatibility entry point failed after native rendering.');
     }
     echo "Both scoresheet PDF forms rendered successfully.\n";
 }

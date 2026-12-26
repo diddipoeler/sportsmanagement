@@ -18,8 +18,8 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 
-if (!class_exists('PHPCalendar', false)) {
-    require_once dirname(__DIR__, 2) . '/calendarClass.php';
+if (!class_exists(CalendarRenderer::class)) {
+    require_once __DIR__ . '/CalendarRenderer.php';
 }
 
 /**
@@ -29,7 +29,7 @@ if (!class_exists('PHPCalendar', false)) {
  * in connectors/calendarRuntime_j5.php because the existing connector classes
  * still extend that historical name.
  */
-class CalendarRuntime extends \PHPCalendar
+class CalendarRuntime extends CalendarRenderer
 {
     public static array $linklist = [];
     public static $prefix = '';
