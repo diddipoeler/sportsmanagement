@@ -4,18 +4,28 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'site/models/ical.php'
+      - 'site/src/Model/IcalModel.php'
       - 'site/models/editteam.php'
       - 'site/models/playground.php'
+      - 'site/src/Model/PlaygroundModel.php'
       - 'modules/mod_sportsmanagement_playgroundplan/tmpl/default.php'
       - 'modules/mod_sportsmanagement_top_tipper/tmpl/default.php'
       - '.github/workflows/joomla5-6-site-modules-batch314.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'site/models/ical.php'
+      - 'site/src/Model/IcalModel.php'
       - 'site/models/editteam.php'
       - 'site/models/playground.php'
+      - 'site/src/Model/PlaygroundModel.php'
       - 'modules/mod_sportsmanagement_playgroundplan/tmpl/default.php'
       - 'modules/mod_sportsmanagement_top_tipper/tmpl/default.php'
       - '.github/workflows/joomla5-6-site-modules-batch314.yml'
@@ -36,10 +46,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/ical.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/playground.php
           files=(
-            site/models/ical.php
+            site/src/Model/IcalModel.php
             site/models/editteam.php
-            site/models/playground.php
+            site/src/Model/PlaygroundModel.php
             modules/mod_sportsmanagement_playgroundplan/tmpl/default.php
             modules/mod_sportsmanagement_top_tipper/tmpl/default.php
           )

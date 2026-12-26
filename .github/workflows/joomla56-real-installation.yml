@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/joomla56-real-installation.yml'
       - '.github/tests/joomla56_upgrade_fixture.sh'
+      - '.github/tests/fixtures/retired-models/**'
       - '.github/tests/joomla56_frontend_http.sh'
       - '.github/tests/joomla56_native_model_loading.php'
       - '.github/tests/joomla56_native_form_loading.php'
@@ -488,7 +489,25 @@ jobs:
           docker exec --user www-data jsm-joomla mkdir -p "$sitebase/views/teaminfo" "$sitebase/views/player" "$base/models"
           docker cp site/views/teaminfo/view.html.php "jsm-joomla:$sitebase/views/teaminfo/view.html.php"
           docker cp site/views/player/view.html.php "jsm-joomla:$sitebase/views/player/view.html.php"
-          docker cp admin/models/github.php "jsm-joomla:$base/models/github.php"
+          # These exact historical bytes are fixtures, not production entry points.
+          python3 - <<'PYCODE'
+          import hashlib, importlib.util
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location("builder", ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          for path in ("admin/models/github.php", "site/models/about.php", "site/models/rankingalltime.php"):
+              fixture = Path(".github/tests/fixtures/retired-models") / path
+              assert not Path(path).exists(), path
+              assert hashlib.sha256(fixture.read_bytes()).hexdigest() == builder.SOURCE_RETIRED_MVC_HASHES[path], path
+          PYCODE
+          docker cp .github/tests/fixtures/retired-models/admin/models/github.php "jsm-joomla:$base/models/github.php"
+          docker exec --user www-data jsm-joomla mkdir -p "$sitebase/models"
+          docker cp .github/tests/fixtures/retired-models/site/models/about.php "jsm-joomla:$sitebase/models/about.php"
+          docker cp .github/tests/fixtures/retired-models/site/models/rankingalltime.php "jsm-joomla:$sitebase/models/rankingalltime.php"
+          docker exec jsm-joomla chown www-data:www-data "$sitebase/models/about.php" "$sitebase/models/rankingalltime.php"
+          docker exec --user www-data jsm-joomla sh -c 'printf "\n// CI custom frontend model marker\n" >> "$1"' sh "$sitebase/models/rankingalltime.php"
+          docker exec jsm-joomla sha256sum "$sitebase/models/rankingalltime.php" > legacy-site-model-before.txt
           docker exec jsm-joomla chown www-data:www-data "$sitebase/views/teaminfo/view.html.php" "$sitebase/views/player/view.html.php" "$base/models/github.php"
           docker exec --user www-data jsm-joomla sh -c 'printf "\n// CI custom frontend view marker\n" >> "$1"' sh "$sitebase/views/player/view.html.php"
           docker exec jsm-joomla sha256sum "$sitebase/views/player/view.html.php" > legacy-site-custom-before.txt
@@ -519,6 +538,11 @@ jobs:
           diff -u legacy-site-form-before.txt legacy-site-form-after.txt
           docker exec jsm-joomla test ! -e "$sitebase/views/teaminfo/view.html.php"
           docker exec jsm-joomla test ! -e "$base/models/github.php"
+          docker exec jsm-joomla test ! -e "$sitebase/models/about.php" || { echo "Unchanged legacy frontend model was not removed"; exit 1; }
+          docker exec jsm-joomla sha256sum "$sitebase/models/rankingalltime.php" > legacy-site-model-after.txt
+          diff -u legacy-site-model-before.txt legacy-site-model-after.txt
+          docker exec jsm-joomla test -f "$sitebase/src/Model/AboutModel.php"
+          docker exec jsm-joomla test -f "$sitebase/src/Model/RankingalltimeCalculatorModel.php"
           docker exec jsm-joomla test -f "$sitebase/src/View/Teaminfo/HtmlView.php"
           docker exec jsm-joomla test -f "$base/src/Model/GithubModel.php"
           docker exec jsm-joomla sha256sum "$sitebase/views/player/view.html.php" > legacy-site-custom-after.txt
@@ -989,29 +1013,63 @@ jobs:
         run: |
           docker cp .github/tests/joomla56_native_model_loading.php jsm-joomla:/tmp/jsm-native-model-loading.php
           docker exec jsm-joomla php /tmp/jsm-native-model-loading.php Administrator
-      - name: Verify reviewed frontend model exclusions
+      - name: Verify reviewed frontend model exclusions and installed aliases
+        env:
+          SCENARIO: ${{ matrix.scenario }}
         run: |
-          set -euo pipefail
-          base=/var/www/html/components/com_sportsmanagement
-          models=(about allclubs allleagues allpersons allplaygrounds allprojects allteams
-                  allprojectrounds event hitlist eventsranking clubplan curve matrix resultsranking
-                  clubinfo teaminfo teamplan nextmatch person roster)
-          models+=(rankingalltime rosteralltime stats statsranking statsrankingteams staff referee teamstats teamstree rivals sishandball tournamentbracket jltournamenttree)
-          models+=(ical jsonfeed leaguechampionoverview predictionentry predictionranking)
-          models+=(predictionresults predictionrules predictionusers predictionuser scoresheet uefawertung updsportsmanagement)
-          unzip -Z1 dist/com_sportsmanagement-joomla5-6.zip > /tmp/jsm-zip-entries
-          for model in "${models[@]}"; do
-            if grep -Fxq "site/models/$model.php" /tmp/jsm-zip-entries; then
-              echo "Unexpected legacy model in archive: $model" >&2
-              exit 1
-            fi
-            docker exec jsm-joomla rm -f -- "$base/models/$model.php"
-            docker exec jsm-joomla test ! -e "$base/models/$model.php"
-            target="${model^}Model"
-            if [[ "$model" == "rankingalltime" ]]; then target=RankingalltimeCalculatorModel; fi
-            docker exec jsm-joomla php -l "$base/src/Model/$target.php"
-          done
-          docker exec jsm-joomla php -l "$base/src/Legacy/LegacySiteModelAliases.php"
+          python3 - <<'PYCODE'
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          from zipfile import ZipFile
+
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          excluded = builder.reviewed_site_model_bridges(root)
+          assert len(excluded) == 51, excluded
+          base = "/var/www/html/components/com_sportsmanagement"
+          aliases = {}
+          with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
+              names = set(archive.namelist())
+              for path in sorted(excluded):
+                  name = path.stem
+                  target = "RankingalltimeCalculatorModel" if name == "rankingalltime" else name.capitalize() + "Model"
+                  assert path.as_posix() not in names, path
+                  assert f"site/src/Model/{target}.php" in names, target
+                  legacy = f"{base}/models/{name}.php"
+                  # Preservation has been checked above. Remove the custom test
+                  # fixture only in this disposable upgrade container.
+                  if os.environ["SCENARIO"] == "upgrade":
+                      subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", legacy], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", legacy], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "php", "-l",
+                                  f"{base}/src/Model/{target}.php"], check=True)
+                  aliases["sportsmanagementModel" + name] = target
+
+          php = r"""
+          define('_JEXEC', 1);
+          define('JPATH_SITE', '/var/www/html');
+          define('JPATH_ROOT', JPATH_SITE);
+          define('JPATH_LIBRARIES', JPATH_SITE . '/libraries');
+          define('JPATH_ADMINISTRATOR', JPATH_SITE . '/administrator');
+          require JPATH_LIBRARIES . '/vendor/autoload.php';
+          require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/services/provider.php';
+          \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::register();
+          $prefix = 'Diddipoeler\\Component\\SportsManagement\\Site\\Model\\';
+          foreach (json_decode($argv[1], true, 512, JSON_THROW_ON_ERROR) as $alias => $target) {
+              if (!class_exists($alias) || (new ReflectionClass($alias))->getName() !== $prefix . $target) {
+                  throw new RuntimeException('Installed site model alias failed: ' . $alias);
+              }
+          }
+          """
+          subprocess.run(["docker", "exec", "--user", "www-data", "jsm-joomla",
+                          "php", "-r", php, json.dumps(aliases)], check=True)
+          print("Resolved", len(aliases), "installed site model aliases without old entry files")
+          PYCODE
       - name: Verify reviewed frontend controller exclusions
         run: |
           set -euo pipefail

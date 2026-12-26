@@ -4,13 +4,21 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'site/models/ical.php'
+      - 'site/src/Model/IcalModel.php'
       - 'site/views/json/view.html.php'
       - '.github/workflows/joomla5-6-site-direct-include-loaders-batch422.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'site/models/ical.php'
+      - 'site/src/Model/IcalModel.php'
       - 'site/views/json/view.html.php'
       - '.github/workflows/joomla5-6-site-direct-include-loaders-batch422.yml'
 
@@ -30,7 +38,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(site/models/ical.php site/views/json/view.html.php)
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/ical.php
+          files=(site/src/Model/IcalModel.php site/views/json/view.html.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -40,7 +49,7 @@ jobs:
             if [[ "$file" == site/views/json/view.html.php ]]; then
               python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
             else
-              grep -Fq -- "LegacySiteModelAliases::load('ical')" "$file"
+              python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/ical.php
               test -f site/src/Model/IcalModel.php
             fi
           done

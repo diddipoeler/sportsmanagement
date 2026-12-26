@@ -4,17 +4,25 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'admin/models/match.php'
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/models/jsonfeed.php'
+      - 'site/src/Model/JsonfeedModel.php'
       - 'modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch660.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'admin/models/match.php'
       - 'admin/src/Model/MatchLegacyModel.php'
       - 'site/models/jsonfeed.php'
+      - 'site/src/Model/JsonfeedModel.php'
       - 'modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-compatibility-batch660.yml'
 
@@ -35,10 +43,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/jsonfeed.php
 
           files=(
             admin/src/Model/MatchLegacyModel.php
-            site/models/jsonfeed.php
+            site/src/Model/JsonfeedModel.php
             modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
           )
 
@@ -63,7 +72,7 @@ jobs:
               if required not in match:
                   raise SystemExit(f'Typed Match state access missing: {required}')
 
-          jsonfeed = Path('site/models/jsonfeed.php').read_text()
+          jsonfeed = Path('site/src/Model/JsonfeedModel.php').read_text()
           if "die('Restricted access')" in jsonfeed:
               raise SystemExit('Legacy restricted-access execution guard remains in Jsonfeed model')
           if "\\defined('_JEXEC') or die;" not in jsonfeed:

@@ -5,7 +5,11 @@ on:
     branches:
       - joomla5-6
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'site/models/allleagues.php'
+      - 'site/src/Model/AllleaguesModel.php'
       - 'admin/controller.php'
       - 'modules/mod_sportsmanagement_act_season/tmpl/default.php'
       - 'modules/mod_sportsmanagement_calendar/services/provider.php'
@@ -15,7 +19,11 @@ on:
     branches:
       - master
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'site/models/allleagues.php'
+      - 'site/src/Model/AllleaguesModel.php'
       - 'admin/controller.php'
       - 'modules/mod_sportsmanagement_act_season/tmpl/default.php'
       - 'modules/mod_sportsmanagement_calendar/services/provider.php'
@@ -38,9 +46,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/allleagues.php
 
           files=(
-            site/models/allleagues.php
+            site/src/Model/AllleaguesModel.php
             admin/controller.php
             modules/mod_sportsmanagement_act_season/tmpl/default.php
             modules/mod_sportsmanagement_calendar/services/provider.php
@@ -62,9 +71,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          grep -Fq 'use Diddipoeler\Component\SportsManagement\Site\Model\AllleaguesModel;' site/models/allleagues.php
-          grep -Fq "class_alias(AllleaguesModel::class, 'sportsmanagementModelallleagues')" site/models/allleagues.php
-
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/allleagues.php
           grep -Fq 'use Diddipoeler\Component\SportsManagement\Administrator\Controller\DisplayController;' admin/controller.php
           grep -Fq "class_alias(DisplayController::class, 'SportsManagementController')" admin/controller.php
 

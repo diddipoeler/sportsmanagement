@@ -4,16 +4,28 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'site/models/rankingalltime.php'
+      - 'site/src/Model/RankingalltimeCalculatorModel.php'
       - 'site/models/playground.php'
+      - 'site/src/Model/PlaygroundModel.php'
       - 'site/models/scoresheet.php'
+      - 'site/src/Model/ScoresheetModel.php'
       - '.github/workflows/joomla5-6-site-model-resolver-loaders-batch445.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'site/models/rankingalltime.php'
+      - 'site/src/Model/RankingalltimeCalculatorModel.php'
       - 'site/models/playground.php'
+      - 'site/src/Model/PlaygroundModel.php'
       - 'site/models/scoresheet.php'
+      - 'site/src/Model/ScoresheetModel.php'
       - '.github/workflows/joomla5-6-site-model-resolver-loaders-batch445.yml'
 
 permissions:
@@ -32,10 +44,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/playground.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/rankingalltime.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/scoresheet.php
+          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'class PlaygroundModel extends SportsManagementProjectModel' site/src/Model/PlaygroundModel.php
+          test -f site/src/Model/SportsManagementProjectModel.php
+          grep -Fq -- 'class RankingalltimeCalculatorModel extends SportsManagementModel' site/src/Model/RankingalltimeCalculatorModel.php
+          test -f site/src/Model/SportsManagementModel.php
+          grep -Fq -- 'class ScoresheetModel extends SportsManagementProjectModel' site/src/Model/ScoresheetModel.php
+          test -f site/src/Model/SportsManagementProjectModel.php
           files=(
-            site/models/rankingalltime.php
-            site/models/playground.php
-            site/models/scoresheet.php
+            site/src/Model/RankingalltimeCalculatorModel.php
+            site/src/Model/PlaygroundModel.php
+            site/src/Model/ScoresheetModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -43,9 +68,4 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'SportsManagementDatabaseResolver.php' "$file"
-            grep -Fq -- 'SportsManagementSiteApplicationResolver.php' "$file"
-            grep -Fq -- 'SportsManagementModel.php' "$file"
-            grep -Fq -- 'is_file($nativeFile)' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
           done

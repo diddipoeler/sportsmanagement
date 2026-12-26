@@ -4,14 +4,22 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'site/models/allteams.php'
+      - 'site/src/Model/AllteamsModel.php'
       - 'site/models/editclub.php'
       - 'site/models/editprojectteam.php'
       - '.github/workflows/joomla5-6-compatibility-batch473.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'site/src/Legacy/LegacySiteModelAliases.php'
+      - '.github/tests/joomla56_legacy_bridge_contract.py'
+      - '.github/scripts/build-joomla56-package.py'
       - 'site/models/allteams.php'
+      - 'site/src/Model/AllteamsModel.php'
       - 'site/models/editclub.php'
       - 'site/models/editprojectteam.php'
       - '.github/workflows/joomla5-6-compatibility-batch473.yml'
@@ -32,8 +40,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/allteams.php
+          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'throw new \RuntimeException' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
+          grep -Fq -- 'class AllteamsModel extends SportsManagementListModel' site/src/Model/AllteamsModel.php
+          test -f site/src/Model/SportsManagementListModel.php
           files=(
-            site/models/allteams.php
+            site/src/Model/AllteamsModel.php
             site/models/editclub.php
             site/models/editprojectteam.php
           )
@@ -43,12 +58,10 @@ jobs:
               grep -Fq -- "$tag" "$file"
             done
             grep -Fq -- '@version    5.6.0' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
+            if [[ "$file" == site/models/* ]]; then
+              grep -Fq -- 'throw new \RuntimeException' "$file"
+            fi
           done
-
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/allteams.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/allteams.php
-          grep -Fq -- 'SportsManagementListModel.php' site/models/allteams.php
 
           grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/editclub.php
           grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/editclub.php
