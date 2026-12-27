@@ -261,6 +261,16 @@ def audit(root, archive_names=None):
             errors.append(f"No {kind} manifests found in {directory}")
         print(f"{directory}: {native}/{total} manifests declare src and services and have a provider")
 
+    # The native Google Calendar module renders server-side event data. The
+    # obsolete FullCalendar distribution was not declared by its manifest.
+    retired_calendar = "modules/mod_sportsmanagement_google_calendar/media/fullcalendar"
+    if (root / retired_calendar).exists() or (root / retired_calendar).is_symlink():
+        errors.append("Retired Google Calendar FullCalendar distribution returned")
+    if archive_names is not None and any(
+            name == retired_calendar or name.startswith(retired_calendar + "/")
+            for name in archive_names):
+        errors.append("Retired Google Calendar FullCalendar distribution in installer")
+
     print("Path coverage is not proof of feature parity or runtime compatibility.")
     if errors:
         raise SystemExit("\n".join(errors))

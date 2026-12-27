@@ -161,17 +161,5 @@ namespace {
         throw new \RuntimeException('Member selection leaked IDs from another game.');
     }
 
-    date_default_timezone_set('Europe/Berlin');
-    require_once $root . '/modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/utils.php';
-    if (date_default_timezone_get() !== 'Europe/Berlin') {
-        throw new \RuntimeException('Calendar utilities changed Joomla timezone.');
-    }
-
-    $event = new \Event(['title' => 'Sample match', 'start' => '2026-10-11', 'end' => '2026-10-13']);
-    if (!$event->isWithinDayRange(\parseDateTime('2026-10-12'), \parseDateTime('2026-10-14'))
-        || $event->isWithinDayRange(\parseDateTime('2026-10-13'), \parseDateTime('2026-10-15'))) {
-        throw new \RuntimeException('Calendar event intersection has regressed.');
-    }
-
-    echo "Joomla 5/6 editor ACL, scoped prediction actions and calendar utilities OK\n";
+    echo "Joomla 5/6 editor ACL and scoped prediction actions OK\n";
 }

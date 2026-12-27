@@ -80,6 +80,11 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/GoogleCalendarHelper.php').read_text(encoding='utf-8')
+          if (base / 'media/fullcalendar').exists():
+              raise SystemExit('Retired FullCalendar assets reappeared')
+          if root.find('media') is not None or any(
+                  (entry.text or '').strip() == 'media' for entry in root.findall('files/folder')):
+              raise SystemExit('Unexpected legacy calendar media declaration')
           if (base / 'mod_sportsmanagement_google_calendar.php').exists():
               raise SystemExit('Retired module entry point reappeared')
           default = (base / 'tmpl/default.php').read_text(encoding='utf-8')

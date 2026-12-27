@@ -10,7 +10,8 @@ on:
       - 'site/src/Controller/EditclubController.php'
       - 'admin/src/Controller/PredictionmembersController.php'
       - 'admin/src/Model/PredictionmemberModel.php'
-      - 'modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/**'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
+      - '.github/tests/joomla56_google_calendar_cache_events.php'
       - '.github/tests/joomla56_editor_prediction_calendar_contract.php'
       - '.github/workflows/joomla5-6-editor-prediction-calendar.yml'
   pull_request:
@@ -42,8 +43,10 @@ jobs:
           php -l site/src/Controller/EditclubController.php
           php -l admin/src/Controller/PredictionmembersController.php
           php -l admin/src/Model/PredictionmemberModel.php
-          php -l modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-events.php
-          php -l modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/utils.php
+          php -l modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
+          php -l .github/tests/joomla56_google_calendar_cache_events.php
           php -l .github/tests/joomla56_editor_prediction_calendar_contract.php
       - name: Test frontend ACL, prediction member scoping and calendar
-        run: php .github/tests/joomla56_editor_prediction_calendar_contract.php
+        run: |
+          php .github/tests/joomla56_editor_prediction_calendar_contract.php
+          php .github/tests/joomla56_google_calendar_cache_events.php

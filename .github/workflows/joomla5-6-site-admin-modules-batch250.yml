@@ -9,7 +9,7 @@ on:
       - 'site/views/event/tmpl/default.php'
       - 'site/sportsmanagement.php'
       - 'admin/layouts/joomla/searchtools/defaultjsm/filters.php'
-      - 'modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-events.php'
+      - 'modules/mod_sportsmanagement_google_calendar/tmpl/calendar.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch250.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -19,7 +19,7 @@ on:
       - 'site/views/event/tmpl/default.php'
       - 'site/sportsmanagement.php'
       - 'admin/layouts/joomla/searchtools/defaultjsm/filters.php'
-      - 'modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-events.php'
+      - 'modules/mod_sportsmanagement_google_calendar/tmpl/calendar.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch250.yml'
 
 permissions:
@@ -45,7 +45,7 @@ jobs:
             site/tmpl/event/default.php
             site/sportsmanagement.php
             admin/layouts/joomla/searchtools/defaultjsm/filters.php
-            modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-events.php
+            modules/mod_sportsmanagement_google_calendar/tmpl/calendar.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -73,7 +73,7 @@ jobs:
           grep -Fq -- 'SportsManagementAdministratorApplicationResolver::resolve()' admin/layouts/joomla/searchtools/defaultjsm/filters.php
           grep -Fq -- 'instanceof HtmlDocument' admin/layouts/joomla/searchtools/defaultjsm/filters.php
 
-          ! grep -Fq -- 'Factory::getApplication()' modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-events.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-events.php
+          test ! -e modules/mod_sportsmanagement_google_calendar/media/fullcalendar
+          grep -Fq -- "require __DIR__ . '/default.php';" modules/mod_sportsmanagement_google_calendar/tmpl/calendar.php
 
           echo 'Joomla 5/6 batch 250 contracts OK.'
