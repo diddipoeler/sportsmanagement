@@ -18,6 +18,7 @@
             <item>Remove the unused legacy FullCalendar distribution and demo endpoints from the native Google Calendar module; retain the historical calendar layout as a native server-side template.</item>
             <item>Retire obsolete Project Map vector assets from new installers while preserving the native map layouts and leaving the old installed dist folder available for existing custom overrides.</item>
             <item>Remove the unused static Project Map country renderer and three historical map data files; retain the active world map runtime and preserve existing installed copies for custom overrides.</item>
+            <item>Retire six unused component SimpleMaps trial scripts from historical and native global views; keep the active shared map layout and existing installed copies for custom overrides.</item>
             <item>Remove two obsolete frontend development files already excluded from installers.</item>
             <item>Retire six unused component calendar assets and a redundant hockey plugin stylesheet while retaining native calendar module assets, the active bootstrap stylesheet and existing installed copies.</item>
             <item>Keep candidate installer update sites inactive instead of advertising historical development-branch source archives before release approval.</item>

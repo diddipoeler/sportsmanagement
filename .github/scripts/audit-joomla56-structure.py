@@ -307,6 +307,17 @@ def audit(root, archive_names=None):
         if archive_names is not None and retired_asset in archive_names:
             errors.append(f"Retired calendar or plugin asset in installer: {retired_asset}")
 
+    # The shared native component map layout uses Leaflet or Google Maps.
+    # Old standalone SimpleMaps trial scripts have no bundled consumers.
+    for directory in ("site/tmpl/globalviews", "site/views/globalviews/tmpl"):
+        for filename in ("simplemaps.js", "simplemaps1.js", "simplemaps2.js"):
+            relative = directory + "/" + filename
+            asset = root / relative
+            if asset.exists() or asset.is_symlink():
+                errors.append(f"Retired global map asset returned: {relative}")
+            if archive_names is not None and relative in archive_names:
+                errors.append(f"Retired global map asset in installer: {relative}")
+
     # Project Map uses only the native htmlworldmap initializer and runtime.
     # Keep the declared dist directory placeholder to preserve existing files
     # on Joomla updates, but do not ship the obsolete vector-map distribution.

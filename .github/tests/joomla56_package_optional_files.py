@@ -1930,6 +1930,15 @@ class OptionalFilesTest(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "Retired Project Map vector asset returned"):
                     audit.audit(root, names)
                 (root / retired_map).unlink()
+                for directory in ("site/tmpl/globalviews", "site/views/globalviews/tmpl"):
+                    for filename in ("simplemaps.js", "simplemaps1.js", "simplemaps2.js"):
+                        old_map = directory + "/" + filename
+                        with self.assertRaisesRegex(SystemExit, "Retired global map asset in installer"):
+                            audit.audit(root, names | {old_map})
+                        write(old_map, "unused historical map")
+                        with self.assertRaisesRegex(SystemExit, "Retired global map asset returned"):
+                            audit.audit(root, names)
+                        (root / old_map).unlink()
                 tui = "modules/mod_sportsmanagement_calendar/tuicalendar"
                 tui_asset = tui + "/fonts/icon.woff"
                 with self.assertRaisesRegex(SystemExit, "Retired TOAST UI Calendar assets in installer"):

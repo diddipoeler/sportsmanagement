@@ -489,6 +489,21 @@ jobs:
           docker exec --user www-data jsm-joomla sh -c 'printf "\n// JSM CI customized vector asset\n" >> "$1"' sh "$base/jquery.vmap.js"
           docker exec --user www-data jsm-joomla sh -c 'printf "// JSM CI unknown local map\n" > "$1"' sh "$base/maps/jsm-ci-local.js"
           docker exec jsm-joomla sha256sum "$base/jquery.vmap.js" "$base/jquery.vmap.min.js" "$base/maps/jquery.vmap.world.js" "$base/maps/jsm-ci-local.js" > projectmap-legacy-before.txt
+      - name: Seed customized historical component map assets
+        if: matrix.scenario == 'upgrade'
+        run: |
+          set -euo pipefail
+          base=/var/www/html/components/com_sportsmanagement
+          paths=()
+          for dir in tmpl/globalviews views/globalviews/tmpl; do
+            for file in simplemaps.js simplemaps1.js simplemaps2.js; do
+              paths+=("$base/$dir/$file")
+            done
+          done
+          for path in "${paths[@]}"; do
+            docker exec --user www-data jsm-joomla sh -c 'mkdir -p "$(dirname "$1")"; printf "\n// JSM CI customized component map asset\n" >> "$1"' sh "$path"
+          done
+          docker exec jsm-joomla sha256sum "${paths[@]}" > global-map-before.txt
       - name: Seed customized historical Project Map static assets
         if: matrix.scenario == 'upgrade'
         run: |
@@ -1043,6 +1058,27 @@ jobs:
             docker exec jsm-joomla test ! -e "$base/dist/jquery.vmap.js"
             docker exec jsm-joomla test ! -e "$base/dist/jquery.vmap.min.js"
             docker exec jsm-joomla test ! -e "$base/dist/maps"
+          fi
+      - name: Verify component map layout and preserve historical map assets
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -euo pipefail
+          base=/var/www/html/components/com_sportsmanagement
+          docker exec jsm-joomla test -f "$base/tmpl/globalviews/default_googlemap.php"
+          paths=()
+          for dir in tmpl/globalviews views/globalviews/tmpl; do
+            for file in simplemaps.js simplemaps1.js simplemaps2.js; do
+              paths+=("$base/$dir/$file")
+            done
+          done
+          if [[ "$SCENARIO" == "upgrade" ]]; then
+            docker exec jsm-joomla sha256sum "${paths[@]}" > global-map-after.txt
+            diff -u global-map-before.txt global-map-after.txt
+          else
+            for path in "${paths[@]}"; do
+              docker exec jsm-joomla test ! -e "$path"
+            done
           fi
       - name: Verify retired Project Map static assets and preserve installed copies
         env:
