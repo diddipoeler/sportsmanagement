@@ -185,8 +185,10 @@ jobs:
               exit 1
             fi
           done < <(find admin/libraries/github -type f -name '*.php' -print0)
-      - name: Verify independent package versions
-        run: python3 .github/tests/joomla56_independent_package_versions.py
+      - name: Verify independent package versions and release checksum gate
+        run: |
+          python3 .github/tests/joomla56_independent_package_versions.py
+          python3 .github/tests/joomla56_release_checksums.py
       - name: Verify optional installer payload exclusions
         run: |
           php -l package/modules/legacy-cleanup.php

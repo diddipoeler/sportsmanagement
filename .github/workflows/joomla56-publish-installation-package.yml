@@ -2,22 +2,8 @@ name: Joomla 5/6 publish development package
 on:
   push:
     branches: [joomla5-6]
-    paths:
-      - '.github/workflows/joomla56-publish-installation-package.yml'
-      - 'sportsmanagement.xml'
-      - 'changelog.xml'
-      - 'package/modules/**'
-      - '.github/tests/joomla56_module_legacy_cleanup.php'
-      - '.github/tests/joomla56_module_upgrade_cleanup.py'
-      - '.github/scripts/build-joomla56-package.py'
-      - '.github/scripts/build-joomla56-split-packages.py'
-      - '.github/scripts/build-joomla56-update-feeds.py'
-      - '.github/workflows/joomla56-real-installation.yml'
-      - '.github/tests/joomla56_upgrade_fixture.sh'
-      - '.github/tests/joomla56_frontend_http.sh'
-      - 'site/src/Legacy/**'
-      - 'site/models/**'
-      - '.github/tests/joomla56_projects_http.py'
+    # Every commit can change packaged code or its verification. Avoid incomplete
+    # path-filter coverage and the 300 changed-file filter limit.
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,10 +24,14 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Verify independent package versions
-        run: python3 .github/tests/joomla56_independent_package_versions.py
+      - name: Verify independent package versions and release checksum gate
+        run: |
+          python3 .github/tests/joomla56_independent_package_versions.py
+          python3 .github/tests/joomla56_release_checksums.py
       - name: Build and verify Joomla ZIP
         run: python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
+      - name: Audit native structure and installer path coverage
+        run: python3 .github/scripts/audit-joomla56-structure.py --archive dist/com_sportsmanagement-joomla5-6.zip
       - name: Build and verify separate installer ZIPs
         run: python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist
       - name: Set up PHP 8.3
@@ -83,20 +73,7 @@ jobs:
           pattern: tested-packages-*
           path: tested-installations
       - name: Match release ZIPs against all eight installation tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          for joomla in 5 6; do
-            for mode in full split; do
-              for suffix in "" "-upgrade"; do
-                report="$GITHUB_WORKSPACE/tested-installations/tested-packages-$joomla-$mode$suffix/tested-packages.sha256"
-                test -s "$report"
-                (cd dist && sha256sum --strict --check "$report")
-                echo "Release matches Joomla $joomla ($mode$suffix) tested archives."
-              done
-            done
-          done
-          cp tested-installations/tested-packages-5-split/tested-packages.sha256 dist/tested-packages.sha256
+        run: python3 .github/scripts/verify-joomla56-tested-packages.py --dist dist --reports tested-installations
       - name: Generate SHA-256 checksums
         working-directory: dist
         run: |
@@ -159,12 +136,17 @@ jobs:
           Do not uninstall the existing component to prepare an upgrade.
           The module package is optional and contains the 30 declared modules.
           The component includes eight plugins with native Joomla service providers.
-          It requires the enabled SportsManagement component version 4.24.03 or newer.
+          The optional module package requires an enabled SportsManagement component
+          version 4.24.03 or newer. Install or update the component first.
           The component and module package have independently tracked release versions.
           This development draft has a commit-specific tag; package versions are unchanged.
           Publish a separately approved versioned release before activating automatic updates.
           The release archives match the SHA-256 checksums of all eight successful
           Joomla 5/6 installation, reinstall, 4.24.03 upgrade and split-migration test jobs.
+          The upgrade checks verify deletion of unchanged retired module helper files,
+          preservation of locally modified and unknown files, and isolation of a
+          component-only update. Backward compatibility bridges used by historical
+          layouts and extension integrations remain where needed.
           These tests do not certify every extension view or older-version migration.
 
           The component.xml and modules.xml files are inactive Joomla update-feed
