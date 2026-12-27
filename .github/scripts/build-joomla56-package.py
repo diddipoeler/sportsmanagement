@@ -231,9 +231,9 @@ PDF_README_FILES = frozenset(
 )
 
 
-# Duplicate optional JComments archives: omit only when the retained copy is
-# present and byte-identical. Keep the complete package and its manifest.
-JCOMMENTS_DUPLICATES = {
+# These exact duplicate archives were retired from source after byte-for-byte
+# verification. Keep the complete package, its manifest and the retained copies.
+SOURCE_RETIRED_JCOMMENTS_DUPLICATES = {
     "admin/pkg/jcomments/components/modules/mod_jcomments_latest_4.0.2.zip":
         "admin/pkg/jcomments/components/packages/mod_jcomments_latest.zip",
     "admin/pkg/jcomments/components/modules/mod_jcomments_latest_backend_4.0.3.zip":
@@ -251,16 +251,18 @@ JCOMMENTS_DUPLICATES = {
 }
 
 
-def duplicate_jcomments_files(root):
-    """Return redundant archive paths without risking a unique payload."""
-    excluded = set()
-    for duplicate, retained in JCOMMENTS_DUPLICATES.items():
+def validate_retired_jcomments_sources(root):
+    """Fail if source retirement loses the retained archive or a duplicate returns."""
+    base = root / "admin/pkg/jcomments"
+    if not base.exists() and not base.is_symlink():
+        return  # Synthetic or minimal component fixtures do not bundle JComments.
+    require(base.is_dir() and not base.is_symlink(), "Invalid JComments archive directory")
+    for duplicate, retained in SOURCE_RETIRED_JCOMMENTS_DUPLICATES.items():
         source, target = root / duplicate, root / retained
-        if (source.is_file() and target.is_file()
-                and not source.is_symlink() and not target.is_symlink()
-                and source.read_bytes() == target.read_bytes()):
-            excluded.add(PurePosixPath(duplicate))
-    return excluded
+        require(not source.exists() and not source.is_symlink(),
+                f"Retired JComments duplicate returned: {duplicate}")
+        require(target.is_file() and not target.is_symlink(),
+                f"Missing retained JComments archive: {retained}")
 
 
 def optional_media_roots(manifest):
@@ -3985,7 +3987,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     excluded = optional_media_roots(manifest)
     # Reviewed documentation-only exclusions now apply to every installer.
     # The combined reduced Joomla 5/6 install and upgrade checks passed.
-    redundant = duplicate_jcomments_files(root) | PDF_README_FILES
+    validate_retired_jcomments_sources(root)
+    redundant = set(PDF_README_FILES)
     # Identical legacy menu XML files have native Joomla metadata counterparts.
     redundant.update(duplicate_legacy_menu_metadata(root))
     # These nine administrator lists passed authenticated HTTP checks with
@@ -4123,6 +4126,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
         with zipfile.ZipFile(temporary) as archive:
             names = archive.namelist()
             require(len(names) == len(set(names)), "Duplicate ZIP entries")
+            require(not set(names).intersection(SOURCE_RETIRED_JCOMMENTS_DUPLICATES),
+                    "Retired JComments duplicate in installer")
             validate_archived_manifest_files(manifest, names)
             for module, entry in module_cleanup.items():
                 for file, digest in entry["required"].items():

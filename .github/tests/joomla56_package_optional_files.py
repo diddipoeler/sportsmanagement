@@ -1593,24 +1593,29 @@ class OptionalFilesTest(unittest.TestCase):
                                  '<folder>com_sportsmanagement</folder></media></extension>')
         self.assertFalse(BUILDER.optional_media_roots(manifest))
 
-    def test_jcomments_duplicate_requires_identical_retained_copy(self):
-        duplicate, retained = next(iter(BUILDER.JCOMMENTS_DUPLICATES.items()))
+    def test_retired_jcomments_duplicate_requires_retained_copy(self):
+        paths = BUILDER.SOURCE_RETIRED_JCOMMENTS_DUPLICATES
         with TemporaryDirectory() as directory:
             root = Path(directory)
+            for retained in paths.values():
+                target = root / retained
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"archive")
+            BUILDER.validate_retired_jcomments_sources(root)
+            duplicate, retained = next(iter(paths.items()))
             source, target = root / duplicate, root / retained
-            source.parent.mkdir(parents=True)
-            target.parent.mkdir(parents=True, exist_ok=True)
+            source.parent.mkdir(parents=True, exist_ok=True)
             source.write_bytes(b"archive")
-            self.assertFalse(BUILDER.duplicate_jcomments_files(root))
-            target.write_bytes(b"different")
-            self.assertFalse(BUILDER.duplicate_jcomments_files(root))
-            target.write_bytes(b"archive")
-            self.assertEqual(BUILDER.duplicate_jcomments_files(root),
-                             {PurePosixPath(duplicate)})
+            with self.assertRaisesRegex(ValueError, "Retired JComments duplicate returned"):
+                BUILDER.validate_retired_jcomments_sources(root)
+            source.unlink()
+            target.unlink()
+            with self.assertRaisesRegex(ValueError, "Missing retained JComments archive"):
+                BUILDER.validate_retired_jcomments_sources(root)
 
     def test_current_jcomments_duplicates(self):
-        self.assertEqual(len(BUILDER.duplicate_jcomments_files(ROOT)),
-                         len(BUILDER.JCOMMENTS_DUPLICATES))
+        self.assertEqual(len(BUILDER.SOURCE_RETIRED_JCOMMENTS_DUPLICATES), 7)
+        BUILDER.validate_retired_jcomments_sources(ROOT)
 
     def test_native_menu_metadata_uses_namespaced_custom_fields(self):
         prefix = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
