@@ -11,6 +11,8 @@
             <item>Include the existing season reference validation and administrator persistence improvements.</item>
             <item>Migrate 30 bundled modules and eight plugins to native Joomla service providers and namespaced entry points.</item>
             <item>Replace reviewed historical MVC, layout and form forwarding files with native implementations; remove unchanged obsolete copies during upgrades.</item>
+            <item>Retire all 23 reviewed historical module helper classes and use their native replacements.</item>
+            <item>Remove unchanged retired module helper files during full or separate module upgrades; preserve customized and unknown files and leave modules untouched by component-only updates.</item>
             <item>Keep native HTML and comments compatibility aliases available without eagerly loading historical helper files.</item>
             <item>Verify full and split installation, reinstall and upgrade scenarios on Joomla 5 and 6 before preparing a development release.</item>
         </change>

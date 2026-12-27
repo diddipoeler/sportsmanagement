@@ -8,6 +8,7 @@ on:
       - 'changelog.xml'
       - 'package/modules/**'
       - '.github/tests/joomla56_module_legacy_cleanup.php'
+      - '.github/tests/joomla56_module_upgrade_cleanup.py'
       - '.github/scripts/build-joomla56-package.py'
       - '.github/scripts/build-joomla56-split-packages.py'
       - '.github/scripts/build-joomla56-update-feeds.py'

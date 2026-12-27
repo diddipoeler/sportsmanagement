@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/joomla56-real-installation.yml'
       - '.github/tests/joomla56_upgrade_fixture.sh'
+      - '.github/tests/joomla56_module_upgrade_cleanup.py'
       - '.github/tests/fixtures/retired-models/**'
       - '.github/tests/joomla56_frontend_http.sh'
       - '.github/tests/joomla56_native_model_loading.php'
@@ -95,6 +96,7 @@ jobs:
       - name: Validate installation test shell syntax
         run: |
           bash -n .github/tests/joomla56_upgrade_fixture.sh
+          python3 -m py_compile .github/tests/joomla56_module_upgrade_cleanup.py
           bash -n .github/tests/joomla56_frontend_http.sh
       - name: Build verified component package
         env:
@@ -531,12 +533,18 @@ jobs:
           docker exec jsm-joomla chown www-data:www-data "$sitebase/views/teaminfo/view.html.php" "$sitebase/views/player/view.html.php" "$base/models/github.php"
           docker exec --user www-data jsm-joomla sh -c 'printf "\n// CI custom frontend view marker\n" >> "$1"' sh "$sitebase/views/player/view.html.php"
           docker exec jsm-joomla sha256sum "$sitebase/views/player/view.html.php" > legacy-site-custom-before.txt
+      - name: Seed original retired module helpers and local customization
+        if: matrix.scenario == 'upgrade'
+        run: python3 .github/tests/joomla56_module_upgrade_cleanup.py seed
       - name: Reinstall or upgrade JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
           docker exec jsm-joomla cp /tmp/jsm.zip /tmp/jsm-update.zip
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-update.zip --no-interaction 2>&1 | tee update.txt
           if grep -Ei '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' update.txt; then exit 1; fi
+      - name: Verify module cleanup or component-only isolation immediately after update
+        if: matrix.scenario == 'upgrade'
+        run: python3 .github/tests/joomla56_module_upgrade_cleanup.py ${{ matrix.package_mode == 'full' && 'cleaned' || 'unchanged' }}
       - name: Verify automatic legacy cleanup before any manual fixture removal
         if: matrix.scenario == 'upgrade'
         run: |
@@ -639,6 +647,9 @@ jobs:
           check_modules
           db "SELECT id,name,alias,published,hits,projectinfo FROM ${prefix}sportsmanagement_project WHERE alias='jsm-ci-preservation'" > project-after-modules.txt
           diff -u project-before.txt project-after-modules.txt
+      - name: Verify automatic cleanup by the independent modules package
+        if: matrix.scenario == 'upgrade' && matrix.package_mode == 'split'
+        run: python3 .github/tests/joomla56_module_upgrade_cleanup.py cleaned
       - name: Migrate existing full installation to separate packages
         if: matrix.package_mode == 'full'
         env:
@@ -1004,7 +1015,10 @@ jobs:
             }
             echo "Both installed native presentation aliases passed.\n";
           '
-      - name: Verify experimental removal of unused module helper classes
+      - name: Verify preserved module fixtures before removal from disposable CI container
+        if: matrix.scenario == 'upgrade'
+        run: python3 .github/tests/joomla56_module_upgrade_cleanup.py finish
+      - name: Verify automatic removal of unused module helper classes
         env:
           REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
           SCENARIO: ${{ matrix.scenario }}
@@ -1034,8 +1048,6 @@ jobs:
                       assert not (root / path).exists(), path
                   target = "/var/www/html/" + str(path)
                   if reduced or retired:
-                      if os.environ["SCENARIO"] == "upgrade":
-                          subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
                       subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
               for path in builder.UNUSED_MODULE_HELPER_DEPENDENCIES:
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", "/var/www/html/" + path], check=True)
