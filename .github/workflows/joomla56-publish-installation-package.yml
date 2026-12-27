@@ -5,6 +5,11 @@ on:
     # Every commit can change packaged code or its verification. Avoid incomplete
     # path-filter coverage and the 300 changed-file filter limit.
   workflow_dispatch:
+    inputs:
+      create_draft:
+        description: Create a GitHub release draft after verification (requires release write permission)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -21,7 +26,11 @@ jobs:
     if: github.ref == 'refs/heads/joomla5-6'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      tag: ${{ steps.identity.outputs.tag }}
+      component: ${{ steps.identity.outputs.component }}
+      modules: ${{ steps.identity.outputs.modules }}
     steps:
       - uses: actions/checkout@v4
       - name: Verify independent package versions and release checksum gate
@@ -102,26 +111,10 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.identity.outputs.tag }}
         run: python3 .github/scripts/build-joomla56-update-feeds.py --dist dist --tag "$RELEASE_TAG"
-      - name: Prepare development release draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          COMMIT_SHA: ${{ github.sha }}
-          RELEASE_TAG: ${{ steps.identity.outputs.tag }}
-          COMPONENT_VERSION: ${{ steps.identity.outputs.component }}
-          MODULE_VERSION: ${{ steps.identity.outputs.modules }}
+      - name: Write candidate installation instructions
         shell: bash
         run: |
           set -euo pipefail
-          tag="$RELEASE_TAG"
-          assets=(
-            dist/com_sportsmanagement-component-only-joomla5-6.zip
-            dist/pkg_sportsmanagement_modules-joomla5-6.zip
-            dist/split-packages.sha256
-            dist/tested-packages.sha256
-            dist/update-feed-candidates/component.xml
-            dist/update-feed-candidates/modules.xml
-          )
           cat > dist/release-notes.md <<'EOF'
           ## SportsManagement – Joomla 5 & 6
 
@@ -139,7 +132,8 @@ jobs:
           The optional module package requires an enabled SportsManagement component
           version 4.24.03 or newer. Install or update the component first.
           The component and module package have independently tracked release versions.
-          This development draft has a commit-specific tag; package versions are unchanged.
+          This verified development candidate has a commit-specific tag; package versions are unchanged.
+          A GitHub release draft is optional and is not public until explicitly published.
           Publish a separately approved versioned release before activating automatic updates.
           The release archives match the SHA-256 checksums of all eight successful
           Joomla 5/6 installation, reinstall, 4.24.03 upgrade and split-migration test jobs.
@@ -154,10 +148,62 @@ jobs:
           verification of the exact public asset URLs and checksums.
 
           tested-packages.sha256 also records the tested full archive, which is not
-          distributed in this release. split-packages.sha256 covers both downloads.
+          distributed in the split candidate. split-packages.sha256 covers both downloads.
 
           Do not install GitHub's automatic Source code archives.
           EOF
+      - name: Archive verified split release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: joomla56-verified-split-candidate
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            dist/com_sportsmanagement-component-only-joomla5-6.zip
+            dist/pkg_sportsmanagement_modules-joomla5-6.zip
+            dist/split-packages.sha256
+            dist/tested-packages.sha256
+            dist/update-feed-candidates/component.xml
+            dist/update-feed-candidates/modules.xml
+            dist/release-notes.md
+      - name: Record verified candidate status
+        run: |
+          echo '## Verified Joomla 5/6 split release candidate' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Download joomla56-verified-split-candidate from this run. All eight installation checks passed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'A public release has not been published; the optional draft requires a manual run and release write permission.' >> "$GITHUB_STEP_SUMMARY"
+  draft:
+    needs: publish
+    if: github.event_name == 'workflow_dispatch' && inputs.create_draft && github.ref == 'refs/heads/joomla5-6'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download exact verified split release candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: joomla56-verified-split-candidate
+          path: dist
+      - name: Prepare development release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+          RELEASE_TAG: ${{ needs.publish.outputs.tag }}
+          COMPONENT_VERSION: ${{ needs.publish.outputs.component }}
+          MODULE_VERSION: ${{ needs.publish.outputs.modules }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --strict --check split-packages.sha256)
+          tag="$RELEASE_TAG"
+          assets=(
+            dist/com_sportsmanagement-component-only-joomla5-6.zip
+            dist/pkg_sportsmanagement_modules-joomla5-6.zip
+            dist/split-packages.sha256
+            dist/tested-packages.sha256
+            dist/update-feed-candidates/component.xml
+            dist/update-feed-candidates/modules.xml
+          )
           if gh release view "$tag" >/dev/null 2>&1; then
             if [[ "$(gh release view "$tag" --json isDraft --jq '.isDraft')" != "true" ]]; then
               echo "Release already published; refusing to replace its assets." >&2

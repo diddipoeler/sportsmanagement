@@ -14,9 +14,9 @@ on:
       - 'admin/tmpl/jlextdfbkeyimport/default.php'
       - 'admin/tmpl/jlexthandballnet/default.php'
       - 'admin/tmpl/joomleagueimport/import.php'
-      - 'modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-events.php'
-      - 'modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-timezones.php'
-      - 'modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/utils.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php'
+      - 'modules/mod_sportsmanagement_google_calendar/tmpl/calendar.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch285.yml'
   pull_request:
     branches:
@@ -32,9 +32,9 @@ on:
       - 'admin/tmpl/jlextdfbkeyimport/default.php'
       - 'admin/tmpl/jlexthandballnet/default.php'
       - 'admin/tmpl/joomleagueimport/import.php'
-      - 'modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-events.php'
-      - 'modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-timezones.php'
-      - 'modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/utils.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php'
+      - 'modules/mod_sportsmanagement_google_calendar/tmpl/calendar.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch285.yml'
 
 permissions:
@@ -64,9 +64,9 @@ jobs:
             admin/tmpl/jlextdfbkeyimport/default.php
             admin/tmpl/jlexthandballnet/default.php
             admin/tmpl/joomleagueimport/import.php
-            modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-events.php
-            modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-timezones.php
-            modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/utils.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
+            modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php
+            modules/mod_sportsmanagement_google_calendar/tmpl/calendar.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -84,7 +84,8 @@ jobs:
           set -euo pipefail
           grep -Fq -- "@version    5.6.0" admin/tmpl/jlextdfbkeyimport/default.php
           grep -Fq -- "@version    5.6.0" admin/tmpl/joomleagueimport/import.php
-          grep -Fq -- "require __DIR__ . '/utils.php';" modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-events.php
-          grep -Fq -- "public const ALL_DAY_REGEX" modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/utils.php
-          grep -Fq -- "JSON_UNESCAPED_SLASHES" modules/mod_sportsmanagement_google_calendar/media/fullcalendar/demos/php/get-timezones.php
+          test ! -e modules/mod_sportsmanagement_google_calendar/media/fullcalendar
+          grep -Fq -- "require __DIR__ . '/default.php';" modules/mod_sportsmanagement_google_calendar/tmpl/calendar.php
+          grep -Fq -- "getHelper('GoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php
+          php .github/tests/joomla56_google_calendar_cache_events.php
           echo 'Joomla 5/6 batch 285 contracts OK.'
