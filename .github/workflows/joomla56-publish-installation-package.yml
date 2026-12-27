@@ -4,6 +4,7 @@ on:
     branches: [joomla5-6]
     # Every commit can change packaged code or its verification. Avoid incomplete
     # path-filter coverage and the 300 changed-file filter limit.
+    # This is the single automatic owner of the eight-job real-installation matrix.
   workflow_dispatch:
     inputs:
       create_draft:
@@ -141,7 +142,11 @@ jobs:
           Joomla 5/6 installation, reinstall, 4.24.03 upgrade and split-migration test jobs.
           The upgrade checks verify deletion of unchanged retired module helper files,
           preservation of locally modified and unknown files, and isolation of a
-          component-only update. Backward compatibility bridges used by historical
+          component-only update. The tests also verify that removed component
+          calendar assets and the redundant hockey-plugin stylesheet are absent
+          from new installations and that existing local copies survive upgrades.
+          Native calendar-module assets and the active bootstrap stylesheet are retained.
+          Backward compatibility bridges used by historical
           layouts and extension integrations remain where needed.
           These tests do not certify every extension view or older-version migration.
 
