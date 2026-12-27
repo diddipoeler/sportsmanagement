@@ -30,6 +30,10 @@ on:
       - 'modules/mod_sportsmanagement_projectmap/**/*.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/**/*.php'
       - '.github/workflows/joomla5-6-runtime-metadata-follow-up.yml'
+      - '.github/tests/joomla56_package_optional_files.py'
+      - 'admin/src/Field/ImageselectField.php'
+      - 'admin/src/Field/ColorField.php'
+      - 'admin/src/Field/TitleField.php'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
       - '.github/scripts/build-joomla56-package.py'
@@ -62,6 +66,10 @@ on:
       - 'modules/mod_sportsmanagement_projectmap/**/*.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/**/*.php'
       - '.github/workflows/joomla5-6-runtime-metadata-follow-up.yml'
+      - '.github/tests/joomla56_package_optional_files.py'
+      - 'admin/src/Field/ImageselectField.php'
+      - 'admin/src/Field/ColorField.php'
+      - 'admin/src/Field/TitleField.php'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
       - '.github/scripts/build-joomla56-package.py'
@@ -92,11 +100,9 @@ jobs:
             site/src/Controller/PredictionentryController.php
             site/src/View/Json/HtmlView.php
             admin/src/Controller/UpdateController.php
-            admin/models/fields/color.php
             admin/src/Field/DependsqlField.php
             admin/src/Field/ImageselectField.php
             admin/src/Field/MultidependsqlField.php
-            admin/elements/imageselect.php
             modules/mod_sportsmanagement_navigation_menu/src/Helper/NavigationMenuHelper.php
             modules/mod_sportsmanagement_navigation_menu/services/provider.php
             modules/mod_sportsmanagement_navigation_menu/src/Dispatcher/Dispatcher.php
@@ -141,6 +147,10 @@ jobs:
             modules/mod_sportsmanagement_firstleagueoverview/tmpl/default.php
             modules/mod_sportsmanagement_firstleagueoverview/tmpl/default_old.php
           )
+
+          python3 .github/tests/joomla56_package_optional_files.py OptionalFilesTest.test_retired_final_field_bridges
+          php -l admin/src/Field/ColorField.php
+          php -l admin/src/Field/ImageselectField.php
 
           required_tags=(
             '@version'

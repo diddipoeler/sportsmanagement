@@ -20,6 +20,10 @@ on:
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch462.yml'
+      - '.github/tests/joomla56_package_optional_files.py'
+      - 'admin/src/Field/ImageselectField.php'
+      - 'admin/src/Field/ColorField.php'
+      - 'admin/src/Field/TitleField.php'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
       - '.github/scripts/build-joomla56-package.py'
@@ -42,6 +46,10 @@ on:
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch462.yml'
+      - '.github/tests/joomla56_package_optional_files.py'
+      - 'admin/src/Field/ImageselectField.php'
+      - 'admin/src/Field/ColorField.php'
+      - 'admin/src/Field/TitleField.php'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
       - '.github/scripts/build-joomla56-package.py'
@@ -66,7 +74,6 @@ jobs:
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/colorpicker.php admin/elements/multilist.php admin/elements/nameformat.php admin/elements/rankingcolumns.php admin/elements/teamnameformat.php
           files=(
             site/src/Model/ProjectLegacyModel.php
-            admin/elements/imageselect.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           )
 
@@ -88,10 +95,9 @@ jobs:
           grep -Fq -- "requires the Joomla site application" site/src/Model/ProjectLegacyModel.php
           ! grep -Fq -- 'use Joomla\CMS\Application\SiteApplication;' site/src/Model/ProjectLegacyModel.php
 
-          for file in                          admin/elements/imageselect.php                                                    ; do
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-            grep -Fq -- 'class_alias(' "$file"
-          done
+          python3 .github/tests/joomla56_package_optional_files.py OptionalFilesTest.test_retired_final_field_bridges
+          php -l admin/src/Field/ImageSelectField.php
+          php -l admin/src/Field/ImageselectField.php
 
           grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           grep -Fq -- 'ProjectMap database service is unavailable.' modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php

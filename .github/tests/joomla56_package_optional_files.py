@@ -222,29 +222,57 @@ class OptionalFilesTest(unittest.TestCase):
             canonical.write_bytes(canonical.read_bytes() + b" ")
             self.assertEqual(BUILDER.reviewed_uninstalled_admin_duplicates(root), set())
 
-    def test_final_field_bridge_trial(self):
-        paths = BUILDER.reviewed_final_field_bridge_trial(ROOT)
+    def test_retired_final_field_bridges(self):
+        paths = BUILDER.reviewed_retired_final_field_bridges(ROOT)
         self.assertEqual(len(paths), 4, paths)
+        self.assertTrue(all(not (ROOT / p).exists() for p in paths))
         self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in set(BUILDER.FINAL_FIELD_BRIDGE_TRIAL) | set(BUILDER.FINAL_FIELD_BRIDGE_DEPENDENCIES):
+            for name in set(BUILDER.FINAL_FIELD_BRIDGE_DEPENDENCIES):
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / name).read_bytes())
-            self.assertEqual(BUILDER.reviewed_final_field_bridge_trial(root), paths)
+            self.assertEqual(BUILDER.reviewed_retired_final_field_bridges(root), paths)
+            restored = root / "admin/models/fields/imageselect.php"
+            restored.parent.mkdir(parents=True)
+            restored.write_text("<?php // custom field")
+            self.assertEqual(BUILDER.reviewed_retired_final_field_bridges(root), set())
+            restored.unlink()
             consumer = root / "admin/custom.php"
             consumer.write_text("<?php new JFormFieldImageSelect();")
-            self.assertEqual(BUILDER.reviewed_final_field_bridge_trial(root), set())
+            self.assertEqual(BUILDER.reviewed_retired_final_field_bridges(root), set())
             consumer.unlink()
             form = root / "admin/custom.xml"
             form.write_text('<form><field type="imageselect"/></form>')
-            self.assertEqual(BUILDER.reviewed_final_field_bridge_trial(root), set())
+            self.assertEqual(BUILDER.reviewed_retired_final_field_bridges(root), set())
             form.write_text('<form addfieldprefix="' + BUILDER.FINAL_FIELD_PREFIX + '"><field type="imageselect"/></form>')
-            self.assertEqual(BUILDER.reviewed_final_field_bridge_trial(root), paths)
+            self.assertEqual(BUILDER.reviewed_retired_final_field_bridges(root), paths)
             target = root / "admin/src/Field/ImageSelectField.php"
             target.write_bytes(target.read_bytes() + b" ")
-            self.assertEqual(BUILDER.reviewed_final_field_bridge_trial(root), set())
+            self.assertEqual(BUILDER.reviewed_retired_final_field_bridges(root), set())
+
+    def test_special_mvc_bridge_trial(self):
+        paths = BUILDER.reviewed_special_mvc_bridge_trial(ROOT)
+        self.assertEqual(len(paths), 9, paths)
+        self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
+        self.assertEqual(set(BUILDER.SPECIAL_MVC_NATIVE_TARGETS), {str(p) for p in paths})
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in set(BUILDER.SPECIAL_MVC_BRIDGE_TRIAL) | set(BUILDER.SPECIAL_MVC_BRIDGE_DEPENDENCIES):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / name).read_bytes())
+            self.assertEqual(BUILDER.reviewed_special_mvc_bridge_trial(root), paths)
+            consumer = root / "site/custom.php"
+            consumer.write_text("<?php require 'models/editclub.php';")
+            self.assertEqual(BUILDER.reviewed_special_mvc_bridge_trial(root), set())
+            consumer.write_text("<?php /* controllers.match */")
+            self.assertEqual(BUILDER.reviewed_special_mvc_bridge_trial(root), set())
+            consumer.unlink()
+            target = root / "site/src/Legacy/LegacySiteModelAliases.php"
+            target.write_bytes(target.read_bytes() + b" ")
+            self.assertEqual(BUILDER.reviewed_special_mvc_bridge_trial(root), set())
 
     def test_retired_final_admin_form_asset_and_field_paths(self):
         forms = BUILDER.reviewed_final_admin_form_trial(ROOT)

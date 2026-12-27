@@ -3408,7 +3408,7 @@ SOURCE_RETIRED_LEGACY_RUNTIME = {
 }
 UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES = {
     'site/models/player.php': 'fa93e83951c88f2f016889cbec3cf8fc7e3f9e81daa5173457082125302de48e',
-    'site/src/Legacy/LegacySiteModelAliases.php': 'faa97472c2a760d761157498cce2759fe6491347b1aa600f066dfc49e02e7406',
+    'site/src/Legacy/LegacySiteModelAliases.php': '7c920e7b1779bca8fd0f16faad24ab8df22200bb228a827dd390cc4303ba0c77',
     'site/src/Model/PlayerLegacyModel.php': 'ed23df3b0a17def51dc9e84086e6b2bf55c16a4e9fb202fda9b717e532f5de88',
     'site/src/Model/ResultsDataModel.php': 'eabe8b2b1d546ce9534fd138ec506f849f86ccb893b4336651eed74ad31e20df',
     'site/src/Model/ResultsModel.php': '8440001c80903a5cefd91d5c219911d882738185e02cc7d04cf6c20a4fb9e255',
@@ -3499,10 +3499,11 @@ def reviewed_uninstalled_admin_duplicates(root):
 
 
 
-# Last historical field bridges. Native Joomla field prefixes already route
+# Last four field bridges passed all reduced installations (52078096819).
+# Native Joomla field prefixes already route
 # custom image selectors; keep Joomla's core Color field and both spellings
 # of the component's native ImageSelect class intact.
-FINAL_FIELD_BRIDGE_TRIAL = {
+SOURCE_RETIRED_FINAL_FIELD_BRIDGES = {
     'admin/models/fields/title.php': 'ef61c022c04a2485a370ff237ab476a0ef8662df200c7dc192961196e67fd73f',
     'admin/models/fields/color.php': '9348ddda99b524aacfccc3e48df9ef6e3210c4f5f69f466de093ae54a6a3491a',
     'admin/models/fields/imageselect.php': 'b29c9c9860e186400abb04bb38bcc5a942139edf6c5a819964dde4ede0a77341',
@@ -3519,10 +3520,15 @@ FINAL_FIELD_BRIDGE_DEPENDENCIES = {
 FINAL_FIELD_PREFIX = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
 
 
-def reviewed_final_field_bridge_trial(root):
+def reviewed_retired_final_field_bridges(root):
     """Omit only known bridges with native targets and no old field consumers."""
-    candidates = reviewed_retired_helpers(root, FINAL_FIELD_BRIDGE_TRIAL)
-    if len(candidates) != len(FINAL_FIELD_BRIDGE_TRIAL) or len(reviewed_retired_helpers(root, FINAL_FIELD_BRIDGE_DEPENDENCIES)) != len(FINAL_FIELD_BRIDGE_DEPENDENCIES):
+    candidates = set()
+    for name, digest in SOURCE_RETIRED_FINAL_FIELD_BRIDGES.items():
+        path = root / name
+        if path.is_symlink() or (path.exists() and not (path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest)):
+            return set()
+        candidates.add(PurePosixPath(name))
+    if len(reviewed_retired_helpers(root, FINAL_FIELD_BRIDGE_DEPENDENCIES)) != len(FINAL_FIELD_BRIDGE_DEPENDENCIES):
         return set()
     reference = re.compile(r"(?:\bJFormField(?:Title|Color|ImageSelect)\b|(?:models[/\\]fields|elements)[/\\](?:title|color|imageselect)\.php)", re.I)
     custom_type = re.compile(r"type\s*=\s*['\"](?:title|imageselect)['\"]", re.I)
@@ -3545,6 +3551,78 @@ def reviewed_final_field_bridge_trial(root):
                 if any(node.get("type", "").lower() in {"title", "imageselect"} for node in xml.iter("field")):
                     if xml.get("addfieldprefix") != FINAL_FIELD_PREFIX or any("addfieldpath" in node.attrib for node in xml.iter()):
                         return set()
+    return candidates
+
+
+
+# Trial the last standalone editor models and match/project controllers only
+# after the native, client-scoped alias registries have been extended.
+SPECIAL_MVC_BRIDGE_TRIAL = {
+    'site/models/editclub.php': '0a628f5efb86b1bf3e92a45bd38db83bd39565f767befbf7bb54421d0f8e1f61',
+    'site/models/editperson.php': '439f58875f4e38cb2f6729bc2548451357c4880437f7d99d770d4ff0b11a5e40',
+    'site/models/editprojectteam.php': '44ecfcad88146bc4de151b580c85a65c5201f79686b5b4ca2e7102331b328cc5',
+    'site/models/editteam.php': 'e5ccb915be001bfd28740d0f1f791c2c7a1234d3ae6b26d0bcd8ee5ca7692df8',
+    'site/models/imagehandler.php': '8dce648d2309f2274d2583d81d377a9e2f1042b66f79eb5d3ebfe931dcd0793b',
+    'admin/controllers/match.php': '14cb28a7c2ed3a25e3b8f394889e4cfb50a18b40b3efbb50924d11b9b7ff9e93',
+    'admin/controllers/matches.php': '5cb1a05f407cdbd63db947434519e29685b85d3ac6b5619d8d36ad91e5d0877f',
+    'admin/controllers/project.php': 'e01c97759797ee6276215efa392b0f4f7fff81454ed1f8cbbb321dcb976aeb35',
+    'admin/controllers/projects.php': 'b19a3344e8204d869444a9f3d6dd0f10bda1f80b3743e0b3837cb75f5d91a7c8',
+}
+SPECIAL_MVC_NATIVE_TARGETS = {
+    'site/models/editclub.php': 'site/src/Model/EditclubModel.php',
+    'site/models/editperson.php': 'site/src/Model/EditpersonModel.php',
+    'site/models/editprojectteam.php': 'site/src/Model/EditprojectteamModel.php',
+    'site/models/editteam.php': 'site/src/Model/EditteamModel.php',
+    'site/models/imagehandler.php': 'site/src/Model/ImagehandlerModel.php',
+    'admin/controllers/match.php': 'admin/src/Controller/MatchController.php',
+    'admin/controllers/matches.php': 'admin/src/Controller/MatchesController.php',
+    'admin/controllers/project.php': 'admin/src/Controller/ProjectController.php',
+    'admin/controllers/projects.php': 'admin/src/Controller/ProjectsController.php',
+}
+SPECIAL_MVC_BRIDGE_DEPENDENCIES = {
+    'site/src/Legacy/LegacySiteModelAliases.php': '7c920e7b1779bca8fd0f16faad24ab8df22200bb228a827dd390cc4303ba0c77',
+    'admin/src/Legacy/LegacyAdministratorMvcAliases.php': 'b2d1593d03c02b5417b917803227324add3707a8f80e9a9b3afe01024f2ca24c',
+    'site/src/Model/EditclubModel.php': '8b2b62afbcc2aeb108d7af235272c38b5a0e793a857f22a2456003ccaad1c776',
+    'site/src/Model/EditpersonModel.php': 'b5091ef601eec9c5fbe55b3f0ecf6b966fd7c66f113b6f6e9eb2c2a356bb14eb',
+    'site/src/Model/EditprojectteamModel.php': '8ac9c36aa832f223f1d99f349f0e301b971942408d7269545120b2075d6c3823',
+    'site/src/Model/EditteamModel.php': 'e680187782317071de17e18a1cd877f97b8d3914a39c323947755ad5cdda1abb',
+    'site/src/Model/ImagehandlerModel.php': '53205052e589fcadfaf261f8c0545c3c3c0e3c72c0946b763550d5389dd9c300',
+    'admin/src/Controller/MatchController.php': '404223af693ffa9ee09224a3a8d416a2f920b4e3e43304b86b449fb6f32480ca',
+    'admin/src/Controller/MatchesController.php': '8987bf12c6978f84b3ba515b64918ba496b0e62a426c5add682398fd94c851c3',
+    'admin/src/Controller/ProjectController.php': '8f00b4b284f81892d898558bcbdc8561e8b2c9ce80db28fa60544f4bb4b82ee4',
+    'admin/src/Controller/ProjectsController.php': 'cdd31da53cde0f2de2a93454116d9564588d93a6cf4b7e590caac888b421c4cc',
+    'admin/src/Controller/SportsManagementFormController.php': '56e667147b2d1b2edde857c160fd384fea34d53a8e5707360917879be52aef64',
+    'admin/src/Controller/SportsManagementAdminController.php': '161f275359a9dd9ef9ac55e07ca8303a8cdc10c57789b29707765a3d8922f5cb',
+    'site/src/Service/SportsManagementSiteApplicationResolver.php': 'b79693d83ad7a44e0ca6b0f4cea87d08f3c1c0f814709a2eb4e9dd182bfd80a2',
+    'admin/src/Helper/SportsManagementDatabaseResolver.php': 'eb2095db64ce1ce5bcd407b3307e822664b70ad7b6533b64a0cfb8ed5e82631b',
+    'admin/src/Table/SportsManagementTable.php': 'aea52843ab141c9f8331f8275bbcd19320665cc93f3eeb371c19b1baf3d1430f',
+    'admin/src/Table/ClubTable.php': 'c1e9e00db4b56a4e94f04ccad3c9bd314f9d218f24a1f0703c1bb5355d74a172',
+    'admin/src/Table/PersonTable.php': '447ac76509207d91364152708c7847f44071c7160e35fb3995e838f5a8f73161',
+    'admin/src/Table/ProjectteamTable.php': 'b0c9461d45e0e8b372a3120e7ce08bedc1486fdad61d96dedd0b600260848e15',
+    'admin/src/Table/TeamTable.php': '34125ab59ba721f75cb92c5c4db90c69b835e1f930626faaf25c8391b08abef5',
+    'admin/services/provider.php': '11f0bab0bcd88e52dfa54196e1c324898366a1bfdc4e3278b1f13b019292ffe3',
+}
+    
+
+def reviewed_special_mvc_bridge_trial(root):
+    """Omit unchanged forwarding files only with their native dependency chain."""
+    candidates = reviewed_retired_helpers(root, SPECIAL_MVC_BRIDGE_TRIAL)
+    if len(candidates) != len(SPECIAL_MVC_BRIDGE_TRIAL) or len(reviewed_retired_helpers(root, SPECIAL_MVC_BRIDGE_DEPENDENCIES)) != len(SPECIAL_MVC_BRIDGE_DEPENDENCIES):
+        return set()
+    # Do not omit a file directly required by a first-party consumer. Native
+    # class aliases are separate from physical path compatibility.
+    terms = [re.escape(p.parts[1]) + r"[/\\]" + re.escape(p.name)
+             for p in candidates]
+    terms += [re.escape(p.parts[1] + "." + p.stem) + r"\b" for p in candidates]
+    pattern = re.compile("|".join(terms), re.I)
+    for folder in ("admin", "site", "modules", "plugins", "plugins_cb"):
+        for path in (root / folder).rglob("*"):
+            if path.suffix.lower() not in {".php", ".xml", ".js", ".json", ".ini", ".html"} or path.is_symlink() or not path.is_file():
+                continue
+            if PurePosixPath(path.relative_to(root).as_posix()) in candidates:
+                continue
+            if pattern.search(path.read_text(encoding="utf-8", errors="replace")):
+                return set()
     return candidates
 
 
@@ -3630,8 +3708,10 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(legacy_runtime_trial)
     admin_duplicate_trial = reviewed_uninstalled_admin_duplicates(root)
     redundant.update(admin_duplicate_trial)
-    field_bridge_trial = reviewed_final_field_bridge_trial(root) if prune_remaining_helper_bridges else set()
+    field_bridge_trial = reviewed_retired_final_field_bridges(root)
     redundant.update(field_bridge_trial)
+    special_mvc_trial = reviewed_special_mvc_bridge_trial(root) if prune_remaining_helper_bridges else set()
+    redundant.update(special_mvc_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3680,7 +3760,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial | legacy_runtime_trial | admin_duplicate_trial | field_bridge_trial),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial | legacy_runtime_trial | admin_duplicate_trial | field_bridge_trial | special_mvc_trial),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3752,7 +3832,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Experimental: omit the final reviewed administrator field bridges")
+                        help="Experimental: omit reviewed native MVC bridges")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

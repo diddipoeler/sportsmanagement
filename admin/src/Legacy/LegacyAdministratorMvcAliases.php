@@ -73,6 +73,11 @@ final class LegacyAdministratorMvcAliases
             $aliases['sportsmanagementmodel' . strtolower($name)] = 'Model\\' . $name . 'Model';
         }
 
+        // Native controllers can also satisfy the last reviewed match/project aliases.
+        foreach (['Match', 'Matches', 'Project', 'Projects'] as $name) {
+            $aliases['sportsmanagementcontroller' . strtolower($name)] = 'Controller\\' . $name . 'Controller';
+        }
+
         // Project-team list model retains its specialist compatibility loader.
         $aliases['sportsmanagementcontrollerprojectteam'] = 'Controller\\ProjectteamController';
         $aliases['sportsmanagementcontrollerprojectteams'] = 'Controller\\ProjectteamsController';

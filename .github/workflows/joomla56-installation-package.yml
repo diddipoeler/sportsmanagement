@@ -486,13 +486,20 @@ jobs:
                   assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert builder.BASEBALL_STRUCTURE in retained
-              field_trial = builder.reviewed_final_field_bridge_trial(root)
+              field_trial = builder.reviewed_retired_final_field_bridges(root)
               assert len(field_trial) == 4, field_trial
               for path in field_trial:
-                  assert str(path) in original and str(path) in expected, path
+                  assert not (root / path).exists(), path
+                  assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert set(builder.FINAL_FIELD_BRIDGE_DEPENDENCIES) <= retained
-              expected.difference_update(str(path) for path in field_trial)
+              mvc_trial = builder.reviewed_special_mvc_bridge_trial(root)
+              assert len(mvc_trial) == 9, mvc_trial
+              for path in mvc_trial:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              assert set(builder.SPECIAL_MVC_BRIDGE_DEPENDENCIES) <= retained
+              expected.difference_update(str(path) for path in mvc_trial)
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

@@ -69,6 +69,11 @@ final class LegacySiteModelAliases
         'project' => 'ProjectLegacyModel',
         'ranking' => 'RankingLegacyModel',
         'matchreport' => 'MatchreportLegacyModel',
+        'editclub' => 'EditclubModel',
+        'editperson' => 'EditpersonModel',
+        'editprojectteam' => 'EditprojectteamModel',
+        'editteam' => 'EditteamModel',
+        'imagehandler' => 'ImagehandlerModel',
         'sportsmanagement' => 'SportsmanagementLegacyModel',
     ];
 
@@ -97,7 +102,8 @@ final class LegacySiteModelAliases
                 'tournamentbracket', 'jltournamenttree', 'ical', 'jsonfeed', 'leaguechampionoverview',
                 'predictionentry', 'predictionranking', 'predictionresults', 'predictionrules',
                 'predictionusers', 'predictionuser', 'scoresheet', 'uefawertung', 'updsportsmanagement',
-                'clubs', 'teams', 'referees', 'playground', 'treetonode'], true)) {
+                'clubs', 'teams', 'referees', 'playground', 'treetonode',
+                'editclub', 'editperson', 'editprojectteam', 'editteam', 'imagehandler'], true)) {
                 self::load($name);
             }
         });
@@ -131,10 +137,29 @@ final class LegacySiteModelAliases
                 'predictionentry', 'predictionranking', 'predictionresults', 'predictionuser', 'predictionusers' => ['SportsManagementModel', 'SportsManagementPredictionModel', 'SportsManagementPredictionReadModel'],
                 'predictionrules' => ['SportsManagementModel', 'SportsManagementPredictionModel'],
                 'prediction', 'updsportsmanagement', 'project', 'ranking', 'matchreport', 'sportsmanagement' => [],
-                'sishandball' => [],
+                'sishandball', 'editclub', 'editperson', 'editprojectteam', 'editteam', 'imagehandler' => [],
                 'allclubs', 'allleagues', 'allpersons', 'allplaygrounds', 'allprojects', 'allteams' => ['SportsManagementListModel'],
                 default => ['SportsManagementModel', 'SportsManagementProjectModel'],
             };
+            $editorTable = match ($name) {
+                'editclub' => 'ClubTable',
+                'editperson' => 'PersonTable',
+                'editprojectteam' => 'ProjectteamTable',
+                'editteam' => 'TeamTable',
+                default => null,
+            };
+            if ($editorTable !== null) {
+                foreach ([
+                    'Helper/SportsManagementDatabaseResolver.php',
+                    'Table/SportsManagementTable.php',
+                    'Table/' . $editorTable . '.php',
+                ] as $dependency) {
+                    $file = JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/src/' . $dependency;
+                    if (is_file($file)) {
+                        require_once $file;
+                    }
+                }
+            }
             $dependencies = match ($name) {
                 'jsonfeed' => ['Service/GoogleCalendarReadService.php'],
                 'prediction', 'predictionentry', 'predictionranking', 'predictionresults', 'predictionuser', 'predictionusers', 'predictionrules' => ['Service/PredictionScoringService.php'],

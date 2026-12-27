@@ -12,6 +12,10 @@ on:
       - 'admin/models/fields/favteam.php'
       - 'admin/models/fields/imageselect.php'
       - '.github/workflows/joomla5-6-ranking-field-cleanup-batch375.yml'
+      - '.github/tests/joomla56_package_optional_files.py'
+      - 'admin/src/Field/ImageselectField.php'
+      - 'admin/src/Field/ColorField.php'
+      - 'admin/src/Field/TitleField.php'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
       - '.github/scripts/build-joomla56-package.py'
@@ -26,6 +30,10 @@ on:
       - 'admin/models/fields/favteam.php'
       - 'admin/models/fields/imageselect.php'
       - '.github/workflows/joomla5-6-ranking-field-cleanup-batch375.yml'
+      - '.github/tests/joomla56_package_optional_files.py'
+      - 'admin/src/Field/ImageselectField.php'
+      - 'admin/src/Field/ColorField.php'
+      - 'admin/src/Field/TitleField.php'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
       - '.github/scripts/build-joomla56-package.py'
@@ -51,7 +59,6 @@ jobs:
           files=(
             site/src/Legacy/Ranking/JSMRanking.php
             site/src/Legacy/Ranking/JSMRankingTeamClass.php
-            admin/models/fields/imageselect.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -63,6 +70,6 @@ jobs:
           done
           ! grep -Fq -- 'getVar("view")' site/src/Legacy/Ranking/JSMRanking.php
           grep -Fq -- "getCmd('view')" site/src/Legacy/Ranking/JSMRanking.php
-          for file in   admin/models/fields/imageselect.php; do
-            grep -Fq -- 'throw new \RuntimeException' "$file"
-          done
+          python3 .github/tests/joomla56_package_optional_files.py OptionalFilesTest.test_retired_final_field_bridges
+          php -l admin/src/Field/ImageSelectField.php
+          php -l admin/src/Field/ImageselectField.php
