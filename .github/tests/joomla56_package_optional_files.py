@@ -1914,6 +1914,15 @@ class OptionalFilesTest(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "Retired Project Map vector asset returned"):
                     audit.audit(root, names)
                 (root / retired_map).unlink()
+                for retired_asset in (
+                        "site/libraries/fullcalendar/fullcalendar.js",
+                        "plugins/jsm_ishupdate/css/customk2.css"):
+                    with self.assertRaisesRegex(SystemExit, "Retired calendar or plugin asset in installer"):
+                        audit.audit(root, names | {retired_asset})
+                    write(retired_asset, "legacy asset")
+                    with self.assertRaisesRegex(SystemExit, "Retired calendar or plugin asset returned"):
+                        audit.audit(root, names)
+                    (root / retired_asset).unlink()
                 with self.assertRaisesRegex(SystemExit, "Missing installer entry: .*/htmlworldmap/worldmap.js"):
                     audit.audit(root, names - {projectmap + "/htmlworldmap/worldmap.js"})
                 write("site/src/View/Test/tmpl/default.php", "<?php echo 'duplicate';")

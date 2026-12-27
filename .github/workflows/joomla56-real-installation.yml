@@ -547,6 +547,16 @@ jobs:
           docker exec --user www-data jsm-joomla sh -c 'printf "\n// JSM CI customized vector asset\n" >> "$1"' sh "$base/jquery.vmap.js"
           docker exec --user www-data jsm-joomla sh -c 'printf "// JSM CI unknown local map\n" > "$1"' sh "$base/maps/jsm-ci-local.js"
           docker exec jsm-joomla sha256sum "$base/jquery.vmap.js" "$base/jquery.vmap.min.js" "$base/maps/jquery.vmap.world.js" "$base/maps/jsm-ci-local.js" > projectmap-legacy-before.txt
+      - name: Seed customized historical calendar and hockey assets
+        if: matrix.scenario == 'upgrade'
+        run: |
+          set -euo pipefail
+          # Preserve any existing copies, including those used by custom overrides.
+          paths=("/var/www/html/components/com_sportsmanagement/libraries/fullcalendar/fullcalendar.css" "/var/www/html/components/com_sportsmanagement/libraries/fullcalendar/fullcalendar.js" "/var/www/html/components/com_sportsmanagement/libraries/fullcalendar/fullcalendar.min.js" "/var/www/html/components/com_sportsmanagement/libraries/fullcalendar/fullcalendar.print.css" "/var/www/html/components/com_sportsmanagement/libraries/gcalendar/gcalendar.css" "/var/www/html/components/com_sportsmanagement/libraries/gcalendar/gcalendar.js" "/var/www/html/plugins/system/jsm_ishupdate/css/customk2.css")
+          for path in "${paths[@]}"; do
+            docker exec --user www-data jsm-joomla sh -c 'mkdir -p "$(dirname "$1")"; printf "\n/* JSM CI customized legacy asset */\n" >> "$1"' sh "$path"
+          done
+          docker exec jsm-joomla sha256sum "${paths[@]}" > calendar-assets-before.txt
       - name: Reinstall or upgrade JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
@@ -1081,6 +1091,24 @@ jobs:
             docker exec jsm-joomla test ! -e "$base/dist/jquery.vmap.js"
             docker exec jsm-joomla test ! -e "$base/dist/jquery.vmap.min.js"
             docker exec jsm-joomla test ! -e "$base/dist/maps"
+          fi
+      - name: Verify native calendar and plugin assets and preserve existing legacy copies
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -euo pipefail
+          base=/var/www/html
+          for path in components/com_sportsmanagement/libraries/fullcalendar/index.html components/com_sportsmanagement/libraries/gcalendar/index.html plugins/system/jsm_ishupdate/css/index.html plugins/system/jsm_bootstrap/css/customk2.css modules/mod_sportsmanagement_gcalendar/js/gcalendar.js modules/mod_sportsmanagement_gcalendar/tmpl/gcalendar.css; do
+            docker exec jsm-joomla test -f "$base/$path"
+          done
+          paths=("/var/www/html/components/com_sportsmanagement/libraries/fullcalendar/fullcalendar.css" "/var/www/html/components/com_sportsmanagement/libraries/fullcalendar/fullcalendar.js" "/var/www/html/components/com_sportsmanagement/libraries/fullcalendar/fullcalendar.min.js" "/var/www/html/components/com_sportsmanagement/libraries/fullcalendar/fullcalendar.print.css" "/var/www/html/components/com_sportsmanagement/libraries/gcalendar/gcalendar.css" "/var/www/html/components/com_sportsmanagement/libraries/gcalendar/gcalendar.js" "/var/www/html/plugins/system/jsm_ishupdate/css/customk2.css")
+          if [[ "$SCENARIO" == "upgrade" ]]; then
+            docker exec jsm-joomla sha256sum "${paths[@]}" > calendar-assets-after.txt
+            diff -u calendar-assets-before.txt calendar-assets-after.txt
+          else
+            for path in "${paths[@]}"; do
+              docker exec jsm-joomla test ! -e "$path"
+            done
           fi
       - name: Verify development candidate does not advertise historical update feeds
         env:

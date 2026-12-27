@@ -271,6 +271,22 @@ def audit(root, archive_names=None):
             for name in archive_names):
         errors.append("Retired Google Calendar FullCalendar distribution in installer")
 
+    # These component calendar assets and redundant hockey plugin stylesheet
+    # have no bundled consumers. Existing installed copies are not purged.
+    for retired_asset in (
+            "site/libraries/fullcalendar/fullcalendar.css",
+            "site/libraries/fullcalendar/fullcalendar.js",
+            "site/libraries/fullcalendar/fullcalendar.min.js",
+            "site/libraries/fullcalendar/fullcalendar.print.css",
+            "site/libraries/gcalendar/gcalendar.css",
+            "site/libraries/gcalendar/gcalendar.js",
+            "plugins/jsm_ishupdate/css/customk2.css",
+    ):
+        if (root / retired_asset).exists() or (root / retired_asset).is_symlink():
+            errors.append(f"Retired calendar or plugin asset returned: {retired_asset}")
+        if archive_names is not None and retired_asset in archive_names:
+            errors.append(f"Retired calendar or plugin asset in installer: {retired_asset}")
+
     # Project Map uses only the native htmlworldmap initializer and runtime.
     # Keep the declared dist directory placeholder to preserve existing files
     # on Joomla updates, but do not ship the obsolete vector-map distribution.
