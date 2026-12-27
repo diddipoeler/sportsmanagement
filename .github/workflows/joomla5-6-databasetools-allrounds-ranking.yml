@@ -21,11 +21,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
 
           files=(
             admin/src/Model/DatabasetoolsModel.php
             site/src/Model/AllprojectroundsModel.php
-            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php
             modules/mod_sportsmanagement_ranking/services/provider.php
             modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php
@@ -71,7 +72,6 @@ jobs:
           ranking_provider=modules/mod_sportsmanagement_ranking/services/provider.php
           ranking_dispatcher=modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php
           ranking_helper=modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php
-          ranking_legacy_helper=modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           ranking_default=modules/mod_sportsmanagement_ranking/tmpl/default.php
           ranking_native=modules/mod_sportsmanagement_ranking/tmpl/native.php
 
@@ -93,8 +93,6 @@ jobs:
           grep -Fq "require __DIR__ . '/native.php';" "$ranking_default"
           grep -Fq 'Session::getFormToken()' "$ranking_native"
           grep -Fq "body.set('module_id'" "$ranking_native"
-          grep -Fq 'class RankingCompatibilityHelper' "$ranking_legacy_helper" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
-
           active_ranking_files=(
             "$ranking_provider"
             "$ranking_dispatcher"

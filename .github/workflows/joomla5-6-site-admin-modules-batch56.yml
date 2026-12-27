@@ -39,11 +39,12 @@ jobs:
 
       - name: Lint Batch 56 PHP files
         run: |
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           set -e
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/customcalendar.php
           php -l site/src/Controller/PredictionentryController.php
           php -l admin/src/Field/CustomcalendarField.php
-          php -l modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+          php -l modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
           php -l modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
 
       - name: Verify required PHP metadata
@@ -53,7 +54,7 @@ jobs:
           files=(
             site/src/Controller/PredictionentryController.php
             admin/src/Field/CustomcalendarField.php
-            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
           )
 
@@ -71,9 +72,6 @@ jobs:
 
           test ! -e modules/mod_sportsmanagement_google_calendar/helper.php
           grep -Fq "getHelper('GoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
-          grep -Fq 'final class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
-
       - name: Reject stale Batch 56 metadata
         run: |
           set -e
@@ -81,5 +79,5 @@ jobs:
           ! grep -R -n '@version[[:space:]]\+4\.24' \
             site/src/Controller/PredictionentryController.php \
             admin/src/Field/CustomcalendarField.php \
-            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php \
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php \
             modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php

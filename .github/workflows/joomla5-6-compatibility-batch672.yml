@@ -8,6 +8,7 @@ on:
       - 'site/src/Model/RosterModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch672.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/Model/RosterModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch672.yml'
 
 permissions:
@@ -35,11 +37,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
 
           files=(
             admin/src/Model/AjaxModel.php
             site/src/Model/RosterModel.php
-            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,17 +71,6 @@ jobs:
           if roster.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('RosterModel should have exactly one Joomla DB container access')
 
-          ranking = Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php').read_text()
-          if 'private static function siteApplication()' not in ranking:
-              raise SystemExit('Ranking legacy site application helper is missing')
-          if 'private static function joomlaDatabase(): DatabaseInterface' not in ranking:
-              raise SystemExit('Ranking legacy Joomla DB helper is missing')
-          if '$database ??= self::joomlaDatabase();' not in ranking:
-              raise SystemExit('Ranking legacy helper does not use centralized DB access')
-          if ranking.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
-              raise SystemExit('Ranking legacy helper should have exactly one Joomla DB container access')
-          if ranking.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
-              raise SystemExit('Ranking legacy helper should resolve the site application only in its centralized helper')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

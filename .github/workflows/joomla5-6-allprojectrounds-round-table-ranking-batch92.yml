@@ -42,6 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/round.php
           files=(
             site/models/allprojectrounds.php
@@ -107,7 +108,6 @@ jobs:
           provider='modules/mod_sportsmanagement_ranking/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
           layout='modules/mod_sportsmanagement_ranking/tmpl/native.php'
 
           grep -Fq 'Diddipoeler\\Module\\SportsManagementRanking' "$provider"
@@ -118,7 +118,6 @@ jobs:
           grep -Fq 'getWebAssetManager()' "$dispatcher"
           grep -Fq 'new RankingEngine' "$helper"
           grep -Fq 'SportsManagementDatabaseResolver' "$helper"
-          grep -Fq 'SiteRouteHelper' "$legacy_helper" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           grep -Fq 'Text::_(' "$layout"
       - name: Verify retired module helper files and native dispatchers
         shell: bash

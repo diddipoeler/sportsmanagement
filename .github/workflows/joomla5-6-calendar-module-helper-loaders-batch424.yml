@@ -9,6 +9,7 @@ on:
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - '.github/workflows/joomla5-6-calendar-module-helper-loaders-batch424.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - '.github/workflows/joomla5-6-calendar-module-helper-loaders-batch424.yml'
 
 permissions:
@@ -36,10 +38,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           files=(
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php
-            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -52,4 +54,3 @@ jobs:
           grep -Fq "getHelper('GcalendarHelper')" modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php
           test ! -e modules/mod_sportsmanagement_google_calendar/helper.php
           grep -Fq "getHelper('GoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php

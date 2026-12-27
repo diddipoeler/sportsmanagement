@@ -9,6 +9,7 @@ name: Joomla 5/6 event playground and legacy Google Calendar regressions
       - 'admin/src/Service/PlaygroundGeocoder.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - '.github/tests/joomla56_playground_geocoder_validation.php'
       - '.github/tests/joomla56-event-playground-google-compat-*.php'
       - '.github/workflows/joomla56-event-playground-google-compat.yml'
@@ -35,11 +36,12 @@ jobs:
       - name: Check PHP syntax for runtime files and test fixtures
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           for file in \
             site/src/View/Event/HtmlView.php \
             site/tmpl/event/default.php \
             admin/src/Service/PlaygroundGeocoder.php \
-            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php \
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php \
             .github/tests/joomla56_playground_geocoder_validation.php \
             .github/tests/joomla56-event-playground-google-compat-*.php; do
             php -l "$file"
@@ -51,11 +53,11 @@ jobs:
             site/src/View/Event/HtmlView.php \
             site/tmpl/event/default.php \
             admin/src/Service/PlaygroundGeocoder.php \
-            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
           php .github/scripts/check-php-function-docs.php \
             site/src/View/Event/HtmlView.php \
             admin/src/Service/PlaygroundGeocoder.php \
-            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
       - name: Exercise real source with Joomla and HTTP stubs
         run: |
           set -euo pipefail

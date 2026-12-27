@@ -31,12 +31,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
 
           base=modules/mod_sportsmanagement_ranking
           manifest="$base/mod_sportsmanagement_ranking.xml"
           entry="$base/mod_sportsmanagement_ranking.php"
           test ! -e "$entry"
-          facade="$base/src/Helper/RankingCompatibilityHelper.php"
           provider="$base/services/provider.php"
           dispatcher="$base/src/Dispatcher/Dispatcher.php"
           helper="$base/src/Helper/RankingHelper.php"
@@ -44,7 +44,6 @@ jobs:
           native_layout="$base/tmpl/native.php"
 
           files=(
-            "$facade"
             "$provider"
             "$dispatcher"
             "$helper"
@@ -89,10 +88,6 @@ jobs:
           grep -Fq "Session::checkToken('post')" "$helper"
           grep -Fq '$app->getInput()->post->getInt(' "$helper"
 
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$facade"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$facade"
-          grep -Fq 'if (!$database instanceof DatabaseInterface)' "$facade"
-          grep -Fq 'SiteRouteHelper::view(' "$facade"
 
           grep -Fq "require __DIR__ . '/native.php';" "$default_layout"
           grep -Fq 'htmlspecialchars(' "$native_layout"
@@ -111,7 +106,7 @@ jobs:
             'http_build_query('
           )
 
-          for file in "$facade" "$dispatcher" "$helper" "$native_layout"; do
+          for file in "$dispatcher" "$helper" "$native_layout"; do
             for needle in "${forbidden[@]}"; do
               if grep -Fq -- "$needle" "$file"; then
                 echo "Ranking deprecated API regression in $file: $needle" >&2

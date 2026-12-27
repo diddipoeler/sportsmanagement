@@ -20,6 +20,7 @@ on:
       - 'admin/src/Controller/StatisticsController.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.xml'
       - '.github/workflows/joomla5-6-admin-modules-batch8.yml'
   pull_request:
@@ -41,6 +42,7 @@ on:
       - 'admin/src/Controller/StatisticsController.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - 'modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.xml'
       - '.github/workflows/joomla5-6-admin-modules-batch8.yml'
 
@@ -55,6 +57,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
 
           files=(
             admin/controllers/round.php
@@ -65,7 +68,7 @@ jobs:
             admin/controllers/sportstypes.php
             admin/controllers/statistic.php
             admin/controllers/statistics.php
-            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -103,7 +106,6 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/sportstypes.php SportstypesController sportsmanagementControllersportstypes
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/statistic.php StatisticController sportsmanagementControllerstatistic
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/statistics.php StatisticsController sportsmanagementControllerstatistics
-          grep -Fq 'GoogleCalendarHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_google_calendar/services/provider.php
 

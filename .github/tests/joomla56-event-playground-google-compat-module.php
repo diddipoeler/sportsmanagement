@@ -1,6 +1,6 @@
 <?php
 /**
- * PHP 8.3/8.4 regression checks for the old Google Calendar module facade.
+ * PHP 8.3/8.4 regression checks for the native Google Calendar module.
  *
  * @version    5.6.0
  * @author     SportsManagement contributors
@@ -51,39 +51,41 @@ namespace Joomla\CMS\Log {
     }
 }
 
-namespace Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper {
-    final class GoogleCalendarHelper
+namespace Joomla\CMS\Application {
+    interface CMSApplicationInterface {}
+}
+namespace Joomla\CMS\Cache {
+    interface CacheControllerFactoryInterface {}
+    final class CacheFixture implements CacheControllerFactoryInterface
     {
-        public static array $calls = [];
-
-        /**
-         * Return a harmless fixture for a mocked Google Calendar API request.
-         * @param string $apiKey Configured key.
-         * @param string $calendarId Configured calendar.
-         * @param int $maxEvents Validated event limit.
-         * @return array Fixture events.
-         */
-        public function loadNextEvents(string $apiKey, string $calendarId, int $maxEvents): array
+        public array $calls = [];
+        public function createCacheController(string $kind, array $options): self
         {
-            self::$calls[] = [$apiKey, $calendarId, $maxEvents];
+            if ($kind !== 'callback' || $options['defaultgroup'] !== 'mod_sportsmanagement_google_calendar') {
+                throw new \RuntimeException('Unexpected cache configuration.');
+            }
+            return $this;
+        }
+        public function call(array $callback, string $key, string $id, int $count): array
+        {
+            if ($callback[1] !== 'loadNextEvents' || !$callback[0] instanceof \Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarHelper) {
+                throw new \RuntimeException('Unexpected native callback.');
+            }
+            $this->calls[] = [$key, $id, $count];
             return [(object) ['summary' => 'Sport']];
         }
-
-        /**
-         * Simulate the native duration delegate for legacy template callers.
-         * @param object $event Fixture event.
-         * @return string Fake duration.
-         */
-        public static function duration(object $event): string { return '90 minutes'; }
     }
 }
 
 namespace {
     define('_JEXEC', 1);
-    require_once dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php';
+    require_once dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php';
 
     $native = \Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarHelper::class;
-    $helper = new \Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarCompatibilityHelper(['api_key' => 'api-key', 'calendar_id' => 'club@example.org']);
+    $helper = new $native();
+    $app = new class implements \Joomla\CMS\Application\CMSApplicationInterface {};
+    $cache = new \Joomla\CMS\Cache\CacheFixture();
+    $module = (object) ['id' => 1];
 
     set_error_handler(static function (int $severity, string $message): never {
         throw new \ErrorException($message, 0, $severity);
@@ -91,7 +93,7 @@ namespace {
 
     try {
         foreach ([
-            [1, 1], [0, 1], [-4, 1], [2501, 2500],
+            [1, 1], [0, 1], [-4, 5], [2501, 2500],
             ['0002', 2], ['0000', 1], ['2500', 2500],
             [null, 5], [true, 5], [false, 5], [1.5, 5],
             [['1'], 5], [new \stdClass(), 5], ['5junk', 5],
@@ -99,25 +101,26 @@ namespace {
             [str_repeat('9', 150), 5],
             [str_repeat('9', 20), 5],
         ] as [$raw, $expected]) {
-            $before = count($native::$calls);
-            $events = $helper->nextEvents($raw);
+            $before = count($cache->calls);
+            $params = new \Joomla\Registry\Registry(['api_key' => 'api-key', 'calendar_id' => 'club@example.org', 'max_list_events' => $raw]);
+            $events = $helper->getData($params, $module, $app, $cache)['events'];
 
             if ($events !== [(object) ['summary' => 'Sport']]) {
                 // Object identity is irrelevant in a delegated fetch: inspect
                 // just the event shape and the outgoing limit below instead.
                 if (count($events) !== 1 || ($events[0]->summary ?? null) !== 'Sport') {
-                    throw new \RuntimeException('Legacy event results changed.');
+                    throw new \RuntimeException('Native event results changed.');
                 }
             }
 
-            if (count($native::$calls) !== $before + 1
-                || $native::$calls[$before] !== ['api-key', 'club@example.org', $expected]) {
-                throw new \RuntimeException('Invalid or overflowed legacy calendar count.');
+            if (count($cache->calls) !== $before + 1
+                || $cache->calls[$before] !== ['api-key', 'club@example.org', $expected]) {
+                throw new \RuntimeException('Invalid or overflowed native calendar count.');
             }
         }
 
-        if (\Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarCompatibilityHelper::duration((object) []) !== '90 minutes') {
-            throw new \RuntimeException('Legacy duration helper is not delegated.');
+        if (\Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarHelper::duration((object) []) !== '') {
+            throw new \RuntimeException('Native duration helper accepted a missing date.');
         }
 
         foreach ([
@@ -128,10 +131,10 @@ namespace {
             ['api_key' => 'valid', 'calendar_id' => ['bad']],
             ['api_key' => '', 'calendar_id' => 'club@example.org'],
         ] as $settings) {
-            $invalid = new \Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarCompatibilityHelper($settings);
-            $before = count($native::$calls);
+            $invalid = new \Joomla\Registry\Registry($settings);
+            $before = count($cache->calls);
 
-            if ($invalid->nextEvents(5) !== [] || count($native::$calls) !== $before) {
+            if ($helper->getData($invalid, $module, $app, $cache) !== ['events' => []] || count($cache->calls) !== $before) {
                 throw new \RuntimeException('Malformed credentials reached the Google API adapter.');
             }
         }
@@ -143,5 +146,5 @@ namespace {
         restore_error_handler();
     }
 
-    echo "Joomla 5/6 legacy Google Calendar count and credential regressions passed.\n";
+    echo "Joomla 5/6 native Google Calendar count and credential regressions passed.\n";
 }

@@ -12,6 +12,7 @@ on:
       - 'admin/src/Field/UserlistField.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch463.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -27,6 +28,7 @@ on:
       - 'admin/src/Field/UserlistField.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch463.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -49,11 +51,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/teamlist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/gcalendar.php
           files=(
             site/sportsmanagement.php
-            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -77,11 +80,6 @@ jobs:
 
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/userlist.php
 
-          grep -Fq -- 'self::normaliseEventLimit($maxEvents)' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
-          grep -Fq -- 'min(2500, max(1, $value))' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
-          grep -Fq -- 'min(2500, max(1, $limit))' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
-          grep -Fq -- 'catch (\Throwable $e)' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
-          grep -Fq -- "Log::ERROR" modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
       - name: Verify retired module helper files and native dispatchers
         shell: bash
         run: |

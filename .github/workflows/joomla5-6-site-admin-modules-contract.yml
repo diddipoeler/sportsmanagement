@@ -103,6 +103,7 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/leagues/tmpl/default.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/staff/tmpl/default_career.php
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/leagues/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/club.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/league.php
@@ -135,7 +136,7 @@ jobs:
             admin/src/Table/MatchTable.php \
             admin/src/Table/SeasonTable.php \
             admin/src/Table/TreetoTable.php \
-            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php \
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php \
             modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php \
             modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php \
             modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php \
@@ -173,7 +174,6 @@ jobs:
               Path('admin/src/Table/MatchTable.php'),
               Path('admin/src/Table/SeasonTable.php'),
               Path('admin/src/Table/TreetoTable.php'),
-              Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'),
               Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'),
               Path('modules/mod_sportsmanagement_calendar/src/Helper/CalendarHelper.php'),
               Path('modules/mod_sportsmanagement_calendar/src/Connector/SportsmanagementConnector.php'),
@@ -186,7 +186,7 @@ jobs:
                   if tag not in content:
                       raise SystemExit(f'{file}: required metadata missing: {tag}')
 
-          ranking = Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php').read_text(encoding='utf-8')
+          ranking = Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php').read_text(encoding='utf-8')
           for legacy in (
               'JSMCountries::',
               'sportsmanagementModelProject',
@@ -199,8 +199,8 @@ jobs:
               if legacy in ranking:
                   raise SystemExit(f'Ranking module regressed to legacy dependency: {legacy}')
           for needle in (
-              'CountryPresentationHelper::flag(',
-              'NativeRankingHelper',
+              'RankingEngine',
+              'SportsManagementDatabaseResolver::resolve(',
               'SportsManagementSiteApplicationResolver::resolve()',
           ):
               if needle not in ranking:

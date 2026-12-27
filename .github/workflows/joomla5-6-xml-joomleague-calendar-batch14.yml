@@ -26,6 +26,7 @@ on:
       - 'admin/src/Controller/JsmgcalendarsController.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
       - '.github/workflows/joomla5-6-xml-joomleague-calendar-batch14.yml'
   pull_request:
     branches: [master]
@@ -52,6 +53,7 @@ on:
       - 'admin/src/Controller/JsmgcalendarsController.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
       - '.github/workflows/joomla5-6-xml-joomleague-calendar-batch14.yml'
 
 jobs:
@@ -65,6 +67,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
 
           files=(
             admin/controllers/jlxmlexports.php
@@ -81,7 +84,7 @@ jobs:
             admin/src/Controller/JsmgcalendarController.php
             admin/src/Controller/JsmgcalendarimportController.php
             admin/src/Controller/JsmgcalendarsController.php
-            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -131,9 +134,6 @@ jobs:
           grep -Fq 'public function import(): void' admin/src/Controller/JsmgcalendarimportController.php
           grep -Fq "getModel('Jsmgcalendarimport'" admin/src/Controller/JsmgcalendarimportController.php
           grep -Fq "getModel(\$name = 'Jsmgcalendar'" admin/src/Controller/JsmgcalendarsController.php
-          grep -Fq 'class RankingCompatibilityHelper extends \stdClass' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
-          grep -Fq 'Factory::getContainer()' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
-
           php -l admin/src/Service/LegacyImportZipService.php
           php .github/tests/phpdoc_metadata.php admin/src/Service/LegacyImportZipService.php
           grep -Fq 'class LegacyImportZipService' admin/src/Service/LegacyImportZipService.php

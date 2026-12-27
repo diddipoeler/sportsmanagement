@@ -12,6 +12,7 @@ on:
       - 'admin/src/Model/RosterpositionModel.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch466.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -24,6 +25,7 @@ on:
       - 'admin/src/Model/RosterpositionModel.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch466.yml'
 
 permissions:
@@ -42,11 +44,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/rosterposition.php
           files=(
             site/models/staff.php
             admin/src/Model/RosterpositionModel.php
-            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
           )
           for file in "${files[@]}"; do
             if [[ ! -e "$file" ]]; then
@@ -78,5 +81,3 @@ jobs:
 
           test ! -e modules/mod_sportsmanagement_google_calendar/helper.php
           grep -Fq "getHelper('GoogleCalendarHelper')" modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
-          grep -Fq -- 'final class GoogleCalendarCompatibilityHelper' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php

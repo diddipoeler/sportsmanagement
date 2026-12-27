@@ -18,6 +18,7 @@ on:
       - 'admin/src/Field/PersonlistField.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch464.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -39,6 +40,7 @@ on:
       - 'admin/src/Field/PersonlistField.php'
       - 'modules/mod_sportsmanagement_google_calendar/helper.php'
       - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch464.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -61,13 +63,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/personlist.php admin/models/fields/playgroundlist.php admin/models/fields/projectlist.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
           files=(
             site/src/View/Ical/HtmlView.php
             site/src/View/Scoresheet/HtmlView.php
             site/src/Service/ScoresheetPdfService.php
-            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -100,9 +103,6 @@ jobs:
           grep -Fq -- 'is_file($template)' site/src/Service/ScoresheetPdfService.php
           ! grep -Fq -- 'sportsmanagementModelNextMatch' site/src/View/Scoresheet/HtmlView.php
 
-          grep -Fq -- '!is_string($rawApiKey)' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
-          grep -Fq -- '!is_string($rawCalendarId)' modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
-          grep -Fq -- "preg_match('/[\\x00-\\x1F\\x7F]/'" modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php
       - name: Verify retired module helper files and native dispatchers
         shell: bash
         run: |

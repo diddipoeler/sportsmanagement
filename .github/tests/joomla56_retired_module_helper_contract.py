@@ -26,16 +26,20 @@ for old in sorted(selected):
     assert f"getHelper('{target}')" in d, module
     assert "ModuleDispatcherFactory" in p and "HelperFactory" in p, module
     assert "isClient('site')" in d and "getApplication()" in d, module
-    # Clubicons and PlaygroundPlan resolve the database inside their native helpers; calendar and
-    # project map use the injected database directly rather than a selector.
-    database_owner = h if module in {"mod_sportsmanagement_clubicons", "mod_sportsmanagement_playgroundplan"} else d
-    assert "Factory::getContainer()->get(DatabaseInterface::class)" in database_owner, module
-    if module in {"mod_sportsmanagement_gcalendar", "mod_sportsmanagement_projectmap"}:
-        assert "DatabaseInterface $db" in h, module
-        assert ("getCalendars(" if module.endswith("gcalendar") else "getMapData(") in h, module
+    if module == "mod_sportsmanagement_google_calendar":
+        # The HTTP calendar uses Joomla's injected callback cache, not SQL.
+        assert "Factory::getContainer()->get(CacheControllerFactoryInterface::class)" in d, module
+        assert "CacheControllerFactoryInterface $cacheFactory" in h, module
+        assert "public function getData(" in h and "loadNextEvents(" in h, module
     else:
-        assert "SportsManagementDatabaseResolver::resolve(" in h, module
-    assert "DatabaseInterface" in h and "public function getData(" in h, module
+        database_owner = h if module in {"mod_sportsmanagement_clubicons", "mod_sportsmanagement_playgroundplan", "mod_sportsmanagement_ranking"} else d
+        assert "Factory::getContainer()->get(DatabaseInterface::class)" in database_owner, module
+        if module in {"mod_sportsmanagement_gcalendar", "mod_sportsmanagement_projectmap"}:
+            assert "DatabaseInterface $db" in h, module
+            assert ("getCalendars(" if module.endswith("gcalendar") else "getMapData(") in h, module
+        else:
+            assert "SportsManagementDatabaseResolver::resolve(" in h, module
+        assert "DatabaseInterface" in h and "public function getData(" in h, module
     for code in (h, d, p):
         assert not re.search(r"Factory::get(?:Dbo|DBO|Application|User)\(|JFactory::|JLoader::|jimport\(", code), module
         assert all(t in code for t in ("@version", "@author", "@copyright", "@license")), module

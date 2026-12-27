@@ -11,6 +11,7 @@ on:
       - 'admin/src/Model/GithubModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch530.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -22,6 +23,7 @@ on:
       - 'admin/src/Model/GithubModel.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch530.yml'
 
 permissions:
@@ -40,12 +42,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/github.php
 
           files=(
             site/controllers/ajax.php
             admin/src/Model/GithubModel.php
-            modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -59,17 +62,6 @@ jobs:
           grep -Fq -- "is_file(\$legacyAjaxController)" site/controllers/ajax.php
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
-          grep -Fq -- 'SportsManagementDatabaseResolver::resolve($database)' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
-
-          python3 - <<'PY'
-          from pathlib import Path
-          text = Path('modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php').read_text()
-          start = text.index('function getCountGames')
-          end = text.find('\n    /**', start + 10)
-          segment = text[start:end]
-          if '$db = Factory::getContainer()->get(DatabaseInterface::class);' in segment:
-              raise SystemExit('Ranking helper still bypasses SportsManagementDatabaseResolver')
-          PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash
         run: |

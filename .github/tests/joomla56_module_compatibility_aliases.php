@@ -42,7 +42,7 @@ namespace {
     require_once $root . '/site/src/Service/RankingEngine.php';
 
     $modules = [
-        'google_calendar' => ['GoogleCalendar', 'GoogleCalendarCompatibilityHelper', ['ModJSMGoogleCalendarHelper', 'ModGoogleCalendarHelper']],
+        'google_calendar' => ['GoogleCalendar', 'GoogleCalendarHelper', ['ModJSMGoogleCalendarHelper', 'ModGoogleCalendarHelper']],
         'gcalendar' => ['Gcalendar', 'GcalendarHelper', ['sportsmanagementModGCalendarHelper']],
         'rquotes' => ['Rquotes', 'RquotesHelper', ['modRquotesHelper']],
         'clubicons' => ['Clubicons', 'ClubiconsHelper', ['modJSMClubiconsHelper']],
@@ -60,7 +60,7 @@ namespace {
         'firstleagueoverview' => ['FirstLeagueOverview', 'FirstLeagueOverviewHelper', ['modjsmfirstleagueoverview']],
         'playgroundplan' => ['PlaygroundPlan', 'PlaygroundPlanHelper', ['modSportsmanagementPlaygroundplanHelper']],
         'projectmap' => ['ProjectMap', 'ProjectMapHelper', ['modJSMprojectmaphelper']],
-        'ranking' => ['Ranking', 'RankingCompatibilityHelper', ['modJSMRankingHelper']],
+        'ranking' => ['Ranking', 'RankingHelper', ['modJSMRankingHelper']],
         'sports_type_statistics' => ['SportsTypeStatistics', 'SportsTypeStatisticsHelper', ['modJSMSportsHelper']],
         'teamplayers' => ['TeamPlayers', 'TeamPlayersHelper', ['modSportsmanagementTeamPlayersHelper']],
         'teamstats_ranking' => ['TeamStatsRanking', 'TeamStatsRankingHelper', ['modSportsmanagementTeamStatHelper']],
@@ -99,12 +99,10 @@ namespace {
     if (array_column($sorted, 'age') !== [9, 5, 10]) {
         throw new \RuntimeException('Native Birthday sort contract changed.');
     }
-    if (!is_subclass_of($nativeByAlias['modJSMRankingHelper'], \stdClass::class)) {
-        throw new \RuntimeException('Native Ranking compatibility helper no longer extends stdClass.');
-    }
 
-    // Retained facades keep historical shapes; retired modules verify the native instance API.
+    // All reviewed historical module facades now use the native instance API.
     $publicContracts = [
+        'ModJSMGoogleCalendarHelper' => ['getData' => [false, false]],
         'modRquotesHelper' => ['getData' => [false, false]],
         'modJSMClubiconsHelper' => ['getData' => [false, false]],
         'modJSMStatistikRekordHelper' => ['getData' => [false, false]],
@@ -121,7 +119,7 @@ namespace {
         'modjsmfirstleagueoverview' => ['getData' => [false, false]],
         'modSportsmanagementPlaygroundplanHelper' => ['getData' => [false, false]],
         'modJSMprojectmaphelper' => ['getData' => [false, false]],
-        'modJSMRankingHelper' => ['getData' => [true, true], 'getShrinkedDataAroundOneTeam' => [true, false], 'getCountGames' => [true, false], 'getColValue' => [true, false], 'getLogo' => [true, false], 'getTeamLink' => [true, false]],
+        'modJSMRankingHelper' => ['getData' => [false, false]],
         'modJSMSportsHelper' => ['getData' => [false, false]],
         'modSportsmanagementTeamPlayersHelper' => ['getData' => [false, false]],
         'modSportsmanagementTeamStatHelper' => ['getData' => [false, false]],
@@ -137,10 +135,6 @@ namespace {
         }
     }
 
-    $calendar = new \Diddipoeler\Module\SportsManagementGoogleCalendar\Site\Helper\GoogleCalendarCompatibilityHelper(['api_key' => ['invalid'], 'calendar_id' => 'example']);
-    if ($calendar->nextEvents(5) !== []) {
-        throw new \RuntimeException('Malformed credentials reached the native Google Calendar transport.');
-    }
     if ((new \ReflectionMethod($nativeByAlias['sportsmanagementModGCalendarHelper'], 'getCalendars'))->isStatic()) {
         throw new \RuntimeException('Historical static module API changed.');
     }
