@@ -355,16 +355,20 @@ class OptionalFilesTest(unittest.TestCase):
         replacements = BUILDER.candidate_update_manifests(ROOT, manifest, {})
         self.assertIn(PurePosixPath("sportsmanagement.xml"), replacements)
         self.assertEqual(len(replacements), 38)
+        urls = set()
         for path, data in replacements.items():
             source = (ROOT / path).read_bytes()
             original = ET.fromstring(source)
             rewritten = ET.fromstring(data)
             for before, after in zip(original.findall("updateservers/server"),
                                      rewritten.findall("updateservers/server")):
-                self.assertEqual(after.text, BUILDER.CANDIDATE_UPDATE_FEED)
+                self.assertEqual(after.text, BUILDER.candidate_update_url(path))
+                urls.add(after.text)
                 self.assertEqual(before.attrib, after.attrib)
                 after.text = before.text
             self.assertEqual(ET.tostring(original), ET.tostring(rewritten))
+        self.assertEqual(len(urls), 38)
+        self.assertEqual(BUILDER.candidate_update_manifests(ROOT, manifest, replacements), replacements)
         reviewed = BUILDER.reviewed_unused_module_helpers(ROOT)
         inventory = BUILDER.reviewed_module_cleanup_inventory(ROOT, reviewed, manifest, replacements)
         self.assertEqual(len(inventory), 22)

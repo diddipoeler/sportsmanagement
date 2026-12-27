@@ -524,6 +524,9 @@ jobs:
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert set(builder.UNUSED_MODULE_HELPER_DEPENDENCIES) <= retained
               assert trial_manifests == reduced_manifests
+              trial_manifests = builder.candidate_update_manifests(root, manifest, trial_manifests)
+              reduced_manifests = builder.candidate_update_manifests(root, manifest, reduced_manifests)
+              assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path
               for path, data in reduced_manifests.items():
@@ -580,6 +583,7 @@ jobs:
           component_manifest = ET.parse(root / 'sportsmanagement.xml').getroot()
           entries, replacements = builder.reviewed_native_entrypoint_trial(root, component_manifest)
           helpers, replacements = builder.experimental_native_helper_bridges(root, component_manifest, replacements)
+          replacements = builder.candidate_update_manifests(root, component_manifest, replacements)
           assert len(entries | helpers) == 86
           with ZipFile('dist/pkg_sportsmanagement_modules-joomla5-6.zip') as modules, \
                ZipFile('dist/com_sportsmanagement-component-only-joomla5-6.zip') as component:

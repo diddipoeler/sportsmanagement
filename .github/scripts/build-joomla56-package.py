@@ -111,6 +111,19 @@ CANDIDATE_UPDATE_FEED = (
 )
 
 
+def candidate_update_url(path):
+    """Use a separate Joomla update-site location for each extension.
+
+    Joomla reuses an existing extension update-site row only if the new
+    location is not already registered. A shared location would leave old
+    links on upgrades of subsequent extensions. The query selects the same
+    empty static document without merging their Joomla update-site identities.
+    """
+    element = "com_sportsmanagement" if path == PurePosixPath("sportsmanagement.xml") else path.stem
+    require(re.fullmatch(r"[a-z0-9_]+", element), f"Invalid update-site element: {element}")
+    return CANDIDATE_UPDATE_FEED + "?extension=" + element
+
+
 def candidate_update_manifests(root, manifest, native_manifests):
     """Retarget only JSM-owned bundled manifest update sites in installer bytes."""
     replacements = dict(native_manifests)
@@ -129,11 +142,12 @@ def candidate_update_manifests(root, manifest, native_manifests):
         data = replacements.get(path, (root / path).read_bytes())
         extension = ET.fromstring(data)
         servers = extension.findall("updateservers/server")
+        target = candidate_update_url(path)
         originals = set()
         for server in servers:
             url = (server.text or "").strip()
             require(server.get("type") == "extension"
-                    and (url == CANDIDATE_UPDATE_FEED or re.fullmatch(
+                    and (url in (CANDIDATE_UPDATE_FEED, target) or re.fullmatch(
                         r"https://raw[.]githubusercontent[.]com/diddipoeler/sportsmanagement/"
                         r"(?:master|joomla5-6)/(?:[A-Za-z0-9_/-]+/)?update-server[.]xml", url)),
                     f"Unexpected candidate update site in {path}: {url}")
@@ -141,11 +155,11 @@ def candidate_update_manifests(root, manifest, native_manifests):
         if not originals:
             continue
         for url in sorted(originals):
-            if url != CANDIDATE_UPDATE_FEED:
-                data = data.replace(url.encode("ascii"), CANDIDATE_UPDATE_FEED.encode("ascii"))
+            if url != target:
+                data = data.replace(url.encode("ascii"), target.encode("ascii"))
         rewritten = ET.fromstring(data)
         require(len(rewritten.findall("updateservers/server")) == len(servers)
-                and all((server.text or "").strip() == CANDIDATE_UPDATE_FEED
+                and all((server.text or "").strip() == target
                         for server in rewritten.findall("updateservers/server")),
                 f"Candidate update site rewrite failed: {path}")
         replacements[path] = data

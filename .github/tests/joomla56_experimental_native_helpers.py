@@ -56,12 +56,16 @@ class NativeHelperTrialTest(unittest.TestCase):
                 root, manifest, regular_xml, extended=True)
             self.assertEqual(omitted, expected)
             self.assertEqual(len(reduced_xml), 26)
+            feed = root / "package/updates/inactive.xml"
+            feed.parent.mkdir(parents=True)
+            feed.write_bytes((ROOT / "package/updates/inactive.xml").read_bytes())
+            archive_xml = BUILDER.candidate_update_manifests(root, manifest, reduced_xml)
             BUILDER.build(root, root / "regular.zip")
             BUILDER.build(root, root / "reduced.zip", prune_remaining_helper_bridges=True)
             with ZipFile(root / "regular.zip") as full, ZipFile(root / "reduced.zip") as reduced:
                 self.assertEqual(set(full.namelist()), set(reduced.namelist()))
                 self.assertFalse(set(map(str, expected)) & set(full.namelist()))
-                for path, data in reduced_xml.items():
+                for path, data in archive_xml.items():
                     self.assertEqual(reduced.read(str(path)), data)
                     self.assertEqual(full.read(str(path)), data)
                     self.assertNotIn(b">helper.php</filename>", data)
@@ -127,6 +131,10 @@ class NativeHelperTrialTest(unittest.TestCase):
             self.assertEqual(len(extra), 8)
             self.assertEqual(len(trial_xml), 4)
             self.assertEqual(len(standard_xml), 3)
+            feed = root / "package/updates/inactive.xml"
+            feed.parent.mkdir(parents=True)
+            feed.write_bytes((ROOT / "package/updates/inactive.xml").read_bytes())
+            archive_xml = BUILDER.candidate_update_manifests(root, manifest, trial_xml)
             BUILDER.build(root, root / "regular.zip")
             BUILDER.build(root, root / "reduced.zip", prune_native_helper_bridges=True)
             with ZipFile(root / "regular.zip") as regular, ZipFile(root / "reduced.zip") as reduced:
@@ -134,7 +142,7 @@ class NativeHelperTrialTest(unittest.TestCase):
                 self.assertFalse(set(map(str, extra)) & set(regular.namelist()))
                 self.assertEqual(regular.read("jsm-legacy-cleanup.json"), reduced.read("jsm-legacy-cleanup.json"))
                 self.assertFalse(set(map(str, extra)) & set(json.loads(reduced.read("jsm-legacy-cleanup.json"))))
-                for path, data in trial_xml.items():
+                for path, data in archive_xml.items():
                     self.assertEqual(regular.read(str(path)), data)
                     self.assertEqual(reduced.read(str(path)), data)
                     element = path.parent.name

@@ -987,6 +987,7 @@ jobs:
           extended = '${{ inputs.reduced }}' == 'true'
           omitted, trial = builder.experimental_native_helper_bridges(root, manifest, standard, extended=extended)
           assert len(omitted) == 55, omitted
+          trial = builder.candidate_update_manifests(root, manifest, trial)
           with ZipFile('dist/com_sportsmanagement-joomla5-6.zip') as archive:
               names = set(archive.namelist())
               for path in omitted:
@@ -1089,10 +1090,12 @@ jobs:
           prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
           [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
           db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
-          feed='https://raw.githubusercontent.com/diddipoeler/sportsmanagement/joomla5-6/package/updates/inactive.xml'
+          feed='https://raw.githubusercontent.com/diddipoeler/sportsmanagement/joomla5-6/package/updates/inactive.xml?extension='
           db "SELECT DISTINCT e.element, s.location, s.enabled FROM ${prefix}update_sites s JOIN ${prefix}update_sites_extensions se ON se.update_site_id=s.update_site_id JOIN ${prefix}extensions e ON e.extension_id=se.extension_id WHERE s.location LIKE 'https://raw.githubusercontent.com/diddipoeler/sportsmanagement/%' ORDER BY e.element" | tee candidate-update-sites.txt
-          count="$(db "SELECT COUNT(DISTINCT se.extension_id) FROM ${prefix}update_sites s JOIN ${prefix}update_sites_extensions se ON se.update_site_id=s.update_site_id WHERE s.location='$feed'")"
+          count="$(db "SELECT COUNT(DISTINCT se.extension_id) FROM ${prefix}update_sites s JOIN ${prefix}update_sites_extensions se ON se.update_site_id=s.update_site_id WHERE s.location LIKE '$feed%'")"
           test "$count" = 38
+          locations="$(db "SELECT COUNT(DISTINCT s.location) FROM ${prefix}update_sites s JOIN ${prefix}update_sites_extensions se ON se.update_site_id=s.update_site_id WHERE s.location LIKE '$feed%'")"
+          test "$locations" = 38
           legacy="$(db "SELECT COUNT(*) FROM ${prefix}update_sites s JOIN ${prefix}update_sites_extensions se ON se.update_site_id=s.update_site_id WHERE s.enabled=1 AND s.location LIKE 'https://raw.githubusercontent.com/diddipoeler/sportsmanagement/%/update-server.xml'")"
           test "$legacy" = 0
       - name: Resolve installed native module and plugin service providers
