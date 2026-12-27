@@ -482,10 +482,17 @@ jobs:
               duplicate_trial = builder.reviewed_uninstalled_admin_duplicates(root)
               assert len(duplicate_trial) == 2, duplicate_trial
               for path in duplicate_trial:
-                  assert str(path) in original and str(path) in expected, path
+                  assert not (root / path).exists(), path
+                  assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert builder.BASEBALL_STRUCTURE in retained
-              expected.difference_update(str(path) for path in duplicate_trial)
+              field_trial = builder.reviewed_final_field_bridge_trial(root)
+              assert len(field_trial) == 4, field_trial
+              for path in field_trial:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              assert set(builder.FINAL_FIELD_BRIDGE_DEPENDENCIES) <= retained
+              expected.difference_update(str(path) for path in field_trial)
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

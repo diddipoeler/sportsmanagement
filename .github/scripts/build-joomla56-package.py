@@ -3455,9 +3455,9 @@ def reviewed_unreferenced_legacy_runtime(root):
 
 
 
-# Two repository-only administrator paths: a duplicate of the installed
-# baseball structure and an empty, undeclared extensions directory.
-UNINSTALLED_ADMIN_DUPLICATE_TRIAL = {
+# Two repository-only administrator paths passed the reduced matrix (52016753801).
+# Do not schedule old installed copies for production upgrade deletion.
+SOURCE_RETIRED_UNINSTALLED_ADMIN_DUPLICATES = {
     'admin/baseball.xml': '950d515cf4875bfe6a167a94b878a53203d908bec645c91d46774155e2de4668',
     'admin/extensions/index.html': '0dfff9dffde60c4be8bd4e92ef423acdcfbcb191cba3b7c3731e7c0f26b2f765',
 }
@@ -3466,14 +3466,17 @@ BASEBALL_STRUCTURE = "admin/helpers/sp_structur/baseball.xml"
 
 def reviewed_uninstalled_admin_duplicates(root):
     """Keep the original sports structure and never prune a changed directory."""
-    candidates = reviewed_retired_helpers(root, UNINSTALLED_ADMIN_DUPLICATE_TRIAL)
-    if len(candidates) != len(UNINSTALLED_ADMIN_DUPLICATE_TRIAL):
-        return set()
+    candidates = set()
+    for name, digest in SOURCE_RETIRED_UNINSTALLED_ADMIN_DUPLICATES.items():
+        path = root / name
+        if path.is_symlink() or (path.exists() and not (path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest)):
+            return set()
+        candidates.add(PurePosixPath(name))
     native = root / BASEBALL_STRUCTURE
-    if not native.is_file() or native.is_symlink() or hashlib.sha256(native.read_bytes()).hexdigest() != UNINSTALLED_ADMIN_DUPLICATE_TRIAL["admin/baseball.xml"]:
+    if not native.is_file() or native.is_symlink() or hashlib.sha256(native.read_bytes()).hexdigest() != SOURCE_RETIRED_UNINSTALLED_ADMIN_DUPLICATES["admin/baseball.xml"]:
         return set()
     directory = root / "admin/extensions"
-    if directory.is_symlink() or {p.name for p in directory.iterdir()} != {"index.html"}:
+    if directory.is_symlink() or (directory.exists() and (not directory.is_dir() or {p.name for p in directory.iterdir()} - {"index.html"})):
         return set()
     manifest = root / "sportsmanagement.xml"
     if not manifest.is_file() or manifest.is_symlink():
@@ -3492,6 +3495,56 @@ def reviewed_uninstalled_admin_duplicates(root):
             if path.suffix.lower() in {".php", ".js", ".xml", ".json", ".ini", ".html"} and path.is_file() and not path.is_symlink():
                 if references.search(path.read_text(encoding="utf-8", errors="replace")):
                     return set()
+    return candidates
+
+
+
+# Last historical field bridges. Native Joomla field prefixes already route
+# custom image selectors; keep Joomla's core Color field and both spellings
+# of the component's native ImageSelect class intact.
+FINAL_FIELD_BRIDGE_TRIAL = {
+    'admin/models/fields/title.php': 'ef61c022c04a2485a370ff237ab476a0ef8662df200c7dc192961196e67fd73f',
+    'admin/models/fields/color.php': '9348ddda99b524aacfccc3e48df9ef6e3210c4f5f69f466de093ae54a6a3491a',
+    'admin/models/fields/imageselect.php': 'b29c9c9860e186400abb04bb38bcc5a942139edf6c5a819964dde4ede0a77341',
+    'admin/elements/imageselect.php': 'c9090b42bcc62ade6c45cd9a3f98203aeb201f4b6f7ea9dff342ba1df18e77ae',
+}
+FINAL_FIELD_BRIDGE_DEPENDENCIES = {
+    'admin/src/Field/TitleField.php': 'e45460496f66b4465d5f7b343deea185ddfe1984382b758fb9b7ba6f0ec14578',
+    'admin/src/Field/ColorField.php': 'e6ba39df376995a993b6627a57fc21869d1fec35281d533838b182c3d61da9dc',
+    'admin/src/Field/ImageSelectField.php': 'be9473c2f5302f3157840493c84d1f7f8019da049956865f1f7028b855db1ddc',
+    'admin/src/Field/ImageselectField.php': '3088088f5da3bd0bf7d1e9ab5cf2c1469f2eeb0df5b8cae84bb3a7d4602f2326',
+    'admin/src/Legacy/LegacyFormAliases.php': 'fe261610f0d53079db2fa05a0ab74952db71bb7f39fc222cc5a72c0c3cb78416',
+    'site/src/Helper/ImageSelectHelper.php': 'f2305d6aa66ed8ecae6c4e67897c9b07923ea48f545b5e852b7dec1c92ae71aa',
+}
+FINAL_FIELD_PREFIX = r"Diddipoeler\Component\SportsManagement\Administrator\Field"
+
+
+def reviewed_final_field_bridge_trial(root):
+    """Omit only known bridges with native targets and no old field consumers."""
+    candidates = reviewed_retired_helpers(root, FINAL_FIELD_BRIDGE_TRIAL)
+    if len(candidates) != len(FINAL_FIELD_BRIDGE_TRIAL) or len(reviewed_retired_helpers(root, FINAL_FIELD_BRIDGE_DEPENDENCIES)) != len(FINAL_FIELD_BRIDGE_DEPENDENCIES):
+        return set()
+    reference = re.compile(r"(?:\bJFormField(?:Title|Color|ImageSelect)\b|(?:models[/\\]fields|elements)[/\\](?:title|color|imageselect)\.php)", re.I)
+    custom_type = re.compile(r"type\s*=\s*['\"](?:title|imageselect)['\"]", re.I)
+    for folder in ("admin", "site", "modules", "plugins", "plugins_cb"):
+        for path in (root / folder).rglob("*"):
+            if path.suffix.lower() not in {".php", ".xml", ".js", ".json", ".ini", ".html"} or path.is_symlink() or not path.is_file():
+                continue
+            if PurePosixPath(path.relative_to(root).as_posix()) in candidates:
+                continue
+            content = path.read_text(encoding="utf-8", errors="replace")
+            if reference.search(content):
+                return set()
+            if path.suffix.lower() == ".xml" and custom_type.search(content):
+                try:
+                    xml = ET.fromstring(content)
+                except ET.ParseError:
+                    return set()
+                # All custom occurrences must have a native prefix; core
+                # color fields can continue using Joomla's own class.
+                if any(node.get("type", "").lower() in {"title", "imageselect"} for node in xml.iter("field")):
+                    if xml.get("addfieldprefix") != FINAL_FIELD_PREFIX or any("addfieldpath" in node.attrib for node in xml.iter()):
+                        return set()
     return candidates
 
 
@@ -3575,8 +3628,10 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(final_form_trial)
     legacy_runtime_trial = reviewed_unreferenced_legacy_runtime(root)
     redundant.update(legacy_runtime_trial)
-    admin_duplicate_trial = reviewed_uninstalled_admin_duplicates(root) if prune_remaining_helper_bridges else set()
+    admin_duplicate_trial = reviewed_uninstalled_admin_duplicates(root)
     redundant.update(admin_duplicate_trial)
+    field_bridge_trial = reviewed_final_field_bridge_trial(root) if prune_remaining_helper_bridges else set()
+    redundant.update(field_bridge_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3625,7 +3680,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial | legacy_runtime_trial | admin_duplicate_trial),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial | legacy_runtime_trial | admin_duplicate_trial | field_bridge_trial),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3697,7 +3752,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Experimental: omit reviewed unused administrator duplicates")
+                        help="Experimental: omit the final reviewed administrator field bridges")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

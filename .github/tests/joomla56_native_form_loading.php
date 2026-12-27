@@ -199,6 +199,18 @@ foreach ($extensionForms as $file) {
         $failures[] = $file . ': ' . $error->getMessage();
     }
 }
+// The final historical field bridges are not needed for namespaced forms.
+\Joomla\CMS\Form\FormHelper::addFieldPrefix($prefix . 'Field');
+foreach (['TitleField', 'ColorField', 'ImageSelectField', 'ImageselectField'] as $name) {
+    $expected = $prefix . 'Field\\' . $name;
+    if (!class_exists($expected) || !is_a($expected, \Joomla\CMS\Form\FormField::class, true)) {
+        $failures[] = 'Missing native field: ' . $name;
+    }
+}
+$imageClass = \Joomla\CMS\Form\FormHelper::loadFieldClass('imageselect');
+if (!$imageClass || !is_a($imageClass, $prefix . 'Field\\ImageSelectField', true)) {
+    $failures[] = 'Image selector did not resolve through the native administrator field prefix.';
+}
 \Diddipoeler\Component\SportsManagement\Administrator\Legacy\LegacyFormAliases::register();
 foreach ([
     'jformfieldcountry' => 'Field\\CountryField',

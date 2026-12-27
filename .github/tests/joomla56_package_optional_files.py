@@ -197,19 +197,20 @@ class OptionalFilesTest(unittest.TestCase):
             dependency.write_bytes(dependency.read_bytes() + b" ")
             self.assertEqual(BUILDER.reviewed_unreferenced_legacy_runtime(root), set())
 
-    def test_uninstalled_admin_duplicate_trial(self):
+    def test_retired_uninstalled_admin_duplicates(self):
         paths = BUILDER.reviewed_uninstalled_admin_duplicates(ROOT)
         self.assertEqual(len(paths), 2, paths)
         self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
-        self.assertEqual((ROOT / BUILDER.BASEBALL_STRUCTURE).read_bytes(), (ROOT / "admin/baseball.xml").read_bytes())
+        self.assertTrue(all(not (ROOT / path).exists() for path in paths))
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in set(BUILDER.UNINSTALLED_ADMIN_DUPLICATE_TRIAL) | {BUILDER.BASEBALL_STRUCTURE, "sportsmanagement.xml"}:
+            for name in {BUILDER.BASEBALL_STRUCTURE, "sportsmanagement.xml"}:
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / name).read_bytes())
             self.assertEqual(BUILDER.reviewed_uninstalled_admin_duplicates(root), paths)
             extra = root / "admin/extensions/custom.php"
+            extra.parent.mkdir(parents=True)
             extra.write_text("<?php")
             self.assertEqual(BUILDER.reviewed_uninstalled_admin_duplicates(root), set())
             extra.unlink()
@@ -220,6 +221,30 @@ class OptionalFilesTest(unittest.TestCase):
             canonical = root / BUILDER.BASEBALL_STRUCTURE
             canonical.write_bytes(canonical.read_bytes() + b" ")
             self.assertEqual(BUILDER.reviewed_uninstalled_admin_duplicates(root), set())
+
+    def test_final_field_bridge_trial(self):
+        paths = BUILDER.reviewed_final_field_bridge_trial(ROOT)
+        self.assertEqual(len(paths), 4, paths)
+        self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in set(BUILDER.FINAL_FIELD_BRIDGE_TRIAL) | set(BUILDER.FINAL_FIELD_BRIDGE_DEPENDENCIES):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / name).read_bytes())
+            self.assertEqual(BUILDER.reviewed_final_field_bridge_trial(root), paths)
+            consumer = root / "admin/custom.php"
+            consumer.write_text("<?php new JFormFieldImageSelect();")
+            self.assertEqual(BUILDER.reviewed_final_field_bridge_trial(root), set())
+            consumer.unlink()
+            form = root / "admin/custom.xml"
+            form.write_text('<form><field type="imageselect"/></form>')
+            self.assertEqual(BUILDER.reviewed_final_field_bridge_trial(root), set())
+            form.write_text('<form addfieldprefix="' + BUILDER.FINAL_FIELD_PREFIX + '"><field type="imageselect"/></form>')
+            self.assertEqual(BUILDER.reviewed_final_field_bridge_trial(root), paths)
+            target = root / "admin/src/Field/ImageSelectField.php"
+            target.write_bytes(target.read_bytes() + b" ")
+            self.assertEqual(BUILDER.reviewed_final_field_bridge_trial(root), set())
 
     def test_retired_final_admin_form_asset_and_field_paths(self):
         forms = BUILDER.reviewed_final_admin_form_trial(ROOT)

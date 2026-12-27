@@ -1195,6 +1195,15 @@ jobs:
               assert builder.BASEBALL_STRUCTURE in names
               subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", base + builder.BASEBALL_STRUCTURE.removeprefix("admin/")], check=True)
               for path in duplicates:
+                  assert not (root / path).exists() and str(path) not in names and str(path) not in cleanup, path
+                  target = base + path.relative_to("admin").as_posix()
+                  if os.environ["SCENARIO"] == "upgrade":
+                      subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
+              fields = builder.reviewed_final_field_bridge_trial(root)
+              assert len(fields) == 4, fields
+              assert set(builder.FINAL_FIELD_BRIDGE_DEPENDENCIES) <= names
+              for path in fields:
                   assert (str(path) in names) != reduced and str(path) not in cleanup, path
                   if reduced:
                       target = base + path.relative_to("admin").as_posix()
