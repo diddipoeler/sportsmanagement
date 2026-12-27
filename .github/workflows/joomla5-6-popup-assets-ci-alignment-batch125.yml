@@ -12,6 +12,7 @@ on:
       - 'admin/assets/js/matchstats.js'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - '.github/workflows/joomla5-6-allpersons-seasonperson-birthday-batch97.yml'
       - '.github/workflows/joomla5-6-module-google-calendar.yml'
       - '.github/workflows/joomla5-6-module-eventsranking.yml'
@@ -29,6 +30,7 @@ on:
       - 'admin/assets/js/matchstats.js'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - '.github/workflows/joomla5-6-popup-assets-ci-alignment-batch125.yml'
 
 permissions:
@@ -50,10 +52,11 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/match/tmpl/editstats.php
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           files=(
             site/tmpl/editperson/assignperson.php
             admin/tmpl/match/editstats.php
-            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -86,9 +89,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ! grep -Fq 'SportsManagementSiteApplicationResolver' modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
-          ! grep -Fq '$app->getContainer()' modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           echo 'Joomla 5/6 batch 125 contracts OK.'
       - name: Verify retired module helper files and native dispatchers
         shell: bash

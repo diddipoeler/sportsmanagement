@@ -40,6 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/predictionadmin.php
           files=(
             site/views/predictionrules/tmpl/default_info.php
@@ -70,8 +71,6 @@ jobs:
           provider='modules/mod_sportsmanagement_eventsranking/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
-          legacy_helper_compatibility='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
           layout='modules/mod_sportsmanagement_eventsranking/tmpl/default.php'
 
           grep -Fq 'use Joomla\CMS\Language\Text;' "$site_layout"
@@ -93,6 +92,4 @@ jobs:
           grep -Fq 'SiteRouteHelper' "$helper"
           test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
           grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class EventsRankingCompatibilityHelper' modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
-          grep -Fq 'final class EventsRankingCompatibilityHelper' "$legacy_helper" "$legacy_helper_compatibility"
           grep -Fq 'rankingData' "$layout"

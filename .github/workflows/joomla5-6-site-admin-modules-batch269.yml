@@ -19,6 +19,7 @@ on:
       - 'admin/tmpl/teamplayers/default.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php'
@@ -56,6 +57,7 @@ on:
       - 'admin/tmpl/teamplayers/default.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php'
@@ -92,7 +94,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           files=(
             site/src/View/SportsManagementHtmlView.php
             site/tmpl/hitlist/default.php
@@ -103,7 +105,7 @@ jobs:
             admin/views/specialextensions/tmpl/default_3.php
             admin/views/sportstypes/tmpl/default.php
             admin/views/teamplayers/tmpl/default.php
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
@@ -141,7 +143,6 @@ jobs:
         run: |
           set -euo pipefail
           helpers=(
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
@@ -154,7 +155,6 @@ jobs:
           done
           # Factory::getContainer() is Joomla's public DI access point.
           # Reject protected application container access, not public DI.
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           echo 'Joomla 5/6 batch 269 contracts OK.'
       - name: Verify retired module helpers and native dispatchers
         shell: bash

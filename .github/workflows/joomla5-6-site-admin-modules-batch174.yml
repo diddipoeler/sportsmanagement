@@ -9,6 +9,7 @@ on:
       - 'admin/src/View/Jlextdfbkeyimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch174.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'admin/src/View/Jlextdfbkeyimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch174.yml'
 
 permissions:
@@ -37,10 +39,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           files=(
             site/src/View/Globalviews/HtmlView.php
             admin/src/View/Jlextdfbkeyimport/HtmlView.php
-            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -68,8 +71,4 @@ jobs:
           # Data-only EventsRanking no longer looks up the site application.
           test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
           grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class EventsRankingCompatibilityHelper' modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
-          grep -Fq -- 'Factory::getContainer()->get(DatabaseInterface::class)' modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
-          ! grep -Fq -- 'SportsManagementSiteApplicationResolver' modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
-
           echo 'Joomla 5/6 batch 174 contracts OK.'

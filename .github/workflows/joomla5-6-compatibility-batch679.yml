@@ -8,6 +8,7 @@ on:
       - 'site/src/Model/EditmatchModel.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch679.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/Model/EditmatchModel.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch679.yml'
 
 permissions:
@@ -35,11 +37,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
 
           files=(
             admin/src/Controller/MatchesController.php
             site/src/Model/EditmatchModel.php
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -79,13 +82,6 @@ jobs:
           if '\\Joomla\\CMS\\Factory::getContainer()->get(DatabaseInterface::class)' in editmatch:
               raise SystemExit('EditmatchModel still contains fully-qualified direct Joomla DB access')
 
-          overview = Path('modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php').read_text()
-          if 'private static function siteApplication(): CMSApplicationInterface' not in overview:
-              raise SystemExit('FirstLeagueOverview legacy site application helper is missing')
-          if '$app = self::siteApplication();' not in overview:
-              raise SystemExit('FirstLeagueOverview legacy helper bypasses centralized site application access')
-          if overview.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
-              raise SystemExit('FirstLeagueOverview should resolve the site application only in its centralized helper')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

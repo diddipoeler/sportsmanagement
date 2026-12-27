@@ -15,6 +15,7 @@ on:
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - '.github/workflows/joomla5-6-module-resolver-guards-batch344.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -30,6 +31,7 @@ on:
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - '.github/workflows/joomla5-6-module-resolver-guards-batch344.yml'
 
 permissions:
@@ -48,9 +50,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           files=(
-            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             sources=("$file")
@@ -60,13 +61,7 @@ jobs:
             done
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
-            if [[ "$file" == modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php ]]; then
-              # Database-only native helper does not need an application service.
-              grep -Fq -- 'final class EventsRankingCompatibilityHelper' "$file"
-              ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "${sources[@]}"
-            else
               grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
-            fi
           done
       - name: Verify retired module helpers and native dispatchers
         shell: bash

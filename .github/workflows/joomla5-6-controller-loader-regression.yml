@@ -20,6 +20,7 @@ name: Joomla 5/6 controller loader regression
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - 'site/src/Controller/UpdsportsmanagementController.php'
       - 'site/src/Model/UpdsportsmanagementModel.php'
       - 'admin/src/Controller/DatabasetoolsController.php'
@@ -51,6 +52,7 @@ name: Joomla 5/6 controller loader regression
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - 'site/src/Controller/UpdsportsmanagementController.php'
       - 'site/src/Model/UpdsportsmanagementModel.php'
       - 'admin/src/Controller/DatabasetoolsController.php'
@@ -81,6 +83,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/updsportsmanagement.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/results.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/uefawertung.php
@@ -97,12 +100,12 @@ jobs:
             admin/src/Controller/CpanelController.php \
             admin/src/Controller/DatabasetoolController.php \
             admin/src/Controller/DatabasetoolsController.php \
-            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php \
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php; do
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php \
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php; do
             php -l "$path"
           done
       - name: Check file-level PHPDoc tags
-        run: php .github/tests/phpdoc_metadata.php site/src/Controller/ResultsController.php site/src/Controller/TreetonodeController.php site/src/Controller/UefawertungController.php site/src/Controller/UpdsportsmanagementController.php admin/src/Controller/CpanelController.php admin/src/Controller/DatabasetoolController.php admin/src/Controller/DatabasetoolsController.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+        run: php .github/tests/phpdoc_metadata.php site/src/Controller/ResultsController.php site/src/Controller/TreetonodeController.php site/src/Controller/UefawertungController.php site/src/Controller/UpdsportsmanagementController.php admin/src/Controller/CpanelController.php admin/src/Controller/DatabasetoolController.php admin/src/Controller/DatabasetoolsController.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
       - name: Check native bridge paths and module database guards
         run: php .github/tests/joomla56_controller_bridge_loading.php
       - name: Check Joomla 5/6 native security and ranking regressions

@@ -20,6 +20,7 @@ on:
       - 'admin/src/Controller/PredictiontemplatesController.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch6.yml'
   pull_request:
@@ -41,6 +42,7 @@ on:
       - 'admin/src/Controller/PredictiontemplatesController.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch6.yml'
 
@@ -55,6 +57,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/uefawertung.php
 
           files=(
@@ -64,7 +67,7 @@ jobs:
             admin/controllers/predictionrounds.php
             admin/controllers/predictiontemplate.php
             admin/controllers/predictiontemplates.php
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -108,7 +111,6 @@ jobs:
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/predictiontemplates.php PredictiontemplatesController sportsmanagementControllerpredictiontemplates
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyControllerAliases.php
-          grep -Fq 'FirstLeagueOverviewHelper' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_firstleagueoverview/services/provider.php
 

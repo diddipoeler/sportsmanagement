@@ -17,6 +17,7 @@ on:
       - 'admin/src/Field/ProjectroundsField.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch466.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -37,6 +38,7 @@ on:
       - 'admin/src/Field/ProjectroundsField.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch466.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -62,10 +64,11 @@ jobs:
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/agegrouplist.php admin/models/fields/eventtypelist.php admin/models/fields/positionlist.php admin/models/fields/projectrounds.php
           test ! -e site/helpers/countries.php
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           files=(
             site/src/Service/LegacyPresentationLoader.php
             site/src/Helper/CountriesHelper.php
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -87,8 +90,6 @@ jobs:
           grep -Fq -- 'instanceof DatabaseInterface' site/src/Helper/CountriesHelper.php
           grep -Fq -- 'country database service is unavailable.' site/src/Helper/CountriesHelper.php
 
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
-          grep -Fq -- 'FirstLeagueOverview legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
       - name: Verify retired module helper files and native dispatchers
         shell: bash
         run: |

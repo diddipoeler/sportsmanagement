@@ -28,8 +28,10 @@ on:
       - 'admin/views/rounds/tmpl/populate.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch272.yml'
   pull_request:
     branches:
@@ -59,8 +61,10 @@ on:
       - 'admin/views/rounds/tmpl/populate.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch272.yml'
 
 permissions:
@@ -80,6 +84,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           files=(
             site/views/editclub/tmpl/default_details.php
             site/views/editclub/tmpl/default_extended.php
@@ -99,8 +104,8 @@ jobs:
             admin/views/projectteams/tmpl/editlist.php
             admin/views/rounds/tmpl/massadd.php
             admin/views/rounds/tmpl/populate.php
-            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
-            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php
           )
           for file in "${files[@]}"; do
             if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
@@ -131,19 +136,11 @@ jobs:
         run: |
           set -euo pipefail
           helpers=(
-            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
-            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           )
           for file in "${helpers[@]}"; do
             sources=("$file")
-            if [[ "$file" == modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php ]]; then
-              # Native EventsRanking requires database injection, not a site app.
-              ! grep -Fq -- 'SportsManagementSiteApplicationResolver' "${sources[@]}"
-              grep -Fq -- 'final class EventsRankingCompatibilityHelper' "$file"
-            else
               grep -Fq -- "isClient('site')" "${sources[@]}"
               grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' "${sources[@]}"
-            fi
             grep -Fq -- 'getContainer()->get(DatabaseInterface::class)' "${sources[@]}"
           done
           echo 'Joomla 5/6 batch 272 contracts OK.'

@@ -9,6 +9,7 @@ on:
       - 'admin/src/View/Installhelper/HtmlView.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch167.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'admin/src/View/Installhelper/HtmlView.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch167.yml'
 
 permissions:
@@ -37,10 +39,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           files=(
             site/src/View/Teamplan/HtmlView.php
             admin/src/View/Installhelper/HtmlView.php
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -60,9 +63,6 @@ jobs:
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Installhelper/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Installhelper/HtmlView.php
           grep -Fq -- 'SportsManagement Installhelper view requires the Joomla administrator application.' admin/src/View/Installhelper/HtmlView.php
-
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
-          grep -Fq -- 'SportsManagement FirstLeagueOverview legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 167 contracts OK.'
       - name: Verify retired module helper files and native dispatchers

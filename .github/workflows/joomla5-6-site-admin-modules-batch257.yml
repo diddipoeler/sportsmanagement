@@ -34,6 +34,7 @@ on:
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php'
@@ -71,6 +72,7 @@ on:
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/helper.php'
       - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php'
@@ -94,7 +96,7 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/clubs/tmpl/default.php
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           files=(
             site/views/clubs/tmpl/default.php
             site/views/curve/tmpl/default.php
@@ -109,7 +111,7 @@ jobs:
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php
           )
           for file in "${files[@]}"; do
@@ -131,7 +133,6 @@ jobs:
           set -euo pipefail
           helpers=(
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           )
           for file in "${helpers[@]}"; do
             sources=("$file")

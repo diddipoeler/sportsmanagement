@@ -39,11 +39,12 @@ jobs:
 
       - name: Lint Batch 54 PHP files
         run: |
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           set -e
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/coefficientyears.php
           php -l site/src/Controller/PredictiongameController.php
           php -l admin/src/Field/CoefficientyearsField.php
-          php -l modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+          php -l modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
           php -l modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
 
       - name: Verify required PHP metadata
@@ -53,7 +54,7 @@ jobs:
           files=(
             site/src/Controller/PredictiongameController.php
             admin/src/Field/CoefficientyearsField.php
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
           )
 
@@ -73,9 +74,6 @@ jobs:
           # its validated class-to-file map and rejects missing classes.
           test ! -e modules/mod_sportsmanagement_firstleagueoverview/helper.php
           grep -Fq "getHelper('FirstLeagueOverviewHelper')" modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class FirstLeagueOverviewCompatibilityHelper' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
-          grep -Fq 'final class FirstLeagueOverviewCompatibilityHelper' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
-
       - name: Reject stale Batch 54 metadata
         run: |
           set -e
@@ -83,5 +81,5 @@ jobs:
           ! grep -R -n '@version[[:space:]]\+4\.24' \
             site/src/Controller/PredictiongameController.php \
             admin/src/Field/CoefficientyearsField.php \
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php \
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php \
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php

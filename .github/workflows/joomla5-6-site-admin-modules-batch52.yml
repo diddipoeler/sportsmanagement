@@ -11,6 +11,7 @@ on:
       - 'admin/src/Field/ClubsField.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch52.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -25,6 +26,7 @@ on:
       - 'admin/src/Field/ClubsField.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch52.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -39,12 +41,13 @@ jobs:
 
       - name: Lint Batch 52 PHP files
         run: |
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           set -e
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clubs.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/imagehandler.php
           php -l site/src/Controller/ImagehandlerController.php
           php -l admin/src/Field/ClubsField.php
-          php -l modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+          php -l modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php
 
       - name: Verify required PHP metadata
         run: |
@@ -53,7 +56,7 @@ jobs:
           files=(
             site/src/Controller/ImagehandlerController.php
             admin/src/Field/ClubsField.php
-            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -77,8 +80,6 @@ jobs:
           # It no longer uses the earlier single $nativeHelper variable.
           test ! -e modules/mod_sportsmanagement_eventsranking/helper.php
           grep -Fq "getHelper('EventsRankingHelper')" modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class EventsRankingCompatibilityHelper' modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
-
       - name: Reject stale Batch 52 metadata
         run: |
           set -e
@@ -86,4 +87,4 @@ jobs:
           ! grep -R -n '@version[[:space:]]\+4\.24' \
             site/src/Controller/ImagehandlerController.php \
             admin/src/Field/ClubsField.php \
-            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php

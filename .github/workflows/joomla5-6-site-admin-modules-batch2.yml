@@ -19,6 +19,7 @@ on:
       - 'admin/src/Controller/DatabasetoolsController.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch2.yml'
   pull_request:
     branches: [master]
@@ -38,6 +39,7 @@ on:
       - 'admin/src/Controller/DatabasetoolsController.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch2.yml'
 
 jobs:
@@ -51,6 +53,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/jlxmlexports.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/eventsranking.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionentry.php
@@ -63,7 +66,7 @@ jobs:
             site/src/Controller/PredictionentryController.php
             admin/src/Controller/DatabasetoolController.php
             admin/src/Controller/DatabasetoolsController.php
-            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -99,8 +102,6 @@ jobs:
           grep -Fq -- 'throw new \RuntimeException' admin/src/Legacy/LegacyControllerAliases.php
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyControllerAliases.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/databasetools.php
-          grep -Fq 'ClubBirthdayHelper' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
-
           echo 'Joomla 5/6 site/admin/modules batch 2 contracts OK'
       - name: Verify retired module helper files and native dispatchers
         shell: bash

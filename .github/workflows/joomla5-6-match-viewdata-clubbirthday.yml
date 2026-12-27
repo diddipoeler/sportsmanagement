@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
 
           files=(
             admin/src/Model/MatcheventModel.php
@@ -33,7 +33,7 @@ jobs:
             site/src/Model/ClubplanViewDataModel.php
             site/src/Model/MatchreportMatchDataModel.php
             site/src/Model/PlayerMatchDataModel.php
-            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
             modules/mod_sportsmanagement_club_birthday/services/provider.php
             modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
@@ -73,16 +73,11 @@ jobs:
             grep -Fq '$this->getDatabase()' "$file"
           done
 
-          club_bridge=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
-          club_bridge_compatibility='modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
           club_dispatcher=modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
           club_helper=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$club_bridge" "$club_bridge_compatibility"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$club_bridge" "$club_bridge_compatibility"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$club_dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$club_helper"
           grep -Fq 'SiteRouteHelper::view(' "$club_helper"
-          ! grep -Fq '$app->getContainer()' "$club_bridge" "$club_bridge_compatibility"
           ! grep -Fq '$app->getContainer()' "$club_dispatcher"
 
           count_dispatcher=modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
@@ -92,7 +87,7 @@ jobs:
           ! grep -Fq '->getApplication()->getContainer()' "$count_dispatcher"
 
           module_files=(
-            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
             modules/mod_sportsmanagement_club_birthday/services/provider.php
             modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php

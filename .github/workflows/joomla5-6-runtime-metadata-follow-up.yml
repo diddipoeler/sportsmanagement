@@ -90,7 +90,7 @@ jobs:
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/dependsql.php admin/elements/multidependsql.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/update.php
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/json/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionusers.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionentry.php
@@ -141,7 +141,7 @@ jobs:
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
             modules/mod_sportsmanagement_projectmap/tmpl/default.php
             modules/mod_sportsmanagement_projectmap/tmpl/vectormap.php
-            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+            modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
             modules/mod_sportsmanagement_firstleagueoverview/services/provider.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
@@ -268,7 +268,7 @@ jobs:
           grep -Fq 'getWebAssetManager()' modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
           grep -Fq "SiteRouteHelper::view('ranking'" modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php
-          if grep -Fq '\Joomla\CMS\Factory::' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php; then
+          if grep -Fq '\Joomla\CMS\Factory::' modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php; then
             echo 'First League Overview contains redundant fully qualified Factory access' >&2
             exit 1
           fi

@@ -12,6 +12,7 @@ on:
       - 'admin/src/Field/ParentdivisionField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch59.yml'
   pull_request:
     branches:
@@ -24,6 +25,7 @@ on:
       - 'admin/src/Field/ParentdivisionField.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch59.yml'
 
 jobs:
@@ -38,18 +40,19 @@ jobs:
       - name: PHP syntax
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/updsportsmanagement.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
           php -l site/src/Controller/UpdsportsmanagementController.php
           php -l admin/src/Field/ParentdivisionField.php
-          php -l modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+          php -l modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
       - name: Required migration metadata
         run: |
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
           files=(
             site/src/Controller/UpdsportsmanagementController.php
             admin/src/Field/ParentdivisionField.php
-            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
           )
           for file in "${files[@]}"; do
             grep -F '@version    5.6.0' "$file"
@@ -66,11 +69,10 @@ jobs:
           grep -Fq -- 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
           test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
           grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class ClubBirthdayCompatibilityHelper' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
       - name: Reject stale metadata
         run: |
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/parentdivision.php
           ! grep -R '@version[[:space:]]\+4\.24' \
             site/src/Controller/UpdsportsmanagementController.php \
             admin/src/Field/ParentdivisionField.php \
-            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+            modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php

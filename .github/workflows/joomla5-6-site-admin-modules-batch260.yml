@@ -74,6 +74,7 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/extensions/tmpl/default.php
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           files=(
             site/views/editclub/tmpl/default.php
             site/views/editmatch/tmpl/default.php
@@ -91,7 +92,7 @@ jobs:
             admin/tmpl/imagelist/default.php
             modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php
             modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
-            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php
           )
           for file in "${files[@]}"; do
             if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
@@ -111,8 +112,6 @@ jobs:
         run: |
           set -euo pipefail
           helper='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php'
-          legacy='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
-          legacy_compatibility='modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
           dispatcher='modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php'
           entry='modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.php'
           test ! -e "$entry"
@@ -121,7 +120,7 @@ jobs:
             echo "$helper still couples data loading to the application interface" >&2
             exit 1
           fi
-          if grep -Fq -- 'SportsManagementSiteApplicationResolver' "$legacy" "$legacy_compatibility"; then
+          if grep -Fq -- 'SportsManagementSiteApplicationResolver'; then
             echo "$legacy still resolves an unused site application" >&2
             exit 1
           fi

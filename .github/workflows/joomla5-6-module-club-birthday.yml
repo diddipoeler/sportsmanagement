@@ -26,18 +26,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
 
           manifest=modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.xml
           provider=modules/mod_sportsmanagement_club_birthday/services/provider.php
           dispatcher=modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
           native_helper=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
-          helper=modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
-          helper_compatibility='modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
           entry=modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.php
           test ! -e "$entry"
 
           files=(
-            "$helper"
             "$provider"
             "$dispatcher"
             "$native_helper"
@@ -94,15 +92,8 @@ jobs:
 
           test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
           grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class ClubBirthdayCompatibilityHelper' modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
-          grep -q 'class ClubBirthdayCompatibilityHelper' "$helper" "$helper_compatibility"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$helper" "$helper_compatibility"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$helper" "$helper_compatibility"
-          ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$helper" "$helper_compatibility"
-          grep -Fq '(new ClubBirthdayHelper())->getData($registry, $app, $database)' "$helper" "$helper_compatibility"
-          grep -Fq 'ClubBirthdayHelper::sortClubs' "$helper" "$helper_compatibility"
 
-          if grep -Fq 'use Joomla\CMS\Application\SiteApplication;' "$helper" "$helper_compatibility"; then
+          if grep -Fq 'use Joomla\CMS\Application\SiteApplication;'; then
             echo 'Club birthday compatibility helper regressed to concrete SiteApplication coupling' >&2
             exit 1
           fi
@@ -115,7 +106,7 @@ jobs:
             exit 1
           fi
 
-          if grep -E -- '\$[A-Za-z_][A-Za-z0-9_]*app[A-Za-z0-9_]*->getContainer\(|->getApplication\(\)->getContainer\(' "$dispatcher" "$helper" "$helper_compatibility"; then
+          if grep -E -- '\$[A-Za-z_][A-Za-z0-9_]*app[A-Za-z0-9_]*->getContainer\(|->getApplication\(\)->getContainer\(' "$dispatcher"; then
             echo 'Club birthday module calls protected CMSApplication::getContainer().' >&2
             exit 1
           fi

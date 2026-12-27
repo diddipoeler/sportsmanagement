@@ -26,11 +26,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           files=(
             modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php
             modules/mod_sportsmanagement_eventsranking/services/provider.php
-            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php
             modules/mod_sportsmanagement_eventsranking/tmpl/default.php
             site/src/Helper/SiteRouteHelper.php
           )
@@ -65,7 +66,6 @@ jobs:
           base = Path('modules/mod_sportsmanagement_eventsranking')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/EventsRankingHelper.php').read_text(encoding='utf-8')
-          legacy_helper = (base / 'src/Helper/EventsRankingCompatibilityHelper.php').read_text(encoding='utf-8')
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
           if (base / 'mod_sportsmanagement_eventsranking.php').exists():
@@ -90,8 +90,6 @@ jobs:
               'provider dispatcher': (provider, 'ModuleDispatcherFactory'),
               'provider helper': (provider, 'HelperFactory'),
               'passive template data': (template, "$rankingData['eventtypes']"),
-              'legacy helper database-only facade': (legacy_helper, 'final class EventsRankingCompatibilityHelper'),
-              'legacy helper public container': (legacy_helper, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'native namespace': (manifest, '<namespace path="src">Diddipoeler\\Module\\SportsManagementEventsRanking</namespace>'),
               'central site route signature': (site_route, 'public static function view(string $view, array $parameters = []): string'),
           }
@@ -100,13 +98,10 @@ jobs:
               if needle not in text:
                   raise SystemExit(f'{name} contract missing: {needle}')
 
-          if 'SportsManagementSiteApplicationResolver' in legacy_helper:
-              raise SystemExit('EventsRanking legacy facade unexpectedly loads a site application')
 
           for name, text in {
               'dispatcher': dispatcher,
               'helper': helper,
-              'legacy helper': legacy_helper,
               'template': template,
           }.items():
               for needle in (
