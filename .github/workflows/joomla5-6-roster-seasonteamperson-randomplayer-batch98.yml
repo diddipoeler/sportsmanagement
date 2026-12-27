@@ -41,6 +41,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/seasonteamperson.php
           files=(
             site/models/roster.php
@@ -101,8 +102,6 @@ jobs:
           provider='modules/mod_sportsmanagement_randomplayer/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
           module_helper='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php'
-          helper_bridge='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
-          helper_bridge_compatibility='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
           default_layout='modules/mod_sportsmanagement_randomplayer/tmpl/default.php'
           native_layout='modules/mod_sportsmanagement_randomplayer/tmpl/native.php'
 
@@ -132,6 +131,5 @@ jobs:
           grep -Fq 'random_int' "$module_helper"
           test ! -e modules/mod_sportsmanagement_randomplayer/helper.php
           grep -Fq "getHelper('RandomPlayerHelper')" modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class RandomPlayerCompatibilityHelper' modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           grep -Fq "require __DIR__ . '/native.php';" "$default_layout"
           grep -Fq 'mod-sm-randomplayer' "$native_layout"

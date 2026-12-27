@@ -312,7 +312,7 @@ class OptionalFilesTest(unittest.TestCase):
         paths = BUILDER.reviewed_unused_module_helpers(ROOT)
         self.assertEqual(len(paths), 23, paths)
         self.assertEqual(len(BUILDER.NATIVE_MODULE_HELPER_TARGETS), 22)
-        self.assertEqual(len(BUILDER.SOURCE_RETIRED_MODULE_HELPERS), 9)
+        self.assertEqual(len(BUILDER.SOURCE_RETIRED_MODULE_HELPERS), 14)
         self.assertTrue(all(not (ROOT / p).exists() for p in BUILDER.SOURCE_RETIRED_MODULE_HELPERS))
         self.assertTrue(all((ROOT / p).is_file() for p in BUILDER.UNUSED_MODULE_HELPER_TRIAL))
         self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())

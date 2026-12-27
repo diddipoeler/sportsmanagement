@@ -8,6 +8,7 @@ on:
       - 'admin/src/View/Github/HtmlView.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch164.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'admin/src/View/Github/HtmlView.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch164.yml'
 
 permissions:
@@ -36,10 +38,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           files=(
             site/views/matrix/view.html.php
             admin/src/View/Github/HtmlView.php
-            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -64,10 +67,6 @@ jobs:
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Github/HtmlView.php
           grep -Fq -- 'SportsManagement Github view requires the Joomla administrator application.' admin/src/View/Github/HtmlView.php
           grep -Fq -- "administrator/components/com_sportsmanagement/assets/css/octicons.css" admin/src/View/Github/HtmlView.php
-
-          grep -Fq -- 'private static function siteApplication(): CMSApplicationInterface' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq -- 'SportsManagement PlaygroundPlan legacy bridge requires the Joomla site application.' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 164 contracts OK.'
       - name: Verify retired module helper files and native dispatchers

@@ -11,6 +11,7 @@ on:
       - 'admin/src/Model/PredictiongroupModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch465.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -22,6 +23,7 @@ on:
       - 'admin/src/Model/PredictiongroupModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch465.yml'
 
 permissions:
@@ -40,11 +42,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/predictiongroup.php
           files=(
             site/models/teamstats.php
             admin/models/predictiongroup.php
-            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php
           )
           for file in "${files[@]}"; do
             if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/ ]]; then
@@ -81,5 +84,3 @@ jobs:
 
           test ! -e modules/mod_sportsmanagement_rquotes/helper.php
           grep -Fq "getHelper('RquotesHelper')" modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class RquotesCompatibilityHelper' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
-          grep -Fq -- 'final class RquotesCompatibilityHelper' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php

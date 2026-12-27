@@ -9,6 +9,7 @@ on:
       - 'admin/src/View/Jlextsisimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch170.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'admin/src/View/Jlextsisimport/HtmlView.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch170.yml'
 
 permissions:
@@ -38,10 +40,11 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsranking/view.html.php
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           files=(
             site/src/View/Resultsranking/HtmlView.php
             admin/src/View/Jlextsisimport/HtmlView.php
-            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -69,11 +72,7 @@ jobs:
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Jlextsisimport/HtmlView.php
           grep -Fq -- 'SportsManagement SIS import view requires the Joomla administrator application.' admin/src/View/Jlextsisimport/HtmlView.php
 
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
-          grep -Fq -- "if (!\$app->isClient('site'))" modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           grep -Fq -- "if (!\$app instanceof SiteApplication || !\$app->isClient('site'))" site/src/Service/SportsManagementSiteApplicationResolver.php
-          grep -Fq -- 'SportsManagement RandomPlayer legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
-
           echo 'Joomla 5/6 batch 170 contracts OK.'
       - name: Verify retired module helper files and native dispatchers
         shell: bash

@@ -8,6 +8,7 @@ on:
       - 'admin/src/View/Imagehandler/HtmlView.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch165.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'admin/src/View/Imagehandler/HtmlView.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch165.yml'
 
 permissions:
@@ -36,10 +38,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           files=(
             site/views/results/view.html.php
             admin/src/View/Imagehandler/HtmlView.php
-            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -61,9 +64,6 @@ jobs:
           grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Imagehandler/HtmlView.php
           grep -Fq -- 'SportsManagement Imagehandler view requires the Joomla administrator application.' admin/src/View/Imagehandler/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Imagehandler/HtmlView.php
-
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq -- 'SportsManagement TeamPlayers legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
 
           echo 'Joomla 5/6 batch 165 contracts OK.'
       - name: Verify retired module helper files and native dispatchers

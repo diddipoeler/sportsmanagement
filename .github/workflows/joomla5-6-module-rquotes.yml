@@ -43,13 +43,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
 
           base=modules/mod_sportsmanagement_rquotes
           manifest="$base/mod_sportsmanagement_rquotes.xml"
           entry="$base/mod_sportsmanagement_rquotes.php"
           test ! -e "$entry"
-          facade="$base/helper.php"
-          compatibility="$base/src/Helper/RquotesCompatibilityHelper.php"
+          test ! -e "$base/helper.php"
           provider="$base/services/provider.php"
           dispatcher="$base/src/Dispatcher/Dispatcher.php"
           native_helper="$base/src/Helper/RquotesHelper.php"
@@ -63,8 +63,6 @@ jobs:
             "$base/tmpl/textfile.php"
           )
           files=(
-            "$facade"
-            "$compatibility"
             "$provider"
             "$dispatcher"
             "$native_helper"
@@ -110,10 +108,6 @@ jobs:
           grep -Fq '#__sportsmanagement_rquote' "$native_helper"
           grep -Fq '#__sportsmanagement_person' "$native_helper"
 
-          grep -Fq "class_alias(RquotesCompatibilityHelper::class, 'modRquotesHelper')" "$facade"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$compatibility"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$compatibility"
-          grep -Fq '(new RquotesHelper())->getData(' "$compatibility"
           grep -Fq "require __DIR__ . '/textfile.php';" "$base/tmpl/default.php"
           grep -Fq "require __DIR__ . '/_rquote.php';" "$base/tmpl/default.php"
           grep -Fq 'htmlspecialchars(' "$base/tmpl/_rquote.php"

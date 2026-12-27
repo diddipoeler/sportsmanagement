@@ -42,6 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/playground.php
           files=(
             site/models/allplaygrounds.php
@@ -93,7 +94,6 @@ jobs:
           provider='modules/mod_sportsmanagement_playgroundplan/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
           layout='modules/mod_sportsmanagement_playgroundplan/tmpl/default.php'
 
           grep -Fq 'Diddipoeler\\Module\\SportsManagementPlaygroundPlan' "$provider"
@@ -105,11 +105,7 @@ jobs:
           grep -Fq 'SportsManagementDatabaseResolver::resolve' "$helper"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$helper"
           grep -Fq 'SiteRouteHelper::view' "$helper"
-          grep -Fq 'final class PlaygroundPlanCompatibilityHelper' "$legacy_helper" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$legacy_helper" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$legacy_helper" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           ! grep -Fq '$app->getContainer()' "$helper"
-          ! grep -Fq '$app->getContainer()' "$legacy_helper" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           grep -Fq 'Text::_(' "$layout"
 
           echo 'Joomla 5/6 playground runtime contracts OK'

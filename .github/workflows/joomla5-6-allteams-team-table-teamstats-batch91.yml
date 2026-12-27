@@ -42,11 +42,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/team.php
           files=(
             site/models/allteams.php
             admin/src/Table/TeamTable.php
-            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
             modules/mod_sportsmanagement_teamstats_ranking/services/provider.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
           )
@@ -103,7 +103,6 @@ jobs:
           provider='modules/mod_sportsmanagement_teamstats_ranking/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
           layout='modules/mod_sportsmanagement_teamstats_ranking/tmpl/default.php'
 
           grep -Fq 'Diddipoeler\\Module\\SportsManagementTeamStatsRanking' "$provider"
@@ -113,8 +112,6 @@ jobs:
           grep -Fq "getHelper('TeamStatsRankingHelper')" "$dispatcher"
           grep -Fq 'getWebAssetManager()' "$dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve' "$helper"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$legacy_helper" modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
-          grep -Fq 'SiteRouteHelper::view' "$legacy_helper" modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           grep -Fq 'Text::_(' "$layout"
       - name: Verify retired module helpers and native dispatchers
         shell: bash

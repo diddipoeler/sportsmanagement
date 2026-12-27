@@ -8,6 +8,7 @@ on:
       - 'site/src/Model/TeaminfoModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch673.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/Model/TeaminfoModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch673.yml'
 
 permissions:
@@ -35,11 +37,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
 
           files=(
             admin/src/Model/AjaxModel.php
             site/src/Model/TeaminfoModel.php
-            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,13 +71,6 @@ jobs:
           if teaminfo.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('TeaminfoModel should have exactly one Joomla DB container access')
 
-          rquotes = Path('modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php').read_text()
-          if 'private static function siteApplication(): CMSApplicationInterface' not in rquotes:
-              raise SystemExit('Rquotes legacy site application helper is missing')
-          if '$app = self::siteApplication();' not in rquotes:
-              raise SystemExit('Rquotes legacy helper bypasses centralized site application access')
-          if rquotes.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
-              raise SystemExit('Rquotes legacy helper should resolve the site application only in its centralized helper')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

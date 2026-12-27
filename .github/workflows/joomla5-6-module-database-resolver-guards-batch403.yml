@@ -6,6 +6,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-database-resolver-guards-batch403.yml'
@@ -14,6 +15,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-database-resolver-guards-batch403.yml'
@@ -34,8 +36,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           files=(
-            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
@@ -47,7 +50,6 @@ jobs:
           done
           test ! -e modules/mod_sportsmanagement_teamstats_ranking/helper.php
           grep -Fq "getHelper('TeamStatsRankingHelper')" modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php
-          grep -Fq -- 'SiteRouteHelper::view(' modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_sports_type_statistics/helper.php
           grep -Fq "getHelper('SportsTypeStatisticsHelper')" modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
           grep -Fq 'class SportsTypeStatisticsCompatibilityHelper' modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php

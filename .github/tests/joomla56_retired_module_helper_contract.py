@@ -26,9 +26,9 @@ for old in sorted(selected):
     assert f"getHelper('{target}')" in d, module
     assert "ModuleDispatcherFactory" in p and "HelperFactory" in p, module
     assert "isClient('site')" in d and "getApplication()" in d, module
-    # Clubicons resolves the database inside its native helper; calendar and
+    # Clubicons and PlaygroundPlan resolve the database inside their native helpers; calendar and
     # project map use the injected database directly rather than a selector.
-    database_owner = h if module == "mod_sportsmanagement_clubicons" else d
+    database_owner = h if module in {"mod_sportsmanagement_clubicons", "mod_sportsmanagement_playgroundplan"} else d
     assert "Factory::getContainer()->get(DatabaseInterface::class)" in database_owner, module
     if module in {"mod_sportsmanagement_gcalendar", "mod_sportsmanagement_projectmap"}:
         assert "DatabaseInterface $db" in h, module

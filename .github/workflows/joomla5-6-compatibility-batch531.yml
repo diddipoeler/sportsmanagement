@@ -10,6 +10,7 @@ on:
       - 'admin/src/Model/GithubinstallModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch531.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -20,6 +21,7 @@ on:
       - 'admin/src/Model/GithubinstallModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch531.yml'
 
 permissions:
@@ -38,12 +40,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/githubinstall.php
 
           files=(
             site/controllers/ajax.json.php
             admin/src/Model/GithubinstallModel.php
-            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -57,8 +60,6 @@ jobs:
           grep -Fq -- 'foreach (array_keys($nativeDependencies) as $requiredClass)' site/controllers/ajax.json.php
           grep -Fq -- 'if (!is_file($file))' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq -- 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
-          grep -Fq -- 'mixed $params' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
-          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
       - name: Verify retired module helper files and native dispatchers
         shell: bash
         run: |

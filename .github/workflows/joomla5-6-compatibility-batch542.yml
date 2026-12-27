@@ -11,6 +11,7 @@ on:
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch542.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -22,6 +23,7 @@ on:
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch542.yml'
 
 permissions:
@@ -40,12 +42,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/projectposition.php
 
           files=(
             admin/src/Model/ProjectpositionModel.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
-            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -64,9 +67,6 @@ jobs:
           grep -Fq -- 'switch (' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           grep -Fq -- 'teamlink' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
 
-          grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
-          grep -Fq -- 'self::legacyText($registry, (string) $filename, $module, false)' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
-          grep -Fq -- 'self::legacyText($registry, (string) $filename, $module, true)' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
       - name: Verify retired module helper files and native dispatchers
         shell: bash
         run: |

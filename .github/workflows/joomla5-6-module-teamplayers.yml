@@ -26,8 +26,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           files=(
-            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php
             modules/mod_sportsmanagement_teamplayers/services/provider.php
             modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php
@@ -75,7 +76,6 @@ jobs:
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/TeamPlayersHelper.php').read_text(encoding='utf-8')
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
-          facade = (base / 'src/Helper/TeamPlayersCompatibilityHelper.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/native.php').read_text(encoding='utf-8')
           script = (base / 'js/native.js').read_text(encoding='utf-8')
           site_route = Path('site/src/Helper/SiteRouteHelper.php').read_text(encoding='utf-8')
@@ -93,7 +93,6 @@ jobs:
               'database resolver': (helper, 'SportsManagementDatabaseResolver::resolve('),
               'site route helper import': (helper, 'use Diddipoeler\\Component\\SportsManagement\\Site\\Helper\\SiteRouteHelper;'),
               'site route helper call': (helper, "SiteRouteHelper::view('player', ["),
-              'legacy facade public container': (facade, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'native carousel template': (template, 'data-jsm-teamplayers-carousel'),
               'native carousel runtime': (script, "addEventListener('click'"),
               'central route signature': (site_route, 'public static function view(string $view, array $parameters = []): string'),
@@ -121,7 +120,6 @@ jobs:
           for name, text in {
               'dispatcher': dispatcher,
               'helper': helper,
-              'facade': facade,
           }.items():
               for needle in forbidden:
                   if needle in text:

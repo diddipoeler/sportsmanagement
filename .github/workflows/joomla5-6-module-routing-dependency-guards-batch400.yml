@@ -6,6 +6,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php'
@@ -17,6 +18,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php'
@@ -40,9 +42,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           files=(
-            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
             modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
             modules/mod_sportsmanagement_top_tipper/src/Helper/TopTipperHelper.php
           )

@@ -14,6 +14,7 @@ on:
       - 'admin/tmpl/sportsmanagement/edit.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.xml'
       - '.github/workflows/joomla5-6-sportsmanagement-teamplayers-batch127.yml'
@@ -49,13 +50,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
 
           files=(
             site/src/View/Sportsmanagement/HtmlView.php
             site/src/Model/SportsmanagementLegacyModel.php
             admin/src/View/Sportsmanagement/HtmlView.php
             admin/tmpl/sportsmanagement/edit.php
-            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php
             modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php
           )
 
@@ -104,14 +106,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          helper=modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           dispatcher=modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php
           manifest=modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.xml
 
           php -r 'if (simplexml_load_file($argv[1]) === false) { exit(1); }' "$manifest"
 
-          grep -Fq 'use Joomla\CMS\Factory;' "$helper" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$helper" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           grep -Fq 'use Joomla\CMS\Factory;' "$dispatcher"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$dispatcher"
           grep -Fq '<option value="table table-sm">COM_SPORTSMANAGEMENT_FES_PARAM_LABEL_TABLE_STYLE_CONDENSED</option>' "$manifest"

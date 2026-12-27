@@ -13,6 +13,7 @@ on:
       - 'admin/src/Field/RoundsField.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch461.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -33,6 +34,7 @@ on:
       - 'admin/src/Field/RoundsField.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch461.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -59,9 +61,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/playgrounds.php admin/elements/predictiongame.php admin/elements/rounds.php
           files=(
-            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -80,8 +83,8 @@ jobs:
 
           python3 .github/tests/joomla56_retired_legacy_runtime.py --lint
 
-          count=$(grep -Fc 'if ($teamId <= 0)' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php)
-          test "$count" -ge 2
+          grep -Fq 'validFixtureRows(' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
+          grep -Fq 'self::nonNegativeInteger($row->project_id ?? null) <= 0' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
       - name: Verify retired module helper files and native dispatchers
         shell: bash
         run: |

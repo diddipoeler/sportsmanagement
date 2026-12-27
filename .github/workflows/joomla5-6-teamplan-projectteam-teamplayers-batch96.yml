@@ -43,6 +43,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/projectteam.php
           files=(
             site/src/Model/TeamplanModel.php
@@ -107,7 +108,6 @@ jobs:
           site_trait='site/src/Model/TeamplanEventDataTrait.php'
           admin_bridge='admin/tables/projectteam.php'
           admin_table='admin/src/Table/ProjectteamTable.php'
-          module_helper_bridge='modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
           provider='modules/mod_sportsmanagement_teamplayers/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
@@ -137,9 +137,6 @@ jobs:
           grep -Fq 'getWebAssetManager()' "$dispatcher"
           # The legacy helper now wraps the native helper instead of aliasing
           # it, preserving historic static template override methods.
-          grep -Fq 'final class TeamPlayersCompatibilityHelper' "$module_helper_bridge" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq 'public static function getData(' "$module_helper_bridge" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq '(new TeamPlayersHelper())->getData(' "$module_helper_bridge" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           grep -Fq 'SportsManagementDatabaseResolver' "$helper"
           grep -Fq 'SiteRouteHelper' "$helper"
           grep -Fq "require __DIR__ . '/native.php';" "$default_layout"

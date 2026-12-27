@@ -126,7 +126,6 @@ $paths = [
     'modules/mod_sportsmanagement_rquotes/src/Helper/QuoteText.php',
     'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php',
     'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php',
-    'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php',
 ];
 
 // Keep the documented Joomla 5/6 router, image, database and admin view

@@ -13,6 +13,7 @@ on:
       - 'admin/src/Field/ActeventtypeField.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch467.yml'
@@ -31,6 +32,7 @@ on:
       - 'admin/src/Field/ActeventtypeField.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
       - 'modules/mod_sportsmanagement_ranking/helper.php'
       - 'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch467.yml'
@@ -55,11 +57,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/acteventtype.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/currentround.php admin/models/fields/favteam.php admin/models/fields/templatelist.php
           files=(
             site/src/View/Teamplan/HtmlView.php
-            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php
             modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           )
 
@@ -81,9 +84,6 @@ jobs:
 
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamplan/view.html.php
-
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq -- 'TeamPlayers database service is unavailable.' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
 
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php
           grep -Fq -- 'Ranking database service is unavailable.' modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php

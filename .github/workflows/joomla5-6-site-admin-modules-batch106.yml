@@ -12,6 +12,7 @@ on:
       - 'admin/tmpl/smextxmleditor/default.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch106.yml'
   pull_request:
     branches: [joomla5-6]
@@ -24,6 +25,7 @@ on:
       - 'admin/tmpl/smextxmleditor/default.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch106.yml'
 
 permissions:
@@ -43,13 +45,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
 
           files=(
             site/tmpl/allplaygrounds/default.php
             site/tmpl/allprojects/default.php
             admin/tmpl/smquotetxt/default.php
             admin/tmpl/smextxmleditor/default.php
-            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -89,16 +92,8 @@ jobs:
             fi
           done
 
-          module_bridge=modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
-          grep -Fq 'use Diddipoeler\Module\SportsManagementRquotes\Site\Helper\RquotesHelper;' "$module_bridge"
-          grep -Fq 'use Joomla\CMS\Uri\Uri;' "$module_bridge"
-          grep -Fq 'Uri::root()' "$module_bridge"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_bridge"
-          if grep -Fq '\Joomla\CMS\Uri\Uri::root()' "$module_bridge" || grep -Fq 'Factory::getDbo(' "$module_bridge"; then
-            echo 'Rquotes helper regressed to a legacy/static Joomla API form' >&2
-            exit 1
-          fi
 
+          grep -Fq 'Uri::root()' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php
           echo 'Joomla 5/6 batch 106 contracts OK'
       - name: Verify retired module helper files and native dispatchers
         shell: bash

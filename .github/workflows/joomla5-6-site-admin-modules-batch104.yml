@@ -10,6 +10,7 @@ on:
       - 'admin/src/Table/JsmgcalendarTable.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch104.yml'
   pull_request:
     branches: [joomla5-6]
@@ -20,6 +21,7 @@ on:
       - 'admin/src/Table/JsmgcalendarTable.php'
       - 'modules/mod_sportsmanagement_teamplayers/helper.php'
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch104.yml'
 
 permissions:
@@ -39,11 +41,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
 
           files=(
             site/src/Legacy/LegacyBootstrap.php
             admin/src/Table/JsmgcalendarTable.php
-            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,10 +71,7 @@ jobs:
             exit 1
           fi
 
-          teamplayers=modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$teamplayers" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$teamplayers" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          if grep -Fq 'Factory::getApplication()' "$teamplayers" modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php; then
+          if grep -Fq 'Factory::getApplication()'; then
             echo 'TeamPlayers helper regressed to Factory::getApplication()' >&2
             exit 1
           fi

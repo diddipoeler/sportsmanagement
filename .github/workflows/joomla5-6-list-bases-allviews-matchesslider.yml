@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
 
           files=(
             admin/src/Model/PlaygroundModel.php
@@ -47,12 +47,12 @@ jobs:
             modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php
             modules/mod_sportsmanagement_playground_ticker/tmpl/default.php
-            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
             modules/mod_sportsmanagement_playgroundplan/services/provider.php
             modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
             modules/mod_sportsmanagement_playgroundplan/tmpl/default.php
-            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php
             modules/mod_sportsmanagement_randomplayer/services/provider.php
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php
@@ -85,17 +85,12 @@ jobs:
           slider_helper=modules/mod_sportsmanagement_matchesslider/src/Helper/MatchesSliderHelper.php
           playground_dispatcher=modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
           plan_helper=modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
-          plan_legacy=modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           random_dispatcher=modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
-          random_legacy=modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
-          random_legacy_compatibility='modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
 
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$slider_helper"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$playground_dispatcher"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$plan_helper"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$plan_legacy" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$random_dispatcher"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$random_legacy" "$random_legacy_compatibility"
 
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$slider_helper"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php

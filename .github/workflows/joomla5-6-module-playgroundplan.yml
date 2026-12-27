@@ -32,9 +32,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
 
           files=(
-            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
             modules/mod_sportsmanagement_playgroundplan/services/provider.php
             modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
@@ -59,7 +60,6 @@ jobs:
           provider=modules/mod_sportsmanagement_playgroundplan/services/provider.php
           dispatcher=modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
           helper=modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
-          bridge=modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           template=modules/mod_sportsmanagement_playgroundplan/tmpl/default.php
 
           grep -Fq 'ModuleDispatcherFactory' "$provider"
@@ -74,12 +74,9 @@ jobs:
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$helper"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$helper"
           grep -Fq 'SiteRouteHelper::view(' "$helper"
-          grep -Fq 'final class PlaygroundPlanCompatibilityHelper' "$bridge" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$bridge" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$bridge" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           grep -Fq 'data-jsm-playgroundplan-ticker' "$template"
 
-          if grep -E -- 'sportsmanagementHelperRoute::|http_build_query\(|use Joomla\\CMS\\Router\\Route;|Factory::getDbo\(|Factory::getDBO\(|\\Joomla\\CMS\\Factory::|\$app->getContainer\(|->getApplication\(\)->getContainer\(|JLoader::|jimport\(' "$dispatcher" "$helper" "$bridge" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php "$template"; then
+          if grep -E -- 'sportsmanagementHelperRoute::|http_build_query\(|use Joomla\\CMS\\Router\\Route;|Factory::getDbo\(|Factory::getDBO\(|\\Joomla\\CMS\\Factory::|\$app->getContainer\(|->getApplication\(\)->getContainer\(|JLoader::|jimport\(' "$dispatcher" "$helper" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php "$template"; then
             echo 'Playground Plan regressed to a legacy/protected Joomla runtime API' >&2
             exit 1
           fi

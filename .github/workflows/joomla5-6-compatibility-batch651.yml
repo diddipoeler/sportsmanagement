@@ -9,6 +9,7 @@ on:
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch651.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch651.yml'
 
 permissions:
@@ -37,11 +39,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
 
           files=(
             admin/src/Model/MatchLegacyModel.php
             site/src/Model/NextmatchModel.php
-            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
+            modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -74,13 +77,6 @@ jobs:
               if required not in segment:
                   raise SystemExit(f'Missing Previous-match PHP slug builder: {required}')
 
-          rquotes = Path('modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php').read_text()
-          if 'private static function joomlaDatabase(): DatabaseInterface' not in rquotes:
-              raise SystemExit('Rquotes Joomla DB helper is missing')
-          if '$database = self::joomlaDatabase();' not in rquotes:
-              raise SystemExit('Rquotes nativeData() does not use centralized DB access')
-          if rquotes.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
-              raise SystemExit('Rquotes helper should have exactly one Joomla DB container access')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

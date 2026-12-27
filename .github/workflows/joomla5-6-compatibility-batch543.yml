@@ -14,6 +14,7 @@ on:
       - 'admin/src/Model/SeasonModel.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch543.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -28,6 +29,7 @@ on:
       - 'admin/src/Model/SeasonModel.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch543.yml'
 
 permissions:
@@ -46,6 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/season.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/division.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/eventtype.php
@@ -54,7 +57,7 @@ jobs:
             admin/src/Model/DivisionModel.php
             admin/src/Model/EventtypeModel.php
             admin/src/Model/SeasonModel.php
-            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,8 +71,6 @@ jobs:
           grep -Fq 'class_alias($native, $legacy)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           grep -Fq 'SportsManagementAdminModel' admin/src/Legacy/LegacyModelAliases.php
-          grep -Fq -- 'public static function getTeamLink(object $item, $params, object $project): string' modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
-          grep -Fq -- '$registry = $params instanceof Registry ? $params : new Registry((array) $params);' modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
       - name: Verify retired module helpers and native dispatchers
         shell: bash
         run: |

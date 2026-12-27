@@ -19,6 +19,7 @@ on:
       - 'admin/src/Controller/TreetosController.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.xml'
       - 'modules/mod_sportsmanagement_randomplayer/services/provider.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
@@ -41,6 +42,7 @@ on:
       - 'admin/src/Controller/TreetosController.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.xml'
       - 'modules/mod_sportsmanagement_randomplayer/services/provider.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php'
@@ -57,6 +59,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
 
           files=(
             admin/controllers/rosterposition.php
@@ -66,7 +69,7 @@ jobs:
             admin/controllers/treetomatch.php
             admin/controllers/treetonode.php
             admin/controllers/treetos.php
-            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
+            modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php
             modules/mod_sportsmanagement_randomplayer/services/provider.php
             modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
           )
@@ -108,7 +111,6 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/treetomatch.php TreetomatchController sportsmanagementControllertreetomatch
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/treetonode.php TreetonodeController sportsmanagementControllertreetonode
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/treetos.php TreetosController sportsmanagementControllertreetos
-          grep -Fq 'RandomPlayerHelper' modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_randomplayer/services/provider.php
           grep -Fq 'AbstractModuleDispatcher' modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php
 

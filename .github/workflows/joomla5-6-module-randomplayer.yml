@@ -35,13 +35,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
 
           base=modules/mod_sportsmanagement_randomplayer
           manifest="$base/mod_sportsmanagement_randomplayer.xml"
           entry="$base/mod_sportsmanagement_randomplayer.php"
           test ! -e "$entry"
           test ! -e "$base/helper.php"
-          compatibility_helper="$base/src/Helper/RandomPlayerCompatibilityHelper.php"
           provider="$base/services/provider.php"
           dispatcher="$base/src/Dispatcher/Dispatcher.php"
           native_helper="$base/src/Helper/RandomPlayerHelper.php"
@@ -50,7 +50,6 @@ jobs:
           route_helper=site/src/Helper/SiteRouteHelper.php
 
           files=(
-            "$compatibility_helper"
             "$provider"
             "$dispatcher"
             "$native_helper"
@@ -98,8 +97,6 @@ jobs:
           grep -Fq '#__sportsmanagement_season_team_person_id' "$native_helper"
           grep -Fq '#__sportsmanagement_project_team' "$native_helper"
 
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$compatibility_helper"
-          grep -Fq '(new RandomPlayerHelper())->getData($registry, $database)' "$compatibility_helper"
           grep -Fq "require __DIR__ . '/native.php';" "$default_layout"
           grep -Fq '$row->player_url' "$native_layout"
           grep -Fq '$row->team_url' "$native_layout"

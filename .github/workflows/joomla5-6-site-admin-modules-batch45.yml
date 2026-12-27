@@ -12,6 +12,7 @@ on:
       - 'admin/src/Field/AgegrouplistField.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch45.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -27,6 +28,7 @@ on:
       - 'admin/src/Field/AgegrouplistField.php'
       - 'modules/mod_sportsmanagement_playgroundplan/helper.php'
       - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch45.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -42,12 +44,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/agegrouplist.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionusers.php
 
           files=(
             site/src/Controller/PredictionusersController.php
-            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
+            modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -64,15 +67,8 @@ jobs:
           grep -Fq 'is_file($file)' site/src/Legacy/LegacySiteControllerAliases.php
 
 
-          playground='modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php'
           test ! -e modules/mod_sportsmanagement_playgroundplan/helper.php
           grep -Fq "getHelper('PlaygroundPlanHelper')" modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class PlaygroundPlanCompatibilityHelper' modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq 'final class PlaygroundPlanCompatibilityHelper' "$playground" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$playground" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$playground" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-          ! grep -Fq '$app->getContainer()' "$playground" modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php
-
           if grep -n '@version[[:space:]]*4\.24' "${files[@]}"; then
             echo 'Old 4.24 metadata remains in Batch 45 PHP files.' >&2
             exit 1

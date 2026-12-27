@@ -44,11 +44,11 @@ namespace {
     $modules = [
         'google_calendar' => ['GoogleCalendar', 'GoogleCalendarCompatibilityHelper', ['ModJSMGoogleCalendarHelper', 'ModGoogleCalendarHelper']],
         'gcalendar' => ['Gcalendar', 'GcalendarHelper', ['sportsmanagementModGCalendarHelper']],
-        'rquotes' => ['Rquotes', 'RquotesCompatibilityHelper', ['modRquotesHelper']],
+        'rquotes' => ['Rquotes', 'RquotesHelper', ['modRquotesHelper']],
         'clubicons' => ['Clubicons', 'ClubiconsHelper', ['modJSMClubiconsHelper']],
         'count_rekord' => ['CountRekord', 'CountRekordHelper', ['modJSMStatistikRekordHelper']],
         'new_project' => ['NewProject', 'NewProjectHelper', ['modJSMNewProjectHelper']],
-        'randomplayer' => ['RandomPlayer', 'RandomPlayerCompatibilityHelper', ['modJSMRandomplayerHelper']],
+        'randomplayer' => ['RandomPlayer', 'RandomPlayerHelper', ['modJSMRandomplayerHelper']],
         'trainingsdata' => ['TrainingsData', 'TrainingsDataHelper', ['modJSMTrainingsData']],
         'teamstatistics_counter' => ['TeamStatisticsCounter', 'TeamStatisticsCounterHelper', ['modJSMTeamStatisticsCounter']],
         'club_birthday' => ['ClubBirthday', 'ClubBirthdayCompatibilityHelper', ['modSportsmanagementClubBirthdayHelper']],
@@ -58,12 +58,12 @@ namespace {
         'act_season' => ['ActSeason', 'ActSeasonCompatibilityHelper', ['modJSMActSeasonHelper', 'ModSportsmanagementActSeasonHelper']],
         'birthday' => ['Birthday', 'BirthdayCompatibilityHelper', ['modSportsmanagementBirthdayHelper']],
         'firstleagueoverview' => ['FirstLeagueOverview', 'FirstLeagueOverviewCompatibilityHelper', ['modjsmfirstleagueoverview']],
-        'playgroundplan' => ['PlaygroundPlan', 'PlaygroundPlanCompatibilityHelper', ['modSportsmanagementPlaygroundplanHelper']],
+        'playgroundplan' => ['PlaygroundPlan', 'PlaygroundPlanHelper', ['modSportsmanagementPlaygroundplanHelper']],
         'projectmap' => ['ProjectMap', 'ProjectMapHelper', ['modJSMprojectmaphelper']],
         'ranking' => ['Ranking', 'RankingCompatibilityHelper', ['modJSMRankingHelper']],
         'sports_type_statistics' => ['SportsTypeStatistics', 'SportsTypeStatisticsCompatibilityHelper', ['modJSMSportsHelper']],
-        'teamplayers' => ['TeamPlayers', 'TeamPlayersCompatibilityHelper', ['modSportsmanagementTeamPlayersHelper']],
-        'teamstats_ranking' => ['TeamStatsRanking', 'TeamStatsRankingCompatibilityHelper', ['modSportsmanagementTeamStatHelper']],
+        'teamplayers' => ['TeamPlayers', 'TeamPlayersHelper', ['modSportsmanagementTeamPlayersHelper']],
+        'teamstats_ranking' => ['TeamStatsRanking', 'TeamStatsRankingHelper', ['modSportsmanagementTeamStatHelper']],
     ];
 
     $nativeByAlias = [];
@@ -106,10 +106,11 @@ namespace {
 
     // Retained facades keep historical shapes; retired modules verify the native instance API.
     $publicContracts = [
+        'modRquotesHelper' => ['getData' => [false, false]],
         'modJSMClubiconsHelper' => ['getData' => [false, false]],
         'modJSMStatistikRekordHelper' => ['getData' => [false, false]],
         'modJSMNewProjectHelper' => ['getData' => [false, false]],
-        'modJSMRandomplayerHelper' => ['getData' => [true, true]],
+        'modJSMRandomplayerHelper' => ['getData' => [false, false]],
         'modJSMTrainingsData' => ['getData' => [false, false]],
         'modJSMTeamStatisticsCounter' => ['getData' => [false, false]],
         'modSportsmanagementClubBirthdayHelper' => ['getData' => [true, false], 'jsm_birthday_sort' => [true, false]],
@@ -119,12 +120,12 @@ namespace {
         'modJSMActSeasonHelper' => ['getData' => [true, false], 'getDataFederation' => [true, false], 'getDataCcountryFederation' => [true, false]],
         'modSportsmanagementBirthdayHelper' => ['getData' => [true, false]],
         'modjsmfirstleagueoverview' => ['getData' => [true, false], 'getfederations' => [true, false]],
-        'modSportsmanagementPlaygroundplanHelper' => ['getData' => [true, true], 'getTeams' => [true, false], 'getTeamLogo' => [true, false]],
+        'modSportsmanagementPlaygroundplanHelper' => ['getData' => [false, false]],
         'modJSMprojectmaphelper' => ['getData' => [false, false]],
         'modJSMRankingHelper' => ['getData' => [true, true], 'getShrinkedDataAroundOneTeam' => [true, false], 'getCountGames' => [true, false], 'getColValue' => [true, false], 'getLogo' => [true, false], 'getTeamLink' => [true, false]],
         'modJSMSportsHelper' => ['getData' => [true, true]],
-        'modSportsmanagementTeamPlayersHelper' => ['getData' => [true, true], 'getPlayerLink' => [true, false], 'getPlayerLinkAndFlag' => [true, false], 'getPlayerMinsPlayed' => [true, false]],
-        'modSportsmanagementTeamStatHelper' => ['getData' => [true, true], 'getLogo' => [true, false], 'getTeamLink' => [true, false], 'getStatIcon' => [true, false]],
+        'modSportsmanagementTeamPlayersHelper' => ['getData' => [false, false]],
+        'modSportsmanagementTeamStatHelper' => ['getData' => [false, false]],
         'modSportsmanagementBirthdayDataHelper' => ['getData' => [false, false]],
     ];
     foreach ($publicContracts as $alias => $methods) {
@@ -141,8 +142,7 @@ namespace {
     if ($calendar->nextEvents(5) !== []) {
         throw new \RuntimeException('Malformed credentials reached the native Google Calendar transport.');
     }
-    if ((new \ReflectionMethod($nativeByAlias['sportsmanagementModGCalendarHelper'], 'getCalendars'))->isStatic()
-        || !(new \ReflectionMethod($nativeByAlias['modRquotesHelper'], 'getRandomRquote'))->isStatic()) {
+    if ((new \ReflectionMethod($nativeByAlias['sportsmanagementModGCalendarHelper'], 'getCalendars'))->isStatic()) {
         throw new \RuntimeException('Historical static module API changed.');
     }
 
