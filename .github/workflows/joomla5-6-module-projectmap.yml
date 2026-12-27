@@ -71,6 +71,10 @@ jobs:
           grep -Fq 'addScriptOptions(' "$dispatcher"
           grep -Fq 'SiteRouteHelper::view(' "$helper"
           grep -Fq "require __DIR__ . '/default.php';" "$vector"
+          test -f modules/mod_sportsmanagement_projectmap/dist/index.html
+          test "$(find modules/mod_sportsmanagement_projectmap/dist -type f | wc -l)" -eq 1
+          test -f modules/mod_sportsmanagement_projectmap/htmlworldmap/projectmap-init.js
+          test -f modules/mod_sportsmanagement_projectmap/htmlworldmap/worldmap.js
 
           if grep -E -- 'sportsmanagementHelperRoute::|http_build_query\(|use Joomla\\CMS\\Router\\Route;|Factory::getDbo\(|Factory::getDBO\(|\$app->getContainer\(|JLoader::|jimport\(' "$dispatcher" "$helper"; then
             echo 'Project Map regressed to a legacy Joomla/runtime API' >&2

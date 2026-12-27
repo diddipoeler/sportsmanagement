@@ -271,6 +271,31 @@ def audit(root, archive_names=None):
             for name in archive_names):
         errors.append("Retired Google Calendar FullCalendar distribution in installer")
 
+    # Project Map uses only the native htmlworldmap initializer and runtime.
+    # Keep the declared dist directory placeholder to preserve existing files
+    # on Joomla updates, but do not ship the obsolete vector-map distribution.
+    projectmap = root / "modules/mod_sportsmanagement_projectmap"
+    projectmap_dist = projectmap / "dist"
+    placeholder = projectmap_dist / "index.html"
+    check_file(placeholder)
+    for path in projectmap_dist.rglob("*"):
+        if (path.is_file() or path.is_symlink()) and path != placeholder:
+            errors.append(f"Retired Project Map vector asset returned: {path.relative_to(root)}")
+    dist_prefix = projectmap_dist.relative_to(root).as_posix() + "/"
+    if archive_names is not None and any(
+            name.startswith(dist_prefix) and name != dist_prefix + "index.html"
+            for name in archive_names):
+        errors.append("Retired Project Map vector assets in installer")
+    for filename in ("htmlworldmap/projectmap-init.js", "htmlworldmap/worldmap.js",
+                     "tmpl/default.php", "tmpl/vectormap.php"):
+        check_file(projectmap / filename)
+    for historical_note in ("site/views/editmatch/tmpl/phpcs.txt",
+                            "site/views/jltournamenttree/tmpl/default.txt"):
+        if (root / historical_note).exists() or (root / historical_note).is_symlink():
+            errors.append(f"Retired development file returned: {historical_note}")
+        if archive_names is not None and historical_note in archive_names:
+            errors.append(f"Retired development file in installer: {historical_note}")
+
     print("Path coverage is not proof of feature parity or runtime compatibility.")
     if errors:
         raise SystemExit("\n".join(errors))

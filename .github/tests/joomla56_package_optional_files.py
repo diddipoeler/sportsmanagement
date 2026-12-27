@@ -1859,9 +1859,23 @@ class OptionalFilesTest(unittest.TestCase):
                     <folder>src</folder><folder>services</folder></files></extension>""")
                 write(base + "/test/services/provider.php", "<?php")
                 write(base + "/test/src/Example.php", "<?php")
+            projectmap = "modules/mod_sportsmanagement_projectmap"
+            for filename in ("dist/index.html", "htmlworldmap/projectmap-init.js",
+                             "htmlworldmap/worldmap.js", "tmpl/default.php",
+                             "tmpl/vectormap.php"):
+                write(projectmap + "/" + filename, "fixture")
             names = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
             with contextlib.redirect_stdout(io.StringIO()):
                 audit.audit(root, names)
+                retired_map = projectmap + "/dist/jquery.vmap.js"
+                with self.assertRaisesRegex(SystemExit, "Retired Project Map vector assets in installer"):
+                    audit.audit(root, names | {retired_map})
+                write(retired_map, "legacy vector map")
+                with self.assertRaisesRegex(SystemExit, "Retired Project Map vector asset returned"):
+                    audit.audit(root, names)
+                (root / retired_map).unlink()
+                with self.assertRaisesRegex(SystemExit, "Missing installer entry: .*/htmlworldmap/worldmap.js"):
+                    audit.audit(root, names - {projectmap + "/htmlworldmap/worldmap.js"})
                 write("site/src/View/Test/tmpl/default.php", "<?php echo 'duplicate';")
                 with self.assertRaisesRegex(SystemExit, "Nested view layout duplicates native implementation"):
                     audit.audit(root, names)
@@ -2333,7 +2347,12 @@ class OptionalFilesTest(unittest.TestCase):
     def test_development_exclusions_are_exact(self):
         self.assertEqual({p.name for p in BUILDER.DEVELOPMENT_FILES},
                          {"Outlines.psd", "phpunit.xml", "phpcs.txt", "default.txt"})
-        self.assertTrue(all((ROOT / p).is_file() for p in BUILDER.DEVELOPMENT_FILES))
+        retired = {
+            PurePosixPath("site/views/editmatch/tmpl/phpcs.txt"),
+            PurePosixPath("site/views/jltournamenttree/tmpl/default.txt"),
+        }
+        self.assertTrue(all(not (ROOT / p).exists() for p in retired))
+        self.assertTrue(all((ROOT / p).is_file() for p in BUILDER.DEVELOPMENT_FILES - retired))
 
 
 if __name__ == "__main__":

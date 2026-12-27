@@ -536,6 +536,17 @@ jobs:
       - name: Seed original retired module helpers and local customization
         if: matrix.scenario == 'upgrade'
         run: python3 .github/tests/joomla56_module_upgrade_cleanup.py seed
+      - name: Seed customized historical Project Map assets
+        if: matrix.scenario == 'upgrade'
+        run: |
+          set -euo pipefail
+          base=/var/www/html/modules/mod_sportsmanagement_projectmap/dist
+          # The old dist folder remains declared to preserve installed assets
+          # referenced by third-party template overrides. Modify only a CI copy.
+          docker exec jsm-joomla test -f "$base/jquery.vmap.js"
+          docker exec --user www-data jsm-joomla sh -c 'printf "\n// JSM CI customized vector asset\n" >> "$1"' sh "$base/jquery.vmap.js"
+          docker exec --user www-data jsm-joomla sh -c 'printf "// JSM CI unknown local map\n" > "$1"' sh "$base/maps/jsm-ci-local.js"
+          docker exec jsm-joomla sha256sum "$base/jquery.vmap.js" "$base/jquery.vmap.min.js" "$base/maps/jquery.vmap.world.js" "$base/maps/jsm-ci-local.js" > projectmap-legacy-before.txt
       - name: Reinstall or upgrade JSM as the Apache/PHP service user
         run: |
           set -euo pipefail
@@ -1052,6 +1063,24 @@ jobs:
               for path in builder.UNUSED_MODULE_HELPER_DEPENDENCIES:
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "-f", "/var/www/html/" + path], check=True)
           PY
+      - name: Verify native Project Map assets and preserve existing vector assets
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -euo pipefail
+          base=/var/www/html/modules/mod_sportsmanagement_projectmap
+          docker exec jsm-joomla test -f "$base/dist/index.html"
+          docker exec jsm-joomla test -f "$base/htmlworldmap/projectmap-init.js"
+          docker exec jsm-joomla test -f "$base/htmlworldmap/worldmap.js"
+          docker exec jsm-joomla test -f "$base/tmpl/vectormap.php"
+          if [[ "$SCENARIO" == "upgrade" ]]; then
+            docker exec jsm-joomla sha256sum "$base/dist/jquery.vmap.js" "$base/dist/jquery.vmap.min.js" "$base/dist/maps/jquery.vmap.world.js" "$base/dist/maps/jsm-ci-local.js" > projectmap-legacy-after.txt
+            diff -u projectmap-legacy-before.txt projectmap-legacy-after.txt
+          else
+            docker exec jsm-joomla test ! -e "$base/dist/jquery.vmap.js"
+            docker exec jsm-joomla test ! -e "$base/dist/jquery.vmap.min.js"
+            docker exec jsm-joomla test ! -e "$base/dist/maps"
+          fi
       - name: Resolve installed native module and plugin service providers
         run: |
           docker cp .github/tests/joomla56_native_extension_providers.php jsm-joomla:/tmp/jsm-native-extension-providers.php
