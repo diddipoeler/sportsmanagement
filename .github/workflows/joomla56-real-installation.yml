@@ -1028,9 +1028,12 @@ jobs:
               cleanup = json.loads(archive.read("jsm-legacy-cleanup.json"))
               assert set(builder.UNUSED_MODULE_HELPER_DEPENDENCIES) <= names
               for path in paths:
-                  assert (str(path) in names) != reduced and str(path) not in cleanup, path
+                  retired = str(path) in builder.SOURCE_RETIRED_MODULE_HELPERS
+                  assert (str(path) in names) != (reduced or retired) and str(path) not in cleanup, path
+                  if retired:
+                      assert not (root / path).exists(), path
                   target = "/var/www/html/" + str(path)
-                  if reduced:
+                  if reduced or retired:
                       if os.environ["SCENARIO"] == "upgrade":
                           subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
                       subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)

@@ -9,6 +9,7 @@ on:
       - 'admin/src/View/Jlxmlexports/HtmlView.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch178.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'admin/src/View/Jlxmlexports/HtmlView.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch178.yml'
 
 permissions:
@@ -38,10 +40,11 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/uefawertung/view.html.php
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
           files=(
             site/src/View/Uefawertung/HtmlView.php
             admin/src/View/Jlxmlexports/HtmlView.php
-            modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
+            modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -58,9 +61,6 @@ jobs:
 
           grep -Fq -- 'Native Joomla 5/6 administrator XML export view.' admin/src/View/Jlxmlexports/HtmlView.php
 
-          grep -Fq -- 'SportsManagement New Project legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
-          grep -Fq -- "if (!\$app->isClient('site'))" modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
           grep -Fq -- "if (!\$app instanceof SiteApplication || !\$app->isClient('site'))" site/src/Service/SportsManagementSiteApplicationResolver.php
 
           echo 'Joomla 5/6 batch 178 contracts OK.'

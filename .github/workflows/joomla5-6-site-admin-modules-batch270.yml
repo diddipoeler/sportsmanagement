@@ -29,10 +29,13 @@ on:
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
       - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch270.yml'
   pull_request:
     branches:
@@ -63,10 +66,13 @@ on:
       - 'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php'
       - 'modules/mod_sportsmanagement_uefawertung/helper.php'
       - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch270.yml'
 
 permissions:
@@ -86,6 +92,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
           files=(
             site/views/teaminfo/tmpl/default_divisions_league.php
             site/views/teaminfo/tmpl/default_friendly_matches.php
@@ -98,9 +105,9 @@ jobs:
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
-            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
-            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
+            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php
+            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php
           )
           for file in "${files[@]}"; do
             if [[ ! -e "$file" && "$file" =~ ^(admin|site)/views/[^/]+/tmpl/ ]]; then
@@ -137,9 +144,6 @@ jobs:
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
             modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
-            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
-            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
           )
           for file in "${helpers[@]}"; do
             sources=("$file")
@@ -157,9 +161,6 @@ jobs:
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
-          grep -Fq -- '?DatabaseInterface $database = null' modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
           echo 'Joomla 5/6 batch 270 contracts OK.'
       - name: Verify retired module helpers and native dispatchers
         shell: bash

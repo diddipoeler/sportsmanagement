@@ -80,7 +80,9 @@ jobs:
           grep -Fq "\$model->save(\$matchData)" "$controller"
 
           # Press-report upload safety and compatibility contracts.
-          grep -Fq "\$this->checkToken();" "$controller"
+          grep -Fq "\$this->assertMatchWritePermission('core.edit');" "$controller"
+          grep -Fq "Session::checkToken('post')" "$controller"
+          grep -Fq 'assertMatchPermission($permission)' "$controller"
           grep -Fq "['zip', 'csv']" "$controller"
           grep -Fq 'MAX_PRESS_REPORT_BYTES' "$controller"
           grep -Fq 'random_bytes(12)' "$controller"
@@ -90,12 +92,15 @@ jobs:
           grep -Fq 'realpath($baseDirectory)' "$controller"
           grep -Fq 'File::upload' "$controller"
           grep -Fq 'File::copy' "$controller"
-          grep -Fq 'File::move' "$controller"
+          grep -Fq 'if (!@rename($replacement, $target))' "$controller"
+          grep -Fq '$replacement = $targetDirectory . DIRECTORY_SEPARATOR' "$controller"
+          grep -Fq '$target = $targetDirectory . DIRECTORY_SEPARATOR' "$controller"
+          grep -Fq 'File::delete($replacement)' "$controller"
+          test "$(grep -Ec '@[[:space:]]*rename\(' "$controller")" -eq 1
           grep -Fq 'Folder::delete($temporaryDirectory)' "$controller"
           grep -Fq "layout=readpressebericht" "$controller"
 
-          if grep -Fq "JPATH_SITE . DIRECTORY_SEPARATOR . 'tmp' . DIRECTORY_SEPARATOR . \$upload['name']" "$controller" \
-            || grep -Eq '@[[:space:]]*rename\(' "$controller"; then
+          if grep -Fq "JPATH_SITE . DIRECTORY_SEPARATOR . 'tmp' . DIRECTORY_SEPARATOR . \$upload['name']" "$controller"; then
             echo 'MatchController contains the legacy shared-tmp/unchecked rename press-report path' >&2
             exit 1
           fi

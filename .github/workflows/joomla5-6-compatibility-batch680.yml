@@ -8,6 +8,7 @@ on:
       - 'site/src/Model/IcalModel.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch680.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/Model/IcalModel.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch680.yml'
 
 permissions:
@@ -35,11 +37,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
 
           files=(
             admin/src/Model/ProjectModel.php
             site/src/Model/IcalModel.php
-            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -70,19 +73,6 @@ jobs:
           if ical.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('IcalModel should have exactly one Joomla DB container access')
 
-          counter = Path('modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php').read_text()
-          if 'private static function siteApplication(): CMSApplicationInterface' not in counter:
-              raise SystemExit('TeamStatisticsCounter legacy site application helper is missing')
-          if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in counter:
-              raise SystemExit('TeamStatisticsCounter legacy Joomla DB helper is missing')
-          if '$app = self::siteApplication();' not in counter:
-              raise SystemExit('TeamStatisticsCounter legacy helper bypasses centralized site application access')
-          if '$database = self::joomlaDatabase($database);' not in counter:
-              raise SystemExit('TeamStatisticsCounter legacy helper bypasses centralized Joomla DB access')
-          if counter.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
-              raise SystemExit('TeamStatisticsCounter should resolve the site application only in its centralized helper')
-          if counter.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
-              raise SystemExit('TeamStatisticsCounter should have exactly one Joomla DB container access')
           PY
       - name: Verify retired module helpers and native dispatchers
         shell: bash

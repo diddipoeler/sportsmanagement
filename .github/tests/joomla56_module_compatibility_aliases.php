@@ -47,14 +47,14 @@ namespace {
         'rquotes' => ['Rquotes', 'RquotesCompatibilityHelper', ['modRquotesHelper']],
         'clubicons' => ['Clubicons', 'ClubiconsCompatibilityHelper', ['modJSMClubiconsHelper']],
         'count_rekord' => ['CountRekord', 'CountRekordCompatibilityHelper', ['modJSMStatistikRekordHelper']],
-        'new_project' => ['NewProject', 'NewProjectCompatibilityHelper', ['modJSMNewProjectHelper']],
+        'new_project' => ['NewProject', 'NewProjectHelper', ['modJSMNewProjectHelper']],
         'randomplayer' => ['RandomPlayer', 'RandomPlayerCompatibilityHelper', ['modJSMRandomplayerHelper']],
-        'trainingsdata' => ['TrainingsData', 'TrainingsDataCompatibilityHelper', ['modJSMTrainingsData']],
-        'teamstatistics_counter' => ['TeamStatisticsCounter', 'TeamStatisticsCounterCompatibilityHelper', ['modJSMTeamStatisticsCounter']],
+        'trainingsdata' => ['TrainingsData', 'TrainingsDataHelper', ['modJSMTrainingsData']],
+        'teamstatistics_counter' => ['TeamStatisticsCounter', 'TeamStatisticsCounterHelper', ['modJSMTeamStatisticsCounter']],
         'club_birthday' => ['ClubBirthday', 'ClubBirthdayCompatibilityHelper', ['modSportsmanagementClubBirthdayHelper']],
         'eventsranking' => ['EventsRanking', 'EventsRankingCompatibilityHelper', ['modSMEventsrankingHelper']],
         'playground_ticker' => ['PlaygroundTicker', 'PlaygroundTickerCompatibilityHelper', ['modJSMPlaygroundTicker', 'modJSMPlaygroundTickerHelper', 'ModSportsmanagementPlaygroundTickerHelper']],
-        'uefawertung' => ['UefaWertung', 'UefaWertungCompatibilityHelper', ['modJSMUefaWERTUNG']],
+        'uefawertung' => ['UefaWertung', 'UefaWertungHelper', ['modJSMUefaWERTUNG']],
         'act_season' => ['ActSeason', 'ActSeasonCompatibilityHelper', ['modJSMActSeasonHelper', 'ModSportsmanagementActSeasonHelper']],
         'birthday' => ['Birthday', 'BirthdayCompatibilityHelper', ['modSportsmanagementBirthdayHelper']],
         'firstleagueoverview' => ['FirstLeagueOverview', 'FirstLeagueOverviewCompatibilityHelper', ['modjsmfirstleagueoverview']],
@@ -104,18 +104,18 @@ namespace {
         throw new \RuntimeException('Native Ranking compatibility helper no longer extends stdClass.');
     }
 
-    // Ensure the historical public method shape, including static and reference parameters.
+    // Retained facades keep historical shapes; retired modules verify the native instance API.
     $publicContracts = [
         'modJSMClubiconsHelper' => ['__construct' => [false, false]],
         'modJSMStatistikRekordHelper' => ['getData' => [true, false]],
-        'modJSMNewProjectHelper' => ['getData' => [true, false]],
+        'modJSMNewProjectHelper' => ['getData' => [false, false]],
         'modJSMRandomplayerHelper' => ['getData' => [true, true]],
-        'modJSMTrainingsData' => ['getData' => [true, false]],
-        'modJSMTeamStatisticsCounter' => ['getData' => [true, false]],
+        'modJSMTrainingsData' => ['getData' => [false, false]],
+        'modJSMTeamStatisticsCounter' => ['getData' => [false, false]],
         'modSportsmanagementClubBirthdayHelper' => ['getData' => [true, false], 'jsm_birthday_sort' => [true, false]],
         'modSMEventsrankingHelper' => ['getData' => [true, true], 'getLogo' => [true, false], 'getTeamLink' => [true, false], 'printName' => [true, false], 'getEventIcon' => [true, false]],
         'modJSMPlaygroundTicker' => ['getData' => [true, false], 'getEstadios_Proyecto' => [true, false]],
-        'modJSMUefaWERTUNG' => ['getData' => [true, false], 'getSeasonNames' => [true, false]],
+        'modJSMUefaWERTUNG' => ['getData' => [false, false]],
         'modJSMActSeasonHelper' => ['getData' => [true, false], 'getDataFederation' => [true, false], 'getDataCcountryFederation' => [true, false]],
         'modSportsmanagementBirthdayHelper' => ['getData' => [true, false]],
         'modjsmfirstleagueoverview' => ['getData' => [true, false], 'getfederations' => [true, false]],

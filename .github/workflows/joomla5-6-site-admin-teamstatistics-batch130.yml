@@ -14,6 +14,7 @@ on:
       - 'admin/src/Model/TreetosModel.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/helper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php'
       - 'modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php'
       - '.github/workflows/joomla5-6-site-admin-teamstatistics-batch130.yml'
   pull_request:
@@ -48,12 +49,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treeto.php
 
           files=(
             admin/models/treeto.php
             admin/models/treetos.php
-            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php
           )
 
@@ -110,12 +112,9 @@ jobs:
           grep -Fq "\\defined('_JEXEC') or die;" admin/src/Model/TreetosModel.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treetos.php
 
-          helper=modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
-          helper_compatibility='modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
+          helper=modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
           dispatcher=modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php
 
-          grep -Fq 'use Joomla\CMS\Factory;' "$helper" "$helper_compatibility"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$helper" "$helper_compatibility"
           grep -Fq 'use Joomla\CMS\Factory;' "$dispatcher"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$dispatcher"
 

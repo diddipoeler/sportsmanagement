@@ -29,9 +29,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
 
           files=(
-            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
+            modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
             modules/mod_sportsmanagement_teamstatistics_counter/services/provider.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
@@ -51,8 +52,6 @@ jobs:
 
           dispatcher=modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php
           helper=modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
-          bridge=modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
-          bridge_compatibility='modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php'
           provider=modules/mod_sportsmanagement_teamstatistics_counter/services/provider.php
 
           grep -Fq 'ModuleDispatcherFactory' "$provider"
@@ -61,10 +60,9 @@ jobs:
           grep -Fq 'if ($data === false)' "$dispatcher"
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$dispatcher"
           grep -Fq 'getWebAssetManager()' "$dispatcher"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$bridge" "$bridge_compatibility"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$helper"
 
-          if grep -E -- 'Factory::getApplication\(\)|Factory::getDbo\(|Factory::getDBO\(|\\Joomla\\CMS\\Factory::|\$app->getContainer\(|\$app->input|JLoader::|jimport\(|JError::' "$dispatcher" "$helper" "$bridge" "$bridge_compatibility"; then
+          if grep -E -- 'Factory::getApplication\(\)|Factory::getDbo\(|Factory::getDBO\(|\\Joomla\\CMS\\Factory::|\$app->getContainer\(|\$app->input|JLoader::|jimport\(|JError::' "$dispatcher" "$helper"; then
             echo 'Team Statistics Counter regressed to a legacy Joomla/runtime API' >&2
             exit 1
           fi

@@ -60,6 +60,7 @@ $validatedBridges = [
 ];
 
 $retiredBridges = [
+    'project.php', 'projects.php', 'match.php', 'matches.php',
     'databasetool.php',
     'cpanel.php',
     'season.php',

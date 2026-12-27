@@ -8,6 +8,7 @@ on:
       - 'site/src/Model/ScoresheetModel.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch682.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/Model/ScoresheetModel.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch682.yml'
 
 permissions:
@@ -35,11 +37,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
 
           files=(
             admin/src/Model/PlaygroundModel.php
             site/src/Model/ScoresheetModel.php
-            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
+            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -70,19 +73,6 @@ jobs:
           if '\\Joomla\\CMS\\Factory::getContainer()->get(DatabaseInterface::class)' in scoresheet:
               raise SystemExit('ScoresheetModel still contains fully-qualified direct Joomla DB access')
 
-          trainings = Path('modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php').read_text()
-          if 'private static function siteApplication(): CMSApplicationInterface' not in trainings:
-              raise SystemExit('TrainingsData legacy site application helper is missing')
-          if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in trainings:
-              raise SystemExit('TrainingsData legacy Joomla DB helper is missing')
-          if '$app = self::siteApplication();' not in trainings:
-              raise SystemExit('TrainingsData legacy helper bypasses centralized site application access')
-          if '$database = self::joomlaDatabase($database);' not in trainings:
-              raise SystemExit('TrainingsData legacy helper bypasses centralized Joomla DB access')
-          if trainings.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
-              raise SystemExit('TrainingsData should resolve the site application only in its centralized helper')
-          if trainings.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
-              raise SystemExit('TrainingsData should have exactly one Joomla DB container access')
           PY
       - name: Verify retired module helpers and native dispatchers
         shell: bash

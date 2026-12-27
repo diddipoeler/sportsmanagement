@@ -61,6 +61,7 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/trainingdata.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/trainingsdata.php
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
 
           files=(
             admin/controllers/teamtrainingsdata.php
@@ -73,7 +74,7 @@ jobs:
             admin/src/Model/TrainingdataModel.php
             admin/src/Model/TrainingsdataModel.php
             admin/src/Table/TeamTrainingDataTable.php
-            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
+            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php
             modules/mod_sportsmanagement_trainingsdata/services/provider.php
             modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php

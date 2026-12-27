@@ -511,10 +511,14 @@ jobs:
               assert len(module_helpers) == 23, module_helpers
               assert len(builder.NATIVE_MODULE_HELPER_TARGETS) == 22
               for path in module_helpers:
-                  assert str(path) in original and str(path) in expected, path
+                  if str(path) in builder.SOURCE_RETIRED_MODULE_HELPERS:
+                      assert not (root / path).exists(), path
+                      assert str(path) not in original and str(path) not in expected, path
+                  else:
+                      assert str(path) in original and str(path) in expected, path
+                      expected.remove(str(path))
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert set(builder.UNUSED_MODULE_HELPER_DEPENDENCIES) <= retained
-              expected.difference_update(str(path) for path in module_helpers)
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path

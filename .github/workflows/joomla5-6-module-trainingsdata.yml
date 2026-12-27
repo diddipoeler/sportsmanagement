@@ -25,9 +25,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
 
           files=(
-            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php
+            modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php
             modules/mod_sportsmanagement_trainingsdata/services/provider.php
             modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php
@@ -69,7 +70,6 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/TrainingsDataHelper.php').read_text(encoding='utf-8')
-          facade = (base / 'src/Helper/TrainingsDataCompatibilityHelper.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
 
           expected = {
@@ -82,8 +82,6 @@ jobs:
               'web asset manager': (dispatcher, 'getWebAssetManager()'),
               'database resolver': (helper, 'SportsManagementDatabaseResolver::resolve('),
               'database helper signature': (helper, 'DatabaseInterface $fallbackDatabase'),
-              'facade public database container': (facade, 'Factory::getContainer()->get(DatabaseInterface::class)'),
-              'facade native helper': (facade, '(new TrainingsDataHelper())->getData($registry, $database)'),
               'escaped layout': (template, 'htmlspecialchars('),
           }
           for name, (text, needle) in expected.items():
@@ -105,7 +103,6 @@ jobs:
           for name, text in {
               'dispatcher': dispatcher,
               'native helper': helper,
-              'compatibility facade': facade,
               'template': template,
           }.items():
               for needle in forbidden:

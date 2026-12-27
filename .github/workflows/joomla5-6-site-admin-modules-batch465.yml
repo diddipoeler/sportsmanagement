@@ -18,6 +18,7 @@ on:
       - 'admin/src/Field/UserfieldsField.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch465.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -39,6 +40,7 @@ on:
       - 'admin/src/Field/UserfieldsField.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch465.yml'
       - 'admin/src/Legacy/LegacyFormAliases.php'
       - '.github/tests/joomla56_retired_form_bridges.py'
@@ -66,12 +68,13 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsmatrix/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/resultsranking/view.html.php
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/playgroundlist2.php admin/models/fields/projectteamlist.php
           files=(
             site/src/View/Resultsmatrix/HtmlView.php
             site/src/View/Rankingmatrix/HtmlView.php
             site/src/View/Resultsranking/HtmlView.php
-            modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
+            modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -118,8 +121,6 @@ jobs:
           ! grep -Fq -- 'addCustomTag(' site/src/View/Resultsranking/HtmlView.php
           ! grep -Fq -- '->addScript(' site/src/View/Resultsranking/HtmlView.php
 
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
-          grep -Fq -- 'New Project legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
       - name: Verify retired module helpers and native dispatchers
         shell: bash
         run: |

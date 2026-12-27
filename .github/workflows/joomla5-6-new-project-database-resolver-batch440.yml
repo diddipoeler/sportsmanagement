@@ -32,8 +32,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
           files=(
-            modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php
+            modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php
             modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php
           )
           for file in "${files[@]}"; do

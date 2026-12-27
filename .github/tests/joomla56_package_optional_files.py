@@ -312,6 +312,9 @@ class OptionalFilesTest(unittest.TestCase):
         paths = BUILDER.reviewed_unused_module_helpers(ROOT)
         self.assertEqual(len(paths), 23, paths)
         self.assertEqual(len(BUILDER.NATIVE_MODULE_HELPER_TARGETS), 22)
+        self.assertEqual(len(BUILDER.SOURCE_RETIRED_MODULE_HELPERS), 4)
+        self.assertTrue(all(not (ROOT / p).exists() for p in BUILDER.SOURCE_RETIRED_MODULE_HELPERS))
+        self.assertTrue(all((ROOT / p).is_file() for p in BUILDER.UNUSED_MODULE_HELPER_TRIAL))
         self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -320,6 +323,11 @@ class OptionalFilesTest(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / name).read_bytes())
             self.assertEqual(BUILDER.reviewed_unused_module_helpers(root), paths)
+            restored = root / next(iter(BUILDER.SOURCE_RETIRED_MODULE_HELPERS))
+            restored.parent.mkdir(parents=True, exist_ok=True)
+            restored.write_text("<?php // custom helper")
+            self.assertEqual(BUILDER.reviewed_unused_module_helpers(root), set())
+            restored.unlink()
             consumer = root / "modules/custom.php"
             consumer.write_text("<?php ClubiconsCompatibilityHelper::getData();")
             self.assertEqual(BUILDER.reviewed_unused_module_helpers(root), set())

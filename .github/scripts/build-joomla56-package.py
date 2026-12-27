@@ -3695,6 +3695,13 @@ def reviewed_retired_site_special_runtime(root):
 # The native module dispatchers no longer refer to these historical helper
 # implementations. Trial all 23 together, with the exact native providers,
 # manifests, dispatcher classes and helper targets preserved.
+# Four helpers completed the Joomla 5/6 reduced matrix (52080631897).
+SOURCE_RETIRED_MODULE_HELPERS = {
+    'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php': '87dedc5829b3275237a492eb0806a14bf7c04d6cd2d24c611381ae5482c7178f',
+    'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php': 'fb5828922c5572b1571216577479d1e69a7e9c1fce04ca90c6cc8c43ec8d59d1',
+    'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php': '9ebd618cc5f9cbfd591fba2d039a6d9c0653a3433abeb9e3e660a864cf0900c2',
+    'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php': '2281ad1a67dd7d3734ea44a7395ea043a22fc55d8b11ca134907d2d7a35e6537',
+}
 UNUSED_MODULE_HELPER_TRIAL = {
     'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php': '73ccbbdb24c20510da1060c1c1b40d5e0dc8d174cda158846cda05b3894f2ebe',
     'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php': '57366ca42835d4634ff3e2e95a1e56b8f0f8b930e56d9b47e3f901c868b818b8',
@@ -3706,7 +3713,6 @@ UNUSED_MODULE_HELPER_TRIAL = {
     'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php': 'b9d14ba819f9d6d8c352c22fc971208ccf5304bd9f591d376e559a953a1a1b6d',
     'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php': 'ed23316e08b1d9f79463448e5ee61e03b6f184eff0a921fff2ece1c610680b84',
     'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php': 'a331dd25d9dd18d7079ff13b6145ff20c44655567d169dd7b4fa5f6479f03f25',
-    'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php': '87dedc5829b3275237a492eb0806a14bf7c04d6cd2d24c611381ae5482c7178f',
     'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php': 'b5c0800bd23c1f40fa224f5ed8686a3eb5e376aef3e1cc55f624a08b3e25b14c',
     'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php': 'b02cf6b2c6a66cefd8562c8fb87d2c94d4ffb54b6fbd0d1516fcaf8afdac3fb2',
     'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php': 'ed2f48e6e1a0ec6a1c2329c72cbaaf15ffdfef3f6ac28cedba1cc50b32160c9f',
@@ -3715,10 +3721,7 @@ UNUSED_MODULE_HELPER_TRIAL = {
     'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php': '09b68cb67a23169da9ce47f017418fdde8d8da89057662d36d0513dddc1cec8b',
     'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php': '0169a0d36e68bc600bc3d96522bc8593417e004365c100e91b0b2ff8f73f5fa0',
     'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php': '51c91ed1171d1f27e0abe7c3a615a32c7a0ce4ae8f36263c340f96b5dfb5794d',
-    'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php': 'fb5828922c5572b1571216577479d1e69a7e9c1fce04ca90c6cc8c43ec8d59d1',
     'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php': '7038e98f09e2eb158487384fd08ab918c224d691ec69bc1c91739c5d5b831963',
-    'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php': '9ebd618cc5f9cbfd591fba2d039a6d9c0653a3433abeb9e3e660a864cf0900c2',
-    'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php': '2281ad1a67dd7d3734ea44a7395ea043a22fc55d8b11ca134907d2d7a35e6537',
 }
 NATIVE_MODULE_HELPER_TARGETS = {
     'mod_sportsmanagement_act_season': 'ActSeasonHelper',
@@ -3841,6 +3844,11 @@ def reviewed_unused_module_helpers(root):
     candidates = reviewed_retired_helpers(root, UNUSED_MODULE_HELPER_TRIAL)
     if len(candidates) != len(UNUSED_MODULE_HELPER_TRIAL) or len(reviewed_retired_helpers(root, UNUSED_MODULE_HELPER_DEPENDENCIES)) != len(UNUSED_MODULE_HELPER_DEPENDENCIES):
         return set()
+    for name, digest in SOURCE_RETIRED_MODULE_HELPERS.items():
+        path = root / name
+        if path.is_symlink() or (path.exists() and not (path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest)):
+            return set()
+        candidates.add(PurePosixPath(name))
     for module, helper in NATIVE_MODULE_HELPER_TARGETS.items():
         base = root / "modules" / module
         try:
@@ -3960,7 +3968,9 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(special_mvc_trial)
     site_special_trial = reviewed_retired_site_special_runtime(root)
     redundant.update(site_special_trial)
-    module_helper_trial = reviewed_unused_module_helpers(root) if prune_remaining_helper_bridges else set()
+    module_helper_trial = reviewed_unused_module_helpers(root)
+    if not prune_remaining_helper_bridges:
+        module_helper_trial &= {PurePosixPath(path) for path in SOURCE_RETIRED_MODULE_HELPERS}
     redundant.update(module_helper_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0

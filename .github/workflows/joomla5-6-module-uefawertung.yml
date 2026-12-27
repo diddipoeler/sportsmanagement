@@ -25,9 +25,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
 
           files=(
-            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
+            modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php
             modules/mod_sportsmanagement_uefawertung/services/provider.php
             modules/mod_sportsmanagement_uefawertung/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php
@@ -86,7 +87,6 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/UefaWertungHelper.php').read_text(encoding='utf-8')
-          facade = (base / 'src/Helper/UefaWertungCompatibilityHelper.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
 
           expected = {
@@ -99,8 +99,6 @@ jobs:
               'web asset manager': (dispatcher, 'getWebAssetManager()'),
               'database resolver': (helper, 'SportsManagementDatabaseResolver::resolve('),
               'application interface': (helper, 'CMSApplicationInterface $app'),
-              'facade site application': (facade, 'SportsManagementSiteApplicationResolver::resolve()'),
-              'facade database': (facade, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'escaped layout': (template, 'htmlspecialchars('),
           }
 
@@ -123,7 +121,6 @@ jobs:
           for name, text in {
               'dispatcher': dispatcher,
               'native helper': helper,
-              'compatibility facade': facade,
               'template': template,
           }.items():
               for needle in forbidden:
