@@ -1269,6 +1269,62 @@ jobs:
           for client, expected in aliases.items():
               subprocess.run(["docker", "exec", "--user", "www-data", "jsm-joomla", "php", "-r", php, client, json.dumps(expected)], check=True)
           PY
+      - name: Verify native results, prediction and pagination aliases without legacy files
+        env:
+          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          from zipfile import ZipFile
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          paths = builder.reviewed_site_special_runtime_trial(root)
+          assert len(paths) == 3, paths
+          reduced = os.environ["REDUCED"] == "true"
+          base = "/var/www/html/components/com_sportsmanagement/"
+          with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
+              names = set(archive.namelist())
+              cleanup = json.loads(archive.read("jsm-legacy-cleanup.json"))
+              assert set(builder.SITE_SPECIAL_RUNTIME_DEPENDENCIES) <= names
+              for path in paths:
+                  assert (str(path) in names) != reduced and str(path) not in cleanup, path
+                  if reduced:
+                      old = base + path.relative_to("site").as_posix()
+                      if os.environ["SCENARIO"] == "upgrade":
+                          subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", old], check=True)
+                      subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", old], check=True)
+          php = r"""
+          define('_JEXEC', 1);
+          define('JPATH_SITE', '/var/www/html');
+          define('JPATH_ROOT', JPATH_SITE);
+          define('JPATH_LIBRARIES', JPATH_SITE . '/libraries');
+          define('JPATH_ADMINISTRATOR', JPATH_SITE . '/administrator');
+          require JPATH_LIBRARIES . '/vendor/autoload.php';
+          require JPATH_ADMINISTRATOR . '/components/com_sportsmanagement/services/provider.php';
+          \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::register();
+          $ns = 'Diddipoeler\\Component\\SportsManagement\\Site\\';
+          foreach ([
+              'sportsmanagementModelResults' => $ns . 'Model\\ResultsModel',
+              'sportsmanagementModelPrediction' => $ns . 'Model\\PredictionModel',
+              'sportsmanagement\\Site\\Model\\JSMSportsmanagementPagination' => $ns . 'Pagination\\JSMSportsmanagementPagination',
+          ] as $alias => $target) {
+              if (!class_exists($alias) || (new ReflectionClass($alias))->getName() !== $target) {
+                  throw new RuntimeException('Native site alias failed: ' . $alias);
+              }
+          }
+          if (!\Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::loadReviewed('pagination')) {
+              throw new RuntimeException('Explicit pagination import failed.');
+          }
+          """
+          subprocess.run(["docker", "exec", "--user", "www-data", "jsm-joomla", "php", "-r", php], check=True)
+          PY
       - name: Verify native administrator/site forms and menu field resolution
         run: |
           docker cp .github/tests/joomla56_native_form_loading.php jsm-joomla:/tmp/jsm-native-form-loading.php

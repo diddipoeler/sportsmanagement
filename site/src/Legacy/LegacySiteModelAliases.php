@@ -32,6 +32,7 @@ final class LegacySiteModelAliases
         'curve' => 'CurveModel',
         'matrix' => 'MatrixModel',
         'resultsranking' => 'ResultsrankingModel',
+        'results' => 'ResultsModel',
         'clubinfo' => 'ClubinfoModel',
         'teaminfo' => 'TeaminfoModel',
         'teamplan' => 'TeamplanModel',
@@ -89,6 +90,10 @@ final class LegacySiteModelAliases
         spl_autoload_register(static function (string $class): void {
             $prefix = 'sportsmanagementmodel';
             $class = strtolower($class);
+            if ($class === 'sportsmanagement\\site\\model\\jsmsportsmanagementpagination') {
+                self::loadPagination();
+                return;
+            }
             if (!str_starts_with($class, $prefix)) {
                 return;
             }
@@ -103,7 +108,8 @@ final class LegacySiteModelAliases
                 'predictionentry', 'predictionranking', 'predictionresults', 'predictionrules',
                 'predictionusers', 'predictionuser', 'scoresheet', 'uefawertung', 'updsportsmanagement',
                 'clubs', 'teams', 'referees', 'playground', 'treetonode',
-                'editclub', 'editperson', 'editprojectteam', 'editteam', 'imagehandler'], true)) {
+                'editclub', 'editperson', 'editprojectteam', 'editteam', 'imagehandler',
+                'prediction', 'results'], true)) {
                 self::load($name);
             }
         });
@@ -112,6 +118,10 @@ final class LegacySiteModelAliases
     /** Resolve explicit site imports without depending on an old model file. */
     public static function loadReviewed(string $name): bool
     {
+        if ($name === "pagination") {
+            self::loadPagination();
+            return true;
+        }
         if (!isset(self::MODELS[$name])) {
             return false;
         }
@@ -137,8 +147,9 @@ final class LegacySiteModelAliases
                 'predictionentry', 'predictionranking', 'predictionresults', 'predictionuser', 'predictionusers' => ['SportsManagementModel', 'SportsManagementPredictionModel', 'SportsManagementPredictionReadModel'],
                 'predictionrules' => ['SportsManagementModel', 'SportsManagementPredictionModel'],
                 'prediction', 'updsportsmanagement', 'project', 'ranking', 'matchreport', 'sportsmanagement' => [],
-                'sishandball', 'editclub', 'editperson', 'editprojectteam', 'editteam', 'imagehandler' => [],
-                'allclubs', 'allleagues', 'allpersons', 'allplaygrounds', 'allprojects', 'allteams' => ['SportsManagementListModel'],
+                'sishandball' => [],
+                'editclub', 'editperson', 'editprojectteam', 'editteam', 'imagehandler' => [],
+                'allclubs', 'allleagues', 'allpersons', 'allplaygrounds', 'allprojects', 'allteams', 'results' => ['SportsManagementListModel'],
                 default => ['SportsManagementModel', 'SportsManagementProjectModel'],
             };
             $editorTable = match ($name) {
@@ -164,6 +175,9 @@ final class LegacySiteModelAliases
                 'jsonfeed' => ['Service/GoogleCalendarReadService.php'],
                 'prediction', 'predictionentry', 'predictionranking', 'predictionresults', 'predictionuser', 'predictionusers', 'predictionrules' => ['Service/PredictionScoringService.php'],
                 'rankingalltime' => ['Model/RankingalltimeModel.php'],
+                'results' => ['Model/SportsManagementModel.php', 'Model/SportsManagementProjectModel.php',
+                    'Model/ResultsDataModel.php', 'Model/ResultsAccessModel.php', 'Model/ResultsEditModel.php',
+                    'Pagination/JSMSportsmanagementPagination.php'],
                 'ranking' => ['Helper/RankingPresentationHelper.php'],
                 'project' => ['Service/RankingColorRules.php'],
                 'statsranking', 'statsrankingteams' => ['Model/SportsManagementStatsRankingModel.php'],
@@ -179,7 +193,7 @@ final class LegacySiteModelAliases
             foreach ([
                 ...(in_array($name, ['sishandball', 'updsportsmanagement'], true) ? [] : ['Service/SportsManagementDatabaseResolver.php']),
                 'Service/SportsManagementSiteApplicationResolver.php',
-                ...(in_array($name, ['player', 'person', 'teaminfo', 'project', 'ranking', 'matchreport', 'jltournamenttree', 'rankingalltime', 'playground'], true) ? ['Service/SiteModelFactory.php'] : []),
+                ...(in_array($name, ['player', 'person', 'teaminfo', 'project', 'ranking', 'matchreport', 'jltournamenttree', 'rankingalltime', 'playground', 'results'], true) ? ['Service/SiteModelFactory.php'] : []),
                 ...array_map(static fn (string $base): string => 'Model/' . $base . '.php', $bases),
                 ...$dependencies,
                 'Model/' . $target . '.php',
@@ -201,4 +215,26 @@ final class LegacySiteModelAliases
             class_alias($native, $legacy);
         }
     }
+
+    /** Resolve the native pagination class for historical site templates. */
+    private static function loadPagination(): void
+    {
+        $native = 'Diddipoeler\\Component\\SportsManagement\\Site\\Pagination\\JSMSportsmanagementPagination';
+        if (!class_exists($native)) {
+            foreach (['Service/SportsManagementSiteApplicationResolver.php', 'Pagination/JSMSportsmanagementPagination.php'] as $dependency) {
+                $file = dirname(__DIR__) . '/' . $dependency;
+                if (is_file($file)) {
+                    require_once $file;
+                }
+            }
+        }
+        if (!class_exists($native)) {
+            throw new \RuntimeException('SportsManagement native pagination class could not be loaded.', 500);
+        }
+        $legacy = 'sportsmanagement\\Site\\Model\\JSMSportsmanagementPagination';
+        if (!class_exists($legacy, false)) {
+            class_alias($native, $legacy);
+        }
+    }
+
 }

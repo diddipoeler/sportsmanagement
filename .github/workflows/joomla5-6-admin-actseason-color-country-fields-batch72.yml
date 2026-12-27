@@ -8,6 +8,7 @@ on:
       - 'admin/models/fields/country.php'
       - 'admin/src/Field/ActseasonField.php'
       - 'admin/src/Field/ColorField.php'
+      - '.github/tests/joomla56_package_optional_files.py'
       - 'admin/src/Field/CountryField.php'
       - '.github/workflows/joomla5-6-admin-actseason-color-country-fields-batch72.yml'
   pull_request:
@@ -17,6 +18,7 @@ on:
       - 'admin/models/fields/country.php'
       - 'admin/src/Field/ActseasonField.php'
       - 'admin/src/Field/ColorField.php'
+      - '.github/tests/joomla56_package_optional_files.py'
       - 'admin/src/Field/CountryField.php'
       - '.github/workflows/joomla5-6-admin-actseason-color-country-fields-batch72.yml'
 
@@ -31,7 +33,7 @@ jobs:
       - name: Lint PHP files
         run: |
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/country.php
-          php -l admin/models/fields/color.php
+          python3 .github/tests/joomla56_package_optional_files.py OptionalFilesTest.test_retired_final_field_bridges
           php -l admin/src/Field/ActseasonField.php
           php -l admin/src/Field/ColorField.php
           php -l admin/src/Field/CountryField.php
@@ -39,7 +41,6 @@ jobs:
         run: |
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/country.php
           for file in \
-            admin/models/fields/color.php \
             admin/src/Field/ActseasonField.php \
             admin/src/Field/ColorField.php \
             admin/src/Field/CountryField.php; do
@@ -52,9 +53,8 @@ jobs:
       - name: Verify legacy bridges
         run: |
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/country.php
-          grep -Fq 'is_file($nativeField)' admin/models/fields/color.php
-          grep -Fq "SportsManagement native Color field could not be loaded." admin/models/fields/color.php
-          grep -Fq "class_alias(ColorField::class, 'JFormFieldColor')" admin/models/fields/color.php
+          test ! -e admin/models/fields/color.php
+          python3 .github/tests/joomla56_package_optional_files.py OptionalFilesTest.test_retired_final_field_bridges
       - name: Preserve native field logic markers
         run: |
           grep -Fq "#__sportsmanagement_season" admin/src/Field/ActseasonField.php

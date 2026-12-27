@@ -3408,7 +3408,7 @@ SOURCE_RETIRED_LEGACY_RUNTIME = {
 }
 UNREFERENCED_LEGACY_RUNTIME_DEPENDENCIES = {
     'site/models/player.php': 'fa93e83951c88f2f016889cbec3cf8fc7e3f9e81daa5173457082125302de48e',
-    'site/src/Legacy/LegacySiteModelAliases.php': '7c920e7b1779bca8fd0f16faad24ab8df22200bb228a827dd390cc4303ba0c77',
+    'site/src/Legacy/LegacySiteModelAliases.php': '8892551a41ed74de2394827d70aef430641c282fef569014f81c82d51846c72e',
     'site/src/Model/PlayerLegacyModel.php': 'ed23df3b0a17def51dc9e84086e6b2bf55c16a4e9fb202fda9b717e532f5de88',
     'site/src/Model/ResultsDataModel.php': 'eabe8b2b1d546ce9534fd138ec506f849f86ccb893b4336651eed74ad31e20df',
     'site/src/Model/ResultsModel.php': '8440001c80903a5cefd91d5c219911d882738185e02cc7d04cf6c20a4fb9e255',
@@ -3580,7 +3580,7 @@ SPECIAL_MVC_NATIVE_TARGETS = {
     'admin/controllers/projects.php': 'admin/src/Controller/ProjectsController.php',
 }
 SPECIAL_MVC_BRIDGE_DEPENDENCIES = {
-    'site/src/Legacy/LegacySiteModelAliases.php': '7c920e7b1779bca8fd0f16faad24ab8df22200bb228a827dd390cc4303ba0c77',
+    'site/src/Legacy/LegacySiteModelAliases.php': '8892551a41ed74de2394827d70aef430641c282fef569014f81c82d51846c72e',
     'admin/src/Legacy/LegacyAdministratorMvcAliases.php': 'b2d1593d03c02b5417b917803227324add3707a8f80e9a9b3afe01024f2ca24c',
     'site/src/Model/EditclubModel.php': '8b2b62afbcc2aeb108d7af235272c38b5a0e793a857f22a2456003ccaad1c776',
     'site/src/Model/EditpersonModel.php': 'b5091ef601eec9c5fbe55b3f0ecf6b966fd7c66f113b6f6e9eb2c2a356bb14eb',
@@ -3622,6 +3622,60 @@ def reviewed_special_mvc_bridge_trial(root):
             if PurePosixPath(path.relative_to(root).as_posix()) in candidates:
                 continue
             if pattern.search(path.read_text(encoding="utf-8", errors="replace")):
+                return set()
+    return candidates
+
+
+
+# Three specialised site adapters with a native alias or explicit import
+# route. In particular pagination is not an MVC model; keep its historical
+# namespaced alias distinct from the ordinary global model alias registry.
+SITE_SPECIAL_RUNTIME_TRIAL = {
+    'site/models/results.php': '6a81ee71384dc29ebfa3b174db586e2302a431651095d74652f045ac358703fb',
+    'site/models/prediction.php': '99e009acaece44df5687cc34d0cec2675d35e11953c6cd2dd584cb7b2d83b0b2',
+    'site/models/pagination.php': '331fb495c6f16043d44c1e980eff00fb74bd43c39436aaba9b4dcd9fdc478fb6',
+}
+SITE_SPECIAL_RUNTIME_DEPENDENCIES = {
+    'site/src/Legacy/LegacySiteModelAliases.php': '8892551a41ed74de2394827d70aef430641c282fef569014f81c82d51846c72e',
+    'site/src/Legacy/LegacyBootstrap.php': '272a5189827f70d59112ebac4ea1ec09cbe0626ad513270612b71e77d56c7eb7',
+    'site/src/Model/ResultsModel.php': '8440001c80903a5cefd91d5c219911d882738185e02cc7d04cf6c20a4fb9e255',
+    'site/src/Model/PredictionModel.php': '3b9316877132d2f0eea4da933846957d7deac6a438188ec0f3067395784019d1',
+    'site/src/Pagination/JSMSportsmanagementPagination.php': 'e5f8a2172ed8492be88752e0a20706148efc91b02514cda8a8b6c502c451e528',
+    'site/src/Model/ResultsDataModel.php': 'eabe8b2b1d546ce9534fd138ec506f849f86ccb893b4336651eed74ad31e20df',
+    'site/src/Model/ResultsAccessModel.php': '35db080d43b23a25476a0c060a7a799c28dd5e625dd2953abcc251f61a9306b2',
+    'site/src/Model/ResultsEditModel.php': 'a251c8f7b8912eec7506a4afed0121d96689e7618d5a184e107b6719e4d234de',
+    'site/src/Model/SportsManagementModel.php': '4c0248a0222b1a4e7a47d74cb81fe0e8ec5ce989c6fe5c1a6fb75dd38f2f2a25',
+    'site/src/Model/SportsManagementProjectModel.php': 'c6c479a2fb44dac630b12776d8535a75a6a480917f5c243e728a1e9af293b741',
+    'site/src/Model/SportsManagementListModel.php': 'a863ddf85ca52bd1c6619b5f766901d867eb1e8b81100fbc736819331c456c14',
+    'site/src/Service/SportsManagementSiteApplicationResolver.php': 'b79693d83ad7a44e0ca6b0f4cea87d08f3c1c0f814709a2eb4e9dd182bfd80a2',
+    'site/src/Service/SportsManagementDatabaseResolver.php': 'e07e60fd3f6fbeaff97bd34d26da61d2a255c739e0f8b0b3f1d2355cb57355c8',
+    'site/src/Service/SiteModelFactory.php': '2b830448a4ab816e755147a345b46d8995901d629239cbfdb27b720da051c81f',
+}
+SITE_SPECIAL_RUNTIME_TARGETS = {
+    'site/models/results.php': 'site/src/Model/ResultsModel.php',
+    'site/models/prediction.php': 'site/src/Model/PredictionModel.php',
+    'site/models/pagination.php': 'site/src/Pagination/JSMSportsmanagementPagination.php',
+}
+
+
+def reviewed_site_special_runtime_trial(root):
+    """Keep the former paths if custom copies or physical consumers exist."""
+    candidates = reviewed_retired_helpers(root, SITE_SPECIAL_RUNTIME_TRIAL)
+    if len(candidates) != len(SITE_SPECIAL_RUNTIME_TRIAL) or len(reviewed_retired_helpers(root, SITE_SPECIAL_RUNTIME_DEPENDENCIES)) != len(SITE_SPECIAL_RUNTIME_DEPENDENCIES):
+        return set()
+    physical = re.compile(r"models[/\\](?:results|prediction|pagination)\.php", re.I)
+    dotted = re.compile(r"models\.(?:results|prediction|pagination)\b", re.I)
+    for folder in ("admin", "site", "modules", "plugins", "plugins_cb"):
+        for path in (root / folder).rglob("*"):
+            if path.suffix.lower() not in {".php", ".xml", ".js", ".json", ".ini", ".html"} or path.is_symlink() or not path.is_file():
+                continue
+            relative = PurePosixPath(path.relative_to(root).as_posix())
+            if relative in candidates:
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if physical.search(text):
+                return set()
+            if dotted.search(text) and str(relative) != "site/src/Legacy/LegacyBootstrap.php":
                 return set()
     return candidates
 
@@ -3712,6 +3766,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(field_bridge_trial)
     special_mvc_trial = reviewed_special_mvc_bridge_trial(root) if prune_remaining_helper_bridges else set()
     redundant.update(special_mvc_trial)
+    site_special_trial = reviewed_site_special_runtime_trial(root) if prune_remaining_helper_bridges else set()
+    redundant.update(site_special_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3760,7 +3816,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial | legacy_runtime_trial | admin_duplicate_trial | field_bridge_trial | special_mvc_trial),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial | legacy_runtime_trial | admin_duplicate_trial | field_bridge_trial | special_mvc_trial | site_special_trial),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")

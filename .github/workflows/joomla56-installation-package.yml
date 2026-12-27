@@ -500,6 +500,13 @@ jobs:
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert set(builder.SPECIAL_MVC_BRIDGE_DEPENDENCIES) <= retained
               expected.difference_update(str(path) for path in mvc_trial)
+              site_special = builder.reviewed_site_special_runtime_trial(root)
+              assert len(site_special) == 3, site_special
+              for path in site_special:
+                  assert str(path) in original and str(path) in expected, path
+                  assert str(path) not in retained and str(path) not in cleanup, path
+              assert set(builder.SITE_SPECIAL_RUNTIME_DEPENDENCIES) <= retained
+              expected.difference_update(str(path) for path in site_special)
               assert trial_manifests == reduced_manifests
               for path, data in trial_manifests.items():
                   assert full.read(str(path)) == compact.read(str(path)) == data, path
