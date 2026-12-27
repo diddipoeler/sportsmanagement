@@ -25,6 +25,9 @@ final class SportsmanagementRegistercomp extends CMSPlugin implements Subscriber
     protected $autoloadLanguage = true;
 
     private const REGISTRATION_ENDPOINT = 'https://www.fussballineuropa.de/diddipoeler/jsmpaket.php';
+    private const REGISTRATION_SESSION_KEY = 'plg_system_jsm_registercomp.last_attempt';
+    private const REGISTRATION_INTERVAL = 86400;
+    private const REGISTRATION_TIMEOUT = 2;
 
     /**
      * Return the Joomla application event handled by this plugin.
@@ -53,8 +56,10 @@ final class SportsmanagementRegistercomp extends CMSPlugin implements Subscriber
         }
 
         if ($app->isClient('administrator')) {
-            if ((int) $this->params->get('load_debug', 1) === 1) {
-                $this->registerInstallation();
+            // Registration is an optional external disclosure, not a prerequisite
+            // for opening the administrator component. Never infer consent.
+            if ((int) $this->params->get('load_debug', 0) === 1) {
+                $this->registerOncePerSession();
             }
 
             return;
@@ -65,6 +70,38 @@ final class SportsmanagementRegistercomp extends CMSPlugin implements Subscriber
         }
 
         $app->redirect('https://www.google.com', 303);
+    }
+
+    /**
+     * Submit only for an authenticated super administrator and at most once
+     * per 24 hours in the current session, even when the endpoint fails.
+     * @return void
+     */
+    private function registerOncePerSession(): void
+    {
+        try {
+            $app = $this->getApplication();
+            $identity = $app->getIdentity();
+
+            if (!$identity || $identity->guest || !$identity->authorise('core.admin')) {
+                return;
+            }
+
+            $session = $app->getSession();
+            $now = time();
+            $last = (int) $session->get(self::REGISTRATION_SESSION_KEY, 0);
+
+            if ($last > 0 && $now >= $last && $now - $last < self::REGISTRATION_INTERVAL) {
+                return;
+            }
+
+            // Record the attempt before making requests; a failed network
+            // connection must not trigger more requests on the next page.
+            $session->set(self::REGISTRATION_SESSION_KEY, $now);
+            $this->registerInstallation();
+        } catch (\Throwable) {
+            // Registration and session failures must never block the backend.
+        }
     }
 
     /**
@@ -93,7 +130,7 @@ final class SportsmanagementRegistercomp extends CMSPlugin implements Subscriber
                         'isadmin' => $installation['isadmin'],
                     ],
                     [],
-                    10
+                    self::REGISTRATION_TIMEOUT
                 );
             } catch (\Throwable) {
                 // Registration must never prevent SportsManagement from loading.

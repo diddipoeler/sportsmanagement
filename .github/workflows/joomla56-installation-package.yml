@@ -87,6 +87,7 @@ jobs:
           php .github/tests/joomla56_native_presentation_runtime.php
           php .github/tests/joomla56_rounds_delete_toolbar.php
           php -l script.joomla56.php
+          php .github/tests/joomla56_registration_policy.php
           php -l .github/tests/joomla56_native_form_loading.php
           php -l admin/src/Legacy/LegacyFormAliases.php
           php -l plugins/jsm_search/script.php

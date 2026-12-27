@@ -9,6 +9,7 @@
         <change>
             <item>Prepare the Joomla 5 and 6 development release with independently versioned component and module packages.</item>
             <item>Include the existing season reference validation and administrator persistence improvements.</item>
+            <item>Make external installation registration opt-in, restrict it to super administrators, and bound attempts to once per session per 24 hours with short network timeouts.</item>
             <item>Migrate 30 bundled modules and eight plugins to native Joomla service providers and namespaced entry points.</item>
             <item>Replace reviewed historical MVC, layout and form forwarding files with native implementations; remove unchanged obsolete copies during upgrades.</item>
             <item>Retire all 23 reviewed historical module helper classes and use their native replacements.</item>

@@ -1673,6 +1673,10 @@ jobs:
           db "SELECT id,HEX(picture_blob) FROM ${prefix}sportsmanagement_season WHERE alias='ci-replay-season'" > partial-after.txt
           diff -u partial-before.txt partial-after.txt
           echo 'Partial migration recovered without replacing the existing image BLOB.'
+      - name: Verify registration policy without external traffic
+        run: |
+          docker cp .github/tests/joomla56_registration_policy.php jsm-joomla:/tmp/jsm-registration-policy.php
+          docker exec jsm-joomla php /tmp/jsm-registration-policy.php /var/www/html/plugins/system/jsm_registercomp/src/Extension/SportsmanagementRegistercomp.php
       - name: Verify authenticated administrator project search
         if: always() && !cancelled() && steps.namespace_probe.outcome == 'success'
         env:
@@ -1681,6 +1685,10 @@ jobs:
           set -euo pipefail
           export CI_JOOMLA_USER="$(docker exec jsm-joomla printenv JOOMLA_ADMIN_USERNAME)"
           export CI_JOOMLA_PASSWORD="$(docker exec jsm-joomla printenv JOOMLA_ADMIN_PASSWORD)"
+          # This disposable CI website must never contact the live registration service.
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -e "UPDATE ${prefix}extensions SET params=JSON_SET(CASE WHEN JSON_VALID(params) THEN CASE WHEN JSON_TYPE(params)='OBJECT' THEN params ELSE '{}' END ELSE '{}' END,'$.load_debug',0) WHERE type='plugin' AND folder='system' AND element='jsm_registercomp'"
           python3 .github/tests/joomla56_projects_http.py
       - name: Load native controller and HTML view classes in isolation
         if: ${{ !cancelled() && steps.namespace_probe.outcome == 'success' && matrix.package_mode == 'full' && matrix.scenario == 'upgrade' && !inputs.reduced }}
