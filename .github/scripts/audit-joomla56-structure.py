@@ -302,6 +302,15 @@ def audit(root, archive_names=None):
             name.startswith(dist_prefix) and name != dist_prefix + "index.html"
             for name in archive_names):
         errors.append("Retired Project Map vector assets in installer")
+    # Static map configurations and the old country-map renderer are no longer
+    # loaded: the dispatcher supplies current map data to the world-map runtime.
+    for filename in ("countrymap.js", "de.js", "mapdata.js", "mapdatasoccer.js"):
+        asset = projectmap / "htmlworldmap" / filename
+        relative = asset.relative_to(root).as_posix()
+        if asset.exists() or asset.is_symlink():
+            errors.append(f"Retired Project Map static asset returned: {relative}")
+        if archive_names is not None and relative in archive_names:
+            errors.append(f"Retired Project Map static asset in installer: {relative}")
     for filename in ("htmlworldmap/projectmap-init.js", "htmlworldmap/worldmap.js",
                      "tmpl/default.php", "tmpl/vectormap.php"):
         check_file(projectmap / filename)

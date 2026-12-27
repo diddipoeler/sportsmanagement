@@ -489,6 +489,16 @@ jobs:
           docker exec --user www-data jsm-joomla sh -c 'printf "\n// JSM CI customized vector asset\n" >> "$1"' sh "$base/jquery.vmap.js"
           docker exec --user www-data jsm-joomla sh -c 'printf "// JSM CI unknown local map\n" > "$1"' sh "$base/maps/jsm-ci-local.js"
           docker exec jsm-joomla sha256sum "$base/jquery.vmap.js" "$base/jquery.vmap.min.js" "$base/maps/jquery.vmap.world.js" "$base/maps/jsm-ci-local.js" > projectmap-legacy-before.txt
+      - name: Seed customized historical Project Map static assets
+        if: matrix.scenario == 'upgrade'
+        run: |
+          set -euo pipefail
+          base=/var/www/html/modules/mod_sportsmanagement_projectmap/htmlworldmap
+          paths=("$base/countrymap.js" "$base/de.js" "$base/mapdata.js" "$base/mapdatasoccer.js")
+          for path in "${paths[@]}"; do
+            docker exec --user www-data jsm-joomla sh -c 'printf "\n// JSM CI customized static map asset\n" >> "$1"' sh "$path"
+          done
+          docker exec jsm-joomla sha256sum "${paths[@]}" > projectmap-static-before.txt
       - name: Seed customized historical calendar and hockey assets
         if: matrix.scenario == 'upgrade'
         run: |
@@ -1033,6 +1043,21 @@ jobs:
             docker exec jsm-joomla test ! -e "$base/dist/jquery.vmap.js"
             docker exec jsm-joomla test ! -e "$base/dist/jquery.vmap.min.js"
             docker exec jsm-joomla test ! -e "$base/dist/maps"
+          fi
+      - name: Verify retired Project Map static assets and preserve installed copies
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -euo pipefail
+          base=/var/www/html/modules/mod_sportsmanagement_projectmap/htmlworldmap
+          paths=("$base/countrymap.js" "$base/de.js" "$base/mapdata.js" "$base/mapdatasoccer.js")
+          if [[ "$SCENARIO" == "upgrade" ]]; then
+            docker exec jsm-joomla sha256sum "${paths[@]}" > projectmap-static-after.txt
+            diff -u projectmap-static-before.txt projectmap-static-after.txt
+          else
+            for path in "${paths[@]}"; do
+              docker exec jsm-joomla test ! -e "$path"
+            done
           fi
       - name: Verify native calendar and plugin assets and preserve existing legacy copies
         env:

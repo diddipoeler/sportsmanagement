@@ -1914,6 +1914,14 @@ class OptionalFilesTest(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "Retired Project Map vector asset returned"):
                     audit.audit(root, names)
                 (root / retired_map).unlink()
+                for filename in ("countrymap.js", "de.js", "mapdata.js", "mapdatasoccer.js"):
+                    static_asset = projectmap + "/htmlworldmap/" + filename
+                    with self.assertRaisesRegex(SystemExit, "Retired Project Map static asset in installer"):
+                        audit.audit(root, names | {static_asset})
+                    write(static_asset, "legacy map data")
+                    with self.assertRaisesRegex(SystemExit, "Retired Project Map static asset returned"):
+                        audit.audit(root, names)
+                    (root / static_asset).unlink()
                 for retired_asset in (
                         "site/libraries/fullcalendar/fullcalendar.js",
                         "plugins/jsm_ishupdate/css/customk2.css"):
