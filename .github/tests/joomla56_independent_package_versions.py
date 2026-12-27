@@ -42,12 +42,20 @@ class IndependentVersionsTest(unittest.TestCase):
                     <modules><module module="mod_sportsmanagement_fixture" client="site"/></modules>
                     </extension>""")
                 archive.writestr("script.joomla56.php", "<?php")
+                archive.writestr("jsm-module-cleanup.php", "<?php // fixture")
+                archive.writestr("jsm-module-cleanup.json", "{}")
                 archive.writestr("modules/mod_sportsmanagement_fixture/mod_sportsmanagement_fixture.xml",
                                  '<extension type="module" client="site" method="upgrade">'
                                  '<version>5.6.0</version><files><filename module="mod_sportsmanagement_fixture">'
                                  'mod_sportsmanagement_fixture.php</filename></files></extension>')
                 archive.writestr("modules/mod_sportsmanagement_fixture/mod_sportsmanagement_fixture.php", "<?php")
             SPLIT.build(full, directory)
+            with ZipFile(directory / "com_sportsmanagement-component-only-joomla5-6.zip") as component:
+                self.assertNotIn("jsm-module-cleanup.php", component.namelist())
+                self.assertNotIn("jsm-module-cleanup.json", component.namelist())
+            with ZipFile(directory / "pkg_sportsmanagement_modules-joomla5-6.zip") as modules:
+                self.assertEqual(modules.read("jsm-module-cleanup.php"), b"<?php // fixture")
+                self.assertEqual(modules.read("jsm-module-cleanup.json"), b"{}")
             with ZipFile(directory / FEEDS.COMPONENT) as archive:
                 self.assertEqual(ET.fromstring(archive.read("sportsmanagement.xml")).findtext("version"),
                                  component_version)

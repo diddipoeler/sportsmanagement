@@ -3880,6 +3880,27 @@ def reviewed_unused_module_helpers(root):
     return candidates
 
 
+def reviewed_module_cleanup_inventory(root, reviewed, manifest):
+    """Build a separate upgrade inventory only for declared, retired module helpers."""
+    declared = {m.get("module") for m in manifest.findall("modules/module")
+                if m.get("client", "site") == "site"}
+    inventory = {}
+    for relative, digest in sorted(SOURCE_RETIRED_MODULE_HELPERS.items()):
+        path = PurePosixPath(relative)
+        module = path.parts[1]
+        if (path not in reviewed or module not in declared
+                or (root / path).exists() or (root / path).is_symlink()):
+            continue
+        base = PurePosixPath("modules") / module
+        required = {}
+        for file in (module + ".xml", "services/provider.php", "src/Dispatcher/Dispatcher.php",
+                     "src/Helper/" + NATIVE_MODULE_HELPER_TARGETS[module] + ".php"):
+            required[file] = UNUSED_MODULE_HELPER_DEPENDENCIES[str(base / file)]
+        entry = inventory.setdefault(module, {"required": required, "retired": {}})
+        entry["retired"][str(path.relative_to(base))] = digest
+    return inventory
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False,
           prune_retired_installer=False, prune_retired_import_helpers=False,
@@ -3992,6 +4013,18 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             cleanup.update(source_retired_cleanup_inventory(root))
             archive.writestr(info, json.dumps(cleanup, sort_keys=True),
                              compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+            module_cleanup = reviewed_module_cleanup_inventory(root, module_helper_trial, manifest)
+            if module_cleanup:
+                cleanup_script = root / "package/modules/legacy-cleanup.php"
+                require(cleanup_script.is_file(), "Missing reviewed module cleanup runner")
+                for name, data in (
+                    ("jsm-module-cleanup.json", json.dumps(module_cleanup, sort_keys=True)),
+                    ("jsm-module-cleanup.php", cleanup_script.read_bytes()),
+                ):
+                    item = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+                    item.create_system = 3
+                    item.external_attr = 0o100644 << 16
+                    archive.writestr(item, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
             for name in sources:
                 source = root / name
                 require(source.exists(), f"Missing package source: {name}")
@@ -4017,6 +4050,13 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             names = archive.namelist()
             require(len(names) == len(set(names)), "Duplicate ZIP entries")
             validate_archived_manifest_files(manifest, names)
+            for module, entry in module_cleanup.items():
+                for file, digest in entry["required"].items():
+                    name = f"modules/{module}/{file}"
+                    require(name in names and hashlib.sha256(archive.read(name)).hexdigest() == digest,
+                            f"Module cleanup native target mismatch: {name}")
+                require(not any(f"modules/{module}/{file}" in names for file in entry["retired"]),
+                        f"Module cleanup would remove a shipped file: {module}")
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")

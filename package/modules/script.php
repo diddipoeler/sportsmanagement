@@ -99,13 +99,34 @@ return new class implements InstallerScriptInterface {
     }
 
     /**
-     * Complete the package lifecycle without changing component configuration.
+     * Complete successful module package installation and remove reviewed, unchanged legacy helpers.
      * @param string $type Joomla installation operation.
      * @param InstallerAdapter $adapter Active package adapter.
-     * @return bool Always true.
+     * @return bool True; optional legacy cleanup must not prevent a successful installation.
      */
     public function postflight(string $type, InstallerAdapter $adapter): bool
     {
+        if (!in_array($type, ['install', 'update'], true)) {
+            return true;
+        }
+
+        try {
+            $source = (string) $adapter->getParent()->getPath('source');
+            if ($source === '' || !is_file($source . '/jsm-module-cleanup.php')) {
+                return true;
+            }
+            $modules = [];
+            foreach ($adapter->getManifest()->xpath('files/file') ?: [] as $entry) {
+                if ((string) $entry['type'] === 'module' && (string) $entry['client'] === 'site') {
+                    $modules[] = (string) $entry['id'];
+                }
+            }
+            $cleanup = require $source . '/jsm-module-cleanup.php';
+            $cleanup($source, JPATH_SITE, $modules);
+        } catch (\Throwable) {
+            Factory::getApplication()->enqueueMessage('SportsManagement Modules: reviewed legacy cleanup skipped.', 'warning');
+        }
+
         return true;
     }
 };

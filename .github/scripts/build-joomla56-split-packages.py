@@ -2,6 +2,8 @@
 """Derive separate component and module installer ZIPs from a verified full JSM ZIP."""
 
 import argparse
+import hashlib
+import json
 from io import BytesIO
 from pathlib import Path, PurePosixPath
 import re
@@ -119,7 +121,8 @@ def build(full_path, output_dir):
             with zipfile.ZipFile(component_tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as out:
                 for info in full.infolist():
                     name = info.filename
-                    if info.is_dir() or name.startswith(("modules/", "admin/modules/", "plugins_cb/")):
+                    if (info.is_dir() or name in ("jsm-module-cleanup.json", "jsm-module-cleanup.php")
+                            or name.startswith(("modules/", "admin/modules/", "plugins_cb/"))):
                         continue
                     write_entry(out, name, xml_bytes(manifest) if name == "sportsmanagement.xml" else full.read(info),
                                 bool((info.external_attr >> 16) & 0o111))
@@ -142,6 +145,11 @@ def build(full_path, output_dir):
                     filename = element + ".zip"
                     ET.SubElement(files, "file", {"type": "module", "id": element, "client": client}).text = filename
                     write_entry(out, "packages/" + filename, module_zip(full, element, client))
+                cleanup_assets = {"jsm-module-cleanup.php", "jsm-module-cleanup.json"}
+                present = cleanup_assets & set(full.namelist())
+                require(not present or present == cleanup_assets, "Incomplete module cleanup payload")
+                for name in sorted(present):
+                    write_entry(out, name, full.read(name))
                 write_entry(out, "script.php", dependency_script.read_bytes())
                 write_entry(out, "pkg_sportsmanagement_modules.xml", xml_bytes(package))
 
@@ -151,9 +159,23 @@ def build(full_path, output_dir):
             names = out.namelist()
             require(not any(n.startswith(("modules/", "admin/modules/")) for n in names),
                     "Module payload leaked into component")
+            require(not (cleanup_assets & set(names)), "Module cleanup leaked into component")
             require("script.joomla56.php" in names, "Missing component installer")
             require(ET.fromstring(out.read("sportsmanagement.xml")).find("modules") is None,
                     "Component still declares module installation")
+        with zipfile.ZipFile(modules_tmp) as out:
+            if present:
+                inventory = json.loads(out.read("jsm-module-cleanup.json"))
+                require(isinstance(inventory, dict)
+                        and set(inventory) <= {element for element, client in entries if client == "site"},
+                        "Module cleanup targets an undeclared module")
+                for element, entry in inventory.items():
+                    with zipfile.ZipFile(BytesIO(out.read(f"packages/{element}.zip"))) as module:
+                        require(all(hashlib.sha256(module.read(name)).hexdigest() == digest
+                                    for name, digest in entry["required"].items()),
+                                f"Module cleanup target mismatch: {element}")
+                        require(not set(entry["retired"]) & set(module.namelist()),
+                                f"Module cleanup would remove a shipped file: {element}")
         component_tmp.replace(component)
         modules_tmp.replace(modules)
     finally:

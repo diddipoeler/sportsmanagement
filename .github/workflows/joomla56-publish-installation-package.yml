@@ -6,7 +6,8 @@ on:
       - '.github/workflows/joomla56-publish-installation-package.yml'
       - 'sportsmanagement.xml'
       - 'changelog.xml'
-      - 'package/modules/version.txt'
+      - 'package/modules/**'
+      - '.github/tests/joomla56_module_legacy_cleanup.php'
       - '.github/scripts/build-joomla56-package.py'
       - '.github/scripts/build-joomla56-split-packages.py'
       - '.github/scripts/build-joomla56-update-feeds.py'
@@ -72,6 +73,8 @@ jobs:
       - name: Verify separate module package prerequisites
         run: |
           php -l package/modules/script.php
+          php -l package/modules/legacy-cleanup.php
+          php .github/tests/joomla56_module_legacy_cleanup.php
           php .github/tests/joomla56_module_package_dependency.php
       - name: Retrieve successful installation checksums
         uses: actions/download-artifact@v4

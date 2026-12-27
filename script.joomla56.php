@@ -546,6 +546,16 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
                 continue;
             }
 
+            // Run only after this site module was successfully installed.
+            if ($clientId === 0 && is_file($source . '/jsm-module-cleanup.php')) {
+                try {
+                    $cleanup = require $source . '/jsm-module-cleanup.php';
+                    $cleanup($source, JPATH_SITE, [$name]);
+                } catch (\Throwable $exception) {
+                    $this->logInstallerWarning('Reviewed module cleanup skipped: ' . $name);
+                }
+            }
+
             if ($isNewModule && $position !== '') {
                 $query = $db->createQuery()
                     ->update($db->quoteName('#__modules'))

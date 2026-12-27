@@ -336,6 +336,20 @@ class OptionalFilesTest(unittest.TestCase):
             target.write_bytes(target.read_bytes() + b" ")
             self.assertEqual(BUILDER.reviewed_unused_module_helpers(root), set())
 
+    def test_module_cleanup_inventory_is_separate_and_reviewed(self):
+        manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
+        reviewed = BUILDER.reviewed_unused_module_helpers(ROOT)
+        inventory = BUILDER.reviewed_module_cleanup_inventory(ROOT, reviewed, manifest)
+        self.assertEqual(len(inventory), 22)
+        self.assertEqual(sum(len(x["retired"]) for x in inventory.values()), 23)
+        for module, entry in inventory.items():
+            self.assertEqual(len(entry["required"]), 4)
+            for path, digest in entry["retired"].items():
+                self.assertEqual(digest, BUILDER.SOURCE_RETIRED_MODULE_HELPERS[f"modules/{module}/{path}"])
+        self.assertEqual(BUILDER.reviewed_module_cleanup_inventory(ROOT, set(), manifest), {})
+        manifest.remove(manifest.find("modules"))
+        self.assertEqual(BUILDER.reviewed_module_cleanup_inventory(ROOT, reviewed, manifest), {})
+
     def test_retired_final_admin_form_asset_and_field_paths(self):
         forms = BUILDER.reviewed_final_admin_form_trial(ROOT)
         field = BUILDER.reviewed_final_field_alias_trial(ROOT)
